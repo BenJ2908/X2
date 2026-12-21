@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PICS in 2031</title>
+<meta name="claude:search" content="An imagined stock quote page for PicPay (PICS) dated December 19, 2031. It shows a forecast price chart joined to real 2026 prices, three scenarios, sliders for profit, share count, exchange rate and P/E, a year-by-year table and odds. Deep green chart on top, white below. A stock price prediction or quote page from the future; not market data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130f);--ink:light-dark(#10201b,#e9f1ed);--soft:light-dark(#53645e,#9db0a8);--rule:light-dark(#d5ddd9,#24352f);
+--deep:light-dark(#00463c,#00332b);--on:#fff;--onsoft:#b9d3cb;--lime:#c4ee5a;--grid:#ffffff24;--bar:light-dark(#00463c,#c4ee5a);--low:light-dark(#d9482f,#ff7d68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.price{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.note{background:var(--lime);color:#10201b;padding:10px max(5vw,16px);font-weight:500;font-size:15px}.note>p{max-width:1240px;margin:auto}
+.top{background:var(--deep);color:var(--on);padding-top:clamp(20px,2.6vw,36px);padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px}
+h1{font-size:clamp(22px,2.6vw,30px)}.when{color:var(--onsoft);font-size:15px}
+.price{font-size:clamp(56px,9vw,104px);letter-spacing:-.03em;margin:8px 0 6px}
+#move{font-weight:600}#find{color:var(--onsoft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:6px;border:1px solid #ffffff4d;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#00463c;border-color:#fff}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:22px!important}
+.plot{position:relative;margin-top:14px!important}svg{display:block;width:100%;height:clamp(300px,42vw,440px);touch-action:pan-y}
+svg text{font:500 13px Inter,system-ui,sans-serif;fill:var(--onsoft)}svg .l{fill:#fff}
+#tip{position:absolute;top:0;pointer-events:none;background:#fff;color:#10201b;border-radius:6px;padding:7px 11px;font-size:14px;line-height:1.35;white-space:nowrap}#tip b{display:block;font-size:17px}
+dl{margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #ffffff40}
+dl div{padding:16px 12px 22px 0}dt{color:var(--onsoft);font-size:14px}dd{margin:2px 0 0;font:600 clamp(18px,1.9vw,23px) "Inter Tight",Inter,sans-serif}
+@media(max-width:820px){dl{grid-template-columns:repeat(3,minmax(0,1fr))}dl div{padding:12px 8px 12px 0}}
+table{width:100%;border-collapse:collapse;margin-top:22px}th{font-weight:500;color:var(--soft);font-size:14px;text-align:start}
+th,td{padding:14px 20px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top}td:nth-child(-n+4){font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child,td:nth-child(2){font-weight:600}td:last-child{width:58%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.sl{margin-top:20px}.sl label{display:flex;justify-content:space-between;gap:16px;font-weight:500}.sl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--bar);font-size:16px}
+#reset{border-color:var(--rule);margin-top:10px}
+.odds{margin-top:22px}.odds div{margin-bottom:16px}.odds span{display:flex;justify-content:space-between;gap:16px}.odds i{display:block;height:14px;margin-top:5px;background:var(--bar);border-radius:0 4px 4px 0}.odds .bad i{background:var(--low)}
+.facts{padding:0;margin:22px auto 0;list-style:none;columns:2;column-gap:clamp(32px,6vw,88px)}@media(max-width:820px){.facts{columns:1}}.facts li{break-inside:avoid;padding:12px 0;border-top:1px solid var(--rule)}
+.edge{border-top:1px solid var(--rule)}.fine{color:var(--soft);font-size:15px;margin-top:22px}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td,.stack td:last-child{display:flow-root;width:auto;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:400;white-space:normal}}
+</style></head><body>
+<div class="note"><p>This is a prediction, not market data. Prices up to December 15, 2026 are real. Everything after that is Claude's forecast, made on December 21, 2026.</p></div>
+<section class="band top">
+ <div class="head">
+  <div><h1>PicPay (PICS)</h1><div class="when">Nasdaq, imagined close on Friday, December 19, 2031</div>
+   <div class="price" id="price">$12.12</div><div id="move"></div><div id="find"></div></div>
+  <div class="seg" role="group" aria-label="Scenario" id="scen"></div>
+ </div>
+ <div class="tools"><div class="seg" role="group" aria-label="Time range" id="range"></div></div>
+ <div class="plot"><svg id="chart" tabindex="0" role="img" aria-label="PICS price chart. Use the left and right arrow keys to read values."></svg><div id="tip" hidden></div></div>
+ <dl id="stats"></dl>
+</section>
+<section class="band">
+ <div><h2>What happens on the way there</h2><p id="lead"></p></div>
+ <table class="stack"><thead><tr><th>Year</th><th>Year-end price</th><th>Net profit</th><th>P/E</th><th>What I expect</th></tr></thead><tbody id="years"></tbody></table>
+</section>
+<section class="band edge"><div class="two">
+ <div><h2>Disagree? Change my assumptions</h2><p>Price is 2031 profit, turned into dollars, divided by the share count, times the P/E investors will pay. Move any of them and the whole page follows.</p>
+  <div id="sliders"></div><button id="reset" type="button">Back to my call</button></div>
+ <div><h2>I could easily be wrong</h2><p>These are my odds for where the price ends up in December 2031. They are a judgment, with a fatter downside because lenders can be forced to sell new shares cheaply when loans go bad.</p>
+  <div class="odds" id="odds"></div></div>
+</div></section>
+<section class="band edge">
+ <div><h2>The real numbers I started from</h2><p>As reported up to December 21, 2026.</p></div>
+ <ul class="facts">
+  <li>Last close I found: $4.88 on December 15, 2026, down 74% from the $19 IPO price in January. <a href="https://stockanalysis.com/stocks/pics/history/">StockAnalysis</a>, <a href="https://www.crowdfundinsider.com/2026/02/259172-fintech-firm-picpay-reaches-2-5b-valuation-in-us-ipo/">Crowdfund Insider</a></li>
+  <li>Q3 2026 adjusted net profit was R$271 million, up 157% in a year, with an 18.5% return on equity. <a href="https://www.financialcontent.com/article/gnwcq-2026-11-16-picpay-announces-third-quarter-2026-results">Q3 release</a></li>
+  <li>Loans more than 90 days late reached 10.7%, up from 6% a year earlier, while the loan book grew 88% to R$35 billion. <a href="https://www.suno.com.br/noticias/picpay-pics-acoes-caem-lucro-3t26-inadimplencia/">Suno</a>, <a href="https://neofeed.com.br/negocios/no-picpay-lucro-salta-157-e-carteira-de-credito-atinge-r-35-bilhoes/">NeoFeed</a></li>
+  <li>PicPay now writes off bad personal loans after 120 days instead of 360. That cut its 2026 adjusted profit outlook from R$1.06 billion to R$733 million, and the shares fell about 30% in a day. <a href="https://melhorinvestimento.net/noticias/lucro-do-picpay-3t26">Melhor Investimento</a>, <a href="https://statusinvest.com.br/noticias/picpay-pics-queda-acao-mudanca-contabil-inadimplencia/">Status Invest</a></li>
+  <li>After that, Mizuho cut its price target to $8, using a P/E of 4, and RBC cut to $9. Both still rate it Outperform. <a href="https://www.investing.com/news/analyst-ratings/mizuho-cuts-picpay-stock-price-target-on-earnings-outlook-concerns-93CH-5038560">Mizuho</a>, <a href="https://www.investing.com/news/analyst-ratings/rbc-cuts-picpay-stock-price-target-on-margin-pressure-credit-risks-93CH-5033063">RBC</a></li>
+  <li>Economists surveyed by Brazil's central bank expect R$5.55 per dollar at the end of 2027 and R$5.60 in 2028. Later years are my own guess. <a href="https://www.infomoney.com.br/mercados/boletim-focus-projecoes-21122026/">InfoMoney</a></li>
+ </ul>
+ <p class="fine">The white line joins the 12 real prices I could find, so it skips the days between them. The daily wiggles after that are simulated and mean nothing by themselves; only the year-end prices come from the forecast. This page is not made by PicPay or Nasdaq, and it is not financial advice.</p>
+</section>
+<script>{
+const $=i=>document.getElementById(i),D=(y,m,d)=>Date.UTC(y,m-1,d),DAY=864e5,usd=v=>'$'+v.toFixed(2);
+const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const LAST=4.88,IPO=19,YEARS=[2027,2028,2029,2030,2031];
+const REAL=[[D(2026,1,29),19],[D(2026,2,23),15.61],[D(2026,6,15),10.82],[D(2026,8,24),10.9],[D(2026,9,15),9.69],[D(2026,10,30),7.1],[D(2026,11,9),7.3],[D(2026,11,20),5.02],[D(2026,11,30),5.86],[D(2026,12,4),5.19],[D(2026,12,11),5],[D(2026,12,15),LAST]];
+const ENDS=[D(2026,12,15),D(2027,12,31),D(2028,12,29),D(2029,12,31),D(2030,12,31),D(2031,12,19)];
+// ni: net profit, R$ billions. fx: reais per dollar. sh: shares, millions. pe: price / that year's earnings.
+const S={
+ rough:{name:'Goes badly',ni:[.35,.2,.4,.55,.7],fx:[6.2,6.5,6.7,6.9,7],sh:[135,180,188,194,200],pe:[7,10,6,4.8,4.6],
+  lead:'About a one in ten chance of ending here or lower. Bad loans keep rising and PicPay has to sell new shares while the price is low.',
+  t:['Late loans keep climbing past what PicPay planned for, and profit halves.','PicPay sells about 45 million new shares to rebuild its safety cushion. Existing owners are diluted.','Lending shrinks to the safest customers. Profit starts to recover from a very low base.','The app is still popular, but it earns little from each user.','A small, stable lender that investors have mostly stopped following.']},
+ base:{name:'My call',ni:[1.05,1.3,1.55,1.8,2],fx:[5.55,5.6,5.75,5.9,6.05],sh:[134,138,142,146,150],pe:[4.5,4.8,5,5.2,5.5],
+  lead:'PicPay survives its bad-loan problem and nearly triples its profit, but investors never fully trust it again, so the P/E stays low.',
+  t:['The write-off hit drops out and profit passes R$1 billion. Late loans settle near 9%, so the shares only recover part of the fall.','Lower Brazilian interest rates make funding cheaper. PicPay lends more slowly and mostly against salaries and other security.','Insurance, investments and business accounts bring in more income that does not depend on lending.','Growth slows as Nubank, Mercado Pago and the big banks fight for the same customers.','Profit reaches R$2 billion. The business is far bigger than at the IPO, but a weaker real and extra shares hold the dollar price back.']},
+ strong:{name:'Goes really well',ni:[1.4,1.9,2.4,2.8,3.2],fx:[5.4,5.4,5.45,5.5,5.6],sh:[132,134,136,138,140],pe:[5,5.8,6.4,6.8,7],
+  lead:'About a one in eight chance of ending here or higher. The new write-off rule turns out to be a one-time clean-up, and trust comes back.',
+  t:['Bad loans peak early in the year and profit nearly doubles.','Interest rates fall faster than expected, and the shares close in on the IPO price.','The shares finish a year above the $19 IPO price for the first time.','PicPay becomes the main bank account for many more of its users.','Profit passes R$3 billion and investors pay a P/E of 7, still well below what they pay for faster growers.']}};
+const KEYS={ni:['Net profit in 2031',.2,5,.05,v=>'R$'+v.toFixed(2)+' billion'],pe:['P/E investors pay',2,15,.1,v=>v.toFixed(1)],sh:['Shares outstanding',125,260,1,v=>v.toFixed(0)+' million'],fx:['Reais per dollar',4,9,.05,v=>'R$'+v.toFixed(2)]};
+const RANGES={'1M':30.4,'6M':183,'1Y':365,'5Y':1830,'Max':1e5};
+const end=p=>Object.fromEntries(Object.keys(KEYS).map(k=>[k,S[p][k][4]]));
+let st={p:'base',r:'Max',v:end('base')},pts=[],view=[],geo,cur=-1;
+// one fixed random series, reused for every scenario, pinned to zero at each year end
+let seed=2031;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+ gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+const NOISE=ENDS.slice(1).map((b,i)=>{const d=[];for(let t=ENDS[i]+DAY;t<=b;t+=DAY)if(new Date(t).getUTCDay()%6)d.push(t);let s=0;const w=d.map(()=>s+=gauss()*.018);return d.map((t,j)=>[t,w[j]-s*(j+1)/d.length])});
+const model=()=>YEARS.map((y,i)=>{const o={y};for(const k in KEYS)o[k]=S[st.p][k][i]*(st.v[k]/S[st.p][k][4])**((i+1)/5);o.eps=o.ni*1000/o.fx/o.sh;o.price=o.eps*o.pe;return o});
+const custom=()=>Object.keys(KEYS).some(k=>Math.abs(st.v[k]-S[st.p][k][4])>1e-6);
+// my range: median is "My call", downside spread .58 a year, upside .335
+const DN=.58,UP=.335,cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/2.5066283*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+const MINE=S.base.ni.map((n,i)=>n*1000/S.base.fx[i]/S.base.sh[i]*S.base.pe[i]);
+const below=x=>{const l=Math.log(x/MINE[4]);return cdf(l/((l<0?DN:UP)*Math.sqrt(5)))};
+const FAN=ENDS.flatMap((e,i)=>i===5?[[e,i,0]]:Array.from({length:8},(_,j)=>[e+(ENDS[i+1]-e)*j/8,i,j/8])).map(([t,i,f])=>{const a=[LAST,...MINE],m=a[i]*((a[i+1]||a[i])/a[i])**f,s=1.2816*Math.sqrt((t-ENDS[0])/(ENDS[5]-ENDS[0])*5);return[t,m*Math.exp(-DN*s),m*Math.exp(UP*s)]});
+
+function draw(){
+ const svg=$('chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const E=ENDS[5],from=E-RANGES[st.r]*DAY,long=st.r==='Max'||st.r==='5Y',real=st.r==='Max'?REAL:st.r==='5Y'?REAL.slice(-1):[];
+ view=[...real.map(p=>[...p,1]),...pts.filter(p=>p[0]>=from).map(p=>[...p,0])];
+ const x0=view[0][0],vals=view.map(p=>p[1]),fanTop=long?FAN[FAN.length-1][2]:0;
+ let hi=Math.max(...vals,fanTop),lo=long?0:Math.min(...vals),pad=long?0:(hi-lo)*.15;hi+=long?hi*.04:pad;lo=Math.max(0,lo-pad);
+ const raw=(hi-lo)/5,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw);
+ const L=2,R=W-52,T=14,B=H-30,X=t=>L+(t-x0)/(E-x0)*(R-L),Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ const path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ let s='';const dec=step%1?2:0;
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<path d="M${L} ${Y(v)}H${R}" stroke="var(--grid)"/><text x="${R+8}" y="${Y(v)+4}">$${v.toFixed(dec)}</text>`;
+ const ticks=[];if(long){for(let y=2026;y<=2031;y++)ticks.push([D(y,y===2026?1:1,y===2026&&st.r==='Max'?29:1),y])}else{const n=W<560?3:5;for(let i=0;i<n;i++){const t=x0+(E-x0)*i/n;ticks.push([t,new Date(t).toLocaleDateString('en-US',{month:'short',day:st.r==='1M'?'numeric':undefined,year:st.r==='1Y'&&W>=560?'numeric':undefined,timeZone:'UTC'})])}}
+ ticks.filter(t=>t[0]>=x0-1).forEach(t=>s+=`<text x="${X(t[0])}" y="${H-8}">${t[1]}</text>`);
+ if(long){
+  s+=`<path d="${path(FAN.map(p=>[p[0],p[2]]))}${path(FAN.map(p=>[p[0],p[1]]).reverse()).replace('M','L')}Z" fill="#fff" fill-opacity=".1"/>`;
+  s+=`<path d="M${L} ${Y(IPO)}H${R}" stroke="#ff9d8c"/>`;
+  s+=`<text class="l" x="${X(D(2027,3,1))}" y="${Y(IPO)+18}">IPO price $19</text>`;
+  const fx=X(D(2031,11,1));s+=`<text x="${fx}" y="${Y(pts[pts.length-1][1]>7?4.5:22)}" text-anchor="end">${W<560?'My 80% range':'80% chance it lands in this area'}</text>`}
+ if(st.r==='Max'){const x=X(ENDS[0]);s+=`<path d="M${x} ${T}V${B}" stroke="#ffffff80"/><text class="l" x="${x+8}" y="${T+12}">Forecast starts</text>`;
+  s+=`<path d="${path(REAL)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`+REAL.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${W<560?2:3}" fill="#fff"/>`).join('')}
+ const f=[...(long?[REAL[11]]:[]),...pts.filter(p=>p[0]>=from)];
+ s+=`<path d="${path(f)}" fill="none" stroke="var(--lime)" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(E)}" cy="${Y(pts[pts.length-1][1])}" r="5" fill="var(--lime)" stroke="var(--deep)" stroke-width="2"/>`;
+ s+=`<g id="cross"></g>`;svg.innerHTML=s;geo={X,Y,T,B,W};hover(-1)}
+function hover(i){cur=i;const tip=$('tip'),c=$('cross');if(i<0||!view[i]){tip.hidden=true;if(c)c.innerHTML='';return}
+ const p=view[i],x=geo.X(p[0]);c.innerHTML=`<path d="M${x} ${geo.T}V${geo.B}" stroke="#fff"/><circle cx="${x}" cy="${geo.Y(p[1])}" r="5" fill="#fff" stroke="var(--deep)" stroke-width="2"/>`;
+ tip.hidden=false;tip.innerHTML='<b></b><span></span>';tip.firstChild.textContent=usd(p[1]);tip.lastChild.textContent=day(p[0])+(p[2]?', real':', simulated');
+ tip.style.left=Math.max(0,Math.min(geo.W-tip.offsetWidth,x-tip.offsetWidth/2))+'px'}
+function render(){
+ const m=model(),e=m[4],c=custom(),a=[LAST,...m.map(o=>o.price)];
+ pts=NOISE.flatMap((d,i)=>d.map(([t,n],j)=>[t,a[i]*(a[i+1]/a[i])**((j+1)/d.length)*Math.exp(n)]));
+ $('price').textContent=usd(e.price);
+ const from=ENDS[5]-RANGES[st.r]*DAY,s0=st.r==='Max'?IPO:st.r==='5Y'?LAST:pts.find(p=>p[0]>=from)[1],ch=e.price/s0-1;
+ $('move').textContent=`${ch<0?'▼ Down':'▲ Up'} ${Math.abs(ch*100).toFixed(ch>-1&&Math.abs(ch)<.1?1:0)}% ${{'1M':'in a month','6M':'in six months','1Y':'in a year','5Y':'in five years','Max':'since the IPO'}[st.r]}`;
+ $('find').textContent=`${(e.price/LAST).toFixed(1)} times the December 2026 price of $4.88${c?', with your assumptions':''}`;
+ const yr=pts.filter(p=>p[0]>=ENDS[5]-365*DAY).map(p=>p[1]),cap=e.price*e.sh/1000;
+ $('stats').innerHTML=[['Market value',cap<1?'$'+(cap*1000).toFixed(0)+'M':'$'+cap.toFixed(2)+'B'],['Net profit, 2031','R$'+e.ni.toFixed(2)+'B'],['Earnings per share',usd(e.eps)],['P/E',e.pe.toFixed(1)],['Shares',e.sh.toFixed(0)+'M'],['52-week range',usd(Math.min(...yr))+' to '+usd(Math.max(...yr))]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+ $('lead').textContent=c?`You changed the numbers, so the prices below are yours. The story is still the one from "${S[st.p].name}".`:S[st.p].lead;
+ $('years').innerHTML=m.map((o,i)=>[o.y,usd(o.price),'R$'+o.ni.toFixed(2)+'B',o.pe.toFixed(1),S[st.p].t[i]]).map(r=>'<tr>'+r.map((v,i)=>`<td data-l="${['Year','Year-end price','Net profit','P/E','What I expect'][i]}">${v}</td>`).join('')+'</tr>').join('');
+ for(const b of document.querySelectorAll('#scen button'))b.setAttribute('aria-pressed',!c&&b.dataset.k===st.p);
+ for(const b of document.querySelectorAll('#range button'))b.setAttribute('aria-pressed',b.dataset.k===st.r);
+ for(const k in KEYS){$(k).value=st.v[k];$(k+'-out').textContent=KEYS[k][4](st.v[k])}
+ draw()}
+$('scen').innerHTML=Object.keys(S).map(k=>`<button type="button" data-k="${k}">${S[k].name}</button>`).join('');
+$('range').innerHTML=Object.keys(RANGES).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+$('sliders').innerHTML=Object.entries(KEYS).map(([k,a])=>`<div class="sl"><label for="${k}">${a[0]}<output id="${k}-out" for="${k}"></output></label><input type="range" id="${k}" min="${a[1]}" max="${a[2]}" step="${a[3]}"></div>`).join('');
+const o=[below(LAST),below(MINE[4])-below(LAST),below(IPO)-below(MINE[4]),1-below(IPO)];
+$('odds').innerHTML=[['Lower than the $4.88 it costs now','bad'],['$4.88 to '+usd(MINE[4]),''],[usd(MINE[4])+' to $19',''],['Above the $19 IPO price','']].map((r,i)=>`<div class="${r[1]}"><span>${r[0]}<b>${Math.round(o[i]*100)}%</b></span><i style="width:${o[i]*200}%"></i></div>`).join('');
+$('scen').onclick=e=>{const k=e.target.dataset.k;if(k){st.p=k;st.v=end(k);render()}};
+$('range').onclick=e=>{const k=e.target.dataset.k;if(k){st.r=k;render()}};
+$('sliders').oninput=e=>{st.v[e.target.id]=+e.target.value;render()};
+$('reset').onclick=()=>{st.p='base';st.v=end('base');render()};
+const near=x=>{let b=0;view.forEach((p,i)=>{if(Math.abs(geo.X(p[0])-x)<Math.abs(geo.X(view[b][0])-x))b=i});return b},ch=$('chart');
+for(const ev of['pointermove','pointerdown'])ch.addEventListener(ev,e=>hover(near(e.clientX-ch.getBoundingClientRect().left)));
+ch.addEventListener('pointerleave',()=>hover(-1));ch.addEventListener('blur',()=>hover(-1));
+ch.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();const n=Math.max(1,Math.round(view.length/60));hover(Math.max(0,Math.min(view.length-1,cur<0?view.length-1:cur+d*n)))}});
+const ro=new ResizeObserver(draw),hot=window.claude?.hot;
+const start=d=>{if(d&&S[d.p]&&RANGES[d.r]&&d.v)st=d;render();ro.observe(ch)};
+hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
