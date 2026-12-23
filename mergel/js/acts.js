@@ -8,10 +8,11 @@ import {hud,toast,meter,showKeys} from './hud.js';
 import {cars,kill} from './veh.js';
 import {act,say,down} from './people.js';
 import {law,setWanted,copNear} from './police.js';
-import {R,route} from './roads.js';
+import {R} from './roads.js';
 import {waterAt,floorAt} from './ground.js';
 import {confetti,splash} from './fx.js';
-import {run as runCar,calm,heavy} from './foes.js';
+import {calm,heavy} from './foes.js';
+import {trip} from './traffic.js';
 import {LOU,FIEN,NOL,BIBI,QUINT,DAS,BAR,GOON,LK,door,road,how,finder,race,STAR,OCH,TEAL,D2,spd,rel,pair,by,spot,kerb,back,host} from './cast.js';
 import {free} from './finds.js';
 import {deliver,wear,grid,BOAT} from './jobs.js';
@@ -43,7 +44,7 @@ export const m3={id:'m3',title:'Two wheels',who:'Bibi',look:LK.bibi,about:'Bibi 
  at:by('koerier'),start:back(by('koerier')),
  async run(m){const K=POI.koerier,b=host(m,m3);
   await m.talk(b,[[BIBI,'You are the one with the vlaai on the roof. That thing overtook me yesterday. It still hurts.'],[LOU,'Fien says you know everything that moves in this town.'],[BIBI,'I do. And something moves at night, for Mr Boreas. But I only tell people who can keep up.'],[LOU,'On that?'],[BIBI,'On that. First one back here asks the questions.']],{stay:true});
-  const{v,riv}=await grid(m,{veh:'scooter',x:K.x,z:K.z,n:2,top:[15.6,14.6],who:[LK.bibi],fresh:true});b.hide=true;m.endcut(v.a);law.off=true;showKeys(8);
+  const{v,riv}=await grid(m,{veh:'scooter',x:K.x,z:K.z,n:2,top:[14.8,13.6],who:[LK.bibi],fresh:true});b.hide=true;m.endcut(v.a);law.off=true;showKeys(8);
   const{pos}=await race(m,{pts:[[330,-886],[172,-806],[196,-660],[330,-650],[330,-520],[440,-470],[436,-650],[K.x,K.z]],rivals:riv,car:v,small:true,txt:'Race'});
   if(pos>1)m.fail(`Number ${pos}. Bibi has already told three people.`);b.hide=false;const c=m3.at();v.hb=1;v.thr=0;
   await m.wait(1);await m.fade(async()=>{leave(true);for(const r of riv)calm(r);const q=rel({x:c.x,z:c.z,a:c.a},2);me.x=q.x;me.z=q.z;me.y=c.y;cam.snap=true;});
@@ -59,7 +60,7 @@ export const m4={id:'m4',title:'The red one',who:'Bibi',look:LK.bibi,about:'The 
   await m.talk(b,[[BIBI,'There. The office with the shutters. And in front of it: the car.'],[LOU,'Where is Boreas?'],[BIBI,'At lunch. His lunch takes three hours.'],[LOU,'And those two?'],[BIBI,'They do not get lunch. That is why they look like that.']],{yaw:Math.atan2(-(car.z-me.z),car.x-me.x)});
   m.obj('Take the red Sjeng GT');m.follow(car,2.0,STAR,false);let seen=0;m.on('alarm',p=>{if(gs.includes(p)&&!seen++)m.chat([GOON,'Hé! Hands off!'],[BIBI,'They saw you. Run, or throw something.']);});
   await m.until(()=>me.car===car);m.clear();emit('caralarm',car);for(const g of gs)g.mad=true;law.off=false;law.cap=2;setWanted(2);
-  const G=POI.moor,q=road(G.x,G.z,main,0,60);m.chat([BIBI,'That is the alarm.'],[LOU,'I noticed the alarm.'],[BIBI,'So did the police. Shake them off and bring the car to De Moor in Wyck. He never asks anything.']);
+  const G=POI.moor4,q=road(G.x,G.z,main,0,60);m.chat([BIBI,'That is the alarm.'],[LOU,'I noticed the alarm.'],[BIBI,'So did the police. Shake them off and bring the car to De Moor in Bosscherveld. He never asks anything.']);
   m.target(q.x,q.z,{r:5});let hint=0,was=2;
   await m.until(()=>{if(law.lv!==was||!m._o){m._o=1;was=law.lv;m.obj(law.lv?'Lose the police and get to Garage De Moor':'Bring the GT to Garage De Moor');}
    if(me.car!==car||D2(q.x,q.z)>8||spd()>2.5)return false;if(law.lv&&copNear(me.x,me.z,60)&&W.t-law.seeT<2.5){if(W.t>hint){hint=W.t+6;m.chat([MOOR,'Not with the police behind you. Drive round the block.']);}return false;}return true;});
@@ -76,19 +77,18 @@ function handover(m){const barge=m.veh('barge',-300,-1552.6,-.055,{col:[.16,.24,
 export const m5={id:'m5',title:'Thursday',who:'Bibi',look:LK.bibi,about:'Follow the black car from the Gouvernement. Not too close, not too far.',pay:160,end:'Smile, please',
  at:kerb('m5',500,300),start:back(kerb('m5',500,300),1.2),
  async run(m){const b=host(m,m5),c=m5.at(),r=c.road;law.off=true;
-  const p1=road(494,392,main,1.2,90),pts=route(p1.x,p1.z,-316,-1482,'drive').pts,v=m.veh('sedan',p1.x,p1.z,p1.a,{col:[.05,.05,.06],hb:1,tough:.2,who:LK.goon(0),locked:true});
-  if(pts.length>2){const a=Math.atan2(-(pts[2][1]-pts[0][1]),pts[2][0]-pts[0][0]);if(Math.cos(a-v.a)<0)v.a=wrap(v.a+Math.PI);}
+  const p1=road(494,392,main,1.2,90),v=trip('sedan',p1.x,p1.z,-196,-1558,{col:[.05,.05,.06],v:{tough:.2,who:LK.goon(0),locked:true,hold:true,rush:true,nice:1,fast:1.35}});m.ents.push(v);
   const w=D.e_w[r.e]*.05-1.1,q=rel({x:r.x,z:r.z,a:r.a},7,w),mini=m.veh('mini',q.x,q.z,r.a,{col:[.93,.74,.18],hb:1});
   await m.talk(b,[[BIBI,'Black Regout 240, tinted windows. He is still inside, shaking hands.'],[LOU,'What is he doing at the Gouvernement?'],[BIBI,'Collecting permits. He has a folder for them.'],[LOU,'And I follow him in…'],[BIBI,'My mother’s car. It is yellow, nobody suspects yellow. Bring it back full.']]);
   if(W.hour>5&&W.hour<16.5||W.hour>20)await m.fade(async()=>{W.hour=16.6;await new Promise(z=>setTimeout(z,300));});
   m.obj('Get into a car');m.follow(mini,2.1,STAR,false);await m.until(()=>me.car&&me.car!==v&&!me.car.s.boat);m.clear();showKeys(8);
-  let go=true;runCar(v,pts,{top:14.2,hold:()=>!go});m.obj('Follow the black Regout. Stay out of its mirrors');m.follow(v,2.2,OCH);
+  v.hold=false;m.obj('Follow the black Regout. Stay out of its mirrors');m.follow(v,2.2,OCH);
   const tell=lines(m,[[.05,[BIBI,'He drives like somebody who owns the road.'],[LOU,'Does he?'],[BIBI,'Parts of it.']],[.34,[BIBI,'Fien says he offered for the bakery again. With a cake.'],[LOU,'He sent Fien a cake?'],[BIBI,'A bought one.']],[.62,[LOU,'He is heading for the harbour.'],[BIBI,'’t Bassin. It used to be full of barges with coal and marl. Now it is terraces, and one barge that never orders anything.']]]);
-  let sus=0,far=0,st=0;await m.until(dt=>{const d=D2(v.x,v.z),k=v.foe?v.foe.i/v.foe.pts.length:1;tell(k);
+  let sus=0,far=0;await m.until(dt=>{const d=D2(v.x,v.z),k=Math.min(1,v.trip.run/v.trip.len);tell(k);v.fast=d>135?.5:d>90?.85:d<14?1.6:1.35;
    if(d<17&&spd()>1)sus+=dt*(d<9?.42:.17);else if(d>23)sus-=dt*.13;sus=cl(sus,0,1);if(d>165)far+=dt;else far=Math.max(0,far-dt*2);
    far>.4?meter('Losing the car',1-far/9,true):meter('Suspicion',sus,sus>.6);if(sus>=1)m.fail('The driver looked in the mirror once too often.');if(far>9)m.fail('Gone. Somewhere in Maastricht drives a black car.');if(v.dead||v.sink)m.fail('Follow the car, not hit it.');
-   if(v.touch>W.t-.1&&me.car&&d<7)sus+=dt*1.5;if(Math.abs(v.u||0)<.8)st+=dt;else st=0;return!v.foe||v.foe.done||k>.985||st>25;});
-  meter(null);calm(v);m.clear();const H=handover(m),n=free(-262,-1592.5,{r:.5})||{x:-262,z:-1592.5};m.chat([LOU,'They stopped at the harbour. I am getting out.'],[BIBI,'North quay. Pretend to look at the water.']);
+   if(v.touch>W.t-.1&&me.car&&d<7)sus+=dt*1.5;return v.trip.done||Math.hypot(v.x-v.trip.x,v.z-v.trip.z)<14;});
+  meter(null);v.hold=true;m.clear();const H=handover(m),n=free(-262,-1592.5,{r:.5})||{x:-262,z:-1592.5};m.chat([LOU,'They stopped at the harbour. I am getting out.'],[BIBI,'North quay. Pretend to look at the water.']);
   await m.go(n.x,n.z,'Go to the north quay on foot',{in:'foot',r:2.2});
   m.obj('Photograph the crates, the barge and Boreas');const yaw=Math.atan2(-(-1545-me.z),-298-me.x);
   await finder(m,{from:()=>[me.x,me.y+1.62,me.z],yaw:yaw+.35,pitch:-.03,fov:40,max:7,verb:'Hold still',hint:'Find the crates, the barge and Boreas',hold:.7,targets:[{...H.crate,n:'crates',r:.09,min:2.2},{x:H.barge.x+17,y:H.barge.y+1.8,z:H.barge.z,n:'barge',r:.12,min:1.6},{x:H.bar.x,y:H.bar.y+1.5,z:H.bar.z,n:'Boreas',r:.09,min:2.6}],

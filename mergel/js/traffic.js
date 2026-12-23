@@ -4,7 +4,7 @@ import {U,glows,lights,G} from './gfx.js';
 import {Inst} from './kit.js';
 import {coach} from './cars.js';
 import {edgeAt,floorAt,waterAt,SINK} from './ground.js';
-import {R,Path,DRIVE,BIKE,nearest,okDir,other,from,LIMIT} from './roads.js';
+import {R,Path,DRIVE,BIKE,nearest,route,okDir,other,from,LIMIT} from './roads.js';
 import {ray} from './phys.js';
 import {cars,mk,kill,VT,inVeh} from './veh.js';
 import {phase,hash} from './props.js';
@@ -38,30 +38,34 @@ function think(v,peds,pl){const P=v.path,s=v.s,B=s.L>7?3.0:4.2,u=v.u,look=u*u/(2
     const cx=v.x+Math.cos(v.a)*look*.5,cz=v.z-Math.sin(v.a)*look*.5,rr=look*.5+8;
     const chk=(c,test,sp)=>{for(let k=0;k<m;k++)if(test(smp[k*2],smp[k*2+1])){const g=k*3.0+.5;const w=Math.sqrt(sp*sp+2*B*Math.max(0,g-1.4));if(w<vm){vm=w;if(g<8)bl=c;}if(g<1.6&&sp<.5){stop=Math.min(stop,0);why=3;bl=c;}return;}};
     for(const c of cars){if(c===v||Math.abs(c.x-cx)>rr+c.s.L||Math.abs(c.z-cz)>rr+c.s.L||Math.abs(c.y-v.y)>3)continue;if(c.s.ped&&s.ped&&c.ctl==='path')continue;if(c.ctl==='path'&&Math.cos(c.a-v.a)<-.75){const dx=c.x-v.x,dz=c.z-v.z,fw=dx*Math.cos(v.a)-dz*Math.sin(v.a);if(fw>-4&&fw<26&&Math.abs(dx*Math.sin(v.a)+dz*Math.cos(v.a))<2.9)v.sqT=c.s.ped||s.ped?.3:.75;continue;}const f=Math.cos(v.a)*c.vx-Math.sin(v.a)*c.vz;chk(c,(x,z)=>inVeh(c,x,z,hw),Math.max(0,f));}
-    if(!v.rush)for(const p of peds){if(p.off||Math.abs(p.x-cx)>rr||Math.abs(p.z-cz)>rr||Math.abs(p.y-v.y)>2.5)continue;chk(p,(x,z)=>(x-p.x)**2+(z-p.z)**2<(hw+.45)**2,0);}
+    if(!v.rush||v.trip)for(const p of peds){if(p.off||Math.abs(p.x-cx)>rr||Math.abs(p.z-cz)>rr||Math.abs(p.y-v.y)>2.5)continue;chk(p,(x,z)=>(x-p.x)**2+(z-p.z)**2<(hw+.45)**2,0);}
     if(pl&&!pl.car&&Math.abs(pl.x-cx)<rr&&Math.abs(pl.z-cz)<rr&&Math.abs(pl.y-v.y)<2.5)chk(pl,(x,z)=>(x-pl.x)**2+(z-pl.z)**2<(hw+.6)**2,0);}
-  if(stop<1e8)vm=Math.min(vm,stop<.4?0:Math.sqrt(2*B*Math.max(0,stop-.3)));v.vt=vm;v.why=why;v.block=bl;
+  if(stop<1e8)vm=Math.min(vm,stop<.4?0:Math.sqrt(2*B*Math.max(0,stop-.3)));if(v.hold)vm=0;v.vt=vm;v.why=why;v.block=bl;
   // indicator
   const q=P.p[Math.min(P.p.length-1,P.i+6)];v.ind=0;if(q&&!s.two){P.at(s.wb,p1);P.at(s.wb+16,p2);const t=wrap(Math.atan2(-p2.dz,p2.dx)-Math.atan2(-p1.dz,p1.dx));if(t>.5)v.ind=-1;else if(t<-.5)v.ind=1;}}
 let sT=0;
 export function trafficUpdate(dt,q,peds,pl){
-  for(let i=cars.length-1;i>=0;i--){const v=cars[i];if(v.keep||v.pl)continue;const d=Math.hypot(v.x-W.px,v.z-W.pz);
-    if(v.s.boat)continue;const lim=v.ctl==='path'?(v.s.ped?150:235):v.ctl==='cop'?1e9:260;if(d>lim||d>120&&v.ctl==='path'&&!inView(v.x,v.z,10)){if(v.parked!==undefined&&!v.moved)W.unpark&&W.unpark(v);kill(v);continue;}
-    if(v.sink>7||v.dead&&v.age>30&&d>60&&!inView(v.x,v.z)){kill(v);continue;}
+  for(let i=cars.length-1;i>=0;i--){const v=cars[i];if(v.pl||v.s.boat||v.keep&&!v.trip)continue;const d=Math.hypot(v.x-W.px,v.z-W.pz);
+    if(!v.keep){const lim=v.ctl==='path'?(v.s.ped?150:235):v.ctl==='cop'?1e9:260;if(d>lim||d>120&&v.ctl==='path'&&!inView(v.x,v.z,10)){if(v.parked!==undefined&&!v.moved)W.unpark&&W.unpark(v);kill(v);continue;}
+    if(v.sink>7||v.dead&&v.age>30&&d>60&&!inView(v.x,v.z)){kill(v);continue;}}
     if(v.ctl==='hit'){v.thr=0;v.hb=1;v.st=0;if(v.dead||v.sink){v.ctl=null;v.lamp=0;emit('bail',v);continue;}if(W.t-v.hitT>2.4&&Math.hypot(v.vx,v.vz)<.5)rejoin(v);continue;}
     if(v.ctl!=='path')continue;
     v.tk-=dt;if(v.tk<=0){v.tk=.1;think(v,peds,pl);}
     const B=v.s.L>7?2.0:v.s.ped?1.2:2.6*(v.fast||1);const dv=v.vt-v.u;const a=dv>0?Math.min(B,dv*3):Math.max(v.why===3||v.block?-9:-6.5,dv*4);v.ax+=(a-v.ax)*Math.min(1,dt*8);v.brk=a<-1.2&&v.u>.3||v.u<.3&&v.vt<.3?1:0;v.u=Math.max(0,v.u+a*dt);
     if(v.u<.4){v.wait+=dt;if(v.why!==1){if(v.block&&v.wait>2.5&&!(v.hk>W.t)){v.hk=W.t+3+rnd()*4;if(v.block===pl||v.block===(pl&&pl.car)||rnd()<.12){v.horn=.35;emit('honk',v);}}
-          if(v.wait>9&&v.block!==pl&&v.block!==(pl&&pl.car)){v.ghost=W.t+3.5;v.wait=4;}if(v.wait>5&&!inView(v.x,v.z,15)&&d>70){kill(v);continue;}}}else if(v.u>1.5)v.wait=0;
-    if(v.horn>0)v.horn-=dt;pose(v,dt);if(v.path.end&&v.path.i>=v.path.p.length-3){if(v.onEnd)v.onEnd(v);else{v.vt=0;if(!inView(v.x,v.z)||v.wait>4)kill(v);}}}
+          if(v.wait>9&&v.block!==pl&&v.block!==(pl&&pl.car)){v.ghost=W.t+3.5;v.wait=4;}if(v.wait>5&&!v.keep&&!inView(v.x,v.z,15)&&d>70){kill(v);continue;}}}else if(v.u>1.5)v.wait=0;
+    if(v.horn>0)v.horn-=dt;if(v.trip)v.trip.run+=v.u*dt;pose(v,dt);if(v.path.end&&v.path.i>=v.path.p.length-3){if(v.onEnd)v.onEnd(v);else if(v.trip){v.trip.done=true;v.vt=0;v.hold=true;}else{v.vt=0;if(!inView(v.x,v.z)||v.wait>4)kill(v);}}}
   sT-=dt;if(sT>0)return;sT=.12;let nc=0,nb=0;for(const v of cars)if(v.ctl==='path'||v.ctl==='hit'){if(v.s.ped)nb++;else nc++;}
   const nt=W.hour<6||W.hour>23?.35:W.hour<7.5||W.hour>20?.7:1;
   for(let k=0;k<3;k++){const bike=nb<q.bikes*nt*(W.winter?.5:1)&&(k===1);if(!bike&&nc>=q.traffic*nt)continue;const p=spot(bike?45:70,bike?120:190,bike?(e=>BIKE.ok(e)&&D.e_c[e]>=4):(e=>R.drive(e)&&R.main(D.e_a[e])&&(D.e_c[e]!==8||rnd()<.05)&&(D.e_c[e]<5||rnd()<.45)));if(!p)continue;if(seen(p.x,p.y,p.z,p.d)&&(p.d<150||bike))continue;
     const w=rnd()<.5?p.e+1:-(p.e+1),ww=bike||okDir(w)?w:-w;let free=true;for(const c of cars)if((c.x-p.x)**2+(c.z-p.z)**2<(bike?25:240)){free=false;break;}if(!free)continue;const t=bike?(rnd()<.10?'bakfiets':'bike'):pickType(p.e);if((t==='bus'||t==='truck')&&D.e_w[p.e]<55)continue;const u=ww>0?p.s:D.e_len[p.e]-p.s;const v=onPath(t,ww,u,{u:bike?4:Math.min(LIMIT[D.e_c[p.e]],D.e_sp[p.e]?D.e_sp[p.e]/3.6:20)*.7});if(t==='police')v.col=[.86,.87,.88];if(t==='taxi')v.col=[.12,.12,.13];if(t==='bus')v.col=[.70,.16,.14];}
 }
+/** somebody who drives from one place to another like everybody else. v.trip: {x,z,len,run,done}; v.hold keeps it waiting */
+export function trip(t,x,z,gx,gz,o={}){const r=route(x,z,gx,gz,'drive');if(!r)return null;const w=r.edges[0],v=onPath(t,w,w>0?r.A.s:D.e_len[r.A.e]-r.A.s,{route:r.edges.slice(1),u:0,col:o.col,v:{keep:true,...o.v}});v.trip={x:gx,z:gz,len:r.len,run:0,done:false};return v;}
 /** knocked off its lane: find the way back */
-export function rejoin(v,goal){const n=nearest(v.x,v.z,e=>(v.s.ped?BIKE.ok(e):R.drive(e)&&R.main(D.e_a[e])),40);if(!n){v.ctl=null;emit('bail',v);return false;}const hx=Math.cos(v.a),hz=-Math.sin(v.a),dot=hx*n.dx+hz*n.dz;let w=dot>=0?n.e+1:-(n.e+1);if(!v.s.ped&&!okDir(w))w=-w;const P=new Path(w,w>0?n.s:D.e_len[n.e]-n.s,rnd,null,v.s.ped?BIKE:DRIVE);P.goal=goal||null;P.ensure(25);P.at(0,p0);P.at(v.s.wb,p1);const a=Math.atan2(-(p1.z-p0.z),p1.x-p0.x);v.ox=v.x-(p0.x+p1.x)/2;v.oz=v.z-(p0.z+p1.z)/2;v.oa=wrap(v.a-a);v.path=P;v.ctl='path';v.u=0;v.vt=0;v.wait=0;v.gave=0;v.tk=0;v.hb=0;if(Math.abs(v.oa)>2.2)v.oa*=.99;return true;}
+export function rejoin(v,goal){if(v.trip&&!v.trip.done){const r=route(v.x,v.z,v.trip.x,v.trip.z,'drive',v.y);if(r){const w=r.edges[0];return resume(v,new Path(w,w>0?r.A.s:D.e_len[r.A.e]-r.A.s,rnd,r.edges.slice(1)));}}
+  const n=nearest(v.x,v.z,e=>(v.s.ped?BIKE.ok(e):R.drive(e)&&R.main(D.e_a[e])),40);if(!n){v.ctl=null;emit('bail',v);return false;}const hx=Math.cos(v.a),hz=-Math.sin(v.a),dot=hx*n.dx+hz*n.dz;let w=dot>=0?n.e+1:-(n.e+1);if(!v.s.ped&&!okDir(w))w=-w;const P=new Path(w,w>0?n.s:D.e_len[n.e]-n.s,rnd,null,v.s.ped?BIKE:DRIVE);P.goal=goal||null;return resume(v,P);}
+function resume(v,P){P.ensure(25);P.at(0,p0);P.at(v.s.wb,p1);const a=Math.atan2(-(p1.z-p0.z),p1.x-p0.x);v.ox=v.x-(p0.x+p1.x)/2;v.oz=v.z-(p0.z+p1.z)/2;v.oa=wrap(v.a-a);v.path=P;v.ctl='path';v.u=0;v.vt=0;v.wait=0;v.gave=0;v.tk=0;v.hb=0;if(Math.abs(v.oa)>2.2)v.oa*=.99;return true;}
 // ---------- trains on the real track
 export const rail={p:[],s:[],L:0,stop:0,trains:[]};let cI,eI;
 export function initRail(){const nN=D.n_x.length,adj=new Map();for(let e=0;e<D.e_n.length;e++)if(D.e_c[e]===15)for(const w of[e+1,-(e+1)]){const n=from(w);let l=adj.get(n);if(!l)adj.set(n,l=[]);l.push(w);}

@@ -8,7 +8,7 @@ import {hud,toast,meter,showKeys,card} from './hud.js';
 import {cars,kill} from './veh.js';
 import {act,say,down,peds,flee} from './people.js';
 import {law,setWanted} from './police.js';
-import {R,route} from './roads.js';
+import {R,route,lane} from './roads.js';
 import {floorAt,waterAt} from './ground.js';
 import {confetti,puff,dust} from './fx.js';
 import {chase,run as runCar,calm,heavy} from './foes.js';
@@ -116,7 +116,7 @@ export const m12={id:'m12',title:'Marl',who:'Wachtmeester Dassen',look:LK.das,id
  async run(m){const d=host(m,m12),r=road(-638,-88,main,1.1,80);law.off=true;const v=m.veh('police',r.x,r.z,r.a,{col:[.86,.87,.88],hb:1,tough:.35});
   await m.talk(d,[[DAS,'A false signature, a truck full of stolen fossils, and a drill for the oldest cellar in town.'],[LOU,'Is it enough?'],[DAS,'It is enough for a form. The form takes six weeks.'],[LOU,'He leaves tonight.'],[DAS,'Then I am going to look at this tree for a while. It is a very interesting tree. My car is behind you. The key is where the key always is.'],[LOU,'In the ignition.']]);
   me.vlaai=Math.max(me.vlaai,8);me.item='vlaai';m.guard(()=>v.dead||v.sink,'That was Dassen’s car. There will be forms.');await m.board(v,'Take Dassen’s car');v.siren=1;showKeys(8);
-  const pts=route(v.x,v.z,...END,'drive').pts;let i0=1,acc=0;while(i0<pts.length-2&&acc<130){acc+=Math.hypot(pts[i0][0]-pts[i0-1][0],pts[i0][1]-pts[i0-1][1]);i0++;}
+  const pts=lane(route(v.x,v.z,...END,'drive'));let i0=1,acc=0;while(i0<pts.length-2&&acc<130){acc+=Math.hypot(pts[i0][0]-pts[i0-1][0],pts[i0][1]-pts[i0-1][1]);i0++;}
   const p0=pts[i0],p1=pts[i0+1],a0=Math.atan2(-(p1[1]-p0[1]),p1[0]-p0[0]),x=m.veh('suv',p0[0],p0[1],a0,{col:[.05,.05,.06],who:LK.bar,tough:.04,locked:true});let go=false;runCar(x,pts.slice(i0),{top:20.5,rubber:62,hold:()=>!go});
   m.obj('Catch up with the Baron');m.follow(x,2.7,STAR);m.chat([DAS,'Black Louwberg, just past the park. And Lou? The big button is the siren.'],[LOU,'I found it.'],[DAS,'Everybody has found it. I can hear it from here.']);
   const tell=story(m,[[.24,[BAR,'You again! Do you know what that hill is worth?'],[LOU,'Ask the owls.']],[.5,[DAS,'He is going up the Observantenweg. There is nothing there. Trees. A monastery.'],[LOU,'And a door that is not on the map.']],[.8,[QUINT,'Lou? If you are near the quarry: please do not touch the walls. They are older than everybody.']]]);let far=0;

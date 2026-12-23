@@ -1,13 +1,14 @@
 // The street network as a graph: lane positions, routes (A*), random driving and walking paths.
 import {D,terrain} from './data.js';
 import {edgeAt,SINK} from './ground.js';
+import {SHUT} from './shut.js';
 export const R={};                 // adjacency etc.
 const DRV=new Uint8Array(16);for(let i=0;i<9;i++)DRV[i]=1;
 const WALKC=new Set([4,5,6,7,8,9,10,12,13,14,3,2]),BIKEC=new Set([3,4,5,6,7,8,11,2]);
 export const LIMIT=[27,24,14,14,13.5,9,5,10,5,4,3,5,4,2,5,20];      // metres per second by class
 export function initRoads(){const nE=D.e_n.length,nN=D.n_x.length;const c=new Uint32Array(nN+1);for(let e=0;e<nE;e++){c[D.e_a[e]+1]++;c[D.e_b[e]+1]++;}for(let i=0;i<nN;i++)c[i+1]+=c[i];const f=c.slice(),adj=new Int32Array(c[nN]);for(let e=0;e<nE;e++){adj[f[D.e_a[e]]++]=e+1;adj[f[D.e_b[e]]++]=-(e+1);}   // sign = direction leaving the node
   R.o=c;R.adj=adj;R.nx=i=>D.x0+D.n_x[i]*.1;R.nz=i=>-(D.y0+D.n_y[i]*.1);
-  R.drive=e=>DRV[D.e_c[e]]&&!(D.e_fl[e]&1);R.walk=e=>WALKC.has(D.e_c[e]);R.bike=e=>BIKEC.has(D.e_c[e])||D.e_c[e]===11;
+  R.drive=e=>DRV[D.e_c[e]]&&!(D.e_fl[e]&1)&&!SHUT.has(e);R.walk=e=>WALKC.has(D.e_c[e])&&!SHUT.has(e);R.bike=e=>BIKEC.has(D.e_c[e])&&!SHUT.has(e);
   // keep to the big connected part of the driving network, so nobody gets lost in a courtyard
   const comp=new Int32Array(nN).fill(-1),size=[];for(let s=0;s<nN;s++){if(comp[s]>=0)continue;const k=size.length;let q=[s],cnt=0;comp[s]=k;while(q.length){const n=q.pop();cnt++;for(let j=c[n];j<c[n+1];j++){const w=adj[j],e=Math.abs(w)-1;if(!R.drive(e))continue;const m=w>0?D.e_b[e]:D.e_a[e];if(comp[m]<0){comp[m]=k;q.push(m);}}}size.push(cnt);}
   let best=0;size.forEach((v,i)=>{if(v>size[best])best=i;});R.main=n=>comp[n]===best;
@@ -53,6 +54,8 @@ export class Path{
   /** point k metres ahead (or behind, negative) */
   at(m,o){const P=this.p;let i=Math.min(this.i,P.length-1),t=this.t+m;while(t<0&&i>0){i--;t+=Math.hypot(P[i+1].x-P[i].x,P[i+1].z-P[i].z);}for(;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b.x-a.x,b.z-a.z)||1e-4;if(t<=l||i===P.length-2){const q=Math.max(-3,Math.min(3,t/l));o.x=a.x+(b.x-a.x)*q;o.z=a.z+(b.z-a.z)*q;o.y=a.y+(b.y-a.y)*Math.max(0,Math.min(1,q));o.dx=(b.x-a.x)/l;o.dz=(b.z-a.z)/l;o.k=i;o.p=q<.5?a:b;return o;}t-=l;}const a=P[P.length-1];o.x=a.x;o.z=a.z;o.y=a.y;o.k=P.length-1;o.p=a;return o;}
 }
+/** the right hand lane along a route() as points [x,z], corners rounded */
+export function lane(r,rnd=.3){const e=r.edges,P=new Path(e[0],e[0]>0?r.A.s:D.e_len[r.A.e]-r.A.s,()=>rnd,e.slice(1));for(let g=0;g<1500&&P.grow();g++);const q=P.p;let b=q.length-1,bd=1e9;for(let k=q.length-1;k>0&&q[k].w===e[e.length-1];k--){const d=Math.hypot(q[k].x-r.B.x,q[k].z-r.B.z);if(d<bd){bd=d;b=k;}}const o=[];for(let k=0;k<=b;k++){const l=o[o.length-1];if(!l||Math.hypot(l[0]-q[k].x,l[1]-q[k].z)>2.2)o.push([q[k].x,q[k].z]);}if(o.length<2)o.push([r.B.x,r.B.z]);return o;}
 // ---- A* over nodes
 class Heap{constructor(){this.a=[];}push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=k)break;a[i]=a[p];i=p;}a[i]=[k,v];}pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){let i=0;for(;;){let c=i*2+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[c][0]>=l[0])break;a[i]=a[c];i=c;}a[i]=l;}return t;}}
 const COST=[.55,.6,.7,.75,.8,1.15,1.6,1.1,1.9,2.2,2.6,2.2,3,8,3,99];

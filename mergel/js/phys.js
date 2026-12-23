@@ -1,7 +1,7 @@
 // Collision world: every exposed wall in a spatial hash, plus trees, lamps, street furniture and parked cars.
 import {D,terrain} from './data.js';
 import {flora,KIND} from './flora.js';
-import {P,SOLID,kindName,carType,wallSegs} from './props.js';
+import {P,SOLID,kindName,carType,carGround,wallSegs} from './props.js';
 import {SPEC} from './cars.js';
 import {passages,extraWalls} from './landmarks.js';
 import {decks,deckH,wallTop,SINK} from './ground.js';
@@ -33,9 +33,9 @@ export function contacts(x,z,r,y,h,step=.45,parked=true){HIT.n=0;
       t=t<0?0:t>1?1:t;const cx=px-dx*t,cz=pz-dz*t,d=cx*cx+cz*cz;if(d<R*R){const l=Math.sqrt(d)||1e-3;put(cx/l,cz/l,R-l,0,i);}}}
   const circ=(px,pz,R,k,id)=>{const cx=x-px,cz=z-pz,d=cx*cx+cz*cz,s=r+R;if(d<s*s){const l=Math.sqrt(d)||1e-3;put(cx/l,cz/l,s-l,k,id);}};
   flora.grid.each(x,z,r+.8,i=>{const k=D.t_k[i];if(k===5||flora.gone.has(i))return;if(y>flora.y[i]+3||y<flora.y[i]-3)return;circ(flora.x[i],flora.z[i],Math.max(.09,.021*KIND[k][0]*D.t_s[i]*.01),1,i);});
-  P.lg.each(x,z,r+.4,i=>{if(P.dead.has('l'+i))return;circ(D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),.13,2,i);});
-  P.fg.each(x,z,r+2.2,i=>{if(P.dead.has(i))return;const s=SOLID[kindName(i)];if(!s||!s[0])return;const px=D.x0+D.f_x[i]*.1,pz=-(D.y0+D.f_y[i]*.1);if(y>terrain(px,pz)+s[1]-.15)return;circ(px,pz,(D.f_k[i]===28?Math.max(.8,D.f_v[i]*.1):s[0]),3,i);});
-  if(parked)P.cg.each(x,z,r+3.2,i=>{if(P.carGone.has(i))return;const px=D.x0+D.c_x[i]*.1,pz=-(D.y0+D.c_y[i]*.1),a=D.c_a[i]/256*Math.PI*2,s=SPEC[carType(i)];boxHit(x,z,r,px,pz,a,s.L/2-.12,s.W/2-.03,4,i);});
+  P.lg.each(x,z,r+.4,i=>{if(P.dead.has('l'+i))return;const px=D.x0+D.l_x[i]*.1,pz=-(D.y0+D.l_y[i]*.1),g=terrain(px,pz);if(y>g+4||y<g-2.5)return;circ(px,pz,.13,2,i);});
+  P.fg.each(x,z,r+2.2,i=>{if(P.dead.has(i))return;const s=SOLID[kindName(i)];if(!s||!s[0])return;const px=D.x0+D.f_x[i]*.1,pz=-(D.y0+D.f_y[i]*.1);const g=terrain(px,pz);if(y>g+s[1]-.15||y<g-2.5)return;circ(px,pz,(D.f_k[i]===28?Math.max(.8,D.f_v[i]*.1):s[0]),3,i);});
+  if(parked)P.cg.each(x,z,r+3.2,i=>{if(P.carGone.has(i))return;const px=D.x0+D.c_x[i]*.1,pz=-(D.y0+D.c_y[i]*.1),a=D.c_a[i]/256*Math.PI*2,s=SPEC[carType(i)];if(Math.abs(carGround(i,px,pz)-y)>1.9)return;boxHit(x,z,r,px,pz,a,s.L/2-.12,s.W/2-.03,4,i);});
   return HIT.n;}
 /** circle against an oriented box with rounded result */
 export function boxHit(x,z,r,px,pz,a,hl,hw,k,id){const c=Math.cos(a),s=Math.sin(a),dx=x-px,dz=z-pz,u=dx*c-dz*s,v=dx*s+dz*c;const cu=u<-hl?-hl:u>hl?hl:u,cv=v<-hw?-hw:v>hw?hw:v;let ou=u-cu,ov=v-cv,d=ou*ou+ov*ov;if(d>r*r)return false;let l,pen;if(d<1e-8){const a1=hl-Math.abs(u),b1=hw-Math.abs(v);if(a1<b1){ou=Math.sign(u)||1;ov=0;pen=a1+r;}else{ou=0;ov=Math.sign(v)||1;pen=b1+r;}}else{l=Math.sqrt(d);ou/=l;ov/=l;pen=r-l;}put(ou*c+ov*s,-ou*s+ov*c,pen,k,id);return true;}

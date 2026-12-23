@@ -13,7 +13,7 @@ import {initRoads} from './roads.js';
 import {initPlaces} from './places.js';
 import {planFair,initFair} from './fair.js';
 import {W} from './bus.js';
-export const BYTES=4871344+180306;
+export const BYTES=4874247+180476;
 const tick=()=>new Promise(r=>setTimeout(r,0));
 export const city={todo:[],left:0,total:0};
 export async function loadWorld(canvas,q,o,prog){let got=0;const step=async(p,k)=>{prog&&prog(p,k,got);await tick();};
@@ -22,7 +22,8 @@ export async function loadWorld(canvas,q,o,prog){let got=0;const step=async(p,k)
   initPlaces();G.box=D.box;initGfx(canvas,q);await step(.58,'paint');bakeTextures(G.r,q.tex,q.tex/2,q.aniso);U.uSurf.value=TEX.surf;U.uFac.value=TEX.fac;U.uNoise.value=TEX.noise;
   const url=URL.createObjectURL(sk),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('sky map'));i.src=url;});const st=new T.Texture(im);st.flipY=false;st.generateMipmaps=false;st.minFilter=T.LinearFilter;st.needsUpdate=true;U.uSvf.value=st;U.uSvfR.value.set(D.box[0],-D.box[3],1/(D.box[2]-D.box[0]),1/(D.box[3]-D.box[1]));
   await step(.62,'ground');GR.initGround(GR.farMap());await step(.67,'water');GR.initWater();claimDecks();await step(.69,'bridges');GR.initDecks();await step(.74,'marks');initLandmarks();setSky();
-  const lam=[];for(let i=0;i<D.l_x.length;i++)lam.push([D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_k[i]===2?15:11,1.0,.62,.30]);bakeLampMap(lam);
+  for(let i=0;i<D.l_x.length;i++){const x=D.x0+D.l_x[i]*.1,z=-(D.y0+D.l_y[i]*.1),f=GR.floorAt(x,z,1e3,.6);if(f.deck&&f.deck.lev>0&&f.h-terrain(x,z)>.8)P.dead.add('l'+i);}   // lamps that would stick through a bridge
+  const lam=[];for(let i=0;i<D.l_x.length;i++)if(!P.dead.has('l'+i))lam.push([D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_k[i]===2?15:11,1.0,.62,.30]);bakeLampMap(lam);
   await step(.76,'trees');q.trees=flora;initFlora(q,o.winter?0:.3,!!o.winter);initProps(q);initDetail();planFair(o.winter);initFair();await step(.81,'walls');initPhys();await step(.84,'streets');initRoads();
   await step(.86,'houses');const l=cityOrder(o.x,o.z);city.total=l.length;let n=0;const near=o.near??650;for(;n<l.length;n++){const t=l[n],[ts,nx]=D.btile;if(Math.hypot(D.x0+(t%nx+.5)*ts-o.x,-(D.y0+((t/nx|0)+.5)*ts)-o.z)>near)break;cityTile(t);if(n%2===0)await step(.86+.10*Math.min(1,n/18),'houses');}
   city.todo=l.slice(n);city.left=city.todo.length;await step(.965,'pave');let k=0;while(GR.groundUpdate(o.x,o.z,q.ground,o.fast?1e9:40)&&k++<200)await step(.965+Math.min(.02,k*.001),'pave');

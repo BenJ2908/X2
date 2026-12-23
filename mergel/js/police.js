@@ -7,6 +7,7 @@ import {R,route,nearest,okDir} from './roads.js';
 import {ray} from './phys.js';
 import {cars,mk,kill} from './veh.js';
 import {onPath,rejoin} from './traffic.js';
+import {avoid} from './foes.js';
 import {peds,mkPed,killPed,act,say,down} from './people.js';
 import {F,bit} from './human.js';
 import {me,hurtMe} from './player.js';
@@ -32,7 +33,7 @@ function hunt(v,dt){if(v.dead||v.sink){v.siren=0;v.thr=0;v.hb=1;return;}const d=
   const pie=v.pied>W.t;if(pie)vt=Math.min(vt,v.pied>W.t+1.2?4:9);
   // feelers against walls
   let st=-da*1.8+(pie?Math.sin(W.t*3.1+v.id)*.55:0);const rl=6+Math.abs(u)*.45,h=v.y+.7,f=(o)=>ray(v.x,h,v.z,v.x+Math.cos(v.a+o)*rl,h,v.z-Math.sin(v.a+o)*rl);const l=f(.38),r=f(-.38),m=f(0);if(l<.8&&r>=l)st+=(.8-l)*1.5;if(r<.8&&l>r)st-=(.8-r)*1.5;if(m<.55)vt=Math.min(vt,8*m+3);
-  for(const c of cars)if(c!==v&&c.ctl!=='pl'&&!c.s.boat){const dx=c.x-v.x,dz=c.z-v.z,fw=dx*Math.cos(v.a)-dz*Math.sin(v.a),sd=dx*Math.sin(v.a)+dz*Math.cos(v.a);if(fw>1&&fw<9+u*.6&&Math.abs(sd)<2.1){st+=sd>0?-.7:.7;if(fw<7+u*.2)vt=Math.min(vt,Math.max(4,c.u+3));}}
+  const q=avoid(v,true,l,r);st+=q.st;if(vt>0)vt=Math.min(vt,Math.max(2.5,q.vt));
   v.st=cl(st,-1,1);v.thr=vt>u+.4?1:u>vt+1.5?-1:0;v.hb=0;if(vt===0){v.thr=u>.5?-1:0;v.hb=u<3?1:0;}
   if(v.revT>0){v.revT-=dt;v.thr=-1;v.st=cl(da*2,-1,1);v.hb=0;}else if(vt>3&&Math.abs(u)<.9){v.stk+=dt;if(v.stk>1.1){v.stk=0;v.revT=1.0+rnd()*.7;v.rt=0;}}else v.stk=0;
   if(d>330||d>150&&!inView(v.x,v.z)&&law.units.length>law.lv+1)v.drop=true;}

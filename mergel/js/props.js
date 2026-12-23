@@ -73,7 +73,7 @@ export const kindName=i=>{const k=D.f_k[i];if(k===13)return D.f_v[i]===1?'stopB'
 export const fPos=i=>[D.x0+D.f_x[i]*.1,-(D.y0+D.f_y[i]*.1),D.f_a[i]/256*Math.PI*2];
 export const cPos=i=>[D.x0+D.c_x[i]*.1,-(D.y0+D.c_y[i]*.1),D.c_a[i]/256*Math.PI*2];
 export const lPos=i=>[D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_a[i]/256*Math.PI*2];
-export function carGround(i,x,z){let y=carY[i];if(y!==y){const f=floorAt(x,z,1e3);y=f.h;if(surfAt(x,z)>=0)carY[i]=y;}return y;}
+export function carGround(i,x,z){let y=carY[i];if(y!==y){y=floorAt(x,z,terrain(x,z)+1,.6).h;if(surfAt(x,z)>=0)carY[i]=y;}return y;}
 const PAR=[[.80,.76,.66],[.45,.10,.10],[.16,.27,.22],[.82,.80,.76],[.18,.22,.34],[.66,.44,.18]];
 /** put everything around the player into the instance buffers */
 export function propsUpdate(x,z,q){
@@ -98,9 +98,11 @@ export function propsFrame(x,z,t,q){
 }
 // ---------- walls, fences and hedges
 export const wallSegs=[];   // [x0,z0,x1,z1,height,half thickness]
+let bridgeEnds=null;
 /** openings where a street or path runs through a wall: [from, to, head room] along the wall from a to b */
-function openings(a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),es=new Set(),o=[];for(let i=0,n=Math.ceil(L/40);i<=n;i++)for(const[u,v]of[[0,0],[6,6],[-6,-6]])for(const e of edgesNear(a[0]+(b[0]-a[0])*i/n+u,-(a[1]+(b[1]-a[1])*i/n+v))||[])es.add(e);
-  for(const e of es){const lv=D.e_lev[e];if(lv>0)continue;const c=D.e_c[e],rd=c<10||c===15;for(let v=D.e_vo[e];v<D.e_vo[e+1]-1;v++){const px=D.x0+D.e_x[v]*.1,py=D.y0+D.e_y[v]*.1,qx=D.x0+D.e_x[v+1]*.1,qy=D.y0+D.e_y[v+1]*.1,ux=b[0]-a[0],uy=b[1]-a[1],vx=qx-px,vy=qy-py,k=ux*vy-uy*vx;if(Math.abs(k)<1e-6)continue;const t=((px-a[0])*vy-(py-a[1])*vx)/k,w=((px-a[0])*uy-(py-a[1])*ux)/k;if(w<0||w>1||t<-.2||t>1.2)continue;if(lv<0){const zo=D.e_zo[e]+v-D.e_vo[e],z=(D.e_z[zo]+(D.e_z[zo+1]-D.e_z[zo])*w)*.01;if(terrain(a[0]+ux*t,-(a[1]+uy*t))-z>3.6)continue;}const sn=Math.max(.35,Math.abs(k)/(L*(Math.hypot(vx,vy)||1))),hw=(D.e_w[e]*.05+(rd?.7:.25))/sn;if(t*L+hw<0||t*L-hw>L)continue;o.push([Math.max(0,t*L-hw),Math.min(L,t*L+hw),rd?4.3:2.8]);}}
+function openings(a,b){if(!bridgeEnds){bridgeEnds=new Set();for(let e=0;e<D.e_c.length;e++)if(D.e_lev[e]>0){bridgeEnds.add(D.e_a[e]);bridgeEnds.add(D.e_b[e]);}}
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),es=new Set(),o=[];for(let i=0,n=Math.ceil(L/40);i<=n;i++)for(const[u,v]of[[0,0],[6,6],[-6,-6]])for(const e of edgesNear(a[0]+(b[0]-a[0])*i/n+u,-(a[1]+(b[1]-a[1])*i/n+v))||[])es.add(e);
+  for(const e of es){const lv=D.e_lev[e];if(lv>0)continue;const c=D.e_c[e],rd=c<10||c===15;for(let v=D.e_vo[e];v<D.e_vo[e+1]-1;v++){const px=D.x0+D.e_x[v]*.1,py=D.y0+D.e_y[v]*.1,qx=D.x0+D.e_x[v+1]*.1,qy=D.y0+D.e_y[v+1]*.1,ux=b[0]-a[0],uy=b[1]-a[1],vx=qx-px,vy=qy-py,k=ux*vy-uy*vx;if(Math.abs(k)<1e-6)continue;const t=((px-a[0])*vy-(py-a[1])*vx)/k,w=((px-a[0])*uy-(py-a[1])*ux)/k;const vl=Math.hypot(vx,vy)||1,e0=v===D.e_vo[e]?(bridgeEnds.has(D.e_a[e])?1.6:.12)/vl:0,e1=v===D.e_vo[e+1]-2?(bridgeEnds.has(D.e_b[e])?1.6:.12)/vl:0;if(w<-e0||w>1+e1||t<-.2||t>1.2)continue;if(lv<0){const zo=D.e_zo[e]+v-D.e_vo[e],z=(D.e_z[zo]+(D.e_z[zo+1]-D.e_z[zo])*w)*.01;if(terrain(a[0]+ux*t,-(a[1]+uy*t))-z>3.6)continue;}const sn=Math.max(.35,Math.abs(k)/(L*(Math.hypot(vx,vy)||1))),hw=(D.e_w[e]*.05+(rd?.7:.25))/sn;if(t*L+hw<0||t*L-hw>L)continue;o.push([Math.max(0,t*L-hw),Math.min(L,t*L+hw),rd?4.3:2.8]);}}
   o.sort((p,q)=>p[0]-q[0]);const r=[];for(const g of o){const l=r[r.length-1];if(l&&g[0]<l[1]+.8){l[1]=Math.max(l[1],g[1]);l[2]=Math.max(l[2],g[2]);}else r.push(g);}return r;}
 function walls(){const mbs=new Map(),mb=(x,y)=>{const i=Math.floor((x-D.x0)/500),j=Math.floor((y-D.y0)/500),k=j*20+i;let m=mbs.get(k);if(!m)mbs.set(k,m=new MB(D.x0+(i+.5)*500,-(D.y0+(j+.5)*500),2048));return m;};
   for(let w=0;w<D.wl_k.length;w++){const k=D.wl_k[w],h=D.wl_h[w]*.1,r=[];for(let v=D.wl_vo[w];v<D.wl_vo[w+1];v++)r.push([D.x0+D.wl_x[v]*.1,D.y0+D.wl_y[v]*.1]);if(r.length<2)continue;
