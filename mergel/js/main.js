@@ -19,7 +19,7 @@ import {initPages,TITLE_PAGES} from './pages.js';
 import {fairUpdate} from './fair.js';
 import {initWeather,weather} from './weather.js';
 import {initAudio,audioFrame,startAudio,muteAll} from './audio.js';
-import {roomsUpdate} from './rooms.js';
+import {roomsUpdate,roomsView} from './rooms.js';
 import {campusUpdate,campusPrompt,initCampus} from './campus.js';
 const phone=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||(phone?4:8);
 const Q={
@@ -45,7 +45,7 @@ function actions(){hud.prompt=null;if(mode!=='play')return;if(pressed('pause')&&
   if(pressed('enter')){if(me.car){if(!(M&&M.stayIn)){leave();}else toast(M.stayIn);}else{b=b||boardable();if(b)board(b);}}}
 import {VT} from './veh.js';const VTN=t=>VT[t].n;
 const foc=new T.Vector3();
-function render(dt){sky.hour=W.hour;weather(dt);setSky();W.night=sky.night;worldUpdate(me.x,me.z,q,frame,16);fxUpdate(dt);drawVeh(q);const ex=me.hide||!cam.script&&cam.d<.8?[]:me.car&&!(me.car.s.two||me.car.s.boat)?[]:me.car?[]:[me];drawPeople(ex);railUpdate(dt);fairUpdate(dt);drawJobs();drawMarks();U.uTime.value=W.t;foc.set(W.cx+(me.x-W.cx)*.6+W.cdx*q.rN*.42,me.y,W.cz+(me.z-W.cz)*.6+W.cdz*q.rN*.42);draw(foc);afterDraw();}
+function render(dt){roomsView(me);sky.hour=W.hour;weather(dt);setSky();W.night=sky.night;worldUpdate(me.x,me.z,q,frame,16);fxUpdate(dt);drawVeh(q);const ex=me.hide||!cam.script&&cam.d<.8?[]:me.car&&!(me.car.s.two||me.car.s.boat)?[]:me.car?[]:[me];drawPeople(ex);railUpdate(dt);fairUpdate(dt);drawJobs();drawMarks();U.uTime.value=W.t;foc.set(W.cx+(me.x-W.cx)*.6+W.cdx*q.rN*.42,me.y,W.cz+(me.z-W.cz)*.6+W.cdz*q.rN*.42);draw(foc);afterDraw();}
 let last=0;
 function loop(now){raf=requestAnimationFrame(loop);const real=Math.min(1000,now-last);last=now;if(!hud.menu)pace(real);let dt=Math.min(.1,real/1000);if(hud.menu||document.hidden){if(pressed('pause')||pressed('map')&&hud.menu==='map')hud.menu==='shop'?closeShop():closeMenu();hudFrame(dt);endInput();if(stale&&hud.menu!=='shop'&&!document.hidden){stale=false;render(0);}if(hud.menu!=='map'&&frame%3===0||hud.menu==='shop')idle(0);audioFrame(0);frame++;return;}
   if(mode==='title'){fly(dt);audioFrame(dt);return;}if(mode!=='play'){audioFrame(dt);endInput();return;}
