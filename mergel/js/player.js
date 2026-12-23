@@ -76,9 +76,9 @@ export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?7
   // look over the shoulder that has room; a wall beside you must not push the camera into your back
   if(off){const R=ray(cam.tx,ay,cam.tz,cam.tx+rx,ay,cam.tz+rz),L=ray(cam.tx,ay,cam.tz,cam.tx-rx,ay,cam.tz-rz);off=R+L<.76?(R-L)/2:Math.max(.38-L,Math.min(off,R-.38));}cam.off+=(off-cam.off)*(cam.snap?1:1-Math.exp(-dt*7));const ax=cam.tx+rx*cam.off,az=cam.tz+rz*cam.off;
   let D_=d;if(D_>0){for(const o of[0,.26,-.26]){const t=ray(ax,ay,az,ax+rx*o-fx*d,ay-fy*d,az+rz*o-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
-    for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
+    for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&!f.water&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
   cam.d+=(D_-cam.d)*(cam.snap?1:1-Math.exp(-dt*(D_<cam.d?26:4.5)));cam.snap=false;let sx=0,sy=0;if(cam.shake>.002){sx=(Math.random()-.5)*cam.shake*.5;sy=(Math.random()-.5)*cam.shake*.5;cam.shake*=Math.exp(-dt*7);}
   c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);
-  {const L=cam.d-(v?v.s.L*.5+.5:.55);U.uFoc.value.set(ax,ay-(v?0:.3),az,L>.3?v?Math.max(1.1,v.s.W*.65):.75:0);U.uFocD.value=L;}c.lookAt(hd);finish(c,fov);}
+  {const L=cam.d-(v?v.s.L*.5+.5:.55);U.uFoc.value.set(ax,ay-(v?0:.3),az,L>.3?v?Math.max(1.1,v.s.W*.65):.75:v?-1:0);U.uFocD.value=L;}c.lookAt(hd);finish(c,fov);}
 const dir=new T.Vector3();
 function finish(c,fov){cam.fov+=(fov-cam.fov)*.12;if(Math.abs(c.fov-cam.fov)>.02){c.fov=cam.fov;c.updateProjectionMatrix();}c.updateMatrixWorld();c.getWorldDirection(dir);W.cx=c.position.x;W.cy=c.position.y;W.cz=c.position.z;const l=Math.hypot(dir.x,dir.z)||1;W.cdx=dir.x/l;W.cdz=dir.z/l;W.fovk=Math.tan(cam.fov*Math.PI/360)*c.aspect*1.05/Math.max(.35,l)+.05;}

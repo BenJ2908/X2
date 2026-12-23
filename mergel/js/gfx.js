@@ -10,9 +10,9 @@ uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform vec3 cameraPosition
 `;
 export const LIGHT=`
 uniform vec3 uSun,uSunC,uSkyA,uGndA,uZen,uHor,uGlow;uniform vec4 uFogP,uShP,uSvfR,uLmR,uGlR;uniform float uExpo;
-// whatever stands between the camera and the player (uFoc, radius w) becomes see-through
+// whatever stands between the camera and the player (uFoc, radius w) becomes see-through, and so does what touches the lens; w<0: nothing does
 uniform vec4 uFoc;uniform float uFocD;
-void peek(vec3 p){if(uFoc.w<=0.)return;vec3 q=p-cameraPosition,d=normalize(uFoc.xyz-cameraPosition);float t=dot(q,d),ns=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),l=length(q);if(l<1.3&&ns>smoothstep(.45,1.3,l))discard;if(t<0.||t>uFocD)return;float r=length(q-d*t)/uFoc.w;if(r<1.&&ns>mix(.14,1.,smoothstep(.5,1.,r)))discard;}
+void peek(vec3 p){if(uFoc.w<0.)return;vec3 q=p-cameraPosition;float ns=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),l=length(q);if(l<1.3&&ns>smoothstep(.45,1.3,l))discard;if(uFoc.w==0.)return;vec3 d=normalize(uFoc.xyz-cameraPosition);float t=dot(q,d);if(t<0.||t>uFocD)return;float r=length(q-d*t)/uFoc.w;if(r<1.&&ns>mix(.14,1.,smoothstep(.5,1.,r)))discard;}
 uniform mat4 uShMA,uShMB;uniform sampler2DShadow uShA,uShB;uniform sampler2D uSvf,uLm,uGl,uNoise;
 vec3 lin(vec3 c){return c*c*(c*.305+.682)+c*.0125;}
 vec3 skyCol(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(h,.42));float s=max(dot(d,uSun),0.);float lo=exp(-h*4.5);c+=uGlow*(pow(s,5.)*.45*lo+pow(s,40.)*.7);return c;}
