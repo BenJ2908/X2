@@ -255,10 +255,13 @@ function tunnel(d,mbOf){const top=d.big?3.85:2.65,open=(x,y,h)=>openAt(d,x,y,h),
 // ---------- floor query
 const F0={h:0,m:0,deck:null,water:false,inside:false};
 /** highest walkable surface not more than a step above y. The answer is one shared object unless you pass your own */
+/** raised floors of landmarks in a turned frame: {x,z,c,s,u0,u1,v0,v1,h0,h1}, h0 at v0, h1 at v1 */
+export const PADS=[];
 export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=false;F.m=0;let best=-1e9,low=1e9,lowS=null;const s=surfAt(x,z);const t=terrain(x,z);
   let gnd=null,hole=false;if(s===255||s===-1&&0){const w=waterAt(x,z);gnd=w===null?t:w;if(gnd<=y+step){best=gnd;F.water=w!==null;F.m=0;}low=gnd;}
   else if(s!==0){gnd=t-(s>0&&ROAD[s-1]?SINK:0);if(gnd<=y+step){best=gnd;F.m=s-1;}low=gnd;}
   const l=dH.get(Math.floor(x/DC)*4096+Math.floor(-z/DC));if(l)for(const[d,seg]of l){const b=d.box;if(x<b[0]||x>b[2]||-z<b[1]||-z>b[3]||!inRings(d.rs,x,-z))continue;const h=deckH(d,x,-z,seg)-SINK;if(s===0&&d.lev<0&&!hole&&(sleeved(d,x,-z)||openAt(d,x,-z,h+SINK)))hole=true;if(h<=y+step&&h>best){best=h;F.deck=d;F.water=false;F.m=d.hit?LAY(d.hit[7]):S.conc;F.inside=d.lev<0&&t-h>3;}if(h<low){low=h;lowS=d;}}
+  for(const p of PADS){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>700)continue;const u=dx*p.c-dz*p.s,v=-dx*p.s-dz*p.c;if(u<p.u0||u>p.u1||v<p.v0||v>p.v1)continue;const h=p.h0+(p.h1-p.h0)*(v-p.v0)/(p.v1-p.v0);if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=5;}}
   // no paving here: either the open cutting of a tunnel, or the edge of a ramp that lies on the ground
   if(s===0&&!hole){gnd=t-SINK;if(gnd<=y+step&&gnd>best){best=gnd;F.deck=null;F.water=false;F.inside=false;F.m=0;}if(gnd<low){low=gnd;lowS=null;}}
   if(best<-1e8){best=low>1e8?t:low;F.deck=lowS;}

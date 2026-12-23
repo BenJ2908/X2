@@ -58,6 +58,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke
 #ammo svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(5,18,17,.7))}
 #speed{position:absolute;right:calc(var(--sr) + 4px);bottom:calc(var(--sb) + 236px);text-align:right;text-shadow:0 1px 4px rgba(5,18,17,.8);font:600 14px/1 "Barlow Condensed",sans-serif}
 #speed b{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-right:4px}
+html:not(.touch) #ammo{right:auto;left:calc(var(--sl) + 4px);bottom:var(--sb)}html:not(.touch) #speed{right:auto;left:calc(var(--sl) + 4px);bottom:calc(var(--sb) + 32px);text-align:left}
 #toast{position:absolute;left:var(--sl);top:calc(var(--st) + var(--mm) + 58px);display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:min(78vw,340px)}
 #toast div{background:rgba(14,36,34,.84);border-left:4px solid var(--ochre);padding:7px 11px;border-radius:3px 9px 9px 3px;font-size:15px;line-height:1.28;animation:tin .3s}
 #toast div.out{opacity:0;transition:opacity .4s}#toast b{color:var(--ochre)}

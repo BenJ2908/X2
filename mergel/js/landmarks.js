@@ -4,7 +4,7 @@ import {T,G,U,lights,glows} from './gfx.js';
 import {MB} from './mesh.js';
 import {S,C} from './tex.js';
 import {building} from './city.js';
-import {decks,deckH,CUSTOM,waterAt,SINK} from './ground.js';
+import {decks,deckH,CUSTOM,waterAt,SINK,PADS} from './ground.js';
 import {PB,Inst} from './kit.js';
 import {plates} from './detail.js';
 const SL=[S.slate,.31,.32,.35],GOLD=[S.plain,.80,.62,.24],TRIM=[S.conc,.78,.74,.64];
@@ -27,6 +27,14 @@ class Fr{
   /** pointed roof over a ring of n corners */
   spire(u,v,r,y0,y1,n=4,o={}){const m=this.m,p=this.P(u,v,0),a0=this.a+(o.rot??Math.PI/n);m.mat(...(o.mat||SL));m.gy=this.gl;const fl=o.flare??.10,H=y1-y0;m.lathe(p[0],p[2],[[r*1.06,this.gl+y0-.15],[r*(1-fl*1.6),this.gl+y0+H*fl],[.05,this.gl+y1]],n,a0,a0+Math.PI*2,false);if(o.top!==0){m.mat(...GOLD);m.lathe(p[0],p[2],[[.03,this.gl+y1-.3],[.03,this.gl+y1+1.6],[.001,this.gl+y1+1.7]],5);m.lathe(p[0],p[2],[[.001,this.gl+y1+.15],[.19,this.gl+y1+.38],[.001,this.gl+y1+.6]],8);const q=o.top||1;for(const g of[0,Math.PI/2])m.box(p[0],this.gl+y1+1.02,this.gl+y1+1.14,p[2],.42*q,.03,-this.a+g);}}
   cyl(u,v,r,y0,y1,st,n=14,cap){const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(st.rot||0);p.push([u+Math.cos(a)*r,v+Math.sin(a)*r]);}this.ring(p,y0,y1,st,cap);}
+  /** something solid along points [u,v], y0 to y1 */
+  solid(p,y0,y1){for(let i=1;i<p.length;i++){const a=this.P(...p[i-1],0),b=this.P(...p[i],0);blocks.push([a[0],a[2],b[0],b[2],this.gl+y0,this.gl+y1]);}}
+  /** a floor to stand on, h0 high at v0 and h1 at v1 */
+  pad(u0,u1,v0,v1,h0,h1=h0){PADS.push({x:this.ox,z:this.oz,c:this.c,s:this.s,u0,u1,v0,v1,h0:this.gl+h0,h1:this.gl+h1});}
+  /** iron railing from a to b, both [u,v,y]: posts, a handrail and two bars that follow the slope */
+  rail(a,b,h=.95){const m=this.m,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nu=(a[1]-b[1])/l,nv=(b[0]-a[0])/l,mat=[S.metal,.13,.14,.14],n=Math.max(1,Math.round(l/1.05));m.mat(...mat);m.gy=this.gl;
+    for(const[y,w,t]of[[h,.035,.025],[h*.62,.014,.014],[h*.26,.014,.014]]){const A=(i,k)=>this.P(a[0]+nu*w*i,a[1]+nv*w*i,a[2]+y+t*k),B=(i,k)=>this.P(b[0]+nu*w*i,b[1]+nv*w*i,b[2]+y+t*k);m.quad(B(1,-1),A(1,-1),A(1,1),B(1,1));m.quad(A(-1,-1),B(-1,-1),B(-1,1),A(-1,1));m.quad(A(-1,1),B(-1,1),B(1,1),A(1,1));m.quad(A(1,-1),B(1,-1),B(-1,-1),A(-1,-1));}
+    for(let k=0;k<=n;k++){const u=a[0]+(b[0]-a[0])*k/n,v=a[1]+(b[1]-a[1])*k/n,y=a[2]+(b[2]-a[2])*k/n;this.box(u-.025,u+.025,v-.025,v+.025,y-.16,y+h,{mat});}}
   /** corner strips and string courses make a tower read as masonry */
   dress(u0,u1,v0,v1,y0,y1,mat,o={}){const w=o.w||.9,t=o.t||.16;for(const[a,b]of[[u0,v0],[u1-w,v0],[u1-w,v1-w],[u0,v1-w]])this.box(a-(a===u0?t:-0),a+w+(a===u0?0:t),b-(b===v0?t:0),b+w+(b===v0?0:t),y0,y1,{mat});for(const y of o.bands||[])this.box(u0-t*1.6,u1+t*1.6,v0-t*1.6,v1+t*1.6,y,y+.38,{mat});if(o.lis)for(let k=1;k<o.lis;k++){const u=u0+(u1-u0)*k/o.lis;for(const[p,q]of[[v0-t*.8,v0],[v1,v1+t*.8]])this.box(u-.28,u+.28,p,q,y0,y1,{mat});}}
 }
@@ -35,6 +43,7 @@ function apse(f,u,v,r,y1,ya,st,n=9,a0=-90,a1=90,mat=SL){const p=arcP(u,v,r,a0,a1
 export const lmLamps=[];          // [x,y,z] lanterns on bridges and monuments
 export const passages=[];         // footprints you can walk through: building index -> solid boxes instead
 export const extraWalls=[];       // [x0,z0,x1,z1] extra colliders
+export const blocks=[];           // [x0,z0,x1,z1,bottom,top] the same with a height
 const partsOf=l=>{const o=[];for(let i=0;i<D.b_lm.length;i++)if(D.b_lm[i]===l){const a=D.b_vo[D.b_ro[i]],b=D.b_vo[D.b_ro[i]+1];let x=0,y=0,A=0;for(let k=a,p=b-1;k<b;p=k++){const z=D.b_x[p]*D.b_y[k]-D.b_x[k]*D.b_y[p];A+=z;x+=(D.b_x[p]+D.b_x[k])*z;y+=(D.b_y[p]+D.b_y[k])*z;}o.push({i,x:x/(3*A)*.02+D.x0,z:-(y/(3*A)*.02+D.y0),A:Math.abs(A)/2*.0004});}return o;};
 const near=(l,x,z)=>l.reduce((a,b)=>Math.hypot(b.x-x,b.z-z)<Math.hypot(a.x-x,a.z-z)?b:a).i;
 const setB=(i,he,hr,k)=>{D.b_he[i]=he*20;D.b_hr[i]=(hr??he)*20;D.b_k[i]=k||0;};
@@ -104,7 +113,12 @@ function stadhuis(){
   f.box(-17.2,-16,-6.2,6.2,-.6,15,{...W,win:C.sash,bw:3.1},B);const w=f.turn(0,0,90);w.roof(-6.6,6.6,-2,17.4,15.2,19.4,{h0:0,h1:0});m.mat(...A);m.gy=4;m.tr(f.P(-17.42,6.4,15.2),f.P(-17.42,-6.4,15.2),f.P(-17.42,0,19));
   f.box(-20.8,-17.2,-4.4,4.4,-.6,3.3,{mat:B});for(let k=0;k<11;k++)for(const s of[1,-1]){const v=4.4+k*.42;f.box(-20.8,-18.2,Math.min(s*v,s*(v+.42)),Math.max(s*v,s*(v+.42)),-.6,3.3-(k+1)*.3,{mat:B});}
   for(const v of[-4,-1.4,1.4,4]){const p=f.P(-20.2,v,0);m.mat(...B);m.lathe(p[0],p[2],[[.34,7.3],[.30,7.6],[.27,12.6],[.40,12.9]],10);}f.box(-20.8,-17.2,-4.6,4.6,8.9,9.7,{mat:B});f.box(-20.8,-20.5,-4.6,4.6,9.7,10.6,{mat:B});
-  for(const s of[-1,1]){f.box(-20.8,-20.6,s*4.4-.08+(s>0?0:-4.6),s*4.4+.08+(s>0?4.6:0),2.2,3.3,{mat:[S.metal,.18,.19,.18]});}
+  // the double stair can be walked: two flights, the landing between them, railings on the outside
+  for(const p of partsOf(4))if(D.b_he[p.i]<220)passages.push(p.i);
+  const sy=v=>3.3-(v-4.4)/.42*.3;f.pad(-20.8,-17.2,-4.4,4.4,3.3);f.pad(-20.8,-18.2,4.4,9,sy(4.61),sy(9.21));f.pad(-20.8,-18.2,-9,-4.4,sy(9.21),sy(4.61));
+  f.solid([[-16,-8.2],[-16,-6.2],[-17.2,-6.2],[-17.2,6.2],[-16,6.2],[-16,8.2]],-1,15);f.solid([[-20.72,-4.4],[-20.72,4.4]],-1,4.2);f.rail([-20.7,-4.4,3.3],[-20.7,4.4,3.3]);
+  for(const v of[-4,-1.4,1.4,4])f.solid([[-20.45,v-.25],[-19.95,v-.25],[-19.95,v+.25],[-20.45,v+.25],[-20.45,v-.25]],0,12.9);
+  for(const s of[-1,1]){f.rail([-20.7,s*4.4,3.3],[-20.7,s*7.9,sy(7.9)]);f.rail([-18.2,s*4.4,3.3],[-17.25,s*4.4,3.3]);f.solid([[-18.2,s*4.4],[-17.2,s*4.4]],-1,4.2);for(let k=0;k<4;k++){const a=4.4+k*.9,b=a+.9;f.solid([[-20.72,s*a],[-20.72,s*b]],-1,sy(a)+.9);f.solid([[-18.2,s*a],[-18.2,s*b]],-1,sy(a));}}
   // tower: square stage with clocks, octagonal carillon, bell roof
   f.box(-6.15,6.15,-6.05,6.05,15,28.4,{mat:A,win:C.sash,bw:4,gh:20,fh:5.6,nf:2},B);f.dress(-6.15,6.15,-6.05,6.05,15,28.4,B,{w:.8,bands:[22.6]});f.box(-6.7,6.7,-6.6,6.6,28,28.7,{mat:B});m.mat(...SL);m.gy=4;{const a=[[-6.5,-6.4],[6.5,-6.4],[6.5,6.4],[-6.5,6.4]];for(let i=0;i<4;i++){const p=a[i],q=a[(i+1)%4];m.quad(f.P(p[0],p[1],28.7),f.P(q[0],q[1],28.7),f.P(q[0]*.62,q[1]*.62,31),f.P(p[0]*.62,p[1]*.62,31));}}
   for(const[u,v,a]of[[-6.3,0,1],[6.3,0,1],[0,-6.2,0],[0,6.2,0]]){const p=f.P(u,v,26.2);m.mat(S.plain,.12,.16,.24);m.gy=4;{const sg=a?Math.sign(u):Math.sign(v),N=20,at=(k,r,o)=>{const t=k/N*Math.PI*2,h=Math.cos(t)*r,y=26.2+Math.sin(t)*r;return a?f.P(u+sg*o,v+h*sg,y):f.P(u-h*sg,v+sg*o,y);};for(let k=0;k<N;k++)m.tr(at(k,1.42,.03),at(k+1,1.42,.03),at(k,0,.03));m.mat(...GOLD);for(let k=0;k<N;k++)m.quad(at(k,1.42,.035),at(k,1.58,.035),at(k+1,1.58,.035),at(k+1,1.42,.035));}m.mat(...GOLD);for(let k=0;k<12;k++){const t=k/12*Math.PI*2,o=Math.cos(t)*1.12,y=Math.sin(t)*1.12,c=a?f.P(u+Math.sign(u)*.08,v+o,26.2+y):f.P(u+o,v+Math.sign(v)*.08,26.2+y);m.box(c[0],c[1]-.10,c[1]+.10,c[2],.05,.05,-f.a);}}
