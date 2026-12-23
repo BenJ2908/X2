@@ -61,6 +61,12 @@ export const pair=(m,a,b,o={})=>{const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,dx=b.x-a.x,
   // two people have to fit into a narrow picture too, so upright screens look at them from the corner
   const T0=por?[.8,-.8,.45,-.45,1.05,-1.05,1.3,-1.3]:[0,.45,-.45,.9,-.9,1.25,-1.25];out:for(const[near,up]of[[1,0],[.78,.5],[1.1,1.3]])for(const t of T0)for(const s of[s0,-s0]){const c=Math.cos(t),k=Math.sin(t),d=near*Math.max(por?2.6:o.d||3.2,(l*c+1.05+(o.wide||0))/W0+l*Math.abs(k)*.5),ux=(-dz*c-dx*k)/l*s,uz=(dx*c-dz*k)/l*s,X=mx+ux*d,Z=mz+uz*d,Y=Math.max(y+(o.y??1.7)+up,floorAt(X,Z,y+2.4,.3).h+.7),r=Math.min(sight(X,Y,Z,a.x,a.y+1.5,a.z,a,b),sight(X,Y,Z,b.x,b.y+1.5,b.z,a,b),.12+sight(X,Y,Z,mx,y+1.4,mz,a,b));if(!best||r>best[3]+.08)best=[X,Y,Z,r];if(best[3]>=1)break out;}
   let[X,Y,Z,r]=best;if(r<1){const f=Math.max(.3,Math.min(1,ray(mx,h,mz,X,Y,Z)*.94));X=mx+(X-mx)*f;Z=mz+(Z-mz)*f;}m.shot({from:[X,Y,Z],to:[X+dx/l*.35,Y-.1,Z+dz/l*.35],at:[mx,h,mz],t:o.t||9,fov});};
+/** everybody in ps can be seen from here */
+export const sees=(x,y,z,ps)=>ps.every(p=>ray(x,y+1.5,z,p.x,p.y+1.2,p.z)>=1);
+/** the free place nearest to x,z that has a clear view of all of ps, a to b metres away from their middle */
+export const facing=(ps,x,z,a=5.5,b=11)=>{const n=ps.length,mx=ps.reduce((s,p)=>s+p.x,0)/n,mz=ps.reduce((s,p)=>s+p.z,0)/n,my=ps[0].y;let best=null;
+  for(let r=a;r<=b;r+=1.3)for(let k=0;k<22;k++){const t=k/22*6.283,f=free(mx+Math.cos(t)*r,mz+Math.sin(t)*r,{r:.5,y:my+1.4});if(!f||f.r>1.5||Math.abs(f.y-my)>1.3||Math.hypot(f.x-mx,f.z-mz)<a*.8||!sees(f.x,f.y,f.z,ps))continue;const q=Math.hypot(f.x-x,f.z-z);if(!best||q<best.q)best={x:f.x,z:f.z,y:f.y,q};}
+  return best;};
 const memo={};
 /** a fixed spot on the pavement before a known house */
 export const by=(id,ahead=.3,right=1.3)=>()=>memo['b'+id+ahead+right]||(memo['b'+id+ahead+right]=(()=>{const F=POI[id],q=rel(F,ahead,right),f=free(q.x,q.z,{r:.4})||{...q,y:F.y};return{x:f.x,z:f.z,y:f.y,a:F.a};})());

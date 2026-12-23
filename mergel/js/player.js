@@ -12,7 +12,7 @@ import {W,emit,cl,wrap,mixA} from './bus.js';
 import {splash,puff,dust,confetti} from './fx.js';
 export const LOOK={h:1.0,w:1.0,f:bit(F.HAIR,F.PACK,F.HOOD),skin:[.88,.70,.57],hair:[.24,.15,.09],top:[.74,.20,.15],bot:[.18,.22,.31],shoe:[.88,.87,.84],acc:[.20,.30,.30],shirt:[.92,.90,.85]};
 export const me={x:0,y:0,z:0,a:0,vx:0,vy:0,vz:0,v:0,look:LOOK,j:new Float32Array(NJ),ph:0,hp:100,stam:100,car:null,air:0,swim:false,act:null,ak:0,ad:.5,ko:0,busy:null,item:'vlaai',vlaai:3,pop:2,sd:0,safe:[0,0,0],god:0,mode2:null};
-export const cam={yaw:0,pitch:-.12,x:0,y:0,z:0,d:4,idle:0,shake:0,fov:62,mode:0,script:null,tx:0,ty:0,tz:0,out:1};
+export const cam={yaw:0,pitch:-.12,x:0,y:0,z:0,d:4,idle:0,shake:0,fov:62,mode:0,script:null,tx:0,ty:0,tz:0,out:1,off:0};
 const T_=new Float32Array(NJ);
 export function place(x,z,a,y){me.x=x;me.z=z;me.a=a;me.vx=me.vy=me.vz=me.v=0;me.y=floorAt(x,z,y??1e3,.6).h;cam.yaw=a;cam.pitch=-.14;cam.snap=true;me.swim=false;me.air=0;}
 export function hurtMe(d,why,by){if(me.ko||me.god>W.t||d<=0)return;me.hp-=d;me.hurtT=W.t;cam.shake=Math.max(cam.shake,Math.min(.5,d*.02));emit('ouch',d,why);buzz(Math.min(120,20+d*3));if(!me.car)me.act='hit',me.ak=0,me.ad=.4;if(me.hp<=0){me.hp=0;me.ko=W.t;emit('ko',why,by);}}
@@ -72,8 +72,10 @@ export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?7
     d=[v.s.L*.95+2.9,v.s.L*1.5+5.2,0][cam.mode]*(por?1.12:1);d+=sp*.035;tx=v.x;ty=v.y+Math.max(1.15,v.s.H*.80);tz=v.z;fov+=Math.min(13,sp*.32);if(cam.mode===2){const q=Math.cos(v.a),s=Math.sin(v.a);tx+=q*v.s.L*.30;tz-=s*v.s.L*.30;ty=v.y+v.s.H*.92;}}
   else{d=[por?4.3:3.7,por?6.4:5.6,2.0][cam.mode];tx=me.x;ty=me.y+(me.swim?1.0:1.52);tz=me.z;off=cam.mode===2?.45:.30;if(me.ko)d=5.5;if(me.v>5)fov+=4;if(cam.idle>2.2&&me.v>2.4&&inp.kind!=='kb'&&inp.y>.35){cam.yaw=mixA(cam.yaw,me.a,1-Math.exp(-dt*.9));}}
   const k=cam.snap?1:1-Math.exp(-dt*(v?16:18));cam.tx+=(tx-cam.tx)*(cam.snap||v?1:k);cam.tz+=(tz-cam.tz)*(cam.snap||v?1:k);cam.ty+=(ty-cam.ty)*(cam.snap?1:1-Math.exp(-dt*12));
-  const cp=Math.cos(cam.pitch),fx=Math.cos(cam.yaw)*cp,fy=Math.sin(cam.pitch),fz=-Math.sin(cam.yaw)*cp;let ax=cam.tx+Math.sin(cam.yaw)*off,az=cam.tz+Math.cos(cam.yaw)*off,ay=cam.ty;if(off){const r=ray(cam.tx,ay,cam.tz,ax,ay,az);if(r<1){ax=cam.tx+(ax-cam.tx)*r*.6;az=cam.tz+(az-cam.tz)*r*.6;}}
-  let D_=d;if(D_>0){for(const[o,q]of[[0,0],[.28,0],[-.28,0]]){const sx=Math.sin(cam.yaw)*o,sz=Math.cos(cam.yaw)*o,t=ray(ax+sx,ay,az+sz,ax+sx-fx*d,ay-fy*d,az+sz-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
+  const cp=Math.cos(cam.pitch),fx=Math.cos(cam.yaw)*cp,fy=Math.sin(cam.pitch),fz=-Math.sin(cam.yaw)*cp;const ay=cam.ty,rx=Math.sin(cam.yaw),rz=Math.cos(cam.yaw);
+  // look over the shoulder that has room; a wall beside you must not push the camera into your back
+  if(off){const R=ray(cam.tx,ay,cam.tz,cam.tx+rx,ay,cam.tz+rz),L=ray(cam.tx,ay,cam.tz,cam.tx-rx,ay,cam.tz-rz);off=R+L<.76?(R-L)/2:Math.max(.38-L,Math.min(off,R-.38));}cam.off+=(off-cam.off)*(cam.snap?1:1-Math.exp(-dt*7));const ax=cam.tx+rx*cam.off,az=cam.tz+rz*cam.off;
+  let D_=d;if(D_>0){for(const o of[0,.26,-.26]){const t=ray(ax,ay,az,ax+rx*o-fx*d,ay-fy*d,az+rz*o-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
     for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
   cam.d+=(D_-cam.d)*(cam.snap?1:1-Math.exp(-dt*(D_<cam.d?26:4.5)));cam.snap=false;let sx=0,sy=0;if(cam.shake>.002){sx=(Math.random()-.5)*cam.shake*.5;sy=(Math.random()-.5)*cam.shake*.5;cam.shake*=Math.exp(-dt*7);}
   c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);

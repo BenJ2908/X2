@@ -20,7 +20,7 @@ import {LOU,FIEN,NOL,BIBI,QUINT,DAS,BAR,GOON,TOM,LK,door,road,how,toss,finder,ra
 import {mark,unmark} from './mark.js';
 import {free} from './finds.js';
 import {deliver,wear} from './jobs.js';
-import {D2,spd,rel,pair} from './cast.js';
+import {D2,spd,rel,pair,sees,facing} from './cast.js';
 import {m2,m3,m4,m5,m6,m7} from './acts.js';
 import {m8,m9,m10,m11,m12} from './acts2.js';
 // ---------------- 1. Late arrival
@@ -40,7 +40,7 @@ const m1={id:'m1',title:'Late arrival',who:'Tant Fien',about:'Bring the vlaaikar
   const g=[0,1].map(i=>{const q=rel({x:F.x,z:F.z,a:F.a},2.0+i*.4,i?1.5:-1.3);const f=free(q.x,q.z)||q;return m.ped(LK.goon(i),f.x,f.z,F.a+Math.PI,{think:heavy,calm:true,home:[f.x,f.z,F.a+Math.PI],immune:true,dmg:4});});const dq=rel({x:F.x,z:F.z,a:F.a},-.7);const fien=m.ped(LK.fien,dq.x,dq.z,F.a,{immune:true,fixed:true,idle:'clasp'});
   await m.until(()=>{if(!said&&me.x<170&&me.x>-90&&Math.abs(me.z+877)<18){said=1;m.chat([LOU,'Hello, Maas.']);}return D2(F.x,F.z)<17&&spd()<9;});off();if(me.car)me.car.hb=1;
   m.cut();m.clear();const ga={x:(g[0].x+g[1].x)/2,y:g[0].y,z:(g[0].z+g[1].z)/2};pair(m,ga,fien,{side:-1,d:4.6,t:12,wide:1.1});await m.say(GOON,'Nice little shop. Terrible if it got quiet.');await m.say(FIEN,'It gets quiet every Monday. Then we clean the oven.');await m.say(GOON,'Mr Boreas has made a good offer.');m.face(fien,{d:1.9});await m.say(FIEN,'Mr Boreas can have a receipt. LOU! Cherry! Back of the cart!');
-  if(me.car)leave(true);const p=rel({x:F.x,z:F.z,a:F.a},7.5);const pf=free(p.x,p.z,{r:.5});if(pf&&D2(F.x,F.z)<5||!me.car&&pf&&D2(F.x,F.z)>14)place(pf.x,pf.z,F.a+Math.PI,pf.y+.5);
+  if(me.car)leave(true);if(D2(ga.x,ga.z)<4.5||D2(ga.x,ga.z)>12||!sees(me.x,me.y,me.z,g)){const f=facing(g,me.x,me.z);if(f)place(f.x,f.z,F.a+Math.PI,f.y+.5);}
   me.vlaai=10;me.item='vlaai';m.endcut(Math.atan2(-(ga.z-me.z),ga.x-me.x));m.obj(`Throw vlaai at the two heavies: ${how('throw')}`);showKeys(14);let lines=0;
   for(const q of g){q.immune=false;q.calm=false;q.see=40;q.tough=3;q.pies=0;m.extra({x:q.x,y:q.y,z:q.z,r:0,arrow:2.6,c:STAR}).p=q;q.onPie=h=>{h.pies++;h.mad=true;h.dizzy=W.t+1.7;act(h,'hit',.5);if(h.pies>=2){h.beat=true;h.dizzy=0;down(h,Math.cos(me.a)*3,2.4,-Math.sin(me.a)*3,30,me);}else m.chat([GOON,lines++?'It is in my ear!':'Is that… cherry?']);};}
   let give=0;await m.until(()=>{if(me.hp<25)me.hp=25;for(const k of m.marks)if(k.p){k.x=k.p.x;k.y=k.p.y;k.z=k.p.z;k.off=k.p.beat||k.p.out||k.p.gone;}if(me.vlaai<1&&W.t>give){give=W.t+2;me.vlaai=5;m.chat([FIEN,'Here! There is plenty!']);act(fien,'throw',.5);}return g.every(q=>q.gone||q.out||q.beat||q.ai==='flee'||q.hp<=0);});
