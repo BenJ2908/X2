@@ -15,26 +15,11 @@ N=fixnet(pickle.load(open(OUT+'net.pkl','rb')));E=N['E'];W=pickle.load(open(OUT+
 bu=load('buurt');bz=dict(zip(bu.column('buurt').to_pylist(),geoms(bu,'geom')))
 OLD=shapely.union_all([bz[k] for k in('Binnenstad','Jekerkwartier','Kommelkwartier','Statenkwartier','Boschstraatkwartier')]+[bz['Wyck'].intersection(shapely.box(176000,317480,178000,318400))]).buffer(1)
 OLD=OLD.difference(shapely.box(176500,318230,176700,318800)).buffer(0)
-CARS=('motorway','trunk','primary','secondary','tertiary','residential','living_street','unclassified','service')
-def edgepad(e):
-    """how far a bridge deck reaches beyond the lanes, as in step_decks.py"""
-    return .5 if e['cl'] not in('footway','path','steps','cycleway','pedestrian','track','rail') else .2 if e['cl']!='rail' else 1.6
 def under_bridges():
     """every street or path on the ground that passes below a bridge: {bridge edge: [(s, half width)]}, {lower edge: [(s, half length, highest road level)]}"""
-    low=[i for i,e in enumerate(E) if e['lev']==0 and e['cl'] not in('rail','steps')];T=STRtree([E[i]['l'] for i in low]);U=C.defaultdict(list);B=C.defaultdict(list)
-    for j,b in enumerate(E):
-        if b['lev']<=0:continue
-        g=np.array(b['p3']);cs=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))]);hw=(b['w'] if b['cl']!='rail' else 3.2)/2+edgepad(b)
-        for k in T.query(b['l'],predicate='intersects'):
-            i=low[k];e=E[i]
-            if {e['a'],e['b']}&{b['a'],b['b']}:continue
-            q=e['l'].intersection(b['l'])
-            for p in getattr(q,'geoms',[q]):
-                if p.geom_type!='Point':continue
-                sb=b['l'].project(p);se=e['l'].project(p);d=lambda l,u:(lambda m,n:np.array([n.x-m.x,n.y-m.y])/max(1e-6,np.hypot(n.x-m.x,n.y-m.y)))(l.interpolate(max(0,u-1.5)),l.interpolate(min(l.length,u+1.5)))
-                v,w=d(b['l'],sb),d(e['l'],se);sn=max(.3,abs(v[0]*w[1]-v[1]*w[0]));car=e['cl'] in CARS
-                zb=np.interp(sb,cs,g[:,2]);th=1.0 if any(True for _ in[0] if b['cl'] in CARS) else 1.2 if b['cl']=='rail' else .45
-                U[j].append((sb,(e['w']/2+1.6)/sn));B[i].append((se,(hw+.8)/sn,zb-th-(3.3 if car else 2.45)))
+    U=C.defaultdict(list);B=C.defaultdict(list)
+    for i,j,se,sb,sn,zb in crossings(E):
+        e,b=E[i],E[j];U[j].append((sb,(e['w']/2+1.6)/sn));B[i].append((se,((b['w'] if b['cl']!='rail' else 3.2)/2+reach(b)+.8)/sn,headroom(e,b,zb)))
     return U,B
 def main_terrain():
     """flatten the 5 m grid across streets so roads drive smoothly and meet decks at the right height"""
@@ -44,7 +29,8 @@ def main_terrain():
     for n,es in at.items():
         d=[E[i] for i in es if E[i]['lev']!=0]
         p=N['nodes'][n]
-        if d:nz[n]=(d[0]['p3'][0] if d[0]['a']==n else d[0]['p3'][-1])[2]
+        if n in N['gn']:nz[n]=N['gn'][n]
+        elif d:nz[n]=(d[0]['p3'][0] if d[0]['a']==n else d[0]['p3'][-1])[2]
         else:nz[n]=float(terr([p[0]],[p[1]])[0])
     X=[];Z=[];R=[];Q=[];U,B=under_bridges();dug=[]
     for ei,e in enumerate(E):
@@ -53,16 +39,16 @@ def main_terrain():
         if e['cl'] in('footway','path','steps','track','cycleway') and not B.get(ei) and not any(E[i]['lev']!=0 for n in(e['a'],e['b']) for i in at[n]):continue
         l=e['l'];n=max(2,int(l.length/3)+1);p=[l.interpolate(k/(n-1),normalized=True) for k in range(n)];x=np.array([q.x for q in p]);y=np.array([q.y for q in p])
         z=ndi.median_filter(terr(x,y),5,mode='nearest');z=ndi.gaussian_filter1d(z,2.5,mode='nearest');s=np.linspace(0,l.length,n);k=np.minimum(1,s/18);z=nz[e['a']]*(1-k)+z*k;k=np.minimum(1,(l.length-s)/18);z=nz[e['b']]*(1-k)+z*k
+        if 'gz' in e:z=e['gz'].copy()      # levels from grade() in common.py
         for nd in(e['a'],e['b']):      # next to a ramp that starts at the same junction the street climbs along until they part
             for i in at[nd]:
                 q=E[i]
                 if q['lev']<=0 or i==ei:continue
                 g=np.array(q['p3']);dl=shapely.LineString(g[:,:2]);pt=shapely.points(x,y);ds=shapely.distance(dl,pt);sp=shapely.line_locate_point(dl,pt);cs=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))]);zd=np.interp(sp,cs,g[:,2])
                 k=np.clip(1-(ds-(e['w']+q['w'])/2-.4)/9,0,1)*(np.minimum(s,l.length-s)<70);z=z*(1-k)+np.where(np.abs(zd-z)<3.5,zd,z)*k
-        if dig:      # head room below a bridge the height model does not know about
-            g=.09 if e['cl'] in CARS else .13
+        if e['cl'] not in CARS:      # head room below a bridge the height model does not know about; grade() did it for the streets
             for sc,hl,zm in dig:
-                q=np.maximum(0,np.abs(s-sc)-hl);z=np.minimum(z,np.maximum(zm,z-3.2)+q*g+np.maximum(0,q-10)*.05)
+                q=np.maximum(0,np.abs(s-sc)-hl);z=np.minimum(z,np.maximum(zm,z-3.2)+q*.13+np.maximum(0,q-10)*.05)
         r=np.full(n,e['w']/2)
         for nd,sd in((e['a'],s),(e['b'],l.length-s)):   # where a deck lands the ground is as wide and as high as the deck
             dk=[E[i]['w']/2+.6 for i in at[nd] if E[i]['lev']>0]
@@ -90,7 +76,7 @@ def main_terrain():
     rt=STRtree([e['l'].buffer(e['w']/2+.3,cap_style='flat') for e in E if e['lev']==0 and e['cl'] in CARS]);LW=T2.copy();nl=0
     for e in E:
         if e['lev']<=0:continue
-        g=np.array(e['p3']);l=shapely.LineString(g[:,:2]);cs=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))]);b=l.buffer((e['w'] if e['cl']!='rail' else 3.2)/2+edgepad(e)+3.6,cap_style='flat');x0,y0,x1,y1=b.bounds
+        g=np.array(e['p3']);l=shapely.LineString(g[:,:2]);cs=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))]);b=l.buffer((e['w'] if e['cl']!='rail' else 3.2)/2+reach(e)+3.6,cap_style='flat');x0,y0,x1,y1=b.bounds
         for j in range(max(0,int((y0-BOX[1])//GRID)),min(NY,int((y1-BOX[1])//GRID)+2)):
             for i in range(max(0,int((x0-BOX[0])//GRID)),min(NX,int((x1-BOX[0])//GRID)+2)):
                 p=shapely.Point(gx[i],gy[j])
@@ -201,7 +187,7 @@ def deck_cut():
     T2=np.load(OUT+'terrain2.npy');tr=lambda x,y:ndi.map_coordinates(T2,[(np.asarray(y)-BOX[1])/GRID,(np.asarray(x)-BOX[0])/GRID],order=1,mode='nearest');cut=[]
     for e in E:
         if e['lev']<=0:continue
-        p=np.array(e['p3']);hw=(e['w'] if e['cl']!='rail' else 3.2)/2+edgepad(e)-.06;d=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]);n=max(2,int(d[-1])+1);q=np.linspace(0,d[-1],n);P=np.column_stack([np.interp(q,d,p[:,k]) for k in range(3)])
+        p=np.array(e['p3']);hw=(e['w'] if e['cl']!='rail' else 3.2)/2+reach(e)-.06;d=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]);n=max(2,int(d[-1])+1);q=np.linspace(0,d[-1],n);P=np.column_stack([np.interp(q,d,p[:,k]) for k in range(3)])
         t=np.gradient(P[:,:2],axis=0);t/=np.maximum(1e-6,np.hypot(*t.T))[:,None];ex=np.stack([tr(P[:,0]-t[:,1]*o,P[:,1]+t[:,0]*o)-P[:,2] for o in(-hw,0,hw)]);on=(ex.max(0)>-.42)&(ex.min(0)<.9);i=0
         while i<n-1:
             if on[i] and on[i+1]:

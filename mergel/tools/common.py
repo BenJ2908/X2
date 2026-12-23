@@ -22,7 +22,7 @@ def fixnet(N):
             z=(dn.get(e['a']) or dn.get(e['b']))[2];c=list(e['l'].coords);e['p3']=[(float(x),float(y),float(z)) for x,y in (q[:2] for q in c)];e['lev']=1;e['w']=8.8
     for e in N['E']:      # mapped as a cycleway, but most of the people on it walk
         if e['lev']>0 and e.get('name') and 'Servaasbrug' in e['name']:e['cl']='pedestrian'
-    return deepen(lengthen(N))
+    return grade(trench(deepen(lengthen(N))))
 
 def lengthen(N):
     """short bridges get longer until the ground beside the way below can carry their ends"""
@@ -127,3 +127,134 @@ def deepen(N):
             lower(q,s0,same)
         print('deeper',e.get('name'),round(L),'m, with',len(add),'ramps',[round(a[3]) for a in add])
     return N
+
+# open trenches: where a street leaves a tunnel right below a quay wall or a higher street, the walls go on (map frame, length)
+TRENCH=[(-100,865,27),(-150,1257,14)]
+def trench(N):
+    from shapely.ops import substring
+    from cfg import OUT,BOX,GRID,OX,OY
+    E=N['E'];T=np.load(OUT+'terrain.npy');new=max(N['nodes'])+1
+    def tz(x,y):
+        u=(x-BOX[0])/GRID;v=(y-BOX[1])/GRID;i=int(max(0,min(T.shape[1]-2,u)));j=int(max(0,min(T.shape[0]-2,v)));a=u-i;b=v-j
+        return float((T[j,i]*(1-a)+T[j,i+1]*a)*(1-b)+(T[j+1,i]*(1-a)+T[j+1,i+1]*a)*b)
+    ends={}
+    for e in E:
+        if e['lev']<0 and e['cl'] in CARS:ends[e['a']]=e['p3'][0];ends[e['b']]=e['p3'][-1]
+    for X,Y,ln in TRENCH:
+        k=0
+        for e in list(E):
+            if e['lev']!=0 or e['cl'] not in CARS or e['l'].length<ln+5:continue
+            for nd,f in((e['a'],True),(e['b'],False)):
+                if nd not in ends or np.hypot(ends[nd][0]-X-OX,ends[nd][1]-Y-OY)>9:continue
+                l=e['l'];L=l.length;part=substring(l,0,ln) if f else substring(l,L-ln,L);rest=substring(l,ln,L) if f else substring(l,0,L-ln);n=int(np.ceil(ln/3));P=[part.interpolate(i/n,normalized=True) for i in range(n+1)]
+                far=P[-1] if f else P[0];z0=ends[nd][2];z1=min(tz(far.x,far.y),z0+.06*ln);t=[i/n if f else 1-i/n for i in range(n+1)]
+                g=dict(e);g['l']=part;g['c']=[x[:2] for x in part.coords];g['lev']=-1;g['p3']=[(p.x,p.y,z0+(z1-z0)*q) for p,q in zip(P,t)];N['nodes'][new]=(far.x,far.y);g['a'],g['b']=(nd,new) if f else (new,nd)
+                e['l']=rest;e['c']=[x[:2] for x in rest.coords]
+                if f:e['a']=new
+                else:e['b']=new
+                E.append(g);new+=1;k+=1;break
+        print('trench at',X,Y,'for',k,'streets')
+    return N
+
+CARS=('motorway','trunk','primary','secondary','tertiary','residential','living_street','unclassified','service')
+STEEP=dict(motorway=.06,trunk=.06,primary=.075,secondary=.075,tertiary=.08,residential=.11,living_street=.11,unclassified=.11,service=.15)
+def reach(e):
+    """how far a bridge deck reaches beyond the lanes, as in step_decks.py"""
+    return .5 if e['cl'] not in('footway','path','steps','cycleway','pedestrian','track','rail') else .2 if e['cl']!='rail' else 1.6
+def crossings(E,cars=False):
+    """places where a street or path on the ground passes below a bridge: (lower edge, bridge edge, place on each, sine of the angle, height of the bridge there)"""
+    low=[i for i,e in enumerate(E) if e['lev']==0 and (e['cl'] in CARS if cars else e['cl'] not in('rail','steps'))];T=shapely.STRtree([E[i]['l'] for i in low])
+    dr=lambda l,u:(lambda m,n:np.array([n.x-m.x,n.y-m.y])/max(1e-6,np.hypot(n.x-m.x,n.y-m.y)))(l.interpolate(max(0,u-1.5)),l.interpolate(min(l.length,u+1.5)))
+    for j,b in enumerate(E):
+        if b['lev']<=0:continue
+        g=np.array(b['p3']);cs=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))])
+        for k in T.query(b['l'],predicate='intersects'):
+            i=low[k];e=E[i]
+            if {e['a'],e['b']}&{b['a'],b['b']}:continue
+            q=e['l'].intersection(b['l'])
+            for p in getattr(q,'geoms',[q]):
+                if p.geom_type!='Point':continue
+                sb=b['l'].project(p);se=e['l'].project(p);v,w=dr(b['l'],sb),dr(e['l'],se);yield i,j,se,sb,max(.3,abs(v[0]*w[1]-v[1]*w[0])),float(np.interp(sb,cs,g[:,2]))
+def headroom(e,b,zb):
+    """highest level of way e below bridge b"""
+    return zb-(1.0 if b['cl'] in CARS else 1.2 if b['cl']=='rail' else .45)-(3.3 if e['cl'] in CARS else 2.45)
+
+# cuttings that are newer than the height model: a street stays low between two points (map frame, height above the Maas)
+CUTS=[('Rijksweg A2',(1165.5,1756.7,-1.5),(1262,1844,.1))]
+def grade(N):
+    """no street steeper than STEEP: humps and dips are evened out, ramps climb to a bridge in time and go down to a tunnel in time.
+    Changes p3 of bridges and tunnels, and leaves the levels of all other streets in e['gz'] (a value every 3 m) and N['gn'] (junctions)."""
+    from scipy import ndimage as ndi
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+    import collections as C
+    from cfg import OUT,OX,OY,Y0
+    E=N['E'];L2=np.load(OUT+'land2.npy');at=C.defaultdict(list)
+    terr=lambda x,y:ndi.map_coordinates(L2,[(np.asarray(y)-313800)/2,(np.asarray(x)-174500)/2],order=1,mode='nearest')
+    for i,e in enumerate(E):at[e['a']].append(i);at[e['b']].append(i)
+    def nodez(n):
+        d=[E[i] for i in at[n] if E[i]['lev']!=0]
+        return (d[0]['p3'][0] if d[0]['a']==n else d[0]['p3'][-1])[2] if d else float(terr([N['nodes'][n][0]],[N['nodes'][n][1]])[0])
+    # sample points; junctions are shared
+    P=[];Z=[];K=[];nid={};ids={};SS={};I=[];J=[];V=[]
+    def add(x,y,z,k):P.append((x,y));Z.append(z);K.append(k);return len(P)-1
+    for ei,e in enumerate(E):
+        if e['cl'] not in CARS:continue
+        l=e['l'];kind=(e['lev']>0)-(e['lev']<0)
+        if e['lev']:
+            g=np.array(e['p3'],float);x,y,z=g[:,0],g[:,1],g[:,2];s=np.concatenate([[0],np.cumsum(np.hypot(np.diff(x),np.diff(y)))])
+        else:
+            n=max(2,int(l.length/3)+1);q=[l.interpolate(k/(n-1),normalized=True) for k in range(n)];x=np.array([o.x for o in q]);y=np.array([o.y for o in q]);s=np.linspace(0,l.length,n)
+            z=ndi.gaussian_filter1d(ndi.median_filter(terr(x,y),5,mode='nearest'),2.5,mode='nearest');k=np.minimum(1,s/18);z=nodez(e['a'])*(1-k)+z*k;k=np.minimum(1,(l.length-s)/18);z=nodez(e['b'])*(1-k)+z*k
+        w=[]
+        for k in range(len(s)):
+            nd=e['a'] if k==0 else e['b'] if k==len(s)-1 else None
+            if nd is None:w.append(add(x[k],y[k],z[k],kind));continue
+            if nd not in nid:nid[nd]=add(x[k],y[k],z[k],kind)
+            elif kind and not K[nid[nd]]:pass
+            w.append(nid[nd])
+        ids[ei]=w;SS[ei]=s
+        g=STEEP[e['cl']] if e.get('sub')!='link' else .08
+        for a,b,d in zip(w,w[1:],np.diff(s)):I.append(a);J.append(b);V.append(max(g*d,1e-4))
+    n=len(P);Z=np.array(Z);K=np.array(K)
+    for nd,k in nid.items():K[k]=0      # a junction belongs to the ground, whatever starts there
+    def env(src,val):
+        """lowest surface over all points that is nowhere steeper than allowed and touches val at src: min over q of val(q)+climb(p,q)"""
+        lo=float(np.min(val));M=csr_matrix((np.concatenate([V,V,val-lo+1.]),(np.concatenate([I,J,np.full(len(src),n)]),np.concatenate([J,I,src]))),shape=(n+1,n+1))
+        return dijkstra(M,directed=True,indices=n)[:n]+lo-1.
+    ground=np.nonzero(K==0)[0];up=np.nonzero(K>0)[0];z=Z.copy()
+    zA=Z.copy();zA[ground]=((env(ground,Z[ground])-env(ground,-Z[ground]))/2)[ground]
+    src=np.concatenate([ground,up]);z=-env(src,-np.concatenate([zA[ground],Z[up]]));z=np.where(K<0,Z,z)
+    for ei,w in ids.items():
+        if E[ei]['lev']>0:E[ei]['p3']=[(p[0],p[1],float(z[k])) for p,k in zip(E[ei]['p3'],w)]
+    # what has to stay low: tunnels, streets below a bridge, new cuttings
+    top={}
+    def cap(k,v):top[k]=min(top.get(k,1e9),float(v))
+    for k in np.nonzero(K<0)[0]:cap(k,Z[k])
+    for i,j,se,sb,sn,zb in crossings(E,True):
+        e,b=E[i],E[j];hl=((b['w'] if b['cl']!='rail' else 3.2)/2+reach(b)+.8)/sn
+        for k,s in zip(ids[i],SS[i]):
+            if abs(s-se)<=hl+1.5:cap(k,max(headroom(e,b,zb),z[k]-3.2))
+    for nm,a,b in CUTS:
+        A=np.array([a[0]+OX,a[1]+OY]);B=np.array([b[0]+OX,b[1]+OY]);d=B-A
+        for ei,w in ids.items():
+            if E[ei]['lev'] or E[ei]['name']!=nm:continue
+            for k in w:
+                t=((np.array(P[k])-A)@d)/(d@d)
+                if -.02<=t<=1.02 and np.hypot(*(np.array(P[k])-A-d*t))<12:cap(k,a[2]+(b[2]-a[2])*t+Y0)
+    tk=np.array(sorted(top));z=np.minimum(z,env(tk,np.array([top[k] for k in tk])))
+    # hand the levels back
+    N['gn']={nd:float(z[k]) for nd,k in nid.items()};m=0;big=[]
+    for ei,w in ids.items():
+        e=E[ei];d=np.abs(z[w]-Z[w])
+        if e['lev']:e['p3']=[(p[0],p[1],float(z[k])) for p,k in zip(e['p3'],w)]
+        elif d.max()>.03:e['gz']=z[w]
+        if d.max()>.3:m+=1;big.append((float(d.max()),e['name'] or '-',e['lev'],int(P[w[int(d.argmax())]][0]-OX),int(P[w[int(d.argmax())]][1]-OY),round(float((z[w]-Z[w])[int(d.argmax())]),1)))
+    for ei,e in enumerate(E):      # paths and rails that meet a bridge or tunnel of a street follow its new level
+        if ei in ids or not e['lev']:continue
+        for nd,rev in((e['a'],0),(e['b'],1)):
+            if nd not in nid:continue
+            dz=N['gn'][nd]-e['p3'][-1 if rev else 0][2]
+            if abs(dz)<.02:continue
+            g=np.array(e['p3'],float);s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(g[:,:2],axis=0).T))]);s=s[-1]-s if rev else s;g[:,2]+=dz*np.clip(1-s/max(12,abs(dz)*12),0,1);e['p3']=[tuple(map(float,r)) for r in g]
+    big.sort(key=lambda b:-abs(b[0]));N['graded']=big;print('graded',m,'streets by more than 30 cm; most:',[b[1:] for b in big[:8]]);return N

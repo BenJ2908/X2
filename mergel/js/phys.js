@@ -4,7 +4,7 @@ import {flora,KIND} from './flora.js';
 import {P,SOLID,kindName,carType,carGround,wallSegs} from './props.js';
 import {SPEC} from './cars.js';
 import {passages,extraWalls} from './landmarks.js';
-import {decks,deckH,wallTop,SINK} from './ground.js';
+import {decks,deckH,wallTop,SINK,foot} from './ground.js';
 const CS=12;let W=0,H=0,X0=0,Z0=0,off,ids,n=0;
 export let sx,sz,ex,ez,y0,y1,rad,own;
 export function initPhys(){
@@ -13,8 +13,8 @@ export function initPhys(){
   const skip=new Set(passages);
   for(let i=0;i<D.b_he.length;i++){if(skip.has(i))continue;const gl=D.b_gl[i]*.01,b=D.b_base[i]*.1,top=gl+Math.max(D.b_he[i],(D.b_he[i]+D.b_hr[i])*.5)*.05,lo=b?gl+b:gl-4;for(let r=D.b_ro[i];r<D.b_ro[i+1];r++){const a=D.b_vo[r],e=D.b_vo[r+1];for(let v=a;v<e;v++){const t=D.b_et[v];if(!t)continue;const w=v+1<e?v+1:a;add(D.x0+D.b_x[v]*.02,-(D.y0+D.b_y[v]*.02),D.x0+D.b_x[w]*.02,-(D.y0+D.b_y[w]*.02),t===3?gl+D.b_eh[v]*.25:lo,top,0,i);}}}
   for(const q of extraWalls)for(let k=0;k<q.length;k++){const a=q[k],b=q[(k+1)%q.length];add(a[0],a[2],b[0],b[2],a[1]-3,a[1]+12,.02,-1);}
-  for(const w of wallSegs)add(w[0],w[1],w[2],w[3],w[6]-1.5,w[6]+w[4]+1,w[5],-1);
-  for(const d of decks){for(let r=0;r<d.rs.length;r++){const R=d.rs[r],F=d.fl[r];for(let k=0;k<R.length;k++){if(!F[k])continue;const a=R[k],b=R[(k+1)%R.length];const h=Math.min(deckH(d,a[0],a[1]),deckH(d,b[0],b[1])),h2=Math.max(deckH(d,a[0],a[1]),deckH(d,b[0],b[1])),t=terrain(a[0],-a[1]);if(d.lev>0)add(a[0],-a[1],b[0],-b[1],h-.6,h2+1.05,.12,-1);else{const[u,w]=wallTop(d,a,b);add(a[0],-a[1],b[0],-b[1],h-1,Math.max(u,w)+.1,.1,-1);}}}}
+  for(const w of wallSegs)add(w[0],w[1],w[2],w[3],w[6]-1,w[6]+w[4]+1,w[5],-1);
+  for(const d of decks){for(let r=0;r<d.rs.length;r++){const R=d.rs[r],F=d.fl[r];for(let k=0;k<R.length;k++){if(!F[k])continue;const a=R[k],b=R[(k+1)%R.length];const h=Math.min(deckH(d,a[0],a[1]),deckH(d,b[0],b[1])),h2=Math.max(deckH(d,a[0],a[1]),deckH(d,b[0],b[1])),t=terrain(a[0],-a[1]);if(d.lev>0)add(a[0],-a[1],b[0],-b[1],Math.min(h-.6,foot(d,a,b)??1e3),h2+1.05,.12,-1);else{const[u,w]=wallTop(d,a,b);add(a[0],-a[1],b[0],-b[1],h-1,Math.max(u,w)+.1,.1,-1);}}}}
   X0=D.box[0];Z0=-D.box[3];W=Math.ceil((D.box[2]-D.box[0])/CS)+1;H=Math.ceil((D.box[3]-D.box[1])/CS)+1;
   // two passes: count, then fill
   const cnt=new Uint32Array(W*H+1);const each=(i,fn)=>{const m=rad[i]+.3,a0=Math.max(0,((Math.min(sx[i],ex[i])-m-X0)/CS)|0),a1=Math.min(W-1,((Math.max(sx[i],ex[i])+m-X0)/CS)|0),b0=Math.max(0,((Math.min(sz[i],ez[i])-m-Z0)/CS)|0),b1=Math.min(H-1,((Math.max(sz[i],ez[i])+m-Z0)/CS)|0);if(a0===a1||b0===b1){for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)fn(b*W+a);return;}
