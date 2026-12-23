@@ -50,7 +50,7 @@ export class MB{
   build(scene,o={}){if(!this.ni)return null;const m=new T.Mesh(this.geo(),o.mat||cityMat());m.position.set(this.ox,0,this.oz);still(m);cast(m,depthMat(),o.near!==false,!!o.far);scene.add(m);return m;}
 }
 const VS=`in vec4 aP,aN;in vec2 aU;in vec4 aA;in vec4 aB,aC;out vec3 vP;out vec3 vN;out vec2 vU;flat out ivec4 vA;flat out vec4 vB,vC;flat out float vS;flat out int vF;
-const float SC[32]=float[32](${SCALE.map(x=>x.toFixed(2)).join(',')});
+const float SC[${SCALE.length}]=float[${SCALE.length}](${SCALE.map(x=>x.toFixed(2)).join(',')});
 void main(){vec4 w=modelMatrix*vec4(aP.x*.02-300.,aP.y*.01-${YB}.,aP.z*.02-300.,1.);vP=w.xyz;vN=aN.xyz/127.;vU=vec2(aU.x*.01,aU.y*.01-20.);vA=ivec4(aA+.5);vB=aB;vC=vec4(aC.xyz*.02,aC.w);vS=SC[vA.x];vF=int(aN.w+.5);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS=`const vec3 GOOD[8]=vec3[8](vec3(.74,.68,.56),vec3(.52,.20,.15),vec3(.24,.31,.38),vec3(.60,.46,.24),vec3(.30,.36,.24),vec3(.70,.66,.62),vec3(.34,.24,.18),vec3(.46,.40,.40));const vec3 BAND[12]=vec3[12](vec3(.10,.17,.14),vec3(.34,.10,.10),vec3(.10,.14,.24),vec3(.09,.09,.10),vec3(.80,.76,.66),vec3(.62,.46,.18),vec3(.22,.24,.26),vec3(.17,.28,.27),vec3(.45,.20,.13),vec3(.86,.84,.80),vec3(.26,.16,.12),vec3(.36,.40,.36));
 in vec3 vP;in vec3 vN;in vec2 vU;flat in ivec4 vA;flat in vec4 vB,vC;flat in float vS;flat in int vF;uniform sampler2DArray uSurf,uFac;

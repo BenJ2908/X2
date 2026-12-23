@@ -25,15 +25,15 @@ export class PB{
   disc(x,y,z,r,n,col,ax='y'){const o=ax==='y'?this.v(x,y,z,0,1,0,col):this.v(x,y,z,0,0,1,col);for(let k=0;k<=n;k++){const a=k/n*Math.PI*2;ax==='y'?this.v(x+Math.cos(a)*r,y,z-Math.sin(a)*r,0,1,0,col):this.v(x+Math.cos(a)*r,y+Math.sin(a)*r,z,0,0,1,col);if(k)this.i.push(o,o+k,o+k+1);}return this;}
   geo(){const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.p),3));g.setAttribute('aN',new T.BufferAttribute(new Int8Array(this.n),4,true));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(this.c.map(x=>Math.max(0,Math.min(255,Math.round(x))))),4,true));g.setIndex(this.i.length&&this.p.length/3<65536?new T.BufferAttribute(new Uint16Array(this.i),1):this.i);return g;}
 }
-// ---------- instanced material: iA = x,y,z,heading  iB = tint rgb + lamp level  iC = pitch, roll, scale, wear/indoor
+// ---------- instanced material: iA = x,y,z,heading  iB = tint rgb + lamp level  iC = pitch, roll, scale, place (0 outside, 1 tunnel, 2 + light code in a room)
 export const IV=`in vec4 iA,iB,iC;
 mat3 rotI(){float c=cos(iA.w),s=sin(iA.w);mat3 Y=mat3(c,0.,-s,0.,1.,0.,s,0.,c);float p=iC.x,r=iC.y;float cp=cos(p),sp=sin(p),cr=cos(r),sr=sin(r);mat3 P=mat3(cp,sp,0.,-sp,cp,0.,0.,0.,1.);mat3 R=mat3(1.,0.,0.,0.,cr,sr,0.,-sr,cr);return Y*P*R;}`;
 const PVS=`in vec3 position;in vec4 aN,aC;${IV}out vec3 vP,vN;out vec4 vC;out vec3 vT;out float vH;flat out vec2 vI;
 void main(){mat3 R=rotI();vec3 p=R*(position*iC.z)+iA.xyz;vP=p;vN=R*aN.xyz;vC=aC;vT=iB.rgb;vH=position.y*iC.z;vI=vec2(iB.w,iC.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const PFS=`in vec3 vP,vN;in vec4 vC;in vec3 vT;in float vH;flat in vec2 vI;
-void main(){peek(vP);vec3 n=normalize(vN);int k=int(vC.a*15.94+.5);vec3 c=vC.rgb;vec3 V=normalize(cameraPosition-vP);if(k==1||k==6)c=vT*(c*2.);float LV=vI.x<0.?uEnv.w:vI.x;if(k==7){o=fin(lin(vT)*(.6+4.*LV),vP);return;}if(k==4){vec3 e=lin(c)*mix(.35,7.,LV);if(LV<.05)e=lit(lin(c),n,vP,vH,1.);o=fin(e,vP);return;}
- float sn=uEnv.z*smoothstep(.45,.85,n.y)*(k==3?.4:1.);c=mix(c,vec3(.90,.92,.95),sn);float hg=vI.y>.5?-20.:vH;vec3 col=lit(lin(c),n,vP,hg,1.);
- if(k>=1&&k<=3||k==5){vec3 R=reflect(-V,n);float nv=max(dot(n,V),0.);float f0=k==3?.09:k==5?.35:.045;float f=f0+(1.-f0)*pow(1.-nv,k==3?4.:5.)*(k==2?.5:.85);vec3 e=R.y>0.?skyCol(R)*mix(.45,1.,smoothstep(0.,.35,R.y)):uGndA*(1.2+R.y);float so=vI.y>.5?.25:svf(vP,n,2.);e*=so;if(k==5)e*=lin(c)*1.6+.1;col=mix(col,e,f*(1.-sn));float sp=pow(max(dot(R,uSun),0.),k==5?40.:220.)*(k==5?.5:2.2);if(vI.y<.5&&sp>.004)col+=uSunC*sp*shadow(vP,n)*(1.-sn);col+=lamps(vP+R*1.5,n,1.)*f*1.3;}
+void main(){peek(vP);vec3 n=normalize(vN);int k=int(vC.a*15.94+.5);vec3 c=vC.rgb;vec3 V=normalize(cameraPosition-vP);if(k==1||k==6)c=vT*(c*2.);float LV=vI.x<0.?uEnv.w:vI.x;if(k==7){o=fin(lin(vT)*(.6+4.*LV),vP);return;}if(k==4){vec3 e=lin(c)*mix(.35,7.,LV);if(LV<.05)e=lit(lin(c),n,vP,vI.y>1.5?-98.-vI.y:vH,1.);o=fin(e,vP);return;}
+ float sn=vI.y>.5?0.:uEnv.z*smoothstep(.45,.85,n.y)*(k==3?.4:1.);c=mix(c,vec3(.90,.92,.95),sn);float hg=vI.y>1.5?-98.-vI.y:vI.y>.5?-20.:vH;vec3 col=lit(lin(c),n,vP,hg,1.);
+ if(k>=1&&k<=3||k==5){vec3 R=reflect(-V,n);float nv=max(dot(n,V),0.);float f0=k==3?.09:k==5?.35:.045;float f=f0+(1.-f0)*pow(1.-nv,k==3?4.:5.)*(k==2?.5:.85);vec3 e=R.y>0.?skyCol(R)*mix(.45,1.,smoothstep(0.,.35,R.y)):uGndA*(1.2+R.y);float so=vI.y>.5?.25:svf(vP,n,2.);if(vI.y>1.5)e=uLampC*mod(vI.y-2.,32.)/16.*(.35+.35*R.y)+uDayC*floor((vI.y-2.)/32.)/16.*.4;else e*=so;if(k==5)e*=lin(c)*1.6+.1;col=mix(col,e,f*(1.-sn));float sp=pow(max(dot(R,uSun),0.),k==5?40.:220.)*(k==5?.5:2.2);if(vI.y<.5&&sp>.004)col+=uSunC*sp*shadow(vP,n)*(1.-sn);if(vI.y<.5)col+=lamps(vP+R*1.5,n,1.)*f*1.3;}
  o=fin(col,vP);}`;
 let pm=null,pd=null;
 export const propMat=()=>pm||(pm=mat(PVS,PFS,{},{}));

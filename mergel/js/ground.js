@@ -6,7 +6,7 @@ import {S,SCALE} from './tex.js';
 const ROAD=new Uint8Array(40);for(const m of[0,2,3,17])ROAD[m]=1;const NAT=new Uint8Array(40);
 export const SINK=.12,RK=['motorway','trunk','primary','secondary','tertiary','residential','living_street','unclassified','service'];   // class index 0..8 = drivable
 const PAL=[[70,71,73],[132,58,50],[108,78,68],[108,104,99],[132,130,127],[138,136,131],[88,112,46],[70,95,43],[146,133,106],[108,104,52],[58,64,31],[60,104,41],[96,88,82],[180,157,110],[108,95,89],[120,119,116],[108,86,69],[88,84,82]];
-let VSc=`const float SC[32]=float[32](${SCALE.map(x=>x.toFixed(2)).join(',')});`;
+let VSc=`const float SC[${SCALE.length}]=float[${SCALE.length}](${SCALE.map(x=>x.toFixed(2)).join(',')});`;
 const SH=`
 vec3 ground(vec3 p,vec3 n,int L,float sc,vec4 sf,float paint,out float ah){vec2 m=p.xz;ah=sf.a;vec3 c=sf.rgb;bool nat=L>=6&&L<=11||L==13;
  float b1=texture(uNoise,m*.0137).r,b2=texture(uNoise,m*.071+.3).g;if(nat){vec4 s2=texture(uSurf,vec3(mat2(.8,.6,-.6,.8)*m/sc*.31,float(L)));c=mix(c,s2.rgb,.45);}
@@ -73,17 +73,24 @@ function gridCut(ax,ay,bx,by,cx,cy,step,emit){const i0=Math.floor(Math.min(ax,bx
 const tv=[];
 export const RS=200;
 function tileData(t){const[ts,nx]=D.gtile;const ox=D.x0+(t%nx)*ts,oy=D.y0+(t/nx|0)*ts;return[ox,oy];}
+/** outlines of deep rooms on this tile, in tile metres (x, north), counter-clockwise */
+function cutsOf(ox,oy){const o=[];for(const H of HALLS)if(H.x1>ox&&H.x0<ox+100&&-H.z0>oy&&-H.z1<oy+100)for(const c of H.cut){let r=c.map(p=>[p[0]-ox,-p[1]-oy]),A=0;for(let i=0,n=r.length;i<n;i++){const a=r[i],b=r[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1];}if(A<0)r.reverse();if(r.some(p=>p[0]>-1&&p[0]<101)&&r.some(p=>p[1]>-1&&p[1]<101))o.push(r);}return o;}
+/** hand on only what lies outside the (convex) outlines */
+function carve(a,n,cuts,put,k=0){if(k===cuts.length)return put(a,n);let P=[];for(let i=0;i<n;i++)P.push([a[i*2],a[i*2+1]]);const c=cuts[k];
+  for(let e=0;e<c.length&&P.length>2;e++){const p=c[e],q=c[(e+1)%c.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),d=v=>((v[0]-p[0])*dy-(v[1]-p[1])*dx)/L,out=[],inn=[];   // d > 0: outside this edge
+    for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],da=d(A),db=d(B);if(da>=0)out.push(A);if(da<=0)inn.push(A);if(da>0&&db<0||da<0&&db>0){const t=da/(da-db),m=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];out.push(m);inn.push(m);}}
+    if(out.length>2)carve(out.flat(),out.length,cuts,put,k+1);P=inn;}}
 function buildTile(t){
-  const[ox,oy]=tileData(t),b=new GB(ox,-oy-100),ras=new Uint8Array(RS*RS);
+  const[ox,oy]=tileData(t),b=new GB(ox,-oy-100),ras=new Uint8Array(RS*RS),cuts=cutsOf(ox,oy);
   for(let p=D.g_po[t];p<D.g_po[t+1];p++){const m=D.g_m[p],r0=D.g_ro[p],r1=D.g_ro[p+1],sink=ROAD[m]?SINK:0;let q=0;const c=[],h=[];
     for(let r=r0;r<r1;r++){const a=[];for(let v=D.g_vo[r];v<D.g_vo[r+1];v++){const w=tv[q]||(tv[q]=new T.Vector2());q++;w.set(D.g_x[v]*.04,D.g_y[v]*.04);a.push(w);}r===r0?c.push(...a):h.push(a);}
     const tr=triangulate(c,h),key=new Map();
     const vert=(x,y)=>{const k=Math.round(x*200)*32768+Math.round(y*200);let i=key.get(k);if(i===undefined){const X=ox+x,Z=-(oy+y);nrm(X,Z);i=b.v(X,terrain(X,Z)-sink,Z,m,N3[0],N3[1],N3[2]);key.set(k,i);}return i;};
-    const emit=(a,n)=>{const f=vert(a[0],a[1]);let l=vert(a[2],a[3]);for(let i=2;i<n;i++){const k=vert(a[i*2],a[i*2+1]);if(k!==l&&k!==f&&l!==f)b.I.push(f,l,k);l=k;}};
+    const put=(a,n)=>{const f=vert(a[0],a[1]);let l=vert(a[2],a[3]);for(let i=2;i<n;i++){const k=vert(a[i*2],a[i*2+1]);if(k!==l&&k!==f&&l!==f)b.I.push(f,l,k);l=k;}},emit=cuts.length?(a,n)=>carve(a,n,cuts,put):put;
     for(const s of tr){let A=tv[s[0]],B=tv[s[1]],C=tv[s[2]];const ar=(B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y);if(Math.abs(ar)<1e-5)continue;if(ar<0){const w=B;B=C;C=w;}gridCut(A.x,A.y,B.x,B.y,C.x,C.y,CL,emit);raster(ras,A,B,C,m+1);}
     if(sink)for(let r=r0;r<r1;r++)for(let v=D.g_vo[r],e=D.g_vo[r+1];v<e;v++){const f=D.g_f[v];if(!f)continue;const w=v+1<e?v+1:D.g_vo[r];kerb(b,ox,oy,D.g_x[v]*.04,D.g_y[v]*.04,D.g_x[w]*.04,D.g_y[w]*.04,f);}
   }
-  waterRaster(t,ox,oy,ras);
+  waterRaster(t,ox,oy,ras);for(const c of cuts)for(let j=0;j<RS;j++)for(let i=0;i<RS;i++)if(inP(c,(i+.5)/2,(j+.5)/2))ras[j*RS+i]=0;
   const o={g:b.mesh(nearMat,10),ras,t};const mk=new GB(ox,-oy-100);marks(t,mk);o.m=mk.mesh(markMat,11);return o;
 }
 function raster(ras,A,B,C,v){const y0=Math.max(0,Math.ceil(Math.min(A.y,B.y,C.y)*2-.5)),y1=Math.min(RS-1,Math.floor(Math.max(A.y,B.y,C.y)*2-.5));const P=[A,B,C];
@@ -253,15 +260,20 @@ function tunnel(d,mbOf){const top=d.big?3.85:2.65,open=(x,y,h)=>openAt(d,x,y,h),
       if(cv&&k%3===(d.slv?1:0)){m.mat(S.plain,1,1,1);m.gy=1e3;m.win=250;const h=ce(ea.x,-ea.z,ea.y+SINK)-.06,a=.14,l=1.1,px=-ea.dz*a,pz=ea.dx*a;for(const s of w>3.4?[-w*.5,w*.5]:[0]){const x=ea.x-ea.dz*s,z=ea.z+ea.dx*s;m.quad([x-ea.dx*l-px,h,z-ea.dz*l-pz],[x+ea.dx*l-px,h,z+ea.dz*l-pz],[x+ea.dx*l+px,h,z+ea.dz*l+pz],[x-ea.dx*l+px,h,z-ea.dz*l+pz]);}m.win=0;}}}
 }
 // ---------- floor query
-const F0={h:0,m:0,deck:null,water:false,inside:false};
+const F0={h:0,m:0,deck:null,water:false,inside:false,room:null};
 /** highest walkable surface not more than a step above y. The answer is one shared object unless you pass your own */
 /** raised floors of landmarks in a turned frame: {x,z,c,s,u0,u1,v0,v1,h0,h1}, h0 at v0, h1 at v1 */
 export const PADS=[];
-export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=false;F.m=0;let best=-1e9,low=1e9,lowS=null;const s=surfAt(x,z);const t=terrain(x,z);
-  let gnd=null,hole=false;if(s===255||s===-1&&0){const w=waterAt(x,z);gnd=w===null?t:w;if(gnd<=y+step){best=gnd;F.water=w!==null;F.m=0;}low=gnd;}
+/** walk-in buildings: {x0,x1,z0,z1, fl:[floors], cut:[convex outlines [x,z] with nothing but rooms below the ground]}. A floor is {x0,x1,z0,z1,p:[[x,z]…],h,m,room} or a slope {…,ax,az,bx,bz,h0,h1} that climbs from a to b */
+export const HALLS=[];
+const inP=(p,x,z)=>{let c=false;for(let i=0,n=p.length,j=n-1;i<n;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+export const hallAt=(x,z)=>{for(const H of HALLS)if(x>H.x0&&x<H.x1&&z>H.z0&&z<H.z1)return H;return null;};
+export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=false;F.m=0;F.room=null;let best=-1e9,low=1e9,lowS=null;const s=surfAt(x,z);const t=terrain(x,z),H=hallAt(x,z),cut=!!H&&H.cut.some(c=>inP(c,x,z));
+  let gnd=null,hole=cut;if(cut){}else if(s===255||s===-1&&0){const w=waterAt(x,z);gnd=w===null?t:w;if(gnd<=y+step){best=gnd;F.water=w!==null;F.m=0;}low=gnd;}
   else if(s!==0){gnd=t-(s>0&&ROAD[s-1]?SINK:0);if(gnd<=y+step){best=gnd;F.m=s-1;}low=gnd;}
   const l=dH.get(Math.floor(x/DC)*4096+Math.floor(-z/DC));if(l)for(const[d,seg]of l){const b=d.box;if(x<b[0]||x>b[2]||-z<b[1]||-z>b[3]||!inRings(d.rs,x,-z))continue;const h=deckH(d,x,-z,seg)-SINK;if(s===0&&d.lev<0&&!hole&&(sleeved(d,x,-z)||openAt(d,x,-z,h+SINK)))hole=true;if(h<=y+step&&h>best){best=h;F.deck=d;F.water=false;F.m=d.hit?LAY(d.hit[7]):S.conc;F.inside=d.lev<0&&t-h>3;}if(h<low){low=h;lowS=d;}}
   for(const p of PADS){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>700)continue;const u=dx*p.c-dz*p.s,v=-dx*p.s-dz*p.c;if(u<p.u0||u>p.u1||v<p.v0||v>p.v1)continue;const h=p.h0+(p.h1-p.h0)*(v-p.v0)/(p.v1-p.v0);if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=5;}}
+  if(H)for(const p of H.fl){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1||!inP(p.p,x,z))continue;let h=p.h;if(p.h1!==undefined){const dx=p.bx-p.ax,dz=p.bz-p.az;let k=((x-p.ax)*dx+(z-p.az)*dz)/(dx*dx+dz*dz);k=k<0?0:k>1?1:k;h=p.h0+(p.h1-p.h0)*k;}if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=p.m;F.room=p.room;}if(h<low){low=h;lowS=null;}}
   // no paving here: either the open cutting of a tunnel, or the edge of a ramp that lies on the ground
   if(s===0&&!hole){gnd=t-SINK;if(gnd<=y+step&&gnd>best){best=gnd;F.deck=null;F.water=false;F.inside=false;F.m=0;}if(gnd<low){low=gnd;lowS=null;}}
   if(best<-1e8){best=low>1e8?t:low;F.deck=lowS;}

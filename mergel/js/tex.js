@@ -24,9 +24,9 @@ Bk herring(vec2 m,float c,float n){vec2 g=floor(m/c),f=fract(m/c);float k=mod(g.
  vec2 e=min(l,1.-l)*sz*c;return Bk(min(e.x,e.y),mod(o,n)+vec2(k<1.5?0.:100.,0.),l);}
 `;
 // ---- tiling surfaces: rgb in display space, a = height. Order matters: index = layer.
-export const SURF=['asph','cyc','klin','cob','tile','slab','grass','gard','grav','field','woods','pitch','ball','rock','court','yard','play','parkg','brick','brick2','stucco','marl','ashlar','conc','metal','wood','pant','slate','zinc','flat','soil','plain'];
+export const SURF=['asph','cyc','klin','cob','tile','slab','grass','gard','grav','field','woods','pitch','ball','rock','court','yard','play','parkg','brick','brick2','stucco','marl','ashlar','conc','metal','wood','pant','slate','zinc','flat','soil','plain','form','carpet','lino','ctile','parq','weave'];
 export const S={};SURF.forEach((n,i)=>S[n]=i);
-export const SCALE=[4,4,3.2,2.4,2.4,3.2,4,7,3,8,5,8,2.4,9,2.2,5,4,2.2,1.98,1.98,5,3.6,3.2,5,2,2,1.92,2.4,4,6,3,4];   // metres per tile
+export const SCALE=[4,4,3.2,2.4,2.4,3.2,4,7,3,8,5,8,2.4,9,2.2,5,4,2.2,1.98,1.98,5,3.6,3.2,5,2,2,1.92,2.4,4,6,3,4,4.8,1.6,2.4,2.4,1.6,1];   // metres per tile
 const SF=`${NOISE}${BRICK}uniform int uL;uniform float uM;
 void main(){vec2 u=vUv,m=u*uM;vec3 c=vec3(.5);float h=.5;float n1=fb(u*4.,4.),n2=fb(u*16.+3.,16.),n3=vn(u*160.,160.),n4=vn(u*70.+5.,70.);
 if(uL==0||uL==1){vec4 v=vor(u*74.,74.,.9);float sp=smoothstep(.55,.1,v.x);c=mix(vec3(.235,.24,.25),vec3(.33,.33,.335),n1*.9);c+=(h2(v.zw)-.5)*.13*sp+(n3-.5)*.05;float cr=smoothstep(.035,.0,abs(fb(u*3.+9.,3.)-.5))*smoothstep(.5,.62,n1);c-=cr*.05;h=.45+sp*.35;if(uL==1){c=c*vec3(1.75,.78,.66)+vec3(.05,.0,.0);}}
@@ -58,6 +58,13 @@ else if(uL==27){float r=floor(u.y*16.);float x=u.x*10.+.5*mod(r,2.);vec2 id=vec2
 else if(uL==28){float x=m.x/.5;float d=min(fract(x),1.-fract(x))*.5;c=vec3(.5)*(.92+.12*n1+(h1(mod(floor(x),8.))-.5)*.05-.08*smoothstep(.5,.8,fb(vec2(u.x*20.,u.y*2.),20.)));c*=1.+.3*smoothstep(.022,.008,d)-.28*smoothstep(.05,.026,d)*step(.02,d);h=.4+.5*smoothstep(.03,.01,d);}
 else if(uL==29){float x=m.x/1.;float d=min(fract(x),1.-fract(x));float g=vor(u*96.,96.,1.).x;c=vec3(.5)*(.86+.26*n1-.16*smoothstep(.5,.72,fb(u*5.+8.,5.)))*(.9+.2*(1.-g));c=mix(c*.8,c,smoothstep(.0,.02,d));h=.5;}
 else if(uL==30){c=vec3(.34,.27,.20)*(.7+.5*n2+(n3-.5)*.3);h=n2;}
+else if(uL==32){vec2 pn=vec2(1.2,2.4),g=m/pn,id=floor(g);vec2 l=fract(g)*pn,e=min(l,pn-l);float j=smoothstep(.002,.012,min(e.x,e.y));float r=h2(mod(id,vec2(4.,2.))+5.);c=vec3(.5)*(.90+.13*n1+(r-.5)*.09+(n3-.5)*.05+(n4-.5)*.05);   // poured concrete: joints of the boards, holes of the ties
+ c*=1.-.10*smoothstep(.50,.72,fb(vec2(u.x*7.,u.y*2.)+r,7.));c*=1.-.22*(1.-j);vec2 t=vec2(abs(l.x-.6)-.3,mod(l.y,.8)-.4);float d=length(t);c*=1.-.62*smoothstep(.030,.018,d)-.10*smoothstep(.075,.03,d);h=.62+(n3-.5)*.08-.25*(1.-j)-.5*smoothstep(.032,.02,d);}
+else if(uL==33){float a=vn(u*vec2(128.,128.),128.),b=vn(u*vec2(200.,200.)+9.,200.);c=vec3(.5)*(.74+.34*a+.22*b);h=.3+.5*a;}   // carpet
+else if(uL==34){vec4 v=vor(u*88.,88.,1.);float r=h2(v.zw);float sp=smoothstep(.34,.20,v.x)*step(.55,r);c=vec3(.5)*(.97+.05*n1);c=mix(c,c*mix(.72,1.24,h2(v.zw+4.)),sp*.75);h=.5;}   // speckled floor
+else if(uL==35){vec2 g=m/.6,l=fract(g);float e=min(min(l.x,1.-l.x),min(l.y,1.-l.y))*.6;float bar=smoothstep(.014,.010,e);float hol=smoothstep(.55,.35,vor(u*120.,120.,1.).x)*step(.6,h2(floor(u*120.)));c=vec3(.5)*(.98-.10*hol*(1.-bar));c=mix(c,vec3(.5)*1.02,bar);c*=1.-.30*smoothstep(.004,.0,abs(e-.014));h=.5+.2*bar;}   // ceiling tiles
+else if(uL==36){Bk b=herring(m,.1,16.);float j=smoothstep(.0008,.004,b.d);float r=h2(b.id+3.);float g=vn(b.l*vec2(6.,60.)+r*40.,1e3);c=vec3(.5)*(.80+.34*r+.14*g)*mix(.55,1.,j);h=j*.6+g*.1;}   // oak in a herringbone
+else if(uL==37){float a=step(.5,fract(u.x*24.)),b=step(.5,fract(u.y*24.));c=vec3(.5)*(.86+.18*abs(a-b)+.08*n4);h=.4+.3*abs(a-b);}   // seat cloth
 else{c=vec3(.5)*(.97+.06*n1);h=.5;}
 o=vec4(clamp(c,0.,1.),clamp(h,0.,1.));}`;
 // ---- facade cells: rgb + a: 1 wall shows through, .5 solid trim, 0 glass
@@ -69,6 +76,7 @@ uniform vec4 uK;      // kind, shutter width, glass split (casement gap), extra
 uniform vec3 uC0,uC1,uC2; // surround stone, frame paint, extra colour
 uniform vec2 uCell;   // cell size in metres
 float shape(vec2 p,vec4 r,float grow){vec2 c=vec2((r.x+r.y)*.5,(r.z+r.w)*.5)*uCell,h=vec2(r.y-r.x,r.w-r.z)*.5*uCell+grow;vec2 q=p*uCell-c;float d=max(abs(q.x)-h.x,abs(q.y)-h.y);
+ if(uA.x>3.5)return length(q)-h.x;
  if(uA.x>.5){float w=h.x,top=h.y;if(uA.x<1.5){float s=uA.y;float R=(w*w+s*s)/(2.*s);float cy=top-R;float da=length(vec2(q.x,q.y-cy))-R;d=max(max(abs(q.x)-w,-q.y-h.y),q.y>cy?da:-9.);}
   else if(uA.x<2.5){float cy=top-w;d=q.y>cy?length(vec2(q.x,q.y-cy))-w:max(abs(q.x)-w,-q.y-h.y);}
   else{float cy=top-w*1.55;float R=w*1.72;d=q.y>cy?max(length(vec2(q.x+R-w,q.y-cy)),length(vec2(q.x-R+w,q.y-cy)))-R:max(abs(q.x)-w,-q.y-h.y);}}
@@ -82,6 +90,8 @@ if(kind<.5){o=r;return;}
 if(uA.z>0.){float s=shape(p,uR,uA.z);float t=smoothstep(aa,-aa,s);vec3 c=st*(.86+.2*n+(n3-.5)*.08);float jy=abs(fract(p.y*uCell.y/.34)-.5);c*=1.-.18*smoothstep(.47,.5,jy);c*=1.+.10*smoothstep(-.012,.0,s);r=mix(r,vec4(c,.5),t);}
 // lintel / hood
 if(uK.w>.5&&uK.w<1.5){vec2 a=vec2((uR.x+uR.y)*.5,uR.w)*uCell+vec2(0.,uA.z+.09);vec2 z=abs(p*uCell-a)-vec2(sz.x*.5+uA.z+.10,.07);float t=smoothstep(aa,-aa,max(z.x,z.y));r=mix(r,vec4(st*(1.02+.1*step(0.,(p*uCell-a).y)),.5),t);float sh=smoothstep(.12,0.,(a.y-.07)-p.y*uCell.y)*step(p.y*uCell.y,a.y-.07)*step(z.x,0.);r.rgb*=1.-.35*sh*(1.-t);}
+// keystone above an arch
+if(uK.w>2.5&&uK.w<3.5){vec2 a=vec2((uR.x+uR.y)*.5,uR.w)*uCell+vec2(0.,.20);vec2 z=abs(p*uCell-a)-vec2(.085+.03*(p.y*uCell.y-a.y),.36);float t=smoothstep(aa,-aa,max(z.x,z.y));r=mix(r,vec4(st*(1.0+.10*step(0.,p.x*uCell.x-a.x)),.5),t);}
 // sill
 if(uA.w>0.){vec2 a=vec2((uR.x+uR.y)*.5,uR.z)*uCell-vec2(0.,uA.w*.5);vec2 z=abs(p*uCell-a)-vec2(sz.x*.5+max(uA.z,.05)+.04,uA.w*.5);float t=smoothstep(aa,-aa,max(z.x,z.y));r=mix(r,vec4(st*(1.0+.12*step(.0,(p*uCell-a).y)),.5),t);}
 // shutters
@@ -115,7 +125,7 @@ if(in_>0.){vec4 g=vec4(0.);float fw=uG.z;vec3 fc=uC1*(.95+.08*n);
  r=mix(r,g,in_);}
 else if(kind>.5){float so=shape(p-vec2(0.,-.0),uR,uA.z);} 
 o=clamp(r,0.,1.);}`;
-const W3=[.93,.92,.88],BL=[.455,.47,.485],CR=[.80,.755,.66],DK=[.13,.14,.15],GN=[.13,.24,.19],GR=[.42,.43,.44],BR=[.36,.22,.15];
+const W3=[.93,.92,.88],BL=[.455,.47,.485],CR=[.80,.755,.66],DK=[.13,.14,.15],GN=[.13,.24,.19],GR=[.42,.43,.44],CJ=[.72,.665,.57],NV=[.085,.15,.225],BR=[.36,.22,.15];
 /** facade cell list: r=[x0,x1,y0,y1] a=[arch,archH,surround,sill] g=[mx,my,frame,transom] k=[kind,shutter,split,extra] */
 export const CELLS=[
  ['blind',{k:[0,0,0,0]}],
@@ -153,6 +163,19 @@ export const CELLS=[
  ['cafe',{r:[.05,.95,.0,.80],a:[0,0,.06,0],g:[3,1,.06,.72],k:[3,0,.42,0],c:[CR,[.33,.17,.10],[.30,.15,.09]],z:[2.6,3.6]}],
  ['garage',{r:[.06,.94,.0,.88],a:[0,0,0,0],g:[1,.22,.05,0],k:[4,0,0,0],c:[[.55,.54,.52],W3,[.74,.74,.72]],z:[2.8,2.7]}],
  ['roller',{r:[.08,.92,.0,.84],a:[0,0,0,0],g:[1,.11,.05,0],k:[4,0,0,0],c:[[.55,.54,.52],W3,[.50,.53,.56]],z:[4.0,4.4]}],
+ // the Jesuits' college on the Tongersestraat, now the School of Business and Economics: sizes measured in a street photograph
+ ['cjr',{r:[.27,.73,.225,.83],a:[0,0,.13,.13],g:[3,4,.05,0],k:[1,0,0,0],c:[CJ,NV,W3],z:[2.5,4.0]}],
+ ['cjb',{r:[.15,.85,.225,.83],a:[0,0,.225,.22],g:[3,4,.05,0],k:[1,0,0,0],c:[CJ,NV,W3],z:[1.49,4.0]}],
+ ['cja',{r:[.17,.83,.085,.79],a:[2,0,.15,.13],g:[3,5,.045,0],k:[1,0,0,3],c:[CJ,NV,W3],z:[1.46,4.1]}],
+ ['cjt',{r:[.25,.75,.18,.84],a:[2,0,.17,.14],g:[3,4,.045,0],k:[1,0,0,0],c:[CJ,NV,W3],z:[2.3,3.1]}],
+ ['cjn',{r:[.21,.79,.11,.94],a:[0,0,.08,.09],g:[2,5,.04,0],k:[1,0,0,0],c:[CJ,NV,W3],z:[.95,4.0]}],
+ ['cjc',{r:[.33,.67,.36,.72],a:[0,0,0,0],g:[2,2,.035,0],k:[1,0,0,0],c:[CJ,NV,W3],z:[1.46,1.6]}],
+ ['cjg',{r:[.25,.75,.25,.76],a:[0,0,.05,.10],g:[2,2,.075,0],k:[1,0,1,0],c:[CJ,[.80,.78,.72],W3],z:[2.35,3.65]}],
+ ['cjo',{r:[.36,.64,.31,.69],a:[4,0,.09,0],g:[2,2,.05,0],k:[1,0,0,0],c:[[.40,.33,.29],[.52,.50,.47],W3],z:[3.0,2.2]}],
+ ['cjd',{r:[.18,.82,.14,.84],a:[0,0,0,.05],g:[2,3,.05,0],k:[1,0,0,0],c:[W3,NV,W3],z:[1.3,1.6]}],
+ ['cjv',{r:[.16,.84,.05,.95],a:[2,0,.22,.16],g:[4,9,.04,0],k:[1,0,0,3],c:[CJ,[.16,.17,.18],W3],z:[2.5,5.0]}],
+ ['cjl',{r:[.10,.90,.16,.86],a:[0,0,0,.04],g:[1,1,.07,0],k:[1,0,1,0],c:[W3,[.86,.85,.81],W3],z:[1.6,1.7]}],
+ ['cjs',{r:[.30,.70,.10,.90],a:[0,0,.04,.05],g:[1,4,.05,0],k:[1,0,0,0],c:[CJ,[.20,.21,.22],W3],z:[2.4,3.65]}],
  ['lobby',{r:[.0,1.0,.0,.90],a:[0,0,0,0],g:[2,1,.05,.72],k:[3,0,.05,0],c:[[.6,.6,.6],[.38,.40,.42],[.4,.4,.42]],z:[3.0,3.8]}],
 ];
 export const C={};CELLS.forEach((c,i)=>C[c[0]]=i);

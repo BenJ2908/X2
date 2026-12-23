@@ -9,7 +9,7 @@ import {PB,Inst} from './kit.js';
 import {plates} from './detail.js';
 const SL=[S.slate,.31,.32,.35],GOLD=[S.plain,.80,.62,.24],TRIM=[S.conc,.78,.74,.64];
 /** local frame: u along the building, v to its left, y above the ground line */
-class Fr{
+export class Fr{
   constructor(m,ox,oz,deg,gl){this.m=m;this.ox=ox;this.oz=oz;this.a=deg*Math.PI/180;this.c=Math.cos(this.a);this.s=Math.sin(this.a);this.gl=gl;this.st=null;}
   P(u,v,y){return[this.ox+u*this.c-v*this.s,this.gl+y,this.oz-(u*this.s+v*this.c)];}
   turn(u,v,deg){const p=this.P(u,v,0);return new Fr(this.m,p[0],p[2],this.a*180/Math.PI+deg,this.gl);}
@@ -38,7 +38,7 @@ class Fr{
   /** corner strips and string courses make a tower read as masonry */
   dress(u0,u1,v0,v1,y0,y1,mat,o={}){const w=o.w||.9,t=o.t||.16;for(const[a,b]of[[u0,v0],[u1-w,v0],[u1-w,v1-w],[u0,v1-w]])this.box(a-(a===u0?t:-0),a+w+(a===u0?0:t),b-(b===v0?t:0),b+w+(b===v0?0:t),y0,y1,{mat});for(const y of o.bands||[])this.box(u0-t*1.6,u1+t*1.6,v0-t*1.6,v1+t*1.6,y,y+.38,{mat});if(o.lis)for(let k=1;k<o.lis;k++){const u=u0+(u1-u0)*k/o.lis;for(const[p,q]of[[v0-t*.8,v0],[v1,v1+t*.8]])this.box(u-.28,u+.28,p,q,y0,y1,{mat});}}
 }
-const arcP=(u,v,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([u+Math.cos(a)*r,v+Math.sin(a)*r]);}return o;};
+export const arcP=(u,v,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([u+Math.cos(a)*r,v+Math.sin(a)*r]);}return o;};
 function apse(f,u,v,r,y1,ya,st,n=9,a0=-90,a1=90,mat=SL){const p=arcP(u,v,r,a0,a1,n);for(let i=0;i<n;i++)f.wall(p[i],p[i+1],0,y1,st);const m=f.m;m.mat(...mat);m.gy=f.gl;const q=arcP(u,v,r+.35,a0,a1,n);for(let i=0;i<n;i++)m.tr(f.P(q[i][0],q[i][1],y1-.15),f.P(q[i+1][0],q[i+1][1],y1-.15),f.P(u,v,ya));}
 export const lmLamps=[];          // [x,y,z] lanterns on bridges and monuments
 export const passages=[];         // footprints you can walk through: building index -> solid boxes instead

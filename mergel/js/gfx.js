@@ -4,12 +4,12 @@ import {TEX} from './tex.js';
 export {T};
 const v=(x)=>({value:x}),V3=(a=0,b=0,c=0)=>v(new T.Vector3(a,b,c)),V4=(a=0,b=0,c=0,d=0)=>v(new T.Vector4(a,b,c,d));
 export const U={uSun:V3(0,1,0),uSunC:V3(),uSkyA:V3(),uGndA:V3(),uZen:V3(),uHor:V3(),uGlow:V3(),uFogP:V4(.00055,0,.012,.98),uEnv:V4(),uTime:v(0),uExpo:v(1),
- uShA:v(null),uShB:v(null),uShMA:v(new T.Matrix4()),uShMB:v(new T.Matrix4()),uShP:V4(),uSvf:v(null),uSvfR:V4(),uLm:v(null),uLmR:V4(),uGl:v(null),uGlR:V4(),uSurf:v(null),uFac:v(null),uNoise:v(null),uCloud:V4(.45,0,0,0),uEye:V3(),uFoc:V4(),uFocD:v(0)};
+ uShA:v(null),uShB:v(null),uShMA:v(new T.Matrix4()),uShMB:v(new T.Matrix4()),uShP:V4(),uSvf:v(null),uSvfR:V4(),uLm:v(null),uLmR:V4(),uGl:v(null),uGlR:V4(),uSurf:v(null),uFac:v(null),uNoise:v(null),uCloud:V4(.45,0,0,0),uEye:V3(),uFoc:V4(),uFocD:v(0),uLampC:V3(1,.94,.84),uDayC:V3()};
 export const HEAD=`precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform vec3 cameraPosition;uniform float uTime;uniform vec4 uEnv;
 `;
 export const LIGHT=`
-uniform vec3 uSun,uSunC,uSkyA,uGndA,uZen,uHor,uGlow;uniform vec4 uFogP,uShP,uSvfR,uLmR,uGlR;uniform float uExpo;
+uniform vec3 uSun,uSunC,uSkyA,uGndA,uZen,uHor,uGlow,uLampC,uDayC;uniform vec4 uFogP,uShP,uSvfR,uLmR,uGlR;uniform float uExpo;
 // whatever stands between the camera and the player (uFoc, radius w) becomes see-through, and so does what touches the lens; w<0: nothing does
 uniform vec4 uFoc;uniform float uFocD;
 void peek(vec3 p){if(uFoc.w<0.)return;vec3 q=p-cameraPosition;float ns=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),l=length(q);if(l<1.3&&ns>smoothstep(.45,1.3,l))discard;if(uFoc.w==0.)return;vec3 d=normalize(uFoc.xyz-cameraPosition);float t=dot(q,d);if(t<0.||t>uFocD)return;float r=length(q-d*t)/uFoc.w;if(r<1.&&ns>mix(.14,1.,smoothstep(.5,1.,r)))discard;}
@@ -37,7 +37,8 @@ float shadow(vec3 p,vec3 n){
 float svf(vec3 p,vec3 n,float hg){float s=texture(uSvf,((p.xz+n.xz*1.6)-uSvfR.xy)*uSvfR.zw).r;return mix(s,1.,clamp(hg/17.,0.,1.)*(.35+.65*clamp(n.y+.6,0.,1.)));}
 vec3 lamps(vec3 p,vec3 n,float hg){vec2 q=((p.xz+n.xz*.9)-uLmR.xy)*uLmR.z;vec3 g=texture(uGl,((p.xz+n.xz*2.)-uGlR.xy)*uGlR.zw).rgb*.8*uEnv.w;float m=max(abs(q.x),abs(q.y));vec3 c=g;if(m<.5){c=mix(texture(uLm,q+.5).rgb*2.4,g,smoothstep(.40,.5,m));}
  float f=hg<0.?1.:exp(-max(hg-3.6,0.)*.42)*(.74+.26*n.y);return c*f;}
-vec3 lit(vec3 alb,vec3 n,vec3 p,float hg,float ao){if(hg<-15.)return alb*(vec3(.95,.80,.56)*(.62+.25*n.y)+lamps(p,n,0.)*.5);float nl=dot(n,uSun);float sh=nl>0.?shadow(p,n):0.;float sv=svf(p,n,hg)*ao;
+// hg below -99: inside a room. The number holds the light there: lamps (0..31) + daylight (0..31) * 32, 16 = normal
+vec3 lit(vec3 alb,vec3 n,vec3 p,float hg,float ao){if(hg<-99.){float q=-100.-hg,nl=dot(n,uSun);return alb*(uLampC*(mod(q,32.)/16.*(.72+.34*n.y))+uDayC*(floor(q/32.)/16.*(.82+.24*n.y))+(nl>0.?uSunC*nl*shadow(p,n):vec3(0.)))*ao;}if(hg<-15.)return alb*(vec3(.95,.80,.56)*(.62+.25*n.y)+lamps(p,n,0.)*.5);float nl=dot(n,uSun);float sh=nl>0.?shadow(p,n):0.;float sv=svf(p,n,hg)*ao;
  vec3 am=mix(uGndA,uSkyA,n.y*.5+.5)*(sv*.8+.2);vec3 bounce=uSunC*(.055*(1.-n.y*.6)*sv+.088*(1.-sv));
  return alb*(uSunC*max(nl,0.)*sh+am+bounce+lamps(p,n,hg)*ao);}
 vec3 fogged(vec3 c,vec3 p){vec3 d=p-cameraPosition;float l=length(d);d/=max(l,1e-4);float hh=(1.-exp(-(p.y-cameraPosition.y)*uFogP.z))/max(abs((p.y-cameraPosition.y)*uFogP.z),1e-4);hh=abs(p.y-cameraPosition.y)<.5?1.:abs(hh)*1.;float f=1.-exp(-l*uFogP.x*clamp(hh*exp(-max(cameraPosition.y,0.)*uFogP.z*.35),.15,1.6));f=min(f*f*(.65+.35*f)+f*.12,uFogP.w);vec3 h=skyCol(normalize(vec3(d.x,max(d.y,0.)*.4+.015,d.z)));return mix(c,h,f);}
@@ -114,6 +115,7 @@ export function setSky(){
   // overcast
   const c=Math.max(0,(sky.cloud-.55)/.45),lum=(w)=>w.x*.3+w.y*.55+w.z*.15,g=(w,k,m=1)=>{const l=lum(w);w.set(w.x+(l-w.x)*k,w.y+(l*1.02-w.y)*k,w.z+(l*1.08-w.z)*k).multiplyScalar(m);};
   g(U.uZen.value,c*.85,1+c*.55);g(U.uHor.value,c*.8,1-c*.22);g(U.uSunC.value,c*.5,1-c*.86);g(U.uSkyA.value,c*.7,1+c*.18);g(U.uGlow.value,c*.5,1-c*.9);
+  {const k=1/U.uExpo.value,a=U.uSkyA.value,b=U.uSunC.value;U.uLampC.value.set(1.02*k,.94*k,.83*k);U.uDayC.value.set(a.x+b.x*.16,a.y+b.y*.16,a.z+b.z*.16);}      // lamps look the same all day, daylight follows the sky
   U.uEnv.value.set(sky.night,sky.wet,sky.snow,Math.min(1,Math.max(0,(-e+.10)/.12)));U.uCloud.value.x=sky.cloud;U.uFogP.value.x=(.00034+sky.rain*.0016+sky.snow*.0004+(1-Math.min(1,Math.abs(e)*3))*.00016)*(G.q?G.q.fog:1);
 }
 export function initGfx(canvas,q){
