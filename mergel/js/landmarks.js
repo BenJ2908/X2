@@ -6,6 +6,7 @@ import {S,C} from './tex.js';
 import {building} from './city.js';
 import {decks,deckH,CUSTOM,waterAt,SINK} from './ground.js';
 import {PB,Inst} from './kit.js';
+import {plates} from './detail.js';
 const SL=[S.slate,.31,.32,.35],GOLD=[S.plain,.80,.62,.24],TRIM=[S.conc,.78,.74,.64];
 /** local frame: u along the building, v to its left, y above the ground line */
 class Fr{
@@ -121,6 +122,42 @@ function helpoort(){
 }
 function fort(){const m=mk(-841,618),L=partsOf(6);for(const p of L){const big=p.A>2500,mid=p.A>1000&&!big;building(m,p.i,{base:S.brick2,tint:[.56,.36,.28],win:big||mid?0:C.slit,back:big||mid?0:C.slit,gf:0,door:0,shop:0,bw:5,roof:S.slate,rt:[.32,.32,.34],top:big||mid?[S.grass,.5,.5,.45]:undefined});if(big){const a=D.b_vo[D.b_ro[p.i]],b=D.b_vo[D.b_ro[p.i]+1],y=D.b_gl[p.i]*.01+D.b_he[p.i]*.05;for(let k=a;k<b;k++){const q=k+1<b?k+1:a,x0=D.x0+D.b_x[k]*.02,z0=-(D.y0+D.b_y[k]*.02),x1=D.x0+D.b_x[q]*.02,z1=-(D.y0+D.b_y[q]*.02),l=Math.hypot(x1-x0,z1-z0);if(l<1)continue;m.mat(S.marl,.80,.72,.56);m.gy=y-8;m.box((x0+x1)/2,y-2.6,y-2.1,(z0+z1)/2,l/2+.15,.28,Math.atan2(z1-z0,x1-x0));m.mat(S.marl,.78,.70,.55);m.box(x0,y-13,y-.2,z0,.65,.65,Math.atan2(z1-z0,x1-x0));}}}done(m);}
 function bonnefanten(){const m=mk(400,-120);const y=20.8,p=[355.5,-103];let gl=terrain(p[0],p[1]);m.mat(S.zinc,.60,.63,.64);m.gy=gl;m.lathe(p[0],p[1],[[8.6,gl+17],[8.8,gl+22],[8.3,gl+25],[6.8,gl+27.8],[4.2,gl+29.6],[1.6,gl+30.2],[1.6,gl+31.4],[.001,gl+31.6]],26);m.mat(S.zinc,.50,.53,.54);m.lathe(p[0],p[1],[[8.95,gl+21.6],[8.95,gl+22.1]],26);m.build(G.scene,{far:true});}
+/** clock face looking along the frame angle t */
+function dial(f,u,v,t,y,r){const m=f.m,c=Math.cos(t),s=Math.sin(t),N=24,at=(a,q,o)=>{const h=Math.cos(a)*q;return f.P(u+c*o-s*h,v+s*o+c*h,y+Math.sin(a)*q);};m.gy=f.gl;m.mat(S.plain,.90,.88,.80);for(let k=0;k<N;k++)m.tr(at(k/N*6.2832,r,.03),at((k+1)/N*6.2832,r,.03),at(0,0,.03));m.mat(S.metal,.13,.14,.15);for(let k=0;k<N;k++){const a=k/N*6.2832,b=(k+1)/N*6.2832;m.quad(at(a,r*.96,.05),at(a,r*1.1,.05),at(b,r*1.1,.05),at(b,r*.96,.05));}
+  const bar=(a,q0,q1,w)=>{const d=w/2,p=(q,e)=>{const x=Math.cos(a)*q-Math.sin(a)*e,z=Math.sin(a)*q+Math.cos(a)*e;return f.P(u+c*.06-s*x,v+s*.06+c*x,y+z);};m.quad(p(q0,-d),p(q1,-d),p(q1,d),p(q0,d));};for(let k=0;k<12;k++)bar(k*Math.PI/6,r*.78,r*.92,r*(k%3?.05:.10));bar(Math.PI/2-1.9*Math.PI/6,-r*.12,r*.52,r*.11);bar(Math.PI/2+.1*Math.PI*2,-r*.12,r*.80,r*.07);}
+/** wall top in steps, both sides alike: u0..u1 across, thickness v0..v1, from y0 to y1 */
+function steps(f,uc,hw,v0,v1,y0,y1,n,A,B){const h=(y1-y0)/n;for(let k=0;k<n;k++){const w=hw*(1-k/n)+.35,y=y0+k*h;f.box(uc-w,uc+w,v0,v1,y,y+h,{mat:A},false);f.box(uc-w-.09,uc+w+.09,v0-.09,v1+.09,y+h-.02,y+h+.17,{mat:B});}}
+/** the railway station of G.W. van Heukelom: brick on granite, stepped gables, a saddleback tower; the glass entrance is from 2010 */
+function station(){const C0=[649.3,-912.4],m=mk(670,-880),f=new Fr(m,C0[0],C0[1],107.1,3),A=[S.brick2,.55,.35,.29],B=[S.ashlar,.64,.62,.59],K=[S.conc,.72,.71,.68],RF=[S.slate,.36,.35,.37],L=[];
+  for(let i=0;i<D.b_os.length;i++){const v=D.b_vo[D.b_ro[i]],x=D.x0+D.b_x[v]*.02,z=-(D.y0+D.b_y[v]*.02);if(Math.abs(x-660)<75&&z>-1000&&z<-850&&(D.b_os[i]===10||D.b_he[i]*.05<8.2&&!D.b_os[i]&&D.b_yr[i]===1915))L.push(i);}
+  const mid=i=>{const a=D.b_vo[D.b_ro[i]],b=D.b_vo[D.b_ro[i]+1];let x=0,z=0;for(let k=a;k<b;k++){x+=D.x0+D.b_x[k]*.02;z-=D.y0+D.b_y[k]*.02;}return[x/(b-a),z/(b-a)];};
+  for(const i of L){D.b_lm[i]=7;const he=D.b_he[i]*.05,c=mid(i);if(he>21&&he<25||he>30||he<7&&Math.hypot(c[0]-647.2,c[1]+910.9)<4)continue;                       // hall, tower and glass entrance are made below
+    if(he<6&&!D.b_os[i]){D.b_base[i]=47;building(m,i,{base:K[0],tint:K.slice(1),win:0,back:0,gf:0,door:0,shop:0,top:[S.flat,.44,.44,.45]});continue;}
+    for(let e=D.b_vo[D.b_ro[i]];e<D.b_vo[D.b_ro[i+1]];e++)if(D.b_et[e]===3)D.b_et[e]=1;                 // the platform roof is open now, so walls start at the ground
+    building(m,i,{base:A[0],tint:A.slice(1),win:C.tall19,back:C.tall19,gf:C.arch19,door:C.doorp,shop:0,bw:2.7,gH:4.7,fh:3.9,top:[S.flat,.40,.40,.41]});}
+  // wings: granite base and string courses
+  for(const[u0,u1,v]of[[-162,-51,-12.98],[-43.2,-30.6,-9.58],[13.7,40.8,-5.35],[46.2,66.9,8.32]]){f.box(u0,u1,v-.05,v+.13,-.4,.95,{mat:B});for(const y of[4.75,8.7,12.55])f.box(u0,u1,v-.05,v+.10,y,y+.26,{mat:B});f.box(u0-.1,u1+.1,v-.05,v+.28,15.8,16.45,{mat:B});}
+  // hall
+  f.box(-13.6,13.6,-17,0,-.6,15.2,{mat:A},false);f.roofV(-13.6,13.6,-16.6,-.3,15.2,26.4,{mat:RF,over:.25});steps(f,0,13.6,-.3,.34,15.2,27.2,8,A,B);steps(f,0,13.6,-17.3,-16.7,15.2,27.2,8,A,B);f.box(-13.75,13.75,-.1,.5,-.4,1.1,{mat:B});
+  const G_=[S.metal,.20,.24,.25];for(const[u0,u1,y1,nf]of[[-2.7,2.7,20.1,6],[-9.3,-3.9,17.1,5],[3.9,9.3,17.1,5]]){f.wall([u1,.40],[u0,.40],8.1,y1,{mat:G_,win:C.steel,bw:1.8,gh:5.1,fh:3,nf});for(const u of[u0,u1])f.box(u-.32,u+.32,.1,.66,7.8,y1,{mat:B});f.box(u0-.6,u1+.6,.1,.78,y1,y1+.55,{mat:B});f.box(u0-.6,u1+.6,.1,.86,7.5,8.1,{mat:B});for(const k of[1,2])f.box(u0+(u1-u0)*k/3-.13,u0+(u1-u0)*k/3+.13,.3,.56,8.1,y1,{mat:B});}
+  for(const u of[-13.2,-9.95,9.95,13.2])f.box(u-.4,u+.4,.1,.6,1.1,15.4,{mat:B});dial(f,0,.42,Math.PI/2,22.6,1.35);
+  // glass entrance and what stands on its edge
+  f.box(-11.8,11.3,.2,3.2,-.4,6.0,{mat:[S.zinc,.42,.45,.47],win:C.curtain,gf:C.lobby,bw:2.9,gh:3.7,fh:2.3,nf:2},false);f.box(-5.6,5.1,3.1,4.2,-.4,6.0,{mat:[S.zinc,.42,.45,.47],win:C.curtain,gf:C.lobby,bw:2.7,gh:3.7,fh:2.3,nf:2},false);f.box(-12.4,11.9,.1,5.4,6.0,6.5,{mat:[S.zinc,.62,.64,.65]});
+  const pl=f.P(0,5.46,6.25);plates.push({name:'Station Maastricht',x:pl[0],y:pl[1]+1.02,z:pl[2],a:f.a+Math.PI/2,w:8.6,col:[.97,.95,.88,.8]});f.box(-4.5,4.5,5.2,5.4,6.62,7.92,{mat:[S.plain,.10,.17,.20]});
+  for(const u of[-6.6,0,6.6]){const p=f.P(u,1.7,0),y=p[1]+(u?6.5:6.5),bx=(du,dv,y0,y1,hu,hv,t=1)=>{const q=f.P(u+du,1.7+dv,0);m.box(q[0],y+y0,y+y1,q[2],hu,hv,-f.a,{taper:t});};m.gy=3;m.mat(...B);bx(0,0,0,.35,.75,.75);bx(0,-.25,.35,1.35,.42,.42,.72);bx(0,.12,.35,1.6,.34,.26,.9);for(const s of[-1,1])bx(s*.22,.42,.35,1.05,.10,.12);const h=f.P(u,1.98,0);m.lathe(h[0],h[2],[[.001,y+1.42],[.36,y+1.62],[.44,y+1.9],[.32,y+2.18],[.001,y+2.28]],10);const n=f.P(u,2.36,0);m.lathe(n[0],n[2],[[.001,y+1.62],[.20,y+1.72],[.20,y+1.9],[.001,y+2.0]],8);
+    m.mat(S.plain,.72,.13,.11);bx(0,.72,.38,1.22,.33,.05);m.mat(S.plain,.95,.94,.90);const st=k=>{const a=Math.PI/2+k*Math.PI/5,r=k%2?.10:.25;return f.P(u-Math.cos(a)*r,1.7+.785,y-3+.84+Math.sin(a)*r);};for(let k=0;k<10;k++)m.tr(st(k),st(k+1),f.P(u,1.7+.785,y-3+.84));}
+  // tower
+  const T0=[-50.8,-43.3,-15,-9.1];f.box(...T0,-.6,29.4,{mat:A,win:C.slit,bw:2.5,gh:5,fh:4.1,nf:5},false);f.box(-50.9,-43.2,-15.1,-9,-.4,1.1,{mat:B});f.dress(...T0,1,29.4,B,{w:.55,t:.10,bands:[16.4,21.6,28.9]});for(const[a,b]of[[[-44,-9.02],[-50.1,-9.02]],[[-50.1,-15.08],[-44,-15.08]],[[-43.22,-14.4],[-43.22,-9.7]],[[-50.88,-9.7],[-50.88,-14.4]]])f.wall(a,b,21.95,28.8,{mat:A,win:C.roman,bw:1.9,gh:5,fh:4.7,nf:6});
+  f.roofV(T0[0],T0[1],-14.7,-9.4,29.4,34.6,{mat:RF,over:.2});for(const[a,b]of[[-9.6,-8.95],[-15.15,-14.5]])steps(f,-47.05,3.75,a,b,29.4,35.6,5,A,B);dial(f,-47.05,-8.9,Math.PI/2,31.1,.95);dial(f,-47.05,-15.2,-Math.PI/2,31.1,.95);
+  // platforms: paving, edge line, concrete roofs on posts
+  const edge=[[-161.8,-26,-31.4],[-151.5,-26,-33.1],[-136.3,-26,-35.5],[-125.3,-26,-36.7],[-111.7,-26,-37.9],[-96.3,-26,-39],[-90.1,-26,-39.2],[-90,-30.7,-39.2],[-84.6,-30.7,-39.4],[70,-30.7,-39.4]],eg=u=>{for(let k=0;k<edge.length-1;k++){const a=edge[k],b=edge[k+1];if(u<=b[0]){const t=(u-a[0])/(b[0]-a[0]||1);return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}}return[-30.7,-39.4];},gp=(u,v,h)=>{const p=f.P(u,v,0);p[1]=terrain(p[0],p[2])+h;return p;};
+  for(let u=-161.5;u<69.5;u+=3.5){const w=Math.min(69.9,u+3.5),a=eg(u),b=eg(w);m.mat(S.slab,.66,.66,.65);m.gy=3;m.quad(gp(u,a[1],.03),gp(w,b[1],.03),gp(w,b[0],.03),gp(u,a[0],.03));m.mat(S.plain,.93,.92,.88);m.quad(gp(u,a[1]+.75,.045),gp(w,b[1]+.75,.045),gp(w,b[1]+.95,.045),gp(u,a[1]+.95,.045));}
+  const post=(p,q,h)=>{const g=terrain(p[0],p[2]);m.mat(...K);m.gy=g;m.box(p[0],g-.3,g+h,p[2],.19,.19,q,{taper:.86});extraWalls.push([[p[0]-.2,0,p[2]-.2],[p[0]+.2,0,p[2]-.2],[p[0]+.2,0,p[2]+.2],[p[0]-.2,0,p[2]+.2]].reverse());};
+  for(let u=-150;u<69;u+=9){const e=eg(u),p=f.P(u,e[1]+3.4,0);post(p,-f.a,4.8);}
+  const IP=[[692,-950],[701.4,-919],[713.2,-880],[724.1,-840],[734,-795]];for(let k=0;k<IP.length-1;k++){const a=IP[k],b=IP[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,W=k>2?2.6:3.6,q=(t,s,y)=>{const x=a[0]+ux*t-uz*s,z=a[1]+uz*t+ux*s;return[x,terrain(a[0]+ux*t,a[1]+uz*t)+y,z];};m.gy=3;
+    for(const s of[1,-1]){m.mat(...K);const P0=q(0,0,4.35),P1=q(l,0,4.35),E0=q(0,s*W,4.75),E1=q(l,s*W,4.75),U0=q(0,0,4.12),U1=q(l,0,4.12),F0=q(0,s*W,4.6),F1=q(l,s*W,4.6);if(s>0){m.quad(U1,U0,F0,F1);m.quad(E1,E0,F0,F1);m.mat(S.flat,.44,.44,.45);m.quad(P0,P1,E1,E0);}else{m.quad(U0,U1,F1,F0);m.quad(E0,E1,F1,F0);m.mat(S.flat,.44,.44,.45);m.quad(P1,P0,E0,E1);}}
+    for(let t=4;t<l;t+=9.2){const p=q(t,0,0);post(p,Math.atan2(uz,ux),4.2);}}
+  done(m);}
 /** the oldest bridge in the country: seven stone arches and a steel lift span */
 function servaasbrug(){const d=decks.find(d=>d.lev>0&&d.box[0]<0&&d.box[2]>0&&-d.box[3]<-878&&-d.box[1]>-878&&d.es.length<4);if(!d)return;
   const A=[-103,-872],B=[92,-882],L=Math.hypot(B[0]-A[0],B[1]-A[1]),deg=Math.atan2(-(B[1]-A[1]),B[0]-A[0])*180/Math.PI,m=mk(-5,-877),f=new Fr(m,A[0],A[1],deg,0),ST=[S.ashlar,.63,.605,.55],CP=[S.conc,.66,.64,.59],hw=4.95;
@@ -156,7 +193,7 @@ function hogebrug(){const d=decks.find(d=>d.lev>0&&d.box[0]<0&&d.box[2]>200&&d.b
   m.mat(S.conc,.62,.61,.58);for(const q of[A,B])m.box(q[0],-3,3.2,q[1],2.6,2.2,ax);done(m);}
 /** hide the generic look of the decks we model ourselves; call before initDecks */
 export function claimDecks(){for(let i=0;i<D.d_l.length;i++){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let v=D.d_vo[D.d_ro[i]];v<D.d_vo[D.d_ro[i]+1];v++){const x=D.d_x[v]*.05+D.x0,y=D.d_y[v]*.05+D.y0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}if(D.d_l[i]>0&&x0>-110&&x1<100&&y0>860&&y1<892&&x1-x0>150)CUSTOM.add(i);}}
-export function initLandmarks(){servaas();jan();olv();stadhuis();helpoort();fort();bonnefanten();servaasbrug();hogebrug();}
+export function initLandmarks(){servaas();jan();olv();stadhuis();helpoort();fort();bonnefanten();station();servaasbrug();hogebrug();}
 export function landmarkLights(x,z){const on=U.uEnv.value.w;if(on<.02)return;for(const l of lmLamps){const d=(l[0]-x)**2+(l[2]-z)**2;if(d<8100)lights.add(l[0],l[2],10,.42*on,.26*on,.12*on);if(d<250000)glows.add(l[0],l[1],l[2],.8,.9*on,.56*on,.26*on);}
   // floodlit monuments
   for(const q of FL){const d=(q[0]-x)**2+(q[1]-z)**2;if(d<1e4)lights.add(q[0],q[1],q[2],.34*on,.24*on,.13*on);}}

@@ -73,7 +73,7 @@ export const m4={id:'m4',title:'The red one',who:'Bibi',look:LK.bibi,about:'The 
 const lines=(m,l)=>{let n=0;return k=>{while(n<l.length&&k>l[n][0]){m.chat(...l[n].slice(1));n++;}};};
 /** the handover on the south quay of the Bassin */
 function handover(m){const barge=m.veh('barge',-300,-1552.6,-.055,{col:[.16,.24,.30],noHit:true});const B={x:-297,z:-1544.2},bar=m.ped(LK.bar,B.x,B.z,1.2,{immune:true,fixed:true,idle:'talk',y0:0}),g1=m.ped(LK.goon(0),-303.4,-1543.6,-.3,{immune:true,fixed:true,idle:'lift',y0:0}),g2=m.ped(LK.goon(1),-290.8,-1543.6,2.9,{immune:true,fixed:true,idle:'idle',y0:0});const y=bar.y;
- for(const[x,z,s,h]of[[-301.6,-1542.4,2.2,0],[-300.2,-1541.9,2.2,0],[-300.9,-1542.1,1.9,.34],[-293.4,-1542.2,2.2,0]])thing(m,{x,y:y+h,z,s,a:x*.7});return{barge,bar,g1,g2,crate:{x:-300.9,y:y+.35,z:-1542.1}};}
+ for(const[x,z,s,h]of[[-301.6,-1542.4,2.2,0],[-300.2,-1541.9,2.2,0],[-300.9,-1542.1,1.9,.34],[-293.4,-1542.2,2.2,0]])thing(m,{x,y:y+h,z,s,a:x*.7,k:1});return{barge,bar,g1,g2,crate:{x:-300.9,y:y+.35,z:-1542.1}};}
 export const m5={id:'m5',title:'Thursday',who:'Bibi',look:LK.bibi,about:'Follow the black car from the Gouvernement. Not too close, not too far.',pay:160,end:'Smile, please',
  at:kerb('m5',500,300),start:back(kerb('m5',500,300),1.2),
  async run(m){const b=host(m,m5),c=m5.at(),r=c.road;law.off=true;
@@ -105,13 +105,13 @@ export const m6={id:'m6',title:'Low water',who:'Nöl',look:LK.nol,idle:'idle',ab
  async run(m){const n=host(m,m6);n.a=0;let v=cars.find(c=>c.t==='sloop'&&!c.dead&&c.ctl===null&&Math.hypot(c.x-BOAT.x,c.z-BOAT.z)<14);if(v){v.keep=true;m.ents.push(v);v.hp=100;}else v=m.veh('sloop',BOAT.x,BOAT.z,BOAT.a,{col:[.86,.83,.74],hb:1});
   await m.talk(n,[[NOL,'Last night the river police shone a lamp on that barge of Boreas’s. Then I heard six splashes.'],[LOU,'You counted?'],[NOL,'An old skipper sleeps badly and counts everything.'],[LOU,'And what is in them?'],[NOL,'Tiles, they say. Tiles do not float. His people are out there already, in a rented boat. They steer like people who rent.'],[NOL,'Take mine. Mind the varnish.']]);
   m.guard(()=>v.dead,'Nöl looks at what is left of the varnish.');await m.board(v,'Get into the sloop');showKeys(10);
-  const box=[-790,-930,-1050,-1170,-1290,-1420].map((z,i)=>{const[x,w]=channel(z,[-.4,.4,-.4,.62,-.35,.4][i]);return{t:thing(m,{x,y:w-.12,z,s:2.3,a:i}),x,z,w,k:m.extra({x,y:w,z,r:0,arrow:1.7,c:STAR})};});
+  const box=[-790,-930,-1050,-1170,-1290,-1420].map((z,i)=>{const[x,w]=channel(z,[-.4,.4,-.4,.62,-.35,.4][i]);return{t:thing(m,{x,y:w-.12,z,s:2.3,a:i,k:1}),x,z,w,k:m.extra({x,y:w,z,r:0,arrow:1.7,c:STAR})};});
   const r=m.veh('sloop',channel(-1640)[0],-1640,-1.57,{col:[.30,.17,.34],who:LK.goon(0),ctl:'foe'});m.extra({x:r.x,y:r.y,z:r.z,r:0,arrow:2.6,c:OCH});const rk=m.marks[m.marks.length-1];let mine=0,his=0,tg=null;const txt=()=>m.obj(`Fish out the crates: ${mine} of 4. The Baron’s people have ${his}`);txt();m.chat([NOL,'Four is enough. Leave them the wet ones.']);
   await m.until(dt=>{const left=box.filter(b=>!b.got);for(const b of box){if(b.got)continue;b.t.y=b.w-.12+Math.sin(W.t*1.4+b.z)*.05;b.t.p=Math.sin(W.t*.9+b.x)*.08;if(D2(b.x,b.z)<4.6&&me.car===v){b.got=1;mine++;emit('crate');splash(b.x,b.w,b.z,10);}else if(Math.hypot(r.x-b.x,r.z-b.z)<4){b.got=1;his++;splash(b.x,b.w,b.z,10);m.chat([GOON,['Mine!','Got one!','Two wet feet, two crates!'][his%3]]);}if(b.got){b.t.off=b.k.off=true;txt();}}
    if(!left.includes(tg))tg=left.slice().sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0]||null;if(tg&&!r.dead)helm(r,tg.x,tg.z,(r.pied>W.t||r.touch>W.t-1.5)?.1:his>1?.3:.38);else{r.thr=0;}rk.x=r.x;rk.y=r.y;rk.z=r.z;
    if(his>=3)m.fail('Three crates for the Baron. He will not say thank you.');return mine>=4;});
   rk.off=true;for(const b of box)b.k.off=true;m.chat([NOL,'I saw that from the quay. Bring them home.']);await m.go(BOAT.x,BOAT.z,'Bring the crates back to Nöl',{in:v,r:8,slow:3.5,dy:6});
-  await m.fade(async()=>{leave(true);const c=m6.at(),q=rel({x:c.x,z:c.z,a:0},1.9);me.x=q.x;me.z=q.z;me.y=floorAt(q.x,q.z,c.y+1,.6).h;v.x=BOAT.x;v.z=BOAT.z;v.a=BOAT.a;v.vx=v.vz=v.w=0;cam.snap=true;for(let i=0;i<3;i++)thing(m,{x:c.x+.4+i*1.0,y:c.y,z:c.z-1.5,s:2.1,a:i});});
+  await m.fade(async()=>{leave(true);const c=m6.at(),q=rel({x:c.x,z:c.z,a:0},1.9);me.x=q.x;me.z=q.z;me.y=floorAt(q.x,q.z,c.y+1,.6).h;v.x=BOAT.x;v.z=BOAT.z;v.a=BOAT.a;v.vx=v.vz=v.w=0;cam.snap=true;for(let i=0;i<3;i++)thing(m,{x:c.x+.4+i*1.0,y:c.y,z:c.z-1.5,s:2.1,a:i,k:1});});
   await m.talk(n,[[NOL,'“Tiles”, it says. In felt pen.'],[LOU,'Hold this. …That is not a tile.'],[NOL,'That is a tooth.'],[LOU,'It is as long as a bread knife.'],[NOL,'I had a dog like that once. Take it to the professor before it bites somebody.']]);v.keep=false;},
  after(){toast('The sloop is moored here. With it you can enter the <b>Maas Cup</b>.',6);}};
 

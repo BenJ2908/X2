@@ -11,7 +11,7 @@ import {me,cam,place,playerUpdate,camUpdate,board,boardable,leave} from './playe
 import {initPolice,policeUpdate,law} from './police.js';
 import {initMarks,drawMarks} from './mark.js';
 import {hud,initHud,hudFrame,showHud,openMenu,closeMenu,closeShop,showKeys,fade,toast,$,cash,hideCard} from './hud.js';
-import {S,SET,loadSet,saveSet,hasSave,setState,save,FRESH,G_,initRules,rules,run,mission,busy} from './game.js';
+import {S,SET,carry,carryIn,loadSet,saveSet,hasSave,setState,save,FRESH,G_,initRules,rules,run,mission,busy} from './game.js';
 import {initJobs,jobsUpdate,jobPrompt,drawJobs,afterDraw,wear,riding} from './jobs.js';
 import {foesUpdate} from './foes.js';
 import {STORY,initStory,storyPrompt,storyUpdate} from './story.js';
@@ -28,7 +28,8 @@ let q=null,raf=0,mode='load',frame=0,scale=1,hold=0;export const st=()=>({q,mode
 const url=new URLSearchParams(location.search);
 // ---------------- picture size follows what the device can keep up with
 const ms={l:[],t:0,up:0};
-function fit(){const w=innerWidth,h=innerHeight;if(!w||!h||!q)return;const d=Math.min(devicePixelRatio||1,q.dpr),mx=Math.sqrt(q.px/(w*h));resize(w,h,Math.max(.5,Math.min(d,mx)*scale));}
+let stale=false;        // the canvas is empty after a change of size
+function fit(){const w=innerWidth,h=innerHeight;if(!w||!h||!q)return;const d=Math.min(devicePixelRatio||1,q.dpr),mx=Math.sqrt(q.px/(w*h));resize(w,h,Math.max(.5,Math.min(d,mx)*scale));stale=true;}
 function pace(t){if(t>250||document.hidden)return;ms.l.push(t);if(ms.l.length<45)return;const l=ms.l.sort((a,b)=>a-b),m=l[l.length*.6|0];ms.l=[];if(mode!=='play'&&mode!=='title')return;
   if(m>23.5){if(scale>q.min){scale=Math.max(q.min,scale*(m>34?.80:.9));fit();ms.up=0;}else if(!q.cut&&m>30){q.cut=1;q.traffic*=.7;q.peds*=.65;q.bikes*=.6;q.treeN*=.7;q.treeM*=.8;q.prop*=.8;q.detail*=.75;q.bigR=1;W.propsDirty=true;}}
   else if(m<17.6&&scale<1){if(++ms.up>5){ms.up=0;scale=Math.min(1,scale*1.07);fit();}}else ms.up=0;}
@@ -44,9 +45,9 @@ import {VT} from './veh.js';const VTN=t=>VT[t].n;
 const foc=new T.Vector3();
 function render(dt){sky.hour=W.hour;weather(dt);setSky();W.night=sky.night;worldUpdate(me.x,me.z,q,frame,16);fxUpdate(dt);drawVeh(q);const ex=me.hide||!cam.script&&cam.d<.8?[]:me.car&&!(me.car.s.two||me.car.s.boat)?[]:me.car?[]:[me];drawPeople(ex);railUpdate(dt);fairUpdate(dt);drawJobs();drawMarks();U.uTime.value=W.t;foc.set(W.cx+(me.x-W.cx)*.6+W.cdx*q.rN*.42,me.y,W.cz+(me.z-W.cz)*.6+W.cdz*q.rN*.42);draw(foc);afterDraw();}
 let last=0;
-function loop(now){raf=requestAnimationFrame(loop);const real=Math.min(1000,now-last);last=now;pace(real);let dt=Math.min(.1,real/1000);if(hud.menu||document.hidden){if(pressed('pause')||pressed('map')&&hud.menu==='map')hud.menu==='shop'?closeShop():closeMenu();hudFrame(dt);endInput();if(hud.menu!=='map'&&frame%3===0||hud.menu==='shop')idle(0);audioFrame(0);frame++;return;}
+function loop(now){raf=requestAnimationFrame(loop);const real=Math.min(1000,now-last);last=now;if(!hud.menu)pace(real);let dt=Math.min(.1,real/1000);if(hud.menu||document.hidden){if(pressed('pause')||pressed('map')&&hud.menu==='map')hud.menu==='shop'?closeShop():closeMenu();hudFrame(dt);endInput();if(stale&&hud.menu!=='shop'&&!document.hidden){stale=false;render(0);}if(hud.menu!=='map'&&frame%3===0||hud.menu==='shop')idle(0);audioFrame(0);frame++;return;}
   if(mode==='title'){fly(dt);audioFrame(dt);return;}if(mode!=='play'){audioFrame(dt);endInput();return;}
-  readInput(dt);inp.drive=!!me.car;actions();const n=Math.max(1,Math.ceil(dt/.034));for(let i=0;i<n;i++){step(dt/n);if(i<n-1){inp.P.delete('jump');inp.P.delete('hit');inp.P.delete('throw');inp.P.delete('item');inp.P.delete('lamp');}}camUpdate(dt);render(dt);hudFrame(dt);audioFrame(dt);frame++;endInput();}
+  readInput(dt);inp.drive=!!me.car;actions();const n=Math.max(1,Math.ceil(dt/.034));for(let i=0;i<n;i++){step(dt/n);if(i<n-1){inp.P.delete('jump');inp.P.delete('hit');inp.P.delete('throw');inp.P.delete('item');inp.P.delete('lamp');}}camUpdate(dt);render(dt);stale=false;hudFrame(dt);audioFrame(dt);frame++;endInput();}
 function idle(dt){if(hud.menu==='shop')render(dt);}
 // ---------------- the flight behind the title
 const TOUR=[[-190,62,-600,-560,24,-800,20],[330,46,-760,-120,12,-880,18],[-420,30,-950,-560,34,-790,17],[-60,26,-1330,-20,4,-900,20],[-950,96,560,-400,22,-800,22]];let ft=0,fi=0;
@@ -73,4 +74,6 @@ async function play(sv){if(mode!=='title')return;startAudio();hideCard();await f
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true);muteAll(true);}else{last=performance.now();muteAll(false);}});addEventListener('pagehide',()=>save(true));setInterval(()=>{if(mode==='play'&&!hud.menu)save(true);},25000);
 on('menu',o=>{if(o)save(true);last=performance.now();});
 export {q,step,actions,render,run,STORY,W,me,cam,S,play,press,hud,cars,peds,law,goTo,place,emit,on,city,G,sky,setSky,camUpdate};
-boot().catch(e=>trouble('Loading did not finish.',e));
+// a newer version of the page may arrive while somebody plays: it gets the game as it was
+let begun=false;const begin=d=>{if(begun)return;begun=true;try{carryIn(d);}catch{}boot().catch(e=>trouble('Loading did not finish.',e));};
+const hot=window.claude?.hot;if(hot?.snapshot)hot.snapshot(carry);if(hot?.ready){hot.ready(begin);setTimeout(begin,1500);}else begin(hot?.data);

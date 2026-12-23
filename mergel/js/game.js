@@ -7,7 +7,7 @@ import {peds,mkPed,killPed,flee,act,say,down,near,toWalk} from './people.js';
 import {cars,mk,kill,inVeh,VT,hurt} from './veh.js';
 import {rail,paint,quiet} from './traffic.js';
 import {floorAt} from './ground.js';
-import {ray,contacts} from './phys.js';
+import {ray,contacts,HIT} from './phys.js';
 import {nearest,R,okDir} from './roads.js';
 import {confetti,puff} from './fx.js';
 import {G} from './gfx.js';
@@ -20,9 +20,12 @@ import {line} from './lines.js';
 export const FRESH=()=>({v:1,money:40,done:{},blocks:[],cards:[],fit:'lou',fits:['lou'],vlaai:3,pop:2,hour:13.9,x:628,z:-893,a:2.9,best:{},list:{},mine:null,st:{t:0,walk:0,drive:0,jack:0,bust:0,ko:0,vlaai:0,pop:0,fares:0,del:0,lost:0,top:0}});
 export let S=FRESH();
 export const SET={sens:1,vol:.8,music:.7,haptic:true,detail:'auto',season:null,subs:true,inv:false,radio:-1};
-const LS=(k,v)=>{try{if(v===undefined){const s=localStorage.getItem(k);return s?JSON.parse(s):null;}localStorage.setItem(k,JSON.stringify(v));}catch{return null;}};
+const MEM={},LS=(k,v)=>{if(v===undefined){try{const s=localStorage.getItem(k);if(s)return JSON.parse(s);}catch{}return MEM[k]||null;}const t=JSON.stringify(v);MEM[k]=JSON.parse(t);try{localStorage.setItem(k,t);}catch{}};   // a browser that keeps nothing still remembers until the page closes
 export const loadSet=()=>Object.assign(SET,LS('mergel.set')||{});export const saveSet=()=>LS('mergel.set',SET);
 export const hasSave=()=>{const s=LS('mergel.save');return s&&s.v===1?s:null;};
+/** the game in plain JSON, for when the page itself is replaced by a newer one */
+export const carry=()=>{save(true);return{set:SET,save:hasSave()};};
+export const carryIn=d=>{const s=d&&d.save,o=hasSave();if(s&&s.v===1&&(!o||(o.st?.t||0)<=(s.st?.t||0)))LS('mergel.save',s);if(d&&d.set)LS('mergel.set',d.set);};
 export function setState(s){S=Object.assign(FRESH(),s);S.st=Object.assign(FRESH().st,s.st||{});me.vlaai=S.vlaai;me.pop=S.pop;cash(S.money);}
 export function save(quiet){if(!G_.live)return;if(!cur||cur.def.side){if(!me.car&&!me.swim&&!me.ko&&me.air<.1){S.x=me.x;S.z=me.z;S.a=me.a;}else if(me.car&&!me.car.s.boat){const n=nearest(me.x,me.z,e=>D.e_c[e]>4&&D.e_c[e]<11,80);if(n){S.x=n.x;S.z=n.z;}}}S.hour=W.hour;S.vlaai=me.vlaai;S.pop=me.pop;LS('mergel.save',S);if(!quiet)toast('Saved.');}
 export const G_={live:false,q:null};
@@ -30,8 +33,9 @@ export function pay(n,why){S.money=Math.max(0,S.money+n);cash(S.money);if(why)to
 // ---------------- the script engine
 /** how much of the line from a face to the camera is free (1 = all of it): walls, cars and everybody who is not in the picture on purpose */
 export function sight(cx,cy,cz,x,y,z,a,b){let r=ray(x,y,z,cx,cy,cz);const dx=cx-x,dy=cy-y,dz=cz-z,L=Math.hypot(dx,dz)||1;
-  for(const v of cars){if(v.hide||Math.abs(v.x-x)>L+v.s.L||Math.abs(v.z-z)>L+v.s.L)continue;for(let i=1,n=Math.ceil(L/.35);i<=n;i++){const t=i/n;if(t>r)break;const Y=y+dy*t;if(Y<v.y+v.s.H+.12&&Y>v.y-.4&&inVeh(v,x+dx*t,z+dz*t,.2)){r=Math.min(r,t*.5);break;}}}
-  const f=p=>{if(p===a||p===b||p.hide)return;const X=p.x-x,Z=p.z-z,t=(X*dx+Z*dz)/(L*L);if(t<.06||t>1.04||t>r||Math.abs(X*dz-Z*dx)/L>.46||y+dy*t>p.y+1.95||y+dy*t<p.y)return;r=Math.min(r,.2);};for(const p of peds)f(p);f(me);return r;}
+  for(const v of cars){if(v.hide||Math.abs(v.x-x)>L+v.s.L||Math.abs(v.z-z)>L+v.s.L)continue;if(cy<v.y+v.s.H+.5&&inVeh(v,cx,cz,.75))r=Math.min(r,.45);for(let i=1,n=Math.ceil(L/.35);i<=n;i++){const t=i/n;if(t>r)break;const Y=y+dy*t;if(Y<v.y+v.s.H+.12&&Y>v.y-.4&&inVeh(v,x+dx*t,z+dz*t,.2)){r=Math.min(r,t*.5);break;}}}
+  for(let i=1,n=Math.ceil(L/.4);i<=n;i++){const t=i/n;if(t>r)break;if(contacts(x+dx*t,z+dz*t,.14,y+dy*t,.2,0))for(let j=0;j<HIT.n;j++)if(HIT.k[j]){r=Math.min(r,t*.6);break;}}
+  const f=p=>{if(p===a||p===b||p.hide)return;if(Math.abs(p.x-cx)<.5&&Math.abs(p.z-cz)<.5&&cy<p.y+2.1)r=Math.min(r,.2);const X=p.x-x,Z=p.z-z,t=(X*dx+Z*dz)/(L*L);if(t<.06||t>1.04||t>r||Math.abs(X*dz-Z*dx)/L>.46||y+dy*t>p.y+1.95||y+dy*t<p.y)return;r=Math.min(r,.2);};for(const p of peds)f(p);f(me);return r;}
 export class Fail extends Error{}
 let cur=null;export const mission=()=>cur;
 class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this.marks=[];this.guards=[];this.off=[];this.props=[];this.t0=W.t;this.dead=null;this.mk=null;this.time=null;}

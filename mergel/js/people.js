@@ -3,7 +3,7 @@ import {D,terrain} from './data.js';
 import {edgeAt,floorAt} from './ground.js';
 import {R,other,from} from './roads.js';
 import {contacts,HIT,ray} from './phys.js';
-import {Crowd,citizen,pose,overlay,NJ,Rng,F,bit} from './human.js';
+import {Crowd,citizen,pose,overlay,holdPhone,NJ,Rng,F,bit} from './human.js';
 import {hash,P,kindName} from './props.js';
 import {cars,inVeh} from './veh.js';
 import {W,inView,emit,cl,wrap,mixA} from './bus.js';
@@ -51,7 +51,7 @@ export const act=(p,k,d=.55)=>{p.act=k;p.ak=0;p.ad=d;};
 export const say=(p,k,txt)=>{if(p.sayT>W.t)return;p.sayT=W.t+3.4;emit('say',p,k,txt);};
 const T=new Float32Array(NJ);
 function anim(p,dt,far){const v=p.v;let m=p.mode;if(p.ai!=='down'&&p.ai!=='sit'&&!p.fixed){if(v>.25)m=v>2.7?'run':'walk';else m=p.idle||'idle';if(p.air>.12)m='air';if(p.swim)m=v>.4?'swim':'float';}
-  p.ph+=v*dt*(v>2.7?2.55:3.9)/(p.look.h||1);pose(m,{t:W.t+p.sd,ph:p.ph,v,sd:p.sd,st:p.steer||0},T);if(p.mode2&&v>.2&&v<2.4&&m==='walk'){const k=p.mode2;if(k==='phone'){T[12]=.55;T[13]=.35;T[14]=2.35;T[8]=-.1;}else if(k==='text'){T[9]=.35;T[11]=1.6;T[12]=.35;T[14]=1.65;T[7]=.45;}else if(k==='carry'){T[9]=T[12]=1.05;T[11]=T[14]=.65;T[10]=T[13]=.02;}else if(k==='hands'){T[9]=T[12]=.2;T[10]=T[13]=2.35;T[11]=T[14]=.65;}}
+  p.ph+=v*dt*(v>2.7?2.55:3.9)/(p.look.h||1);pose(m,{t:W.t+p.sd,ph:p.ph,v,sd:p.sd,st:p.steer||0},T);p.tel=m==='phone'||m==='text';if(p.mode2&&v>.2&&v<2.4&&m==='walk'){const k=p.mode2;if(k==='phone'){holdPhone(T,0);T[8]=-.1;p.tel=true;}else if(k==='text'){holdPhone(T,1);T[7]=.45;p.tel=true;}else if(k==='carry'){T[9]=T[12]=1.05;T[11]=T[14]=.65;T[10]=T[13]=.02;}else if(k==='hands'){T[9]=T[12]=.2;T[10]=T[13]=2.35;T[11]=T[14]=.65;}}
   if(p.act){p.ak+=dt/p.ad;if(p.ak>=1)p.act=null;else overlay(p.act,p.ak,T);}
   const k=p.act?1-Math.exp(-dt*26):p.ai==='down'?1-Math.exp(-dt*9):1-Math.exp(-dt*(v>2?22:13)),j=p.j;for(let i=0;i<NJ;i++)j[i]+=(T[i]-j[i])*k;if(p.hy!==undefined)j[8]+=(cl(p.hy,-1.1,1.1)-j[8])*Math.min(1,dt*8);}
 function physics(p,dt,near){ // keep on the floor and out of things

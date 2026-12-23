@@ -38,6 +38,7 @@ function build(lo){const h=new HB(lo);
     // legs and shoes
     const t=s<0?7:10,k=t+1,f=t+2;h.loft([[-.004,.955,.078*s,.100,.084,0,t,.6,3],[-.002,.88,.090*s,.094,.082,t,t,1,3],[.002,.76,.092*s,.080,.074,t,t,1,3],[.004,.60,.093*s,.064,.060,t,t,1,3],[.006,.52,.093*s,.058,.055,t,k,.6,7],[.002,.45,.093*s,.055,.052,t,k,.15,7],[-.008,.35,.093*s,.056,.050,k,k,1,7],[-.008,.20,.093*s,.042,.040,k,k,1,7],[-.006,.095,.093*s,.040,.038,k,k,1,7]],9,0);
     h.loft([[.052,.0,.096*s,.138,.046,f,f,1,4],[.052,.028,.096*s,.140,.047,f,f,1,4],[.030,.062,.095*s,.112,.045,f,f,1,4],[-.008,.100,.094*s,.056,.044,f,k,.6,4],[-.010,.130,.093*s,.050,.043,k,k,1,4]],9,0,{caps:[[0,-1]]});}
+  h.box(.022,.800,.183,.074,.150,.010,6,9,19);                              // phone in the right hand
   // skirt, coat, bags, scarf, umbrella
   h.loft([[0,1.05,0,.114,.152,0,0,1,3],[0,.95,0,.130,.180,0,0,1,3],[.004,.80,0,.150,.196,0,0,1,3],[.008,.60,0,.176,.214,0,0,1,3]],12,6);h.loft([[.008,.60,0,.170,.206,0,0,1,3],[.004,.80,0,.144,.190,0,0,1,3]],12,6);
   h.loft([[0,1.36,0,.126,.182,1,1,1,2],[0,1.20,0,.124,.164,1,1,1,2],[0,1.06,0,.120,.158,0,1,.6,2],[0,.94,0,.136,.182,0,0,1,2],[.004,.76,0,.152,.196,0,0,1,2],[.006,.62,0,.160,.204,0,0,1,2]],12,7);h.loft([[.006,.62,0,.154,.196,0,0,1,2],[.004,.80,0,.140,.184,0,0,1,2]],12,7);
@@ -57,7 +58,7 @@ const VS=SK+`out vec3 vP,vN,vF;flat out vec3 vC,vH;flat out vec2 vK;
 vec3 un(float f){return vec3(floor(f/65536.),floor(mod(f,65536.)/256.),mod(f,256.))/255.;}
 void main(){if(!on(aT.y)||(aT.y>29.5&&false)){gl_Position=vec4(2.,2.,2.,1.);vP=vN=vF=vC=vH=vec3(0.);vK=vec2(0.);return;}
  mat4x3 m;vec3 p=skin(m);float c=cos(iA.w),s=sin(iA.w);vec3 n=mat3(m)*aN.xyz;vN=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);vP=place(p);float r=aT.x;float tee=mod(floor(iB.z/exp2(14.)),2.),sho=max(mod(floor(iB.z/exp2(13.)),2.),mod(floor(iB.z/exp2(6.)),2.));
- vec3 col=r<.5?un(iC.x):r<1.5?un(iC.y):r<2.5?un(iC.z):r<3.5?un(iC.w):r<4.5?un(iD.x):r<5.5?un(iD.y):r<6.5?(tee>.5?un(iC.x):un(iC.z)):r<7.5?(sho>.5?un(iC.x):un(iC.w)):un(iD.z);
+ vec3 col=r<.5?un(iC.x):r<1.5?un(iC.y):r<2.5?un(iC.z):r<3.5?un(iC.w):r<4.5?un(iD.x):r<5.5?un(iD.y):r<6.5?(tee>.5?un(iC.x):un(iC.z)):r<7.5?(sho>.5?un(iC.x):un(iC.w)):r<8.5?un(iD.z):vec3(.07,.075,.085);
  vC=col;vH=aT.y>29.5&&!on(10.)?vec3(-1.):un(iC.y);vK=vec2(aT.y>29.5?1.:abs(r-1.)<.1?2.:0.,iD.w);vF=position-vec3(0.,1.62,0.);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const FS=`in vec3 vP,vN,vF;flat in vec3 vC,vH;flat in vec2 vK;
 float strand(vec3 q){float a=atan(q.z,q.x+.02),k=sin(a*31.+sin(q.y*52.+a*3.)*1.3)*.5+sin(a*67.-q.y*38.)*.3;return k*(1.-smoothstep(.25,.9,fwidth(a*31.)));}
@@ -75,17 +76,19 @@ function bone(k,rz,rx,ry,tx,ty,tz){const p=PV[k],cz=Math.cos(rz),sz=Math.sin(rz)
   const q=a*12;for(let i=0;i<3;i++){const m0=A[q+i*4],m1=A[q+i*4+1],m2=A[q+i*4+2],m3=A[q+i*4+3];A[o+i*4]=m0*r00+m1*r10+m2*r20;A[o+i*4+1]=m0*r01+m1*r11+m2*r21;A[o+i*4+2]=m0*r02+m1*r12+m2*r22;A[o+i*4+3]=m0*x+m1*y+m2*z+m3;}}
 // joint channels
 export const J={py:0,pp:1,pyaw:2,pr:3,cp:4,cy:5,cr:6,hp:7,hy:8,lsp:9,lsa:10,le:11,rsp:12,rsa:13,re:14,lhp:15,lha:16,lk:17,la:18,rhp:19,rha:20,rk:21,ra:22,px:23};
-export const NJ=24;
-function solve(a){bone(0,a[1],a[3],a[2],a[23],a[0],0);bone(1,-a[4],a[6],a[5],0,0,0);bone(2,-a[7],0,a[8],0,0,0);bone(3,a[9],a[10],0,0,0,0);bone(4,a[11],0,0,0,0,0);bone(5,a[12],-a[13],0,0,0,0);bone(6,a[14],0,0,0,0,0);bone(7,a[15],a[16],0,0,0,0);bone(8,-a[17],0,0,0,0,0);bone(9,a[18],0,0,0,0,0);bone(10,a[19],-a[20],0,0,0,0);bone(11,-a[21],0,0,0,0,0);bone(12,a[22],0,0,0,0,0);}
+export const NJ=26;                        // 24, 25: inward twist of the left and right forearm
+function solve(a){bone(0,a[1],a[3],a[2],a[23],a[0],0);bone(1,-a[4],a[6],a[5],0,0,0);bone(2,-a[7],0,a[8],0,0,0);bone(3,a[9],a[10],0,0,0,0);bone(4,a[11],0,-a[24],0,0,0);bone(5,a[12],-a[13],0,0,0,0);bone(6,a[14],0,a[25],0,0,0);bone(7,a[15],a[16],0,0,0,0);bone(8,-a[17],0,0,0,0,0);bone(9,a[18],0,0,0,0,0);bone(10,a[19],-a[20],0,0,0,0);bone(11,-a[21],0,0,0,0,0);bone(12,a[22],0,0,0,0,0);}
 const Q=new Float32Array(NJ);
+/** phone at the ear (text = 0) or held in front with both hands (1) */
+export function holdPhone(a,text){if(text){a[9]=a[12]=.19;a[10]=a[13]=.10;a[11]=a[14]=1.62;a[24]=a[25]=.63;}else{a[12]=1.26;a[13]=0;a[14]=2.52;a[25]=.52;}}
 /** target joint angles for a way of moving. t = seconds, ph = step phase */
 export function pose(mode,o,out=Q){const a=out;a.fill(0);const t=o.t||0,ph=o.ph||0,v=o.v||0,s=Math.sin,c=Math.cos,mx=Math.max;a[10]=.07;a[13]=.07;a[16]=a[20]=.015;
   switch(mode){
     case'walk':case'run':{const r=Math.min(1,mx(0,(v-2.2)/2.6)),k=Math.min(1,v/1.1),A_=(.44+.42*r)*k,K=(.95+.75*r)*k,sn=s(ph),cn=c(ph);a[15]=A_*sn+.10*r;a[19]=-A_*sn+.10*r;const f=x=>Math.pow(mx(0,x),1.15);a[17]=.07+.10*r+K*f(c(ph-.25));a[21]=.07+.10*r+K*f(-c(ph-.25));a[18]=-.25*A_*s(ph+.6)+.05;a[22]=.25*A_*s(ph+.6)+.05;a[9]=-(.62+.35*r)*A_*sn;a[12]=(.62+.35*r)*A_*sn;a[11]=.18+1.25*r+.18*mx(0,-sn)*k;a[14]=.18+1.25*r+.18*mx(0,sn)*k;a[0]=-.018*k-.03*r+(.016+.03*r)*c(ph*2)*k*-1;a[2]=-.09*sn*k;a[5]=.16*sn*k;a[4]=.03+.17*r;a[7]=-.02-.12*r;a[3]=.03*cn*k;a[10]=a[13]=.08+.10*r;break;}
     case'idle':a[4]=.015*s(t*1.6);a[0]=-.004+.003*s(t*1.6);a[9]=.04+.02*s(t*1.1);a[12]=.03;a[11]=.16;a[14]=.18;a[8]=.35*s(t*.37+(o.sd||0))*s(t*.21);a[3]=.02*s(t*.3);a[16]=.06;a[20]=.06;a[17]=.03;a[21]=.03;break;
     case'talk':a[11]=.9+.5*s(t*2.7);a[9]=.25+.18*s(t*1.9);a[14]=1.0+.45*s(t*2.1+2);a[12]=.22+.2*s(t*2.4+1);a[8]=.15*s(t*1.3);a[7]=.07*s(t*2.9);a[16]=a[20]=.05;break;
-    case'phone':a[12]=.55;a[13]=.35;a[14]=2.35;a[7]=.12;a[8]=-.12;a[11]=.2;a[16]=a[20]=.05;a[5]=.06*s(t*.8);break;
-    case'text':a[9]=a[12]=.35;a[11]=a[14]=1.65;a[7]=.55;a[16]=a[20]=.05;break;
+    case'phone':holdPhone(a,0);a[7]=.06;a[8]=-.10+.12*s(t*.5);a[11]=.2;a[16]=a[20]=.05;a[5]=.06*s(t*.8);break;
+    case'text':holdPhone(a,1);a[7]=.55;a[16]=a[20]=.05;break;
     case'sit':a[0]=-.47;a[15]=a[19]=1.52;a[17]=a[21]=1.48;a[16]=a[20]=.12;a[9]=a[12]=.45;a[11]=a[14]=.95+.1*s(t);a[8]=.4*s(t*.5+(o.sd||0));a[4]=-.05;break;
     case'drive':a[0]=-.47;a[15]=a[19]=1.42;a[17]=a[21]=1.2;a[9]=1.05+(o.st||0)*.3;a[12]=1.05-(o.st||0)*.3;a[11]=a[14]=.55;a[4]=-.06;break;
     case'scoot':a[0]=-.17;a[15]=a[19]=1.25;a[17]=a[21]=1.3;a[16]=a[20]=.10;a[9]=.95+(o.st||0)*.25;a[12]=.95-(o.st||0)*.25;a[11]=a[14]=.35;a[4]=.06;break;
@@ -122,7 +125,7 @@ export class Crowd{constructor(max,lo){this.max=max;this.n=0;const g=this.g=buil
     this.m=new T.Mesh(g,mat(VS,FS,{...u},{side:T.DoubleSide}));this.m.frustumCulled=false;this.m.matrixAutoUpdate=false;this.m.matrixWorldAutoUpdate=false;cast(this.m,mat(SK+`void main(){if(!on(aT.y)){gl_Position=vec4(2.,2.,2.,1.);return;}mat4x3 m;vec3 p=skin(m);gl_Position=projectionMatrix*viewMatrix*vec4(place(p),1.);}`,DEPTH_FS,{...u},{plain:1,noShadow:1,side:T.DoubleSide}),true,false);G.scene.add(this.m);}
   begin(){this.n=0;}
   /** p: x,y,z,a, look{h,w,f,skin,hair,top,bot,shoe,acc,shirt}, j joint angles */
-  add(p){if(this.n>=this.max)return;const i=this.n++,k=i*4,L=p.look;solve(p.j);this.bd.set(A,i*NB*12);const[a,b,c,d]=this.a.map(q=>q.array);if(!L.pk)L.pk=[pk(L.skin),pk(L.hair),pk(L.top),pk(L.bot),pk(L.shoe),pk(L.acc),pk(L.shirt||[.9,.9,.88])];const q=L.pk;a[k]=p.x;a[k+1]=p.y;a[k+2]=p.z;a[k+3]=p.a;b[k]=L.h;b[k+1]=L.w;b[k+2]=L.f;b[k+3]=i;c[k]=q[0];c[k+1]=q[1];c[k+2]=q[2];c[k+3]=q[3];d[k]=q[4];d[k+1]=q[5];d[k+2]=q[6];d[k+3]=p.inside?1:0;}
+  add(p){if(this.n>=this.max)return;const i=this.n++,k=i*4,L=p.look;solve(p.j);this.bd.set(A,i*NB*12);const[a,b,c,d]=this.a.map(q=>q.array);if(!L.pk)L.pk=[pk(L.skin),pk(L.hair),pk(L.top),pk(L.bot),pk(L.shoe),pk(L.acc),pk(L.shirt||[.9,.9,.88])];const q=L.pk;a[k]=p.x;a[k+1]=p.y;a[k+2]=p.z;a[k+3]=p.a;b[k]=L.h;b[k+1]=L.w;b[k+2]=L.f+(p.tel?524288:0);b[k+3]=i;c[k]=q[0];c[k+1]=q[1];c[k+2]=q[2];c[k+3]=q[3];d[k]=q[4];d[k+1]=q[5];d[k+2]=q[6];d[k+3]=p.inside?1:0;}
   end(){this.g.instanceCount=this.n;const v=this.n>0;this.m.visible=v;for(const t of this.m.userData.tw)t.visible=v;for(const a of this.a){a.clearUpdateRanges();a.addUpdateRange(0,this.n*4);a.needsUpdate=true;}this.bt.needsUpdate=true;}
 }
 const SKN=[[.93,.76,.64],[.90,.72,.59],[.86,.66,.52],[.95,.80,.69],[.74,.54,.40],[.56,.39,.28],[.40,.27,.19],[.88,.69,.56]],HAI=[[.16,.11,.08],[.28,.18,.11],[.46,.32,.18],[.72,.56,.32],[.08,.07,.07],[.62,.62,.60],[.42,.20,.12],[.82,.80,.76]],

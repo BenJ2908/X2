@@ -6,7 +6,7 @@ import {contacts,HIT,ray,insideBuilding} from './phys.js';
 import {cars,mk,wakeParked,nearVeh,VT,inVeh} from './veh.js';
 import {peds,mkPed,down,flee,act,say,panic,near as nearPed} from './people.js';
 import {P,cPos,carType} from './props.js';
-import {pose,overlay,NJ,F,bit} from './human.js';
+import {pose,overlay,holdPhone,NJ,F,bit} from './human.js';
 import {inp,pressed,buzz} from './input.js';
 import {W,emit,cl,wrap,mixA} from './bus.js';
 import {splash,puff,dust,confetti} from './fx.js';
@@ -60,7 +60,7 @@ function hurl(){const v=me.car,pop=me.item==='pop';if(pop?me.pop<=0:me.vlaai<=0)
   const at=(f,r,h)=>v?[v.x+Math.cos(a0)*(v.s.two?.4:.9),v.y+(v.s.two?1.5:v.s.H+.25),v.z-Math.sin(a0)*(v.s.two?.4:.9)]:[me.x+Math.cos(a0)*f+Math.sin(a0)*r,me.y+h,me.z-Math.sin(a0)*f+Math.cos(a0)*r];
   if(pop){me.pop--;const c=Math.cos(a0),s=-Math.sin(a0),o=at(.6,0,1.4);confetti(o[0],o[1],o[2],c*11+me.vx,3.2,s*11+me.vz,70,4.5);emit('pop',o[0]+c*5.4,o[2]+s*5.4);buzz(40);return;}
   me.vlaai--;setTimeout(()=>{const a=cam.yaw,o=at(.5,.25,1.75),g=aim(o[0],o[1],o[2],a);let vx,vy,vz;if(g){const q=g[3],d=Math.hypot(g[0],g[2]),rv=[q.vx||(q.v?Math.cos(q.a)*q.v:0),q.vz||(q.v?-Math.sin(q.a)*q.v:0)],t=Math.max(.16,d/19);vx=g[0]/t+rv[0]*.9;vz=g[2]/t+rv[1]*.9;vy=g[1]/t+9.5*t/2;if(!v)me.a=Math.atan2(-vz,vx);}else{const c=Math.cos(a),s=-Math.sin(a),p=Math.max(-.1,cam.pitch+.26),k=17;vx=c*k*Math.cos(p)+me.vx*(v?1:.5);vy=k*Math.sin(p);vz=s*k*Math.cos(p)+me.vz*(v?1:.5);}shots.push({x:o[0],y:o[1],z:o[2],vx,vy,vz,t:0,a:0});emit('throw');},v?40:150);}
-export function anim(dt){const p=me,v=p.v;let m=p.swim?(v>.5?'swim':'float'):p.ko?'fall':p.roll>.25?'fall':p.air>.12?'air':v>.25?(v>2.7?'run':'walk'):p.idle||'idle';if(p.climbing>W.t-.1)m='air';pose(m,{t:W.t,ph:p.ph,v,sd:0},T_);if(p.mode2==='carry'&&!p.ko){T_[9]=T_[12]=1.05;T_[11]=T_[14]=.65;T_[10]=T_[13]=.02;}if(p.act){p.ak+=dt/p.ad;if(p.ak>=1)p.act=null;else overlay(p.act,p.ak,T_);}const k=p.act?1-Math.exp(-dt*28):1-Math.exp(-dt*(v>2?24:14));for(let i=0;i<NJ;i++)p.j[i]+=(T_[i]-p.j[i])*k;}
+export function anim(dt){const p=me,v=p.v;let m=p.swim?(v>.5?'swim':'float'):p.ko?'fall':p.roll>.25?'fall':p.air>.12?'air':v>.25?(v>2.7?'run':'walk'):p.idle||'idle';if(p.climbing>W.t-.1)m='air';pose(m,{t:W.t,ph:p.ph,v,sd:0},T_);p.tel=m==='phone'||m==='text';if(p.mode2==='phone'&&m==='walk'){holdPhone(T_,0);p.tel=true;}if(p.mode2==='carry'&&!p.ko){T_[9]=T_[12]=1.05;T_[11]=T_[14]=.65;T_[10]=T_[13]=.02;}if(p.act){p.ak+=dt/p.ad;if(p.ak>=1)p.act=null;else overlay(p.act,p.ak,T_);}const k=p.act?1-Math.exp(-dt*28):1-Math.exp(-dt*(v>2?24:14));for(let i=0;i<NJ;i++)p.j[i]+=(T_[i]-p.j[i])*k;}
 export function playerUpdate(dt){if(me.busy)use(dt);else if(me.car){const v=me.car;if(v.gone){me.car=null;return;}me.x=v.x;me.y=v.y;me.z=v.z;me.a=v.a;me.vx=v.vx;me.vz=v.vz;me.v=0;me.stam=Math.min(100,me.stam+12*dt);const u=v.u||0;
       if(!me.ko&&!me.freeze){v.thr=inp.gas;v.st=inp.steer;v.hb=inp.hb?1:0;}else{v.thr=0;v.hb=1;v.st=0;}if(v.t==='police'){if(inp.horn&&!v.hn&&!me.ko){v.siren=v.siren?0:1;emit('tick');}v.hn=inp.horn;}else if(inp.horn&&!me.ko)v.horn=.1;else v.horn=Math.max(0,(v.horn||0)-dt);if(pressed('lamp'))v.lamp=v.lamp?0:1;
       if(v.sink>2.4){leave(true);me.y=v.y+1.2;}}
