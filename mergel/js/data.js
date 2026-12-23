@@ -1,4 +1,5 @@
 // Loads and decodes the packed city. Game space: x east, y up, z south, metres; origin near the Maas in the centre.
+import {LEVEL} from './level.js';
 export const D={};
 export const OWN=new Map();             // buildings that carry a fixed shop name for the story
 const TY={u1:Uint8Array,i1:Int8Array,u2:Uint16Array,i2:Int16Array,i4:Int32Array,f4:Float32Array};
@@ -30,6 +31,7 @@ export async function loadCity(onBytes){
   // terrain: undo the 2-D prediction
   const[g,NX,NY]=D.grid,d2=D.terr,H=new Float32Array(NX*NY),row=new Int32Array(NX);
   for(let j=0,p=0;j<NY;j++){let a=0;for(let i=0;i<NX;i++,p++){a+=d2[p];row[i]+=a;H[p]=row[i]*.01;}}
+  {const[i0,j0,w,h,t]=LEVEL;for(let k=0,p=0;k<w*h;){const c=t.charCodeAt(p++);if(c===35){k+=t.charCodeAt(p++)-96;continue;}H[(j0+(k/w|0))*NX+i0+k%w]+=(c-107)*.1;k++;}}
   D.H=H;D.terr=null;
   D.x0=D.box[0];D.y0=D.box[1];                                   // south-west corner in "map" metres (x east, y north); z=-y
   const pre=(n)=>{const o=new Uint32Array(n.length+1);let s=0;for(let i=0;i<n.length;i++){o[i]=s;s+=n[i];}o[n.length]=s;return o;};

@@ -264,7 +264,7 @@ const F0={h:0,m:0,deck:null,water:false,inside:false,room:null};
 /** highest walkable surface not more than a step above y. The answer is one shared object unless you pass your own */
 /** raised floors of landmarks in a turned frame: {x,z,c,s,u0,u1,v0,v1,h0,h1}, h0 at v0, h1 at v1 */
 export const PADS=[];
-/** walk-in buildings: {x0,x1,z0,z1, fl:[floors], cut:[convex outlines [x,z] with nothing but rooms below the ground]}. A floor is {x0,x1,z0,z1,p:[[x,z]…],h,m,room} or a slope {…,ax,az,bx,bz,h0,h1} that climbs from a to b */
+/** walk-in buildings: {x0,x1,z0,z1, fl:[floors], cut:[convex outlines [x,z] with nothing but rooms below the ground]}. A floor is {x0,x1,z0,z1,p:[[x,z]…],h,m,room} or a slope {…,ax,az,bx,bz,h0,h1} that climbs from a to b, or has fn(x,z) -> height or null */
 export const HALLS=[];
 const inP=(p,x,z)=>{let c=false;for(let i=0,n=p.length,j=n-1;i<n;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
 export const hallAt=(x,z)=>{for(const H of HALLS)if(x>H.x0&&x<H.x1&&z>H.z0&&z<H.z1)return H;return null;};
@@ -273,7 +273,7 @@ export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=
   else if(s!==0){gnd=t-(s>0&&ROAD[s-1]?SINK:0);if(gnd<=y+step){best=gnd;F.m=s-1;}low=gnd;}
   const l=dH.get(Math.floor(x/DC)*4096+Math.floor(-z/DC));if(l)for(const[d,seg]of l){const b=d.box;if(x<b[0]||x>b[2]||-z<b[1]||-z>b[3]||!inRings(d.rs,x,-z))continue;const h=deckH(d,x,-z,seg)-SINK;if(s===0&&d.lev<0&&!hole&&(sleeved(d,x,-z)||openAt(d,x,-z,h+SINK)))hole=true;if(h<=y+step&&h>best){best=h;F.deck=d;F.water=false;F.m=d.hit?LAY(d.hit[7]):S.conc;F.inside=d.lev<0&&t-h>3;}if(h<low){low=h;lowS=d;}}
   for(const p of PADS){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>700)continue;const u=dx*p.c-dz*p.s,v=-dx*p.s-dz*p.c;if(u<p.u0||u>p.u1||v<p.v0||v>p.v1)continue;const h=p.h0+(p.h1-p.h0)*(v-p.v0)/(p.v1-p.v0);if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=5;}}
-  if(H)for(const p of H.fl){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1||!inP(p.p,x,z))continue;let h=p.h;if(p.h1!==undefined){const dx=p.bx-p.ax,dz=p.bz-p.az;let k=((x-p.ax)*dx+(z-p.az)*dz)/(dx*dx+dz*dz);k=k<0?0:k>1?1:k;h=p.h0+(p.h1-p.h0)*k;}if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=p.m;F.room=p.room;}if(h<low){low=h;lowS=null;}}
+  if(H)for(const p of H.fl){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1||!inP(p.p,x,z))continue;let h=p.h;if(p.fn){h=p.fn(x,z);if(h===null)continue;}else if(p.h1!==undefined){const dx=p.bx-p.ax,dz=p.bz-p.az;let k=((x-p.ax)*dx+(z-p.az)*dz)/(dx*dx+dz*dz);k=k<0?0:k>1?1:k;h=p.h0+(p.h1-p.h0)*k;}if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=p.m;F.room=p.room;}if(h<low){low=h;lowS=null;}}
   // no paving here: either the open cutting of a tunnel, or the edge of a ramp that lies on the ground
   if(s===0&&!hole){gnd=t-SINK;if(gnd<=y+step&&gnd>best){best=gnd;F.deck=null;F.water=false;F.inside=false;F.m=0;}if(gnd<low){low=gnd;lowS=null;}}
   if(best<-1e8){best=low>1e8?t:low;F.deck=lowS;}
