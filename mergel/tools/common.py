@@ -22,7 +22,67 @@ def fixnet(N):
             z=(dn.get(e['a']) or dn.get(e['b']))[2];c=list(e['l'].coords);e['p3']=[(float(x),float(y),float(z)) for x,y in (q[:2] for q in c)];e['lev']=1;e['w']=8.8
     for e in N['E']:      # mapped as a cycleway, but most of the people on it walk
         if e['lev']>0 and e.get('name') and 'Servaasbrug' in e['name']:e['cl']='pedestrian'
-    return grade(trench(deepen(lengthen(N))))
+    return grade(trench(deepen(lengthen(quarry(N)))))
+
+# tunnel mouths in a cliff (map frame, reach): a concrete sleeve sticks out of the rock there (js/ground.js has the same list)
+SLEEVE=[(-689.1,-1690.4,6),(-680.5,-1693.8,6),(-684.7,-1681.8,5)]
+def quarry(N):
+    """the stairs in the ENCI quarry: from the ramp on the quarry wall a level tunnel through the rock, then stairs along the outside, then a slit up to the plateau.
+    The map only knows which parts lie on an upper or lower level; the heights follow from the two ends, and what is rock and what is open air from the terrain"""
+    from shapely.ops import substring
+    from cfg import OUT,BOX,GRID,OX,OY
+    E=N['E'];T=np.load(OUT+'terrain.npy')
+    def tz(x,y):
+        u=(x-BOX[0])/GRID;v=(y-BOX[1])/GRID;i=int(u);j=int(v);a=u-i;b=v-j
+        return float((T[j,i]*(1-a)+T[j,i+1]*a)*(1-b)+(T[j+1,i]*(1-a)+T[j+1,i+1]*a)*b)
+    nd=[min(N['nodes'],key=lambda n:(N['nodes'][n][0]-OX-x)**2+(N['nodes'][n][1]-OY-y)**2) for x,y in((-690,-1696),(-690,-1694),(-682,-1698),(-682,-1700),(-688,-1690),(-675,-1657))]
+    way=[]
+    for a,b in zip(nd,nd[1:]):
+        k=[i for i,e in enumerate(E) if {e['a'],e['b']}=={a,b}]
+        if len(k)!=1:print('quarry stairs: way not found',a,b);return N
+        way.append((k[0],E[k[0]]['a']==a))
+    # the two outer flights: 3 m apart, with a platform at each corner (the map has them closer together than they are wide)
+    e=E[way[3][0]];ends=[N['nodes'][nd[3]][:2],N['nodes'][nd[4]][:2]];c=[tuple(ends[0])]+[(OX+x,OY-y) for x,y in((-672.3,1704.6),(-663.4,1709.4),(-661.2,1706.2),(-685.2,1695.0))]+[tuple(ends[1])]
+    e['l']=shapely.LineString(c if way[3][1] else c[::-1]);e['c']=[p[:2] for p in e['l'].coords];pads=[(OX-662.3,OY-1707.8,2.7),(OX-686.5,OY-1692.9,2.3)]
+    lo=next(e['p3'][0 if e['a']==nd[0] else -1][2] for e in E if nd[0] in(e['a'],e['b']) and e['lev']>0 and nd[1] not in(e['a'],e['b']));hi=tz(*N['nodes'][nd[-1]][:2])
+    ln=[E[i]['l'].length for i,_ in way];v=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(np.array(c),axis=0).T))]);flat=[(v[2],v[3]),(v[4],v[5])];up=lambda s:s-sum(min(max(s-a,0),b-a) for a,b in flat);S=up(sum(ln[3:]));new=max(N['nodes'])+1;s0=0.;n=0
+    for w,(i,fwd) in enumerate(way):
+        e=E[i];l=e['l'] if fwd else e['l'].reverse();L=ln[w];z=(lambda s:lo) if w<3 else (lambda s,s0=s0:lo+(hi-lo)*up(s0+s)/S)
+        if w>=3:s0+=L
+        q=np.arange(0,L+.01,.25);R=[]
+        for s in q:
+            p,g=l.interpolate(max(0,s-.3)),l.interpolate(min(L,s+.3));dx,dy=g.x-p.x,g.y-p.y;h=np.hypot(dx,dy);c=l.interpolate(s);R.append(min(tz(c.x-dy/h*o,c.y+dx/h*o) for o in(-1.2,0,1.2))-z(s)>.15)
+        # rock or open air: runs of at least 2 m
+        cut=[0.]+[float(q[k]) for k in range(1,len(q)) if R[k]!=R[k-1]]+[L];lev=[-1 if R[min(len(q)-1,int(np.searchsorted(q,(a+b)/2)))] else 1 for a,b in zip(cut,cut[1:])];k=0
+        while k<len(lev) and len(lev)>1:
+            if cut[k+1]-cut[k]<2:
+                if k==0:del cut[1],lev[0]
+                else:del cut[k],lev[k]
+                j=1
+                while j<len(lev):
+                    if lev[j]==lev[j-1]:del cut[j],lev[j]
+                    else:j+=1
+                k=0
+            else:k+=1
+        # the joint sits in the middle of a straight piece just outside the rock, so that both sides meet squarely
+        vs=[l.project(shapely.Point(c[:2])) for c in l.coords];vs[-1]=L;md=[(a+b)/2 for a,b in zip(vs,vs[1:]) if b-a>.5]
+        for k in range(1,len(cut)-1):
+            q=[m for m in md if (m<=cut[k]+.05 if lev[k]<0 else m>=cut[k]-.05)]
+            if q:cut[k]=max(q) if lev[k]<0 else min(q)
+        # the two flights lie close above each other: a level of their own for each, or they would become one slab
+        if w==3:
+            c=np.array([p[:2] for p in l.coords]);d=np.diff(c,axis=0);d/=np.maximum(1e-6,np.hypot(*d.T))[:,None];t=int(np.argmin((d[1:]*d[:-1]).sum(1)))+1;cut=[0.,float(l.project(shapely.Point(c[t]))),L];lev=[2,3]
+        if w==4:lev=[3 if v>0 else v for v in lev]
+        end=e['b'] if fwd else e['a'];cur=e['a'] if fwd else e['b']
+        for k,v in enumerate(lev):
+            part=substring(l,cut[k],cut[k+1]);f=e if k==0 else dict(e);R3=sorted({round(float(r),2) for r in [part.project(shapely.Point(p[:2])) for p in part.coords[:-1]]+[part.length*r/max(1,int(np.ceil(part.length/1.5))) for r in range(1,int(np.ceil(part.length/1.5)))]});R3=[r for i,r in enumerate(R3) if i==0 or r-R3[i-1]>.05]+[part.length];P=[part.interpolate(r) for r in R3]
+            if k<len(lev)-1:nx=new;N['nodes'][nx]=(P[-1].x,P[-1].y);new+=1
+            else:nx=end
+            f['l']=part;f['c']=[c[:2] for c in part.coords];f['lev']=v;f['p3']=[(o.x,o.y,z(cut[k]+r)) for r,o in zip(R3,P)];f['a'],f['b']=cur,nx;cur=nx;n+=1;f['apart']=v>0
+            if w==3:f['pad']=pads[k]
+            if k:E.append(f)
+        print('quarry stairs',e['cl'],[(round(a,1),v) for a,v in zip(cut,lev)],'of',round(L,1),'m')
+    return N
 
 def lengthen(N):
     """short bridges get longer until the ground beside the way below can carry their ends"""

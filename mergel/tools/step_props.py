@@ -96,6 +96,8 @@ cut=SG.tunnel_cut();ok=~shapely.contains_xy(cut.buffer(1),T[:,0],T[:,1]);T=T[ok]
 print('trees',len(T),'mapped',nmap,'street',ns,'cars left',len(cars),round(time.time()-t0,1),flush=True)
 # ---- furniture
 F=[]   # code,x,y,heading,var
+_T=np.load(OUT+'terrain.npy');_gy,_gx=np.gradient(_T,GRID);_sl=np.hypot(_gx,_gy)
+steep=lambda x,y:_sl[int(np.clip(round((y-BOX[1])/GRID),0,_sl.shape[0]-1)),int(np.clip(round((x-BOX[0])/GRID),0,_sl.shape[1]-1))]>.8     # a bench on a cliff belongs to a platform the terrain does not know
 allw=shapely.STRtree([e['l'] for e in E if e['lev']==0]);ew=[e for e in E if e['lev']==0]
 def face(x,y,only=None):
     pt=shapely.Point(x,y);i=allw.query_nearest(pt)[0];l=ew[i]['l'];s=l.project(pt);q=l.interpolate(s);d=np.array([q.x-x,q.y-y]);n=np.hypot(*d)
@@ -115,6 +117,7 @@ for g,c,t,i in zip(ig,ic,it,inn):
         if not free([(x,y)],.9)[0]:v=1
         F.append((13,x,y,h,v));continue
     if not free([(x,y)],.25)[0] and c not in('silo','storage_tank','communication_tower'):continue
+    if steep(x,y):print('on a cliff, left out:',c,round(x-OX),round(-(y-OY)));continue
     if c not in('lift_gate','bollard') and not offroad([(x,y)],.2)[0]:continue
     if c in('silo','storage_tank'):v=int(min(255,np.sqrt(g.area/np.pi)*10)) if g.area>1 else 30
     F.append((CODE[c],x,y,face(x,y),v))

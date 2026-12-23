@@ -140,6 +140,13 @@ def prep_layers():
         if c=='parking' and g.geom_type in('Polygon','MultiPolygon') and g.intersects(box):lay.append((55,PARKG,shapely.make_valid(g).intersection(box),0))
         if c=='platform' and g.geom_type in('Polygon','MultiPolygon') and g.intersects(box):lay.append((15,TILE,shapely.make_valid(g).intersection(box),0))
     return lay
+def cells(P,hw,tr,cond,l=None,c=.2):
+    """the part of a path (points with heights, half width) where the ground passes cond(height above the path), in small squares: for cliffs"""
+    P=np.asarray(P);L=shapely.LineString(P[:,:2]);d=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))]);a=(L if l is None else l).buffer(hw,cap_style='flat')
+    if a.is_empty:return []
+    x0,y0,x1,y1=a.bounds;X,Y=np.meshgrid(np.arange(x0+c/2,x1+c/2,c),np.arange(y0+c/2,y1+c/2,c));X=X.ravel();Y=Y.ravel();q=shapely.points(X,Y);k=shapely.intersects(a.buffer(c*.45),q);X,Y,q=X[k],Y[k],q[k]
+    k=cond(tr(X,Y)-np.interp(shapely.line_locate_point(L,q),d,P[:,2]));e=c/2+.01
+    return [shapely.intersection(shapely.union_all(shapely.box(X[k]-e,Y[k]-e,X[k]+e,Y[k]+e)),a)] if k.any() else []
 def tunnel_cut():
     """footprints where a tunnel or trench is too shallow to be covered by the terrain"""
     T2=np.load(OUT+'terrain2.npy')
@@ -149,7 +156,12 @@ def tunnel_cut():
         if e['lev']<0:
             p=np.array(e['p3']);need=3.0 if e['cl'] in('footway','cycleway','path','steps','pedestrian') else 4.3
             d=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]);n=max(2,int(d[-1]/1.0)+1);q=np.linspace(0,d[-1],n);P=np.column_stack([np.interp(q,d,p[:,k]) for k in range(3)])
-            z=tr(P[:,0],P[:,1]);sh=(z-P[:,2])<need;tun.append((shapely.LineString(P[:,:2]),d[-1],P,e['w']/2+.9,e['a'],e['b']))
+            z=tr(P[:,0],P[:,1]);sh=(z-P[:,2])<need
+            for sx,sy,sr in SLEEVE:      # the hole in the cliff follows the outline of the sleeve
+                near=np.hypot(P[:,0]-OX-sx,P[:,1]-OY-sy)<sr
+                if not near.any() or not near[[0,-1]].any() or e['cl'] in CARS:continue
+                sh&=~near;c=shapely.Point(P[0 if near[0] else -1,:2]);cut+=cells(P,e['w']/2+.35,tr,lambda h:(h>-.45)&(h<2.9),shapely.intersection(shapely.LineString(P[:,:2]),c.buffer(sr)))
+            tun.append((shapely.LineString(P[:,:2]),d[-1],P,e['w']/2+.9,e['a'],e['b']))
             i=0
             while i<n-1:
                 if sh[i] or sh[i+1]:
@@ -188,6 +200,7 @@ def deck_cut():
     for e in E:
         if e['lev']<=0:continue
         p=np.array(e['p3']);hw=(e['w'] if e['cl']!='rail' else 3.2)/2+reach(e)-.06;d=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]);n=max(2,int(d[-1])+1);q=np.linspace(0,d[-1],n);P=np.column_stack([np.interp(q,d,p[:,k]) for k in range(3)])
+        if e.get('apart'):cut+=cells(P,hw,tr,lambda h:h>-.42);continue
         t=np.gradient(P[:,:2],axis=0);t/=np.maximum(1e-6,np.hypot(*t.T))[:,None];ex=np.stack([tr(P[:,0]-t[:,1]*o,P[:,1]+t[:,0]*o)-P[:,2] for o in(-hw,0,hw)]);on=(ex.max(0)>-.42)&(ex.min(0)<.9);i=0
         while i<n-1:
             if on[i] and on[i+1]:

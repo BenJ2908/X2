@@ -30,13 +30,16 @@ export function leave(force){const v=me.car;if(!v)return;const sp=Math.hypot(v.v
   if(!ok)ok=[v.x,v.z,v.y+v.s.H];me.car=null;v.pl=false;v.ctl=null;v.keep=!!v.mine;v.who=null;v.hb=1;v.thr=v.st=0;v.rest=0;me.x=ok[0];me.z=ok[1];me.y=ok[2];me.a=v.a;me.vx=v.vx*.8;me.vz=v.vz*.8;me.vy=0;me.v=0;pose('idle',{t:0},me.j);emit('leave',v);if(sp>7&&!force){me.roll=.9;hurtMe((sp-6)*1.6,'jump');}else me.vx=me.vz=0;}
 function use(dt){ // walk to the door
   const b=me.busy,v=b.v;b.t+=dt;if(v.gone){me.busy=null;return;}const c=Math.cos(v.a),s=Math.sin(v.a),tx=v.x+c*b.tx+s*b.tz,tz=v.z-s*b.tx+c*b.tz,k=Math.min(1,b.t/b.d),e=k*k*(3-2*k);me.x=b.x+(tx-b.x)*e;me.z=b.z+(tz-b.z)*e;me.y=b.y+(v.y-b.y)*e;me.a=mixA(me.a,k<.6?Math.atan2(-(tz-b.z),tx-b.x):v.a-Math.PI/2,Math.min(1,dt*12));me.v=k<.8?2.2:0;if(k>=1)seat(v);}
+const NAT=[0,0,0,0,0,0,1,1,1,1,1,0,0,1];   // grass, garden, gravel, field, woods, rock
 function foot(dt){const sw=me.swim;let mx=inp.x,my=inp.y,m=Math.min(1,Math.hypot(mx,my));if(me.ko||me.stun>W.t||me.freeze&&!me.auto)m=0;const fx=Math.cos(cam.yaw),fz=-Math.sin(cam.yaw),rx=Math.sin(cam.yaw),rz=Math.cos(cam.yaw);let dx=fx*my+rx*mx,dz=fz*my+rz*mx;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;if(me.auto){const ax=me.auto[0]-me.x,az=me.auto[1]-me.z,q=Math.hypot(ax,az);if(q<.35)me.auto=null;else{dx=ax/q;dz=az/q;m=me.auto[2]||.45;}}
   const run=inp.run&&me.stam>1&&m>.5;me.stam=cl(me.stam+(run&&!sw?(me.longrun?-5:-9):me.v<2?16:9)*dt,0,100);if(me.stam<1)me.tired=W.t+1.5;const vt=m<.13?0:sw?(run?2.6:1.9):me.mode2==='carry'?Math.min(2.6,m*2.6):run&&!(me.tired>W.t)?6.7:m<.6?1.8:4.3;
   if(me.roll>0){me.roll-=dt;const d=Math.exp(-dt*2);me.vx*=d;me.vz*=d;}else{const k=me.air>.08?2.2:sw?3.5:vt>0?11:14;me.vx+=(dx*vt-me.vx)*Math.min(1,dt*k);me.vz+=(dz*vt-me.vz)*Math.min(1,dt*k);}
   me.v=Math.hypot(me.vx,me.vz);if(vt>0&&me.v>.3)me.a=mixA(me.a,Math.atan2(-me.vz,me.vx),Math.min(1,dt*(me.air>.1?3:12)));
   if(pressed('jump')&&!sw&&me.air<.12&&!me.ko&&!me.freeze&&me.mode2!=='carry'){me.vy=4.7;me.air=.13;me.y+=.03;emit('jump');}
   const n=Math.max(1,Math.ceil(me.v*dt/.16)),h=dt/n;for(let i=0;i<n;i++){let nx=me.x+me.vx*h,nz=me.z+me.vz*h;const hc=contacts(nx,nz,.3,me.y,1.7,.45);for(let k=0;k<hc;k++){nx+=HIT.nx[k]*HIT.d[k];nz+=HIT.nz[k]*HIT.d[k];const vn=me.vx*HIT.nx[k]+me.vz*HIT.nz[k];if(vn<0){me.vx-=vn*HIT.nx[k];me.vz-=vn*HIT.nz[k];}}
-    const f=floorAt(nx,nz,me.y+.1,sw?1.0:.62);const wt=f.water,fh=f.h;if(fh>me.y+(sw?1.15:.72)&&!wt){ // a ledge
+    const f=floorAt(nx,nz,me.y+.1,sw?1.0:.62);const wt=f.water,fh=f.h;
+    // too steep to walk up: a cliff or a quarry wall
+    if(!sw&&!wt&&!f.deck&&NAT[f.m]&&fh>me.y-.7){const gx=terrain(nx+.5,nz)-terrain(nx-.5,nz),gz=terrain(nx,nz+.5)-terrain(nx,nz-.5),g=Math.hypot(gx,gz);if(g>1.3){const ux=gx/g,uz=gz/g,k=(nx-me.x)*ux+(nz-me.z)*uz;if(k>0){nx-=ux*k;nz-=uz*k;}const s=Math.min(1,(g-1.3)*2)*h*2.2;nx-=ux*s;nz-=uz*s;const vn=me.vx*ux+me.vz*uz;if(vn>0){me.vx-=vn*ux;me.vz-=vn*uz;}}}if(fh>me.y+(sw?1.15:.72)&&!wt){ // a ledge
       const up=fh-me.y;if(up<(sw?7:me.air>.05?1.5:1.25)&&(vt>0||inp.jump)&&(sw||up<1.55)){me.climb=(me.climb||0)+h;if(me.climb>.12){me.y+=h*(sw?2.6:4.2);me.vy=0;me.air=0;me.climbing=W.t;if(me.y>=fh-.6){me.x=nx;me.z=nz;me.y=Math.max(me.y,fh);me.climb=0;}}}const f1=floorAt(nx,me.z,me.y+.1,.62).h,f2=floorAt(me.x,nz,me.y+.1,.62).h;if(f1<=me.y+.72)me.x=nx;else if(f2<=me.y+.72)me.z=nz;}
     else{me.x=nx;me.z=nz;if(me.climb>0)me.climb-=h*2;}}
   // cars push you aside or knock you over

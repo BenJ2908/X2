@@ -7,6 +7,8 @@ for i,e in enumerate(E):at[e['a']].append(i);at[e['b']].append(i)
 ids=[i for i,e in enumerate(E) if e['lev']!=0];mar=lambda e:.5 if e['cl'] not in('footway','path','steps','cycleway','pedestrian','track','rail') else .2 if e['cl']!='rail' else 1.6
 wid=lambda e:e['w'] if e['cl']!='rail' else 3.2
 buf={i:shapely.LineString(np.array(E[i]['p3'])[:,:2]).buffer(wid(E[i])/2+mar(E[i]),cap_style='flat',join_style='round',quad_segs=3) for i in ids}
+for i in ids:
+    if E[i].get('pad'):x,y,r=E[i]['pad'];buf[i]=buf[i].union(shapely.Point(x,y).buffer(r,quad_segs=3))      # a landing
 par={i:i for i in ids}
 def fd(i):
     while par[i]!=i:i=par[i]
@@ -36,7 +38,7 @@ sub={i:fd(i) for i in ids};fam={};nsp=0
 for k,es in gr.items():
     lv={E[i]['lev'] for i in es}
     if len(lv)<2:continue
-    clash=False
+    clash=any(E[i].get('apart') for i in es)
     for a in range(len(es)):
         for b in range(a+1,len(es)):
             i,j=es[a],es[b]
@@ -60,7 +62,8 @@ gr=C.defaultdict(list)
 for i in ids:gr[sub[i]].append(i)
 print('split groups',nsp,'->',len(set(fam)))
 def slab(es):
-    u=shapely.union_all([buf[i] for i in es]);return u.buffer(1.0,join_style='mitre').buffer(-1.0,join_style='mitre').simplify(.06)
+    u=shapely.union_all([buf[i] for i in es]).buffer(1.0,join_style='mitre').buffer(-1.0,join_style='mitre').simplify(.06)
+    return shapely.union_all([shapely.Polygon(g.exterior,[r for r in g.interiors if shapely.Polygon(r).area>1.5]) for g in getattr(u,'geoms',[u])])      # no pinholes
 def zd(es,x,y):
     b=min(es,key=lambda i:E[i]['l'].distance(shapely.Point(x,y)));return zat(b,x,y)
 U={k:slab(es) for k,es in gr.items() if sum(E[i]['l'].length for i in es)>=2.5}
