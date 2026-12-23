@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mergel Maastricht</title>
+<meta name="claude:search" content="Mergel is an open-world 3D game set in Maastricht, built on real map, height and building data. You walk, drive, cycle and sail through the city as Lou, do twelve story missions, side jobs and races, dodge the police and hunt for marl blocks with local history. It plays on phones, tablets and computers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E2422">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-jump" viewBox="0 0 32 32"><path d="M7 26h18M16 21V6M9 13l7-7 7 7"/></symbol>
+<symbol id="i-hit" viewBox="0 0 32 32"><path d="M8 14v-3a2 2 0 0 1 4 0V9a2 2 0 0 1 4 0v0a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v7c0 4-3 6-6 6h-4c-3 0-4-2-6-5l-2-3c-1-2 1-3 2-2z"/><path d="M12 11v5M16 9v7M20 11v5"/></symbol>
+<symbol id="i-vlaai" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="7"/><path d="M11 11l10 10M21 11L11 21M9.2 16h13.6M16 9.200v13.6"/></symbol>
+<symbol id="i-pop" viewBox="0 0 32 32"><path d="M6 26l6-13 7 7zM17 12c1-3 0-5-2-6M20 15c3-1 5 0 6 2M22 10l3-3M20 7h.1M26 12h.1M24 22h.1"/></symbol>
+<symbol id="i-in" viewBox="0 0 32 32"><path d="M14 6h10v20H14M4 16h13M12 11l5 5-5 5"/></symbol>
+<symbol id="i-out" viewBox="0 0 32 32"><path d="M18 6H8v20h10M13 16h14M22 11l5 5-5 5"/></symbol>
+<symbol id="i-gas" viewBox="0 0 32 32"><path d="M11 5h10l2 22H9zM13 11h6M12.500 16h7M12 21h8"/></symbol>
+<symbol id="i-brake" viewBox="0 0 32 32"><path d="M6 9h20v11H6zM16 20v7M11 13v3M16 13v3M21 13v3"/></symbol>
+<symbol id="i-hb" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path d="M13.500 20v-8h3a2.500 2.500 0 0 1 0 5h-3M5 9a13 13 0 0 0 0 14M27 9a13 13 0 0 1 0 14"/></symbol>
+<symbol id="i-horn" viewBox="0 0 32 32"><path d="M5 13h4l9-6v18l-9-6H5zM22 12a6 6 0 0 1 0 8M25 9a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-radio" viewBox="0 0 32 32"><path d="M5 12h22v14H5zM9 12L22 5"/><circle cx="12" cy="19" r="3.500"/><path d="M19 17h5M19 21h5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 32 32"><path d="M7 10h18M7 16h18M7 22h18"/></symbol>
+<symbol id="i-map" viewBox="0 0 32 32"><path d="M5 8l7-3 8 3 7-3v19l-7 3-8-3-7 3zM12 5v19M20 8v19"/></symbol>
+<symbol id="i-cam" viewBox="0 0 32 32"><path d="M5 10h5l2-3h8l2 3h5v15H5z"/><circle cx="16" cy="17" r="4.500"/></symbol>
+<symbol id="i-talk" viewBox="0 0 32 32"><path d="M5 7h22v14H15l-6 5v-5H5zM11 14h.1M16 14h.1M21 14h.1"/></symbol>
+<symbol id="i-star" viewBox="0 0 32 32"><path d="M16 4l3.500 8.500 9 .7-6.900 5.900 2.200 8.900L16 23.200 8.200 28l2.200-8.900L3.500 13.200l9-.7z"/></symbol>
+<symbol id="i-lamp" viewBox="0 0 24 28"><path d="M4 22h16v4H4zM6 21v-8a6 6 0 0 1 12 0v8zM12 1v3M3 5l2 2M21 5l-2 2" /></symbol>
+<symbol id="i-block" viewBox="0 0 32 32"><path d="M5 11l11-5 11 5v11l-11 5-11-5zM5 11l11 5 11-5M16 16v11"/></symbol>
+</defs></svg>
+
+<canvas id="gl" aria-label="Maastricht in 3D"></canvas>
+<div id="shade"></div><div id="vig"></div>
+<div id="bars"><i></i><i></i></div>
+
+<div id="hud" hidden>
+  <div id="mm"><canvas id="mmc" width="240" height="240"></canvas><svg viewBox="0 0 120 120" aria-hidden="true"><path id="rHp0" d="M60 116A56 56 0 0 1 60 4"/><path id="rHp" d="M60 116A56 56 0 0 1 60 4" pathLength="100"/><path id="rSt0" d="M60 116A56 56 0 0 0 60 4"/><path id="rSt" d="M60 116A56 56 0 0 0 60 4" pathLength="100"/></svg><button id="mmb" data-k="map" aria-label="Open map"></button></div>
+  <div id="plate"></div>
+  <div id="stat"><div id="cash">€ 0</div><div id="lamps" aria-hidden="true"></div><div id="clock"></div></div>
+  <button id="bmenu" data-k="pause" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+  <div id="task" aria-live="polite"><b id="tt"></b><span id="to"></span></div>
+  <div id="meter" hidden><b></b><i><u></u></i></div>
+  <div id="ammo"><svg><use id="ammoI" href="#i-vlaai"/></svg><b></b></div>
+  <div id="speed" hidden><b>0</b><span>km/h</span></div>
+  <div id="toast" aria-live="polite"></div>
+  <div id="sub" aria-live="polite"></div>
+  <div id="far" hidden></div>
+</div>
+<div id="bubs"></div>
+<div id="ctl" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="ctx" data-k="ctx" hidden><kbd></kbd><svg><use href="#i-in"/></svg><span></span></button>
+  <div class="pad foot"><button data-k="jump" class="b2" aria-label="Jump"><svg><use href="#i-jump"/></svg></button><button data-k="hit" class="b1" aria-label="Punch"><svg><use href="#i-hit"/></svg></button><button data-k="throw" class="b3" aria-label="Throw"><svg><use id="thI" href="#i-vlaai"/></svg></button><button data-k="item" class="b4" aria-label="Switch throwable"><svg><use id="swI" href="#i-pop"/></svg></button></div>
+  <div class="pad ride"><button data-k="gas" class="b1 gas" aria-label="Accelerate"><svg><use href="#i-gas"/></svg></button><button data-k="brake" class="b2" aria-label="Brake and reverse"><svg><use href="#i-brake"/></svg></button><button data-k="hb" class="b3" aria-label="Handbrake"><svg><use href="#i-hb"/></svg></button><button data-k="horn" class="b4" aria-label="Horn"><svg><use href="#i-horn"/></svg></button><button data-k="enter" class="b5" aria-label="Get out"><svg><use href="#i-out"/></svg></button><button data-k="radio" class="b6" aria-label="Radio"><svg><use href="#i-radio"/></svg></button><button data-k="throw" class="b7" aria-label="Throw"><svg><use id="thR" href="#i-vlaai"/></svg><i id="thN"></i></button></div>
+  <div id="keys"></div>
+</div>
+<div id="card" hidden></div>
+<div id="fade"></div>
+
+<section id="title">
+  <svg id="sky" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B5250"/><stop offset=".62" stop-color="#C79A4B"/><stop offset="1" stop-color="#EBCB87"/></linearGradient></defs>
+    <rect width="1200" height="520" fill="url(#g1)"/><circle cx="905" cy="330" r="46" fill="#F7E3AC"/>
+    <path fill="#8E7B4B" opacity=".55" d="M0 372C120 330 230 318 330 338S560 372 700 352 980 330 1200 362V520H0Z"/>
+    <g fill="#5E5333"><path d="M0 400h70v-26l24-18 24 18v14h40v-34l20-22 20 22v30h60v-22l26-18 26 18v22h70v120H0Z"/>
+      <path d="M394 482V236l-6-8h8l4-20 6-34 6 34 4 20h26l4-20 6-34 6 34 4 20h8l-6 8v246Z"/><path d="M620 482V384h8v-36l34-24 34 24v36h8v98ZM646 326v-30h-4l20-26 20 26h-4v30Z"/><path d="M760 482v-86l26-24 26 24v-14l24-20 24 20v10l30-24 30 24v90Z"/><path d="M930 482v-74h54l30-26 30 26h52l22-18 22 18h60v74Z"/></g>
+    <g fill="#9E2D20"><path d="M494 482V262h-5v-8h7V196h5v-10h-3l12-22v-34l3-14 3 14v34l12 22h-3v10h5v58h7v8h-5v220Z"/></g>
+    <g fill="none" stroke="#3E3A28" stroke-width="3"><circle cx="304" cy="330" r="62"/><circle cx="304" cy="330" r="48" stroke-width="1.500"/><path stroke-width="1.500" d="M304 268v124M242 330h124M260 286l88 88M348 286l-88 88"/><path stroke-width="5" d="M304 330l-30 132M304 330l30 132"/></g>
+    <path fill="#0E2422" d="M0 520V446H130c0-3 8-6 18-6h904c10 0 18 3 18 6h130v74h-94c0-30-22-50-48-50s-48 20-48 50h-34c0-34-24-54-52-54s-52 20-52 54h-34c0-36-26-58-56-58s-56 22-56 58h-34c0-38-28-60-58-60s-58 22-58 60h-34c0-36-26-58-56-58s-56 22-56 58h-34c0-34-24-54-52-54s-52 20-52 54h-34c0-30-22-50-48-50s-48 20-48 50Z"/>
+  </svg>
+  <div class="tbox">
+    <h1><svg class="star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.500l4.100 10.100 10.900.8-8.400 7 2.700 10.600L16 24.200 6.700 30l2.700-10.600-8.400-7 10.900-.8z"/></svg>Mergel</h1>
+    <p id="tag">Maastricht, wide open.</p>
+    <div id="load"><div class="bar"><i></i></div><p id="lmsg">Getting the city</p></div>
+    <div id="start" hidden><button id="bplay" class="go">Play</button><div class="row"><button id="bnew" class="alt" hidden>New game</button><button id="bseason" class="alt"></button><button id="bset" class="alt">Settings</button></div><p id="thint"></p></div>
+    <p class="cred">An original game. City from open data: © OpenStreetMap contributors, Overture Maps, 3DBAG (TU Delft &amp; 3DGI, CC BY 4.0), CBS, Mapterhorn. <button id="babout" class="lnk">Sources</button></p>
+  </div>
+</section>
+
+<section id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <nav id="tabs" role="tablist"></nav>
+  <button id="mclose" aria-label="Back to the game">Resume</button>
+  <div id="page"></div>
+</section>
+<section id="shop" hidden role="dialog" aria-modal="true"></section>
+<noscript><p style="position:fixed;inset:30% 10%;color:#fff">This game needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
