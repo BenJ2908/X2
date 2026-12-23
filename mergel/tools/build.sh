@@ -20,7 +20,7 @@ need buurt.parquet          $PY buurt.py
 need t2.npy                 $PY terr2.py 16 2 174500 313800 179000 320000 raw/t2.npy
 need t_wide.npy             $PY terr2.py 15 4 173300 313600 180000 320600 raw/t_wide.npy
 
-for s in water net bld bld2 park ground props sky decks pack; do
+for s in water net bld bld2 park ground props sky decks hand pack; do
   echo "$s"; $PY step_$s.py > build/$s.log 2>&1 || { tail -8 build/$s.log; exit 1; }
 done
 cp build/sky.webp ../data/sky.webp

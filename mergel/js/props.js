@@ -57,7 +57,7 @@ export function bodyGeo(n,lod,wheels){const b=n==='police'?C.police(lod):n==='ta
 export function initProps(q){
   const inst=(n,g,cap,o)=>I[n]=new Inst(g,cap,o);
   for(const n in CAP){if(n==='dot')continue;inst(n,M[n]().geo(),CAP[n],{far:n==='mast'||n==='silo'||n==='tank'});}
-  inst('dot',M.dot().geo(),120,{shadow:false});inst('orb',M.orb().geo(),200,{shadow:false});inst('bikeP',C.bike().geo(),90);
+  inst('dot',M.dot().geo(),120,{shadow:false});inst('orb',M.orb().geo(),200,{shadow:false});inst('bikeP',C.bike().geo(),90);inst('bikeL',C.bikeFar().geo(),420);
   for(const[n]of CT){inst('p_'+n,bodyGeo(n,0,true).geo(),24);inst('q_'+n,bodyGeo(n,1).geo(),n==='van'?50:170);}
   const[x0,y0,x1,y1]=D.box,mk=(n,X,Y,cs)=>new Grid(n,i=>D.x0+X[i]*.1,i=>-(D.y0+Y[i]*.1),cs,x0,-y1,x1-x0,y1-y0);
   fg=mk(D.f_x.length,D.f_x,D.f_y,40);lg=mk(D.l_x.length,D.l_x,D.l_y,60);cg=mk(D.c_x.length,D.c_x,D.c_y,40);P.fg=fg;P.lg=lg;P.cg=cg;
@@ -76,13 +76,17 @@ export const lPos=i=>[D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_a[i]/256*Math.PI*
 const CG={};
 export function carGround(i,x,z){let y=carY[i];if(y!==y){y=floorAt(x,z,terrain(x,z)+1,.6,CG).h;if(surfAt(x,z)>=0)carY[i]=y;}return y;}
 const PAR=[[.80,.76,.66],[.45,.10,.10],[.16,.27,.22],[.82,.80,.76],[.18,.22,.34],[.66,.44,.18]];
+const racks=[];
 /** put everything around the player into the instance buffers */
 export function propsUpdate(x,z,q){
+  racks.length=0;
   for(const k in I)if(k!=='dot'&&k!=='orb')I[k].begin();
   const R=q.prop;fg.each(x,z,R>1500?R:1500,i=>{if(P.dead.has(i))return;const k=D.f_k[i];const n=kindName(i);if(!n)return;const px=D.x0+D.f_x[i]*.1,pz=-(D.y0+D.f_y[i]*.1),d=Math.hypot(px-x,pz-z);if(d>(RAD[n]||(k===14||k===22?R*.7:R)))return;const a=D.f_a[i]/256*Math.PI*2,y=terrain(px,pz)-(k===12&&0);let r=1,g=1,b=1,s=1;if(n==='parasol'){const c=PAR[D.f_v[i]%PAR.length];r=c[0];g=c[1];b=c[2];}if(n==='silo'||n==='tank')s=Math.max(.8,D.f_v[i]*.1);
     I[n].add(px,y,pz,a,r,g,b,-1,0,0,s);
-    if(k===12&&d<R*.55){const nb=Math.min(8,Math.max(2,D.f_v[i]*2));for(let j=0;j<nb;j++){if(hash(i*9+j)<.3)continue;const u=(j-(nb-1)/2)*.42,c=carPaint(i*7+j);const bx=px+Math.cos(a)*u,bz=pz-Math.sin(a)*u;I.bikeP.add(bx,terrain(bx,bz),bz,a+Math.PI/2+(j%2?Math.PI:0),c[0],c[1],c[2],0,0,(hash(i+j)-.5)*.16);}
-      if(nb>2)for(let j=1;j<nb/2;j++){const u=(j*2-(nb-1)/2-.4)*.42;I.rack.add(px+Math.cos(a)*u,y,pz-Math.sin(a)*u,a);}}});
+    if(k===12&&d<R*.7)racks.push([d,i,px,pz,a,y]);});
+  racks.sort((a,b)=>a[0]-b[0]);
+  for(const[d,i,px,pz,a,y]of racks){const nb=Math.min(8,Math.max(2,D.f_v[i]*2)),ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<nb;j++){if(hash(i*9+j)<.3)continue;const u=(j-(nb-1)/2)*.42,c=carPaint(i*7+j),bx=px+ca*u,bz=pz-sa*u;I[d<Math.min(24,q.carN)&&I.bikeP.n<I.bikeP.max?'bikeP':'bikeL'].add(bx,terrain(bx,bz),bz,a+Math.PI/2+(j%2?Math.PI:0),c[0],c[1],c[2],0,0,(hash(i+j)-.5)*.16);}
+    if(nb>2&&d<R*.55)for(let j=1;j<nb/2;j++){const u=(j*2-(nb-1)/2-.4)*.42;I.rack.add(px+ca*u,y,pz-sa*u,a);}}
   lg.each(x,z,q.lamp,i=>{const px=D.x0+D.l_x[i]*.1,pz=-(D.y0+D.l_y[i]*.1);if((px-x)**2+(pz-z)**2>q.lamp*q.lamp||P.dead.has('l'+i))return;const k=D.l_k[i];I[k===0?'lampA':k===1?'lampB':'lampC'].add(px,terrain(px,pz),pz,D.l_a[i]/256*Math.PI*2,1,1,1,-1);});
   const R1=q.car,R0=q.carN;cg.each(x,z,R1,i=>{if(P.carGone.has(i))return;const px=D.x0+D.c_x[i]*.1,pz=-(D.y0+D.c_y[i]*.1),d=Math.hypot(px-x,pz-z);if(d>R1)return;const n=carType(i),c=carPaint(i);const near=d<R0&&I['p_'+n].n<I['p_'+n].max;const a=D.c_a[i]/256*Math.PI*2+(hash(i,5)<.5?Math.PI:0);I[(near?'p_':'q_')+n].add(px,carGround(i,px,pz),pz,a,c[0],c[1],c[2],0);});
   for(const s of sp)if((s.x-x)**2+(s.z-z)**2<q.lamp*q.lamp)I.signal.add(s.x,s.y,s.z,s.a);

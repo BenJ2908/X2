@@ -30,7 +30,7 @@ export class Fr{
   /** something solid along points [u,v], y0 to y1 */
   solid(p,y0,y1){for(let i=1;i<p.length;i++){const a=this.P(...p[i-1],0),b=this.P(...p[i],0);blocks.push([a[0],a[2],b[0],b[2],this.gl+y0,this.gl+y1]);}}
   /** a floor to stand on, h0 high at v0 and h1 at v1 */
-  pad(u0,u1,v0,v1,h0,h1=h0){PADS.push({x:this.ox,z:this.oz,c:this.c,s:this.s,u0,u1,v0,v1,h0:this.gl+h0,h1:this.gl+h1});}
+  pad(u0,u1,v0,v1,h0,h1=h0,m=S.slab){PADS.push({x:this.ox,z:this.oz,c:this.c,s:this.s,u0,u1,v0,v1,h0:this.gl+h0,h1:this.gl+h1,m});}
   /** iron railing from a to b, both [u,v,y]: posts, a handrail and two bars that follow the slope */
   rail(a,b,h=.95){const m=this.m,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nu=(a[1]-b[1])/l,nv=(b[0]-a[0])/l,mat=[S.metal,.13,.14,.14],n=Math.max(1,Math.round(l/1.05));m.mat(...mat);m.gy=this.gl;
     for(const[y,w,t]of[[h,.035,.025],[h*.62,.014,.014],[h*.26,.014,.014]]){const A=(i,k)=>this.P(a[0]+nu*w*i,a[1]+nv*w*i,a[2]+y+t*k),B=(i,k)=>this.P(b[0]+nu*w*i,b[1]+nv*w*i,b[2]+y+t*k);m.quad(B(1,-1),A(1,-1),A(1,1),B(1,1));m.quad(A(-1,-1),B(-1,-1),B(-1,1),A(-1,1));m.quad(A(-1,1),B(-1,1),B(1,1),A(1,1));m.quad(A(1,-1),B(1,-1),B(-1,-1),A(-1,-1));}

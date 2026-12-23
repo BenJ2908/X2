@@ -1,10 +1,11 @@
 // The School of Business and Economics on the Tongersestraat, once the college of the Jesuits, from outside.
 // Outline and heights are measured (aerial photograph, height model), the fronts follow photographs of the street and the forecourt.
-import {D} from './data.js';
+import {D,terrain} from './data.js';
 import {T,G} from './gfx.js';
 import {MB,triangulate} from './mesh.js';
 import {S,C,CELLS} from './tex.js';
 import {Fr,passages,lmLamps} from './landmarks.js';
+import {LINES} from './ground.js';
 export const OX=-812.66,OZ=-355.22,DEG=24.2;
 /** all heights below are measured above the Maas in the national height model; the terrain of the game lies this much higher here */
 export const DY=2.25;
@@ -178,6 +179,35 @@ function garden(F){const OR=[S.plain,.86,.42,.13];
   for(let i=0;i<10;i++)dome(3.6+i*2.38,1.96,-.82,13.15);dome(28.01,3.7,-.86,13.15);for(let i=0;i<4;i++)dome(31+i*2.38,1.96,-.86,13.15);
   // the banners in front of the curved wing
   for(const[u,v]of[[69,-13],[70.5,-7]]){F.cyl(u,v,.05,6.5,15.6,{mat:[S.metal,.62,.63,.64]},6,false);F.box(u-.02,u+.02,v+.1,v+1.45,10,15.3,{mat:[S.plain,.90,.90,.88]});F.box(u-.025,u+.025,v+.1,v+1.45,14.6,15.3,{mat:[S.plain,.10,.46,.68]});}}
+// ---------------------------------------------------------------- the garden: what is left of a bastion, with grass on top, and three wooden boats on the lawn
+const MARL=[S.marl,.56,.52,.45],COPE=[S.ashlar,.66,.62,.54],TURF=[S.grass,.5,.5,.5],PLANK=[S.wood,.44,.27,.20];
+/** a wall from a to b, outside on the right, `t` thick, its top climbing from ya to yb */
+function rampart(F,a,b,t,y0,ya,yb,o={}){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L*t,(b[0]-a[0])/L*t],Q=(p,k)=>[p[0]+n[0]*k,p[1]+n[1]*k],P=(p,k,y)=>F.P(...Q(p,k),y);m.mat(...(o.mat||MARL));m.gy=F.gl+y0;
+  m.quad(P(a,0,y0),P(b,0,y0),P(b,0,yb),P(a,0,ya),0,L);m.quad(P(b,1,y0),P(a,1,y0),P(a,1,ya),P(b,1,yb),0,L);m.quad(P(a,1,y0),P(a,0,y0),P(a,0,ya),P(a,1,ya),0,t);m.quad(P(b,0,y0),P(b,1,y0),P(b,1,yb),P(b,0,yb),0,t);m.mat(...COPE);m.quad(P(a,0,ya),P(b,0,yb),P(b,1,yb),P(a,1,ya));
+  F.solid(t>.5?[a,b,Q(b,1),Q(a,1),a]:[Q(a,.5),Q(b,.5)],y0-1,(ya+yb)/2);}
+function bastion(F){const hA=u=>14.6+(u+17)*.075,hB=u=>u<3?14.4-(u+15)*.053:13.45-(u-3)*.21,dg=u=>5.2-(u+14.9)*.4655,inn=[[-12.7,-12.2],[-14.3,-5],[-15.5,0],[-17.3,5.2],[-18.6,12],[-20.6,18]];
+  // outer walls: west, south, north, and the east side above the glass roof
+  const W=[[-21.5,18.2],[-19.6,12.5],[-18.4,7.5],[-16.5,0],[-15.3,-5],[-14,-10],[-13.3,-13]];for(let i=1;i<W.length;i++)rampart(F,W[i-1],W[i],1,10.2,14.72,14.72);
+  for(const[a,b]of[[-13.3,-7],[-7,-1],[-1,5.3]])rampart(F,[a,-13],[b,-13],1.2,10.2,hB(a)+.12,hB(b)+.2);rampart(F,[-6.3,18.2],[-21.5,18.2],.5,10.2,hA(-6.3)+.1,hA(-21.5)+.35);rampart(F,[-1.2,-1.1],[-6.3,18.2],.5,10.2,hA(-1.2)+.1,hA(-6.3)+.1);
+  // the thin wall across: the upper lawn behind it, then the lower one, until it ends in the slope beside the path
+  rampart(F,[-14.9,5.2],[-8,2],.35,13.8,hA(-14.9)+.1,hA(-8)+.1);rampart(F,[-8,2],[-1.2,-1.1],.35,13.4,hA(-8)+.1,hA(-1.2)+.1);for(const[a,b]of[[4,-1.2],[9,4],[14.1,9]])rampart(F,[a,dg(a)],[b,dg(b)],.35,9.8,Math.max(hB(a)+.25,11.75),hB(b)+.25);
+  const pA=[[-20.7,17.9],[-19,12.2],[-17.6,6.8],[-17.3,5.2],[-14.9,5.2],[-1.3,-1],[-6.6,17.9]],pB=[[-17.3,5.2],[-15.5,0],[-14.3,-5],[-12.7,-12],[3,-12],[3,-3.13],[-1.2,-1.18],[-14.9,5.2]],pC=[[3,-3.13],[3,-12],[5.2,-12],[8.4,-12.6],[11.4,-11.6],[11.4,-7.0]];
+  for(const[p,h]of[[pA,hA],[pB,hB],[pC,hB]])face(p,(u,v)=>F.P(u,v,h(u)),TURF);m.mat(...TURF);m.quad(F.P(-14.9,5.2,hB(-14.9)),F.P(-17.3,5.2,hB(-17.3)),F.P(-17.3,5.2,hA(-17.3)),F.P(-14.9,5.2,hA(-14.9)));
+  // where to stand up there, in strips of a metre and a half
+  const edge=u=>{for(let i=1;i<inn.length;i++)if(u>=inn[i][0]){const[a,b]=[inn[i-1],inn[i]];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return 18;},strip=(u0,u1,v0,v1,h)=>{if(v1-v0>.1)F.turn(u0,v0,90).pad(0,v1-v0,-(u1-u0),0,h(u1),h(u0),S.grass);};
+  for(let u=-20.5;u<-1.3;u+=1.5){const c=u+.75;strip(u,u+1.5,c<-14.9?Math.max(5.2,edge(c)):dg(c)+.2,Math.min(18,c>-6.3?-1.1-(c+1.2)*3.784:18),hA);}
+  for(let u=-17;u<11.4;u+=1.42){const c=u+.71;strip(u,u+1.42,c<-12.7?Math.max(-12.1,edge(c)):c<5.3?-12.1:-12.8,c<-14.9?5.2:dg(c)-.05,hB);}
+  // the ruin south of the path, a ledge, and low edges
+  const T=[14.5,13.4,12.1,12.9,14.4,13,13.3,13,12.8,11.7,13.2,12.6,13.4,14,13.6,12.9,12.5];for(let i=0;i<16;i++)rampart(F,[-12.2+i,-18.3],[-11.2+i,-18.3],.9,10,Math.max(T[i],11.9),Math.max(T[i+1],11.9));F.box(-7.4,-2.6,-13.9,-13,10.2,12.3,{mat:MARL},COPE);F.solid([[-7.4,-13],[-7.4,-13.9],[-2.6,-13.9],[-2.6,-13]],9,12.3);
+  for(const[a,b,y]of[[[-15.8,-16],[-14.6,-20.7],11.7],[[-14.6,-20.7],[-11.7,-20.9],11.7],[[-11.5,-21.2],[3.6,-21.2],11.3],[[3.6,-21.2],[3.6,-18.4],11.3]])rampart(F,a,b,.3,10.2,y,y);}
+/** a flat wooden boat to sit on: bow and stern pointed, planks along */
+function boat(F,u,v,deg,L,w){const c=F.P(u,v,0),y0=terrain(c[0],c[2])-F.gl,Q=F.turn(u,v,deg),p=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2,k=Math.abs(Math.cos(a));p.push([Math.sign(Math.cos(a))*Math.pow(k,.8)*L/2,Math.sin(a)*w/2]);}
+  const h=.42,P=(q,y)=>Q.P(q[0],q[1],y);m.mat(...PLANK);m.gy=0;for(let i=0;i<16;i++){const a=p[i],b=p[(i+1)%16];m.quad(P(a,y0-.3),P(b,y0-.3),P(b,y0+h),P(a,y0+h));}face(p,(a,b)=>Q.P(a,b,y0+h),PLANK);
+  for(let i=1;i<5;i++){const a=L*(i/5-.5),r=w*.46*Math.sqrt(1-(2*i/5-1)**2);Q.box(a-.04,a+.04,-r,r,y0+h,y0+h+.03,{mat:[S.wood,.26,.16,.12]});}
+  Q.pad(-L*.36,L*.36,-w*.34,w*.34,y0+h,y0+h,S.wood);}
+/** bays in front of the wing, stripes from the door towards the bicycles, bays on the car parks */
+function paint(F){const l=(a,b,w=.1)=>{const p=F.P(a[0],a[1],0),q=F.P(b[0],b[1],0);LINES.push([p[0],p[2],q[0],q[2],w]);};for(let i=0;i<10;i++)l([70.4,.35-i*2.5],[75.5,.35-i*2.5]);for(let i=0;i<9;i++)l([69.2+i,6.9],[69.2+i,10.1],.5);
+  for(let i=0;i<6;i++)l([112.6+i*2.5,-27.6],[112.7+i*2.5,-31.1]);for(let i=0;i<8;i++)l([87.2-i*.42,-39.8-i*3.4],[90.9-i*.46,-43.4-i*3.4]);}
 export function buildSbe(){const near=[];for(let i=0;i<D.b_k.length;i++){const v=D.b_vo[D.b_ro[i]],[u,w]=loc(D.b_x[v]*.02+D.x0,-(D.b_y[v]*.02+D.y0)),y=D.b_yr[i];if(y===1930&&u>-46&&u<90&&w>-85&&w<54||y===1740&&Math.hypot(u-96.7,w+37.7)<1.5)near.push(i);}
-  for(const i of near){D.b_lm[i]=7;passages.push(i);}const c=[OX+35*C0,OZ-35*S0];m=mm=new MB(c[0],c[1],65536);mw=new MB(c[0],c[1],16384);const F=new Fr(m,OX,OZ,DEG,DY);street(F);middle(F);courts(F);lecture(F);kruithuis(F);gate(F);garden(F);m.build(G.scene,{far:true});const w=mw.build(G.scene,{far:true});SHADE.push(w);
+  for(const i of near){D.b_lm[i]=7;passages.push(i);}const c=[OX+35*C0,OZ-35*S0];m=mm=new MB(c[0],c[1],65536);mw=new MB(c[0],c[1],16384);const F=new Fr(m,OX,OZ,DEG,DY);street(F);middle(F);courts(F);lecture(F);kruithuis(F);gate(F);garden(F);bastion(F);boat(F,10.5,-42.7,-51,5.9,3);boat(F,-7,-52,-102,11.6,4.9);boat(F,-32.2,-28.4,-130,6.2,2.9);paint(F);m.build(G.scene,{far:true});const w=mw.build(G.scene,{far:true});SHADE.push(w);
   return F;}

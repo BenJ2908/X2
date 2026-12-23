@@ -101,6 +101,8 @@ function kerb(b,ox,oy,ax,ay,bx,by,f){const L=Math.hypot(bx-ax,by-ay);if(L<.03)re
     const i0=b.v(p[0],p[1]-SINK-.03,p[2],LA,-nx,0,ny);b.v(q[0],q[1]-SINK-.03,q[2],LA,-nx,0,ny);b.v(q[0],q[1]+u,q[2],LA,-nx,0,ny);b.v(p[0],p[1]+u,p[2],LA,-nx,0,ny);b.I.push(i0,i0+2,i0+1,i0,i0+3,i0+2);
     if(f===1){const j=b.v(p[0],p[1]+u,p[2],LA,0,1,0);b.v(q[0],q[1]+u,q[2],LA,0,1,0);b.v(q[0]+nx*W,q[1]+u,q[2]-ny*W,LA,0,1,0);b.v(p[0]+nx*W,p[1]+u,p[2]-ny*W,LA,0,1,0);b.I.push(j,j+1,j+2,j,j+2,j+3,j,j+2,j+1,j,j+3,j+2);}}}
 // ---------- road paint
+/** painted lines away from the streets: [x0,z0,x1,z1,width] */
+export const LINES=[];
 let eT=null,rT=null,pT=null;const nodeRoads=[];
 function edgeTiles(){const[ts,nx,ny]=D.gtile;eT=Array.from({length:nx*ny},()=>[]);rT=Array.from({length:nx*ny},()=>[]);pT=Array.from({length:nx*ny},()=>[]);D.e_len=new Float32Array(D.e_n.length);
   for(let e=0;e<D.e_n.length;e++){let L=0;const a=D.e_vo[e],b=D.e_vo[e+1];const seen=new Set();for(let v=a;v<b;v++){if(v>a)L+=Math.hypot(D.e_x[v]-D.e_x[v-1],D.e_y[v]-D.e_y[v-1])*.1;const x0=D.e_x[v]*.1,y0=D.e_y[v]*.1,x1=v+1<b?D.e_x[v+1]*.1:x0,y1=v+1<b?D.e_y[v+1]*.1:y0;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/40));for(let k=0;k<=n;k++){const i=Math.floor((x0+(x1-x0)*k/n)/ts),j=Math.floor((y0+(y1-y0)*k/n)/ts);if(i>=0&&j>=0&&i<nx&&j<ny)seen.add(j*nx+i);}}D.e_len[e]=L;if(D.e_c[e]<9)for(const t of seen)eT[t].push(e);else if(D.e_c[e]<13)for(const t of seen)pT[t].push(e);if(D.e_c[e]===15&&!D.e_lev[e])for(const t of seen)rT[t].push(e);
@@ -128,6 +130,7 @@ function marks(t,b){const[ts,nx]=D.gtile,X0=D.x0+(t%nx)*ts,Y0=D.y0+(t/nx|0)*ts;c
   for(const e of rT[t]){const L=D.e_len[e];for(let s=.3;s<L;s+=.72){edgeAt(e,s,ea);if(!inT(ea.x,ea.z))continue;const px=-ea.dz,pz=ea.dx;quad(ea.x-px*1.28,ea.z-pz*1.28,px,pz,2.56,.25,S.asph,0,SINK+.05);}
     for(let s=0;s<L-.05;s+=6){const l=Math.min(6,L-s);edgeAt(e,s,ea);if(!inT(ea.x,ea.z))continue;edgeAt(e,s+l,eb);const dx=eb.x-ea.x,dz=eb.z-ea.z,q=Math.hypot(dx,dz)||1,ux=dx/q,uz=dz/q,px=-uz,pz=ux;for(const o of[-.75,.75]){const A=[ea.x+px*o,ea.z+pz*o],B=[eb.x+px*o,eb.z+pz*o],ya=terrain(A[0],A[1]),yb=terrain(B[0],B[1]),h=.20,w=.045;const Q=(p,yy,k,a)=>b.v(p[0]+px*w*k,yy+a,p[1]+pz*w*k,S.metal,a>.1?0:px*k,a>.1?1:.2,a>.1?0:pz*k,0);
         let i=Q(A,ya,-1,h);Q(B,yb,-1,h);Q(B,yb,1,h);Q(A,ya,1,h);b.I.push(i,i+2,i+1,i,i+3,i+2);for(const k of[-1,1]){i=b.v(A[0]+px*w*k,ya,A[1]+pz*w*k,S.metal,px*k,.1,pz*k,0);b.v(B[0]+px*w*k,yb,B[1]+pz*w*k,S.metal,px*k,.1,pz*k,0);b.v(B[0]+px*w*k,yb+h,B[1]+pz*w*k,S.metal,px*k,.1,pz*k,0);b.v(A[0]+px*w*k,ya+h,A[1]+pz*w*k,S.metal,px*k,.1,pz*k,0);k>0?b.I.push(i,i+2,i+1,i,i+3,i+2):b.I.push(i,i+1,i+2,i,i+2,i+3);}}}}
+  for(const[x0,z0,x1,z1,w]of LINES)if(inT((x0+x1)/2,(z0+z1)/2)){const l=Math.hypot(x1-x0,z1-z0);quad(x0,z0,(x1-x0)/l,(z1-z0)/l,l,w,S.plain,1,SINK);}
   for(const i of D.zT[t]){if(!(D.z_k[i]&1)||D.z_k[i]&2)continue;const x=D.x0+D.z_x[i]*.1,z=-(D.y0+D.z_y[i]*.1),a=D.z_a[i]/256*Math.PI*2,dx=Math.cos(a),dz=-Math.sin(a),w=D.z_w[i]*.1;const n=Math.max(2,Math.floor((w-.3)/1.0));for(let k=0;k<n;k++){const o=-w/2+(k+.5)*w/n;quad(x-dz*o-dx*1.7,z+dx*o-dz*1.7,dx,dz,3.4,.5,S.plain,1,.006);}}
 }
 // ---------- streaming
@@ -262,7 +265,7 @@ function tunnel(d,mbOf){const top=d.big?3.85:2.65,open=(x,y,h)=>openAt(d,x,y,h),
 // ---------- floor query
 const F0={h:0,m:0,deck:null,water:false,inside:false,room:null};
 /** highest walkable surface not more than a step above y. The answer is one shared object unless you pass your own */
-/** raised floors of landmarks in a turned frame: {x,z,c,s,u0,u1,v0,v1,h0,h1}, h0 at v0, h1 at v1 */
+/** raised floors of landmarks in a turned frame: {x,z,c,s,u0,u1,v0,v1,h0,h1,m}, h0 at v0, h1 at v1, m what it feels like under foot */
 export const PADS=[];
 /** walk-in buildings: {x0,x1,z0,z1, fl:[floors], cut:[convex outlines [x,z] with nothing but rooms below the ground]}. A floor is {x0,x1,z0,z1,p:[[x,z]…],h,m,room} or a slope {…,ax,az,bx,bz,h0,h1} that climbs from a to b, or has fn(x,z) -> height or null */
 export const HALLS=[];
@@ -272,7 +275,7 @@ export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=
   let gnd=null,hole=cut;if(cut){}else if(s===255||s===-1&&0){const w=waterAt(x,z);gnd=w===null?t:w;if(gnd<=y+step){best=gnd;F.water=w!==null;F.m=0;}low=gnd;}
   else if(s!==0){gnd=t-(s>0&&ROAD[s-1]?SINK:0);if(gnd<=y+step){best=gnd;F.m=s-1;}low=gnd;}
   const l=dH.get(Math.floor(x/DC)*4096+Math.floor(-z/DC));if(l)for(const[d,seg]of l){const b=d.box;if(x<b[0]||x>b[2]||-z<b[1]||-z>b[3]||!inRings(d.rs,x,-z))continue;const h=deckH(d,x,-z,seg)-SINK;if(s===0&&d.lev<0&&!hole&&(sleeved(d,x,-z)||openAt(d,x,-z,h+SINK)))hole=true;if(h<=y+step&&h>best){best=h;F.deck=d;F.water=false;F.m=d.hit?LAY(d.hit[7]):S.conc;F.inside=d.lev<0&&t-h>3;}if(h<low){low=h;lowS=d;}}
-  for(const p of PADS){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>700)continue;const u=dx*p.c-dz*p.s,v=-dx*p.s-dz*p.c;if(u<p.u0||u>p.u1||v<p.v0||v>p.v1)continue;const h=p.h0+(p.h1-p.h0)*(v-p.v0)/(p.v1-p.v0);if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=5;}}
+  for(const p of PADS){const dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>700)continue;const u=dx*p.c-dz*p.s,v=-dx*p.s-dz*p.c;if(u<p.u0||u>p.u1||v<p.v0||v>p.v1)continue;const h=p.h0+(p.h1-p.h0)*(v-p.v0)/(p.v1-p.v0);if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=p.m;}}
   if(H)for(const p of H.fl){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1||!inP(p.p,x,z))continue;let h=p.h;if(p.fn){h=p.fn(x,z);if(h===null)continue;}else if(p.h1!==undefined){const dx=p.bx-p.ax,dz=p.bz-p.az;let k=((x-p.ax)*dx+(z-p.az)*dz)/(dx*dx+dz*dz);k=k<0?0:k>1?1:k;h=p.h0+(p.h1-p.h0)*k;}if(h<=y+step&&h>best){best=h;F.deck=null;F.water=false;F.inside=false;F.m=p.m;F.room=p.room;}if(h<low){low=h;lowS=null;}}
   // no paving here: either the open cutting of a tunnel, or the edge of a ramp that lies on the ground
   if(s===0&&!hole){gnd=t-SINK;if(gnd<=y+step&&gnd>best){best=gnd;F.deck=null;F.water=false;F.inside=false;F.m=0;}if(gnd<low){low=gnd;lowS=null;}}

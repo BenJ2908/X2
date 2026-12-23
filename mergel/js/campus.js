@@ -53,7 +53,7 @@ function drop(p){free(p);mine.delete(p);if(!p.gone)killPed(p);}
 /** straight to the street and away */
 function out(p){mine.delete(p);free(p);p.think=null;p.keep=false;p.scare=null;p.lit=0;toWalk(p);}
 function send(p,to,v=1.15+R()*.35){const a=nodeAt(p.x,p.y,p.z),w=ways(a,to);if(!w)return false;p.way=w;p.wi=w.length>1?1:0;if(w.length>1){const n=NAV[a],m=NAV[w[1]],dx=m.x-n.x,dz=m.z-n.z,l=Math.hypot(dx,dz)||1;if((p.x-n.x)*dx/l+(p.z-n.z)*dz/l<-.6)p.wi=0;}p.vt=v;p.job='go';p.idle=null;p.sk=0;return true;}
-function run_(p){free(p);p.ai='in';p.mode2=null;const l=['out0','ca1','ter','gd','co','op'].map(n=>[n,ways(nodeAt(p.x,p.y,p.z),n)]).filter(q=>q[1]).sort((a,b)=>a[1].len-b[1].len);if(l.length)send(p,l[0][0],4+R()*1.4);p.flee=1;if(R()<.3)say(p,'duck');}
+function run_(p){free(p);p.ai='in';p.mode2=null;const l=['out0','ca1','ter','gd2','co','op'].map(n=>[n,ways(nodeAt(p.x,p.y,p.z),n)]).filter(q=>q[1]).sort((a,b)=>a[1].len-b[1].len);if(l.length)send(p,l[0][0],4+R()*1.4);p.flee=1;if(R()<.3)say(p,'duck');}
 const scare=(p,x,z)=>{if(p.staff||p.flee&&p.ai==='in')return;p.look_=0;if(p.ai==='sit'&&R()<.45){p.mode='write';p.duck=W.t+6;return;}run_(p);};
 function hello(p,pl){if(pl&&!pl.car&&!pl.hide){const dx=pl.x-p.x,dz=pl.z-p.z,d=Math.hypot(dx,dz);if(d<2.7&&Math.abs(pl.y-p.y)<1.6){const a=wrap(Math.atan2(-dz,dx)-p.a);p.hy=Math.abs(a)<1.7?a:undefined;return d;}}p.hy=undefined;return 9;}
 function mind(p,dt,pl){
@@ -71,7 +71,7 @@ function mind(p,dt,pl){
   const mv=Math.hypot(p.x-(p.qx??1e9),p.z-(p.qz??1e9));p.qx=p.x;p.qz=p.z;p.sk=mv<p.vt*dt*.35?(p.sk||0)+dt:Math.max(0,(p.sk||0)-dt*2);if(p.sk>1.1){p.sk=0;p.over=W.t+1.3;}
   p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;if(p.over>W.t){p.fixed=true;p.mode=p.v>2.7?'run':'walk';p.x+=gx/g*dt*.9;p.z+=gz/g*dt*.9;const f=floorAt(p.x,p.z,p.y+.4,.7);p.y+=(f.h-p.y)*Math.min(1,dt*9);}else if(p.over){p.over=0;p.fixed=false;}}
 function arrive(p){const n=NAV[p.way[p.way.length-1]];if(n.out){if(p.flee&&!sees(p.x,p.y,p.z)){drop(p);return;}out(p);return;}p.flee=0;p.job='wait';p.nt=3+R()*9;p.idle=pick(['idle','phone','text','clasp','idle']);if(p.mate)p.idle='talk';}
-const GOALS=['out0','out0','lo4','me2','me5','r01','r03','r05','ce1','fo1','ca1','r31','r32','r33','sw3','cr4','ha','hd','la1','r11','r13','gd','co','lo7'];
+const GOALS=['out0','out0','lo4','me2','me5','r01','r03','r05','ce1','fo1','ca1','r31','r32','r33','sw3','cr4','ha','hd','la1','r11','r13','gd2','co','lo7','zb3','zb4'];
 /** somewhere else, and rather past you than away from you */
 function wander(p){let b=null,s=1e9;const a=nodeAt(p.x,p.y,p.z);for(let k=0;k<5;k++){const g=k===4&&W.hour>15.5?'kh2':pick(GOALS),w=ways(a,g);if(!w||w.length<2)continue;let d=1e9;for(const n of w){const q=NAV[n];if(Math.abs(q.y-me.y)<2)d=Math.min(d,D2(q.x,q.z));}d+=R()*14+(w.len>130?20:0);if(d<s){s=d;b=g;}}if(!b)return false;p.goal=b;return send(p,b);}
 const base=(o,look)=>({keep:true,xtra:true,think:mind,scare,look,onPop:p=>{if(p.ai==='sit')p.joy=W.t+5+R()*2;else{p.idle=R()<.5?'dance':'cheer';p.nt=6;if(p.job==='go')p.job='wait';}if(R()<.3)say(p,'pop');},onPie:p=>{act(p,'hit',.5);say(p,'pie');if(p.staff)return;if(R()<.5)setTimeout(()=>back(p),700+R()*500);else if(R()<.6)run_(p);},...o});
