@@ -1,7 +1,7 @@
 // Generic buildings: footprints + measured heights -> walls, roofs, styles.
 import {D,terrain} from './data.js';
 import {T,G,cast} from './gfx.js';
-import {MB} from './mesh.js';
+import {MB,triangulate} from './mesh.js';
 import {S,C} from './tex.js';
 const rnd=(s)=>{let x=(s*2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return(x>>>0)/4294967296;};
 const pick=(a,r)=>a[Math.min(a.length-1,(r*a.length)|0)];
@@ -85,7 +85,7 @@ export function building(m,i,ov){
   if(k===7)return;
   const holes=[],c=[];for(let j=0;j<n0;j++)c.push(v2(j,xs[j],ys[j]));let q=n0;for(let r=r0+1;r<r1;r++){const h=[];for(let e=D.b_vo[r];e<D.b_vo[r+1];e++,q++)h.push(v2(q,xs[q],ys[q]));holes.push(h);}
   if(k===5){let x=0,y=0;for(let j=0;j<n0;j++){x+=xs[j];y+=ys[j];}x/=n0;y/=n0;m.mat(S.slate,s.rt[0],s.rt[1],s.rt[2],seed);for(let j=0;j<n0;j++){const p=(j+1)%n0;m.tr([xs[j],gl+he,-ys[j]],[xs[p],gl+he,-ys[p]],[x,gl+R.hr,-y]);}return;}
-  const tr=T.ShapeUtils.triangulateShape(c,holes);
+  const tr=triangulate(c,holes);
   if(k===0){s.top?m.mat(...s.top):m.mat(S.flat,...(s.roof===S.flat?s.rt:[.33+.12*rnd(seed),.33+.12*rnd(seed),.335+.11*rnd(seed)]),seed);const o=m.n;for(let j=0;j<xs.length;j++)m.v(xs[j],gl+he,-ys[j],0,1,0);for(const t of tr)m.tri(o+t[0],o+t[1],o+t[2]);
     if(base){m.mat(S.stucco,.75,.73,.70,seed);const o=m.n;for(let j=0;j<xs.length;j++)m.v(xs[j],gl+base,-ys[j],0,-1,0);for(const t of tr)m.tri(o+t[0],o+t[2],o+t[1]);}return;}
   let F=[];for(const t of tr)for(const j of t)F.push(xs[j],ys[j]);for(const f of R.f)F=splitTris(F,f);

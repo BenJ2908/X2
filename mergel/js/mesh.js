@@ -2,6 +2,12 @@
 import {T,mat,DEPTH_FS,cast,still,U} from './gfx.js';
 import {S,C,SCALE,SURF} from './tex.js';
 export const YB=60;           // positions store y+60 m
+const ringA=r=>{let s=0;for(let i=0,n=r.length,j=n-1;i<n;j=i++)s+=r[j].x*r[i].y-r[i].x*r[j].y;return Math.abs(s)/2;};
+/** triangles of an outline with holes. Outlines that touch themselves can come out wrong, so the area is checked and the points are moved by a hair until it fits */
+export function triangulate(c,h=[]){const all=h.length?c.concat(...h):c;let A=ringA(c);for(const r of h)A-=ringA(r);const sum=t=>{let s=0;for(const q of t){const a=all[q[0]],b=all[q[1]],d=all[q[2]];s+=Math.abs((b.x-a.x)*(d.y-a.y)-(d.x-a.x)*(b.y-a.y));}return s/2;};
+  let best=T.ShapeUtils.triangulateShape(c,h),err=Math.abs(sum(best)-A);const tol=.06+A*.0015;let z=0;
+  for(let k=1;k<9&&err>tol;k++){const e=.0025*k,nudge=(r,f)=>{let x=0,y=0;for(const p of r){x+=p.x/r.length;y+=p.y/r.length;}return r.map(p=>new T.Vector2(p.x+(x-p.x)*f+Math.sin(++z*12.9898+k)*e,p.y+(y-p.y)*f+Math.cos(z*78.233+k)*e));};const t=T.ShapeUtils.triangulateShape(nudge(c,0),h.map(r=>nudge(r,.0015*k))),q=Math.abs(sum(t)-A);if(q<err){best=t;err=q;}}
+  return best;}
 export class MB{
   constructor(ox,oz,cap=8192){this.ox=ox;this.oz=oz;this.c=cap;this.n=0;this.P=new Uint16Array(cap*4);this.N=new Int8Array(cap*4);this.V=new Uint16Array(cap*2);this.A=new Uint8Array(cap*4);this.B=new Uint8Array(cap*4);this.K=new Uint8Array(cap*4);this.I=new Uint32Array(cap*2);this.ni=0;
     this.base=S.plain;this.win=0;this.gf=0;this.door=0;this.fl=15;this.r=128;this.g=128;this.b=128;this.s=0;this.bw=100;this.gh=170;this.fh=150;this.nf=0;this.gy=0;this.lo=1e9;this.hi=-1e9;}
@@ -10,7 +16,7 @@ export class MB{
   mat(base,r=.5,g=.5,b=.5,seed=0){this.base=typeof base==='string'?S[base]:base;this.r=r*255;this.g=g*255;this.b=b*255;this.s=seed;this.win=this.gf=this.door=0;this.nf=0;this.fl=15;return this;}
   v(x,y,z,nx,ny,nz,u=0){
     if(this.n>=this.c)this.grow();const i=this.n++,p=i*4,q=i*2;
-    this.P[p]=Math.max(0,Math.min(65535,(x-this.ox)*50+10000.5));this.P[p+1]=Math.max(0,Math.min(65535,(y+YB)*100+.5));this.P[p+2]=Math.max(0,Math.min(65535,(z-this.oz)*50+10000.5));
+    this.P[p]=Math.max(0,Math.min(65535,(x-this.ox)*50+15000.5));this.P[p+1]=Math.max(0,Math.min(65535,(y+YB)*100+.5));this.P[p+2]=Math.max(0,Math.min(65535,(z-this.oz)*50+15000.5));
     this.N[p]=nx*127;this.N[p+1]=ny*127;this.N[p+2]=nz*127;this.N[p+3]=this.fl;
     this.V[q]=Math.max(0,Math.min(65535,u*100+.5));this.V[q+1]=Math.max(0,Math.min(65535,(y-this.gy+20)*100+.5));
     this.A[p]=this.base;this.A[p+1]=this.win;this.A[p+2]=this.gf;this.A[p+3]=this.door;this.B[p]=this.r;this.B[p+1]=this.g;this.B[p+2]=this.b;this.B[p+3]=this.s;this.K[p]=this.bw;this.K[p+1]=this.gh;this.K[p+2]=this.fh;this.K[p+3]=this.nf;
@@ -31,7 +37,7 @@ export class MB{
       else for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n;const p=(r,y,t)=>[x+Math.cos(t)*r,y,z-Math.sin(t)*r];this.quad(p(r0,y0,a),p(r0,y0,b),p(r1,y1,b),p(r1,y1,a),i*2*r0*Math.sin((b-a)/2));}}}
   /** extruded polygon walls (ring counter-clockwise in map space: x, -z) */
   ring(r,y0,y1,close=true){for(let i=0,n=r.length;i<(close?n:n-1);i++){const a=r[i],b=r[(i+1)%n];this.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]);}}
-  cap(r,y,up=true){const t=T.ShapeUtils.triangulateShape(r.map(p=>new T.Vector2(p[0],-p[1])),[]);const i=this.n;for(const p of r)this.v(p[0],y,p[1],0,up?1:-1,0);for(const[a,b,c]of t)up?this.tri(i+a,i+b,i+c):this.tri(i+a,i+c,i+b);}
+  cap(r,y,up=true){const t=triangulate(r.map(p=>new T.Vector2(p[0],-p[1])),[]);const i=this.n;for(const p of r)this.v(p[0],y,p[1],0,up?1:-1,0);for(const[a,b,c]of t)up?this.tri(i+a,i+b,i+c):this.tri(i+a,i+c,i+b);}
   /** pitched roof over a rectangle: centre, half length along ridge, half width, angle, eave and ridge heights */
   gable(x,z,hl,hw,a,ye,yr,o={}){const c=Math.cos(a),s=Math.sin(a),p=(u,w,y)=>[x+u*c-w*s,y,z+u*s+w*c],h=o.hip||0;
     this.quad(p(-hl,hw,ye),p(hl,hw,ye),p(hl-h,0,yr),p(-hl+h,0,yr));this.quad(p(hl,-hw,ye),p(-hl,-hw,ye),p(-hl+h,0,yr),p(hl-h,0,yr));
@@ -39,13 +45,13 @@ export class MB{
   geo(){const g=new T.BufferGeometry(),n=this.n;const at=(k,a,s,norm)=>g.setAttribute(k,new T.BufferAttribute(a.slice(0,n*s),s,norm));
     at('aP',this.P,4,false);at('aN',this.N,4,false);at('aU',this.V,2,false);at('aA',this.A,4,false);at('aB',this.B,4,true);at('aC',this.K,4,false);
     g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):this.I.slice(0,this.ni),1));
-    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<n;i++){const x=this.P[i*4]/50-200,z=this.P[i*4+2]/50-200;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<n;i++){const x=this.P[i*4]/50-300,z=this.P[i*4+2]/50-300;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}
     const c=new T.Vector3((x0+x1)/2,(this.lo+this.hi)/2,(z0+z1)/2);g.boundingSphere=new T.Sphere(c,Math.hypot(x1-x0,this.hi-this.lo,z1-z0)/2+.1);return g;}
   build(scene,o={}){if(!this.ni)return null;const m=new T.Mesh(this.geo(),o.mat||cityMat());m.position.set(this.ox,0,this.oz);still(m);cast(m,depthMat(),o.near!==false,!!o.far);scene.add(m);return m;}
 }
 const VS=`in vec4 aP,aN;in vec2 aU;in vec4 aA;in vec4 aB,aC;out vec3 vP;out vec3 vN;out vec2 vU;flat out ivec4 vA;flat out vec4 vB,vC;flat out float vS;flat out int vF;
 const float SC[32]=float[32](${SCALE.map(x=>x.toFixed(2)).join(',')});
-void main(){vec4 w=modelMatrix*vec4(aP.x*.02-200.,aP.y*.01-${YB}.,aP.z*.02-200.,1.);vP=w.xyz;vN=aN.xyz/127.;vU=vec2(aU.x*.01,aU.y*.01-20.);vA=ivec4(aA+.5);vB=aB;vC=vec4(aC.xyz*.02,aC.w);vS=SC[vA.x];vF=int(aN.w+.5);gl_Position=projectionMatrix*viewMatrix*w;}`;
+void main(){vec4 w=modelMatrix*vec4(aP.x*.02-300.,aP.y*.01-${YB}.,aP.z*.02-300.,1.);vP=w.xyz;vN=aN.xyz/127.;vU=vec2(aU.x*.01,aU.y*.01-20.);vA=ivec4(aA+.5);vB=aB;vC=vec4(aC.xyz*.02,aC.w);vS=SC[vA.x];vF=int(aN.w+.5);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS=`const vec3 GOOD[8]=vec3[8](vec3(.74,.68,.56),vec3(.52,.20,.15),vec3(.24,.31,.38),vec3(.60,.46,.24),vec3(.30,.36,.24),vec3(.70,.66,.62),vec3(.34,.24,.18),vec3(.46,.40,.40));const vec3 BAND[12]=vec3[12](vec3(.10,.17,.14),vec3(.34,.10,.10),vec3(.10,.14,.24),vec3(.09,.09,.10),vec3(.80,.76,.66),vec3(.62,.46,.18),vec3(.22,.24,.26),vec3(.17,.28,.27),vec3(.45,.20,.13),vec3(.86,.84,.80),vec3(.26,.16,.12),vec3(.36,.40,.36));
 in vec3 vP;in vec3 vN;in vec2 vU;flat in ivec4 vA;flat in vec4 vB,vC;flat in float vS;flat in int vF;uniform sampler2DArray uSurf,uFac;
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -87,4 +93,4 @@ void main(){vec3 n=normalize(vN);int b=vA.x;vec2 m;vec3 V=cameraPosition-vP;floa
 export const uCloudH={value:20};
 let cm=null,dm=null;
 export function cityMat(){return cm||(cm=mat(VS,FS.replace('uniform sampler2DArray uSurf,uFac;','uniform sampler2DArray uSurf,uFac;uniform float uCloudH;'),{uCloudH}));}
-export function depthMat(){return dm||(dm=mat(`in vec4 aP;void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(aP.x*.02-200.,aP.y*.01-${YB}.,aP.z*.02-200.,1.);}`,DEPTH_FS,{},{plain:1,noShadow:1,side:T.DoubleSide}));}
+export function depthMat(){return dm||(dm=mat(`in vec4 aP;void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(aP.x*.02-300.,aP.y*.01-${YB}.,aP.z*.02-300.,1.);}`,DEPTH_FS,{},{plain:1,noShadow:1,side:T.DoubleSide}));}

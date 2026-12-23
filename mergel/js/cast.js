@@ -45,9 +45,9 @@ export async function finder(m,o){const V=$('hud'),el=document.createElement('di
 export async function race(m,o){const boat=o.car&&o.car.s.boat,okR=o.small?e=>D.e_c[e]>2&&D.e_c[e]<12:e=>R.drive(e)&&R.main(D.e_a[e]);const pts=boat?o.pts:o.pts.map(([x,z])=>{const q=nearest(x,z,okR,60);return q?[q.x,q.z]:[x,z];}),n=pts.length;let px=me.x,pz=me.z;const rt=[],ends=[];for(let i=0;i<n;i++){const r=boat?null:route(px,pz,pts[i][0],pts[i][1],o.small?'wheels':'drive');if(r)rt.push(...r.pts);else rt.push(pts[i]);ends.push(rt.length-1);px=pts[i][0];pz=pts[i][1];}
   let i=0,go=false;const cars=o.rivals.map(r=>r);for(const v of cars){runCar(v,rt,{top:v.top||18,rubber:75,hold:()=>!go});v.ck=0;}
   me.freeze=true;for(const c of['3','2','1']){sub(null,c);emit('beep',0);await m.wait(.8);}sub(null,'Go!');emit('beep',1);go=true;me.freeze=false;const t0=W.t;m.wait(.9).then(()=>sub(null,'')).catch(()=>{});
-  const prog=(x,z,ck)=>ck*1e4-Math.hypot(x-pts[Math.min(n-1,ck)][0],z-pts[Math.min(n-1,ck)][1]);let pos=1;const off=m.guard(()=>me.car!==o.car&&W.t-(me.outT||W.t)>12&&(me.outT||0)>0,'You left your ride behind.');
+  const prog=(x,z,ck)=>ck*1e4-Math.hypot(x-pts[Math.min(n-1,ck)][0],z-pts[Math.min(n-1,ck)][1]);let pos=1;const off=m.guard(()=>me.car!==o.car&&W.t-(me.outT||W.t)>12&&(me.outT||0)>0,'You left your ride behind.'),off2=m.guard(()=>o.car&&o.car.dead,'Your ride has had it.');if(o.car){o.car.hp=100;o.car.tough=Math.min(o.car.tough||1,o.small?.35:.6);}
   while(i<n){m.target(pts[i][0],pts[i][1],{r:5.5,c:i===n-1?STAR:OCH,h:4,noRoute:false,arrow:i===n-1?6:undefined});await m.until(()=>{me.outT=me.car?0:me.outT||W.t;pos=1;for(const v of cars){if(v.gone)continue;while(v.ck<n&&(Math.hypot(v.x-pts[v.ck][0],v.z-pts[v.ck][1])<13||v.foe&&v.foe.i>ends[v.ck]))v.ck++;if(v.ck>=n&&!v.fin)v.fin=W.t;if(prog(v.x,v.z,v.ck)>prog(me.x,me.z,i))pos++;}m.obj(`${o.txt||'Race'}: ${pos} of ${cars.length+1}, check point ${i+1} of ${n}`);const l=W.t-t0;m.showTime&&m.showTime(l);return Math.hypot(me.x-pts[i][0],me.z-pts[i][1])<8.5;});i++;emit('tick');}
-  off();m.clear();const t=W.t-t0;return{pos,t};}
+  off();off2();m.clear();const t=W.t-t0;return{pos,t};}
 // ---------------- small things every chapter needs
 export const D2=(x,z)=>Math.hypot(me.x-x,me.z-z),spd=()=>me.car?Math.hypot(me.car.vx,me.car.vz):me.v;
 /** a point relative to somebody or something: ahead, to the right */

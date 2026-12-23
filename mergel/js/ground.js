@@ -1,7 +1,7 @@
 // Ground: draped street surfaces near the player, coarse terrain far away, water, bridges and tunnels, floor lookup.
 import {D,terrain} from './data.js';
 import {T,G,mat,still,U} from './gfx.js';
-import {MB,YB} from './mesh.js';
+import {MB,YB,triangulate} from './mesh.js';
 import {S,SCALE} from './tex.js';
 const ROAD=new Uint8Array(40);for(const m of[0,2,3,17])ROAD[m]=1;const NAT=new Uint8Array(40);
 export const SINK=.12,RK=['motorway','trunk','primary','secondary','tertiary','residential','living_street','unclassified','service'];   // class index 0..8 = drivable
@@ -77,7 +77,7 @@ function buildTile(t){
   const[ox,oy]=tileData(t),b=new GB(ox,-oy-100),ras=new Uint8Array(RS*RS);
   for(let p=D.g_po[t];p<D.g_po[t+1];p++){const m=D.g_m[p],r0=D.g_ro[p],r1=D.g_ro[p+1],sink=ROAD[m]?SINK:0;let q=0;const c=[],h=[];
     for(let r=r0;r<r1;r++){const a=[];for(let v=D.g_vo[r];v<D.g_vo[r+1];v++){const w=tv[q]||(tv[q]=new T.Vector2());q++;w.set(D.g_x[v]*.04,D.g_y[v]*.04);a.push(w);}r===r0?c.push(...a):h.push(a);}
-    const tr=T.ShapeUtils.triangulateShape(c,h),key=new Map();
+    const tr=triangulate(c,h),key=new Map();
     const vert=(x,y)=>{const k=Math.round(x*200)*32768+Math.round(y*200);let i=key.get(k);if(i===undefined){const X=ox+x,Z=-(oy+y);nrm(X,Z);i=b.v(X,terrain(X,Z)-sink,Z,m,N3[0],N3[1],N3[2]);key.set(k,i);}return i;};
     const emit=(a,n)=>{const f=vert(a[0],a[1]);let l=vert(a[2],a[3]);for(let i=2;i<n;i++){const k=vert(a[i*2],a[i*2+1]);if(k!==l&&k!==f&&l!==f)b.I.push(f,l,k);l=k;}};
     for(const s of tr){let A=tv[s[0]],B=tv[s[1]],C=tv[s[2]];const ar=(B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y);if(Math.abs(ar)<1e-5)continue;if(ar<0){const w=B;B=C;C=w;}gridCut(A.x,A.y,B.x,B.y,C.x,C.y,CL,emit);raster(ras,A,B,C,m+1);}
@@ -144,7 +144,7 @@ export function waterAt(x,z){const y=-z;for(const w of W){if(x<w.x0||x>w.x1||y<w
 export let waterMat=null;
 export function initWater(){waterPolys();const pos=[],kk=[],id=[];const mb=new MB(0,0,4);
   const banks=new Map(),bank=(x,y)=>{const i=Math.floor((x-D.x0)/600),j=Math.floor((y-D.y0)/600),k=j*20+i;let m=banks.get(k);if(!m)banks.set(k,m=new MB(D.x0+(i+.5)*600,-(D.y0+(j+.5)*600),2048));return m;};
-  for(const w of W){const o=pos.length/3,c=[],h=[];w.r.forEach((r,i)=>{const a=r.map(p=>{pos.push(p[0],p[2],-p[1]);kk.push(w.k===0?1:w.k===1?.6:w.k===3?.5:.35);return new T.Vector2(p[0],p[1]);});i?h.push(a):c.push(...a);});for(const t of T.ShapeUtils.triangulateShape(c,h)){id.push(o+t[0],o+t[1],o+t[2]);}
+  for(const w of W){const o=pos.length/3,c=[],h=[];w.r.forEach((r,i)=>{const a=r.map(p=>{pos.push(p[0],p[2],-p[1]);kk.push(w.k===0?1:w.k===1?.6:w.k===3?.5:.35);return new T.Vector2(p[0],p[1]);});i?h.push(a):c.push(...a);});for(const t of triangulate(c,h)){id.push(o+t[0],o+t[1],o+t[2]);}
     for(const r of w.r){const rn=r.length,bn=r.map((p,i)=>{const a=r[(i+rn-1)%rn],b=r[(i+1)%rn],l0=Math.hypot(p[0]-a[0],p[1]-a[1])||1,l1=Math.hypot(b[0]-p[0],b[1]-p[1])||1;let x=-(p[1]-a[1])/l0-(b[1]-p[1])/l1,y=(p[0]-a[0])/l0+(b[0]-p[0])/l1;const l=Math.hypot(x,y)||1;const k=Math.min(1.8,2/l);return[x/l*k,y/l*k];});for(let i=0,n=rn;i<n;i++){const a=r[i],b=r[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05||a[0]<D.box[0]+1||a[0]>D.box[2]-1||a[1]<D.box[1]+1||a[1]>D.box[3]-1&&b[1]>D.box[3]-1)continue;const m=bank(a[0],a[1]),k=Math.max(1,Math.ceil(L/9));
       // inward normal of the land side = towards the water; ring is ccw for the outer edge so water lies left
       const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;for(let q=0;q<k;q++){const s0=q/k,s1=(q+1)/k,x0=a[0]+(b[0]-a[0])*s0,y0=a[1]+(b[1]-a[1])*s0,x1=a[0]+(b[0]-a[0])*s1,y1=a[1]+(b[1]-a[1])*s1,h0=terrain(x0,-y0),h1=terrain(x1,-y1),wl=a[2],d=Math.max(h0,h1)-wl;
@@ -172,18 +172,25 @@ export function initDecks(){const mbs=new Map(),mbOf=(x,y)=>{const i=Math.floor(
     d.big=false;for(let k=D.d_eo[i];k<D.d_eo[i+1];k++){const e=D.d_e[k];d.es.push(e);const c=D.e_c[e],w=D.e_w[e]*.05;if(c<9)d.big=true;if(c===15)d.rail=true;for(let v=D.e_vo[e],z=D.e_zo[e];v<D.e_vo[e+1]-1;v++,z++)d.seg.push([D.e_x[v]*.1+D.x0,D.e_y[v]*.1+D.y0,D.e_z[z]*.01,D.e_x[v+1]*.1+D.x0,D.e_y[v+1]*.1+D.y0,D.e_z[z+1]*.01,w,c,e]);}
     d.box=[x0,y0,x1,y1];decks.push(d);
     for(let a=Math.floor(x0/DC);a<=Math.floor(x1/DC);a++)for(let b=Math.floor(y0/DC);b<=Math.floor(y1/DC);b++){const S_=d.seg.filter(s=>{const e=s[6]+DC;return Math.max(s[0],s[3])>a*DC-e&&Math.min(s[0],s[3])<(a+1)*DC+e&&Math.max(s[1],s[4])>b*DC-e&&Math.min(s[1],s[4])<(b+1)*DC+e;});if(!S_.length)continue;const k=a*4096+b;let l=dH.get(k);if(!l)dH.set(k,l=[]);l.push([d,S_]);}
-    if(d.lev<0)crossings(d);
+    d.lev<0?crossings(d):joins(d);
     if(CUSTOM.has(i))continue;d.lev>0?bridge(d,mbOf):tunnel(d,mbOf);}
   for(const m of mbs.values())m.build(G.scene,{far:true});}
 const SG=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
 /** find the streets that run over a tunnel; walls below them must not stick out. Long walls there are cut in short pieces */
-function crossings(d){d.over=[];const own=new Set(d.es),seen=new Set(),ts=100,cov=(X,Y,z)=>z===null?terrain(X,-Y)-deckH(d,X,Y)>1.9:z-terrain(X,-Y)<1.7;
-  for(let x=d.box[0]-6;x<d.box[2]+ts;x+=ts)for(let y=d.box[1]-6;y<d.box[3]+ts;y+=ts)for(const e of edgesNear(Math.min(x,d.box[2]+6),-Math.min(y,d.box[3]+6))||[]){if(seen.has(e)||own.has(e)||D.e_lev[e]<0||D.e_c[e]===15)continue;seen.add(e);const hw=D.e_w[e]*.05+.45,lv=D.e_lev[e];
+function crossings(d){d.over=[];const own=new Set(d.es),nd=new Set(d.es.flatMap(e=>[D.e_a[e],D.e_b[e]])),seen=new Set(),ts=100,cov=(X,Y,z)=>z===null?terrain(X,-Y)-deckH(d,X,Y)>1.9:z-terrain(X,-Y)<1.7;
+  for(let x=d.box[0]-6;x<d.box[2]+ts;x+=ts)for(let y=d.box[1]-6;y<d.box[3]+ts;y+=ts)for(const e of edgesNear(Math.min(x,d.box[2]+6),-Math.min(y,d.box[3]+6))||[]){if(seen.has(e)||own.has(e)||D.e_lev[e]<0||D.e_c[e]===15||nd.has(D.e_a[e])||nd.has(D.e_b[e]))continue;seen.add(e);const hw=D.e_w[e]*.05+.45,lv=D.e_lev[e];
     for(let v=D.e_vo[e],k=D.e_zo[e];v<D.e_vo[e+1]-1;v++,k++){const p=[D.e_x[v]*.1+D.x0,D.e_y[v]*.1+D.y0],q=[D.e_x[v+1]*.1+D.x0,D.e_y[v+1]*.1+D.y0],z=lv?(D.e_z[k]+D.e_z[k+1])*.005:null;let hit=false;
-      d.rs.forEach((r,ri)=>{for(let i=0,n=r.length;i<n&&!hit;i++){if(!d.fl[ri][i])continue;const a=r[i],b=r[(i+1)%n];if(SG(a[0],a[1],b[0],b[1],p[0],p[1])*SG(a[0],a[1],b[0],b[1],q[0],q[1])<0&&SG(p[0],p[1],q[0],q[1],a[0],a[1])*SG(p[0],p[1],q[0],q[1],b[0],b[1])<0&&cov((a[0]+b[0])/2,(a[1]+b[1])/2,z))hit=true;}});
-      const X=(p[0]+q[0])/2,Y=(p[1]+q[1])/2;if(hit||inRings(d.rs,X,Y)&&cov(X,Y,z))d.over.push([p[0],p[1],q[0],q[1],hw,lv?2:1,e]);}}
+      d.rs.forEach((r,ri)=>{for(let i=0,n=r.length;i<n&&!hit;i++){if(!d.fl[ri][i])continue;const a=r[i],b=r[(i+1)%n];if(SG(a[0],a[1],b[0],b[1],p[0],p[1])*SG(a[0],a[1],b[0],b[1],q[0],q[1])<0&&SG(p[0],p[1],q[0],q[1],a[0],a[1])*SG(p[0],p[1],q[0],q[1],b[0],b[1])<0&&Math.abs((b[0]-a[0])*(q[1]-p[1])-(b[1]-a[1])*(q[0]-p[0]))>.45*Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(q[0]-p[0],q[1]-p[1])&&cov((a[0]+b[0])/2,(a[1]+b[1])/2,z))hit=true;}});
+      const X=(p[0]+q[0])/2,Y=(p[1]+q[1])/2;if(hit)d.over.push([p[0],p[1],q[0],q[1],hw,lv?2:1,e]);}}
   if(!d.over.length)return;
   d.rs=d.rs.map((r,ri)=>{const o=[],f=[];for(let i=0,n=r.length;i<n;i++){const a=r[i],b=r[(i+1)%n],fl=d.fl[ri][i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let k=1;if(fl&&l>2.2&&d.over.some(s=>{const m=s[4]+4;return Math.min(a[0],b[0])<Math.max(s[0],s[2])+m&&Math.max(a[0],b[0])>Math.min(s[0],s[2])-m&&Math.min(a[1],b[1])<Math.max(s[1],s[3])+m&&Math.max(a[1],b[1])>Math.min(s[1],s[3])-m;}))k=Math.min(60,Math.ceil(l/1.4));for(let j=0;j<k;j++){o.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);f.push(fl);}}d.fl[ri]=f;return o;});}
+/** where a street leaves a bridge ramp sideways its edge has no wall */
+function joins(d){const own=new Set(d.es),seen=new Set(),ts=100,L=[];
+  for(let x=d.box[0]-6;x<d.box[2]+ts;x+=ts)for(let y=d.box[1]-6;y<d.box[3]+ts;y+=ts)for(const e of edgesNear(Math.min(x,d.box[2]+6),-Math.min(y,d.box[3]+6))||[]){if(seen.has(e)||own.has(e)||D.e_lev[e]||D.e_c[e]===15)continue;seen.add(e);
+    for(let v=D.e_vo[e];v<D.e_vo[e+1]-1;v++){const p=[D.e_x[v]*.1+D.x0,D.e_y[v]*.1+D.y0],q=[D.e_x[v+1]*.1+D.x0,D.e_y[v+1]*.1+D.y0];let hit=false;d.rs.forEach((r,ri)=>{for(let i=0,n=r.length;i<n&&!hit;i++){if(!d.fl[ri][i])continue;const a=r[i],b=r[(i+1)%n];if(SG(a[0],a[1],b[0],b[1],p[0],p[1])*SG(a[0],a[1],b[0],b[1],q[0],q[1])<0){const u=SG(p[0],p[1],q[0],q[1],a[0],a[1]),w=SG(p[0],p[1],q[0],q[1],b[0],b[1]);if(u*w<0){const t=u/(u-w),X=a[0]+(b[0]-a[0])*t,Y=a[1]+(b[1]-a[1])*t;if(Math.abs(deckH(d,X,Y)-terrain(X,-Y))<1.35)hit=true;}}}});if(hit)L.push([p[0],p[1],q[0],q[1],D.e_w[e]*.05+.2]);}}
+  if(!L.length)return;const at=(x,y)=>L.some(s=>{const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1e-9;let t=((x-s[0])*dx+(y-s[1])*dy)/l;t=t<0?0:t>1?1:t;return Math.hypot(s[0]+dx*t-x,s[1]+dy*t-y)<s[4];});
+  d.rs=d.rs.map((r,ri)=>{const o=[],f=[];for(let i=0,n=r.length;i<n;i++){const a=r[i],b=r[(i+1)%n],fl=d.fl[ri][i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let k=1;if(fl&&l>1.3&&L.some(s=>{const m=s[4]+2;return Math.min(a[0],b[0])<Math.max(s[0],s[2])+m&&Math.max(a[0],b[0])>Math.min(s[0],s[2])-m&&Math.min(a[1],b[1])<Math.max(s[1],s[3])+m&&Math.max(a[1],b[1])>Math.min(s[1],s[3])-m;}))k=Math.min(80,Math.ceil(l));
+    for(let j=0;j<k;j++){const X=a[0]+(b[0]-a[0])*(j+.5)/k,Y=a[1]+(b[1]-a[1])*(j+.5)/k;o.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);f.push(fl&&at(X,Y)&&Math.abs(deckH(d,X,Y)-terrain(X,-Y))<1.6?0:fl);}}d.fl[ri]=f;return o;});}
 /** 0 free, 1 below a street on the ground, 2 below a bridge; narrow gaps between two streets count as covered */
 const under=(d,x,y,pad=0)=>{let near=-1;if(d.over)for(const s of d.over){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1e-9;let t=((x-s[0])*dx+(y-s[1])*dy)/l;t=t<0?0:t>1?1:t;const q=Math.hypot(s[0]+dx*t-x,s[1]+dy*t-y)-s[4];if(q<pad)return s[5];if(q<3.4){if(near>=0&&near!==s[6])return s[5];near=s[6];}}return 0;};
 /** is this part of a tunnel open to the sky? */
@@ -191,7 +198,7 @@ export const openAt=(d,x,y,h=deckH(d,x,y))=>{const c=terrain(x,-y)-h;if(c>=(d.bi
 /** top of a tunnel wall between two ring points: parapet at open parts, below the ground elsewhere */
 export function wallTop(d,a,b){const h0=deckH(d,a[0],a[1]),h1=deckH(d,b[0],b[1]),t0=terrain(a[0],-a[1]),t1=terrain(b[0],-b[1]),op=openAt(d,(a[0]+b[0])/2,(a[1]+b[1])/2,(h0+h1)/2),top=d.big?3.85:2.65;return op?[Math.max(h0+.3,t0+.75),Math.max(h1+.3,t1+.75),1]:[Math.min(h0+top+.05,t0-.2),Math.min(h1+top+.05,t1-.2),0];}
 const LAY=c=>c<9?S.asph:c===11?S.cyc:c===15?S.ball:S.slab;
-function surfaces(d,mbOf,fn){const c=d.rs[0].map(p=>new T.Vector2(p[0],p[1])),h=d.rs.slice(1).map(r=>r.map(p=>new T.Vector2(p[0],p[1]))),all=[...c,...h.flat()];for(const t of T.ShapeUtils.triangulateShape(c,h)){let A=all[t[0]],B=all[t[1]],C=all[t[2]];if((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y)<0){const w=B;B=C;C=w;}gridCut(A.x,A.y,B.x,B.y,C.x,C.y,6,(a,n)=>fn(a,n));}}
+export function surfaces(d,mbOf,fn){const c=d.rs[0].map(p=>new T.Vector2(p[0],p[1])),h=d.rs.slice(1).map(r=>r.map(p=>new T.Vector2(p[0],p[1]))),all=[...c,...h.flat()];for(const t of triangulate(c,h)){let A=all[t[0]],B=all[t[1]],C=all[t[2]];if((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y)<0){const w=B;B=C;C=w;}gridCut(A.x,A.y,B.x,B.y,C.x,C.y,6,(a,n)=>fn(a,n));}}
 export function strips(d,m0,yo){for(const e of d.es){const c=D.e_c[e],w=D.e_w[e]*.05,L=LAY(c),n=Math.max(1,Math.ceil(D.e_len[e]/5));let p=null;const st=c===13;for(let k=0;k<=n;k++){edgeAt(e,k/n*D.e_len[e],ea);const q=[ea.x-ea.dz*w,ea.z+ea.dx*w,ea.x+ea.dz*w,ea.z-ea.dx*w,ea.y+yo];if(p){const m=typeof m0==='function'?m0(ea.x,-ea.z):m0;m.mat(L,.5,.5,.5);if(d.lev<0)m.gy=1e3;else m.gy=ea.y;m.quad([p[0],p[4],p[1]],[q[0],q[4],q[1]],[q[2],q[4],q[3]],[p[2],p[4],p[3]]);
       if(c<4&&c!==0||c<=1){m.mat(S.plain,.95,.95,.93);if(d.lev<0)m.gy=1e3;const lw=.07,u=.012,mid=(a,s)=>[(a[0]+a[2])/2+(a[0]-a[2])/(2*w)*s,(a[1]+a[3])/2+(a[1]-a[3])/(2*w)*s];const ln=(s)=>{const a=mid(p,s-lw),b=mid(q,s-lw),c_=mid(q,s+lw),f=mid(p,s+lw);m.quad([a[0],p[4]+u,a[1]],[f[0],p[4]+u,f[1]],[c_[0],q[4]+u,c_[1]],[b[0],q[4]+u,b[1]]);};if(k%2&&w>2.6)ln(0);ln(w-.25);ln(-w+.25);}}p=q;}}}
 function bridge(d,mbOf){const th=d.big?1.0:d.rail?1.2:.45;

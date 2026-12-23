@@ -13,7 +13,7 @@ import {initRoads} from './roads.js';
 import {initPlaces} from './places.js';
 import {planFair,initFair} from './fair.js';
 import {W} from './bus.js';
-export const BYTES=4869717+180306;
+export const BYTES=4871344+180306;
 const tick=()=>new Promise(r=>setTimeout(r,0));
 export const city={todo:[],left:0,total:0};
 export async function loadWorld(canvas,q,o,prog){let got=0;const step=async(p,k)=>{prog&&prog(p,k,got);await tick();};

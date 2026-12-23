@@ -126,11 +126,11 @@ function servaasbrug(){const d=decks.find(d=>d.lev>0&&d.box[0]<0&&d.box[2]>0&&-d
   const A=[-103,-872],B=[92,-882],L=Math.hypot(B[0]-A[0],B[1]-A[1]),deg=Math.atan2(-(B[1]-A[1]),B[0]-A[0])*180/Math.PI,m=mk(-5,-877),f=new Fr(m,A[0],A[1],deg,0),ST=[S.ashlar,.63,.605,.55],CP=[S.conc,.66,.64,.59],hw=4.95;
   const Y=u=>{const p=f.P(Math.max(.2,Math.min(L-.2,u)),0,0);return deckH(d,p[0],-p[2]);};const wl=0;
   // piers are islands in the river outline: find where they cut the axis
-  const isl=[];let on=null;for(let u=0;u<=L;u+=.25){const p=f.P(u,0,0),w=waterAt(p[0],p[2])!==null;if(!w){if(on===null)on=u;}else if(on!==null){isl.push([on,u]);on=null;}}if(on!==null)isl.push([on,L]);
+  const isl=[];let on=null;for(let u=0;u<=L;u+=.25){const p=f.P(u,0,0),w=waterAt(p[0],p[2])!==null;if(!w){if(on===null)on=u;}else if(on!==null){isl.push([on,u]);on=null;}}if(on!==null)isl.push([on,L]);const U0=8.2;if(isl.length&&isl[0][0]<U0)isl[0][0]=U0;   // the river road runs in a tunnel below the first metres
   const vq=(a,b,c,e)=>m.quad(a,b,c,e);
   const wallV=(u0,u1,y0a,y0b)=>{for(const s of[1,-1]){const v=s*hw,a=f.P(u0,v,y0a),b=f.P(u1,v,y0b),c=f.P(u1,v,Y(u1)+.02),e=f.P(u0,v,Y(u0)+.02);m.mat(...ST);m.gy=-1.2;s>0?vq(b,a,e,c):vq(a,b,c,e);}};
   const spans=[];for(let k=0;k<isl.length;k++){const[a,b]=isl[k];for(let u=a;u<b-.01;u+=6){const q=Math.min(b,u+6);wallV(u,q,-1.5,-1.5);}if(k+1<isl.length)spans.push([b,isl[k+1][0]]);}
-  if(isl.length&&isl[0][0]>1)spans.unshift([0,isl[0][0]]);if(isl.length&&isl[isl.length-1][1]<L-1)spans.push([isl[isl.length-1][1],L]);
+  if(isl.length&&isl[0][0]>U0+1)spans.unshift([U0,isl[0][0]]);if(isl.length&&isl[isl.length-1][1]<L-1)spans.push([isl[isl.length-1][1],L]);
   for(const[a,b]of spans){const w=b-a,um=(a+b)/2;if(w>24||a>L*.80){ // steel lift span
       m.mat(S.metal,.40,.47,.46);m.gy=0;for(const v of[-3.6,0,3.6])f.box(a-.4,b+.4,v-.25,v+.25,Y(um)-1.5,Y(um)-.25,{mat:[S.metal,.38,.46,.45]});f.box(a-.4,b+.4,-hw,hw,Y(um)-.45,Y(um)-.13,{mat:[S.metal,.44,.50,.48]});m.mat(S.metal,.35,.40,.40);m.quad(f.P(a,hw,Y(um)-.46),f.P(b,hw,Y(um)-.46),f.P(b,-hw,Y(um)-.46),f.P(a,-hw,Y(um)-.46));
       for(const s of[1,-1])for(let u=a;u<b;u+=1.6){f.box(u-.03,u+.03,s*hw-.04,s*hw+.04,Y(u)-.2,Y(u)+1.05,{mat:[S.metal,.38,.46,.45]});}for(const s of[1,-1])for(const y of[.35,.7,1.05])f.box(a,b,s*hw-.03,s*hw+.03,Y(um)+y-.03,Y(um)+y+.03,{mat:[S.metal,.38,.46,.45]});
@@ -139,6 +139,9 @@ function servaasbrug(){const d=decks.find(d=>d.lev>0&&d.box[0]<0&&d.box[2]>0&&-d
       // voussoirs
       for(const s of[1,-1]){const o=s*(hw+.10),q=.62;const P_=(u,h,e)=>{const tx=(u-um)/(w/2);return f.P(um+(u-um)*(1+e/(w/2)),o,h+e*(1-Math.abs(tx)*.55));};m.mat(S.ashlar,.70,.67,.60);m.gy=-1.2;const a_=P_(u0,h0,0),b_=P_(u1,h1,0),c_=P_(u1,h1,q),d_=P_(u0,h0,q);s>0?m.quad(b_,a_,d_,c_):m.quad(a_,b_,c_,d_);}}
     for(const u of[a,b]){f.box(u-.05,u+.05,-hw,hw,-1.5,y0,{mat:ST});}}
+  // the landing on the town side crosses the road along the river
+  {const u0=-5.7,y=Y(0),y0=y-SINK;m.gy=y-1;m.mat(...ST);for(const s of[1,-1]){const a=s*hw,b=s*(hw-.4);f.box(u0,0,Math.min(a,b),Math.max(a,b),y-1.35,y+1.02,{mat:ST});f.box(0,U0,Math.min(a,b),Math.max(a,b),y-1.35,y+.02,{mat:ST});f.box(u0,.05,Math.min(a,b)-.09,Math.max(a,b)+.09,y+1.02,y+1.18,{mat:CP});}
+   f.box(U0,U0+.3,-hw,hw,-1.5,y-.2,{mat:ST});f.box(u0,.1,-hw+.1,hw-.1,y-.95,y0,{mat:[S.slab,.54,.53,.50]});f.box(.1,U0,-hw+.1,hw-.1,y-.95,y0-.05,{mat:[S.slab,.54,.53,.50]});m.mat(S.cob,.5,.5,.5);m.quad(f.P(u0,-2.6,y0+.012),f.P(.1,-2.6,y0+.012),f.P(.1,2.6,y0+.012),f.P(u0,2.6,y0+.012));}
   // deck surface and parapets
   const n=Math.ceil(L/5);for(let k=0;k<n;k++){const u0=k*L/n,u1=(k+1)*L/n,um=(u0+u1)/2;const lift=spans.some(s=>(s[1]-s[0]>24||s[0]>L*.8)&&um>s[0]-1&&um<s[1]+1);const y0=Y(u0)-SINK,y1=Y(u1)-SINK;m.mat(S.slab,.54,.53,.50);m.gy=y0;m.quad(f.P(u0,-hw,y0),f.P(u1,-hw,y1),f.P(u1,hw,y1),f.P(u0,hw,y0));m.mat(S.cob,.5,.5,.5);m.quad(f.P(u0,-2.6,y0+.012),f.P(u1,-2.6,y1+.012),f.P(u1,2.6,y1+.012),f.P(u0,2.6,y0+.012));
     if(!lift)for(const s of[1,-1]){const a=s*(hw-.36),b=s*(hw+.02),t=1.02;const y=[Y(u0),Y(u1)];m.mat(...ST);m.gy=y[0]-3;const I0=f.P(u0,a,y[0]-.15),I1=f.P(u1,a,y[1]-.15),I2=f.P(u1,a,y[1]+t),I3=f.P(u0,a,y[0]+t),O0=f.P(u0,b,y[0]-.2),O1=f.P(u1,b,y[1]-.2),O2=f.P(u1,b,y[1]+t),O3=f.P(u0,b,y[0]+t);if(s>0){m.quad(I0,I1,I2,I3);m.quad(O1,O0,O3,O2);}else{m.quad(I1,I0,I3,I2);m.quad(O0,O1,O2,O3);}m.mat(...CP);const a2=s*(hw-.46),b2=s*(hw+.14);const C0=f.P(u0,Math.min(a2,b2),y[0]+t),C1=f.P(u1,Math.min(a2,b2),y[1]+t),C2=f.P(u1,Math.max(a2,b2),y[1]+t),C3=f.P(u0,Math.max(a2,b2),y[0]+t);const up=q=>[q[0],q[1]+.16,q[2]];m.quad(up(C0),up(C1),up(C2),up(C3));m.quad(C0,C1,up(C1),up(C0));m.quad(C2,C3,up(C3),up(C2));m.quad(C3,C2,C1,C0);}
