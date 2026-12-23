@@ -22,7 +22,7 @@ const KB={foot:[['WASD','walk'],['Shift','run'],['Space','jump'],['F','get in'],
 let keyT=0,keyM='';function keys(){keyM='';}
 export function showKeys(t=14){keyT=W.t+t;}
 /** short lines at the side */
-export function toast(h,t=4.2){const e=E('div','',h);$('toast').appendChild(e);const o={e,t:performance.now()+t*1000};toasts.push(o);if(toasts.length>4){toasts[0].e.remove();toasts.shift();}return o;}
+export function toast(h,t=4.2){const d=toasts.find(o=>o.h===h);if(d){d.t=performance.now()+t*1000;return d;}const e=E('div','',h);$('toast').appendChild(e);const o={e,h,t:performance.now()+t*1000};toasts.push(o);if(toasts.length>4){toasts[0].e.remove();toasts.shift();}return o;}
 /** spoken line. name null = narration */
 export function sub(name,txt,col){const e=$('sub');e.innerHTML=txt?(name?`<b${col?` style="color:${col}"`:''}>${esc(name)}</b> `:'')+esc(txt):'';}
 let cardT=0;export function card(title,p,o={}){const c=$('card');c.className=o.bad?'bad':'';c.innerHTML='';const d=E('div','',`<h2>${esc(title)}</h2>${p?`<p>${p}</p>`:''}`);if(o.btns){const b=E('div','btns');for(const[l,f,k]of o.btns){const q=E('button',k||'alt',esc(l));q.onclick=()=>{hideCard();f&&f();};b.appendChild(q);}d.appendChild(b);unlockMouse();}c.appendChild(d);c.hidden=false;cardT=o.stay?1e12:performance.now()+(o.t||3.6)*1000;return c;}

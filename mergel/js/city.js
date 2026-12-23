@@ -12,7 +12,7 @@ const st={};
 /** decide how building i looks */
 export function style(i){
   const yr=D.b_yr[i],os=D.b_os[i],u=D.b_u[i]&15,dw=D.b_u[i]>>4,cat=D.b_cat[i],sd=D.b_seed[i],he=D.b_he[i]*.05,r=rnd(sd),r2=rnd(sd+7777),r3=rnd(sd+31337),s=st;
-  s.base=S.brick;s.tint=BR2[0];s.win=C.pair;s.back=C.small;s.gf=0;s.door=0;s.bw=2.5;s.gH=2.9;s.fh=2.8;s.roof=S.pant;s.rt=pick(RED,r3);s.cor=0;s.shop=0;s.old=yr<1900?1:0;
+  s.top=null;s.one=0;s.base=S.brick;s.tint=BR2[0];s.win=C.pair;s.back=C.small;s.gf=0;s.door=0;s.bw=2.5;s.gH=2.9;s.fh=2.8;s.roof=S.pant;s.rt=pick(RED,r3);s.cor=0;s.shop=0;s.old=yr<1900?1:0;
   if(os===7){ // churches
     const t=yr<1600?r<.55:r<.2;s.base=t?S.marl:yr>1930&&r<.5?S.brick:yr<1700?S.ashlar:S.brick2;s.tint=s.base===S.marl?MAR[0]:s.base===S.ashlar?[.66,.63,.57]:pick(BR2,r);s.win=s.gf=yr<1100||yr>1920&&r2<.5?C.roman:C.gothic;s.back=s.win;s.bw=4.6;s.gH=Math.min(he*.94,14);s.fh=9;s.roof=S.slate;s.rt=pick(DRK,r3);s.one=1;return s;}
   s.one=0;

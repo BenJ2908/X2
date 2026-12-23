@@ -5,7 +5,7 @@ import {me,cam,place,shots,hurtMe,leave,seat} from './player.js';
 import {law,setWanted,crime} from './police.js';
 import {peds,mkPed,killPed,flee,act,say,down,near,toWalk} from './people.js';
 import {cars,mk,kill,inVeh,VT,hurt} from './veh.js';
-import {rail,paint} from './traffic.js';
+import {rail,paint,quiet} from './traffic.js';
 import {floorAt} from './ground.js';
 import {ray,contacts} from './phys.js';
 import {nearest,R,okDir} from './roads.js';
@@ -28,6 +28,10 @@ export function save(quiet){if(!G_.live)return;if(!cur||cur.def.side){if(!me.car
 export const G_={live:false,q:null};
 export function pay(n,why){S.money=Math.max(0,S.money+n);cash(S.money);if(why)toast(`<b>${n>=0?'+':'−'} ${eur(Math.abs(n))}</b> ${why}`);if(n>0)emit('coin');}
 // ---------------- the script engine
+/** how much of the line from a face to the camera is free (1 = all of it): walls, cars and everybody who is not in the picture on purpose */
+export function sight(cx,cy,cz,x,y,z,a,b){let r=ray(x,y,z,cx,cy,cz);const dx=cx-x,dy=cy-y,dz=cz-z,L=Math.hypot(dx,dz)||1;
+  for(const v of cars){if(v.hide||Math.abs(v.x-x)>L+v.s.L||Math.abs(v.z-z)>L+v.s.L)continue;for(let i=1,n=Math.ceil(L/.35);i<=n;i++){const t=i/n;if(t>r)break;const Y=y+dy*t;if(Y<v.y+v.s.H+.12&&Y>v.y-.4&&inVeh(v,x+dx*t,z+dz*t,.2)){r=Math.min(r,t*.5);break;}}}
+  const f=p=>{if(p===a||p===b||p.hide)return;const X=p.x-x,Z=p.z-z,t=(X*dx+Z*dz)/(L*L);if(t<.06||t>1.04||t>r||Math.abs(X*dz-Z*dx)/L>.46||y+dy*t>p.y+1.95||y+dy*t<p.y)return;r=Math.min(r,.2);};for(const p of peds)f(p);f(me);return r;}
 export class Fail extends Error{}
 let cur=null;export const mission=()=>cur;
 class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this.marks=[];this.guards=[];this.off=[];this.props=[];this.t0=W.t;this.dead=null;this.mk=null;this.time=null;}
@@ -62,11 +66,12 @@ class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this
   /** put the player somewhere, city included */
   async move(x,z,a,y){if(me.car)leave(true);place(x,z,a,y);W.px=x;W.pz=z;await goTo(x,z,G_.q);place(x,z,a,y);for(let i=peds.length-1;i>=0;i--)if(!peds[i].keep)killPed(peds[i]);for(let i=cars.length-1;i>=0;i--)if(!cars[i].keep&&!cars[i].pl)kill(cars[i]);emit('moved');}
   /** camera moves: from,to = camera; a,b = look-at, t seconds */
-  cut(){this.ck=(this.ck||0)+1;sub(null,'');emit('hush');this.cutOn=true;me.freeze=true;cutMode(true);}
+  cut(){shots.length=0;this.ck=(this.ck||0)+1;sub(null,'');emit('hush');this.cutOn=true;me.freeze=true;cutMode(true);}
   shot(o){const t0=W.t,e=u=>u*u*(3-2*u),F=o.from,T=o.to||F,A=o.at,B=o.at2||A;const L=(a,b,u)=>a+(b-a)*u;cam.script=()=>{const u=o.ease===0?Math.min(1,(W.t-t0)/o.t):e(Math.min(1,(W.t-t0)/o.t)),p=typeof A==='function'?A():null,q=typeof F==='function'?F():null;return{x:q?q[0]:L(F[0],T[0],u),y:q?q[1]:L(F[1],T[1],u),z:q?q[2]:L(F[2],T[2],u),tx:p?p[0]:L(A[0],B[0],u),ty:p?p[1]:L(A[1],B[1],u),tz:p?p[2]:L(A[2],B[2],u),fov:o.fov};};}
   endcut(yaw){this.cutOn=false;me.freeze=false;cam.script=null;cam.snap=true;if(yaw!==undefined)cam.yaw=yaw;cutMode(false);}
   /** talk with the camera on the speaker, over the shoulder of the other */
-  face(p,o={}){const h=(o.h??1.55)*(p.look&&p.look.h||1),d0=o.d??2.1;let q=o.to||(p===me?this.peer:me);if(p!==me)this.peer=p;let ux=Math.cos(p.a),uz=-Math.sin(p.a);if(q&&q!==p){const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz);if(l>.3){ux=dx/l;uz=dz/l;}}let best=null;for(const s of[o.side??.75,-(o.side??.75),.25]){for(const d of[d0,d0*.8]){const x=p.x+ux*d-uz*s,z=p.z+uz*d+ux*s,r=ray(p.x,p.y+h,p.z,x+(x-p.x)*.12,p.y+h+.1,z+(z-p.z)*.12);if(!best||r>best[2]+.05)best=[x,z,r];if(r>=1)break;}if(best[2]>=1)break;}
+  face(p,o={}){const h=(o.h??1.55)*(p.look&&p.look.h||1),d0=o.d??2.1;let q=o.to||(p===me?this.peer:me);if(p!==me)this.peer=p;let ux=Math.cos(p.a),uz=-Math.sin(p.a);if(q&&q!==p){const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz);if(l>.3){ux=dx/l;uz=dz/l;}}let best=null;for(const s of[o.side??.75,-(o.side??.75),.25]){for(const d of[d0,d0*.8]){const x=p.x+ux*d-uz*s,z=p.z+uz*d+ux*s,r=sight(x+(x-p.x)*.12,p.y+h+.1,z+(z-p.z)*.12,p.x,p.y+h,p.z,p);if(!best||r>best[2]+.05)best=[x,z,r];if(r>=1)break;}if(best[2]>=1)break;}
+    if(best[2]<1)for(const t of[.8,-.8,1.4,-1.4,2.2,-2.2]){const c=Math.cos(t),k=Math.sin(t),vx=ux*c-uz*k,vz=ux*k+uz*c,x=p.x+vx*d0,z=p.z+vz*d0,r=sight(x+vx*.2,p.y+h+.1,z+vz*.2,p.x,p.y+h,p.z,p);if(r>best[2]+.1)best=[x,z,r];if(r>=1)break;}
     let[x,z,r]=best;if(r<1){x=p.x+(x-p.x)*Math.max(.35,r*.85);z=p.z+(z-p.z)*Math.max(.35,r*.85);}this.shot({from:[x,p.y+h+.12,z],to:[x+uz*.12,p.y+h+.08,z-ux*.12],at:[p.x,p.y+h-.04,p.z],t:6,fov:o.fov||38});}
   /** a conversation in pictures. lines [[who,text,ped?],..]; Lou is always the player */
   async talk(p,lines,o={}){if(me.car)leave(true);this.clear();this.cut();this.peer=p;const turn=(a,b)=>{a.a=Math.atan2(-(b.z-a.z),b.x-a.x);};const d=Math.hypot(me.x-p.x,me.z-p.z);if(d<1.35||d>3){const c=Math.cos(p.a),s=-Math.sin(p.a),ax=d>.4&&d<=6?(me.x-p.x)/d:c,az=d>.4&&d<=6?(me.z-p.z)/d:s;for(const[ux,uz]of[[ax,az],[c,s],[s,-c],[-s,c]]){const x=p.x+ux*1.9,z=p.z+uz*1.9,f=floorAt(x,z,p.y+.8,.6);if(!f.water&&Math.abs(f.h-p.y)<.7&&!contacts(x,z,.3,f.h,1.6,.4)&&ray(p.x,p.y+1,p.z,x,p.y+1,z)>=1){me.x=x;me.z=z;me.y=f.h;break;}}}
@@ -76,7 +81,7 @@ class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this
     if(this.time){const l=this.time.t-W.t;meter((this.time.label||'')+Math.max(0,l/60|0)+':'+String(Math.max(0,Math.ceil(l)%60)).padStart(2,'0'),undefined,l<10);if(l<10&&Math.ceil(l)!==this.lt){this.lt=Math.ceil(l);emit('tock');}if(l<=0){this.time=null;this.fail('Out of time.');}}
     for(const g of this.guards)if(g.f()){this.fail(g.why);return;}
     for(let i=this.w.length-1;i>=0;i--){const w=this.w[i];if(!w)continue;let r;try{r=w.f(dt);}catch(e){console.error(e);r=true;}if(r){this.w.splice(i,1);w.res(r);}}}
-  clean(){for(const f of this.off)f();for(const m of this.marks)unmark(m);this.clear();for(const v of this.ents){if(v.gone)continue;v.keep=v===me.car||v.mine;v.locked=false;v.noHit=false;v.tough=1;if(v.ctl==='foe'){v.ctl=null;}}for(const p of this.peds){p.keep=false;p.immune=false;p.think=null;p.fixed=false;if(p.ai==='stand'||p.ai==='goto'||p.ai==='cop')toWalk(p);}meter(null);sub(null,'');if(this.cutOn)this.endcut();me.freeze=false;me.mode2=null;law.off=false;law.cap=0;setTask('','');cam.script=null;}}
+  clean(){for(const f of this.off)f();for(const m of this.marks)unmark(m);this.clear();for(const v of this.ents){if(v.gone)continue;v.keep=v===me.car||v.mine;v.locked=false;v.noHit=false;v.tough=1;if(v.ctl==='foe'){v.ctl=null;}}for(const p of this.peds){p.keep=false;p.immune=false;p.think=null;p.fixed=false;if(p.ai==='stand'||p.ai==='goto'||p.ai==='cop')toWalk(p);}meter(null);sub(null,'');if(this.cutOn)this.endcut();me.freeze=false;me.mode2=null;law.off=false;law.cap=0;quiet();setTask('','');cam.script=null;}}
 /** start one. o.retry puts you back at its start */
 export async function run(def,o={}){if(cur)return false;const m=cur=new Ctx(def);hideCard();setTask(def.title,'');emit('mission','start',def);let ok=false,why='';
   try{if(o.retry&&def.start){const s=def.start();await fade(true);if(law.lv)setWanted(0);await m.move(s[0],s[1],s[2]??0);me.hp=100;fade(false);}await def.run(m);ok=true;}catch(e){if(e instanceof Fail)why=e.message;else{console.error(e);why='Something went wrong.';}}

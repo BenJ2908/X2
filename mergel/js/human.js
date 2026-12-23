@@ -3,7 +3,7 @@
 import {T,G,mat,cast,DEPTH_FS} from './gfx.js';
 const NB=13,PV=[[0,.96,0],[0,1.10,0],[0,1.50,0],[0,1.41,-.185],[0,1.135,-.205],[0,1.41,.185],[0,1.135,.205],[0,.93,-.088],[.0,.50,-.092],[-.01,.085,-.092],[0,.93,.088],[.0,.50,.092],[-.01,.085,.092]],PA=[-1,0,1,1,3,1,5,0,7,8,0,10,11];
 // regions: 0 skin 1 hair 2 top 3 bottom 4 shoes 5 accent 6 lower sleeve 7 lower leg 8 shirt/white
-export const F={HAIR:1,LONG:2,BUN:3,CAP:4,BEANIE:5,SKIRT:6,COAT:7,PACK:8,BAG:9,BEARD:10,SCARF:11,BROLLY:12,SHORTS:13,TEE:14,HOOD:15,APRON:16,TOPHAT:17};
+export const F={HAIR:1,LONG:2,BUN:3,CAP:4,BEANIE:5,SKIRT:6,COAT:7,PACK:8,BAG:9,BEARD:10,SCARF:11,BROLLY:12,SHORTS:13,TEE:14,HOOD:15,APRON:16,TOPHAT:17,WILD:18};
 export const bit=(...a)=>a.reduce((s,k)=>s+2**k,0);
 class HB{constructor(lo){this.lo=lo;this.p=[];this.n=[];this.s=[];this.t=[];this.i=[];}
   v(p,n,b0,b1,w,reg,part){this.p.push(...p);const l=Math.hypot(...n)||1;this.n.push(n[0]/l*127,n[1]/l*127,n[2]/l*127,0);this.s.push(b0,b1,Math.round(w*255),0);this.t.push(reg,part,0,0);return this.p.length/3-1;}
@@ -30,7 +30,8 @@ function build(lo){const h=new HB(lo);
   h.loft([[-.004,1.672,0,.108,.088,2,2,1,5],[-.004,1.715,0,.108,.088,2,2,1,5],[-.010,1.762,0,.088,.074,2,2,1,5],[-.012,1.782,0,.040,.035,2,2,1,5]],10,4,{caps:[[3,1]]});h.loft([[.132,1.668,0,.068,.070,2,2,1,5],[.128,1.680,0,.066,.068,2,2,1,5]],8,4,{caps:[[0,-1],[1,1]]});
   h.loft([[-.010,1.640,0,.106,.092,2,2,1,5],[-.006,1.700,0,.112,.092,2,2,1,5],[-.008,1.755,0,.090,.076,2,2,1,5],[-.010,1.800,0,.040,.036,2,2,1,5]],10,5,{caps:[[3,1]],dome:.012});
   h.loft([[-.004,1.700,0,.150,.135,2,2,1,5],[-.004,1.712,0,.150,.135,2,2,1,5]],12,17,{caps:[[0,-1],[1,1]]});h.loft([[-.004,1.70,0,.100,.086,2,2,1,5],[-.004,1.90,0,.104,.090,2,2,1,5]],12,17,{caps:[[1,1]]});
-  h.loft([[.030,1.492,0,.060,.048,2,2,1,1],[.026,1.520,0,.078,.060,2,2,1,1],[.018,1.558,0,.088,.070,2,2,1,1],[.010,1.590,0,.088,.076,2,2,1,1]],10,10,{caps:[[0,-1]]});
+  h.loft([[.040,1.478,0,.034,.028,2,2,1,1],[.036,1.494,0,.056,.045,2,2,1,1],[.029,1.516,0,.073,.057,2,2,1,1],[.020,1.540,0,.082,.063,2,2,1,1],[.014,1.552,0,.079,.061,2,2,1,1]],10,10,{caps:[[0,-1]]});
+  for(const[x,y,z,a,b,c]of[[-.030,1.625,.088,.050,.050,.034],[-.055,1.690,.082,.050,.040,.040],[-.095,1.650,.045,.044,.062,.050],[-.012,1.672,.098,.034,.032,.026],[-.070,1.590,.062,.040,.044,.036]])for(const q of[-1,1])h.ball(x,y+(q>0?.006:0),z*q,a,b,c*(q>0?1.08:.96),2,1,18,6);h.ball(-.112,1.700,0,.036,.044,.060,2,1,18,6);
   // arms and hands
   for(const s of[-1,1]){const u=s<0?3:5,l=u+1;h.loft([[0,1.456,.138*s,.020,.022,1,u,.6,2],[0,1.447,.150*s,.042,.040,1,u,.5,2],[0,1.425,.166*s,.055,.050,1,u,.25,2],[0,1.385,.180*s,.057,.050,u,u,1,2],[0,1.31,.190*s,.051,.046,u,u,1,2],[0,1.22,.195*s,.045,.042,u,u,1,2],[-.004,1.16,.198*s,.043,.040,u,l,.7,6],[0,1.11,.200*s,.042,.039,u,l,.25,6],[.004,1.02,.203*s,.038,.036,l,l,1,6],[.006,.905,.206*s,.031,.029,l,l,1,6]],8,0,{caps:[[0,1]]});
     h.loft([[.008,.915,.212*s,.026,.022,l,l,1,0],[.010,.875,.212*s,.036,.020,l,l,1,0],[.012,.835,.210*s,.038,.021,l,l,1,0],[.014,.79,.206*s,.028,.018,l,l,1,0],[.014,.765,.203*s,.012,.010,l,l,1,0]],7,0,{caps:[[4,-1]]});h.loft([[.040,.872,.205*s,.012,.012,l,l,1,0],[.054,.835,.200*s,.010,.010,l,l,1,0]],5,0,{caps:[[1,-1]]});
@@ -52,14 +53,17 @@ mat4x3 bn(float b){int x=int(b)*3,y=int(iB.w);vec4 r0=texelFetch(uB,ivec2(x,y),0
 bool on(float k){if(k<.5||k>29.5)return true;return mod(floor(iB.z/exp2(k)),2.)>.5;}
 vec3 skin(out mat4x3 m){float w=aS.z/255.;m=bn(aS.x)*w+bn(aS.y)*(1.-w);vec3 p=position;float fw=iB.y;p.z*=mix(1.,fw,smoothstep(1.02,1.24,p.y)*step(p.y,1.50));p.x*=mix(1.,.5+.5*fw,step(p.y,1.45)*step(.9,p.y));return m*vec4(p,1.);}
 vec3 place(vec3 p){float c=cos(iA.w),s=sin(iA.w);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)*iB.x+iA.xyz;}`;
-const VS=SK+`out vec3 vP,vN,vF;flat out vec3 vC;flat out vec2 vK;
+const VS=SK+`out vec3 vP,vN,vF;flat out vec3 vC,vH;flat out vec2 vK;
 vec3 un(float f){return vec3(floor(f/65536.),floor(mod(f,65536.)/256.),mod(f,256.))/255.;}
-void main(){if(!on(aT.y)||(aT.y>29.5&&false)){gl_Position=vec4(2.,2.,2.,1.);vP=vN=vF=vC=vec3(0.);vK=vec2(0.);return;}
+void main(){if(!on(aT.y)||(aT.y>29.5&&false)){gl_Position=vec4(2.,2.,2.,1.);vP=vN=vF=vC=vH=vec3(0.);vK=vec2(0.);return;}
  mat4x3 m;vec3 p=skin(m);float c=cos(iA.w),s=sin(iA.w);vec3 n=mat3(m)*aN.xyz;vN=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);vP=place(p);float r=aT.x;float tee=mod(floor(iB.z/exp2(14.)),2.),sho=max(mod(floor(iB.z/exp2(13.)),2.),mod(floor(iB.z/exp2(6.)),2.));
  vec3 col=r<.5?un(iC.x):r<1.5?un(iC.y):r<2.5?un(iC.z):r<3.5?un(iC.w):r<4.5?un(iD.x):r<5.5?un(iD.y):r<6.5?(tee>.5?un(iC.x):un(iC.z)):r<7.5?(sho>.5?un(iC.x):un(iC.w)):un(iD.z);
- vC=col;vK=vec2(aT.y>29.5?1.:0.,iD.w);vF=position-vec3(0.,1.62,0.);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const FS=`in vec3 vP,vN,vF;flat in vec3 vC;flat in vec2 vK;
-void main(){vec3 c=vC;vec3 n=normalize(vN);if(vK.x>.5&&vF.x>.03){vec2 f=vec2(abs(vF.z),vF.y);float e=length((f-vec2(.034,.011))*vec2(1.,2.15));c=mix(c,vec3(.86,.85,.83),smoothstep(.0160,.0130,e));c=mix(c,vec3(.13,.10,.08),smoothstep(.0085,.0065,length(f-vec2(.034,.0115)))*smoothstep(.0165,.014,e));c=mix(c,c*.35,smoothstep(.0025,.0008,abs(e-.0152))*step(.011,f.y));
+ vC=col;vH=aT.y>29.5&&!on(10.)?vec3(-1.):un(iC.y);vK=vec2(aT.y>29.5?1.:abs(r-1.)<.1?2.:0.,iD.w);vF=position-vec3(0.,1.62,0.);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+const FS=`in vec3 vP,vN,vF;flat in vec3 vC,vH;flat in vec2 vK;
+float strand(vec3 q){float a=atan(q.z,q.x+.02),k=sin(a*31.+sin(q.y*52.+a*3.)*1.3)*.5+sin(a*67.-q.y*38.)*.3;return k*(1.-smoothstep(.25,.9,fwidth(a*31.)));}
+void main(){vec3 c=vC;vec3 n=normalize(vN);if(vK.x>1.5)c*=1.+.20*strand(vF);
+ if(vK.x>.5&&vK.x<1.5&&vH.x>=0.){float x=abs(vF.z),top=mix(-.040,mix(-.016,.012,step(vF.x,.045)),smoothstep(.020,.052,x)+step(vF.x,.03));vec3 h=vH*(1.+.22*sin(vF.z*520.+sin(vF.y*95.)*.9)*(1.-smoothstep(.3,1.,fwidth(vF.z*520.))));c=mix(c,h,smoothstep(.004,-.002,vF.y-top)*step(-.02,vF.x));}
+ if(vK.x>.5&&vK.x<1.5&&vF.x>.03){vec2 f=vec2(abs(vF.z),vF.y);float e=length((f-vec2(.034,.011))*vec2(1.,2.15));c=mix(c,vec3(.86,.85,.83),smoothstep(.0160,.0130,e));c=mix(c,vec3(.13,.10,.08),smoothstep(.0085,.0065,length(f-vec2(.034,.0115)))*smoothstep(.0165,.014,e));c=mix(c,c*.35,smoothstep(.0025,.0008,abs(e-.0152))*step(.011,f.y));
    float br=max(abs(f.x-.035)-.018,abs(f.y-.0345-f.x*.10+smoothstep(.036,.055,f.x)*.004)-.0034);c=mix(c,c*.32,smoothstep(.002,.0,br));c=mix(c,c*vec3(.74,.50,.47),smoothstep(.002,-.001,max(abs(f.x)-.023,abs(f.y+.057-f.x*f.x*9.)-.0042)));c*=1.-.14*smoothstep(.03,.0,length((f-vec2(.034,.020))*vec2(1.,1.5)));}
  float hg=vK.y>.5?-20.:1.;vec3 col=lit(lin(c),n,vP,hg,1.);vec3 V=normalize(cameraPosition-vP);col+=lin(c)*uSkyA*.35*pow(1.-max(dot(n,V),0.),3.)*(vK.y>.5?.2:1.);o=fin(col,vP);}`;
 const A=new Float32Array(NB*12);   // scratch matrices, row major 3x4

@@ -227,9 +227,9 @@ function tunnel(d,mbOf){const top=d.big?3.85:2.65,open=(x,y,h)=>openAt(d,x,y,h),
       if(cv&&k%3===0){m.mat(S.plain,1,1,1);m.gy=1e3;m.win=250;const h=ce(ea.x,-ea.z,ea.y+SINK)-.06,a=.14,l=1.1,px=-ea.dz*a,pz=ea.dx*a;for(const s of w>3.4?[-w*.5,w*.5]:[0]){const x=ea.x-ea.dz*s,z=ea.z+ea.dx*s;m.quad([x-ea.dx*l-px,h,z-ea.dz*l-pz],[x+ea.dx*l-px,h,z+ea.dz*l-pz],[x+ea.dx*l+px,h,z+ea.dz*l+pz],[x-ea.dx*l+px,h,z-ea.dz*l+pz]);}m.win=0;}}}
 }
 // ---------- floor query
-const F={h:0,m:0,deck:null,water:false,inside:false};
-/** highest walkable surface not more than a step above y */
-export function floorAt(x,z,y,step=.75){F.deck=null;F.water=false;F.inside=false;F.m=0;let best=-1e9,low=1e9,lowS=null;const s=surfAt(x,z);const t=terrain(x,z);
+const F0={h:0,m:0,deck:null,water:false,inside:false};
+/** highest walkable surface not more than a step above y. The answer is one shared object unless you pass your own */
+export function floorAt(x,z,y,step=.75,F=F0){F.deck=null;F.water=false;F.inside=false;F.m=0;let best=-1e9,low=1e9,lowS=null;const s=surfAt(x,z);const t=terrain(x,z);
   let gnd=null;if(s===255||s===-1&&0){const w=waterAt(x,z);gnd=w===null?t:w;if(gnd<=y+step){best=gnd;F.water=w!==null;F.m=0;}low=gnd;}
   else if(s!==0){gnd=t-(s>0&&ROAD[s-1]?SINK:0);if(gnd<=y+step){best=gnd;F.m=s-1;}low=gnd;}
   const l=dH.get(Math.floor(x/DC)*4096+Math.floor(-z/DC));if(l)for(const[d,seg]of l){const b=d.box;if(x<b[0]||x>b[2]||-z<b[1]||-z>b[3]||!inRings(d.rs,x,-z))continue;const h=deckH(d,x,-z,seg)-SINK;if(h<=y+step&&h>best){best=h;F.deck=d;F.water=false;F.m=d.hit?LAY(d.hit[7]):S.conc;F.inside=d.lev<0&&t-h>3;}if(h<low){low=h;lowS=d;}}

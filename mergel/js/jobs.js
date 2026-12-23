@@ -16,6 +16,7 @@ import {inp,pressed} from './input.js';
 import {boxes} from './mark.js';
 import {WHEEL,CARO,gondolaPos,lowest} from './fair.js';
 import {BLOCKS,CARDS,initFinds,findsUpdate,drawFinds,keepPic,free} from './finds.js';
+import {channel} from './traffic.js';
 import {LOU,FIEN,NOL,BIBI,TOM,LK,door,road,how,toss,finder,race,STAR,OCH,TEAL} from './cast.js';
 import {STORY,nextStory,contactOf} from './story.js';
 import {nextStation} from './radio.js';
@@ -80,14 +81,14 @@ async function round(m){const home_=POI.fien,st=[];let x=me.x,z=me.z;for(let i=0
 const RACES={
  r1:{at:()=>[POI.koerier.x,POI.koerier.z],title:'Rondje Wyck',veh:'scooter',small:true,pts:[[300,-886],[172,-800],[196,-660],[330,-650],[330,-520],[240,-380],[440,-470],[430,-650],[352,-840],[540,-880]],n:3,top:[17.5,16.6,15.8]},
  r2:{at:()=>[-1010,-330],title:'Singel sprint',veh:'car',pts:[[-700,-180],[-430,-110],[-60,-90],[333,-6],[494,334],[333,-6],[-430,-110],[-1010,-330]],n:3,top:[30,28,26]},
- r3:{at:()=>[BOAT.x,BOAT.z],title:'Maas Cup',veh:'sloop',pts:[[20,-1100],[20,-1500],[60,-1900],[20,-1500],[20,-1100],[20,-700],[30,-300],[40,100],[30,-300],[20,-650]],n:3,top:[10.6,10,9.4]}};
+ r3:{at:()=>[BOAT.x,BOAT.z],title:'Maas Cup',veh:'sloop',pts:[-1100,-1500,-1900,-1500,-1100,-700,-300,100,-300,-650],n:3,top:[10.6,10,9.4]}};
 export const BOAT={x:-24,z:-688,a:1.57,qx:-31,qz:-688};   // moored below Het Bat; the exact edge is looked up at the start
 const medal=p=>['Gold','Silver','Bronze'][p-1]||null;
 /** line up for a race: gives the player a ride if needed, and rivals beside and behind */
 export async function grid(m,o){let v=me.car;const small=o.veh==='scooter',boat=o.veh==='sloop';if((small||boat)&&(!v||v.t!==o.veh||o.fresh)){await m.fade(async()=>{const s=boat?{x:BOAT.x,z:BOAT.z,a:BOAT.a}:road(o.x,o.z,e=>D.e_c[e]>4&&D.e_c[e]<10,.6,80);if(me.car)leave(true);const near_=cars.find(c=>c.t===o.veh&&!c.dead&&Math.hypot(c.x-s.x,c.z-s.z)<2.5);if(near_)kill(near_);v=m.veh(o.veh,s.x,s.z,o.a??s.a,{col:[.70,.12,.10]});me.x=v.x;me.z=v.z;me.y=v.y;seat(v);cam.yaw=v.a;cam.snap=true;});}
   const riv=[],c=Math.cos(v.a),s=Math.sin(v.a);for(let i=0;i<o.n;i++){const q=(i+1)*(boat?4:small?1.3:2.4)*(i%2?-1:1)*.8,b=-(i+1)*(small?1.6:boat?3:5.4);const x=v.x+c*b+s*q*.6,z=v.z-s*b+c*q*.6;const w=o.who&&o.who[i]||(small?citizen(rnd,W.winter):undefined);const r=m.veh(small?'scooter':boat?'sloop':pk(['hatch','sedan','sport','estate']),x,z,v.a,{col:PAINTS[(i*3+1)%8],who:w});r.top=o.top[i];riv.push(r);}return{v,riv};}
 async function racing(m,id){const r=RACES[id],{v,riv}=await grid(m,{veh:r.veh,x:r.at()[0],z:r.at()[1],n:r.n,top:r.top,who:r.veh==='scooter'?[LK.bibi]:r.veh==='sloop'?[LK.nol,LK.goon(0),LK.bibi]:null});const small=r.veh==='scooter';
-  const w=law.off;const{pos,t}=await race(m,{pts:r.pts,rivals:riv,car:v,small:small,txt:r.title});law.off=w;const md=medal(pos);const prize=[180,90,45][pos-1]||0;const b=S.best[id];if(!b||t<b.v)S.best[id]={v:t,p:Math.min(pos,b?b.p:9),txt:`${medal(Math.min(pos,b?b.p:9))||'no medal'}, ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`};else if(pos<b.p){b.p=pos;b.txt=`${medal(pos)||'no medal'}, ${Math.floor(b.v/60)}:${String(Math.floor(b.v%60)).padStart(2,'0')}`;}if(prize)pay(prize);card(md?md+'!':`Number ${pos}`,`${r.title}, ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}${prize?', '+eur(prize):'. The first three get paid.'}`,{t:5,bad:!md});}
+  const w=law.off;const{pos,t}=await race(m,{pts:r.veh==='sloop'?r.pts.map(z=>[channel(z)[0],z]):r.pts,rivals:riv,car:v,small:small,txt:r.title});law.off=w;const md=medal(pos);const prize=[180,90,45][pos-1]||0;const b=S.best[id];if(!b||t<b.v)S.best[id]={v:t,p:Math.min(pos,b?b.p:9),txt:`${medal(Math.min(pos,b?b.p:9))||'no medal'}, ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`};else if(pos<b.p){b.p=pos;b.txt=`${medal(pos)||'no medal'}, ${Math.floor(b.v/60)}:${String(Math.floor(b.v%60)).padStart(2,'0')}`;}if(prize)pay(prize);card(md?md+'!':`Number ${pos}`,`${r.title}, ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}${prize?', '+eur(prize):'. The first three get paid.'}`,{t:5,bad:!md});}
 // ---------------- the list
 export const LIST={mini:80,estate:110,suv:120,van:130,taxi:140,bus:220,police:260,sport:320};
 export const YARD={x:-930,z:-2050};

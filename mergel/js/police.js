@@ -8,7 +8,7 @@ import {ray} from './phys.js';
 import {cars,mk,kill} from './veh.js';
 import {onPath,rejoin} from './traffic.js';
 import {avoid} from './foes.js';
-import {peds,mkPed,killPed,act,say,down} from './people.js';
+import {peds,mkPed,killPed,act,say,down,around} from './people.js';
 import {F,bit} from './human.js';
 import {me,hurtMe} from './player.js';
 import {W,inView,emit,on,cl,wrap,mixA} from './bus.js';
@@ -44,7 +44,7 @@ function beat(p,dt){ // an officer on foot
   if(me.car&&(Math.hypot(me.vx,me.vz)>6||d>30)&&p.veh&&!p.veh.gone&&!p.veh.dead&&Math.hypot(p.veh.x-p.x,p.veh.z-p.z)<60){gx=p.veh.x;gz=p.veh.z;if(Math.hypot(gx-p.x,gz-p.z)<2.6){p.veh.cops++;p.veh.rt=0;const i=law.feet.indexOf(p);if(i>=0)law.feet.splice(i,1);killPed(p);return;}}
   else if(los){gx=me.x;gz=me.z;}
   if(!los||gx!==me.x){p.rt=(p.rt||0)-dt;if(p.rt<=0){p.rt=1.5+rnd();const r=Math.hypot(gx-p.x,gz-p.z)>9&&ray(p.x,p.y+1,p.z,gx,p.y+1,gz)<1?route(p.x,p.z,gx,gz,'walk',p.y,me.y):null;p.rp=r?r.pts:null;p.ri=1;}if(p.rp){while(p.ri<p.rp.length-1&&Math.hypot(p.rp[p.ri][0]-p.x,p.rp[p.ri][1]-p.z)<1.8)p.ri++;gx=p.rp[p.ri][0];gz=p.rp[p.ri][1];}}
-  const ax=gx-p.x,az=gz-p.z,l=Math.hypot(ax,az)||1,reach=me.car?me.car.s.W/2+1.4:1.15;if(los&&d<reach)vt=0;else if(l<1)vt=0;p.v+=(vt-p.v)*Math.min(1,dt*6);p.a=mixA(p.a,Math.atan2(-az,ax),Math.min(1,dt*9));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;p.cd-=dt;
+  const ax=gx-p.x,az=gz-p.z,l=Math.hypot(ax,az)||1,reach=me.car?me.car.s.W/2+1.4:1.15;if(los&&d<reach)vt=0;else if(l<1)vt=0;p.v+=(vt-p.v)*Math.min(1,dt*6);p.a=mixA(p.a,l>1.3?around(p,Math.atan2(-az,ax),dt):Math.atan2(-az,ax),Math.min(1,dt*9));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;p.cd-=dt;
   if(los&&d<reach+.5&&!me.ko&&!me.busy){const sp=me.car?Math.abs(me.car.u):me.v;if(sp<(me.car?2:3.2)){law.grab=W.t;}else if(!me.car&&p.cd<0&&d<1.7){p.cd=2.2;act(p,'punch',.45);if(rnd()<.45&&me.roll<=0){me.roll=.75;me.stam=Math.max(0,me.stam-45);hurtMe(5,'cop');}}}
   if(p.sayN===undefined)p.sayN=W.t+2+rnd()*6;if(W.t>p.sayN){p.sayN=W.t+5+rnd()*8;say(p,'cop');}}
 function downStep(p,dt){p.x+=p.vx*dt;p.z+=p.vz*dt;const g=floorAt(p.x,p.z,p.y+.3,.6);p.vy-=11*dt;p.y+=p.vy*dt;if(p.y<=g.h){p.y=g.h;p.vy=0;const d=Math.exp(-dt*4.5);p.vx*=d;p.vz*=d;}p.dt-=dt;if(p.dt<=0){p.mode='idle';p.ai='cop';}}

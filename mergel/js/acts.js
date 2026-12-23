@@ -12,7 +12,7 @@ import {R} from './roads.js';
 import {waterAt,floorAt} from './ground.js';
 import {confetti,splash} from './fx.js';
 import {calm,heavy} from './foes.js';
-import {trip} from './traffic.js';
+import {trip,channel} from './traffic.js';
 import {LOU,FIEN,NOL,BIBI,QUINT,DAS,BAR,GOON,LK,door,road,how,finder,race,STAR,OCH,TEAL,D2,spd,rel,pair,by,spot,kerb,back,host} from './cast.js';
 import {free} from './finds.js';
 import {deliver,wear,grid,BOAT} from './jobs.js';
@@ -91,14 +91,13 @@ export const m5={id:'m5',title:'Thursday',who:'Bibi',look:LK.bibi,about:'Follow 
   meter(null);v.hold=true;m.clear();const H=handover(m),n=free(-262,-1592.5,{r:.5})||{x:-262,z:-1592.5};m.chat([LOU,'They stopped at the harbour. I am getting out.'],[BIBI,'North quay. Pretend to look at the water.']);
   await m.go(n.x,n.z,'Go to the north quay on foot',{in:'foot',r:2.2});
   m.obj('Photograph the crates, the barge and Boreas');const yaw=Math.atan2(-(-1545-me.z),-298-me.x);
-  await finder(m,{from:()=>[me.x,me.y+1.62,me.z],yaw:yaw+.35,pitch:-.03,fov:40,max:7,verb:'Hold still',hint:'Find the crates, the barge and Boreas',hold:.7,targets:[{...H.crate,n:'crates',r:.09,min:2.2},{x:H.barge.x+17,y:H.barge.y+1.8,z:H.barge.z,n:'barge',r:.12,min:1.6},{x:H.bar.x,y:H.bar.y+1.5,z:H.bar.z,n:'Boreas',r:.09,min:2.6}],
+  await finder(m,{from:()=>[me.x,me.y+1.62,me.z],yaw:yaw+.35,pitch:-.03,fov:40,max:7,verb:'Hold still',hint:'Find the crates, the barge and Boreas',hold:.7,targets:[{...H.crate,n:'crates',say:'the crates',r:.09,min:2.2},{x:H.barge.x+17,y:H.barge.y+1.8,z:H.barge.z,n:'barge',say:'the barge',r:.12,min:1.6},{x:H.bar.x,y:H.bar.y+1.5,z:H.bar.z,n:'Boreas',say:'Boreas',r:.09,min:2.6}],
    found:t=>{m.chat([LOU,{crates:'Crates marked “tiles”. It takes two men to lift one tile.',barge:'A barge called Nooit Gedacht. Never thought. I bet he did.',Boreas:'And the man himself. Top hat, purple scarf, no shame.'}[t.n]]);}});
   await m.wait(2.2);m.cut();pair(m,H.bar,H.g1,{d:3.6,side:-1,t:10,h:1.35,y:1.7});await m.say(BAR,'Gently. That tooth is sixty-six million years old.');await m.say(GOON,'So is the crane, boss.');H.bar.a=Math.PI/2;m.face(H.bar,{to:{x:H.bar.x+.4,z:H.bar.z-4},d:2.2});await m.say(BAR,'When the hill is empty, we start on the bakery.');m.endcut(yaw);
   m.chat([BIBI,'Did you get that?'],[LOU,'All of it. What does a man with streets want with teeth?'],[BIBI,'Ask Nöl what fell off that barge last night. And ask Quint, at Museum Mosa. Quint talks to teeth all day.']);await m.wait(4);},
  after(){toast('Nöl waits by the river, below Het Bat.',6);}};
 
 // ---------------- 6. Low water
-const mid=z=>{let a=null,b=null;for(let x=-170;x<200;x+=2)if(waterAt(x,z)!==null){if(a===null||x-b>8&&b-a<40)a=x;b=x;}return[a??0,b??0];};
 /** keep a boat pointed at a place */
 const helm=(v,x,z,thr=1)=>{const d=wrap(Math.atan2(-(z-v.z),x-v.x)-v.a);v.st=cl(-d*1.6,-1,1);v.thr=Math.abs(d)>1.7?.35*thr:thr;v.hb=0;v.rest=0;};
 export const m6={id:'m6',title:'Low water',who:'Nöl',look:LK.nol,idle:'idle',about:'Six crates went over the side of the Baron’s barge. Get to them before his people do.',pay:170,end:'Not a tile',
@@ -106,10 +105,10 @@ export const m6={id:'m6',title:'Low water',who:'Nöl',look:LK.nol,idle:'idle',ab
  async run(m){const n=host(m,m6);n.a=0;let v=cars.find(c=>c.t==='sloop'&&!c.dead&&c.ctl===null&&Math.hypot(c.x-BOAT.x,c.z-BOAT.z)<14);if(v){v.keep=true;m.ents.push(v);v.hp=100;}else v=m.veh('sloop',BOAT.x,BOAT.z,BOAT.a,{col:[.86,.83,.74],hb:1});
   await m.talk(n,[[NOL,'Last night the river police shone a lamp on that barge of Boreas’s. Then I heard six splashes.'],[LOU,'You counted?'],[NOL,'An old skipper sleeps badly and counts everything.'],[LOU,'And what is in them?'],[NOL,'Tiles, they say. Tiles do not float. His people are out there already, in a rented boat. They steer like people who rent.'],[NOL,'Take mine. Mind the varnish.']]);
   m.guard(()=>v.dead,'Nöl looks at what is left of the varnish.');await m.board(v,'Get into the sloop');showKeys(10);
-  const box=[-790,-930,-1050,-1170,-1290,-1420].map((z,i)=>{const[a,b]=mid(z),c=(a+b)/2+(i%2?1:-1)*(b-a)*.22,x=waterAt(c,z)!==null?c:(a+b)/2,w=waterAt(x,z)??0;return{t:thing(m,{x,y:w-.12,z,s:2.3,a:i}),x,z,w,k:m.extra({x,y:w,z,r:0,arrow:1.7,c:STAR})};});
-  const s0=mid(-985),r=m.veh('sloop',(s0[0]+s0[1])/2+14,-985,1.57,{col:[.30,.17,.34],who:LK.goon(0),ctl:'foe'});m.extra({x:r.x,y:r.y,z:r.z,r:0,arrow:2.6,c:OCH});const rk=m.marks[m.marks.length-1];let mine=0,his=0,tg=null;const txt=()=>m.obj(`Fish out the crates: ${mine} of 4. The Baron’s people have ${his}`);txt();m.chat([NOL,'Four is enough. Leave them the wet ones.']);
+  const box=[-790,-930,-1050,-1170,-1290,-1420].map((z,i)=>{const[x,w]=channel(z,[-.4,.4,-.4,.62,-.35,.4][i]);return{t:thing(m,{x,y:w-.12,z,s:2.3,a:i}),x,z,w,k:m.extra({x,y:w,z,r:0,arrow:1.7,c:STAR})};});
+  const r=m.veh('sloop',channel(-1640)[0],-1640,-1.57,{col:[.30,.17,.34],who:LK.goon(0),ctl:'foe'});m.extra({x:r.x,y:r.y,z:r.z,r:0,arrow:2.6,c:OCH});const rk=m.marks[m.marks.length-1];let mine=0,his=0,tg=null;const txt=()=>m.obj(`Fish out the crates: ${mine} of 4. The Baron’s people have ${his}`);txt();m.chat([NOL,'Four is enough. Leave them the wet ones.']);
   await m.until(dt=>{const left=box.filter(b=>!b.got);for(const b of box){if(b.got)continue;b.t.y=b.w-.12+Math.sin(W.t*1.4+b.z)*.05;b.t.p=Math.sin(W.t*.9+b.x)*.08;if(D2(b.x,b.z)<4.6&&me.car===v){b.got=1;mine++;emit('crate');splash(b.x,b.w,b.z,10);}else if(Math.hypot(r.x-b.x,r.z-b.z)<4){b.got=1;his++;splash(b.x,b.w,b.z,10);m.chat([GOON,['Mine!','Got one!','Two wet feet, two crates!'][his%3]]);}if(b.got){b.t.off=b.k.off=true;txt();}}
-   if(!left.includes(tg))tg=left.slice().sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0]||null;if(tg&&!r.dead)helm(r,tg.x,tg.z,(r.pied>W.t||r.touch>W.t-1.5)?.1:.42);else{r.thr=0;}rk.x=r.x;rk.y=r.y;rk.z=r.z;
+   if(!left.includes(tg))tg=left.slice().sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0]||null;if(tg&&!r.dead)helm(r,tg.x,tg.z,(r.pied>W.t||r.touch>W.t-1.5)?.1:his>1?.3:.38);else{r.thr=0;}rk.x=r.x;rk.y=r.y;rk.z=r.z;
    if(his>=3)m.fail('Three crates for the Baron. He will not say thank you.');return mine>=4;});
   rk.off=true;for(const b of box)b.k.off=true;m.chat([NOL,'I saw that from the quay. Bring them home.']);await m.go(BOAT.x,BOAT.z,'Bring the crates back to Nöl',{in:v,r:8,slow:3.5,dy:6});
   await m.fade(async()=>{leave(true);const c=m6.at(),q=rel({x:c.x,z:c.z,a:0},1.9);me.x=q.x;me.z=q.z;me.y=floorAt(q.x,q.z,c.y+1,.6).h;v.x=BOAT.x;v.z=BOAT.z;v.a=BOAT.a;v.vx=v.vz=v.w=0;cam.snap=true;for(let i=0;i<3;i++)thing(m,{x:c.x+.4+i*1.0,y:c.y,z:c.z-1.5,s:2.1,a:i});});

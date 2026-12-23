@@ -1,7 +1,7 @@
 // Lou: walking, jumping, swimming, getting in and out of things, and the camera behind it all.
 import {D,terrain} from './data.js';
 import {G,T} from './gfx.js';
-import {floorAt,waterAt} from './ground.js';
+import {floorAt,waterAt,surfAt} from './ground.js';
 import {contacts,HIT,ray,insideBuilding} from './phys.js';
 import {cars,mk,wakeParked,nearVeh,VT,inVeh} from './veh.js';
 import {peds,mkPed,down,flee,act,say,panic,near as nearPed} from './people.js';
@@ -54,7 +54,7 @@ export function fight(dt){if(me.ko||me.busy||me.swim||me.freeze||me.mode2==='car
   if(pressed('throw')&&me.cd<=0)hurl();}
 /** somebody worth throwing at: in front of the camera on foot, anywhere close when you are driving */
 function aim(x,y,z,a){let b=null,bs=1;const f=(o,h,dx,dy,dz,r,tol)=>{const d=Math.hypot(dx,dz);if(d>r||d<1.2)return;const q=tol?Math.abs(wrap(Math.atan2(-dz,dx)-a))/tol:d/r;if(q<bs&&ray(x,y,z,x+dx,y+dy+h,z+dz)>=.97){bs=q;b=[dx,dy+h,dz,o];}};
-  for(const p of peds)if(!p.hide&&!p.immune&&p.ai!=='down'&&(p.think||p.onPie||p.ai==='cop'||p.ai==='angry'))f(p,1.25,p.x-x,p.y-y,p.z-z,me.car?20:24,me.car?0:inp.kind==='kb'?.16:.34);
+  for(const p of peds)if(!p.hide&&(!p.immune||p.onPie)&&p.ai!=='down'&&(p.think||p.onPie||p.ai==='cop'||p.ai==='angry'))f(p,1.25,p.x-x,p.y-y,p.z-z,me.car?20:24,me.car?0:inp.kind==='kb'?.16:.34);
   for(const v of cars)if(v!==me.car&&!v.dead&&(v.ctl==='cop'||v.foe&&v.ctl==='foe'))f(v,v.s.H*.72,v.x-x,v.y-y,v.z-z,me.car?30:22,me.car?0:.3);return b;}
 function hurl(){const v=me.car,pop=me.item==='pop';if(pop?me.pop<=0:me.vlaai<=0){emit('empty');me.cd=.3;return;}me.cd=v?.55:pop?.7:.6;const a0=cam.yaw;if(!v){me.a=a0;me.ak=0;me.act=pop?'punch':'throw';me.ad=pop?.5:.55;}
   const at=(f,r,h)=>v?[v.x+Math.cos(a0)*(v.s.two?.4:.9),v.y+(v.s.two?1.5:v.s.H+.25),v.z-Math.sin(a0)*(v.s.two?.4:.9)]:[me.x+Math.cos(a0)*f+Math.sin(a0)*r,me.y+h,me.z-Math.sin(a0)*f+Math.cos(a0)*r];
@@ -62,7 +62,7 @@ function hurl(){const v=me.car,pop=me.item==='pop';if(pop?me.pop<=0:me.vlaai<=0)
   me.vlaai--;setTimeout(()=>{const a=cam.yaw,o=at(.5,.25,1.75),g=aim(o[0],o[1],o[2],a);let vx,vy,vz;if(g){const q=g[3],d=Math.hypot(g[0],g[2]),rv=[q.vx||(q.v?Math.cos(q.a)*q.v:0),q.vz||(q.v?-Math.sin(q.a)*q.v:0)],t=Math.max(.16,d/19);vx=g[0]/t+rv[0]*.9;vz=g[2]/t+rv[1]*.9;vy=g[1]/t+9.5*t/2;if(!v)me.a=Math.atan2(-vz,vx);}else{const c=Math.cos(a),s=-Math.sin(a),p=Math.max(-.1,cam.pitch+.26),k=17;vx=c*k*Math.cos(p)+me.vx*(v?1:.5);vy=k*Math.sin(p);vz=s*k*Math.cos(p)+me.vz*(v?1:.5);}shots.push({x:o[0],y:o[1],z:o[2],vx,vy,vz,t:0,a:0});emit('throw');},v?40:150);}
 export function anim(dt){const p=me,v=p.v;let m=p.swim?(v>.5?'swim':'float'):p.ko?'fall':p.roll>.25?'fall':p.air>.12?'air':v>.25?(v>2.7?'run':'walk'):p.idle||'idle';if(p.climbing>W.t-.1)m='air';pose(m,{t:W.t,ph:p.ph,v,sd:0},T_);if(p.mode2==='carry'&&!p.ko){T_[9]=T_[12]=1.05;T_[11]=T_[14]=.65;T_[10]=T_[13]=.02;}if(p.act){p.ak+=dt/p.ad;if(p.ak>=1)p.act=null;else overlay(p.act,p.ak,T_);}const k=p.act?1-Math.exp(-dt*28):1-Math.exp(-dt*(v>2?24:14));for(let i=0;i<NJ;i++)p.j[i]+=(T_[i]-p.j[i])*k;}
 export function playerUpdate(dt){if(me.busy)use(dt);else if(me.car){const v=me.car;if(v.gone){me.car=null;return;}me.x=v.x;me.y=v.y;me.z=v.z;me.a=v.a;me.vx=v.vx;me.vz=v.vz;me.v=0;me.stam=Math.min(100,me.stam+12*dt);const u=v.u||0;
-      if(!me.ko&&!me.freeze){v.thr=inp.gas;v.st=inp.steer;v.hb=inp.hb?1:0;}else{v.thr=0;v.hb=1;v.st=0;}if(inp.horn&&!me.ko)v.horn=.1;else v.horn=Math.max(0,(v.horn||0)-dt);if(pressed('lamp'))v.lamp=v.lamp?0:1;
+      if(!me.ko&&!me.freeze){v.thr=inp.gas;v.st=inp.steer;v.hb=inp.hb?1:0;}else{v.thr=0;v.hb=1;v.st=0;}if(v.t==='police'){if(inp.horn&&!v.hn&&!me.ko){v.siren=v.siren?0:1;emit('tick');}v.hn=inp.horn;}else if(inp.horn&&!me.ko)v.horn=.1;else v.horn=Math.max(0,(v.horn||0)-dt);if(pressed('lamp'))v.lamp=v.lamp?0:1;
       if(v.sink>2.4){leave(true);me.y=v.y+1.2;}}
   else foot(dt);fight(dt);me.regen=(me.regen||0)-dt;if(me.hp<100&&!me.ko&&W.t-(me.hurtT||-99)>7)me.hp=Math.min(me.hp<50?50:100,me.hp+4*dt);if(!me.car)anim(dt);}
 const hd=new T.Vector3();
@@ -74,7 +74,7 @@ export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?7
   const k=cam.snap?1:1-Math.exp(-dt*(v?16:18));cam.tx+=(tx-cam.tx)*(cam.snap||v?1:k);cam.tz+=(tz-cam.tz)*(cam.snap||v?1:k);cam.ty+=(ty-cam.ty)*(cam.snap?1:1-Math.exp(-dt*12));
   const cp=Math.cos(cam.pitch),fx=Math.cos(cam.yaw)*cp,fy=Math.sin(cam.pitch),fz=-Math.sin(cam.yaw)*cp;let ax=cam.tx+Math.sin(cam.yaw)*off,az=cam.tz+Math.cos(cam.yaw)*off,ay=cam.ty;if(off){const r=ray(cam.tx,ay,cam.tz,ax,ay,az);if(r<1){ax=cam.tx+(ax-cam.tx)*r*.6;az=cam.tz+(az-cam.tz)*r*.6;}}
   let D_=d;if(D_>0){for(const[o,q]of[[0,0],[.28,0],[-.28,0]]){const sx=Math.sin(cam.yaw)*o,sz=Math.cos(cam.yaw)*o,t=ray(ax+sx,ay,az+sz,ax+sx-fx*d,ay-fy*d,az+sz-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
-    for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32&&g<ay+.8){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
+    for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
   cam.d+=(D_-cam.d)*(cam.snap?1:1-Math.exp(-dt*(D_<cam.d?26:4.5)));cam.snap=false;let sx=0,sy=0;if(cam.shake>.002){sx=(Math.random()-.5)*cam.shake*.5;sy=(Math.random()-.5)*cam.shake*.5;cam.shake*=Math.exp(-dt*7);}
   c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);c.lookAt(hd);finish(c,fov);}
 const dir=new T.Vector3();

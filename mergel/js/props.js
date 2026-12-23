@@ -73,7 +73,8 @@ export const kindName=i=>{const k=D.f_k[i];if(k===13)return D.f_v[i]===1?'stopB'
 export const fPos=i=>[D.x0+D.f_x[i]*.1,-(D.y0+D.f_y[i]*.1),D.f_a[i]/256*Math.PI*2];
 export const cPos=i=>[D.x0+D.c_x[i]*.1,-(D.y0+D.c_y[i]*.1),D.c_a[i]/256*Math.PI*2];
 export const lPos=i=>[D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_a[i]/256*Math.PI*2];
-export function carGround(i,x,z){let y=carY[i];if(y!==y){y=floorAt(x,z,terrain(x,z)+1,.6).h;if(surfAt(x,z)>=0)carY[i]=y;}return y;}
+const CG={};
+export function carGround(i,x,z){let y=carY[i];if(y!==y){y=floorAt(x,z,terrain(x,z)+1,.6,CG).h;if(surfAt(x,z)>=0)carY[i]=y;}return y;}
 const PAR=[[.80,.76,.66],[.45,.10,.10],[.16,.27,.22],[.82,.80,.76],[.18,.22,.34],[.66,.44,.18]];
 /** put everything around the player into the instance buffers */
 export function propsUpdate(x,z,q){

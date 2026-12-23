@@ -7,7 +7,7 @@ import {edgeAt,floorAt,waterAt,SINK} from './ground.js';
 import {R,Path,DRIVE,BIKE,nearest,route,okDir,other,from,LIMIT} from './roads.js';
 import {ray} from './phys.js';
 import {cars,mk,kill,VT,inVeh} from './veh.js';
-import {phase,hash} from './props.js';
+import {phase,hash,P} from './props.js';
 import {citizen,Rng} from './human.js';
 import {W,inView,emit,cl,wrap,mixA} from './bus.js';
 const rng=new Rng(20260612),rnd=rng.f;
@@ -15,9 +15,12 @@ const PAL=[[.10,.10,.11],[.13,.13,.14],[.36,.37,.39],[.50,.51,.52],[.72,.73,.74]
 export const paint=()=>PAL[rnd()*PAL.length|0];
 const pickType=e=>{const c=D.e_c[e],r=rnd();if(c<=4){if(r<.05)return'bus';if(r<.11)return'truck';if(r<.20)return'van';if(r<.24)return'taxi';if(r<.26)return'police';if(r<.29)return'sport';if(r<.32)return'scooter';}else{if(r<.10)return'van';if(r<.13)return'taxi';if(r<.17)return'scooter';if(r<.18)return'sport';}const q=rnd();return q<.2?'mini':q<.55?'hatch':q<.70?'estate':q<.80?'sedan':'suv';};
 const p0={},p1={},p2={};const cand=[];
+/** keep traffic out of a circle, for a scene in the street; without arguments the street is open again */
+let Q_=null;
+export function quiet(x,z,r=26){Q_=x===undefined?null:{x,z,r};if(!Q_)return;for(const v of cars.slice())if((v.ctl==='path'||v.ctl==='hit'||v.ctl===null&&!v.keep&&!v.mine&&!v.pl)&&!v.s.boat&&Math.hypot(v.x-x,v.z-z)<r+3)kill(v);P.cg.each(x,z,r*.4,i=>P.carGone.add(i));W.propsDirty=true;}
 /** can the camera see this spot? */
 const seen=(x,y,z,d)=>inView(x,z,6)&&(d<40||ray(W.cx,W.cy,W.cz,x,y+1.2,z)>=1);
-function spot(R0,R1,ok){cand.length=0;const a=rnd()*6.283,d=R0+(R1-R0)*rnd(),x=W.px+Math.cos(a)*d,z=W.pz+Math.sin(a)*d;R.each(x,z,30,e=>{if(ok(e))cand.push(e);});if(!cand.length)return null;const e=cand[rnd()*cand.length|0],s=D.e_len[e]*rnd();edgeAt(e,s,p0);const q=Math.hypot(p0.x-W.px,p0.z-W.pz);if(q<R0*.7||q>R1+20)return null;return{e,s,x:p0.x,y:p0.y,z:p0.z,d:q};}
+function spot(R0,R1,ok){cand.length=0;const a=rnd()*6.283,d=R0+(R1-R0)*rnd(),x=W.px+Math.cos(a)*d,z=W.pz+Math.sin(a)*d;R.each(x,z,30,e=>{if(ok(e))cand.push(e);});if(!cand.length)return null;const e=cand[rnd()*cand.length|0],s=D.e_len[e]*rnd();edgeAt(e,s,p0);if(Q_&&Math.hypot(p0.x-Q_.x,p0.z-Q_.z)<Q_.r+6)return null;const q=Math.hypot(p0.x-W.px,p0.z-W.pz);if(q<R0*.7||q>R1+20)return null;return{e,s,x:p0.x,y:p0.y,z:p0.z,d:q};}
 /** put a vehicle on the network */
 export function onPath(t,w,u,o={}){const s=VT[t],net=s.ped?BIKE:DRIVE;const P=new Path(w,u,o.rnd||rnd,o.route,net);P.ensure(20);P.at(0,p0);const v=mk(t,p0.x,p0.z,Math.atan2(-p0.dz,p0.dx),{y:p0.y,ctl:'path',path:P,col:o.col||paint(),u:o.u??4,ox:0,oz:0,oa:0,tk:rnd()*.1,vt:4,wait:0,nice:.8+rnd()*.35,...o.v});if(s.two)v.who=citizen(rnd,W.winter);v.hatC=null;pose(v,0);return v;}
 function pose(v,dt){const P=v.path,s=v.s,wb=s.wb;P.step(v.u*dt,p0);P.at(wb,p1);let a=Math.atan2(-(p1.z-p0.z),p1.x-p0.x);if(Math.hypot(p1.x-p0.x,p1.z-p0.z)<wb*.3)a=v.a;
@@ -29,6 +32,7 @@ const smp=[];
 function think(v,peds,pl){const P=v.path,s=v.s,B=s.L>7?3.0:4.2,u=v.u,look=u*u/(2*B)+12+s.L/2;P.ensure(look+18);let i=P.i,sd=-P.t,vm=99,stop=1e9,why=0;const lim=(v.fast||1)*v.nice*(W.wet>.5?.9:1)*(W.snow>.5?.75:1);
   // speed limits, corners, lights and give-way lines ahead
   for(let k=i;k<P.p.length&&sd<look;k++){const q=P.p[k];const L=Math.min(s.vm*.9,s.ped?5.2*v.nice:q.v*lim*(s.two?.95:1));vm=Math.min(vm,Math.sqrt(L*L+2*B*.7*Math.max(0,sd)));const ds=sd-s.L*.5+s.wb*.0-1.2;
+    if(Q_&&ds>-1.5&&Math.hypot(q.x-Q_.x,q.z-Q_.z)<Q_.r){if(ds<stop){stop=ds;why=1;}}
     if(ds>-1.5&&!v.rush){if(q.sig&&!v.siren){const i=q.sig-1,f=phase(D.s_c[i],D.s_g[i],W.t);if(f===0||f===1&&ds>u*u/9){if(ds<stop){stop=ds;why=1;}}}
       else if(q.give&&!s.ped&&v.gave!==q.give){const nx=R.nx(q.give-1),nz=R.nz(q.give-1);if(ds<14){let busy=false;for(const c of cars){if(c===v||c.s.ped||c.u<1&&c.ctl!=='path')continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<26&&c.u>1.5){const ap=(dx*c.vx+dz*c.vz)/(d*c.u+.01);if(ap>.35&&d>3&&Math.abs(wrap(c.a-v.a))>.5&&Math.abs(wrap(c.a-v.a))<2.7){busy=true;break;}}}
           if(busy&&v.wait<7){if(ds<stop){stop=ds;why=2;}}else if(ds<2.5)v.gave=q.give;}}}
@@ -40,6 +44,8 @@ function think(v,peds,pl){const P=v.path,s=v.s,B=s.L>7?3.0:4.2,u=v.u,look=u*u/(2
     for(const c of cars){if(c===v||Math.abs(c.x-cx)>rr+c.s.L||Math.abs(c.z-cz)>rr+c.s.L||Math.abs(c.y-v.y)>3)continue;if(c.s.ped&&s.ped&&c.ctl==='path')continue;if(c.ctl==='path'&&Math.cos(c.a-v.a)<-.75){const dx=c.x-v.x,dz=c.z-v.z,fw=dx*Math.cos(v.a)-dz*Math.sin(v.a);if(fw>-4&&fw<26&&Math.abs(dx*Math.sin(v.a)+dz*Math.cos(v.a))<2.9)v.sqT=c.s.ped||s.ped?.3:.75;continue;}const f=Math.cos(v.a)*c.vx-Math.sin(v.a)*c.vz;chk(c,(x,z)=>inVeh(c,x,z,hw),Math.max(0,f));}
     if(!v.rush||v.trip)for(const p of peds){if(p.off||Math.abs(p.x-cx)>rr||Math.abs(p.z-cz)>rr||Math.abs(p.y-v.y)>2.5)continue;chk(p,(x,z)=>(x-p.x)**2+(z-p.z)**2<(hw+.45)**2,0);}
     if(pl&&!pl.car&&Math.abs(pl.x-cx)<rr&&Math.abs(pl.z-cz)<rr&&Math.abs(pl.y-v.y)<2.5)chk(pl,(x,z)=>(x-pl.x)**2+(z-pl.z)**2<(hw+.6)**2,0);}
+  // pull over for a siren
+  const sr=pl&&pl.car&&pl.car.siren?pl.car:null;if(sr&&!s.ped&&!v.keep){const dx=sr.x-v.x,dz=sr.z-v.z,d=Math.hypot(dx,dz);if(d<58&&Math.abs(sr.y-v.y)<4&&Math.abs(dx*Math.sin(v.a)+dz*Math.cos(v.a))<15){v.sqT=Math.max(v.sqT,s.two?.4:1.3);vm=Math.min(vm,d<36?2.4:5);}}
   if(stop<1e8)vm=Math.min(vm,stop<.4?0:Math.sqrt(2*B*Math.max(0,stop-.3)));if(v.hold)vm=0;v.vt=vm;v.why=why;v.block=bl;
   // indicator
   const q=P.p[Math.min(P.p.length-1,P.i+6)];v.ind=0;if(q&&!s.two){P.at(s.wb,p1);P.at(s.wb+16,p2);const t=wrap(Math.atan2(-p2.dz,p2.dx)-Math.atan2(-p1.dz,p1.dx));if(t>.5)v.ind=-1;else if(t<-.5)v.ind=1;}}
@@ -83,4 +89,7 @@ export const river={mid:[]};
 function spans(z,kind){const o=[];const y=-z;for(let p=0;p<D.w_k.length;p++){if(D.w_k[p]!==kind)continue;const xs=[];for(let k=D.w_ro[p];k<D.w_ro[p+1];k++){const a=D.w_vo[k],b=D.w_vo[k+1];for(let v=a,u=b-1;v<b;u=v++){const y0=D.w_y[u]*.05+D.y0,y1=D.w_y[v]*.05+D.y0;if((y0>y)!==(y1>y))xs.push(D.x0+(D.w_x[u]+(D.w_x[v]-D.w_x[u])*(y-y0)/(y1-y0))*.05);}}xs.sort((a,b)=>a-b);for(let k=0;k+1<xs.length;k+=2)o.push([xs[k],xs[k+1]]);}return o;}
 export function initBoats(){let px=20;for(let z=-880;z>-2900;z-=40){let b=null;for(const s of spans(z,0)){const m=(s[0]+s[1])/2;if(s[1]-s[0]<45)continue;if(!b||Math.abs(m-px)<Math.abs(b-px))b=m;}if(b===null||Math.abs(b-px)>70)break;px=b;river.mid.unshift([b,z]);}px=20;for(let z=-840;z<2900;z+=40){let b=null;for(const s of spans(z,0)){const m=(s[0]+s[1])/2;if(s[1]-s[0]<45)continue;if(!b||Math.abs(m-px)<Math.abs(b-px))b=m;}if(b===null||Math.abs(b-px)>70)break;px=b;river.mid.push([b,z]);}
   const n=river.mid.length;if(n<10)return;for(const[t,f,d,col]of[['barge',.12,1,[.13,.20,.30]],['barge',.72,-1,[.36,.12,.10]],['tour',.46,1,[.90,.90,.88]]]){const i=(n*f)|0,p=river.mid[i],q=river.mid[i+d];const v=mk(t,p[0]+(d>0?-14:14),p[1],Math.atan2(-(q[1]-p[1]),q[0]-p[0]),{y:waterAt(p[0],p[1])??0,ctl:'river',ri:i,rd:d,col,keep:true,fix:true});v.vx=Math.cos(v.a)*2;v.vz=-Math.sin(v.a)*2;}}
+/** a spot in the widest open part of the river at z, off (-1..1) of the way towards its banks: [x, water height] */
+export function channel(z,off=0){let a=0,b=0;for(const s of spans(z,0))if(s[1]-s[0]>b-a){a=s[0];b=s[1];}const c=(a+b)/2;
+  for(let q=off*(b-a)*.5;;q*=.6){const x=c+q;let ok=true;for(let k=0;k<8&&ok;k++)if(waterAt(x+Math.cos(k*.785)*10,z+Math.sin(k*.785)*10)===null)ok=false;if(ok||Math.abs(q)<1)return[x,waterAt(x,z)??0];}}
 export function boatsUpdate(dt){const M=river.mid;for(const v of cars){if(v.ctl!=='river')continue;const t=M[v.ri];const nx=M[Math.max(0,Math.min(M.length-1,v.ri+v.rd))];const ox=v.rd>0?-15:15,tx=t[0]+ox,tz=t[1],d=Math.hypot(tx-v.x,tz-v.z);if(d<34){v.ri+=v.rd;if(v.ri<3||v.ri>M.length-4){v.rd=-v.rd;v.ri=cl(v.ri,4,M.length-5);}}const a=Math.atan2(-(tz-v.z),tx-v.x);v.st=cl(-wrap(a-v.a)*1.6,-1,1);v.thr=.75*(1-.5*Math.abs(v.st));}}
