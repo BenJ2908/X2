@@ -90,6 +90,20 @@ const STAFF=[
  {id:'night',u:57.6,v:11.6,y:10.25,deg:120,on:t=>t>22.2||t<6.8,l:()=>lk({top:[.86,.52,.16],bot:[.16,.20,.29],w:1.08},F.HAIR,F.TEE),acts:['sweep'],stay:1}];
 function hire(s){let w,a;if(s.spot){const q=spots.find(q=>q.k===s.spot);w=[q.x,q.y,q.z];a=q.a;}else{const h=s.k?K:H;w=h.P(s.u,s.v,s.y);a=h.a+s.deg*RAD;}const p=mkPed(w[0],w[1],w[2],a,base({ai:'in',job:'post',staff:s.id,stay:s.stay,home:a,acts:s.acts,idle:s.acts[0],nt:3},s.l()));s.p=p;mine.add(p);return p;}
 const lecturer=()=>{const s=STAFF.find(s=>s.id==='lect');return s.p&&!s.p.gone?s.p:null;};
+// ---------------------------------------------------------------- the police come in after you
+const OUTS=()=>names.filter(n=>NAV[n].out);
+const line=w=>w.map(n=>NAV[n]);
+/** the next point on the way to where you were last seen; whoever finds nobody there looks into the rooms next to it */
+function find(p){const r=W.room;if(!r&&!p.rm){p.iw=null;return null;}
+  if(!(p.iT>W.t)||!p.iw||p.ii>=p.iw.length){const gone=p.iw&&p.ii>=p.iw.length,other=r&&p.rm&&p.rm.house!==r.house,near=r&&Math.abs(p.y-me.y)<2&&D2(p.x,p.z)<(me.v>3?22:9);p.iT=W.t+1.1+R()*.5;let a,b,pre=[];
+    if(p.rm)a=nodeAt(p.x,p.y,p.z);else{const d=law.door||NAV.out0;a=d.n;const l=Math.hypot(d.x-p.x,d.z-p.z);if(l>5&&(l>40||ray(p.x,p.y+1,p.z,d.x,d.y+1,d.z)<1)){const w=route(p.x,p.z,d.x,d.z,'walk',p.y);if(w)pre=w.pts.slice(1);}}
+    if(r&&!other){if(near){law.x=me.x;law.y=me.y;law.z=me.z;}b=nodeAt(law.x,law.y,law.z);if(gone&&!near||p.look2>W.t){if(!(p.look2>W.t)){p.look2=W.t+6;let c=b;for(let k=0;k<3;k++){const l=NAV[c].to.filter(n=>!NAV[n].out);if(l.length)c=pick(l);}p.lk=c;}b=p.lk;}}
+    else{let s=1e9;const X=r?law.door||NAV.out0:me;for(const n of OUTS()){const w=ways(a,n);if(!w)continue;const l=w.len+Math.hypot(NAV[n].x-X.x,NAV[n].z-X.z);if(l<s){s=l;b=n;}}}
+    const w=b&&ways(a,b);if(!w){p.iw=null;return null;}const l=line(w);if(p.rm&&l.length>1){const n=l[0],m=l[1],dx=m.x-n.x,dz=m.z-n.z,k=Math.hypot(dx,dz)||1;if(((p.x-n.x)*dx+(p.z-n.z)*dz)/k>-.6&&Math.abs((p.x-n.x)*dz-(p.z-n.z)*dx)/k<1.2)l.shift();}
+    p.iw=pre.concat(l.map(n=>[n.x,n.z]));p.ii=0;}
+  while(p.ii<p.iw.length&&Math.hypot(p.iw[p.ii][0]-p.x,p.iw[p.ii][1]-p.z)<1.05)p.ii++;return p.iw[p.ii]||[p.x,p.z];}
+/** nothing found: back out through the door, past everybody */
+function leave(p){const i=law.feet.indexOf(p);if(i>=0)law.feet.splice(i,1);Object.assign(p,base({ai:'in',sd2:.3,cop:true},p.look));p.scare=null;p.iw=null;p.v=0;p.idle=null;mine.add(p);if(!send(p,'out0',1.5))drop(p);}
 // ---------------------------------------------------------------- let them in and out
 const LIM={low:[30,5,3],mid:[46,9,5],high:[84,15,8]};
 let tk=0,nr=0,near_=[],fresh=true,talkT=3,hiT=1,Q=null;
@@ -108,7 +122,8 @@ function fill(){const L=LIM[(W.q&&W.q.tier)||'mid'],lim=W.q&&W.q.cut?.7:1,y0=me.
 /** somebody nearby says something that fits the place */
 function chatter(){const l=[...mine].filter(p=>p.rm===W.room&&p.ai!=='down'&&D2(p.x,p.z)<11&&!p.staff&&!(p.sayT>W.t)&&inView(p.x,p.z,0));if(!l.length)return;const p=pick(l),n=W.room.name;say(p,p.slot?TELL[p.slot.k]||'campus':n==='Dining hall'?'canteen':n==='Kruithuis'?'pub':'campus');}
 /** every simulation step */
-export function campusUpdate(dt){if(!H)return;const r=W.room;if(me.sit){if(me.sit.s&&used.get(me.sit.s)!==me){for(const[k,v]of used)if(v===me)used.delete(k);used.set(me.sit.s,me);}}else if(Q){for(const[k,v]of used)if(v===me)used.delete(k);}Q=me.sit;
+let was=null;
+export function campusUpdate(dt){if(!H)return;const r=W.room;if(r&&!was){let s=1e9;for(const n of OUTS()){const q=NAV[n],d=D2(q.x,q.z)+Math.abs(q.y-me.y)*3;if(d<s){s=d;law.door=q;}}}was=r;if(me.sit){if(me.sit.s&&used.get(me.sit.s)!==me){for(const[k,v]of used)if(v===me)used.delete(k);used.set(me.sit.s,me);}}else if(Q){for(const[k,v]of used)if(v===me)used.delete(k);}Q=me.sit;
   const on_=r||D2(NAV.po.x,NAV.po.z)<44||D2(NAV.ko.x,NAV.ko.z)<26||D2(NAV.op.x,NAV.op.z)<16;if(!on_){if(mine.size){for(const p of[...mine])drop(p);}fresh=true;return;}
   if((tk-=dt)<=0){tk=.12;fill();}
   if(r&&!me.freeze&&(talkT-=dt)<0){talkT=4+R()*6;const L=lecturer();if(r.name==='Franz Palm Lecture Hall'&&L&&R()<.8)say(L,'lecture');else chatter();}
@@ -133,7 +148,7 @@ async function lift(q){const t=spots.find(s=>s.k==='lift'&&Math.abs(s.y-q.y)>1);
 let tune=null,spin=null;
 function play(q){const w=H.P(10.35,41.2,13.35);sit({x:w[0],y:w[1]+.04,z:w[2],a:H.a+Math.PI,dh:.04},'play');cam.yaw=H.a+Math.PI-.75;cam.pitch=-.14;tune={t:W.t+TUNE};piano(true);}
 const RIM=['YOU','WATER','ME','ALL','NOBODY','COLA'],SAYS={YOU:'You buy. The whole bar looks at you.',WATER:'Water for everybody. Sensible, and booed.',ME:'The barkeeper pays. Quick, before that changes.',ALL:'Everybody puts in. A hat goes round, and it comes to you.',NOBODY:'Nobody pays. The barkeeper sighs.',COLA:'Cola. With a straw.'},WINS={YOU:-6,WATER:0,ME:9,ALL:14,NOBODY:4,COLA:1};
-function wheel(){pay(-2);emit('coin');spin={a:wa,w:9+R()*5,n:0};me.freeze=true;const p=K.P(6.6,10.3,6.2+2.05),q=K.P(2.26,9.0,6.2+2.62),por=innerWidth<innerHeight;cam.script=()=>({x:p[0],y:p[1],z:p[2],tx:q[0],ty:q[1]-(por?.35:.1),tz:q[2],fov:por?52:36});}
+function wheel(){pay(-2);emit('coin');spin={a:wa,w:9+R()*5,n:0};me.freeze=true;const p=K.P(6.6,10.3,6.2+2.05),q=K.P(2.26,9.0,6.2+2.62),por=innerWidth<innerHeight;cam.script=()=>({x:p[0],y:p[1],z:p[2],tx:q[0],ty:q[1]+(por?.12:.05),tz:q[2],fov:por?52:36});}
 let wa=0;
 function turning(dt){const s=spin;if(s.end){if(W.t>s.end){spin=null;cam.script=null;cam.snap=true;me.freeze=false;}return;}s.a+=s.w*dt;s.w-=(1.5+s.w*.42)*dt;const n=Math.floor(s.a/(Math.PI/6));if(n!==s.n){s.n=n;emit('click',n&1);}if(s.w<=0){s.end=W.t+1.5;wa=s.a%6.2832;K.turn('wheel',wa);const k=RIM[seg(wa)],g=WINS[k];toast(`<b>${k}</b>. ${SAYS[k]}${g?` <b>${g>0?'+':'−'} € ${Math.abs(g)}</b>`:''}`,5);if(g)pay(g);if(g>0)emit('good');for(const p of mine)if(p.rm===W.room&&R()<.6)p.joy=W.t+2+R();return;}K.turn('wheel',s.a);}
 /** which field stands under the pointer: the fields run clockwise from three o'clock, the pointer is at the top */
@@ -173,7 +188,7 @@ export function initCampus(){H=HO.H;K=KH;if(!H)return;names.push(...Object.keys(
   for(const s of SPOTS){const h=s.H||H,p=h.P(s.u,s.v,s.y);spots.push({k:s.k,x:p[0],y:p[1],z:p[2],a:h.a+(s.deg||0)*RAD});}
   for(const[k,u,v,y,n,o]of[[0,58.8,3.0,10.25,3],[0,53.9,13.4,10.25,2],[0,51.9,-24.6,10.25,2],[0,52.9,-41.2,10.25,2],[0,52.6,-50.9,10.25,3],[0,75.3,-42.1,6.65,3],[0,76.6,-47.6,6.65,2],[0,69.4,-37.3,10.25,2],[0,57.6,9.2,13.35,3],[0,52.4,3.4,13.35,2],[0,20.6,38.2,13.35,3],[0,12.6,46.0,13.35,2],[0,12.9,29.0,13.35,2],[0,54.2,34.4,13.35,2],[0,29.4,6.0,10.25,2],[0,71.2,15.2,10.25,3,1],[0,72.6,6.4,10.25,2,1],[0,84.4,-41.4,6.2,2,1],[1,7.5,15.7,6.2,3],[1,8.5,10.2,6.2,2]])posts.push({i:posts.length,k,u,v,y,n,out:o});
   hud.inner=inner;JOBS.push({id:'late',title:'Late for class',about:'Business school, Tongersestraat. The timetable by the entrance sends you through the whole building.',at:()=>NAV.out0},{id:'quiz',title:'First-year quiz',about:'Lecture hall of the business school, from nine to five. Right answers pay.',at:()=>NAV.out0});
-  on('busted',()=>{spin=null;});
+  law.find=find;law.leave=leave;on('busted',()=>{if(spin){spin=null;cam.script=null;}});
   const b0=hud.blips,ic={desk:'info',lift:'lift',coffee:'cup',vend:'cup',food:'pie',bar:'cup',wheel:'wheel',piano:'note',lectern:'flag',today:'flag'};
   hud.blips=all=>{const o=b0(all),put=(n,k,t,d)=>{const p=NAV[n];if(all||D2(p.x,p.z)<250)o.push({x:p.x,z:p.z,k,n:t,d,s:all?10:8});};put('out0','cap','School of Business and Economics','Maastricht University, Tongersestraat 53. The glass doors are open: walk in.');put('ko','cup','Kruithuis','The old powder store, now a bar. Come in.');
     if(W.room)for(const s of spots)if(ic[s.k]&&Math.abs(s.y-me.y)<1.6)o.push({x:s.x,z:s.z,k:ic[s.k],s:7,inn:1,n:''});return o;};
