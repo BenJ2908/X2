@@ -94,4 +94,8 @@ export function initBoats(){let px=20;for(let z=-880;z>-2900;z-=40){let b=null;f
 /** a spot in the widest open part of the river at z, off (-1..1) of the way towards its banks: [x, water height] */
 export function channel(z,off=0){let a=0,b=0;for(const s of spans(z,0))if(s[1]-s[0]>b-a){a=s[0];b=s[1];}const c=(a+b)/2;
   for(let q=off*(b-a)*.5;;q*=.6){const x=c+q;let ok=true;for(let k=0;k<8&&ok;k++)if(waterAt(x+Math.cos(k*.785)*10,z+Math.sin(k*.785)*10)===null)ok=false;if(ok||Math.abs(q)<1)return[x,waterAt(x,z)??0];}}
+/** a line for a small boat from x,z to the latitude z1: along the open water and through the middle of the arches */
+export function course(x,z,z1){const n=Math.max(2,Math.round(Math.abs(z1-z)/4)),P=[];let px=x;for(let i=1;i<=n;i++){const q=z+(z1-z)*i/n;let b=null,bc=1e9;for(const s of spans(q,0)){const w=s[1]-s[0];if(w<6)continue;const m=Math.min(w/2,17),t=cl(px,s[0]+m,s[1]-m),c=Math.abs(t-px)+(w<9?25:0);if(c<bc){bc=c;b=[t,s[0]+m,s[1]-m];}}if(!b)b=[px,px,px];px=b[0];P.push([b[0],q,b[1],b[2]]);}
+  for(let k=0;k<60;k++)for(let i=0;i<P.length-1;i++){const a=i?P[i-1][0]:x;P[i][0]=cl((a+P[i+1][0])/2,P[i][2],P[i][3]);}
+  return P.filter((p,i)=>i%2||i===P.length-1).map(p=>[p[0],p[1]]);}
 export function boatsUpdate(dt){const M=river.mid;for(const v of cars){if(v.ctl!=='river')continue;const t=M[v.ri];const nx=M[Math.max(0,Math.min(M.length-1,v.ri+v.rd))];const ox=v.rd>0?-15:15,tx=t[0]+ox,tz=t[1],d=Math.hypot(tx-v.x,tz-v.z);if(d<34){v.ri+=v.rd;if(v.ri<3||v.ri>M.length-4){v.rd=-v.rd;v.ri=cl(v.ri,4,M.length-5);}}const a=Math.atan2(-(tz-v.z),tx-v.x);v.st=cl(-wrap(a-v.a)*1.6,-1,1);v.thr=.75*(1-.5*Math.abs(v.st));}}

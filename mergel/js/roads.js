@@ -1,14 +1,14 @@
 // The street network as a graph: lane positions, routes (A*), random driving and walking paths.
 import {D,terrain} from './data.js';
 import {edgeAt,SINK} from './ground.js';
-import {SHUT} from './shut.js';
+import {SHUT,THIN} from './shut.js';
 export const R={};                 // adjacency etc.
 const DRV=new Uint8Array(16);for(let i=0;i<9;i++)DRV[i]=1;
 const WALKC=new Set([4,5,6,7,8,9,10,12,13,14,3,2]),BIKEC=new Set([3,4,5,6,7,8,11,2]);
 export const LIMIT=[27,24,14,14,13.5,9,5,10,5,4,3,5,4,2,5,20];      // metres per second by class
 export function initRoads(){const nE=D.e_n.length,nN=D.n_x.length;const c=new Uint32Array(nN+1);for(let e=0;e<nE;e++){c[D.e_a[e]+1]++;c[D.e_b[e]+1]++;}for(let i=0;i<nN;i++)c[i+1]+=c[i];const f=c.slice(),adj=new Int32Array(c[nN]);for(let e=0;e<nE;e++){adj[f[D.e_a[e]]++]=e+1;adj[f[D.e_b[e]]++]=-(e+1);}   // sign = direction leaving the node
   R.o=c;R.adj=adj;R.nx=i=>D.x0+D.n_x[i]*.1;R.nz=i=>-(D.y0+D.n_y[i]*.1);
-  R.drive=e=>DRV[D.e_c[e]]&&!(D.e_fl[e]&1)&&!SHUT.has(e);R.walk=e=>WALKC.has(D.e_c[e])&&!SHUT.has(e);R.bike=e=>BIKEC.has(D.e_c[e])&&!SHUT.has(e);
+  R.drive=e=>DRV[D.e_c[e]]&&!(D.e_fl[e]&1)&&!SHUT.has(e);R.walk=e=>WALKC.has(D.e_c[e])&&!SHUT.has(e);R.bike=e=>BIKEC.has(D.e_c[e])&&!SHUT.has(e);R.cart=e=>D.e_c[e]>1&&D.e_c[e]<15&&D.e_c[e]!==13&&D.e_c[e]!==12&&!SHUT.has(e)&&!THIN.has(e);
   // keep to the big connected part of the driving network, so nobody gets lost in a courtyard
   const comp=new Int32Array(nN).fill(-1),size=[];for(let s=0;s<nN;s++){if(comp[s]>=0)continue;const k=size.length;let q=[s],cnt=0;comp[s]=k;while(q.length){const n=q.pop();cnt++;for(let j=c[n];j<c[n+1];j++){const w=adj[j],e=Math.abs(w)-1;if(!R.drive(e))continue;const m=w>0?D.e_b[e]:D.e_a[e];if(comp[m]<0){comp[m]=k;q.push(m);}}}size.push(cnt);}
   let best=0;size.forEach((v,i)=>{if(v>size[best])best=i;});R.main=n=>comp[n]===best;
@@ -21,7 +21,7 @@ export{other,from};
 /** may you drive edge |w| in direction sign(w)? */
 export const okDir=(w)=>{const e=Math.abs(w)-1,o=D.e_one[e];return !o||(o>0)===(w>0);};
 /** lateral offset (to the right of travel) of the driving lane */
-export function laneOff(w,rnd=0){const e=Math.abs(w)-1,W=D.e_w[e]*.1,c=D.e_c[e];if(D.e_one[e]){if(W>6.2){const n=Math.max(1,Math.round(W/3.4)),k=Math.min(n-1,(rnd*n)|0);return(k+.5)*W/n-W/2;}return 0;}if(W<4.6)return Math.min(.75,W*.16);if(c===4&&W>=6.2)return Math.min(1.75,W/4);return Math.max(1.35,Math.min(W/4+.1,W/2-1.25));}
+export function laneOff(w,rnd=0){const e=Math.abs(w)-1,W=D.e_w[e]*.1,c=D.e_c[e];if(c>8)return D.e_one[e]?0:Math.min(.55,W*.12);if(D.e_one[e]){if(W>6.2){const n=Math.max(1,Math.round(W/3.4)),k=Math.min(n-1,(rnd*n)|0);return(k+.5)*W/n-W/2;}return 0;}if(W<4.6)return Math.min(.75,W*.16);if(c===4&&W>=6.2)return Math.min(1.75,W/4);return Math.max(1.35,Math.min(W/4+.1,W/2-1.25));}
 /** nearest point of the network. filter(e) -> bool. returns {e,s,d,x,z,y,dx,dz} */
 export function nearest(x,z,filter,r=60,y){let best=null,bd=r;R.each(x,z,r,e=>{if(!filter(e))return;const b0=best,d0=bd;let s0=0;for(let v=D.e_vo[e],b=D.e_vo[e+1];v<b-1;v++){const ax=D.x0+D.e_x[v]*.1,az=-(D.y0+D.e_y[v]*.1),bx=D.x0+D.e_x[v+1]*.1,bz=-(D.y0+D.e_y[v+1]*.1),dx=bx-ax,dz=bz-az,q=dx*dx+dz*dz||1e-6;let t=((x-ax)*dx+(z-az)*dz)/q;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+dx*t-x,az+dz*t-z),L=Math.sqrt(q);if(d<bd){bd=d;best={e,s:s0+t*L,d,x:ax+dx*t,z:az+dz*t,dx:dx/L,dz:dz/L};}s0+=L;}if(y!==undefined&&best!==b0){edgeAt(e,best.s,T0);const k=bd+Math.max(0,Math.abs(T0.y-y)-1.6)*7;if(k<d0||!b0&&k<r)bd=k;else{best=b0;bd=d0;}}});if(best){edgeAt(best.e,best.s,T0);best.y=T0.y;}return best;}
 /** append lane points of edge w between arc positions a..b (in travel direction) */
@@ -60,7 +60,7 @@ export function lane(r,rnd=.3){const e=r.edges,P=new Path(e[0],e[0]>0?r.A.s:D.e_
 class Heap{constructor(){this.a=[];}push(k,v){const a=this.a;a.push([k,v]);let i=a.length-1;while(i){const p=(i-1)>>1;if(a[p][0]<=k)break;a[i]=a[p];i=p;}a[i]=[k,v];}pop(){const a=this.a,t=a[0],l=a.pop();if(a.length){let i=0;for(;;){let c=i*2+1;if(c>=a.length)break;if(c+1<a.length&&a[c+1][0]<a[c][0])c++;if(a[c][0]>=l[0])break;a[i]=a[c];i=c;}a[i]=l;}return t;}}
 const COST=[.55,.6,.7,.75,.8,1.15,1.6,1.1,1.9,2.2,2.6,2.2,3,8,3,99];
 /** route between two points. mode 'drive' | 'walk'. returns {pts:[[x,z]..],edges:[signed ids],len} */
-export function route(ax,az,bx,bz,mode='drive',ay,by){const dr=mode==='drive',wl=mode==='wheels';const ok=dr?e=>R.drive(e)&&R.main(D.e_a[e]):wl?e=>D.e_c[e]!==15&&D.e_c[e]>1&&D.e_c[e]!==13&&D.e_c[e]!==12:e=>D.e_c[e]!==15&&D.e_c[e]>1;const cw=wl?e=>D.e_c[e]===10?1.7:D.e_c[e]===14?1.6:1:()=>1;const A=nearest(ax,az,ok,260,ay)||nearest(ax,az,ok,260),B=nearest(bx,bz,ok,260,by)||nearest(bx,bz,ok,260);if(!A||!B)return null;
+export function route(ax,az,bx,bz,mode='drive',ay,by){const dr=mode==='drive',wl=mode==='wheels';const ok=dr?e=>R.drive(e)&&R.main(D.e_a[e]):wl?R.cart:e=>D.e_c[e]!==15&&D.e_c[e]>1&&!SHUT.has(e);const cw=wl?e=>D.e_c[e]===10?1.7:D.e_c[e]===14?1.6:1:()=>1;const A=nearest(ax,az,ok,260,ay)||nearest(ax,az,ok,260),B=nearest(bx,bz,ok,260,by)||nearest(bx,bz,ok,260);if(!A||!B)return null;
   if(A.e===B.e&&(!dr||!D.e_one[A.e]||(D.e_one[A.e]>0)===(B.s>A.s)))return{pts:sub(A.e,A.s,B.s),edges:[B.s>=A.s?A.e+1:-(A.e+1)],len:Math.abs(A.s-B.s),A,B};
   const g=new Map(),pr=new Map(),H=new Heap(),h=n=>Math.hypot(R.nx(n)-B.x,R.nz(n)-B.z)*.55;const LA=D.e_len[A.e],LB=D.e_len[B.e],cA=dr?COST[D.e_c[A.e]]:1;const st=(n,c,w)=>{if(!(g.get(n)<=c)){g.set(n,c);pr.set(n,w);H.push(c+h(n),n);}};
   if(!dr||okDir(A.e+1))st(D.e_b[A.e],(LA-A.s)*cA,A.e+1);if(!dr||okDir(-(A.e+1)))st(D.e_a[A.e],A.s*cA,-(A.e+1));

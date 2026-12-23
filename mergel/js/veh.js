@@ -26,7 +26,7 @@ export function wakeParked(i){const[x,z,a]=cPos(i),n=carType(i),h=a+(hash(i,5)<.
 // ---- impulses. Yaw is counter-clockwise seen from above; a point at offset (ox,oz) moves with (vx+w*oz, vz-w*ox)
 function wallHit(v,ox,oz,nx,nz,e,mu){const s=v.s,px=v.vx+v.w*oz,pz=v.vz-v.w*ox,vn=px*nx+pz*nz;if(vn>=0)return 0;const c=oz*nx-ox*nz,j=-(1+e)*vn/(1/s.m+c*c/s.I);v.vx+=nx*j/s.m;v.vz+=nz*j/s.m;v.w+=c*j/s.I;
   const tx=-nz,tz=nx,vt=(v.vx+v.w*oz)*tx+(v.vz-v.w*ox)*tz,ct=oz*tx-ox*tz,jt=cl(-vt/(1/s.m+ct*ct/s.I),-mu*j,mu*j);v.vx+=tx*jt/s.m;v.vz+=tz*jt/s.m;v.w+=ct*jt/s.I*.6;return -vn;}
-export function hurt(v,dv,x,z,by){if(dv<2.4)return;const d=(dv-2)*(v.s.two?1.2:v.t==='truck'||v.t==='bus'?1.1:2.3)*(v.tough||1);v.hp-=d;if(v.hp<=0&&!v.dead){v.hp=0;v.dead=true;emit('wreck',v,by);}}
+export function hurt(v,dv,x,z,by){if(dv<2.4)return;const d=(dv-2)*(v.s.two?1.2:v.t==='truck'||v.t==='bus'?.9:v.t==='vlaaikar'?1.1:1.7)*(v.tough||1);v.hp-=d;if(v.min&&v.hp<v.min)v.hp=v.min;if(v.hp<=0&&!v.dead){v.hp=0;v.dead=true;emit('wreck',v,by);}}
 const MB={bench:60,bin:35,stopB:40,bollard:120,post:110,charger:90,board:60,tap:60,table:18,parasol:26,gate:70};
 function solids(v,vh){const s=v.s,R=s.cr;let hard=0;const c=Math.cos(v.a),q=-Math.sin(v.a);
   for(const o of s.cs){let px=v.x+c*o,pz=v.z+q*o;const n=contacts(px,pz,R,v.y,Math.min(1.5,s.H),.34,true);for(let k=0;k<n;k++){const kd=HIT.k[k],id=HIT.id[k],nx=HIT.nx[k],nz=HIT.nz[k],d=HIT.d[k];const sp=-(v.vx*nx+v.vz*nz);
