@@ -24,16 +24,16 @@ import {D2,spd,rel,pair,sees,facing} from './cast.js';
 import {m2,m3,m4,m5,m6,m7} from './acts.js';
 import {m8,m9,m10,m11,m12} from './acts2.js';
 // ---------------- 1. Late arrival
-const m1={id:'m1',title:'Late arrival',who:'Tant Fien',about:'Bring the vlaaikar from the station to the bakery.',pay:50,end:'Home, sort of',
+const m1={id:'m1',title:'Late arrival',who:'Tant Fien',about:'Bring Fien’s pie cart, the vlaaikar, from the station to the bakery.',pay:50,end:'Home, sort of',
  at:()=>POI.station,start:()=>[636,-904,2.6],
  async run(m){const F=POI.fien,cart0=free(630,-921,{r:1.3})||{x:630,z:-921};
   await m.move(643.2,-910.5,2.41);const v=m.veh('vlaaikar',cart0.x,cart0.z,1.9,{col:[.93,.90,.80],hb:1,tough:.4});
   const t=rail.trains[0],end=rail.stop+t.n*12.6,a=railAt(end+9,{}),b=railAt(end-30,{}),dx=a.x-b.x,dz=a.z-b.z,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,s=(nx*(628-a.x)+nz*(-893-a.z))>0?-1:1;Object.assign(t,{s:end-74,d:1,u:11.5,h:0,done:false});
   m.cut();me.idle=me.mode2='phone';W.hour=S.done.m1?W.hour:13.9;m.shot({from:[a.x+nx*s*4.4,a.y+3.1,a.z+nz*s*4.4],to:[a.x+nx*s*3.7,a.y+2.5,a.z+nz*s*3.7],at:[b.x-dx*.6-nx*s*7,b.y+7.5,b.z-dz*.6-nz*s*7],at2:[b.x-nx*s*2,b.y+4.6,b.z-nz*s*2],t:8,fov:52});fade(false,900);await m.say(null,'Maastricht, a little before two.',3.4);await m.say(null,'The 13:28 has arrived.',2.8);
   me.auto=[636,-904,.42];m.shot({from:[611.5,8.8,-895.2],to:[615,6.4,-896.6],at:[646,13.2,-909],at2:[644,9.8,-909],t:6,fov:60});
-  await m.say(FIEN,'Lou! Are you on that train?');m.shot({from:()=>[me.x-3.7,me.y+1.35,me.z+1.75],at:()=>[me.x,me.y+1.75,me.z],t:9,fov:50});await m.say(LOU,'I was. I’m outside. How did you know?');await m.say(FIEN,'It was late. Of course you were on it.');m.face(me,{d:1.9,side:.6});await m.say(FIEN,'Listen. My cart is by the station. The key is where the key always is.');await m.say(LOU,'In the ignition.');await m.say(FIEN,'Nobody steals a cart that smells of cherries. Bring it home, will you? There are two men in front of my shop, and they are not here for tart.');
+  await m.say(FIEN,'Lou! Are you on that train?');m.shot({from:()=>[me.x-3.7,me.y+1.35,me.z+1.75],at:()=>[me.x,me.y+1.75,me.z],t:9,fov:50});await m.say(LOU,'I was. I’m outside. How did you know?');await m.say(FIEN,'It was late. Of course you were on it.');me.auto=null;me.vx=me.vz=0;m.face(me,{d:1.9,side:.6});await m.say(FIEN,'Listen. My cart is by the station. The key is where the key always is.');await m.say(LOU,'In the ignition.');await m.say(FIEN,'Nobody steals a cart that smells of cherries. Bring it home, will you? There are two men in front of my shop, and they are not here for tart.');
   me.idle=me.mode2=null;m.endcut(Math.atan2(-(v.z-me.z),v.x-me.x));showKeys(16);
-  m.obj('Walk to the vlaaikar');m.follow(v,2.9,STAR,false);await m.until(()=>me.car===v||D2(v.x,v.z)<3.4);
+  m.obj('Walk to Fien’s pie cart, the vlaaikar');m.follow(v,2.9,STAR,false);await m.until(()=>me.car===v||D2(v.x,v.z)<3.4);
   await m.board(v,`Get in: ${how('enter')}`);m.guard(()=>v.dead,'The cart did not survive that. Fien would like a word.');showKeys(16);
   m.chat([FIEN,'Take the old bridge, the Sint Servaas. The new one is for lorries.'],[LOU,'Can I drive over it?'],[FIEN,'In that cart you can drive through a church.']);let said=0;
   const off=m.guard(()=>me.car!==v&&D2(v.x,v.z)>90,'You left the cart behind.');m.obj('Drive to Bakkerij Fien, over the Sint Servaasbrug');m.target(F.x,F.z,{r:4});

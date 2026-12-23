@@ -63,7 +63,7 @@ class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this
   async board(v,txt){this.obj(txt||`Get into the ${v.s.n}`);this.follow(v,v.s.H+.9,STAR,false);await this.until(()=>me.car===v);this.clear();}
   ped(look,x,z,a,o={}){const p=mkPed(x,o.y??floorAt(x,z,o.y0??1e3,.6).h,z,a,{look,keep:true,ai:'stand',...o});this.peds.push(p);return p;}
   freeP(p){const i=this.peds.indexOf(p);if(i>=0)this.peds.splice(i,1);p.keep=false;p.immune=false;p.think=null;toWalk(p);}
-  timer(s,label){this.time={t:W.t+s,s,label};}
+  timer(s,label){s=Math.round(s*(3-2*W.ease));this.time={t:W.t+s,s,label};}
   addTime(s){if(this.time)this.time.t+=s;}
   noTime(){this.time=null;meter(null);}
   async fade(f){await fade(true);try{await f();}finally{await new Promise(r=>setTimeout(r,60));fade(false);}if(this.dead)throw this.dead;}
@@ -86,10 +86,10 @@ class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this
     for(const g of this.guards)if(g.f()){this.fail(g.why);return;}
     for(let i=this.w.length-1;i>=0;i--){const w=this.w[i];if(!w)continue;let r;try{r=w.f(dt);}catch(e){console.error(e);r=true;}if(r){this.w.splice(i,1);w.res(r);}}}
   clean(){for(const f of this.off)f();for(const m of this.marks)unmark(m);this.clear();for(const v of this.ents){if(v.gone)continue;v.keep=v===me.car||v.mine;v.locked=false;v.noHit=false;v.tough=1;if(v.ctl==='foe'){v.ctl=null;}}for(const p of this.peds){p.keep=false;p.immune=false;p.think=null;p.fixed=false;if(p.ai==='stand'||p.ai==='goto'||p.ai==='cop')toWalk(p);}meter(null);sub(null,'');if(this.cutOn)this.endcut();me.freeze=false;me.mode2=null;law.off=false;law.cap=0;quiet();setTask('','');cam.script=null;}}
-/** start one. o.retry puts you back at its start */
-export async function run(def,o={}){if(cur)return false;const m=cur=new Ctx(def);hideCard();setTask(def.title,'');emit('mission','start',def);let ok=false,why='';
+/** start one. o.retry puts you back at its start. A story chapter gets a little easier every time it goes wrong */
+export async function run(def,o={}){if(cur)return false;const m=cur=new Ctx(def);W.ease=def.side?1:1-.06*Math.min(4,def.lost||0);hideCard();setTask(def.title,'');emit('mission','start',def);let ok=false,why='';
   try{if(o.retry&&def.start){const s=def.start();await fade(true);if(law.lv)setWanted(0);await m.move(s[0],s[1],s[2]??0);me.hp=100;fade(false);}await def.run(m);ok=true;}catch(e){if(e instanceof Fail)why=e.message;else{console.error(e);why='Something went wrong.';}}
-  m.dead=m.dead||new Fail('over');for(const w of m.w.splice(0))w.rej(m.dead);m.clean();cur=null;
+  m.dead=m.dead||new Fail('over');for(const w of m.w.splice(0))w.rej(m.dead);m.clean();cur=null;W.ease=1;def.lost=ok?0:(def.lost||0)+(why==='quit'?0:1);
   if(ok){S.done[def.id]=(S.done[def.id]||0)+1;if(def.pay)pay(def.pay);me.vlaai=Math.max(me.vlaai,3);emit('mission','done',def);if(!def.side||def.card)card(def.end||'Done!',def.title+(def.pay?`, ${eur(def.pay)}`:''),{t:4.2});save(true);def.after&&def.after();}
   else if(why!=='quit'){emit('mission','fail',def,why);S.st.lost++;if(!me.ko&&!respawning)card('Not quite',why,{bad:true,stay:true,btns:[['Try again',()=>run(def,{retry:true}),'go'],['Leave it',()=>{},'alt']]});else after=()=>card('Not quite',why,{bad:true,stay:true,btns:[['Try again',()=>run(def,{retry:true}),'go'],['Leave it',()=>{},'alt']]});}
   return ok;}

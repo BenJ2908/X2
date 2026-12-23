@@ -24,11 +24,11 @@ export function showKeys(t=14){keyT=W.t+t;}
 /** short lines at the side */
 export function toast(h,t=4.2){const d=toasts.find(o=>o.h===h);if(d){d.t=performance.now()+t*1000;return d;}const e=E('div','',h);$('toast').appendChild(e);const o={e,h,t:performance.now()+t*1000};toasts.push(o);if(toasts.length>4){toasts[0].e.remove();toasts.shift();}return o;}
 /** spoken line. name null = narration */
-export function sub(name,txt,col){const e=$('sub');e.innerHTML=txt?(name?`<b${col?` style="color:${col}"`:''}>${esc(name)}</b> `:'')+esc(txt):'';}
+export function sub(name,txt,col){const e=$('sub');e.innerHTML=txt?(name?`<b${col?` style="color:${col}"`:''}>${esc(name)}:</b> `:'')+esc(txt):'';}
 let cardT=0;export function card(title,p,o={}){const c=$('card');c.className=o.bad?'bad':'';c.innerHTML='';const d=E('div','',`<h2>${esc(title)}</h2>${p?`<p>${p}</p>`:''}`);if(o.btns){const b=E('div','btns');for(const[l,f,k]of o.btns){const q=E('button',k||'alt',esc(l));q.onclick=()=>{hideCard();f&&f();};b.appendChild(q);}d.appendChild(b);unlockMouse();}c.appendChild(d);c.hidden=false;cardT=o.stay?1e12:performance.now()+(o.t||3.6)*1000;return c;}
 export function hideCard(){$('card').hidden=true;cardT=0;}
 export function fade(on,ms=350){const f=$('fade');f.style.transitionDuration=ms+'ms';f.classList.toggle('on',on);return new Promise(r=>setTimeout(r,ms+20));}
-export function cutMode(on){$('hud').classList.toggle('cut',on);$('bars').classList.toggle('on',on);$('ctl').hidden=on||!shown;$('bubs').style.visibility=on?'hidden':'';}
+let cuts=0;export function cutMode(on){if(on&&!$('hud').classList.contains('cut'))cuts++;$('next').hidden=!on||cuts>2;if(on)$('next').textContent=(inp.kind==='touch'?'Tap':inp.kind==='pad'?'X button':'Enter')+' for the next line';$('hud').classList.toggle('cut',on);$('bars').classList.toggle('on',on);$('ctl').hidden=on||!shown;$('bubs').style.visibility=on?'hidden':'';}
 export function showHud(on){shown=on;$('hud').hidden=!on;$('ctl').hidden=!on;$('shade').classList.toggle('on',on);}
 export function setTask(title,txt){text($('tt'),title||'');const e=$('to');if(set(e,'t',txt||'')){e.textContent=txt||'';$('task').classList.remove('new');void e.offsetWidth;$('task').classList.add('new');}}
 export function meter(label,frac,bad){const m=$('meter');if(label===null){m.hidden=true;return;}m.hidden=false;text(m.firstChild,label);m.children[1].style.display=frac===undefined?'none':'';if(frac!==undefined)m.querySelector('u').style.transform=`scaleX(${cl(frac,0,1)})`;m.classList.toggle('bad',!!bad);}

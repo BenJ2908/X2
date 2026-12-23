@@ -69,7 +69,7 @@ export function playerUpdate(dt){if(me.busy)use(dt);else if(me.car){const v=me.c
       if(v.sink>2.4){leave(true);me.y=v.y+1.2;}}
   else foot(dt);fight(dt);me.regen=(me.regen||0)-dt;if(me.hp<100&&!me.ko&&W.t-(me.hurtT||-99)>7)me.hp=Math.min(me.hp<50?50:100,me.hp+4*dt);if(!me.car)anim(dt);}
 const hd=new T.Vector3();
-export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?72:60;if(cam.script){const s=cam.script(dt);if(s){c.position.set(s.x,s.y,s.z);hd.set(s.tx,s.ty,s.tz);c.up.set(0,1,0);c.lookAt(hd);fov=s.fov||fov;U.uFoc.value.w=0;finish(c,fov);return;}cam.script=null;cam.snap=true;}
+export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?72:60;W.shot=null;if(cam.script){const s=cam.script(dt);if(s){if(!me.hide)W.shot=[s.tx,s.tz];c.position.set(s.x,s.y,s.z);hd.set(s.tx,s.ty,s.tz);c.up.set(0,1,0);c.lookAt(hd);fov=s.fov||fov;U.uFoc.value.w=0;finish(c,fov);return;}cam.script=null;cam.snap=true;}
   const v=me.car;cam.yaw-=inp.lx;cam.pitch=cl(cam.pitch-(cam.inv?-1:1)*inp.ly,-1.15,.62);if(inp.lx||inp.ly)cam.idle=0;else cam.idle+=dt;if(pressed('cam'))cam.mode=(cam.mode+1)%3;
   let tx,ty,tz,d,off=0;if(v){const u=v.u||0,sp=Math.abs(u);if(cam.idle>(inp.kind==='kb'?1.1:.7)&&sp>1.2){const want=u<-2.5&&!v.s.boat?v.a+Math.PI:v.a-v.w*.10;cam.yaw=mixA(cam.yaw,want,1-Math.exp(-dt*Math.min(4.2,1.2+sp*.16)));cam.pitch+=((v.s.H>2.4?-.20:-.15)-v.pg*.0-cam.pitch)*(1-Math.exp(-dt*1.8));}
     d=[v.s.L*.95+2.9,v.s.L*1.5+5.2,0][cam.mode]*(por?1.12:1);d+=sp*.035;tx=v.x;ty=v.y+Math.max(1.15,v.s.H*.80);tz=v.z;fov+=Math.min(13,sp*.32);if(cam.mode===2){const q=Math.cos(v.a),s=Math.sin(v.a);tx+=q*v.s.L*.30;tz-=s*v.s.L*.30;ty=v.y+v.s.H*.92;}}

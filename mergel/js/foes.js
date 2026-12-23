@@ -22,13 +22,13 @@ export function steer(v,gx,gz,vt,dt,o={}){const u=v.u||0,da=wrap(Math.atan2(-(gz
   v.st=cl(st,-1,1);v.thr=vt>u+.4?1:u>vt+1.5?-1:0;v.hb=0;if(vt<=0){v.thr=u>.5?-1:0;v.hb=u<3?1:0;}if(v.revT>0){v.revT-=dt;v.thr=-1;v.st=cl(da*2,-1,1);}else if(vt>2&&Math.abs(u)<.9){v.stk=(v.stk||0)+dt;if(v.stk>1.1){v.stk=0;v.revT=1.0+Math.random()*.7;v.rt=0;}}else v.stk=0;}
 const list=new Set();
 /** let a car hunt the player */
-export function chase(v,o={}){Object.assign(v,{ctl:'foe',keep:true,rt:0,path:null,rest:0,hb:0,foe:{k:'chase',...o}});list.add(v);return v;}
+export function chase(v,o={}){Object.assign(v,{ctl:'foe',keep:true,rt:0,path:null,rest:0,hb:0,foe:{k:'chase',...o,top:(o.top||25)*W.ease}});list.add(v);return v;}
 /** how fast the corners of a line can be taken, braking included */
 function plan(P,top){const n=P.length,d=new Float32Array(n),v=new Float32Array(n).fill(top);for(let i=1;i<n;i++)d[i]=d[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
   for(let i=1;i<n-1;i++){let a=i,b=i;while(a>0&&d[i]-d[a]<6)a--;while(b<n-1&&d[b]-d[i]<6)b++;const t=Math.abs(wrap(Math.atan2(-(P[b][1]-P[i][1]),P[b][0]-P[i][0])-Math.atan2(-(P[i][1]-P[a][1]),P[i][0]-P[a][0])));v[i]=Math.min(top,Math.max(4.4,Math.sqrt(7*(d[b]-d[a])/2/Math.max(t,.001))));}
   for(let i=n-2;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+9*(d[i+1]-d[i])));return{d,v};}
 /** let a car run along a line of points and take corners as fast as it dares */
-export function run(v,pts,o={}){Object.assign(v,{ctl:'foe',keep:true,path:null,rest:0,hb:0,foe:{k:'run',pts,i:0,top:22,...o}});v.foe.plan=plan(pts,v.foe.top);list.add(v);return v;}
+export function run(v,pts,o={}){Object.assign(v,{ctl:'foe',keep:true,path:null,rest:0,hb:0,foe:{k:'run',pts,i:0,...o,top:(o.top||22)*W.ease}});v.foe.plan=plan(pts,v.foe.top);list.add(v);return v;}
 export const calm=v=>{list.delete(v);if(v.ctl==='foe'){v.ctl=null;v.thr=0;v.hb=1;}};
 /** a windscreen can only take so much cherry: after a few hits the driver stops */
 on('pie',(k,v)=>{const f=k==='car'&&v.ctl==='foe'&&v.foe;if(!f||f.k!=='chase')return;f.hits=(f.hits||0)+1;if(f.hits>=(f.give||3)){calm(v);v.given=true;emit('gaveup',v);}});

@@ -66,7 +66,7 @@ function brain(p,dt,pl){switch(p.ai){
       if(p.ai==='flee'){p.ft-=dt;if(p.ft<=0){p.ai='walk';p.flee=0;p.vt=1.2+rnd()*.5;}}
       else{ // let a passing car go first
         if(D.e_c[p.e]<9&&gd>1.2)for(const v of cars){if(v.u<2)continue;const dx=p.x-v.x,dz=p.z-v.z,d=dx*dx+dz*dz;if(d<150&&dx*v.vx+dz*v.vz>0&&d>4){vt=0;break;}}
-        if(pl&&!pl.car){const dx=pl.x-p.x,dz=pl.z-p.z,d=Math.hypot(dx,dz);if(d<4.5)p.hy=-wrap(p.a-Math.atan2(-dz,dx))*-1;else p.hy=undefined;if(d<.75){p.x-=dx/d*dt*1.6;p.z-=dz/d*dt*1.6;}}
+        if(pl&&!pl.car){const dx=pl.x-p.x,dz=pl.z-p.z,d=Math.hypot(dx,dz);if(d<4.5)p.hy=-wrap(p.a-Math.atan2(-dz,dx))*-1;else p.hy=undefined;if(d<.75){const k=Math.max(.58-d,dt*1.6)/(d||1);p.x-=dx*k;p.z-=dz*k;}}
         if(p.pause>0){p.pause-=dt;vt=0;}else if(rnd()<dt*.012)p.pause=2+rnd()*5;}
       p.v+=(vt-p.v)*Math.min(1,dt*(p.ai==='flee'?7:4));p.a=mixA(p.a,Math.atan2(-az,ax),Math.min(1,dt*7));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;break;}
   case'with':{const m=p.mate;if(!m||m.gone||m.ai!=='walk'){if(m&&m.ai==='flee')flee(p,m.fx,m.fz);else{p.ai='walk';p.vt=1.2;attach(p);}break;}const c=Math.cos(m.a),s=Math.sin(m.a),tx=m.x+s*.62*p.ls-c*.05+c*.6,tz=m.z+c*.62*p.ls+s*.05-s*.6,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);const vt=m.v<.2&&d<.75?0:cl(m.v+(d-.6)*1.3,0,2.6);p.v+=(vt-p.v)*Math.min(1,dt*5);if(d>.1&&p.v>.1)p.a=mixA(p.a,Math.atan2(-dz,dx),Math.min(1,dt*6));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;p.hy=m.v>.3?-.35*p.ls:undefined;break;}
@@ -77,7 +77,10 @@ function brain(p,dt,pl){switch(p.ai){
   case'stand':{p.v+=(0-p.v)*Math.min(1,dt*6);if(p.face)p.a=mixA(p.a,Math.atan2(-(p.face.z-p.z),p.face.x-p.x),Math.min(1,dt*5));break;}
   case'goto':{const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz);if(d<(p.gr||.5)){p.ai=p.then||'stand';p.v=0;p.onThere&&p.onThere(p);break;}p.v+=(cl(d*1.6,.7,p.vt||1.5)-p.v)*Math.min(1,dt*6);p.a=mixA(p.a,d>1.3?around(p,Math.atan2(-dz,dx),dt):Math.atan2(-dz,dx),Math.min(1,dt*8));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;break;}
 }}
-export function peopleUpdate(dt,q,pl,frame){const day=W.hour<5.5||W.hour>1.5&&W.hour<6?.25:W.hour<8||W.hour>22?.6:1,want=q.peds*day*(W.wet>.5?.6:1)*(pl.car&&pl.car.u>14?.5:1);
+/** in a scene nobody walks between the camera and the ones who talk: walkers wait at the edge, whoever is in the way when the picture changes is left out */
+function clearShot(){const s=W.shot;for(const p of peds){if(p.keep||p.think)continue;let d=9;if(s){const dx=s[0]-W.cx,dz=s[1]-W.cz,l=Math.hypot(dx,dz)||1,m=l>9?3.4:l+.9,t=Math.max(0,Math.min(m,((p.x-W.cx)*dx+(p.z-W.cz)*dz)/l));d=Math.hypot(p.x-W.cx-dx/l*t,p.z-W.cz-dz/l*t);}
+  if(d<1.05){p.hide=p.cutH=true;}else if(p.cutH){p.hide=p.cutH=false;}if(d<2.5&&p.ai==='walk')p.pause=Math.max(p.pause||0,.5);}}
+export function peopleUpdate(dt,q,pl,frame){if(W.shot||W.shot0)clearShot();W.shot0=!!W.shot;const day=W.hour<5.5||W.hour>1.5&&W.hour<6?.25:W.hour<8||W.hour>22?.6:1,want=q.peds*day*(W.wet>.5?.6:1)*(pl.car&&pl.car.u>14?.5:1);
   let n=0,ns=0;for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(!p)continue;if(!p.keep){const d=Math.hypot(p.x-W.px,p.z-W.pz);if(d>112||d>75&&!inView(p.x,p.z)){killPed(p);continue;}if(p.prop!==undefined&&p.ai==='sit'&&P.dead.has(p.prop)){flee(p,W.px,W.pz);}if(p.ai==='sit')ns++;else n++;}}
   tm-=dt;if(tm<=0){tm=.06;for(let k=0;k<4;k++){if(n<want*.68){if(spawnWalk())n++;}if(ns<want*.42&&spawnSeat())ns++;}}
   for(let i=0;i<peds.length;i++){const p=peds[i];const d=Math.hypot(p.x-W.cx,p.z-W.cz);p.d=d;const far=d>38,s=far?3:1;if(far&&(frame+i)%s)continue;const h=dt*s;if(p.think)p.think(p,h,pl);else brain(p,h,pl);if(p.gone)continue;if(p.ai!=='sit'&&p.ai!=='down'&&!p.fixed)physics(p,h,!far||p.ai==='flee'||p.think);if(d<70)anim(p,h,far);}}

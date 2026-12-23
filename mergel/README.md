@@ -31,6 +31,8 @@ Then open <http://localhost:8000>. It needs a browser with WebGL 2. Opening `ind
 | Throw a vlaai | pie | Q or right click | LB |
 | Map, jobs, settings | round map, menu button | M, T, Esc | |
 
+In a scene, a tap (or Enter) goes on to the next line. A chapter that goes wrong gets a little easier on every new try.
+
 The game saves by itself, in the browser you play in.
 
 ## How accurate is it?
