@@ -4,12 +4,15 @@ import {TEX} from './tex.js';
 export {T};
 const v=(x)=>({value:x}),V3=(a=0,b=0,c=0)=>v(new T.Vector3(a,b,c)),V4=(a=0,b=0,c=0,d=0)=>v(new T.Vector4(a,b,c,d));
 export const U={uSun:V3(0,1,0),uSunC:V3(),uSkyA:V3(),uGndA:V3(),uZen:V3(),uHor:V3(),uGlow:V3(),uFogP:V4(.00055,0,.012,.98),uEnv:V4(),uTime:v(0),uExpo:v(1),
- uShA:v(null),uShB:v(null),uShMA:v(new T.Matrix4()),uShMB:v(new T.Matrix4()),uShP:V4(),uSvf:v(null),uSvfR:V4(),uLm:v(null),uLmR:V4(),uGl:v(null),uGlR:V4(),uSurf:v(null),uFac:v(null),uNoise:v(null),uCloud:V4(.45,0,0,0),uEye:V3()};
+ uShA:v(null),uShB:v(null),uShMA:v(new T.Matrix4()),uShMB:v(new T.Matrix4()),uShP:V4(),uSvf:v(null),uSvfR:V4(),uLm:v(null),uLmR:V4(),uGl:v(null),uGlR:V4(),uSurf:v(null),uFac:v(null),uNoise:v(null),uCloud:V4(.45,0,0,0),uEye:V3(),uFoc:V4(),uFocD:v(0)};
 export const HEAD=`precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform vec3 cameraPosition;uniform float uTime;uniform vec4 uEnv;
 `;
 export const LIGHT=`
 uniform vec3 uSun,uSunC,uSkyA,uGndA,uZen,uHor,uGlow;uniform vec4 uFogP,uShP,uSvfR,uLmR,uGlR;uniform float uExpo;
+// whatever stands between the camera and the player (uFoc, radius w) becomes see-through
+uniform vec4 uFoc;uniform float uFocD;
+void peek(vec3 p){if(uFoc.w<=0.)return;vec3 q=p-cameraPosition,d=normalize(uFoc.xyz-cameraPosition);float t=dot(q,d);if(t<0.||t>uFocD)return;float r=length(q-d*t)/uFoc.w;if(r<1.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>mix(.14,1.,smoothstep(.5,1.,r)))discard;}
 uniform mat4 uShMA,uShMB;uniform sampler2DShadow uShA,uShB;uniform sampler2D uSvf,uLm,uGl,uNoise;
 vec3 lin(vec3 c){return c*c*(c*.305+.682)+c*.0125;}
 vec3 skyCol(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(h,.42));float s=max(dot(d,uSun),0.);float lo=exp(-h*4.5);c+=uGlow*(pow(s,5.)*.45*lo+pow(s,40.)*.7);return c;}
@@ -35,7 +38,7 @@ float svf(vec3 p,vec3 n,float hg){float s=texture(uSvf,((p.xz+n.xz*1.6)-uSvfR.xy
 vec3 lamps(vec3 p,vec3 n,float hg){vec2 q=((p.xz+n.xz*.9)-uLmR.xy)*uLmR.z;vec3 g=texture(uGl,((p.xz+n.xz*2.)-uGlR.xy)*uGlR.zw).rgb*.8*uEnv.w;float m=max(abs(q.x),abs(q.y));vec3 c=g;if(m<.5){c=mix(texture(uLm,q+.5).rgb*2.4,g,smoothstep(.40,.5,m));}
  float f=hg<0.?1.:exp(-max(hg-3.6,0.)*.42)*(.74+.26*n.y);return c*f;}
 vec3 lit(vec3 alb,vec3 n,vec3 p,float hg,float ao){if(hg<-15.)return alb*(vec3(.95,.80,.56)*(.62+.25*n.y)+lamps(p,n,0.)*.5);float nl=dot(n,uSun);float sh=nl>0.?shadow(p,n):0.;float sv=svf(p,n,hg)*ao;
- vec3 am=mix(uGndA,uSkyA,n.y*.5+.5)*(sv*.92+.08);vec3 bounce=uSunC*.055*(1.-n.y*.6)*sv;
+ vec3 am=mix(uGndA,uSkyA,n.y*.5+.5)*(sv*.8+.2);vec3 bounce=uSunC*(.055*(1.-n.y*.6)*sv+.088*(1.-sv));
  return alb*(uSunC*max(nl,0.)*sh+am+bounce+lamps(p,n,hg)*ao);}
 vec3 fogged(vec3 c,vec3 p){vec3 d=p-cameraPosition;float l=length(d);d/=max(l,1e-4);float hh=(1.-exp(-(p.y-cameraPosition.y)*uFogP.z))/max(abs((p.y-cameraPosition.y)*uFogP.z),1e-4);hh=abs(p.y-cameraPosition.y)<.5?1.:abs(hh)*1.;float f=1.-exp(-l*uFogP.x*clamp(hh*exp(-max(cameraPosition.y,0.)*uFogP.z*.35),.15,1.6));f=min(f*f*(.65+.35*f)+f*.12,uFogP.w);vec3 h=skyCol(normalize(vec3(d.x,max(d.y,0.)*.4+.015,d.z)));return mix(c,h,f);}
 vec3 tone(vec3 c){c*=uExpo;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
@@ -89,9 +92,9 @@ void main(){vec3 r=normalize(d);vec3 c=skyCol(r);float up=max(r.y,0.);
  o=vec4(tone(c)+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.008,1.);}`;
 // palette by sun height (sine): zenith, horizon, sun, ambient up, ambient down, glow, exposure
 const K=[
- [-.35,[.0045,.0085,.022],[.016,.022,.042],[.05,.07,.13],[.060,.080,.140],[.030,.034,.048],[0,0,0],1.30],
- [-.14,[.010,.018,.052],[.055,.052,.085],[.05,.06,.11],[.075,.092,.165],[.034,.036,.050],[.05,.025,.02],1.25],
- [-.03,[.045,.085,.235],[.50,.27,.20],[.30,.13,.08],[.17,.19,.31],[.07,.065,.07],[.75,.32,.12],1.10],
+ [-.35,[.0045,.0085,.022],[.016,.022,.042],[.05,.07,.13],[.145,.175,.262],[.074,.079,.100],[0,0,0],1.45],
+ [-.14,[.010,.018,.052],[.055,.052,.085],[.05,.06,.11],[.150,.173,.268],[.074,.076,.096],[.05,.025,.02],1.36],
+ [-.03,[.045,.085,.235],[.50,.27,.20],[.30,.13,.08],[.205,.225,.345],[.09,.083,.085],[.75,.32,.12],1.10],
  [.05,[.10,.19,.46],[.92,.52,.27],[2.2,1.0,.42],[.30,.33,.47],[.13,.11,.09],[1.1,.55,.22],.92],
  [.18,[.13,.28,.64],[.80,.70,.56],[3.2,2.1,1.22],[.42,.50,.68],[.20,.175,.14],[.75,.5,.28],.78],
  [.42,[.125,.30,.72],[.58,.70,.84],[3.75,3.1,2.35],[.50,.62,.86],[.25,.23,.19],[.45,.38,.28],.70],

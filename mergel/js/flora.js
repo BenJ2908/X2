@@ -31,7 +31,7 @@ function treeGeo(k,cards,seed,trunkN){const[h,cr,cb,sh]=KIND[k],r=rng(seed*77+k*
 const VS=`in vec3 position;in vec4 aN;in vec2 uv;in vec4 iA,iB;out vec3 vP,vN;out vec2 vU;out vec4 vC;out float vL;
 void main(){float c=cos(iA.w),s=sin(iA.w);vec3 p=position*iB.w;float sw=sin(uTime*1.3+iA.x*.3+position.y*.35)*.018+sin(uTime*2.9+iA.z*.5+position.x)*.009;p.xz+=sw*max(position.y-1.,0.)*(1.+uEnv.y);p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)+iA.xyz;vP=p;vN=vec3(aN.x*c+aN.z*s,aN.y,-aN.x*s+aN.z*c);vU=uv;vL=aN.w;vC=vec4(iB.rgb,position.y*iB.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const FS=`in vec3 vP,vN;in vec2 vU;in vec4 vC;in float vL;uniform sampler2D uLeaf;
-void main(){vec4 t=texture(uLeaf,vU);bool lf=vL>.5;if(lf&&t.a<.34)discard;vec3 n=normalize(vN);if(!lf&&!gl_FrontFacing)n=-n;vec3 c=lf?t.rgb*vC.rgb*1.7:t.rgb*vec3(.62,.56,.48);c=mix(c,vec3(.90,.92,.95),uEnv.z*(lf?.62*smoothstep(-.1,.7,n.y+t.g*.3):.15));
+void main(){vec4 t=texture(uLeaf,vU);bool lf=vL>.5;if(lf&&t.a<.34)discard;peek(vP);vec3 n=normalize(vN);if(!lf&&!gl_FrontFacing)n=-n;vec3 c=lf?t.rgb*vC.rgb*1.7:t.rgb*vec3(.62,.56,.48);c=mix(c,vec3(.90,.92,.95),uEnv.z*(lf?.62*smoothstep(-.1,.7,n.y+t.g*.3):.15));
  vec3 L=lin(c);vec3 V=normalize(cameraPosition-vP);float sh=shadow(vP,n);float nl=max(dot(n,uSun),0.);float tr=lf?pow(max(dot(-V,uSun),0.),3.)*.50+.09:0.;float sv=svf(vP,vec3(0.),vC.a);vec3 am=mix(uGndA,uSkyA,n.y*.5+.5)*(lf?.55+.45*n.y*.5+.2:1.)*sv;
  vec3 col=L*(uSunC*(nl*.82+tr)*sh+am+lamps(vP,vec3(0.),vC.a*.55));o=fin(col,vP);}`;
 export const flora={};

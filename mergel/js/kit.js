@@ -31,7 +31,7 @@ mat3 rotI(){float c=cos(iA.w),s=sin(iA.w);mat3 Y=mat3(c,0.,-s,0.,1.,0.,s,0.,c);f
 const PVS=`in vec3 position;in vec4 aN,aC;${IV}out vec3 vP,vN;out vec4 vC;out vec3 vT;out float vH;flat out vec2 vI;
 void main(){mat3 R=rotI();vec3 p=R*(position*iC.z)+iA.xyz;vP=p;vN=R*aN.xyz;vC=aC;vT=iB.rgb;vH=position.y*iC.z;vI=vec2(iB.w,iC.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const PFS=`in vec3 vP,vN;in vec4 vC;in vec3 vT;in float vH;flat in vec2 vI;
-void main(){vec3 n=normalize(vN);int k=int(vC.a*15.94+.5);vec3 c=vC.rgb;vec3 V=normalize(cameraPosition-vP);if(k==1||k==6)c=vT*(c*2.);float LV=vI.x<0.?uEnv.w:vI.x;if(k==7){o=fin(lin(vT)*(.6+4.*LV),vP);return;}if(k==4){vec3 e=lin(c)*mix(.35,7.,LV);if(LV<.05)e=lit(lin(c),n,vP,vH,1.);o=fin(e,vP);return;}
+void main(){peek(vP);vec3 n=normalize(vN);int k=int(vC.a*15.94+.5);vec3 c=vC.rgb;vec3 V=normalize(cameraPosition-vP);if(k==1||k==6)c=vT*(c*2.);float LV=vI.x<0.?uEnv.w:vI.x;if(k==7){o=fin(lin(vT)*(.6+4.*LV),vP);return;}if(k==4){vec3 e=lin(c)*mix(.35,7.,LV);if(LV<.05)e=lit(lin(c),n,vP,vH,1.);o=fin(e,vP);return;}
  float sn=uEnv.z*smoothstep(.45,.85,n.y)*(k==3?.4:1.);c=mix(c,vec3(.90,.92,.95),sn);float hg=vI.y>.5?-20.:vH;vec3 col=lit(lin(c),n,vP,hg,1.);
  if(k>=1&&k<=3||k==5){vec3 R=reflect(-V,n);float nv=max(dot(n,V),0.);float f0=k==3?.09:k==5?.35:.045;float f=f0+(1.-f0)*pow(1.-nv,k==3?4.:5.)*(k==2?.5:.85);vec3 e=R.y>0.?skyCol(R)*mix(.45,1.,smoothstep(0.,.35,R.y)):uGndA*(1.2+R.y);float so=vI.y>.5?.25:svf(vP,n,2.);e*=so;if(k==5)e*=lin(c)*1.6+.1;col=mix(col,e,f*(1.-sn));float sp=pow(max(dot(R,uSun),0.),k==5?40.:220.)*(k==5?.5:2.2);if(vI.y<.5&&sp>.004)col+=uSunC*sp*shadow(vP,n)*(1.-sn);col+=lamps(vP+R*1.5,n,1.)*f*1.3;}
  o=fin(col,vP);}`;

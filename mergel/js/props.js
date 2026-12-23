@@ -93,7 +93,7 @@ export function phase(c,g,t){const u=((t+c*3.7+(g?13:0))%26+26)%26;return u<10?2
 /** every frame: lamp light, glows, signal lights */
 export function propsFrame(x,z,t,q){
   const on=U.uEnv.value.w,LR=(G.lmR||80)+14;
-  if(on>.02)lg.each(x,z,q.glow,i=>{const px=D.x0+D.l_x[i]*.1,pz=-(D.y0+D.l_y[i]*.1),d=(px-x)**2+(pz-z)**2;if(d>q.glow*q.glow||P.dead.has('l'+i))return;const k=D.l_k[i],a=D.l_a[i]/256*Math.PI*2;const w=k===0?[1.0,.60,.27]:k===1?[1.0,.74,.44]:[1.0,.70,.38];const e=k===0?0:k===1?.72:1.75,lx=px+Math.cos(a)*e,lz=pz-Math.sin(a)*e;const f=.42*on;if(d<LR*LR)lights.add(lx,lz,k===2?16:k===1?12:10.5,w[0]*f,w[1]*f,w[2]*f);const h=k===0?3.65:k===1?5:8.75;glows.add(lx,terrain(px,pz)+h,lz,k===2?1.1:.85,w[0]*on*.9,w[1]*on*.9,w[2]*on*.9);});
+  if(on>.02)lg.each(x,z,q.glow,i=>{const px=D.x0+D.l_x[i]*.1,pz=-(D.y0+D.l_y[i]*.1),d=(px-x)**2+(pz-z)**2;if(d>q.glow*q.glow||P.dead.has('l'+i))return;const k=D.l_k[i],a=D.l_a[i]/256*Math.PI*2;const w=k===0?[1.0,.60,.27]:k===1?[1.0,.74,.44]:[1.0,.70,.38];const e=k===0?0:k===1?.72:1.75,lx=px+Math.cos(a)*e,lz=pz-Math.sin(a)*e;const f=.46*on;if(d<LR*LR)lights.add(lx,lz,k===2?19:k===1?14.5:13,w[0]*f,w[1]*f,w[2]*f);const h=k===0?3.65:k===1?5:8.75;glows.add(lx,terrain(px,pz)+h,lz,k===2?1.1:.85,w[0]*on*.9,w[1]*on*.9,w[2]*on*.9);});
   const D_=I.dot;D_.begin();for(const s of sp){const d=(s.x-x)**2+(s.z-z)**2;if(d>q.lamp*q.lamp)continue;const p=phase(s.c,s.g,t),k=2-p;const ca=Math.cos(s.a),sa=Math.sin(s.a),y=s.y+2.45+(p===0?2:p===1?1:0)*.29;const c=p===0?[1,.08,.05]:p===1?[1,.52,.06]:[.12,1,.42];D_.add(s.x+ca*.095,y,s.z-sa*.095,s.a,c[0],c[1],c[2],1,0,0,.088);glows.add(s.x+ca*.12,y,s.z-sa*.12,.42,c[0]*.5,c[1]*.5,c[2]*.5);}
   if(P.extraDots)P.extraDots(D_);D_.end();
 }

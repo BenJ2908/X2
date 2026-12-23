@@ -88,7 +88,7 @@ void main(){vec3 n=normalize(vN);int b=vA.x;vec2 m;vec3 V=cameraPosition-vP;floa
  // snow and wet
  float up=clamp(N0.y,0.,1.);float sn=uEnv.z*smoothstep(.25,.75,up)*smoothstep(.25,.5,big+uEnv.z*.4);c=mix(c,vec3(.90,.92,.96),sn);c*=1.-.28*uEnv.y*(1.-sn)*(.4+.6*up);
  vec3 col=lit(lin(c)*(1.-gl),n,vP,hg,ao)+emi;if(vA.y==250)col=vec3(5.,4.6,3.8);if(vA.y==251)col=lin(tint)*mix(1.,6.,uEnv.w);
- if(uEnv.y>.01&&up>.3){vec3 R=reflect(-V,n);col+=skyCol(R)*uEnv.y*(.03+.5*pow(1.-max(dot(n,V),0.),5.));}
+ if(uEnv.y>.01&&up>.3){vec3 R=reflect(-V,n);col+=skyCol(R)*uEnv.y*(.03+.26*pow(1.-max(dot(n,V),0.),5.));}
  o=fin(col,vP);}`;
 export const uCloudH={value:20};
 let cm=null,dm=null;

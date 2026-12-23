@@ -1,6 +1,6 @@
 // Lou: walking, jumping, swimming, getting in and out of things, and the camera behind it all.
 import {D,terrain} from './data.js';
-import {G,T} from './gfx.js';
+import {G,T,U} from './gfx.js';
 import {floorAt,waterAt,surfAt} from './ground.js';
 import {contacts,HIT,ray,insideBuilding} from './phys.js';
 import {cars,mk,wakeParked,nearVeh,VT,inVeh} from './veh.js';
@@ -66,7 +66,7 @@ export function playerUpdate(dt){if(me.busy)use(dt);else if(me.car){const v=me.c
       if(v.sink>2.4){leave(true);me.y=v.y+1.2;}}
   else foot(dt);fight(dt);me.regen=(me.regen||0)-dt;if(me.hp<100&&!me.ko&&W.t-(me.hurtT||-99)>7)me.hp=Math.min(me.hp<50?50:100,me.hp+4*dt);if(!me.car)anim(dt);}
 const hd=new T.Vector3();
-export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?72:60;if(cam.script){const s=cam.script(dt);if(s){c.position.set(s.x,s.y,s.z);hd.set(s.tx,s.ty,s.tz);c.up.set(0,1,0);c.lookAt(hd);fov=s.fov||fov;finish(c,fov);return;}cam.script=null;cam.snap=true;}
+export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?72:60;if(cam.script){const s=cam.script(dt);if(s){c.position.set(s.x,s.y,s.z);hd.set(s.tx,s.ty,s.tz);c.up.set(0,1,0);c.lookAt(hd);fov=s.fov||fov;U.uFoc.value.w=0;finish(c,fov);return;}cam.script=null;cam.snap=true;}
   const v=me.car;cam.yaw-=inp.lx;cam.pitch=cl(cam.pitch-(cam.inv?-1:1)*inp.ly,-1.15,.62);if(inp.lx||inp.ly)cam.idle=0;else cam.idle+=dt;if(pressed('cam'))cam.mode=(cam.mode+1)%3;
   let tx,ty,tz,d,off=0;if(v){const u=v.u||0,sp=Math.abs(u);if(cam.idle>(inp.kind==='kb'?1.1:.7)&&sp>1.2){const want=u<-2.5&&!v.s.boat?v.a+Math.PI:v.a-v.w*.10;cam.yaw=mixA(cam.yaw,want,1-Math.exp(-dt*Math.min(4.2,1.2+sp*.16)));cam.pitch+=((v.s.H>2.4?-.20:-.15)-v.pg*.0-cam.pitch)*(1-Math.exp(-dt*1.8));}
     d=[v.s.L*.95+2.9,v.s.L*1.5+5.2,0][cam.mode]*(por?1.12:1);d+=sp*.035;tx=v.x;ty=v.y+Math.max(1.15,v.s.H*.80);tz=v.z;fov+=Math.min(13,sp*.32);if(cam.mode===2){const q=Math.cos(v.a),s=Math.sin(v.a);tx+=q*v.s.L*.30;tz-=s*v.s.L*.30;ty=v.y+v.s.H*.92;}}
@@ -76,6 +76,7 @@ export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?7
   let D_=d;if(D_>0){for(const[o,q]of[[0,0],[.28,0],[-.28,0]]){const sx=Math.sin(cam.yaw)*o,sz=Math.cos(cam.yaw)*o,t=ray(ax+sx,ay,az+sz,ax+sx-fx*d,ay-fy*d,az+sz-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
     for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
   cam.d+=(D_-cam.d)*(cam.snap?1:1-Math.exp(-dt*(D_<cam.d?26:4.5)));cam.snap=false;let sx=0,sy=0;if(cam.shake>.002){sx=(Math.random()-.5)*cam.shake*.5;sy=(Math.random()-.5)*cam.shake*.5;cam.shake*=Math.exp(-dt*7);}
-  c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);c.lookAt(hd);finish(c,fov);}
+  c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);
+  {const L=cam.d-(v?v.s.L*.5+.5:.55);U.uFoc.value.set(ax,ay-(v?0:.3),az,L>.3?v?Math.max(1.1,v.s.W*.65):.75:0);U.uFocD.value=L;}c.lookAt(hd);finish(c,fov);}
 const dir=new T.Vector3();
 function finish(c,fov){cam.fov+=(fov-cam.fov)*.12;if(Math.abs(c.fov-cam.fov)>.02){c.fov=cam.fov;c.updateProjectionMatrix();}c.updateMatrixWorld();c.getWorldDirection(dir);W.cx=c.position.x;W.cy=c.position.y;W.cz=c.position.z;const l=Math.hypot(dir.x,dir.z)||1;W.cdx=dir.x/l;W.cdz=dir.z/l;W.fovk=Math.tan(cam.fov*Math.PI/360)*c.aspect*1.05/Math.max(.35,l)+.05;}
