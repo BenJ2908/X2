@@ -81,8 +81,21 @@ function solve(a){bone(0,a[1],a[3],a[2],a[23],a[0],0);bone(1,-a[4],a[6],a[5],0,0
 const Q=new Float32Array(NJ);
 /** phone at the ear (text = 0) or held in front with both hands (1) */
 export function holdPhone(a,text){if(text){a[9]=a[12]=.19;a[10]=a[13]=.10;a[11]=a[14]=1.62;a[24]=a[25]=.63;}else{a[12]=1.26;a[13]=0;a[14]=2.52;a[25]=.52;}}
+/** things people do on a chair: added to the sitting legs. t = seconds, d = different for everybody */
+const SITS={
+  write(a,t,d,s){a[4]=.26;a[7]=.40+.05*s(t*.7+d);a[8]=.12*s(t*.31+d);a[9]=.62;a[12]=.70;a[11]=1.02;a[14]=1.02+.05*s(t*6+d);a[24]=.55;a[25]=.42+.05*s(t*5.3);},
+  laptop(a,t,d,s){a[4]=.12;a[7]=.16+.03*s(t*.5+d);a[8]=.06*s(t*.4+d);a[9]=.66;a[12]=.66;a[11]=.98+.02*s(t*11+d);a[14]=.98+.02*s(t*13+d);a[24]=a[25]=.30;},
+  listen(a,t,d,s){a[4]=-.10;a[9]=a[12]=.30;a[11]=a[14]=1.12;a[24]=a[25]=.55;a[7]=.02+.04*s(t*.45+d);a[8]=.10*s(t*.23+d);},
+  chat(a,t,d,s){a[4]=.02+.03*s(t*.8+d);a[9]=.45+.16*s(t*1.7+d);a[11]=1.15+.40*s(t*2.3+d);a[12]=.45+.14*s(t*2.1+d+1);a[14]=1.15+.38*s(t*1.9+d+2);a[8]=.55*s(t*.43+d);a[7]=.06*s(t*2.6);},
+  eat(a,t,d,s,mx){const k=mx(0,s(t*1.25+d))**2;a[4]=.20;a[7]=.30-.12*k;a[9]=.60;a[11]=1.0;a[24]=.4;a[12]=.62+.42*k;a[14]=1.0+1.22*k;a[25]=.42;a[8]=.18*s(t*.3+d);},
+  drink(a,t,d,s,mx){const k=mx(0,s(t*.45+d)*1.8-.8);a[4]=.06-.06*k;a[7]=.08-.22*k;a[9]=.55;a[11]=1.05;a[24]=.35;a[12]=.62+.55*k;a[14]=.95+1.20*k;a[25]=.36;a[8]=.35*s(t*.37+d)*(1-k);},
+  sitphone(a,t,d,s){holdPhone(a,1);a[4]=.10;a[7]=.50;a[8]=.05*s(t*.3+d);},
+  play(a,t,d,s){a[4]=.12+.04*s(t*1.1);a[7]=.22;a[9]=.72+.05*s(t*7);a[12]=.72+.05*s(t*7+1.7);a[11]=.80+.12*s(t*7+.6);a[14]=.80+.12*s(t*7+2.4);a[10]=.10+.12*s(t*1.3);a[13]=.10+.12*s(t*1.7+1);a[8]=.2*s(t*.5);},
+  sitcheer(a,t,d,s){a[4]=-.04;a[9]=a[12]=.3;a[10]=a[13]=2.5+.2*s(t*8+d);a[11]=a[14]=.4;a[8]=.2*s(t*2+d);},
+  clap(a,t,d,s){const k=s(t*11+d);a[4]=-.02;a[9]=a[12]=.62;a[11]=a[14]=1.45;a[24]=a[25]=.50+.18*k;a[8]=.1*s(t+d);}};
 /** target joint angles for a way of moving. t = seconds, ph = step phase */
 export function pose(mode,o,out=Q){const a=out;a.fill(0);const t=o.t||0,ph=o.ph||0,v=o.v||0,s=Math.sin,c=Math.cos,mx=Math.max;a[10]=.07;a[13]=.07;a[16]=a[20]=.015;
+  if(SITS[mode]){const d=o.sd||0;a[0]=-.47;a[15]=a[19]=1.52;a[17]=a[21]=1.48;a[16]=a[20]=.10+.05*s(d*3);SITS[mode](a,t,d,s,mx);return a;}
   switch(mode){
     case'walk':case'run':{const r=Math.min(1,mx(0,(v-2.2)/2.6)),k=Math.min(1,v/1.1),A_=(.44+.42*r)*k,K=(.95+.75*r)*k,sn=s(ph),cn=c(ph);a[15]=A_*sn+.10*r;a[19]=-A_*sn+.10*r;const f=x=>Math.pow(mx(0,x),1.15);a[17]=.07+.10*r+K*f(c(ph-.25));a[21]=.07+.10*r+K*f(-c(ph-.25));a[18]=-.25*A_*s(ph+.6)+.05;a[22]=.25*A_*s(ph+.6)+.05;a[9]=-(.62+.35*r)*A_*sn;a[12]=(.62+.35*r)*A_*sn;a[11]=.18+1.25*r+.18*mx(0,-sn)*k;a[14]=.18+1.25*r+.18*mx(0,sn)*k;a[0]=-.018*k-.03*r+(.016+.03*r)*c(ph*2)*k*-1;a[2]=-.09*sn*k;a[5]=.16*sn*k;a[4]=.03+.17*r;a[7]=-.02-.12*r;a[3]=.03*cn*k;a[10]=a[13]=.08+.10*r;break;}
     case'idle':a[4]=.015*s(t*1.6);a[0]=-.004+.003*s(t*1.6);a[9]=.04+.02*s(t*1.1);a[12]=.03;a[11]=.16;a[14]=.18;a[8]=.35*s(t*.37+(o.sd||0))*s(t*.21);a[3]=.02*s(t*.3);a[16]=.06;a[20]=.06;a[17]=.03;a[21]=.03;break;

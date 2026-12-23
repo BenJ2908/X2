@@ -9,6 +9,7 @@ import {initProps,propsUpdate,propsFrame,P} from './props.js';
 import {initDetail,detailUpdate,detailLights} from './detail.js';
 import {claimDecks,initLandmarks,landmarkLights} from './landmarks.js';
 import {buildSbe} from './sbe.js';
+import {buildRooms} from './sberooms.js';
 import {initPhys} from './phys.js';
 import {initRoads} from './roads.js';
 import {initPlaces} from './places.js';
@@ -22,7 +23,7 @@ export async function loadWorld(canvas,q,o,prog){let got=0;const step=async(p,k)
   const[,sk]=await Promise.all([loadCity(add),fetchBytes('data/sky.webp',add)]);await step(.56,'unpack');
   initPlaces();G.box=D.box;initGfx(canvas,q);await step(.58,'paint');bakeTextures(G.r,q.tex,q.tex/2,q.aniso);U.uSurf.value=TEX.surf;U.uFac.value=TEX.fac;U.uNoise.value=TEX.noise;
   const url=URL.createObjectURL(sk),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('sky map'));i.src=url;});const st=new T.Texture(im);st.flipY=false;st.generateMipmaps=false;st.minFilter=T.LinearFilter;st.needsUpdate=true;U.uSvf.value=st;U.uSvfR.value.set(D.box[0],-D.box[3],1/(D.box[2]-D.box[0]),1/(D.box[3]-D.box[1]));
-  await step(.62,'ground');GR.initGround(GR.farMap());await step(.67,'water');GR.initWater();claimDecks();await step(.69,'bridges');GR.initDecks();await step(.74,'marks');initLandmarks();buildSbe();setSky();
+  await step(.62,'ground');GR.initGround(GR.farMap());await step(.67,'water');GR.initWater();claimDecks();await step(.69,'bridges');GR.initDecks();await step(.74,'marks');initLandmarks();buildSbe();buildRooms();setSky();
   for(let i=0;i<D.l_x.length;i++){const x=D.x0+D.l_x[i]*.1,z=-(D.y0+D.l_y[i]*.1),f=GR.floorAt(x,z,1e3,.6);if(f.deck&&f.deck.lev>0&&f.h-terrain(x,z)>.8)P.dead.add('l'+i);}   // lamps that would stick through a bridge
   const lam=[];for(let i=0;i<D.l_x.length;i++)if(!P.dead.has('l'+i))lam.push([D.x0+D.l_x[i]*.1,-(D.y0+D.l_y[i]*.1),D.l_k[i]===2?15:11,1.0,.62,.30]);bakeLampMap(lam);
   await step(.76,'trees');q.trees=flora;initFlora(q,o.winter?0:.3,!!o.winter);initProps(q);initDetail();planFair(o.winter);initFair();await step(.81,'walls');initPhys();await step(.84,'streets');initRoads();

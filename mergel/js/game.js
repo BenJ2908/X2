@@ -27,7 +27,7 @@ export const hasSave=()=>{const s=LS('mergel.save');return s&&s.v===1?s:null;};
 export const carry=()=>{save(true);return{set:SET,save:hasSave()};};
 export const carryIn=d=>{const s=d&&d.save,o=hasSave();if(s&&s.v===1&&(!o||(o.st?.t||0)<=(s.st?.t||0)))LS('mergel.save',s);if(d&&d.set)LS('mergel.set',d.set);};
 export function setState(s){S=Object.assign(FRESH(),s);S.st=Object.assign(FRESH().st,s.st||{});me.vlaai=S.vlaai;me.pop=S.pop;cash(S.money);}
-export function save(quiet){if(!G_.live)return;if(!cur||cur.def.side){if(!me.car&&!me.swim&&!me.ko&&me.air<.1){S.x=me.x;S.z=me.z;S.a=me.a;}else if(me.car&&!me.car.s.boat){const n=nearest(me.x,me.z,e=>D.e_c[e]>4&&D.e_c[e]<11,80);if(n){S.x=n.x;S.z=n.z;}}}S.hour=W.hour;S.vlaai=me.vlaai;S.pop=me.pop;LS('mergel.save',S);if(!quiet)toast('Saved.');}
+export function save(quiet){if(!G_.live)return;if(!cur||cur.def.side){if(!me.car&&!me.swim&&!me.ko&&me.air<.1){S.x=me.x;S.z=me.z;S.a=me.a;S.y=me.y;}else if(me.car&&!me.car.s.boat){const n=nearest(me.x,me.z,e=>D.e_c[e]>4&&D.e_c[e]<11,80);if(n){S.x=n.x;S.z=n.z;delete S.y;}}}S.hour=W.hour;S.vlaai=me.vlaai;S.pop=me.pop;LS('mergel.save',S);if(!quiet)toast('Saved.');}
 export const G_={live:false,q:null};
 export function pay(n,why){S.money=Math.max(0,S.money+n);cash(S.money);if(why)toast(`<b>${n>=0?'+':'−'} ${eur(Math.abs(n))}</b> ${why}`);if(n>0)emit('coin');}
 // ---------------- the script engine
@@ -51,7 +51,7 @@ class Ctx{constructor(def){this.def=def;this.w=[];this.ents=[];this.peds=[];this
   async say(who,txt,hold,k){if(k===undefined)this.ck=(this.ck||0)+1;else if(k!==this.ck)return;sub(who&&who[0],txt,who&&who[1]);emit('voice',who,txt);const t=W.t+(hold||1.1+txt.length*.052),t0=W.t;let sk=false;await this.until(()=>W.t>t||k!==undefined&&k!==this.ck||(W.t>t0+.25&&(pressed('skip')||pressed('use')||pressed('jump')&&this.cutOn||(pressed('hit')||pressed('tap'))&&this.cutOn)&&(sk=true)));if(k!==undefined&&k!==this.ck)return;sub(null,'');if(sk){emit('hush');await this.wait(.05);}}
   /** lines while the game goes on */
   chat(...l){const k=this.ck=(this.ck||0)+1;(async()=>{for(const[w,t]of l){if(this.ck!==k)return;await this.say(w,t,undefined,k);}})().catch(()=>{});}
-  target(x,z,o={}){this.clear();const y=o.y??floorAt(x,z,o.y0??1e3,.6).h;const m=mark({x,y,z,r:o.r??2.4,c:o.c||STAR,arrow:o.arrow,h:o.h});this.mk=m;hud.task={x,y,z,up:o.up,noRoute:o.noRoute};return m;}
+  target(x,z,o={}){this.clear();const y=o.y??floorAt(x,z,o.y0??1e3,.6).h;const m=mark({x,y,z,r:o.r??2.4,c:o.c||STAR,arrow:o.arrow,h:o.h});this.mk=m;hud.task={x,y,z,up:o.up,noRoute:o.noRoute,inn:o.inn};return m;}
   follow(o,up=2.6,c=STAR,noRoute=true){this.clear();const m=mark({x:o.x,y:o.y,z:o.z,r:0,c,arrow:up});this.mk=m;m.o=o;hud.task={x:o.x,y:o.y,z:o.z,up:up+1,noRoute,o};return m;}
   clear(){if(this.mk){unmark(this.mk);this.mk=null;}hud.task=null;}
   extra(o){const m=mark(o);this.marks.push(m);return m;}

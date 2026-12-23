@@ -101,3 +101,7 @@ export const beam=(l=6)=>()=>{const p=P();p.box(0,.0,0,l,.05,.42,[.66,.49,.30,2]
 export const halo=(r=.95)=>()=>{const p=P(),n=30,W=.20;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,F=(q,R,y)=>[Math.cos(q)*R,y,-Math.sin(q)*R],w=[.66,.49,.30,2];p.q(F(a,r-W,0),F(b,r-W,0),F(b,r+W,0),F(a,r+W,0),w);p.q(F(a,r+W,0),F(a,r-W,0),F(b,r-W,0),F(b,r+W,0),w);p.q(F(a,r+W,0),F(b,r+W,0),F(b,r+W,.14),F(a,r+W,.14),BLK);p.q(F(b,r-W,0),F(a,r-W,0),F(a,r-W,.14),F(b,r-W,.14),BLK);p.q(F(a,r+W,.14),F(b,r+W,.14),F(b,r-W,.14),F(a,r-W,.14),BLK);if(i%3===0){const m=F(a,r,-.006),e=.045;p.q([m[0]-e,m[1],m[2]-e],[m[0]+e,m[1],m[2]-e],[m[0]+e,m[1],m[2]+e],[m[0]-e,m[1],m[2]+e],[1,.92,.76,4]);}}for(const a of[.5,2.6,4.7])p.tube([Math.cos(a)*r,.12,Math.sin(a)*r],[Math.cos(a)*r*.6,2.2,Math.sin(a)*r*.6],.005,.005,3,BLK);return p.geo();};
 /** black loudspeaker or screen, tilted, back at -x */
 export const speaker=()=>{const p=P();p.push(0,0,0,0,0,-.35);p.box(0,0,0,.30,.62,.42,BLK);p.box(.152,.06,0,.004,.50,.34,[.16,.16,.17,0]);p.pop();return p.geo();};
+// where a piece touches the floor: half length, half width, -, softness, strength of the shadow below it
+for(const[f,q]of[[chair,[.17,.17,0,.13,.30]],[bistro,[.17,.17,0,.12,.30]],[stool,[.15,.15,0,.12,.30]],[drum,[.13,.13,0,.1,.32]]])f.foot=q;
+// how much higher or lower than an ordinary chair you sit
+stool.dh=.29;drum.dh=.04;lounge.dh=-.05;

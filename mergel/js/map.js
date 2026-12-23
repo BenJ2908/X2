@@ -1,6 +1,18 @@
 // The city plan: drawn from the same data as the streets. Round map on screen and the big one in the menu.
 import {D,zoneAt} from './data.js';
 import {W,cl} from './bus.js';
+// ---- a floor of a house you are in: rooms, doors as gaps, stairs
+const PL=new Map();
+const floors=H=>{let p=PL.get(H);if(p)return p;const at=(u,v)=>{const w=H.P(u,v,0);return[w[0]-H.ox,w[2]-H.oz];};p={rooms:[],gaps:[],wins:[],steps:[]};
+  for(const r of H.rooms){const P=new Path2D();r.poly.forEach((q,i)=>{const w=at(...q);i?P.lineTo(w[0],w[1]):P.moveTo(w[0],w[1]);});P.closePath();const c=at(r.cu,r.cv);p.rooms.push({r,P,c});}
+  for(const q of H.ops)(q.kind==='win'||q.kind==='glass'?p.wins:p.gaps).push({y:q.y0,l:[at(...q.a),at(...q.b)]});
+  for(const s of H.steps||[]){const l=[],c=Math.cos(s.a),t=Math.sin(s.a);for(let i=0;i<=s.run/.42;i++){const k=i*.42;l.push([at(s.u+c*k-t*s.w/2,s.v+t*k+c*s.w/2),at(s.u+c*k+t*s.w/2,s.v+t*k-c*s.w/2)]);}p.steps.push({...s,l});}PL.set(H,p);return p;};
+/** the height of the floor somebody is on, for the plan */
+export const level=(r,y)=>r.tall&&y>r.y+r.tall*.5?r.y+r.tall:r.y;
+function plan(g,H,room,lev,lw){const p=floors(H),on=r=>Math.abs(r.y-lev)<1.1||r.tall&&Math.abs(r.y+r.tall-lev)<1.1;g.lineCap='butt';g.lineJoin='round';const rs=p.rooms.filter(q=>on(q.r));
+  g.strokeStyle='#5E4B25';g.lineWidth=.46+lw;for(const q of rs)g.stroke(q.P);for(const q of rs){g.fillStyle=q.r===room?'#F9DF9F':'#FFFBEE';g.fill(q.P);}
+  const seg=(l,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const[a,b]of l){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}g.stroke();};seg(p.wins.filter(q=>q.y>lev-.4&&q.y<lev+2.1).map(q=>q.l),'#6FA9B4',.30+lw);seg(p.gaps.filter(q=>Math.abs(q.y-lev)<1.1).map(q=>q.l),'#FFF1CC',.9+lw);
+  for(const s of p.steps)if(lev>s.y0-1.1&&lev<s.y1+1.1)seg(s.l,'#A8905A',.12+lw*.4);return rs;}
 const C={land:'#E6D9B7',green:'#C3CB9C',wood:'#A9BB8B',field:'#D8D3A2',hard:'#EDE4CC',water:'#7DB1B4',edge:'#5C9499',house:'#CBB389',houseL:'#B59A6A',mark:'#B5483A',road:'#FFFDF6',main:'#F2C36B',case:'#BFA97C',path:'#F7F0DD',cyc:'#D9A58E',rail:'#8D8168'};
 const MATC={6:C.green,7:C.green,9:C.field,10:C.wood,11:C.green,13:C.hard,16:C.green,5:C.hard,4:C.hard,3:C.hard};
 const cache=new Map();
@@ -37,12 +49,17 @@ export function blip(g,x,y,k,r,col){g.save();g.translate(x,y);g.lineWidth=Math.m
     else if(k==='bed'){g.moveTo(-q,q*.6);g.lineTo(-q,-q*.5);g.moveTo(-q,q*.2);g.lineTo(q,q*.2);g.lineTo(q,q*.6);g.stroke();}
     else if(k==='cross'){g.moveTo(-q,0);g.lineTo(q,0);g.moveTo(0,-q);g.lineTo(0,q);g.stroke();}
     else if(k==='anchor'){g.moveTo(0,-q);g.lineTo(0,q);g.moveTo(-q*.5,-q*.4);g.lineTo(q*.5,-q*.4);g.moveTo(-q,q*.2);g.quadraticCurveTo(-q*.6,q,0,q);g.quadraticCurveTo(q*.6,q,q,q*.2);g.stroke();}
+    else if(k==='info'){g.moveTo(0,-q*.1);g.lineTo(0,q*.8);g.stroke();g.beginPath();g.arc(0,-q*.72,q*.16,0,7);g.fill();}
+    else if(k==='lift'){for(const s of[-1,1]){g.moveTo(s*q*.45,q*.75);g.lineTo(s*q*.45,-q*.75);g.moveTo(s*q*.45-q*.35,-s*q*.35);g.lineTo(s*q*.45,-s*q*.8);g.lineTo(s*q*.45+q*.35,-s*q*.35);}g.stroke();}
+    else if(k==='note'){g.arc(-q*.45,q*.55,q*.30,0,7);g.fill();g.beginPath();g.moveTo(-q*.18,q*.5);g.lineTo(-q*.18,-q*.8);g.lineTo(q*.7,-q*.45);g.stroke();}
+    else if(k==='cap'){g.moveTo(0,-q*.9);g.lineTo(q*1.15,-q*.3);g.lineTo(0,q*.3);g.lineTo(-q*1.15,-q*.3);g.closePath();g.fill();g.beginPath();g.moveTo(-q*.62,q*.12);g.lineTo(-q*.62,q*.66);g.quadraticCurveTo(0,q*1.05,q*.62,q*.66);g.lineTo(q*.62,q*.12);g.stroke();}
     else if(k==='view'){g.moveTo(-q,0);g.quadraticCurveTo(0,-q*1.1,q,0);g.quadraticCurveTo(0,q*1.1,-q,0);g.stroke();g.beginPath();g.arc(0,0,q*.3,0,7);g.fill();}
   }g.restore();}
 let made=0;
 /** round map, up = where the camera looks. o:{yaw,zoom,route,blips,wanted} */
 export function miniMap(g,S,o){const R=S/2,z=o.zoom*S/200;g.save();g.clearRect(0,0,S,S);g.beginPath();g.arc(R,R,R-1,0,7);g.clip();g.fillStyle=C.land;g.fillRect(0,0,S,S);const cy=R*1.22,rot=o.yaw-Math.PI/2;g.translate(R,cy);g.rotate(rot);g.scale(z,z);const x=o.x,z0=o.z,r=S/z*.95;made=0;
   const i0=Math.floor((x-r-D.x0)/TS),i1=Math.floor((x+r-D.x0)/TS),j0=Math.floor((-z0-r-D.y0)/TS),j1=Math.floor((-z0+r-D.y0)/TS);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=get(i,j,TS,TZ,false,made<1);if(!c)continue;if(!c.u){c.u=1;made++;}g.drawImage(c,D.x0+i*TS-x-.15,-(D.y0+(j+1)*TS)-z0-.15,TS+.3,TS+.3);}
+  if(o.room){g.fillStyle='rgba(14,36,34,.50)';g.fillRect(-r*1.6,-r*1.6,r*3.2,r*3.2);const H=o.room.house;g.save();g.translate(H.ox-x,H.oz-z0);plan(g,H,o.room,level(o.room,o.y),.5/z);g.restore();}
   if(o.route&&o.route.length>1){g.lineCap=g.lineJoin='round';for(const[w,c]of[[7.5,'rgba(14,36,34,.55)'],[5,o.rc||'#C8281E']]){g.lineWidth=w/z*S/200;g.strokeStyle=c;g.beginPath();o.route.forEach((p,i)=>i?g.lineTo(p[0]-x,p[1]-z0):g.moveTo(p[0]-x,p[1]-z0));g.stroke();}}
   g.restore();g.save();const c=Math.cos(rot),s=Math.sin(rot),q=S/200;for(const b of o.blips){let dx=(b.x-x)*z,dy=(b.z-z0)*z;let X=R+dx*c-dy*s,Y=cy+dx*s+dy*c;const ex=X-R,ey=Y-R,d=Math.hypot(ex,ey),m=R-11*q;if(d>m){if(!b.edge)continue;X=R+ex/d*m;Y=R+ey/d*m;}blip(g,X,Y,b.k,(b.s||8)*q,b.c);}
   if(o.fov){const a=o.a-o.yaw;g.translate(R,cy);g.rotate(-a);g.beginPath();g.moveTo(0,-9*q);g.lineTo(6.5*q,7*q);g.lineTo(0,3.6*q);g.lineTo(-6.5*q,7*q);g.closePath();g.fillStyle='#0E3A3B';g.strokeStyle='#FFFDF6';g.lineWidth=2.4*q;g.stroke();g.fill();}g.restore();}
@@ -50,9 +67,10 @@ export function miniMap(g,S,o){const R=S/2,z=o.zoom*S/200;g.save();g.clearRect(0
 export function bigMap(g,w,h,v,o){g.setTransform(1,0,0,1,0,0);g.fillStyle='#8FA9A2';g.fillRect(0,0,w,h);const X=x=>w/2+(x-v.x)*v.s,Y=z=>h/2+(z-v.z)*v.s;g.imageSmoothingEnabled=true;let more=false;
   const x0=v.x-w/2/v.s,x1=v.x+w/2/v.s,z0=v.z-h/2/v.s,z1=v.z+h/2/v.s;const lay=(ts,z,lo,max)=>{let n=0;for(let j=Math.max(0,Math.floor((-z1-D.y0)/ts));j<=Math.floor((-z0-D.y0)/ts)&&D.y0+j*ts<D.box[3];j++)for(let i=Math.max(0,Math.floor((x0-D.x0)/ts));i<=Math.floor((x1-D.x0)/ts)&&D.x0+i*ts<D.box[2];i++){let c=get(i,j,ts,z,lo,false);if(!c){if(n>=max){more=true;continue;}c=get(i,j,ts,z,lo,true);n++;}const a=Math.floor(X(D.x0+i*ts)),b=Math.floor(Y(-(D.y0+(j+1)*ts)));g.drawImage(c,a,b,Math.ceil(ts*v.s)+1,Math.ceil(ts*v.s)+1);}};
   lay(LS,LZ,true,o.fast?1:2);if(v.s>.75*o.dpr*.8)lay(TS,TZ,false,2);
+  if(o.room){const H=o.room.house,lev=level(o.room,o.y);g.save();g.translate(X(H.ox),Y(H.oz));g.scale(v.s,v.s);const rs=plan(g,H,o.room,lev,.6/v.s);g.restore();if(v.s>2.2*o.dpr){g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font=`600 ${13*o.dpr}px "Barlow Condensed",sans-serif`;const seen=new Set();for(const q of rs){const n=(q.r.name.match(/E\d\.\d+/)||[q.r.short||q.r.name])[0];if(seen.has(n))continue;seen.add(n);const a=X(H.ox+q.c[0]),b=Y(H.oz+q.c[1]);g.strokeStyle='rgba(255,251,238,.92)';g.lineWidth=3.5*o.dpr;g.strokeText(n,a,b);g.fillStyle='#3A2E14';g.fillText(n,a,b);}}}
   const B=D.play;g.strokeStyle='rgba(14,36,34,.55)';g.setLineDash([8*o.dpr,6*o.dpr]);g.lineWidth=2*o.dpr;g.strokeRect(X(B[0]),Y(-B[3]),(B[2]-B[0])*v.s,(B[3]-B[1])*v.s);g.setLineDash([]);
   if(o.route&&o.route.length>1){g.lineCap=g.lineJoin='round';for(const[lw,c]of[[7,'rgba(14,36,34,.5)'],[4.4,'#C8281E']]){g.lineWidth=lw*o.dpr;g.strokeStyle=c;g.beginPath();o.route.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();}}
-  names(g,X,Y,v,w,h,o.dpr);for(const b of o.blips)blip(g,X(b.x),Y(b.z),b.k,(b.s||8)*o.dpr*1.15,b.c);
+  if(!o.room||v.s<2.2*o.dpr)names(g,X,Y,v,w,h,o.dpr);for(const b of o.blips)blip(g,X(b.x),Y(b.z),b.k,(b.s||8)*o.dpr*1.15,b.c);
   g.save();g.translate(X(o.x),Y(o.z));g.rotate(Math.PI/2-o.a);g.beginPath();const q=o.dpr*1.25;g.moveTo(0,-10*q);g.lineTo(7*q,8*q);g.lineTo(0,4*q);g.lineTo(-7*q,8*q);g.closePath();g.fillStyle='#0E3A3B';g.strokeStyle='#FFFDF6';g.lineWidth=2.6*q;g.stroke();g.fill();g.restore();return more;}
 let zn=null,sn=null;
 function prep(){zn=[];const m=new Map(),[s,w,h]=D.zdim;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=D.zone[j*w+i];if(!k)continue;let o=m.get(k);if(!o)m.set(k,o=[0,0,0]);o[0]+=D.x0+(i+.5)*s;o[1]-=D.y0+(j+.5)*s;o[2]++;}for(const[k,o]of m)zn.push([D.znames[k-1],o[0]/o[2],o[1]/o[2],o[2]]);

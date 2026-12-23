@@ -36,7 +36,7 @@ function spawnWalk(first){cand.length=0;const a=rnd()*6.283,d=first?5+rnd()*70:2
 let tm=0;
 export const near=(x,z,r,f)=>{let b=null,bd=r;for(const p of peds){const d=Math.hypot(p.x-x,p.z-z);if(d<bd&&(!f||f(p))){bd=d;b=p;}}return b;};
 /** frighten everybody around a spot */
-export function panic(x,z,r,why){let n=0;for(const p of peds){if(p.keep||p.ai==='cop'||p.ai==='down'||p.ai==='flee')continue;const d=Math.hypot(p.x-x,p.z-z);if(d<r&&rnd()<1.1-d/r*.6){flee(p,x,z);n++;}}if(n)emit('panic',x,z,n,why);return n;}
+export function panic(x,z,r,why){let n=0;for(const p of peds){if(p.scare&&p.ai!=='down'&&Math.abs(p.y-W.py)<3&&Math.hypot(p.x-x,p.z-z)<r){p.scare(p,x,z);n++;continue;}if(p.keep||p.ai==='cop'||p.ai==='down'||p.ai==='flee')continue;const d=Math.hypot(p.x-x,p.z-z);if(d<r&&rnd()<1.1-d/r*.6){flee(p,x,z);n++;}}if(n)emit('panic',x,z,n,why);return n;}
 export function flee(p,x,z,t){if(p.ai==='cop'||p.keep)return;leaveSeat(p);p.flee=1;p.fx=x;p.fz=z;p.ai='flee';p.ft=t||5+rnd()*5;p.vt=4.2+rnd()*1.6;p.mode2=null;if(p.e===undefined)attach(p);else{const w=(p.e+1)*p.dir;edgeAt(p.e,p.s,E);if((E.dx*p.dir)*(x-p.x)+(E.dz*p.dir)*(z-p.z)>0){p.dir=-p.dir;p.sd2=p.sd2;}}say(p,'flee');}
 function leaveSeat(p){if(p.seat){taken.delete(p.seat);p.seat=0;}p.off=0;}
 function attach(p){let b=null,bd=60;R.each(p.x,p.z,60,e=>{if(!okW(e))return;for(let k=0;k<=4;k++){edgeAt(e,D.e_len[e]*k/4,E);const d=Math.hypot(E.x-p.x,E.z-p.z);if(d<bd){bd=d;b=[e,D.e_len[e]*k/4];}}});if(!b){p.ai='stand';return false;}p.right=rnd()<.5;enter(p,rnd()<.5?b[0]+1:-(b[0]+1),b[1]);return true;}
@@ -51,7 +51,7 @@ export const act=(p,k,d=.55)=>{p.act=k;p.ak=0;p.ad=d;};
 export const say=(p,k,txt)=>{if(p.sayT>W.t)return;p.sayT=W.t+3.4;emit('say',p,k,txt);};
 const T=new Float32Array(NJ);
 function anim(p,dt,far){const v=p.v;let m=p.mode;if(p.ai!=='down'&&p.ai!=='sit'&&!p.fixed){if(v>.25)m=v>2.7?'run':'walk';else m=p.idle||'idle';if(p.air>.12)m='air';if(p.swim)m=v>.4?'swim':'float';}
-  p.ph+=v*dt*(v>2.7?2.55:3.9)/(p.look.h||1);pose(m,{t:W.t+p.sd,ph:p.ph,v,sd:p.sd,st:p.steer||0},T);p.tel=m==='phone'||m==='text';if(p.mode2&&v>.2&&v<2.4&&m==='walk'){const k=p.mode2;if(k==='phone'){holdPhone(T,0);T[8]=-.1;p.tel=true;}else if(k==='text'){holdPhone(T,1);T[7]=.45;p.tel=true;}else if(k==='carry'){T[9]=T[12]=1.05;T[11]=T[14]=.65;T[10]=T[13]=.02;}else if(k==='hands'){T[9]=T[12]=.2;T[10]=T[13]=2.35;T[11]=T[14]=.65;}}
+  p.ph+=v*dt*(v>2.7?2.55:3.9)/(p.look.h||1);pose(m,{t:W.t+p.sd,ph:p.ph,v,sd:p.sd,st:p.steer||0},T);p.tel=m==='phone'||m==='text'||m==='sitphone';if(p.mode2&&v>.2&&v<2.4&&m==='walk'){const k=p.mode2;if(k==='phone'){holdPhone(T,0);T[8]=-.1;p.tel=true;}else if(k==='text'){holdPhone(T,1);T[7]=.45;p.tel=true;}else if(k==='carry'){T[9]=T[12]=1.05;T[11]=T[14]=.65;T[10]=T[13]=.02;}else if(k==='hands'){T[9]=T[12]=.2;T[10]=T[13]=2.35;T[11]=T[14]=.65;}}
   if(p.act){p.ak+=dt/p.ad;if(p.ak>=1)p.act=null;else overlay(p.act,p.ak,T);}
   const k=p.act?1-Math.exp(-dt*26):p.ai==='down'?1-Math.exp(-dt*9):1-Math.exp(-dt*(v>2?22:13)),j=p.j;for(let i=0;i<NJ;i++)j[i]+=(T[i]-j[i])*k;if(p.hy!==undefined)j[8]+=(cl(p.hy,-1.1,1.1)-j[8])*Math.min(1,dt*8);}
 function physics(p,dt,near){ // keep on the floor and out of things
@@ -61,7 +61,7 @@ function physics(p,dt,near){ // keep on the floor and out of things
         else{const eu=v.s.L/2+.28-Math.abs(h.u),eq=v.s.W/2+.28-Math.abs(h.q);if(eq<eu){const g=Math.sign(h.q)||1;p.x+=s*eq*g;p.z+=c*eq*g;}else{const g=Math.sign(h.u)||1;p.x+=c*eu*g;p.z-=s*eu*g;}}}}
   const f=floorAt(p.x,p.z,p.y+.1,.55);if(f.water&&p.y<f.h+.1){p.swim=true;p.y+=(f.h-(p.v>.4?.06:.85)-p.y)*Math.min(1,dt*5);p.vy=0;p.air=0;return;}p.swim=false;if(p.y>f.h+.06){p.vy-=9.8*dt;p.y+=p.vy*dt;p.air=(p.air||0)+dt;if(p.y<f.h){p.y=f.h;p.vy=0;p.air=0;}}else{p.y+=(f.h-p.y)*Math.min(1,dt*16);p.vy=0;p.air=0;}}
 /** ai: called for the ones that are neither police nor story people */
-function brain(p,dt,pl){switch(p.ai){
+export function brain(p,dt,pl){switch(p.ai){
   case'walk':case'flee':{if(p.e===undefined){if(!attach(p))return;}const L=D.e_len[p.e];const gx=p.tx-p.x,gz=p.tz-p.z,gd=Math.hypot(gx,gz);p.s+=p.dir*p.vt*dt*(gd>3?.15:gd>1.4?.7:1);if(p.s<=0||p.s>=L)nextWalk(p);walkTarget(p);const ax=p.tx+p.dx*1.1-p.x,az=p.tz+p.dz*1.1-p.z,l=Math.hypot(ax,az)||1;let vt=p.vt;
       if(p.ai==='flee'){p.ft-=dt;if(p.ft<=0){p.ai='walk';p.flee=0;p.vt=1.2+rnd()*.5;}}
       else{ // let a passing car go first
@@ -78,7 +78,7 @@ function brain(p,dt,pl){switch(p.ai){
   case'goto':{const dx=p.gx-p.x,dz=p.gz-p.z,d=Math.hypot(dx,dz);if(d<(p.gr||.5)){p.ai=p.then||'stand';p.v=0;p.onThere&&p.onThere(p);break;}p.v+=(cl(d*1.6,.7,p.vt||1.5)-p.v)*Math.min(1,dt*6);p.a=mixA(p.a,d>1.3?around(p,Math.atan2(-dz,dx),dt):Math.atan2(-dz,dx),Math.min(1,dt*8));p.x+=Math.cos(p.a)*p.v*dt;p.z-=Math.sin(p.a)*p.v*dt;break;}
 }}
 /** in a scene nobody walks between the camera and the ones who talk: walkers wait at the edge, whoever is in the way when the picture changes is left out */
-function clearShot(){const s=W.shot;for(const p of peds){if(p.keep||p.think)continue;let d=9;if(s){const dx=s[0]-W.cx,dz=s[1]-W.cz,l=Math.hypot(dx,dz)||1,m=l>9?3.4:l+.9,t=Math.max(0,Math.min(m,((p.x-W.cx)*dx+(p.z-W.cz)*dz)/l));d=Math.hypot(p.x-W.cx-dx/l*t,p.z-W.cz-dz/l*t);}
+function clearShot(){const s=W.shot;for(const p of peds){if((p.keep||p.think)&&!p.xtra)continue;let d=9;if(s){const dx=s[0]-W.cx,dz=s[1]-W.cz,l=Math.hypot(dx,dz)||1,m=l>9?3.4:l+.9,t=Math.max(0,Math.min(m,((p.x-W.cx)*dx+(p.z-W.cz)*dz)/l));d=Math.hypot(p.x-W.cx-dx/l*t,p.z-W.cz-dz/l*t);}
   if(d<1.05){p.hide=p.cutH=true;}else if(p.cutH){p.hide=p.cutH=false;}if(d<2.5&&p.ai==='walk')p.pause=Math.max(p.pause||0,.5);}}
 export function peopleUpdate(dt,q,pl,frame){if(W.shot||W.shot0)clearShot();W.shot0=!!W.shot;const day=W.hour<5.5||W.hour>1.5&&W.hour<6?.25:W.hour<8||W.hour>22?.6:1,want=q.peds*day*(W.wet>.5?.6:1)*(pl.car&&pl.car.u>14?.5:1);
   let n=0,ns=0;for(let i=peds.length-1;i>=0;i--){const p=peds[i];if(!p)continue;if(!p.keep){const d=Math.hypot(p.x-W.px,p.z-W.pz);if(d>112||d>75&&!inView(p.x,p.z)){killPed(p);continue;}if(p.prop!==undefined&&p.ai==='sit'&&P.dead.has(p.prop)){flee(p,W.px,W.pz);}if(p.ai==='sit')ns++;else n++;}}
@@ -86,7 +86,7 @@ export function peopleUpdate(dt,q,pl,frame){if(W.shot||W.shot0)clearShot();W.sho
   for(let i=0;i<peds.length;i++){const p=peds[i];const d=Math.hypot(p.x-W.cx,p.z-W.cz);p.d=d;const far=d>38,s=far?3:1;if(far&&(frame+i)%s)continue;const h=dt*s;if(p.think)p.think(p,h,pl);else brain(p,h,pl);if(p.gone)continue;if(p.ai!=='sit'&&p.ai!=='down'&&!p.fixed)physics(p,h,!far||p.ai==='flee'||p.think);if(d<70)anim(p,h,far);}}
 export function fillStart(q,n){for(let k=0;k<n*6&&peds.length<n;k++){if(k%2)spawnWalk(true);else spawnSeat(true);}}
 /** draw everybody: near ones detailed, the rest simpler. extra = player, riders */
-export function drawPeople(extra){crowd.begin();crowdL.begin();for(const p of extra)crowd.add(p);for(const p of peds){if(p.hide)continue;const d=Math.hypot(p.x-W.cx,p.z-W.cz);if(d>130||!inView(p.x,p.z,9))continue;if(d<24&&crowd.n<crowd.max)crowd.add(p);else crowdL.add(p);}
+export function drawPeople(extra){crowd.begin();crowdL.begin();for(const p of extra)crowd.add(p);const rm=W.room;for(const p of peds){if(p.hide)continue;const d=Math.hypot(p.x-W.cx,p.z-W.cz);if(d>130||!inView(p.x,p.z,9)||(rm?p.rm?!p.rm.part.vis||Math.abs(p.y-W.py)>9:d>55:p.rm&&!p.rm.part.vis))continue;if(d<24&&crowd.n<crowd.max)crowd.add(p);else crowdL.add(p);}
   for(const v of cars){if(!v.who||v.hide)continue;const d=Math.hypot(v.x-W.cx,v.z-W.cz);if(d>110||!inView(v.x,v.z,8))continue;const r=rider(v);(d<22&&crowd.n<crowd.max?crowd:crowdL).add(r);}crowd.end();crowdL.end();}
 /** somebody on a bike, a scooter or behind the wheel of something open */
 export function rider(v){let r=v.rd_;if(!r)r=v.rd_={j:new Float32Array(NJ),look:v.who};r.look=v.who;const c=Math.cos(v.a),s=Math.sin(v.a),bk=v.t==='bike'||v.t==='bakfiets';let ox=0,oy=0,oz=0;if(bk){pose('bike',{ph:-v.spin*.42,t:W.t},r.j);ox=-.28;oy=.0;}else if(v.t==='scooter'){pose('scoot',{t:W.t,st:-v.sa},r.j);ox=-.36;}else if(v.t==='sloop'){pose('drive',{t:W.t,st:-v.sa},r.j);ox=-.95;oy=.26;oz=.35;}else{pose('drive',{t:W.t,st:-v.sa},r.j);ox=-.1;oy=.15;}

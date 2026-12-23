@@ -3,6 +3,7 @@ import {D,terrain} from './data.js';
 import {G,T,U} from './gfx.js';
 import {floorAt,waterAt,surfAt} from './ground.js';
 import {contacts,HIT,ray,insideBuilding} from './phys.js';
+import {roofOver} from './rooms.js';
 import {cars,mk,wakeParked,nearVeh,VT,inVeh} from './veh.js';
 import {peds,mkPed,down,flee,act,say,panic,near as nearPed} from './people.js';
 import {P,cPos,carType} from './props.js';
@@ -14,10 +15,13 @@ export const LOOK={h:1.0,w:1.0,f:bit(F.HAIR,F.PACK,F.HOOD),skin:[.88,.70,.57],ha
 export const me={x:0,y:0,z:0,a:0,vx:0,vy:0,vz:0,v:0,look:LOOK,j:new Float32Array(NJ),ph:0,hp:100,stam:100,car:null,air:0,swim:false,act:null,ak:0,ad:.5,ko:0,busy:null,item:'vlaai',vlaai:3,pop:2,sd:0,safe:[0,0,0],god:0,mode2:null};
 export const cam={yaw:0,pitch:-.12,x:0,y:0,z:0,d:4,idle:0,shake:0,fov:62,mode:0,script:null,tx:0,ty:0,tz:0,out:1,off:0};
 const T_=new Float32Array(NJ);
-export function place(x,z,a,y){me.x=x;me.z=z;me.a=a;me.vx=me.vy=me.vz=me.v=0;me.y=floorAt(x,z,y??1e3,.6).h;cam.yaw=a;cam.pitch=-.14;cam.snap=true;me.swim=false;me.air=0;}
+/** down on a chair: s = {x,y,z,a,dh}; out = where to stand up */
+export function sit(s,mode='sit'){me.sit={...s,s,t:W.t};me.idle=mode;me.vx=me.vz=me.vy=me.v=0;me.roll=0;me.swim=false;emit('sit',1);}
+export function stand(){const s=me.sit;if(!s)return;me.sit=null;me.idle=null;const c=Math.cos(s.a),q=-Math.sin(s.a);let b=null;for(const[f,r]of s.out||[[.62,0],[-.72,0],[.15,.68],[.15,-.68],[.5,.6],[.5,-.6],[-.6,.6],[-.6,-.6],[.95,0],[0,1.1],[0,-1.1]]){const x=s.x+c*f-q*r,z=s.z+q*f+c*r,F=floorAt(x,z,s.y+.3,.5),y0=s.y-(s.dh||0);if(F.water||Math.abs(F.h-y0)>.5||ray(s.x,y0+.6,s.z,x,y0+.6,z)<1)continue;const n=contacts(x,z,.3,F.h,1.6,.42);let d=0;for(let k=0;k<n;k++)d=Math.max(d,HIT.d[k]);if(!b||d<b[3]-.02)b=[x,z,F.h,d];if(d<.02)break;}if(b){me.x=b[0];me.z=b[1];me.y=b[2];}else me.y=s.y-(s.dh||0);emit('sit',0);}
+export function place(x,z,a,y){if(me.sit){me.sit=null;me.idle=null;}me.x=x;me.z=z;me.a=a;me.vx=me.vy=me.vz=me.v=0;me.y=floorAt(x,z,y??1e3,.6).h;cam.yaw=a;cam.pitch=-.14;cam.snap=true;me.swim=false;me.air=0;}
 export function hurtMe(d,why,by){if(me.ko||me.god>W.t||d<=0)return;me.hp-=d;me.hurtT=W.t;cam.shake=Math.max(cam.shake,Math.min(.5,d*.02));emit('ouch',d,why);buzz(Math.min(120,20+d*3));if(!me.car)me.act='hit',me.ak=0,me.ad=.4;if(me.hp<=0){me.hp=0;me.ko=W.t;emit('ko',why,by);}}
 /** what could be entered from here: a live vehicle or a parked car */
-export function boardable(){let b=nearVeh(me.x,me.y,me.z,2.3,v=>!v.sink&&v.t!=='barge'&&!v.locked&&v.s.L<13&&(!v.s.boat||v.s.k==='sloop'||v.can)),bd=2.3;if(b){const c=Math.cos(b.a),s=Math.sin(b.a),dx=me.x-b.x,dz=me.z-b.z;bd=Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-b.s.L/2),Math.max(0,Math.abs(dx*s+dz*c)-b.s.W/2));}
+export function boardable(){if(W.room)return null;let b=nearVeh(me.x,me.y,me.z,2.3,v=>!v.sink&&v.t!=='barge'&&!v.locked&&v.s.L<13&&(!v.s.boat||v.s.k==='sloop'||v.can)),bd=2.3;if(b){const c=Math.cos(b.a),s=Math.sin(b.a),dx=me.x-b.x,dz=me.z-b.z;bd=Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-b.s.L/2),Math.max(0,Math.abs(dx*s+dz*c)-b.s.W/2));}
   let k=-1;P.cg.each(me.x,me.z,5,i=>{if(P.carGone.has(i))return;const[x,z,a]=cPos(i),s=VT[carType(i)];if(Math.abs(terrain(x,z)-me.y)>2)return;const c=Math.cos(a),q=Math.sin(a),dx=me.x-x,dz=me.z-z;const d=Math.hypot(Math.max(0,Math.abs(dx*c-dz*q)-s.L/2),Math.max(0,Math.abs(dx*q+dz*c)-s.W/2));if(d<bd-.05&&d<2){bd=d;k=i;}});return k>=0?{parked:k,t:carType(k)}:b?{v:b,t:b.t}:null;}
 export function board(b){let v=b.v;if(b.parked!==undefined){v=wakeParked(b.parked);emit('steal',v,'parked');}if(!v)return;if(Math.hypot(v.vx,v.vz)>(v.s.boat?9:5)){return;}const c=Math.cos(v.a),s=Math.sin(v.a);
   if((v.ctl==='path'||v.ctl==='hit')&&!v.mine||v.cops){const d=mkPed(v.x-s*(v.s.W/2+.5),v.y,v.z-c*(v.s.W/2+.5),v.a+Math.PI/2,{look:v.who||undefined});if(v.cops){v.cops=0;}down(d,-s*2.4,1.6,-c*2.4,4,me);v.who=null;emit('steal',v,'jack',d);}
@@ -48,7 +52,7 @@ function foot(dt){const sw=me.swim;let mx=inp.x,my=inp.y,m=Math.min(1,Math.hypot
   const f=floorAt(me.x,me.z,me.y+.1,.62);let gh=f.h;const wt=f.water;if(gh>me.y+1.6&&!wt&&!me.swim&&!(me.climbing>W.t-.3))me.y=gh;let roof=null;for(const v of cars){if(v.s.L>14)continue;const q=inVeh(v,me.x,me.z,.1);if(q&&me.y>v.y+v.s.H*.5){const t=v.y+(Math.abs(q.u)<v.s.L*.27||v.s.box?v.s.H:v.s.H*.66);if(t>gh&&me.y>t-.5){gh=t;roof=v;}}}
   if(wt&&!roof&&me.y<gh+.15){if(!me.swim){me.swim=true;if(me.vy<-2){splash(me.x,gh,me.z,24,1.2);emit('splash',me.x,me.z,1.4);}me.vy=0;}me.y+=(gh-(me.v>.5?.06:.86)-me.y)*Math.min(1,dt*(me.climbing>W.t-.1?0:5));me.air=0;if(me.v>1&&Math.random()<dt*5)splash(me.x,gh,me.z,1,.6);}
   else{if(me.swim&&!wt){me.swim=false;emit('out');}if(me.climbing>W.t-.06){}else if(me.y>gh+.05||me.vy>0){me.vy-=12.5*dt;me.y+=me.vy*dt;me.air+=dt;if(me.y<=gh&&me.vy<=0){me.y=gh;const im=-me.vy;me.vy=0;me.air=0;if(im>3)emit('step',2,im);if(im>11.5)hurtMe((im-10)*7,'fall');if(im>8){me.stun=W.t+.35;dust(me.x,gh,me.z,5);}}}else{me.y+=(gh-me.y)*Math.min(1,dt*18);me.vy=0;me.air=0;if(!wt)me.safe=[me.x,me.y,me.z];}if(roof){me.x+=roof.vx*dt;me.z+=roof.vz*dt;}}
-  const B=D.play,e=60;me.x=cl(me.x,B[0]-e,B[2]+e);me.z=cl(me.z,-B[3]-e,-B[1]+e);if(insideBuilding(me.x,me.z)){me.inT=(me.inT||0)+dt;if(me.inT>1){me.x=me.safe[0];me.z=me.safe[2];me.y=me.safe[1];me.inT=0;}}else me.inT=0;
+  const B=D.play,e=60;me.x=cl(me.x,B[0]-e,B[2]+e);me.z=cl(me.z,-B[3]-e,-B[1]+e);if(!W.room&&insideBuilding(me.x,me.z)){me.inT=(me.inT||0)+dt;if(me.inT>1){me.x=me.safe[0];me.z=me.safe[2];me.y=me.safe[1];me.inT=0;}}else me.inT=0;
   const sph=me.ph;me.ph+=me.v*dt*(me.v>2.7?2.45:3.7);if(!sw&&me.air<.1&&Math.floor(sph/Math.PI)!==Math.floor(me.ph/Math.PI)&&me.v>.5)emit('step',me.v>5?1.4:me.v>2.7?1:.5,f.m);}
 export const shots=[];
 export function fight(dt){if(me.ko||me.busy||me.swim||me.freeze||me.mode2==='carry')return;me.cd=(me.cd||0)-dt;if(pressed('item')){me.item=me.item==='vlaai'?'pop':'vlaai';emit('item');}if(me.car){if(pressed('throw')&&me.cd<=0)hurl();return;}
@@ -67,19 +71,21 @@ export function anim(dt){const p=me,v=p.v;let m=p.swim?(v>.5?'swim':'float'):p.k
 export function playerUpdate(dt){if(me.busy)use(dt);else if(me.car){const v=me.car;if(v.gone){me.car=null;return;}me.x=v.x;me.y=v.y;me.z=v.z;me.a=v.a;me.vx=v.vx;me.vz=v.vz;me.v=0;me.stam=Math.min(100,me.stam+12*dt);const u=v.u||0;
       if(!me.ko&&!me.freeze){v.thr=inp.gas;v.st=inp.steer;v.hb=inp.hb?1:0;}else{v.thr=0;v.hb=1;v.st=0;}if(v.t==='police'){if(inp.horn&&!v.hn&&!me.ko){v.siren=v.siren?0:1;emit('tick');}v.hn=inp.horn;}else if(inp.horn&&!me.ko)v.horn=.1;else v.horn=Math.max(0,(v.horn||0)-dt);if(pressed('lamp'))v.lamp=v.lamp?0:1;
       if(v.sink>2.4){leave(true);me.y=v.y+1.2;}}
-  else foot(dt);fight(dt);me.regen=(me.regen||0)-dt;if(me.hp<100&&!me.ko&&W.t-(me.hurtT||-99)>7)me.hp=Math.min(me.hp<50?50:100,me.hp+4*dt);if(!me.car)anim(dt);}
+  else if(me.sit){const s=me.sit;if(me.ko)me.sit=null;else{me.x=s.x;me.z=s.z;me.y=s.y;me.vx=me.vz=me.vy=me.v=0;me.air=0;me.a=mixA(me.a,s.a,Math.min(1,dt*9));me.stam=Math.min(100,me.stam+14*dt);if(!s.fix&&!me.freeze&&W.t>s.t+.45&&(Math.hypot(inp.x,inp.y)>.55||pressed('jump')))stand();}}else foot(dt);fight(dt);me.regen=(me.regen||0)-dt;if(me.hp<100&&!me.ko&&W.t-(me.hurtT||-99)>7)me.hp=Math.min(me.hp<50?50:100,me.hp+4*dt);if(!me.car)anim(dt);}
 const hd=new T.Vector3();
 export function camUpdate(dt){const c=G.cam,asp=c.aspect,por=asp<1;let fov=por?72:60;W.shot=null;if(cam.script){const s=cam.script(dt);if(s){if(!me.hide)W.shot=[s.tx,s.tz];c.position.set(s.x,s.y,s.z);hd.set(s.tx,s.ty,s.tz);c.up.set(0,1,0);c.lookAt(hd);fov=s.fov||fov;U.uFoc.value.w=0;finish(c,fov);return;}cam.script=null;cam.snap=true;}
   const v=me.car;cam.yaw-=inp.lx;cam.pitch=cl(cam.pitch-(cam.inv?-1:1)*inp.ly,-1.15,.62);if(inp.lx||inp.ly)cam.idle=0;else cam.idle+=dt;if(pressed('cam'))cam.mode=(cam.mode+1)%3;
   let tx,ty,tz,d,off=0;if(v){const u=v.u||0,sp=Math.abs(u);if(cam.idle>(inp.kind==='kb'?1.1:.7)&&sp>1.2){const want=u<-2.5&&!v.s.boat?v.a+Math.PI:v.a-v.w*.10;cam.yaw=mixA(cam.yaw,want,1-Math.exp(-dt*Math.min(4.2,1.2+sp*.16)));cam.pitch+=((v.s.H>2.4?-.20:-.15)-v.pg*.0-cam.pitch)*(1-Math.exp(-dt*1.8));}
     d=[v.s.L*.95+2.9,v.s.L*1.5+5.2,0][cam.mode]*(por?1.12:1);d+=sp*.035;tx=v.x;ty=v.y+Math.max(1.15,v.s.H*.80);tz=v.z;fov+=Math.min(13,sp*.32);if(cam.mode===2){const q=Math.cos(v.a),s=Math.sin(v.a);tx+=q*v.s.L*.30;tz-=s*v.s.L*.30;ty=v.y+v.s.H*.92;}}
-  else{d=[por?4.3:3.7,por?6.4:5.6,2.0][cam.mode];tx=me.x;ty=me.y+(me.swim?1.0:1.52);tz=me.z;off=cam.mode===2?.45:.30;if(me.ko)d=5.5;if(me.v>5)fov+=4;if(cam.idle>2.2&&me.v>2.4&&inp.kind!=='kb'&&inp.y>.35){cam.yaw=mixA(cam.yaw,me.a,1-Math.exp(-dt*.9));}}
+  else{d=[por?4.3:3.7,por?6.4:5.6,2.0][cam.mode];tx=me.x;ty=me.y+(me.swim?1.0:me.sit?1.20:1.52);tz=me.z;off=cam.mode===2?.45:.30;if(me.ko)d=5.5;if(me.v>5)fov+=4;if(cam.idle>2.2&&me.v>2.4&&inp.kind!=='kb'&&inp.y>.35){cam.yaw=mixA(cam.yaw,me.a,1-Math.exp(-dt*.9));}}
   const k=cam.snap?1:1-Math.exp(-dt*(v?16:18));cam.tx+=(tx-cam.tx)*(cam.snap||v?1:k);cam.tz+=(tz-cam.tz)*(cam.snap||v?1:k);cam.ty+=(ty-cam.ty)*(cam.snap?1:1-Math.exp(-dt*12));
   const cp=Math.cos(cam.pitch),fx=Math.cos(cam.yaw)*cp,fy=Math.sin(cam.pitch),fz=-Math.sin(cam.yaw)*cp;const ay=cam.ty,rx=Math.sin(cam.yaw),rz=Math.cos(cam.yaw);
   // look over the shoulder that has room; a wall beside you must not push the camera into your back
   if(off){const R=ray(cam.tx,ay,cam.tz,cam.tx+rx,ay,cam.tz+rz),L=ray(cam.tx,ay,cam.tz,cam.tx-rx,ay,cam.tz-rz);off=R+L<.76?(R-L)/2:Math.max(.38-L,Math.min(off,R-.38));}cam.off+=(off-cam.off)*(cam.snap?1:1-Math.exp(-dt*7));const ax=cam.tx+rx*cam.off,az=cam.tz+rz*cam.off;
   let D_=d;if(D_>0){for(const o of[0,.26,-.26]){const t=ray(ax,ay,az,ax+rx*o-fx*d,ay-fy*d,az+rz*o-fz*d);if(t<1)D_=Math.min(D_,Math.max(.35,t*d-.28));}
-    for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&!f.water&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
+    if(W.room){ // indoors: above the floor of this storey and below its ceiling
+      for(let i=1;i<=6;i++){const q=D_*i/6,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,top=roofOver(W.room.house,px,pz,me.y+1.1)-.24,low=floorAt(px,pz,Math.min(py,me.y+1.5),.1).h+.30;if(py>top&&fy<0){D_=Math.max(.45,Math.min(D_,(top-ay)/-fy));break;}if(py<low&&fy>0){D_=Math.max(.45,Math.min(D_,(ay-low)/fy));break;}}}
+    else for(let i=1;i<=5;i++){const q=D_*i/5,px=ax-fx*q,py=ay-fy*q,pz=az-fz*q,f=floorAt(px,pz,py+2.2,.1),g=f.h;if(py<g+.32||!f.deck&&!f.water&&surfAt(px,pz)>0&&terrain(px,pz)>py&&terrain(px,pz)<py+4&&g>py-1.6){D_=Math.max(.5,D_*(i-1+Math.max(0,(ay-(g+.32))/Math.max(.01,ay-py)*0))/5);break;}}}
   cam.d+=(D_-cam.d)*(cam.snap?1:1-Math.exp(-dt*(D_<cam.d?26:4.5)));cam.snap=false;let sx=0,sy=0;if(cam.shake>.002){sx=(Math.random()-.5)*cam.shake*.5;sy=(Math.random()-.5)*cam.shake*.5;cam.shake*=Math.exp(-dt*7);}
   c.position.set(ax-fx*cam.d+sx,ay-fy*cam.d+sy,az-fz*cam.d+sx);const w=waterAt(c.position.x,c.position.z);if(w!==null&&c.position.y<w+.35)c.position.y=w+.35;hd.set(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);if(me.swim||w!==null)hd.set(ax+fx*4,ay+fy*4,az+fz*4);
   {const L=cam.d-(v?v.s.L*.5+.5:.55);U.uFoc.value.set(ax,ay-(v?0:.3),az,L>.3?v?Math.max(1.1,v.s.W*.65):.75:v?-1:0);U.uFocD.value=L;}c.lookAt(hd);finish(c,fov);}
