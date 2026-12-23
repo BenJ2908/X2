@@ -62,7 +62,7 @@ else if(uL==32){vec2 pn=vec2(1.2,2.4),g=m/pn,id=floor(g);vec2 l=fract(g)*pn,e=mi
  c*=1.-.10*smoothstep(.50,.72,fb(vec2(u.x*7.,u.y*2.)+r,7.));c*=1.-.22*(1.-j);vec2 t=vec2(abs(l.x-.6)-.3,mod(l.y,.8)-.4);float d=length(t);c*=1.-.62*smoothstep(.030,.018,d)-.10*smoothstep(.075,.03,d);h=.62+(n3-.5)*.08-.25*(1.-j)-.5*smoothstep(.032,.02,d);}
 else if(uL==33){float a=vn(u*vec2(128.,128.),128.),b=vn(u*vec2(200.,200.)+9.,200.);c=vec3(.5)*(.74+.34*a+.22*b);h=.3+.5*a;}   // carpet
 else if(uL==34){vec4 v=vor(u*88.,88.,1.);float r=h2(v.zw);float sp=smoothstep(.34,.20,v.x)*step(.55,r);c=vec3(.5)*(.97+.05*n1);c=mix(c,c*mix(.72,1.24,h2(v.zw+4.)),sp*.75);h=.5;}   // speckled floor
-else if(uL==35){vec2 g=m/.6,l=fract(g);float e=min(min(l.x,1.-l.x),min(l.y,1.-l.y))*.6;float bar=smoothstep(.014,.010,e);float hol=smoothstep(.55,.35,vor(u*120.,120.,1.).x)*step(.6,h2(floor(u*120.)));c=vec3(.5)*(.98-.10*hol*(1.-bar));c=mix(c,vec3(.5)*1.02,bar);c*=1.-.30*smoothstep(.004,.0,abs(e-.014));h=.5+.2*bar;}   // ceiling tiles
+else if(uL==35){vec2 g=m/.6,l=fract(g);float e=min(min(l.x,1.-l.x),min(l.y,1.-l.y))*.6;float bar=smoothstep(.014,.010,e);float hol=smoothstep(.55,.35,vor(u*120.,120.,1.).x)*step(.6,h2(floor(u*120.)));c=vec3(.5)*(.98-.045*hol*(1.-bar));c=mix(c,vec3(.5)*1.02,bar);c*=1.-.30*smoothstep(.004,.0,abs(e-.014));h=.5+.2*bar;}   // ceiling tiles
 else if(uL==36){Bk b=herring(m,.1,16.);float j=smoothstep(.0008,.004,b.d);float r=h2(b.id+3.);float g=vn(b.l*vec2(6.,60.)+r*40.,1e3);c=vec3(.5)*(.80+.34*r+.14*g)*mix(.55,1.,j);h=j*.6+g*.1;}   // oak in a herringbone
 else if(uL==37){float a=step(.5,fract(u.x*24.)),b=step(.5,fract(u.y*24.));c=vec3(.5)*(.86+.18*abs(a-b)+.08*n4);h=.4+.3*abs(a-b);}   // seat cloth
 else{c=vec3(.5)*(.97+.06*n1);h=.5;}
