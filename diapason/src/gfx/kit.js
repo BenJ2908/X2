@@ -138,7 +138,7 @@ export class Plan {
       if (l.door)
         L.doorSpecs = [
           ...(L.doorSpecs || []),
-          { id: l.id, x: l.x, y: l.y, z: l.z, ry: l.ns ? 0 : Math.PI / 2, w: l.w, h: l.h, cells: [l.a, l.b], ...l.door },
+          { id: l.id, x: l.x, y: l.y, z: l.z, ry: l.ns ? 0 : Math.PI / 2, w: l.w, h: l.h, dep: l.dep, cells: [l.a, l.b], ...l.door },
         ];
     }
   }
@@ -238,7 +238,9 @@ function doorway(b, l) {
       for (const q of [-1, 1]) {
         b.box(mat, { at: [q * (w / 2 + k / 2), 0, 0.05], size: [k, h + k, 0.12], tint, bevel: 0.018, skip: 'z- y-' });
         b.box('iron', { at: [q * (w / 2 + k / 2), 0, 0.06], size: [k + 0.06, 0.32, 0.18], tint: 'ink', bevel: 0.015, skip: 'z- y-' });
-        for (const y of [0.7, 1.4, 2.1])
+        if (l.door && l.door.lamp !== false)
+          b.lathe('brass', { at: [q * (w / 2 + k / 2), 1.5, 0.11], rot: [Math.PI / 2, 0, 0], profile: [[0.052, 0], [0.052, 0.008], [0.042, 0.018], [0.03, 0.014], [0.03, 0]], seg: 16 }); // prettier-ignore
+        for (const y of [0.7, 1.2, 2.1])
           if (y < h)
             b.lathe('steel', {
               at: [q * (w / 2 + k / 2), y, 0.11],

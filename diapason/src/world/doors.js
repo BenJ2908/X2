@@ -3,6 +3,57 @@ import * as THREE from 'three';
 import { ModelBuilder } from '../gfx/builder.js';
 import { damp, clamp } from '../core/util.js';
 
+/** Swell shade: bellied like an aerofoil, a brass bead along the lip, dark where it tucks under the next one. */
+function louvreSlat(b, w, sh, th, tint, foot) {
+  const half = (t) => (th / 2) * (0.28 + 0.72 * Math.sin(Math.PI * Math.pow(t, 0.72)));
+  const front = [];
+  for (let i = 0; i <= 7; i++) front.push([half(i / 7), sh * (-0.47 + 0.9 * (i / 7))]);
+  const back = front.map(([x, y]) => [-x, y]).reverse();
+  b.sweep('enamel', { path: [[-w / 2 + 0.05, 0, 0], [w / 2 - 0.05, 0, 0]], profile: [...front, ...back], closed: true, crease: 1, tint }); // prettier-ignore
+  b.box('rubber', { at: [0, sh * 0.42, 0], size: [w - 0.1, sh * 0.1, th * 0.36], bevel: 0 });
+  for (const e of [-1, 1]) b.box('brass', { at: [0, -sh * 0.47, e * th * 0.17], size: [w - 0.1, 0.014, 0.012], bevel: 0.004 });
+  guides(b, w, sh, th);
+  if (!foot) return;
+  for (const e of [-1, 1]) {
+    b.box('brass', { at: [0, -sh * 0.4, e * th * 0.4], size: [w - 0.3, sh * 0.42, 0.016], bevel: 0.005 });
+    for (const x of [-w * 0.24, w * 0.24])
+      b.tube('brass', { r: 0.011, radial: 8, bend: 0.03, path: [[x - 0.1, sh * 0.16, e * th * 0.42], [x - 0.1, sh * 0.16, e * (th * 0.42 + 0.06)], [x + 0.1, sh * 0.16, e * (th * 0.42 + 0.06)], [x + 0.1, sh * 0.16, e * th * 0.42]] }); // prettier-ignore
+  }
+  b.box('rubber', { at: [0, -sh * 0.5, 0], size: [w - 0.1, 0.02, th * 0.6], bevel: 0.004 });
+}
+/** Blast plate: thick steel, ribbed and riveted, with a painted warning band along the bottom. */
+function plateSlat(b, w, sh, th, tint, foot) {
+  const W = w - 0.1;
+  b.box('enamel', { at: [0, -sh * 0.5, 0], size: [W, sh * 0.985, th * 0.6], tint, bevel: 0.01 });
+  const bays = Math.max(2, Math.round(W / 0.62));
+  for (const e of [-1, 1]) {
+    const z = e * th * 0.36;
+    for (const y of [-sh * 0.48, sh * 0.34]) b.box('enamel', { at: [0, y, z], size: [W, sh * 0.13, th * 0.28], tint, bevel: 0.012 });
+    for (let i = 0; i <= bays; i++) {
+      const x = -W / 2 + 0.04 + ((W - 0.08) * i) / bays;
+      if (!foot) b.box('enamel', { at: [x, -sh * 0.36, z], size: [0.07, sh * 0.72, th * 0.24], tint, bevel: 0.01 });
+      for (const y of [-sh * 0.415, sh * 0.405])
+        b.at({ x, y, z: e * th * 0.5, rx: (e * Math.PI) / 2 }, () => b.sphere('steel', { at: [0, -0.012, 0], r: 0.018, from: 0, seg: 8, rings: 3 }));
+    }
+    if (foot) {
+      const h = sh * 0.62;
+      const step = 0.19;
+      const zb = e * (th * 0.3 + 0.004);
+      b.box('enamel', { at: [0, -sh * 0.33, zb], size: [W - 0.06, h, 0.006], tint: 'ink', bevel: 0 });
+      for (let x = -W / 2 + 0.05; x + step * 0.5 + h * 0.8 < W / 2 - 0.03; x += step)
+        b.at({ x: e * x, y: -sh * 0.33, z: zb + e * 0.0035, ry: e > 0 ? 0 : Math.PI }, () =>
+          b.extrude('enamel', { shape: [[0, 0], [step * 0.5, 0], [step * 0.5 + h * 0.8, h], [h * 0.8, h]], d: 0.002, bevel: 0, tint: 'ochre' }), // prettier-ignore
+        );
+    }
+  }
+  guides(b, w, sh, th);
+  if (foot) b.box('rubber', { at: [0, -sh * 0.51, 0], size: [W, 0.02, th * 0.5], bevel: 0.004 });
+}
+/** Runners at each end that ride in the frame. */
+function guides(b, w, sh, th) {
+  for (const q of [-1, 1]) b.box('iron', { tint: 'ink', at: [q * (w / 2 - 0.045), -sh * 0.42, 0], size: [0.075, sh * 0.84, th + 0.02], bevel: 0.008 });
+}
+
 export class Door {
   /** spec: { id, x,y,z, ry, w, h, cells:[a,b], type:'louvre'|'heavy', locked, auto (default true), tint, stay (stays open once opened) } */
   constructor(L, s) {
@@ -29,49 +80,33 @@ export class Door {
     const mats = L.G.engine.mats;
     this.u = mats.actorUniforms();
     this.mat = mats.actor(this.u, { weave: false });
-    const heavy = this.type === 'heavy',
-      n = (this.n = Math.max(3, Math.round(s.h / (heavy ? 0.52 : 0.3)))),
-      sh = (this.sh = s.h / n),
-      b = new ModelBuilder(),
-      t = s.tint || (heavy ? 'oxide' : 'bottle'),
-      th = heavy ? 0.2 : 0.09;
-    b.extrude('enamel', {
-      tint: t,
-      at: [-s.w / 2 + 0.02, 0, 0],
-      rot: [0, Math.PI / 2, 0],
-      d: s.w - 0.04,
-      bevel: 0.008,
-      shape: [
-        [-th / 2, -sh * 0.46],
-        [th / 2, -sh * 0.52],
-        [th / 2, sh * 0.4],
-        [th * 0.16, sh * 0.52],
-        [-th / 2, sh * 0.48],
-      ],
-    });
-    b.box('brass', { at: [0, -sh * 0.5, th / 2 + 0.004], size: [s.w - 0.12, 0.022, 0.012], bevel: 0.003 }).box('brass', {
-      at: [0, -sh * 0.5, -th / 2 - 0.004],
-      size: [s.w - 0.12, 0.022, 0.012],
-      bevel: 0.003,
-    });
-    for (const q of [-1, 1])
-      b.box('iron', { tint: 'ink', at: [q * (s.w / 2 - 0.05), -sh * 0.42, 0], size: [0.08, sh * 0.84, th + 0.03], bevel: 0.008 });
-    if (heavy)
-      for (const q of [-0.5, 0, 0.5])
-        b.box('enamel', { tint: 'ochre', at: [q * s.w * 0.6, -sh * 0.2, th / 2], size: [0.34, sh * 0.4, 0.03], bevel: 0.01 });
-    this.mesh = new THREE.InstancedMesh(b.geometry(), this.mat, n);
+    const heavy = this.type === 'heavy';
+    const n = (this.n = Math.max(3, Math.round(s.h / (heavy ? 0.52 : 0.3))));
+    const sh = (this.sh = s.h / n);
+    const th = heavy ? 0.2 : 0.1;
+    const tint = s.tint || (heavy ? 'oxide' : 'bottle');
+    const slat = (foot) => {
+      const b = new ModelBuilder();
+      (heavy ? plateSlat : louvreSlat)(b, s.w, sh, th, tint, foot);
+      return b.geometry();
+    };
+    this.foot = new THREE.Mesh(slat(true), this.mat); // the bottom slat carries the handles and the seal
+    this.foot.matrixAutoUpdate = false;
+    this.mesh = new THREE.InstancedMesh(slat(false), this.mat, n - 1);
     this.mesh.frustumCulled = false;
-    this.root.add(this.mesh);
-    const k = new ModelBuilder();
-    for (const q of [-1, 1]) k.box('iron', { tint: 'ink', at: [q * (s.w / 2 + 0.08), 1.38, 0], size: [0.1, 0.16, 0.5], bevel: 0.01 });
+    this.root.add(this.mesh, this.foot);
+    // red or green jewel on both posts, both sides
     this.lampU = mats.actorUniforms();
     const lb = new ModelBuilder();
+    const out = (s.dep ?? 0.4) / 2 + 0.112;
     for (const q of [-1, 1])
       for (const e of [-1, 1])
-        lb.box('glowing', { tint: 'white', power: 2.4, at: [q * (s.w / 2 + 0.08), 1.42, e * 0.256], size: [0.05, 0.08, 0.012], bevel: 0.004 });
+        lb.at({ x: q * (s.w / 2 + 0.08), y: 1.5, z: e * out, rx: (e * Math.PI) / 2 }, () =>
+          lb.sphere('glass', { tint: 'ink', at: [0, -0.012, 0], r: 0.03, from: 0, seg: 14, rings: 5 }),
+        );
     this.lamp = new THREE.Mesh(lb.geometry(), mats.actor(this.lampU, { weave: false }));
+    this.lamp.visible = s.lamp !== false;
     this.root.add(this.lamp);
-    if (s.w > 3 || s.lamp === false) this.lamp.visible = false;
     this.col = L.phys.addDynamic({
       type: 'box',
       c: [s.x, s.y + s.h / 2, s.z],
@@ -130,8 +165,10 @@ export class Door {
       o.rotation.set(rot, 0, 0);
       o.scale.setScalar(1);
       o.updateMatrix();
-      this.mesh.setMatrixAt(i, o.matrix);
+      if (i) this.mesh.setMatrixAt(i - 1, o.matrix);
+      else this.foot.matrix.copy(o.matrix);
     }
+    this.foot.matrixWorldNeedsUpdate = true;
     this.mesh.instanceMatrix.needsUpdate = true;
   }
   update(dt) {
@@ -169,8 +206,8 @@ export class Door {
     }
     this.L.light(this.u, p.x, p.y + 1.4, p.z);
     const g = this.lampU.uFlash.value;
-    if (this.locked) g.set(1.0, 0.12, 0.04, 1.2);
-    else g.set(0.25, 1.0, 0.55, 0.9);
+    if (this.locked) g.set(1.0, 0.045, 0.02, 1.1);
+    else g.set(0.05, 0.55, 0.24, 1);
   }
 }
 /** Build every door that the plan (or a level) asked for. */
