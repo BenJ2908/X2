@@ -24,6 +24,8 @@ export async function create(G, L) {
   view.to([0, 1.6, 5.2], [0, 1.5, 4], 45, 0.6);
   return {
     done,
+    cur,
+    knobs,
     lock: false,
     hideHands: true,
     async update(dt) {
