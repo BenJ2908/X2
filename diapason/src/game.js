@@ -50,6 +50,7 @@ export class Game {
     this.talk = new Talk(this);
     this.cine = new Cine(this);
     this._job = 0;
+    this.warmers = []; // fn(G, L) -> [Object3D]: samples of things that will appear later, so their shaders are ready
     this.applySettings();
     this.events.on('died', (hit) => this._died(hit));
     addEventListener('resize', () => this.engine.resize());
@@ -143,9 +144,23 @@ export class Game {
       this.fx.enter(L);
       this.weapons.enter(L);
       this.engine.resize();
+      this._warm(L);
     }
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
     await this._begin(beat, o, job);
+  }
+
+  _warm(L) {
+    const g = new THREE.Group();
+    for (const w of this.warmers) for (const o of w(this, L) || []) g.add(o);
+    L.scene.add(g);
+    const r = this.engine.renderer;
+    r.setRenderTarget(this.engine.post.hdr);
+    r.compile(L.scene, this.engine.camera);
+    r.compile(this.engine.vmScene, this.engine.vmCamera);
+    r.setRenderTarget(null);
+    L.scene.remove(g);
+    g.traverse((o) => o.userData.throwaway && o.geometry?.dispose());
   }
 
   /** Put the level in its starting state and run the script from `beat`. */

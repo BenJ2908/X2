@@ -64,10 +64,12 @@ Tints: white bone cream ivory celadon bottle deepgreen oxide oxblood rust ochre 
 `Plan(b, L)` lays out rooms on a grid and builds floor, walls, ceiling, lamps, colliders, cells, portals and door specs:
 `p.room(name,{x:[a,b], z:[a,b], y, h, style, ceil:'vault'|'none', rise, sky, reverb, bare:'nesw', dress(b,r,ctx)})`, `p.link(a,b,{at,w,h,door:{type:'louvre'|'heavy',locked}|null,id})`, `p.window(room,side,{at,w,h,y0,light})`, `p.build()`.
 Big or odd spaces are built by hand with the primitives: call `L.cell` and `L.portal` yourself. `b.inCell(name, fn)` chooses where geometry goes.
-Props and styles: see `docs/KIT.md`.
+Props and styles are catalogued in `docs/KIT-FRONT.md` (concourse, bridge, crew rooms) and `docs/KIT-WORKS.md` (hangar, reactor, brig, gallery, hull, stringworks).
 
 Budgets per level: 550k triangles total, 220k in any one view, 380k vertices, 130 draw calls per view, load under 5 s on this machine. Check with the numbers `tools/shot.mjs` prints.
 Two surfaces must never share a plane (z-fighting). Nothing floats. Every edge a hand could touch has a bevel. Every wall says something: a sign, a pipe, a panel, wear.
+
+Dialogue lives in `src/story/lines/<level>.js` as `export default { sceneName: [[who, text, opts?], …] }`; play it with `await S.talk(T.sceneName)`. Barks are in `src/story/barks.js`.
 
 ## Script (`src/world/script.js`)
 
@@ -90,6 +92,11 @@ Two surfaces must never share a plane (z-fighting). Nothing floats. Every edge a
 **Body** (`src/actors/body.js`): `new Body(G, look, {team})` →
 `root` (Object3D), `u` (actor uniforms), `update(dt, actor)`, `setHeld(kind|null)`, `aim(yaw,pitch)`, `play(clip,{loop,speed,hold})`, `flinch(hit,dmg)`, `fall(hit,actor)`, `rayHit(actor,o,d,max)` → `{t,part}` with parts `head body arm leg shield tank`,
 `muzzle(out)`, `head(out)`, `dispose()`. It reads from the actor: `speed vel yaw pace crouch aiming talking look down downT`.
+
+Make bodies with `makeBody(G, look, {team})` from `src/actors/bodies.js`; it picks a person (`body.js`, `looks.js`) or a machine (`machines.js`). Both have the same interface.
+Clips for `play`: `idle talk sit type lean sleep drink wave salute point crank kneel throw reload melee stagger alert look carry getup shrug nod`. A clip a body does not have is ignored.
+Gun models come from `src/gfx/guns.js`: `GUNS[kind] = { build(modelBuilder), muzzle, left }`, right-hand grip at the origin, barrel along -z. Kinds: `key carbine shutter bell reed chorus hush stopper muffler verger officer mortar`.
+Anything that first appears mid-level should register a sample with `G.warmers.push((G, L) => [object3D])` so its shader is compiled while the loading card is up.
 
 **Enemy kinds** (`src/actors/enemies.js`): `hush muffler stopper tick damper verger officer timpanist metronome`, bosses `grand rest`. `spawnEnemy(G, kind, mark, {group, patrol:[marks], asleep, alert:false, cover, hold:markOrRadius, ...})`.
 

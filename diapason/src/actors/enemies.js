@@ -1,12 +1,12 @@
 // STAND-IN. Enemy kinds and their behaviour.
 import * as THREE from 'three';
 import { Actor } from './actor.js';
-import { Body } from './body.js';
+import { makeBody } from './bodies.js';
 class Enemy extends Actor {
   constructor(G, kind, m, o) {
     super(G, { ...m, team: 'quiet', hp: 60, run: 3.6, ...o });
     this.kind = kind;
-    this.body = new Body(G, kind, { team: this.team });
+    this.body = makeBody(G, kind, { team: this.team });
     this.t = Math.random();
   }
   think(dt) {
