@@ -1,0 +1,68 @@
+# Diapason
+
+*You got the job. Nobody said what the station does.*
+
+A first-person game about working on the machine that ends worlds. Part shooter, part job. You tune the strings, hold the
+hangar, man a gun, walk the hull, run the bridge, find out who is in the cells, fly between the tines, and then you are
+standing in front of the desk with the lever on it.
+
+It runs in a web browser. There is nothing to install and nothing to build. Every room, face, gun, sound and piece of music is
+made by the code in this folder when the page loads. There are no image, model or audio files.
+
+## Play it
+
+```
+node tools/serve.mjs
+```
+
+then open the address it prints. Any other static web server will do just as well. The page has to be served; opening
+`index.html` straight from the disk will not work, because browsers do not load modules that way.
+
+It wants a computer or phone from the last few years with WebGL 2. Headphones are a good idea. If it runs slowly, pause and choose a lower
+picture quality; it also turns itself down when it has to.
+
+| | Mouse and keyboard | Gamepad |
+|---|---|---|
+| Walk, look | W A S D, mouse | Sticks |
+| Run, jump, crouch | Shift, Space, C | Left stick click, A, B |
+| Fire, aim | Left button, right button | Right trigger, left trigger |
+| Reload | R | X |
+| Use | E | X, when something is in reach |
+| Ring the key | F | Left shoulder |
+| Throw a clapper | G | Right shoulder |
+| Strike with the key | V | Right stick click |
+| Change gun | 1 to 5, Q, wheel | Y |
+| Pause | Esc or P | Start |
+
+On a touch screen the controls are drawn on the glass. All keys can be changed in Settings.
+
+Progress is kept in the browser. **Visitor's pass**, on the title screen, opens every deck for a walk round without any fighting.
+
+## What is in here
+
+```
+index.html, style.css     the page
+src/                      the game (see docs/ARCHITECTURE.md)
+docs/WORLD.md             the story, the people, the tone, and what to keep out
+docs/WATCHES.md           the eight Watches, beat by beat
+docs/ARCHITECTURE.md      how it is put together and how to test it
+tools/                    a small server, a camera for levels, and a robot that plays the whole game
+vendor/, fonts/           three.js and two typefaces
+```
+
+## Testing
+
+The tools need Node and Playwright with Chromium.
+
+```
+node tools/play.mjs --level w1            a robot plays Watch 1 through the same controls a person uses
+node tools/play.mjs --level w1 --die 3    ... and is knocked out in every beat, to prove each one restarts
+node tools/shot.mjs --mod ../src/levels/w1.js --out pictures --cam hall:0,1.7,4,0,0
+```
+
+## Credits and licences
+
+- The setting, characters, story, designs, code, sound and music are original to this project.
+- [three.js](https://threejs.org) r170, MIT licence: `vendor/THREE-LICENSE.txt`.
+- **Federo** by Cyreal and **Sofia Sans Semi Condensed** by the Sofia Sans project authors, both under the SIL Open Font License 1.1:
+  `fonts/Federo-OFL.txt`, `fonts/SofiaSansSemiCondensed-OFL.txt`.
