@@ -55,6 +55,7 @@ export class Player {
     this.useT = 0;
     this.gravity = 1;
     this.speedK = 1;
+    this.wind = new THREE.Vector3(); // m/s added on top of walking: the Bellows' breath, a proving pulse
     this.frozen = false;
     this.lookFree = true;
     this.god = false;
@@ -80,6 +81,7 @@ export class Player {
     this.punch.x.set(0);
     this.punch.y.set(0);
     this.focus = null;
+    this.wind.set(0, 0, 0);
     this._camera(0);
   }
   /** Attach the shoulder lamp to the current level's scene (always present so shaders stay put). */
@@ -159,7 +161,7 @@ export class Player {
       this.grounded = false;
       G.audio?.play?.('jump');
     }
-    const n = Math.max(1, Math.ceil((this.vel.length() * dt) / 0.18)),
+    const n = Math.max(1, Math.ceil(((this.vel.length() + this.wind.length()) * dt) / 0.18)),
       h = dt / n,
       was = this.grounded,
       fall = this.vel.y;
@@ -173,9 +175,9 @@ export class Player {
     }
     for (let i = 0; i < n; i++) {
       const y0 = this.pos.y;
-      this.pos.x += this.vel.x * h;
-      this.pos.z += this.vel.z * h;
-      this.pos.y += this.vel.y * h;
+      this.pos.x += (this.vel.x + this.wind.x) * h;
+      this.pos.z += (this.vel.z + this.wind.z) * h;
+      this.pos.y += (this.vel.y + this.wind.y) * h;
       L.phys.resolve(this.pos, this.radius, this.height, r);
       if (r.ground) {
         ground = true;
@@ -285,7 +287,7 @@ export class Player {
     }
     if (best !== this.focus) {
       this.focus = best;
-      this.useT = 0;
+      this.useT = best?.keep ? best.prog || 0 : 0;
     }
     if (!best) {
       G.hud?.prompt?.(null);
@@ -293,13 +295,17 @@ export class Player {
     }
     const hold = best.hold || 0;
     if (hold) {
+      // `keep` remembers how far a crank has been wound when you let go; `onHold` lets it turn under your hands
       if (I.down('use')) {
         this.useT += dt;
+        best.onHold?.(clamp(this.useT / hold), dt);
         if (this.useT >= hold) {
           this.useT = -1e9;
+          best.prog = 0;
           best.fn?.(best);
         }
-      } else this.useT = Math.max(0, Math.min(this.useT, hold) - dt * 3);
+      } else if (!best.keep) this.useT = Math.max(0, Math.min(this.useT, hold) - dt * 3);
+      if (best.keep && this.useT >= 0) best.prog = this.useT;
     } else if (I.hit('use')) best.fn?.(best);
     G.hud?.prompt?.(typeof best.label === 'function' ? best.label() : best.label, hold ? clamp(this.useT / hold) : -1, best.locked);
   }

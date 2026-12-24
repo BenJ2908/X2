@@ -54,6 +54,8 @@ export default {
 - `L.setAlert('green'|'amber'|'red')`, `L.setPower(cell|'all', 0..1)`, `L.flash(x,y,z,color,power,range,life)`.
 - `L.light(u, x,y,z)` lights a moving object's uniforms from the baked probes. Do it every frame for things that move.
 - `new Mover(L, {at, ry, build(b), cols:[{c,h}]})` (`world/mover.js`): lifts, crane loads. `await m.moveTo([x,y,z], sec, {ry, ease})`. Riders are carried.
+- `G.player.wind` (Vector3, m/s) pushes the player about without their consent; `gravity`, `speedK`, `frozen` and `active` do what they say. All reset at a restart.
+- Uses with `hold` may add `keep: true` (progress survives letting go) and `onHold(k, dt)` (turn the crank while they hold).
 
 ## Building (`src/gfx/builder.js`, `src/gfx/kit.js`, `src/gfx/decks/*.js`)
 
@@ -70,6 +72,13 @@ Props and styles are catalogued in `docs/KIT-FRONT.md` (concourse, bridge, crew 
 Budgets per level: 550k triangles total, 220k in any one view, 380k vertices, 130 draw calls per view, load under 5 s on this machine. Check with the numbers `tools/shot.mjs` prints.
 Two surfaces must never share a plane (z-fighting). Nothing floats. Every edge a hand could touch has a bevel. Every wall says something: a sign, a pipe, a panel, wear.
 
+**Things that move** are built with `ModelBuilder` (same primitives, one merged mesh, one draw call): `const b = new ModelBuilder(); …; new THREE.Mesh(b.geometry(), mats.actor(u, {}))`.
+Its materials have no textures, so each brings its own colour (brass is brass, walnut is brown); `tint` replaces it. Names: `enamel steel brass iron rubber leather cloth felt skin glass walnut glowing hull plate`.
+
+**Controls you can work by hand** (`src/world/toys.js`): `new Wheel(L,{at,ry,r,hold,keep,label,onTurn(k),onDone})`, `Lever({on,onThrow(on)})`, `Stop({text,onPull(out)})` (organ stop with a printed face),
+`Button({tint,lit,onPress})`, `Gauge({r,text,value,red})` (set `.value`), `Lamp({tint,on})` (set `.on`). `at` is the point on the panel, +z faces the user. They light themselves, add their own prompt and are cleared at a restart. See them in `tools/toysroom.js`.
+**Tone cards** (`src/world/card.js`): `placeCard(S, L, [x,y,z], {ry})` in `setup` puts this Watch's card on a surface and does the rest.
+
 Dialogue lives in `src/story/lines/<level>.js` as `export default { sceneName: [[who, text, opts?], …] }`; play it with `await S.talk(T.sceneName)`. Barks are in `src/story/barks.js`.
 
 ## Script (`src/world/script.js`)
@@ -78,6 +87,7 @@ Dialogue lives in `src/story/lines/<level>.js` as `export default { sceneName: [
 `S.objective(text, at, {kind,up,note})`, `S.done()`, `S.reach(markOrZone,{text,r})`, `S.use({at,label,hold,text})`,
 `S.spawn(group,[[kind,mark,opts],…])`, `S.alive(group)`, `S.clear(group|[groups],{text,left})`,
 `S.door(id)`, `S.alert`, `S.music`, `S.power`, `S.sound(name, at, o)`, `S.shake`, `S.toast`, `S.hint(text,sec)`, `S.give(weapon,ammo)`, `S.fade(to,sec,color)`,
+`S.ask({prompt, options, replies})` (asks, plays the reply, returns the id), `S.nag([[who,text],…], every)` (mutters while the player dawdles), `S.timer(label, sec)` → `{left, stop(), out}`,
 `S.camera(keys,o)`, `S.scene(keys, lines, o)`, `S.npc(who, mark, o)`, `S.mode(name,o)`, `S.flag(k,v)`, `S.end({next, rank, notes})`, `S.args`.
 
 - Everything runs on game time. When the player leaves or restarts, pending waits never resolve, so code after an `await` can assume it is still wanted.

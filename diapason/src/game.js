@@ -140,7 +140,15 @@ export class Game {
     await nextFrame();
     if (this.level?.id !== id) {
       this._leave(true);
-      const def = (await info.load()).default;
+      let def;
+      try {
+        def = (await info.load()).default;
+      } catch (e) {
+        console.error('Could not fetch the deck', e);
+        if (job === this._job) this.menus.failed?.(info, () => this.goto(id, beat, o));
+        return;
+      }
+      if (job !== this._job) return;
       const L = new Level(this, { ...def, id });
       this.next = L;
       await L.load((p, s) => job === this._job && this.menus.progress(p, s));

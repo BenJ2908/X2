@@ -35,6 +35,7 @@ log(
 );
 hangDoors(L);
 if (L.backdrop) engine.backdrop = L.backdrop;
+await def.lab?.(G, L); // a test level may hang moving things here
 window.lab = {
   /** Let time pass without drawing. */
   step(sec, dt = 1 / 30) {

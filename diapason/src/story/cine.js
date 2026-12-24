@@ -11,17 +11,21 @@ export class Cine {
   }
   reset() {
     if (this.run) this._finish();
+    this.held = undefined;
   }
   /**
    * keys: [{ t, pos:[x,y,z], look:[x,y,z], fov, roll, cut }] times in seconds; `cut` jumps instead of gliding.
    * pos/look may also be functions returning {x,y,z}. o: { skip (default true), bars (default true), hold (keep player out after) }
    */
   play(keys, o = {}) {
-    this.reset();
+    if (this.run) this._finish();
     const G = this.G;
     return new Promise((ok) => {
       const P = G.player;
-      this.run = { keys, o, t: 0, ok, was: P.active };
+      // a scene that follows a held one hands back what the first one took
+      const was = this.held ?? P.active;
+      this.held = undefined;
+      this.run = { keys, o, t: 0, ok, was };
       P.active = false;
       G.cineCam = this.run;
       G.weapons?.holster?.(true);
@@ -43,8 +47,9 @@ export class Cine {
     if (!r) return;
     this.run = null;
     G.cineCam = null;
-    if (!r.o.hold) G.player.active = true;
-    G.weapons?.holster?.(false);
+    if (r.o.hold) this.held = r.was;
+    else G.player.active = r.was;
+    if (G.player.active) G.weapons?.holster?.(false);
     G.hud.letterbox(false);
     r.ok();
   }

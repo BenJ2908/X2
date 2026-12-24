@@ -107,6 +107,28 @@ export class Script {
     return this.queue.then(() => (this.dead ? this.later : this.G.talk.choose(prompt, options)));
   }
 
+  /** A choice as the script files write it, { prompt, options, replies }: ask, play the matching reply, return the id. */
+  async ask(c) {
+    const id = await this.choose(c.prompt, c.options);
+    if (c.replies?.[id]) await this.talk(c.replies[id]);
+    return id;
+  }
+  /** Lines to mutter one at a time while the player dawdles over the current goal. Ends by itself when the goal changes. */
+  nag(lines, every = 26) {
+    const goal = this.goal;
+    let i = 0;
+    let t = this.time + every;
+    this.until(() => {
+      if (this.goal !== goal || i >= lines.length) return true;
+      if (this.time > t && !this.G.talk.now && !this.G.talk.choice) {
+        const [who, text] = lines[i++];
+        this.bark(who, text);
+        t = this.time + every * (1 + i * 0.5);
+      }
+      return false;
+    });
+  }
+
   // ---- goals ------------------------------------------------------------------------------
   /** Show an objective. at = {x,y,z} | mark name | function returning a position (moves the marker). */
   objective(text, at = null, o = {}) {
@@ -204,6 +226,22 @@ export class Script {
     if (o.text) this.done();
   }
 
+  /** Countdown on the HUD. Returns { left, stop(), out }: `out` resolves true if it runs dry, false if stopped. */
+  timer(label, sec) {
+    const c = { left: sec, on: true, stop: () => (c.on = false) };
+    let was = this.time;
+    c.out = this.until(() => {
+      c.left -= this.time - was;
+      was = this.time;
+      this.G.hud.timer(label, Math.max(0, c.left));
+      return !c.on || c.left <= 0;
+    }).then(() => {
+      this.G.hud.timer(null);
+      return c.on;
+    });
+    return c;
+  }
+
   // ---- world -----------------------------------------------------------------------------------
   door(id) {
     const d = this.L.doors.get(id);
@@ -247,8 +285,9 @@ export class Script {
     });
   }
   /** Cutscene camera. keys: [{ t, pos:[x,y,z], look:[x,y,z], fov }]. Player is held until it ends; skippable. */
-  camera(keys, o = {}) {
-    return this.G.cine.play(keys, o);
+  async camera(keys, o = {}) {
+    await this.G.cine.play(keys, o);
+    this.G.talk.fast = false;
   }
   /** Camera move with dialogue over it. lines: [[who, text, opts]] or async fn. Skipping drops both. */
   async scene(keys, lines, o = {}) {

@@ -182,7 +182,7 @@ export class Builder {
       this.L = new THREE.Matrix4().multiplyMatrices(this.frame, _m).elements;
     }
     const b = this.bucket(mat),
-      c = toColor(o.tint);
+      c = this._paint(mat, o.tint);
     this._cr = Math.sqrt(clamp(c[0])) * 255;
     this._cg = Math.sqrt(clamp(c[1])) * 255;
     this._cb = Math.sqrt(clamp(c[2])) * 255;
@@ -193,6 +193,10 @@ export class Builder {
     return b;
   }
   _ex4() {}
+  /** Vertex colour for a piece. Static materials carry their own colour in the texture; models override this. */
+  _paint(mat, tint) {
+    return toColor(tint);
+  }
   _end() {
     this.L = this._prevL;
   }
@@ -948,6 +952,22 @@ export const MODEL_MATS = {
   hull: [0.55, 0.4, 0, 0],
   plate: [0.5, 0.2, 0, 0],
 };
+// Models have no paint textures, so each material brings its own colour unless a tint is given.
+const MODEL_TINT = {
+  steel: 0xa9a8a3,
+  brass: 0xcfa45a,
+  iron: 0x6f6c67,
+  rubber: 0x2b2927,
+  leather: 0x6a3b2a,
+  cloth: 0xc9c2b4,
+  felt: 0x4b4a68,
+  skin: 0xc98f6b,
+  glass: 0x20302e,
+  walnut: 0x6b452b,
+  glowing: 0xffd9a0,
+  hull: 0xb5ada0,
+  plate: 0xbdb8ae,
+};
 /** Same primitives, but everything lands in one bucket with material response stored per vertex. */
 export class ModelBuilder extends Builder {
   constructor(o = {}) {
@@ -959,6 +979,9 @@ export class ModelBuilder extends Builder {
   }
   bucket() {
     return super.bucket('model');
+  }
+  _paint(mat, tint) {
+    return toColor(tint === 'brass' ? MODEL_TINT.brass : (tint ?? MODEL_TINT[mat]));
   }
   _ex4(mat, o) {
     const m = MODEL_MATS[mat];

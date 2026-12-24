@@ -2,9 +2,10 @@
 const KEY = 'diapason.v1';
 const FRESH = () => ({
   v: 1,
-  chapter: 0,
-  beat: null,
-  unlocked: 0,
+  chapter: 0, // Watches finished
+  unlocked: 0, // highest Watch that may be chosen
+  at: null, // last checkpoint: { level, beat, kit }
+  shift: null, // counters when the current shift began
   rank: 0,
   scrip: 0,
   path: null,
@@ -50,7 +51,7 @@ export class Save {
     }
   }
   get exists() {
-    return this.data.chapter > 0 || !!this.data.beat || this.data.unlocked > 0;
+    return !!this.data.at;
   }
   write() {
     try {
