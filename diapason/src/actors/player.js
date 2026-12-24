@@ -343,6 +343,7 @@ export class Player {
       this.punch.x.kick(0.35);
     }
     G.hud?.hurt?.(a, d > 0 ? 1 : 0.5);
+    G.input.rumble(clamp(0.25 + hit.dmg / 60), 0.4, 160);
     G.audio?.play?.(d > 0 ? 'hurt' : 'shield_hit');
     if (this.hp <= 0) {
       this.hp = 0;
@@ -361,9 +362,11 @@ export class Player {
   kick(p, y = 0) {
     this.punch.x.kick(p);
     this.punch.y.kick(y);
+    this.G.input.rumble(Math.abs(p) * 0.35, Math.abs(p) * 0.6 + 0.1, 70);
   }
   shake(v) {
     this.trauma = Math.min(1, this.trauma + v);
+    if (v > 0.08) this.G.input.rumble(v, v * 0.5, 120 + v * 260);
   }
   muzzle(out = new THREE.Vector3()) {
     return out.copy(this.eye).addScaledVector(this.dir, 0.4);

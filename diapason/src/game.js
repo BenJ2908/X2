@@ -167,7 +167,8 @@ export class Game {
       this.fx.enter(L);
       this.weapons.enter(L);
       this.engine.resize();
-      this._warm(L);
+      await this._warm(L);
+      if (job !== this._job) return;
     }
     // tours and side jobs lend you things; hand them back afterwards
     const aside = !!(o.tour || o.job);
@@ -185,16 +186,18 @@ export class Game {
     await this._begin(beat, o, job);
   }
 
-  _warm(L) {
+  /** Have every shader this place will need compiled while the loading card is still up and moving. */
+  async _warm(L) {
     const g = new THREE.Group();
     for (const w of this.warmers) for (const o of w(this, L) || []) g.add(o);
     L.scene.add(g);
     const r = this.engine.renderer;
     r.setRenderTarget(this.engine.post.hdr);
-    r.compile(L.scene, this.engine.camera);
-    r.compile(this.engine.vmScene, this.engine.vmCamera);
+    const all = Promise.all([r.compileAsync(L.scene, this.engine.camera), r.compileAsync(this.engine.vmScene, this.engine.vmCamera)]);
     r.setRenderTarget(null);
     L.scene.remove(g);
+    // the driver works on them side by side; whatever is not ready in time is simply finished at the first picture
+    await Promise.race([all.catch(() => {}), new Promise((ok) => setTimeout(ok, 12000))]);
     g.traverse((o) => o.userData.throwaway && o.geometry?.dispose());
   }
 

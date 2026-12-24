@@ -11,6 +11,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from './serve.mjs';
+import { check } from './loads.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -42,7 +43,14 @@ p.on('pageerror', (e) => {
 });
 await p.addInitScript((t) => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: t } })), get('tier', 'low'));
 await p.goto(`http://127.0.0.1:${s.port}/index.html`);
-await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
+await p.waitForFunction("window.diapason?.ready===true || document.getElementById('boot')?.className === 'failed'", null, { timeout: 60000 });
+if (!(await p.evaluate('window.diapason?.ready===true'))) {
+  console.log('THE GAME DOES NOT LOAD:', await p.evaluate("document.getElementById('boot').innerText"));
+  console.log(check(['src/main.js', ...(get('mod', null) ? [`src/levels/${get('mod')}`] : [])]).bad.join('\n') || 'every file is there and parses; look at the errors above');
+  await b.close();
+  s.close();
+  process.exit(1);
+}
 const shot = async (n) => out && (await p.screenshot({ path: `${out}/${n}.png` }));
 if (has('title')) {
   await p.waitForTimeout(+get('wait', 1500));

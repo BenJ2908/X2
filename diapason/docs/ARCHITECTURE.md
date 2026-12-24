@@ -172,6 +172,7 @@ node tools/play.mjs --level w1 --tour --roam --sec 600   # blunders about and li
 node tools/play.mjs --level w6 --path loyal --chapter 5   # start with that much of the campaign behind you
 node tools/play.mjs --level w3 --job survival
 node tools/play.mjs --title --shots dir
+node tools/loads.mjs                          # names the file that stops the game from loading, if one does (three seconds)
 ```
 `shot` builds one level and photographs it from given cameras (no game loop). `play` runs the real game with the bot, without drawing except for `--shots`; it prints every beat, choice and fault, and exits non-zero on console errors.
 In the page: `diapason` is `G`, `bot` is the test pilot, `await diapason.sim(sec)` runs time without drawing, `diapason.draw()` draws once.
@@ -186,6 +187,7 @@ Look at every picture you take, and judge it as a stranger would.
 - No new dependencies, no network, no data URIs of images or audio, no `eval`, no `alert/confirm/prompt`.
 - Allocate nothing per frame in hot paths. Reuse vectors. Pool particles. No per-frame DOM writes unless the value changed.
 - The number of lights in the scene never changes after load, and materials are never swapped, so shaders do not recompile during play.
+- Let hands feel things: `G.player.shake(v)` and `kick(p, y)` rumble a gamepad and buzz a phone by themselves; elsewhere call `G.input.rumble(heavy, light, ms)`.
 - Respect `G.settings`: `reduce` (reduced motion), `shake`, `subtitles`, `assist`, `hold`, `autofire`, `invert`, `sens`.
 - Text on screen follows `docs/WORLD.md`. No em dashes in on-screen text.
 - Finish with things working: run the game, read the console, look at the pictures.

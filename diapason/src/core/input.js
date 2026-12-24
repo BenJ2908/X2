@@ -275,6 +275,29 @@ export class Input {
     this.addLook(a[2] * Math.abs(a[2]) * k, a[3] * Math.abs(a[3]) * k * 0.8);
     return [a[0], -a[1]];
   }
+  /**
+   * Let the hands feel it: 0..1 heavy, 0..1 light, for so many milliseconds. A pad shakes, a phone buzzes, a mouse does
+   * nothing. Quiet when camera shake is turned down.
+   */
+  rumble(heavy, light = heavy, ms = 120) {
+    const st = this.G.settings;
+    const k = st.reduce ? 0 : (st.shake ?? 1);
+    const now = performance.now();
+    const v = Math.max(heavy, light) * k;
+    if (v < 0.04 || (now < (this._rumbled || 0) && v < this._rumbleV)) return;
+    this._rumbled = now + ms * 0.6;
+    this._rumbleV = v;
+    try {
+      if (this.device === 'pad') {
+        const p = navigator.getGamepads?.()?.find?.((g) => g && g.connected && g.mapping === 'standard');
+        p?.vibrationActuator
+          ?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(heavy * k), weakMagnitude: clamp(light * k) })
+          ?.catch?.(() => {});
+      } else if (this.device === 'touch' && v > 0.25) navigator.vibrate?.(Math.round(ms * 0.35));
+    } catch {
+      /* a pad that will not shake is still a pad */
+    }
+  }
   /** Label for prompts on the current device. */
   label(a) {
     if (this.device === 'pad')
