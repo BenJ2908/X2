@@ -1,0 +1,9 @@
+@font-face { font-family: Federo; src: url(./fonts/federo.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Sofia Sans Semi Condensed'; font-weight: 1 1000; src: url(./fonts/sofia-sans-semi-condensed.woff2) format('woff2'); font-display: swap; }
+html, body { margin: 0; height: 100%; background: #17130f; color: #f3ead6; font: 400 16px/1.4 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#ui, .hud, .menu, #boot { position: fixed; inset: 0; pointer-events: none; }
+.menu, #boot { display: grid; place-content: center; justify-items: center; gap: 12px; background: #17130f; pointer-events: auto; }
+[hidden] { display: none !important; }
+h1 { font: 400 48px/1 Federo, serif; margin: 0; }
+.h-obj { position: absolute; left: 20px; top: 16px; } .h-hp { position: absolute; left: 20px; bottom: 16px; } .h-sub, .h-choice { position: absolute; bottom: 60px; width: 100%; text-align: center; } .h-prompt { position: absolute; top: 58%; width: 100%; text-align: center; } .h-dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #f3ead6; }

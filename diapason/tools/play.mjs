@@ -1,0 +1,114 @@
+// Plays the real game headless.
+//   node tools/play.mjs --level w1 [--beat id] [--sec 120] [--mortal] [--pick 0|1|id,id] [--shots dir] [--every 20] [--tier low] [--size 1280x720]
+//   --until id      stop when that beat starts          --eval js     run before starting (G, bot in scope)
+//   --title         just open the title screen and photograph it
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const a = process.argv.slice(2);
+const get = (k, d) => {
+  const i = a.indexOf('--' + k);
+  return i < 0 ? d : a[i + 1];
+};
+const has = (k) => a.includes('--' + k);
+const [W, H] = get('size', '1280x720').split('x').map(Number);
+const out = get('shots', null);
+if (out) mkdirSync(out, { recursive: true });
+const s = await serve();
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: W, height: H }, hasTouch: has('touch'), isMobile: has('touch') });
+let bad = 0;
+const seen = new Map();
+p.on('console', (m) => {
+  if (m.type() !== 'error' && m.type() !== 'warning' && !m.text().startsWith('[')) return;
+  const t = m.text().slice(0, 1200);
+  const n = (seen.get(t) || 0) + 1;
+  seen.set(t, n);
+  if (n === 1) console.log(m.type().toUpperCase(), t);
+  if (m.type() === 'error') bad++;
+});
+p.on('pageerror', (e) => {
+  bad++;
+  console.log('PAGE ERROR', (e.stack || e.message).slice(0, 1500));
+});
+await p.addInitScript((t) => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: t } })), get('tier', 'low'));
+await p.goto(`http://127.0.0.1:${s.port}/index.html`);
+await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
+const shot = async (n) => out && (await p.screenshot({ path: `${out}/${n}.png` }));
+if (has('title')) {
+  await p.waitForTimeout(+get('wait', 1500));
+  await shot('title');
+} else {
+  const lvl = get('level', 'w1');
+  await p.evaluate(
+    async ([lvl, beat, o, code]) => {
+      await import('/tools/bot.js');
+      const G = window.diapason;
+      G.manual = true;
+      G.engine.adaptive = false;
+      const picks = (o.pick || '0').split(',');
+      let k = 0;
+      const pick = (opts) => {
+        const w = picks[Math.min(k++, picks.length - 1)];
+        const i = opts.findIndex((x) => x.id === w);
+        return i >= 0 ? i : Math.min(+w || 0, opts.length - 1);
+      };
+      const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick }));
+      if (code) await new (Object.getPrototypeOf(async function () {}).constructor)('G', 'bot', code)(G, bot);
+      const t0 = performance.now();
+      await G.goto(lvl, beat || null);
+      console.log(
+        `[load] ${lvl} ${Math.round(performance.now() - t0)}ms bake ${Math.round(G.level.bakeMs)}ms ${JSON.stringify(G.level.stats)} nav ${G.level.nav?.nodes.length}`,
+      );
+      window.finished = false;
+      G.events.on('state', (e) => {
+        if (e.now === 'slip') window.finished = true;
+      });
+      if (o.until) G.events.on('beat', (id) => id === o.until && (window.finished = true));
+      G.events.on('script-error', () => (window.finished = true));
+    },
+    [lvl, get('beat', null), { mortal: has('mortal'), pick: get('pick', '0'), until: get('until', null) }, get('eval', null)],
+  );
+  const sec = +get('sec', 120);
+  const every = +get('every', 20);
+  let n = 0;
+  const t0 = Date.now();
+  await p.evaluate('diapason.draw()');
+  await shot(`${lvl}-00`);
+  for (let t = 0; t < sec; t += every) {
+    await p.evaluate(async (e) => window.diapason.sim(e, 1 / 30, (dt) => (window.finished ? true : bot.step(dt))), every);
+    if (out) {
+      await p.evaluate('diapason.draw()');
+      await shot(`${lvl}-${String(++n).padStart(2, '0')}`);
+    }
+    if (await p.evaluate('window.finished')) break;
+  }
+  const r = await p.evaluate(() => {
+    const G = window.diapason;
+    return {
+      state: G.state,
+      time: G.time,
+      beat: G.script?.beat,
+      goal: G.script?.goal?.text,
+      at: bot.where(),
+      hp: G.player.hp,
+      deaths: G.save.data.stats.deaths,
+      log: bot.log,
+      foes: G.level?.actors.filter((a) => !a.down && G.combat.hostile('player', a.team)).length,
+    };
+  });
+  console.log(r.log.join('\n'));
+  delete r.log;
+  console.log(window_ok(r) ? 'FINISHED' : 'NOT FINISHED', JSON.stringify(r), `${((Date.now() - t0) / 1000).toFixed(1)}s real`);
+  if (!window_ok(r)) bad++;
+}
+function window_ok(r) {
+  return r.state === 'slip' || (get('until', null) && r.beat === get('until', null));
+}
+for (const [t, n] of seen) if (n > 1) console.log(`(x${n}) ${t.slice(0, 160)}`);
+await b.close();
+s.close();
+process.exit(bad ? 1 : 0);

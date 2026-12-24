@@ -1,0 +1,158 @@
+// Test pilot. Plays through the real input path: walks to objectives, uses things, fights what it can see.
+// Loaded into the page by tools/play.mjs; never part of the shipped game.
+import * as THREE from 'three';
+import { angleDelta, clamp } from '../src/core/util.js';
+
+export class Bot {
+  /** o: { god, aim (0..1 skill), pick(options) -> index, verbose } */
+  constructor(G, o = {}) {
+    this.G = G;
+    this.o = { god: true, aim: 0.8, ...o };
+    this.path = null;
+    this.repath = 0;
+    this.useT = 0;
+    this.log = [];
+    this.still = 0;
+    this.last = new THREE.Vector3();
+    this.fireT = 0;
+    this.lineT = 0;
+    G.events.on('beat', (id) => this.note('beat', id));
+    G.events.on('script-error', (e) => this.note('SCRIPT ERROR', String(e?.stack || e)));
+    G.events.on('mode', (n) => this.note('mode', n));
+    G.events.on('died', () => this.note('died', this.where()));
+    G.events.on('state', (s) => this.note('state', s.now));
+    G.events.on('down', (e) => this.note('down', e.actor.kind || e.actor.who));
+  }
+  note(k, v) {
+    this.log.push(`${this.G.time.toFixed(1)} ${k} ${v ?? ''}`);
+  }
+  where() {
+    const p = this.G.player.pos;
+    return [p.x, p.y, p.z].map((v) => v.toFixed(1)).join(',');
+  }
+  /** Turn the view toward a point. Returns the remaining angle. */
+  aimAt(p, dt, speed = 9) {
+    const P = this.G.player;
+    const dx = p.x - P.eye.x;
+    const dy = p.y - P.eye.y;
+    const dz = p.z - P.eye.z;
+    const yaw = Math.atan2(-dx, -dz);
+    const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    const a = angleDelta(P.yaw, yaw);
+    const b = pitch - P.pitch;
+    const k = 1 - Math.exp(-speed * dt);
+    const z = 1 + (0.52 - 1) * P.aiming;
+    const s = this.G.input.sens * z;
+    this.G.input.addLook((-a * k) / s, ((-b * k) / s) * (this.G.input.invert ? -1 : 1));
+    return Math.hypot(a, b);
+  }
+  walkTo(p, dt, look = true) {
+    const { G } = this;
+    const P = G.player;
+    this.repath -= dt;
+    const far = !this.goal || Math.hypot(this.goal.x - p.x, this.goal.z - p.z) > 0.8;
+    if (far || this.repath <= 0 || !this.path) {
+      this.goal = { x: p.x, y: p.y, z: p.z };
+      this.path = G.level.nav?.path(P.pos, p) || [p];
+      if (this.path.length > 1) this.path.shift();
+      this.repath = 1.5;
+    }
+    let q = this.path[0];
+    while (this.path.length > 1 && Math.hypot(q.x - P.pos.x, q.z - P.pos.z) < 0.45) {
+      this.path.shift();
+      q = this.path[0];
+    }
+    const dx = q.x - P.pos.x;
+    const dz = q.z - P.pos.z;
+    const d = Math.hypot(dx, dz) || 1e-6;
+    if (look) this.aimAt({ x: q.x, y: P.eye.y, z: q.z }, dt);
+    const s = Math.sin(P.yaw);
+    const c = Math.cos(P.yaw);
+    const wx = dx / d;
+    const wz = dz / d;
+    G.input.vmove.x = wx * c - wz * s;
+    G.input.vmove.y = -wx * s - wz * c;
+    if (this.path.length === 1 && d < 0.3) G.input.vmove.x = G.input.vmove.y = 0;
+  }
+  foe() {
+    const { G } = this;
+    const P = G.player;
+    let best = null;
+    let bs = 1e9;
+    for (const a of G.level.actors) {
+      if (a.down || a.dead || a.ghost || !G.combat.hostile('player', a.team)) continue;
+      const c = a.center();
+      const d = c.distanceTo(P.eye);
+      const see = d < 70 && G.level.phys.sees(P.eye.x, P.eye.y, P.eye.z, c.x, c.y, c.z, 2);
+      const s = d + (see ? 0 : 500);
+      if (s < bs) {
+        bs = s;
+        best = { a, d, see, c };
+      }
+    }
+    return best;
+  }
+  /** Before every simulated step. */
+  step(dt) {
+    const { G } = this;
+    const I = G.input;
+    const P = G.player;
+    I.device = 'mouse';
+    I.vmove.x = I.vmove.y = 0;
+    for (const a of ['fire', 'use', 'aim', 'sprint']) I.press(a, false, 'bot');
+    P.god = this.o.god;
+    if (G.state !== 'play') return;
+    if (G.talk.choice) {
+      const i = this.o.pick ? this.o.pick(G.talk.choice.options, G.talk.choice.prompt) : 0;
+      this.note('choose', G.talk.choice.options[i]?.id);
+      return G.talk.pick(i);
+    }
+    if (G.talk.now && !G.talk.now.bark && this.o.hurry !== false) {
+      this.lineT += dt;
+      if (this.lineT > 0.4) {
+        this.lineT = 0;
+        G.talk.skip();
+      }
+    }
+    if (G.mode) {
+      if (G.mode.auto) G.mode.auto(dt, this);
+      else this.note('NO AUTO', G.mode.name);
+      return;
+    }
+    if (G.cineCam || !P.active || P.frozen) return;
+    if (P.pos.distanceTo(this.last) < 0.02) this.still += dt;
+    else this.still = 0;
+    this.last.copy(P.pos);
+    const goal = G.script?.goal;
+    const at = goal && (typeof goal.at === 'function' ? goal.at() : goal.at);
+    const f = this.foe();
+    const urgent = f && f.see && f.d < 45;
+    if (urgent) {
+      const lead = f.a.eye.clone().lerp(f.c, 0.6);
+      const off = this.aimAt(lead, dt, 6 + 10 * this.o.aim);
+      if (off < 0.12) I.press('fire', true, 'bot');
+      if (!(at && goal.kind === 'use')) {
+        if (f.d > 16) this.walkTo(f.a.pos, dt, false);
+        return;
+      }
+    }
+    if (at) {
+      const d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z);
+      if (goal.kind === 'use') {
+        if (P.focus && Math.hypot((P.focus.pos?.x ?? at.x) - at.x, (P.focus.pos?.z ?? at.z) - at.z) < 0.6) {
+          this.useT += dt;
+          if (P.focus.hold || this.useT % 0.3 < 0.05) I.press('use', true, 'bot');
+          if (!urgent) this.aimAt({ x: at.x, y: at.y, z: at.z }, dt);
+          return;
+        }
+        if (d < 1.7) this.aimAt({ x: at.x, y: at.y, z: at.z }, dt);
+        if (d > 0.9) this.walkTo(at, dt, d >= 1.7);
+      } else this.walkTo(at, dt, !urgent);
+      if (d > 14 && !urgent) I.press('sprint', true, 'bot');
+      if (this.still > 1.5) I.tap('jump');
+      return;
+    }
+    if (f) this.walkTo(f.a.pos, dt);
+  }
+}
+window.Bot = Bot;

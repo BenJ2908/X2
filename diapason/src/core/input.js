@@ -1,0 +1,305 @@
+// One action map fed by keyboard + mouse, touch and gamepad.
+import { clamp } from './util.js';
+
+export const ACTIONS = [
+  'fire',
+  'aim',
+  'reload',
+  'use',
+  'ring',
+  'grenade',
+  'melee',
+  'jump',
+  'crouch',
+  'sprint',
+  'next',
+  'prev',
+  'w1',
+  'w2',
+  'w3',
+  'w4',
+  'w5',
+  'map',
+  'pause',
+  'skip',
+  'lamp',
+  'up',
+  'down',
+  'left',
+  'right',
+];
+export const DEFAULT_KEYS = {
+  KeyW: 'fwd',
+  KeyS: 'back',
+  KeyA: 'sl',
+  KeyD: 'sr',
+  ArrowUp: 'fwd',
+  ArrowDown: 'back',
+  ArrowLeft: 'sl',
+  ArrowRight: 'sr',
+  ShiftLeft: 'sprint',
+  ShiftRight: 'sprint',
+  KeyC: 'crouch',
+  Space: 'jump',
+  KeyR: 'reload',
+  KeyE: 'use',
+  KeyF: 'ring',
+  KeyG: 'grenade',
+  KeyV: 'melee',
+  KeyQ: 'prev',
+  KeyL: 'lamp',
+  Digit1: 'w1',
+  Digit2: 'w2',
+  Digit3: 'w3',
+  Digit4: 'w4',
+  Digit5: 'w5',
+  Tab: 'map',
+  KeyM: 'map',
+  KeyP: 'pause',
+  Escape: 'pause',
+  Enter: 'skip',
+  Mouse0: 'fire',
+  Mouse2: 'aim',
+  Mouse1: 'melee',
+};
+const PAD = {
+  0: 'jump',
+  1: 'crouch',
+  2: 'reload',
+  3: 'next',
+  4: 'ring',
+  5: 'grenade',
+  6: 'aim',
+  7: 'fire',
+  8: 'map',
+  9: 'pause',
+  10: 'sprint',
+  11: 'melee',
+  12: 'up',
+  13: 'lamp',
+  14: 'prev',
+  15: 'next',
+};
+
+export class Input {
+  constructor(G, el) {
+    this.G = G;
+    this.el = el;
+    this.keys = { ...DEFAULT_KEYS };
+    this.held = new Map();
+    this.now = new Set();
+    this.was = new Set();
+    this.taps = new Set();
+    this.move = { x: 0, y: 0 };
+    this.look = { x: 0, y: 0 };
+    this._lx = 0;
+    this._ly = 0;
+    this.vmove = { x: 0, y: 0 };
+    this.pointer = { x: 0, y: 0, down: false };
+    this.device = matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'mouse';
+    this.locked = false;
+    this.lockRefused = false;
+    this.sens = 1;
+    this.invert = false;
+    this.enabled = true;
+    this.wheel = 0;
+    this._drag = null;
+    addEventListener('keydown', (e) => {
+      if (e.target?.closest?.('input,textarea,select')) return;
+      const a = this.keys[e.code];
+      if (!a) return;
+      if (G.state === 'play' || G.state === 'mini' || ['Tab'].includes(e.code)) e.preventDefault();
+      if (e.repeat) return;
+      this.setDevice('mouse');
+      this._set('k' + e.code, a, true);
+    });
+    addEventListener('keyup', (e) => {
+      const a = this.keys[e.code];
+      if (a) this._set('k' + e.code, a, false);
+    });
+    addEventListener('blur', () => this.clear());
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    el.addEventListener('mousedown', (e) => {
+      if (e.sourceCapabilities?.firesTouchEvents) return;
+      this.setDevice('mouse');
+      this.pointer.down = true;
+      if (G.state === 'play' && G.wantsLock?.() && !this.locked) {
+        this.capture();
+        if (!this.lockRefused) return;
+        this._drag = [e.clientX, e.clientY];
+      }
+      const a = this.keys['Mouse' + e.button];
+      if (a) this._set('m' + e.button, a, true);
+    });
+    addEventListener('mouseup', (e) => {
+      this.pointer.down = false;
+      this._drag = null;
+      const a = this.keys['Mouse' + e.button];
+      if (a) this._set('m' + e.button, a, false);
+    });
+    addEventListener('mousemove', (e) => {
+      this.pointer.x = e.clientX;
+      this.pointer.y = e.clientY;
+      if (this.locked || (this.lockRefused && G.state === 'play' && G.wantsLock?.())) {
+        const mx = clamp(e.movementX || 0, -180, 180),
+          my = clamp(e.movementY || 0, -180, 180);
+        this.addLook(mx * 0.0022, my * 0.0022);
+      }
+    });
+    el.addEventListener(
+      'wheel',
+      (e) => {
+        if (G.state === 'play' || G.state === 'mini') e.preventDefault();
+        this.wheel += Math.sign(e.deltaY);
+      },
+      { passive: false },
+    );
+    document.addEventListener('pointerlockchange', () => {
+      const was = this.locked;
+      this.locked = document.pointerLockElement === el;
+      if (this.locked) this.lockRefused = false;
+      if (was && !this.locked) {
+        this._freed = performance.now();
+        this.clear();
+        G.onLockLost?.();
+      }
+    });
+    document.addEventListener('pointerlockerror', () => this._refused());
+  }
+  /** Browsers turn down a grab for about a second after Esc. Only treat it as a real "no" outside that window. */
+  _refused() {
+    if (performance.now() - (this._freed ?? -1e9) > 2500) this.lockRefused = true;
+  }
+  setDevice(d) {
+    if (this.device !== d) {
+      this.device = d;
+      this.G.events.emit('device', d);
+    }
+  }
+  /** Call from a click. Falls back to plain mouse movement when the frame refuses pointer lock. */
+  capture() {
+    if (this.device === 'touch' || this.locked) return;
+    if (!this.el.requestPointerLock) {
+      this.lockRefused = true;
+      return;
+    }
+    try {
+      this.el.requestPointerLock()?.catch?.(() => this._refused());
+    } catch {
+      this._refused();
+    }
+  }
+  release() {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+  }
+  _set(src, a, on) {
+    if (on) {
+      this.held.set(src, a);
+      this.taps.add(a);
+    } else this.held.delete(src);
+  }
+  /** Touch buttons and test bots press through here. */
+  press(a, on, src = 'v') {
+    this._set(src + a, a, on);
+  }
+  tap(a) {
+    this.taps.add(a);
+  }
+  addLook(dx, dy) {
+    this._lx += dx * this.sens;
+    this._ly += dy * this.sens * (this.invert ? -1 : 1);
+  }
+  clear() {
+    this.held.clear();
+    this.vmove.x = this.vmove.y = 0;
+  }
+  down(a) {
+    return this.now.has(a);
+  }
+  hit(a) {
+    return this.now.has(a) && !this.was.has(a);
+  }
+  up(a) {
+    return !this.now.has(a) && this.was.has(a);
+  }
+  /** Once per simulated frame, before anything reads it. */
+  update(dt) {
+    [this.was, this.now] = [this.now, this.was];
+    this.now.clear();
+    if (this.enabled) {
+      for (const a of this.held.values()) this.now.add(a);
+      for (const a of this.taps) this.now.add(a);
+    }
+    this.taps.clear();
+    let x = (this.now.has('sr') ? 1 : 0) - (this.now.has('sl') ? 1 : 0) + this.vmove.x,
+      y = (this.now.has('fwd') ? 1 : 0) - (this.now.has('back') ? 1 : 0) + this.vmove.y;
+    if (this.enabled) {
+      const g = this._pad(dt);
+      if (g) {
+        x += g[0];
+        y += g[1];
+      }
+    }
+    const l = Math.hypot(x, y);
+    if (l > 1) {
+      x /= l;
+      y /= l;
+    }
+    this.move.x = x;
+    this.move.y = y;
+    this.look.x = this._lx;
+    this.look.y = this._ly;
+    this._lx = this._ly = 0;
+    if (this.wheel) {
+      this.now.add(this.wheel > 0 ? 'next' : 'prev');
+      this.scroll = this.wheel;
+      this.wheel = 0;
+    } else this.scroll = 0;
+  }
+  _pad(dt) {
+    const p = navigator.getGamepads?.()?.find?.((g) => g && g.connected && g.mapping === 'standard');
+    if (!p) return null;
+    const dz = (v) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84),
+      a = p.axes.map(dz);
+    let any = a.some((v) => v);
+    p.buttons.forEach((b, i) => {
+      if (b.pressed || b.value > 0.4) {
+        any = true;
+        if (PAD[i]) this.now.add(PAD[i]);
+        if (i === 2) this.now.add('use');
+        if (i === 0) this.now.add('skip');
+      }
+    });
+    if (any) this.setDevice('pad');
+    const k = 2.9 * dt * (this.now.has('aim') ? 0.55 : 1);
+    this.addLook(a[2] * Math.abs(a[2]) * k, a[3] * Math.abs(a[3]) * k * 0.8);
+    return [a[0], -a[1]];
+  }
+  /** Label for prompts on the current device. */
+  label(a) {
+    if (this.device === 'pad')
+      return (
+        {
+          use: 'X',
+          fire: 'RT',
+          aim: 'LT',
+          ring: 'LB',
+          grenade: 'RB',
+          jump: 'A',
+          crouch: 'B',
+          reload: 'X',
+          skip: 'A',
+          map: 'View',
+          lamp: 'D-pad down',
+        }[a] || a
+      );
+    if (this.device === 'touch') return { use: 'Use' }[a] || '';
+    const k = Object.keys(this.keys).find((c) => this.keys[c] === a) || a;
+    return k
+      .replace(/^Key|^Digit/, '')
+      .replace('Mouse0', 'Click')
+      .replace('Mouse2', 'Right click')
+      .replace('ShiftLeft', 'Shift')
+      .replace('Escape', 'Esc');
+  }
+}

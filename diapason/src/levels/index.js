@@ -1,0 +1,31 @@
+// Every place in the game, in the order the campaign visits them. Imports are lazy so the title comes up fast.
+export const LEVELS = {
+  hub: { title: 'The Great', sub: 'Off shift', load: () => import('./hub.js') },
+  w1: { watch: 1, title: 'Clock In', sub: 'First Watch · Stringworks', load: () => import('./w1.js') },
+  w2: { watch: 2, title: 'Hazard Pay', sub: 'Second Watch · Swell Deck', load: () => import('./w2.js') },
+  w3: { watch: 3, title: 'Battery Six', sub: 'Third Watch · Outer Tine', load: () => import('./w3.js') },
+  w4: { watch: 4, title: 'Outside Work', sub: 'Fourth Watch · The Hull', load: () => import('./w4.js') },
+  w5: { watch: 5, title: 'The Console', sub: 'Fifth Watch · The Bridge', load: () => import('./w5.js') },
+  w6: { watch: 6, title: 'The Echo', sub: 'Sixth Watch · The Brig', load: () => import('./w6.js') },
+  w7: { watch: 7, title: 'The Gap', sub: 'Seventh Watch · Between the Tines', load: () => import('./w7.js') },
+  w8: { watch: 8, title: 'Eight Bells', sub: 'Eighth Watch · Pedal, Choir, Console', load: () => import('./w8.js') },
+  sim: { title: 'The Simulator', sub: 'Duty Board', load: () => import('./sim.js') },
+};
+export const WATCHES = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8'];
+export const MODES = {
+  tuning: () => import('../modes/tuning.js'),
+  valves: () => import('../modes/valves.js'),
+  turret: () => import('../modes/turret.js'),
+  flight: () => import('../modes/flight.js'),
+  command: () => import('../modes/command.js'),
+  strike: () => import('../modes/strike.js'),
+};
+export const RANKS = [
+  'Tuner, Third Class',
+  'Tuner, Second Class',
+  'Tuner, First Class',
+  'Acting Gunner',
+  'Sub-Cantor',
+  'Cantor of the Watch',
+  'Precentor',
+];
