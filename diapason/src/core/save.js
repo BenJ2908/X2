@@ -36,6 +36,41 @@ const SETTINGS = () => ({
   hold: false,
   reduce: matchMedia?.('(prefers-reduced-motion: reduce)').matches || false,
 });
+const LIMITS = {
+  chapter: [0, 8],
+  unlocked: [0, 8],
+  rank: [0, 20],
+  scrip: [0, 1e6],
+  difficulty: [0, 2],
+  sens: [0.05, 6],
+  fov: [50, 120],
+  master: [0, 1],
+  sfx: [0, 1],
+  music: [0, 1],
+  voice: [0, 1],
+  shake: [0, 1],
+};
+const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** What was stored, wherever it is the kind of thing expected; the default everywhere else. Old and damaged records still open. */
+function fit(want, got) {
+  if (!plain(got)) return want;
+  const out = { ...got, ...want };
+  for (const [k, d] of Object.entries(want)) {
+    const g = got[k];
+    if (g === undefined || g === null) continue;
+    if (d === null) out[k] = typeof g === 'string' || plain(g) ? g : null;
+    else if (Array.isArray(d)) out[k] = Array.isArray(g) ? g : d;
+    else if (plain(d)) out[k] = Object.keys(d).length ? fit(d, g) : plain(g) ? g : d;
+    else if (typeof g === typeof d) out[k] = g;
+    if (typeof d === 'number') {
+      const [lo, hi] = LIMITS[k] || [-Infinity, Infinity];
+      out[k] = Number.isFinite(out[k]) ? Math.max(lo, Math.min(hi, out[k])) : d;
+    }
+  }
+  return out;
+}
+
 export class Save {
   constructor() {
     this.data = FRESH();
@@ -43,12 +78,15 @@ export class Save {
     this.ok = true;
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s?.data?.v === 1) {
-        this.data = { ...FRESH(), ...s.data, stats: { ...FRESH().stats, ...s.data.stats } };
-      }
-      if (s?.settings) this.settings = { ...SETTINGS(), ...s.settings };
-    } catch {
-      this.ok = false;
+      this.data = fit(this.data, s?.data);
+      this.settings = fit(this.settings, s?.settings);
+      const d = this.data;
+      if (!plain(d.at) || typeof d.at.level !== 'string') d.at = null;
+      if (!plain(d.shift)) d.shift = null;
+      if (!['dissent', 'loyal'].includes(d.path)) d.path = null;
+      if (typeof d.ending !== 'string') d.ending = null;
+    } catch (e) {
+      this.ok = e instanceof SyntaxError; // garbled is a fresh start; refused is no memory at all
     }
   }
   get exists() {

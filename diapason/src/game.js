@@ -124,7 +124,8 @@ export class Game {
   /** Pick up where the save left off. */
   resumeSave() {
     const at = this.save.data.at;
-    return at ? this.goto(at.level, at.beat, { restore: true }) : this.goto('w1');
+    if (LEVELS[at?.level]) return this.goto(at.level, at.beat, { restore: true });
+    return this.goto(this.save.data.chapter ? 'hub' : 'w1');
   }
 
   /** Wander a deck with no mission (the title screen's visitor's pass, and decks revisited from the hub). */
@@ -144,7 +145,7 @@ export class Game {
     this.setState('loading');
     this.input.clear();
     this.hud.show(false);
-    this.menus.loading(info);
+    this.menus.loading(info, o);
     await nextFrame();
     if (this.level?.id !== id) {
       this._leave(true);
