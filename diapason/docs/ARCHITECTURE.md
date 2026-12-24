@@ -25,7 +25,7 @@ Metres, seconds, radians. y up. **Yaw 0 looks toward -z**; positive yaw turns le
 
 - `G.state`: `boot title loading play pause dead slip`. `G.time` is play time and stops when paused. `G.real` never stops.
 - `G.speed` slow motion multiplier. `G.freeze(sec)` hit-stop.
-- `G.goto(levelId, beat, {args})`, `G.tour(levelId)` (free roam), `G.touring`, `G.restart()`, `G.endShift(o)`, `G.checkpoint(level, beat)`, `G.tally()` (this shift's `{time,shots,hits,kills,deaths,breaks,accuracy}`).
+- `G.goto(levelId, beat, {args})`, `G.tour(levelId)` (free roam), `G.touring`, `G.sideJob(levelId, name, args)`, `G.side`, `G.restart()`, `G.endShift(o)`, `G.checkpoint(level, beat)`, `G.tally()` (this shift's `{time,shots,hits,kills,deaths,breaks,accuracy}`).
 - Save: `G.save.data` = `{chapter (Watches finished 0..8), unlocked (highest playable), rank, scrip, path:'dissent'|'loyal'|null, flags, tones:[levelIds], up:{}, stats, best:{}, ending, difficulty:0|1|2, at, shift}`; `G.save.flag(k,v)`, `G.save.write()`.
 - `G.spawnEnemy(kind, mark, o)`, `G.spawnNPC(who, mark, o)`, `G.runMode(name, o)` (Promise of its result).
 - Events on `G.events`: `state {now,was}`, `beat id`, `hit {actor|target,part,dmg,kill}`, `down {actor,hit}`, `died hit`, `alert name`, `door {id,locked}`, `mode name|null`, `beat-tick n` (music beat), `settings`, `device`, `checkpoint`.
@@ -43,6 +43,7 @@ export default {
   async setup(S, L) { /* everything that moves or can change; runs at every start and every restart */ },
   beats: [ { id, at: 'mark', async skip(S, L) {}, async run(S, L) {} }, … ],
   async tour(S, L) { /* free roam, no fighting, every toy working; never returns */ },
+  jobs: { async name(S, L) { /* optional side job off the duty board; ends with S.jobDone({...}) */ } },
 };
 ```
 

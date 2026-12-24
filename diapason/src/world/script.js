@@ -310,6 +310,11 @@ export class Script {
   flag(k, v) {
     return this.G.save.flag(k, v);
   }
+  /** End a side job with a score card (see Game.jobDone). */
+  jobDone(o) {
+    this.G.jobDone(o);
+    return this.later;
+  }
   /** End the shift: pay slip, then on to `next`. */
   end(o = {}) {
     this.G.endShift({ level: this.L.id, ...o });

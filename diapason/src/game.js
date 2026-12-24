@@ -105,6 +105,7 @@ export class Game {
     this._job++;
     this._leave();
     this.touring = false;
+    this.side = null;
     this.setState('title');
     this.music.set?.('title');
     this.hud.show(false);
@@ -115,6 +116,8 @@ export class Game {
     this.save.reset();
     this.save.data.difficulty = difficulty;
     this.save.write();
+    this.kit = null;
+    this.weapons.restore(null); // a pitch key and nothing else
     return this.goto('w1');
   }
   /** Pick up where the save left off. */
@@ -127,8 +130,12 @@ export class Game {
   tour(id, o = {}) {
     return this.goto(id, null, { ...o, tour: true });
   }
+  /** A side job off the duty board: runs def.jobs[name](S, L) instead of the story. Nothing in it touches the campaign. */
+  sideJob(id, name, args = {}) {
+    return this.goto(id, null, { job: name, args });
+  }
 
-  /** Load a place and run its script. o: { restore, tour, args } */
+  /** Load a place and run its script. o: { restore, tour, job, args } */
   async goto(id, beat = null, o = {}) {
     const info = LEVELS[id];
     if (!info) throw new Error(`No level "${id}"`);
@@ -161,9 +168,18 @@ export class Game {
       this.engine.resize();
       this._warm(L);
     }
+    // tours and side jobs lend you things; hand them back afterwards
+    const aside = !!(o.tour || o.job);
+    if (aside) this.kit ??= this.weapons.snapshot();
+    else if (this.kit) {
+      this.weapons.restore(this.kit);
+      this.kit = null;
+    }
     this.touring = !!o.tour;
+    this.side = o.job || null;
+    this.trip = o;
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
-    if (!o.tour && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
+    if (!aside && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
     await this._begin(beat, o, job);
   }
 
@@ -214,7 +230,8 @@ export class Game {
     await nextFrame();
     if (job !== this._job) return;
     this.menus.close();
-    const story = this.touring ? L.def.tour?.(S, L) : L.def.beats?.length ? S.run(L.def.beats, beat) : null;
+    const D = L.def;
+    const story = this.side ? D.jobs[this.side](S, L) : this.touring ? D.tour?.(S, L) : D.beats?.length ? S.run(D.beats, beat) : null;
     if (L.def.fadeIn !== false || !story) S.fade(0, 0.9);
     story?.catch((e) => {
       if (S.dead) return;
@@ -254,7 +271,7 @@ export class Game {
     return t;
   }
   checkpoint(level, beat) {
-    if (this.touring) return;
+    if (this.touring || this.side) return;
     const d = this.save.data;
     d.at = { level, beat, kit: this.weapons.snapshot() };
     if (this.player.hp > 0) this.player.hp = Math.max(this.player.hp, this.player.maxHp * 0.5);
@@ -267,6 +284,7 @@ export class Game {
     const job = ++this._job;
     this.setState('loading');
     this.menus.close();
+    if (this.touring || this.side) return this._begin(null, this.trip, job);
     if (at.level !== this.level?.id) return this.goto(at.level || 'w1', at.beat, { restore: true });
     if (at.kit) this.weapons.restore(at.kit);
     await this._begin(at.beat, { args: this.script?.args }, job);
@@ -303,6 +321,24 @@ export class Game {
     this.save.write();
     if (r === 'title') return this.title();
     return this.goto(o.next || 'hub', o.beat || null);
+  }
+
+  /**
+   * End of a side job: score card, scrip, back to the Great.
+   * o: { key (for save.data.best), title, score, unit, low (true: smaller is better), pay, medal, lines:[[label, value]] }
+   */
+  async jobDone(o) {
+    const d = this.save.data;
+    const was = d.best[o.key];
+    const record = was === undefined || (o.low ? o.score < was : o.score > was);
+    if (record) d.best[o.key] = o.score;
+    d.scrip += Math.round(o.pay || 0);
+    this.save.write();
+    this.setState('slip');
+    this.input.release();
+    this.hud.show(false);
+    const r = (await this.menus.card?.({ ...o, best: d.best[o.key], record })) || 'next';
+    return r === 'again' ? this.restart() : this.goto('hub');
   }
 
   // ---- things in the world -------------------------------------------------------------------------
