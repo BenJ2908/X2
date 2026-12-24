@@ -1,0 +1,122 @@
+// The whole story in one sitting: a new shift from the title, every Watch, the hub between them, pay slips pressed through,
+// an ending, credits, title. The bot plays; the save, the kit and everything remembered carry over as they do for a person.
+//   node tools/campaign.mjs [--road dissent|loyal] [--ending strike|mute|turn] [--cards 8] [--from w4] [--to w6] [--mortal]
+//                           [--sheets dir] [--each 900 (most game seconds in one place)] [--size 640x360]
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const a = process.argv.slice(2);
+const get = (k, d) => {
+  const i = a.indexOf('--' + k);
+  return i < 0 ? d : a[i + 1];
+};
+const has = (k) => a.includes('--' + k);
+const [W, H] = get('size', '640x360').split('x').map(Number);
+const road = get('road', 'dissent');
+const ending = get('ending', 'mute');
+const from = get('from', null);
+const to = get('to', null);
+const dir = get('sheets', null);
+if (dir) mkdirSync(dir, { recursive: true });
+const s = await serve();
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: W, height: H } });
+const errors = [];
+p.on('pageerror', (e) => errors.push((e.stack || e.message).slice(0, 700)));
+p.on('console', (m) => {
+  const t = m.text();
+  if (m.type() === 'error' && !t.includes('GPU stall')) errors.push(t.slice(0, 500));
+});
+await p.addInitScript(() => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: 'low' } })));
+await p.goto(`http://127.0.0.1:${s.port}/index.html`);
+await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
+await p.evaluate(
+  async (o) => {
+    await import('/tools/bot.js');
+    const { WATCHES } = await import('/src/levels/index.js');
+    const G = window.diapason;
+    G.manual = true;
+    G.engine.adaptive = false;
+    // answers that mean something are given on purpose; the rest take the first
+    const wants = [o.road, o.ending, 'go', 'next', 'work'];
+    const pick = (opts) => Math.max(0, opts.findIndex((x) => wants.includes(x.id)));
+    window.bot = new window.Bot(G, { god: !o.mortal, pick });
+    window.trail = [];
+    G.events.on('beat', (id) => window.trail.push([G.level?.id || G.next?.id, id, G.time]));
+    G.events.on('script-error', (e) => window.trail.push(['script-error', String(e?.message || e), G.time]));
+    const d = G.save.data;
+    if (o.from) {
+      const n = WATCHES.indexOf(o.from);
+      Object.assign(d, { chapter: n, unlocked: n + 1, path: n > 5 ? o.road : null, difficulty: 1 });
+    }
+    for (const id of WATCHES.slice(0, o.cards)) if (!d.tones.includes(id)) d.tones.push(id);
+    await (o.from ? G.goto(o.from) : G.newGame(1));
+  },
+  { road, ending, from, mortal: has('mortal'), cards: +get('cards', 0) },
+);
+
+const each = +get('each', 900);
+const t0 = Date.now();
+let done = false;
+for (let leg = 0; leg < 24 && !done; leg++) {
+  const id = await p.evaluate('diapason.level?.id');
+  const start = await p.evaluate(() => ({ t: diapason.time, deaths: diapason.save.data.stats.deaths }));
+  const real = Date.now();
+  let spent = 0;
+  let state = 'play';
+  while (spent < each) {
+    state = await p.evaluate(async () => {
+      const G = window.diapason;
+      const n = G.level?.id;
+      await G.sim(20, 1 / 30, (dt) => G.state === 'slip' || G.state === 'title' || G.level?.id !== n || window.bot.step(dt));
+      return { s: G.state, id: G.level?.id };
+    });
+    spent += 20;
+    if (state.s === 'slip' || state.s === 'title' || state.id !== id) break;
+    if (state.s === 'loading') await p.waitForTimeout(200);
+  }
+  const end = await p.evaluate(() => ({ t: diapason.time, deaths: diapason.save.data.stats.deaths, beat: diapason.script?.beat, goal: diapason.script?.goal?.text, at: window.bot.where(), d: diapason.save.data }));
+  const beats = await p.evaluate(() => window.trail.splice(0).map((x) => `${x[1]}@${Math.round(x[2])}`).join(' '));
+  const stuck = state.s !== 'slip' && state.s !== 'title' && state.id === id;
+  console.log(`${stuck ? 'STUCK ' : ''}${id} ${Math.round(end.t - start.t)} s of play, ${end.deaths - start.deaths} deaths, ${((Date.now() - real) / 1000).toFixed(0)} s real. ${beats}`);
+  if (dir) {
+    await p.evaluate('diapason.draw()');
+    await p.screenshot({ path: `${dir}/${String(leg).padStart(2, '0')}-${id}.png` });
+  }
+  if (stuck) {
+    console.log(`  in "${end.beat}", asked to "${end.goal}", at ${end.at}`);
+    errors.push(`stuck in ${id}`);
+    break;
+  }
+  if (id === to) break;
+  if (state.s === 'slip') {
+    // press through the slip, and the credits if that was the end
+    for (let i = 0; i < 40; i++) {
+      const now = await p.evaluate(async () => {
+        const G = window.diapason;
+        await G.sim(0.5, 1 / 30);
+        if (G.state !== 'slip') return G.state;
+        const e = [...document.querySelectorAll('.menu button')].filter((x) => x.checkVisibility() && !/title|again|leave/i.test(x.innerText));
+        (e.find((x) => x === document.activeElement) || e[0])?.click();
+        return G.state;
+      });
+      if (now !== 'slip') break;
+      await p.waitForTimeout(250);
+    }
+    await p.waitForFunction("['play','title'].includes(diapason.state)", null, { timeout: 60000 }).catch(() => errors.push(`nothing after the slip of ${id}`));
+  }
+  const now = await p.evaluate(() => ({ s: diapason.state, d: diapason.save.data }));
+  if (now.s === 'title') {
+    done = true;
+    console.log(`THE END: ${now.d.ending}, rank ${now.d.rank}, ${now.d.scrip} scrip, ${now.d.tones.length} tone cards, ${Math.round(now.d.stats.time / 60)} minutes, ${now.d.stats.deaths} deaths`);
+    if (now.d.ending !== ending) errors.push(`wanted the ending "${ending}", got "${now.d.ending}"`);
+  }
+}
+console.log(done || to ? 'FINISHED' : 'NOT FINISHED', `${((Date.now() - t0) / 1000).toFixed(0)} s real`);
+if (errors.length) console.log(`ERRORS (${errors.length})\n${[...new Set(errors)].slice(0, 12).join('\n')}`);
+await b.close();
+s.close();
+process.exit(errors.length || !(done || to) ? 1 : 0);
