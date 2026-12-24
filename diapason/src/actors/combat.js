@@ -285,6 +285,7 @@ export function hitTarget(G, g, h) {
   if (h.by === G.player) G.events.emit('hit', { target: g, dmg: h.dmg, kill: g.hp <= 0 });
   if (g.hp <= 0) {
     g.off = true;
+    if (h.by === G.player) G.save.data.stats.breaks = (G.save.data.stats.breaks || 0) + 1;
     g.onBreak?.(h, g);
   }
 }

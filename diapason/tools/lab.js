@@ -36,6 +36,14 @@ log(
 hangDoors(L);
 if (L.backdrop) engine.backdrop = L.backdrop;
 window.lab = {
+  /** Let time pass without drawing. */
+  step(sec, dt = 1 / 30) {
+    for (let t = 0; t < sec; t += dt) {
+      G.time = (G.time || 0) + dt;
+      L.update(dt);
+      G.fx?.update?.(dt);
+    }
+  },
   G,
   L,
   engine,

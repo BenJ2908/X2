@@ -20,7 +20,7 @@ import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
 import { Talk } from './story/talk.js';
 import { Cine } from './story/cine.js';
-import { LEVELS, MODES } from './levels/index.js';
+import { LEVELS, MODES, WATCHES } from './levels/index.js';
 
 export class Game {
   constructor(canvas, ui) {
@@ -102,7 +102,9 @@ export class Game {
   // ---- going places -------------------------------------------------------------------------
   /** Title screen, with the station turning behind it. */
   async title() {
+    this._job++;
     this._leave();
+    this.touring = false;
     this.setState('title');
     this.music.set?.('title');
     this.hud.show(false);
@@ -121,7 +123,12 @@ export class Game {
     return at ? this.goto(at.level, at.beat, { restore: true }) : this.goto('w1');
   }
 
-  /** Load a place and run its script. o: { restore, args } */
+  /** Wander a deck with no mission (the title screen's visitor's pass, and decks revisited from the hub). */
+  tour(id, o = {}) {
+    return this.goto(id, null, { ...o, tour: true });
+  }
+
+  /** Load a place and run its script. o: { restore, tour, args } */
   async goto(id, beat = null, o = {}) {
     const info = LEVELS[id];
     if (!info) throw new Error(`No level "${id}"`);
@@ -146,7 +153,9 @@ export class Game {
       this.engine.resize();
       this._warm(L);
     }
+    this.touring = !!o.tour;
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
+    if (!o.tour && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
     await this._begin(beat, o, job);
   }
 
@@ -197,12 +206,9 @@ export class Game {
     await nextFrame();
     if (job !== this._job) return;
     this.menus.close();
-    if (!L.def.beats?.length) {
-      S.fade(0, 0.6);
-      return;
-    }
-    if (L.def.fadeIn !== false) S.fade(0, 0.9);
-    S.run(L.def.beats, beat).catch((e) => {
+    const story = this.touring ? L.def.tour?.(S, L) : L.def.beats?.length ? S.run(L.def.beats, beat) : null;
+    if (L.def.fadeIn !== false || !story) S.fade(0, 0.9);
+    story?.catch((e) => {
       if (S.dead) return;
       console.error('Script stopped', e);
       this.events.emit('script-error', e);
@@ -225,7 +231,22 @@ export class Game {
   }
 
   // ---- progress ----------------------------------------------------------------------------------
+  /** Start counting for this shift's pay slip. */
+  _clockOn(level) {
+    const { shots, hits, kills, deaths, time, breaks = 0 } = this.save.data.stats;
+    this.save.data.shift = { level, shots, hits, kills, deaths, time, breaks };
+  }
+  /** What happened since the shift began: { time, shots, hits, kills, deaths, breaks, accuracy } */
+  tally() {
+    const a = this.save.data.stats;
+    const b = this.save.data.shift || {};
+    const t = {};
+    for (const k of ['time', 'shots', 'hits', 'kills', 'deaths', 'breaks']) t[k] = (a[k] || 0) - (b[k] || 0);
+    t.accuracy = t.shots ? Math.min(1, t.hits / t.shots) : 0;
+    return t;
+  }
   checkpoint(level, beat) {
+    if (this.touring) return;
     const d = this.save.data;
     d.at = { level, beat, kit: this.weapons.snapshot() };
     if (this.player.hp > 0) this.player.hp = Math.max(this.player.hp, this.player.maxHp * 0.5);
@@ -251,14 +272,29 @@ export class Game {
     this.deadT = 0;
     this.menus.dead(hit);
   }
-  /** End of a shift: pay, promotion, then on. o: { next, pay, notes, rank } */
-  async endShift(o) {
+  /**
+   * End of a shift: pay, promotion, then on to the next place.
+   * o: { next (level id, default hub), beat, rank (index in RANKS), notes:[[label, amount]], slip:false to go straight on }
+   */
+  async endShift(o = {}) {
+    const d = this.save.data;
+    const id = this.level?.id;
+    const was = d.rank;
+    if (o.rank !== undefined) d.rank = Math.max(d.rank, o.rank);
+    const n = WATCHES.indexOf(id) + 1;
+    if (n > 0) {
+      d.chapter = Math.max(d.chapter, n); // Watches finished
+      d.unlocked = Math.max(d.unlocked, Math.min(WATCHES.length, n + 1));
+    }
+    d.at = { level: o.next || 'hub', beat: o.beat || null, kit: this.weapons.snapshot() };
     this.setState('slip');
     this.input.release();
     this.hud.show(false);
-    const r = await this.menus.slip(o);
+    let r = 'next';
+    if (o.slip !== false) r = await this.menus.slip({ ...o, level: id, watch: n, tally: this.tally(), rank: d.rank, promoted: d.rank > was });
+    this.save.write();
     if (r === 'title') return this.title();
-    return this.goto(o.next || 'hub');
+    return this.goto(o.next || 'hub', o.beat || null);
   }
 
   // ---- things in the world -------------------------------------------------------------------------

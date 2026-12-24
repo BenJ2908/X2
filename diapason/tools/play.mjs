@@ -2,6 +2,8 @@
 //   node tools/play.mjs --level w1 [--beat id] [--sec 120] [--mortal] [--pick 0|1|id,id] [--shots dir] [--every 20] [--tier low] [--size 1280x720]
 //   --until id      stop when that beat starts          --eval js     run before starting (G, bot in scope)
 //   --title         just open the title screen and photograph it
+//   --tour          visit the level with the visitor's pass (no mission)
+//   --mod ../../tools/arena.js   play a level definition that is not in the campaign (path relative to src/levels)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from './serve.mjs';
@@ -42,7 +44,7 @@ if (has('title')) {
   await p.waitForTimeout(+get('wait', 1500));
   await shot('title');
 } else {
-  const lvl = get('level', 'w1');
+  const lvl = get('level', get('mod', null) ? 'dev' : 'w1');
   await p.evaluate(
     async ([lvl, beat, o, code]) => {
       await import('/tools/bot.js');
@@ -58,8 +60,13 @@ if (has('title')) {
       };
       const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick }));
       if (code) await new (Object.getPrototypeOf(async function () {}).constructor)('G', 'bot', code)(G, bot);
+      if (o.mod) {
+        const { LEVELS } = await import('/src/levels/index.js');
+        const url = new URL(o.mod, location.origin + '/src/levels/').href;
+        LEVELS[lvl] = { title: lvl, sub: 'dev', load: () => import(url) };
+      }
       const t0 = performance.now();
-      await G.goto(lvl, beat || null);
+      await (o.tour ? G.tour(lvl) : G.goto(lvl, beat || null));
       console.log(
         `[load] ${lvl} ${Math.round(performance.now() - t0)}ms bake ${Math.round(G.level.bakeMs)}ms ${JSON.stringify(G.level.stats)} nav ${G.level.nav?.nodes.length}`,
       );
@@ -70,7 +77,12 @@ if (has('title')) {
       if (o.until) G.events.on('beat', (id) => id === o.until && (window.finished = true));
       G.events.on('script-error', () => (window.finished = true));
     },
-    [lvl, get('beat', null), { mortal: has('mortal'), pick: get('pick', '0'), until: get('until', null) }, get('eval', null)],
+    [
+      lvl,
+      get('beat', null),
+      { mortal: has('mortal'), tour: has('tour'), mod: get('mod', null), pick: get('pick', '0'), until: get('until', null) },
+      get('eval', null),
+    ],
   );
   const sec = +get('sec', 120);
   const every = +get('every', 20);

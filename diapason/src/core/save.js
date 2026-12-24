@@ -11,7 +11,7 @@ const FRESH = () => ({
   flags: {},
   tones: [],
   up: {},
-  stats: { shots: 0, hits: 0, kills: 0, deaths: 0, time: 0 },
+  stats: { shots: 0, hits: 0, kills: 0, deaths: 0, time: 0, breaks: 0 },
   slips: {},
   best: {},
   ending: null,
