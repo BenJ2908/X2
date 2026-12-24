@@ -1,5 +1,6 @@
 // Plays the real game headless.
 //   node tools/play.mjs --level w1 [--beat id] [--sec 120] [--mortal] [--pick 0|1|id,id] [--shots dir] [--every 20] [--tier low] [--size 1280x720]
+//   --sheet f.png   a contact sheet of the whole run: the start of every beat and every --every seconds (default 10), labelled
 //   --until id      stop when that beat starts          --eval js     run before starting (G, bot in scope)
 //   --title         just open the title screen and photograph it
 //   --die 3         knock the player out 3 s into every beat, to prove that each one restarts cleanly
@@ -110,18 +111,62 @@ if (has('title')) {
     ],
   );
   const sec = +get('sec', 120);
-  const every = +get('every', 20);
+  const sheet = get('sheet', null);
+  const every = +get('every', sheet ? 10 : 20);
+  const cells = [];
+  /** A picture for the contact sheet, with when, which beat and what the player was being asked to do. */
+  const snap = async () => {
+    if (!sheet || cells.length >= 60) return;
+    await p.evaluate('diapason.draw()');
+    const label = await p.evaluate(() => {
+      const G = window.diapason;
+      return `${G.time.toFixed(0)} s · ${G.mode?.name || G.script?.beat || ''} · ${G.script?.goal?.text || G.state}`;
+    });
+    cells.push([label, (await p.screenshot({ type: 'jpeg', quality: 82 })).toString('base64')]);
+  };
+  if (sheet)
+    await p.evaluate(() => {
+      const G = window.diapason;
+      window.snapAt = G.time + 0.8;
+      for (const e of ['beat', 'mode']) G.events.on(e, () => (window.snapAt = G.time + 1.4));
+    });
   let n = 0;
   const t0 = Date.now();
   await p.evaluate('diapason.draw()');
   await shot(`${lvl}-00`);
-  for (let t = 0; t < sec; t += every) {
-    await p.evaluate(async (e) => window.diapason.sim(e, 1 / 30, (dt) => (window.finished ? true : bot.step(dt))), every);
+  for (let t = 0; t < sec; ) {
+    t += await p.evaluate(async (e) => {
+      const G = window.diapason;
+      const t0 = G.time;
+      let early = false;
+      await G.sim(e, 1 / 30, (dt) => {
+        if (window.finished) return true;
+        if (window.snapAt && G.time >= window.snapAt) {
+          window.snapAt = 0;
+          return (early = true);
+        }
+        return bot.step(dt);
+      });
+      return early ? Math.max(0.05, G.time - t0) : e;
+    }, every);
+    await snap();
     if (out) {
       await p.evaluate('diapason.draw()');
       await shot(`${lvl}-${String(++n).padStart(2, '0')}`);
     }
     if (await p.evaluate('window.finished')) break;
+  }
+  if (cells.length) {
+    const q = await b.newPage({ viewport: { width: 1960, height: 120 } });
+    const w = W > H ? 480 : 235;
+    await q.setContent(
+      `<style>body{margin:8px;background:#17130f;color:#f3ead6;font:15px/1.25 sans-serif;display:flex;flex-wrap:wrap;gap:8px}` +
+        `figure{margin:0;width:${w}px}img{width:100%;display:block}figcaption{height:2.5em;overflow:hidden}</style>` +
+        cells.map(([t, d]) => `<figure><img src="data:image/jpeg;base64,${d}"><figcaption>${t.replace(/</g, '&lt;')}</figcaption></figure>`).join(''),
+    );
+    await q.screenshot({ path: sheet, fullPage: true });
+    await q.close();
+    console.log(`SHEET ${sheet} (${cells.length} pictures)`);
   }
   const r = await p.evaluate(() => {
     const G = window.diapason;
