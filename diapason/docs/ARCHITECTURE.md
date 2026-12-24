@@ -154,7 +154,9 @@ export async function create(G, L, o) {
   return { done /* Promise of the result */, update(dt), draw?(), dispose(), auto(dt, bot), lock: true|false, player: false, hideHands: true };
 }
 ```
-- `lock:false` frees the mouse for pointing at things. `player:true` leaves the player walking.
+- `lock:false` frees the mouse for pointing at things. `player:true` leaves the player walking; otherwise `G.engine.camera` is the mode's and nobody else moves it.
+- `src/modes/common.js` has what they share: `View` (glide the camera somewhere and back into the player's eyes) and `Cursor` (one pointer for mouse, finger, stick and arrow keys, with targets in the world).
+- `draw()`, if there is one, runs just before each picture. `dispose()` may come at any moment (the player can leave): it must undo everything.
 - `auto(dt, bot)` must play the mode well enough to finish it, through the same inputs a person uses. The automated playthrough depends on it.
 - Everything works with mouse and keyboard, touch, and gamepad. Always offer a way to fail and retry without losing the Watch.
 

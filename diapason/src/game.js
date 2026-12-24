@@ -12,7 +12,7 @@ import { Script } from './world/script.js';
 import { Player } from './actors/player.js';
 import { Combat } from './actors/combat.js';
 import { Weapons } from './actors/weapons.js';
-import { spawnEnemy } from './actors/enemies.js';
+import { spawnEnemy, warmEnemies } from './actors/enemies.js';
 import { spawnNPC } from './actors/npc.js';
 import { Audio } from './audio/audio.js';
 import { Music } from './audio/music.js';
@@ -51,6 +51,7 @@ export class Game {
     this.cine = new Cine(this);
     this._job = 0;
     this.warmers = []; // fn(G, L) -> [Object3D]: samples of things that will appear later, so their shaders are ready
+    this.warmers.push(warmEnemies);
     this.applySettings();
     this.events.on('died', (hit) => this._died(hit));
     addEventListener('resize', () => this.engine.resize());
@@ -444,6 +445,7 @@ export class Game {
     if (L && (this.state === 'play' || this.state === 'dead' || this.state === 'pause' || this.state === 'slip')) {
       L.cull(this.engine.camera);
       this.hud.draw?.();
+      this.mode?.draw?.();
       this.engine.vmVisible = !this.cineCam && !this.mode?.hideHands && this.weapons.visible;
       this.engine.render();
     } else if (this.state === 'title') this.menus.drawTitle?.();

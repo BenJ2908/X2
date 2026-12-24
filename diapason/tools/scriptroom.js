@@ -6,6 +6,8 @@ import { Plan, desk } from '../src/gfx/kit.js';
 import { Wheel, Lever, Stop, Button, Gauge, Lamp } from '../src/world/toys.js';
 import { Mover } from '../src/world/mover.js';
 import { placeCard } from '../src/world/card.js';
+import { MODES } from '../src/levels/index.js';
+import * as proof from './proofmode.js';
 
 const must = (ok, what) => {
   if (!ok) throw new Error(`PROVING GROUND: ${what}`);
@@ -191,8 +193,12 @@ export default {
         await S.camera(keys, { skippable: false });
         must(!S.G.cineCam && !S.G.player.frozen, 'and again');
         S.npc('dunnock', 'far');
-        await S.mode('tuning', { note: 'A' });
-        must(!S.G.mode && S.G.player.active, 'a mode gives the player back');
+        MODES.proof = async () => proof;
+        const P = S.G.player;
+        const r = await S.mode('proof');
+        must(r.pressed === 'abc', `the pointer finds its targets in order (${r.pressed})`);
+        must(!S.G.mode && P.active, 'a mode gives the player back');
+        must(r.home < 0.02, `and hands the view back where it belongs (${r.home})`);
         S.end({ next: null, rank: 1, notes: [['Proved', 1]] });
       },
     },

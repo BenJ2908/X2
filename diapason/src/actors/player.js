@@ -242,7 +242,10 @@ export class Player {
     const side = Math.cos(this.bob * 0.5) * 0.026 * v;
     this.eye.x += Math.cos(this.yaw) * side;
     this.eye.z -= Math.sin(this.yaw) * side;
-    if (G.cineCam) return;
+    const l = this.lampLight;
+    const own = !G.cineCam && !(G.mode && G.mode.player !== true); // scenes and hands-on modes place the camera themselves
+    l.intensity = damp(l.intensity, this.lamp && !this.dead && own ? 46 : 0, 14, dt);
+    if (!own) return;
     cam.position.copy(this.eye);
     cam.rotation.set(
       this.pitch + this.punch.x.x + noise1(t * 21, 3) * 0.045 * q,
@@ -253,8 +256,6 @@ export class Player {
     const fov = (st.fov || 78) + (this.sprinting && red ? 5 : 0) - this.aiming * (this.zoom ?? 18);
     this._fov = this._fov === undefined ? fov : damp(this._fov, fov, 10, dt);
     G.engine.setFov(this._fov);
-    const l = this.lampLight;
-    l.intensity = damp(l.intensity, this.lamp && !this.dead ? 46 : 0, 14, dt);
     l.position.set(this.eye.x + Math.cos(this.yaw) * 0.18, this.eye.y - 0.12, this.eye.z - Math.sin(this.yaw) * 0.18);
     l.target.position.copy(this.eye).addScaledVector(this.dir, 8);
   }
