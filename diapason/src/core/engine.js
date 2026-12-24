@@ -87,15 +87,14 @@ export class Engine {
     this.scale = 1;
     this.adaptive = true;
     this._ft = 16;
-    this._t = 0;
+    this._t = 0; // frames since the last change of scale
+    this._wait = 300; // smooth frames before trying a sharper picture; doubles each time that turns out badly
+    this._tried = false;
     this.lost = false;
     this.maxPixels = 2.6e6;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      this.lost = true;
-    });
-    canvas.addEventListener('webglcontextrestored', () => {
-      this.lost = false;
+      this.lost = true; // main.js puts up the notice
     });
     this.resize();
   }
@@ -127,21 +126,26 @@ export class Engine {
       this.camera.updateProjectionMatrix();
     }
   }
-  /** Nudge resolution so slow machines stay playable. */
+  /**
+   * Nudge resolution so slow machines stay playable. Softens the picture quickly when frames are late; when they have been
+   * on time for a while it tries one step sharper, and waits twice as long before the next try if that was too much.
+   */
   adapt(ms) {
-    if (!this.adaptive || ms > 250) return;
+    if (!this.adaptive || ms > 250) return; // a long stop is a tab in the background or something loading
     this._ft += (ms - this._ft) * 0.05;
     if (++this._t < 45) return;
     const f = this._ft;
-    if (f > 24 && this.scale > 0.5) {
-      this.scale = Math.max(0.5, this.scale - (f > 34 ? 0.2 : 0.1));
-      this._t = 0;
-      this.resize();
-    } else if (f < 13.5 && this.scale < 1) {
-      this.scale = Math.min(1, this.scale + 0.05);
-      this._t = -90;
-      this.resize();
-    }
+    if (f > 22 && this.scale > 0.5) {
+      if (this._tried && this._t < 600) this._wait = Math.min(7200, this._wait * 2);
+      this._scaleTo(this.scale - (f > 34 ? 0.2 : 0.1), false);
+    } else if (f < 17.8 && this.scale < 1 && this._t > this._wait) this._scaleTo(this.scale + 0.1, true);
+  }
+  _scaleTo(k, tried) {
+    this.scale = Math.round(clamp(k, 0.5, 1) * 100) / 100;
+    this._tried = tried;
+    this._t = 0;
+    this._ft = Math.min(this._ft, 20);
+    this.resize();
   }
   render(target = null) {
     if (this.lost) return;

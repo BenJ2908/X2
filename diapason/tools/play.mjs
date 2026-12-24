@@ -1,6 +1,7 @@
 // Plays the real game headless.
 //   node tools/play.mjs --level w1 [--beat id] [--sec 120] [--mortal] [--pick 0|1|id,id] [--shots dir] [--every 20] [--tier low] [--size 1280x720]
 //   --sheet f.png   a contact sheet of the whole run: the start of every beat and every --every seconds (default 10), labelled
+//   --perf          time every step, draw twice a second (small), and report the slowest moments, the heaviest views and what was left in memory
 //   --until id      stop when that beat starts          --eval js     run before starting (G, bot in scope)
 //   --title         just open the title screen and photograph it
 //   --die 3         knock the player out 3 s into every beat, to prove that each one restarts cleanly
@@ -22,7 +23,7 @@ const get = (k, d) => {
   return i < 0 ? d : a[i + 1];
 };
 const has = (k) => a.includes('--' + k);
-const [W, H] = get('size', '1280x720').split('x').map(Number);
+const [W, H] = get('size', has('perf') ? '480x270' : '1280x720').split('x').map(Number);
 const out = get('shots', null);
 if (out) mkdirSync(out, { recursive: true });
 const s = await serve();
@@ -130,6 +131,27 @@ if (has('title')) {
       window.snapAt = G.time + 0.8;
       for (const e of ['beat', 'mode']) G.events.on(e, () => (window.snapAt = G.time + 1.4));
     });
+  if (has('perf'))
+    await p.evaluate(() => {
+      const G = window.diapason;
+      const info = G.engine.renderer.info;
+      const P = (window.perf = { steps: [], views: [], start: { ...info.memory, programs: info.programs.length } });
+      const tick = G.tick.bind(G);
+      const where = () => `${G.time.toFixed(1)}s ${G.mode?.name || G.script?.beat || ''} ${G.level?.cellAt?.(...G.engine.camera.position.toArray())?.id ?? ''} at ${G.engine.camera.position.toArray().map((v) => v.toFixed(1))}`;
+      let next = 0;
+      G.tick = (dt) => {
+        const a = performance.now();
+        tick(dt);
+        P.steps.push([performance.now() - a, G.time]);
+        if (P.steps.at(-1)[0] > 12) P.steps.at(-1)[2] = where();
+        if (G.time >= next && G.state === 'play') {
+          next = G.time + 0.5;
+          const c = performance.now();
+          G.draw();
+          P.views.push([info.render.calls, info.render.triangles, performance.now() - c, where()]);
+        }
+      };
+    });
   let n = 0;
   const t0 = Date.now();
   await p.evaluate('diapason.draw()');
@@ -155,6 +177,26 @@ if (has('title')) {
       await shot(`${lvl}-${String(++n).padStart(2, '0')}`);
     }
     if (await p.evaluate('window.finished')) break;
+  }
+  if (has('perf')) {
+    const r = await p.evaluate(() => {
+      const G = window.diapason;
+      const info = G.engine.renderer.info;
+      const { steps, views, start } = window.perf;
+      const ms = steps.map((x) => x[0]).sort((x, y) => x - y);
+      const at = (k) => ms[Math.min(ms.length - 1, Math.floor(ms.length * k))]?.toFixed(2);
+      const top = (i, n = 4) => [...views].sort((x, y) => y[i] - x[i]).filter((v, j, l) => l.findIndex((w) => w[3].split(' at ')[0].split(' ').slice(1).join() === v[3].split(' at ')[0].split(' ').slice(1).join()) === j).slice(0, n);
+      return {
+        steps: `${ms.length} steps: median ${at(0.5)} ms, 95th ${at(0.95)}, 99th ${at(0.99)}, worst ${at(1)}`,
+        slow: steps.filter((x) => x[2]).sort((x, y) => y[0] - x[0]).slice(0, 6).map((x) => `${x[0].toFixed(0)} ms ${x[2]}`),
+        calls: top(0).map((v) => `${v[0]} calls ${Math.round(v[1] / 1000)}k tris, ${v[3]}`),
+        tris: top(1).map((v) => `${Math.round(v[1] / 1000)}k tris ${v[0]} calls, ${v[3]}`),
+        draw: `picture, processor side: median ${views.map((v) => v[2]).sort((x, y) => x - y)[views.length >> 1]?.toFixed(1)} ms`,
+        memory: `geometries ${start.geometries} to ${info.memory.geometries}, textures ${start.textures} to ${info.memory.textures}, shaders ${start.programs} to ${info.programs.length}`,
+      };
+    });
+    console.log(`PERF ${r.steps}\n  ${r.draw}\n  ${r.memory}`);
+    console.log(`  slowest steps:\n    ${r.slow.join('\n    ') || 'none over 12 ms'}\n  most draw calls:\n    ${r.calls.join('\n    ')}\n  most triangles:\n    ${r.tris.join('\n    ')}`);
   }
   if (cells.length) {
     const q = await b.newPage({ viewport: { width: 1960, height: 120 } });
