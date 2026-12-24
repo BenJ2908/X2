@@ -55,7 +55,7 @@ function guides(b, w, sh, th) {
 }
 
 export class Door {
-  /** spec: { id, x,y,z, ry, w, h, cells:[a,b], type:'louvre'|'heavy', locked, auto (default true), tint, stay (stays open once opened) } */
+  /** spec: { id, x,y,z, ry, w, h, cells:[a,b], type:'louvre'|'heavy', locked, auto (default true), tint, stay (stays open once opened), open (starts held open), speed } */
   constructor(L, s) {
     Object.assign(this, {
       L,
@@ -121,6 +121,16 @@ export class Door {
     this._o = new THREE.Object3D();
     this._pose();
     L.doors.set(this.id, this);
+    if (s.open) this.set(1);
+    this._block();
+  }
+  /** Put it where it belongs at once: 1 held open, 0 held shut. */
+  set(v) {
+    this.open = this.want = v;
+    this.forced = !!v;
+    this.shut = !v;
+    this.col.on = !v;
+    this._pose();
     this._block();
   }
   _block() {
@@ -195,7 +205,7 @@ export class Door {
       G.audio?.at?.(this.type === 'heavy' ? 'door_heavy' : 'door', p, { rate: want ? 1 : 0.92 });
     }
     const old = this.open;
-    const sp = this.type === 'heavy' ? 1.1 : 2.6;
+    const sp = this.spec.speed ?? (this.type === 'heavy' ? 1.1 : 2.6);
     this.open += clamp(want - this.open, -dt * sp, dt * sp);
     if (this.open !== old) {
       this._pose();

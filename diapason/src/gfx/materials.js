@@ -14,6 +14,10 @@ const PROPS = {
   terrazzo: { env: 1.7 },
   tile: { env: 1.3 },
   walnut: { env: 1.5 },
+  parquet: { env: 1.6 },
+  burl: { env: 1.4 },
+  brick: { env: 1.2 },
+  mesh: { alphaTest: 0.3, side: THREE.DoubleSide, env: 0.6 },
 };
 
 /** Per-cell uniforms shared by every material in that cell. */
@@ -85,6 +89,50 @@ const CLEAN = /* glsl */ `
 { vec3 q_ = gl_FragColor.rgb; if ( any( isnan( q_ ) ) || any( isinf( q_ ) ) ) gl_FragColor.rgb = max( bk_, vec3( 0.0 ) ) * diffuseColor.rgb; gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0.0, 400.0 ); }
 `;
 
+// A circle cut through a wall by a boring head (world/breach.js). Only cells that declare a breach point pay for this.
+//   uHole = centre, radius of the opening (0 = still whole)   uHoleAx = wall normal, floor height
+//   uCut = radius of the cut, how far round it has got (0..1 from the top, clockwise), frost (0..1), heat of the seam
+const HOLES_GLSL = /* glsl */ `
+#ifdef HOLES
+uniform vec4 uHole[HOLES], uHoleAx[HOLES], uCut[HOLES];
+vec3 holes( inout vec3 alb ) {
+  vec3 glow = vec3( 0.0 );
+  for ( int i = 0; i < HOLES; i ++ ) {
+    if ( uCut[i].x <= 0.0 || vWP.y < uHoleAx[i].w ) continue;
+    vec3 n = uHoleAx[i].xyz, d = vWP - uHole[i].xyz; float ax = dot( d, n );
+    if ( ax > 0.9 || ax < -1.5 ) continue;
+    vec3 q = d - n * ax; float r = length( q ); vec4 w = wnoise( vWP, .23 ); float edge = r + ( w.r - .5 ) * .10;
+    if ( edge < uHole[i].w ) discard;
+    float a = fract( atan( dot( q, cross( vec3( 0.0, 1.0, 0.0 ), n ) ), q.y ) / 6.2831853 + 1.0 );
+    float e = abs( r - uCut[i].x ), fresh = exp( - max( 0.0, uCut[i].y - a ) * 9.0 );
+    glow += vec3( .05, .78, .60 ) * step( a, uCut[i].y ) * uCut[i].w * ( smoothstep( .055, .012, e ) * ( 2.0 + 9.0 * fresh ) + exp( - e * 9.0 ) * .35 );
+    float frost = uCut[i].z * smoothstep( 1.45, .25, r / uCut[i].x + ( w.g - .5 ) * 1.1 );
+    alb = mix( alb, vec3( .33, .46, .46 ), frost * .55 ); glow += vec3( .03, .30, .25 ) * frost * .22;
+    if ( uHole[i].w > 0.0 ) alb *= mix( .10, 1.0, smoothstep( .0, .5, edge - uHole[i].w ) );
+  }
+  return glow;
+}
+#endif
+`;
+
+/** The same circle for lamps, screens and glass, which have no paint to scorch. Static geometry never moves, so position is world position. */
+function pierce(mat, cu) {
+  if (!cu.uHole) return mat;
+  mat.defines = { ...mat.defines, HOLES: cu.uHole.value.length };
+  const hook = (s) => {
+    s.uniforms.uHole = cu.uHole;
+    s.uniforms.uHoleAx = cu.uHoleAx;
+    s.vertexShader = s.vertexShader.replace('void main(){', 'varying vec3 vHP; void main(){ vHP = position;').replace('void main() {', 'varying vec3 vHP; void main() { vHP = position;');
+    const cut = `for ( int i = 0; i < HOLES; i ++ ) { vec3 d = vHP - uHole[i].xyz; float ax = dot( d, uHoleAx[i].xyz ); if ( abs( ax ) < 0.9 && length( d - uHoleAx[i].xyz * ax ) < uHole[i].w ) discard; }`;
+    s.fragmentShader = s.fragmentShader
+      .replace('void main(){', `varying vec3 vHP; uniform vec4 uHole[HOLES], uHoleAx[HOLES]; void main(){ ${cut}`)
+      .replace('void main() {', `varying vec3 vHP; uniform vec4 uHole[HOLES], uHoleAx[HOLES]; void main() { ${cut}`);
+  };
+  mat.onBeforeCompile = hook;
+  mat.customProgramCacheKey = () => 'pierced';
+  return mat;
+}
+
 /** Patch a MeshStandardMaterial for baked static geometry. */
 function patchStatic(mat, cu, noise, key) {
   mat.onBeforeCompile = (s) => {
@@ -93,13 +141,17 @@ function patchStatic(mat, cu, noise, key) {
       .replace('#include <common>', `#include <common>\n${STATIC_VERT_PARS}`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\n${STATIC_VERT}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${STATIC_FRAG_PARS}`)
+      .replace('#include <common>', `#include <common>\n${STATIC_FRAG_PARS}${HOLES_GLSL}`)
       .replace('#include <envmap_physical_pars_fragment>', ENV_PARS)
       .replace(
         '#include <color_fragment>',
         `vec4 wn4_ = wnoise( vWP, .11 ), wn5_ = wnoise( vWP, .031 );
-        diffuseColor.rgb *= vColor.rgb * vColor.rgb; diffuseColor.rgb *= .86 + .28 * wn4_.r * ( .5 + wn5_.g );`,
+        diffuseColor.rgb *= vColor.rgb * vColor.rgb; diffuseColor.rgb *= .86 + .28 * wn4_.r * ( .5 + wn5_.g );
+        #ifdef HOLES
+        vec3 cutGlow_ = holes( diffuseColor.rgb );
+        #endif`,
       )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef HOLES\ntotalEmissiveRadiance += cutGlow_;\n#endif')
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor * vColor.a * 2.0 * ( .85 + .3 * wn4_.g ), .045, 1.0 );`,
@@ -243,9 +295,9 @@ export class MaterialLib {
 
   /** Lit static material for one cell. `cu` = that cell's cellUniforms(); `env` = its reflection probe texture. */
   cell(name, cu, env) {
-    if (name === 'glow') return this._glow(cu);
-    if (name === 'screen') return this._screen(cu);
-    if (name === 'glass') return this._glass(cu, env);
+    if (name === 'glow') return pierce(this._glow(cu), cu);
+    if (name === 'screen') return pierce(this._screen(cu), cu);
+    if (name === 'glass') return pierce(this._glass(cu, env), cu);
     const t = this.gen.get(name),
       p = PROPS[name] || {};
     const m = new THREE.MeshStandardMaterial({
@@ -263,6 +315,7 @@ export class MaterialLib {
       alphaTest: p.alphaTest || 0,
     });
     m.name = name;
+    if (cu.uHole) m.defines = { ...m.defines, HOLES: cu.uHole.value.length };
     return patchStatic(m, cu, this.noise, p.alphaTest ? 'cut' : 'std');
   }
   /** Signs, stencils and posters from a canvas atlas. */
@@ -281,6 +334,7 @@ export class MaterialLib {
       envMapIntensity: 0.4,
     });
     m.name = 'decal';
+    if (cu.uHole) m.defines = { ...m.defines, HOLES: cu.uHole.value.length };
     return patchStatic(m, cu, this.noise, 'dec');
   }
   _glow(cu) {

@@ -80,6 +80,10 @@ Its materials have no textures, so each brings its own colour (brass is brass, w
 `Button({tint,lit,onPress})`, `Gauge({r,text,value,red})` (set `.value`), `Lamp({tint,on})` (set `.on`). `at` is the point on the panel, +z faces the user. They light themselves, add their own prompt and are cleared at a restart. See them in `tools/toysroom.js`.
 **Tone cards** (`src/world/card.js`): `placeCard(S, L, [x,y,z], {ry})` in `setup` puts this Watch's card on a surface and does the rest.
 
+**The Quiet's way in** (`src/world/breach.js`): `breachPoint(b, L, id, {cell, at, ry, r})` in `build` after the wall exists, `new Breach(S, L, id)` in `setup`, then in a beat
+`await br.open()` (frost, a circle of light, three polite knocks, the wall falls in, the head blooms: nine seconds), `await br.send(group, ['hush', ['stopper', {…}]])`,
+`await br.drag()` (hauled back out), `await br.seal()` (blast shutter), and `br.set('open'|'sealed'|'hole'|'whole')` in a `skip`. See it in `tools/breachroom.js`.
+
 Dialogue lives in `src/story/lines/<level>.js` as `export default { sceneName: [[who, text, opts?], …] }`; play it with `await S.talk(T.sceneName)`. Barks are in `src/story/barks.js`.
 
 ## Script (`src/world/script.js`)

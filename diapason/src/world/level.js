@@ -28,6 +28,13 @@ const ALBEDO = {
   foam: [0.4, 0.4, 0.4],
   hull: [0.46, 0.44, 0.41],
   plate: [0.6, 0.59, 0.57],
+  parquet: [0.17, 0.08, 0.036],
+  burl: [0.25, 0.12, 0.05],
+  tufted: [0.48, 0.48, 0.48],
+  lino: [0.53, 0.51, 0.46],
+  brick: [0.62, 0.6, 0.56],
+  strand: [0.3, 0.29, 0.27],
+  mesh: [0.3, 0.3, 0.29],
 };
 const UNBAKED = new Set(['glow', 'screen', 'glass']);
 export const ALERTS = {
@@ -304,6 +311,7 @@ export class Level {
     s.l.distance = range;
     s.power = power;
     s.life = s.max = life;
+    return s; // keep raising .life to hold the lamp on
   }
 
   /** Photograph each room from its middle so polished floors and brass reflect it. */
@@ -457,6 +465,7 @@ export class Level {
         }
       }
     for (const t of [...this.things]) if (!t.dead || t.keepUpdating) t.update?.(dt);
+    this.backdrop?.update?.(dt);
     if (this.sun) {
       const p = this.G.engine.camera.position;
       this.sun.target.position.set(Math.round(p.x), Math.round(p.y), Math.round(p.z));

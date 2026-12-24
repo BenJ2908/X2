@@ -1,0 +1,81 @@
+// The front of a pressure wave in the air: a ball you can only see edge-on, with the figure of the note written on it.
+import * as THREE from 'three';
+import { Pool } from './pool.js';
+import { COMMON, PAINT } from './glsl.js';
+
+const VERT = /* glsl */ `
+attribute vec4 iA, iB, iC;
+varying vec3 vN, vV;
+flat varying vec4 vCol, vHow;
+${COMMON}
+void main() {
+  float t = uTime - iA.w, life = iB.w, k = t / life;
+  if ( t < 0.0 || k >= 1.0 ) { gl_Position = GONE; return; }
+  float r = mix( iC.x, iC.y, 1.0 - pow( 1.0 - k, iC.z ) );
+  vec4 mv = viewMatrix * vec4( iA.xyz + position * r, 1.0 );
+  vN = position;
+  vV = cameraPosition - ( iA.xyz + position * r );
+  vHow = vec4( k, iC.w, r, t );
+  float d = distance( cameraPosition, iA.xyz );
+  vCol = vec4( iB.rgb * ( 1.0 - fogAt( d ) ), smoothstep( r * 0.9, r * 1.3 + 0.2, d ) );
+  gl_Position = projectionMatrix * mv;
+}`;
+const FRAG = /* glsl */ `
+varying vec3 vN, vV;
+flat varying vec4 vCol, vHow;
+void main() {
+  float k = vHow.x, dark = vHow.y;
+  vec3 n = normalize( vN );
+  float f = 1.0 - abs( dot( n, normalize( vV ) ) );
+  float rim = pow( f, 5.0 ), veil = pow( f, 1.6 ) * 0.10;
+  float a = atan( n.z, n.x );
+  float figure = cos( 6.0 * a ) * n.y * 2.2 * ( 1.0 - n.y * n.y ) + 0.6 * cos( n.y * 9.0 );
+  float ln = smoothstep( 0.10, 0.0, abs( figure ) ) * ( 0.10 + f * 0.35 );
+  float left = ( 1.0 - k ) * ( 1.0 - k );
+  float body = ( rim * 1.5 + veil + ln * ( 1.0 - smoothstep( 0.0, 0.6, k ) ) ) * left * vCol.a;
+  // a wave of silence darkens what it passes instead
+  float shade = dark * ( 0.72 * pow( 1.0 - f, 0.5 ) + rim ) * ( 1.0 - k ) * vCol.a;
+  vec3 c = vCol.rgb * mix( body, rim * left * vCol.a * 1.6, dark );
+  gl_FragColor = vec4( c, clamp( max( body * 0.35, shade ), 0.0, 0.94 ) );
+}`;
+
+export class Shells {
+  constructor(shared, rows) {
+    this.pool = new Pool(rows, ['iA', 'iB', 'iC']);
+    const m = new THREE.ShaderMaterial({
+      name: 'fx-shells',
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      uniforms: shared,
+      side: THREE.FrontSide,
+      ...PAINT,
+    });
+    this.mesh = new THREE.Mesh(this.pool.geometry(new THREE.SphereGeometry(1, 28, 18)), m);
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 26;
+    this.now = 0;
+  }
+  /** dark: 0 a bright skin, 1 a ball of silence that swallows the light behind it. */
+  put(x, y, z, r0, r1, life, c, dark = 0, ease = 2.4, delay = 0) {
+    const born = this.now + delay;
+    const o = this.pool.take(this.now, born + life);
+    const d = this.pool.data;
+    d[o] = x;
+    d[o + 1] = y;
+    d[o + 2] = z;
+    d[o + 3] = born;
+    d[o + 4] = c[0];
+    d[o + 5] = c[1];
+    d[o + 6] = c[2];
+    d[o + 7] = life;
+    d[o + 8] = r0;
+    d[o + 9] = r1;
+    d[o + 10] = ease;
+    d[o + 11] = dark;
+  }
+  update(now, warm) {
+    this.now = now;
+    this.mesh.visible = warm || now < this.pool.last;
+    this.pool.flush();
+  }
+}

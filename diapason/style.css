@@ -1,9 +1,389 @@
-@font-face { font-family: Federo; src: url(./fonts/federo.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Sofia Sans Semi Condensed'; font-weight: 1 1000; src: url(./fonts/sofia-sans-semi-condensed.woff2) format('woff2'); font-display: swap; }
-html, body { margin: 0; height: 100%; background: #17130f; color: #f3ead6; font: 400 16px/1.4 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif; overflow: hidden; }
-#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#ui, .hud, .menu, #boot { position: fixed; inset: 0; pointer-events: none; }
-.menu, #boot { display: grid; place-content: center; justify-items: center; gap: 12px; background: #17130f; pointer-events: auto; }
-[hidden] { display: none !important; }
-h1 { font: 400 48px/1 Federo, serif; margin: 0; }
-.h-obj { position: absolute; left: 20px; top: 16px; } .h-hp { position: absolute; left: 20px; bottom: 16px; } .h-sub, .h-choice { position: absolute; bottom: 60px; width: 100%; text-align: center; } .h-prompt { position: absolute; top: 58%; width: 100%; text-align: center; } .h-dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #f3ead6; }
+/* Shared by every screen: the inks, the two typefaces, plates, keys, and the page as it stands before any script has run.
+   The HUD is in src/ui/hud.css, touch controls in src/ui/touch.css, menus and paperwork in src/ui/menus.css. */
+@font-face {
+  font-family: Federo;
+  src: url(./fonts/federo.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-weight: 1 1000;
+  src: url(./fonts/sofia-sans-semi-condensed.woff2) format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #17130f;
+  --ink2: #2a2219; /* raised ink: rows, wells */
+  --bone: #f3ead6;
+  --cream: #ece2c9;
+  --paper: #e6d9bb;
+  --brass: #d9a441;
+  --oxide: #c4573c;
+  --bottle: #1f4a3f;
+  --celadon: #9fd8c2;
+  --quiet: #7f8fd6;
+  /* second voices, each at least 4.5:1 on what it is printed on */
+  --dim: #c8b998; /* on ink */
+  --line: #8d8068; /* hairlines on ink */
+  --oxide-ink: #e07a5c; /* oxide words on ink */
+  --dim-p: #5d4f3b; /* on paper */
+  --line-p: #a8977a; /* hairlines on paper */
+  --oxide-p: #96341f; /* oxide words on paper */
+  --brass-p: #7d5a1c; /* brass words on paper */
+  --title: Federo, 'Gill Sans', 'Trebuchet MS', serif;
+  --text: 'Sofia Sans Semi Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --fs: 16px; /* size of HUD text, set by hud.js from the window */
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --spring: cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+  font: 400 16px/1.4 var(--text);
+  font-synthesis: none;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+p,
+h1,
+h2,
+h3,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+ul,
+ol {
+  list-style: none;
+}
+i,
+em {
+  font-style: normal;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: 0;
+}
+
+/* ---- drawings ---- */
+.ic {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.ic .f {
+  fill: currentColor;
+  stroke: none;
+}
+.emblem {
+  display: block;
+}
+
+/* ---- the plate: flat enamel with stepped corners and one hairline inside the edge ---- */
+.pl {
+  --n: 5px;
+  --t: 1px;
+  --in: 3px;
+  --m: calc(var(--n) + var(--t));
+  position: relative;
+  background: var(--ink);
+  color: var(--bone);
+  clip-path: polygon(
+    var(--n) 0,
+    calc(100% - var(--n)) 0,
+    calc(100% - var(--n)) var(--n),
+    100% var(--n),
+    100% calc(100% - var(--n)),
+    calc(100% - var(--n)) calc(100% - var(--n)),
+    calc(100% - var(--n)) 100%,
+    var(--n) 100%,
+    var(--n) calc(100% - var(--n)),
+    0 calc(100% - var(--n)),
+    0 var(--n),
+    var(--n) var(--n)
+  );
+}
+.pl::before,
+.framed::before {
+  content: '';
+  position: absolute;
+  inset: var(--in);
+  pointer-events: none;
+  background: var(--line);
+  clip-path: polygon(
+    evenodd,
+    var(--n) 0,
+    calc(100% - var(--n)) 0,
+    calc(100% - var(--n)) var(--n),
+    100% var(--n),
+    100% calc(100% - var(--n)),
+    calc(100% - var(--n)) calc(100% - var(--n)),
+    calc(100% - var(--n)) 100%,
+    var(--n) 100%,
+    var(--n) calc(100% - var(--n)),
+    0 calc(100% - var(--n)),
+    0 var(--n),
+    var(--n) var(--n),
+    var(--n) 0,
+    var(--m) var(--t),
+    calc(100% - var(--m)) var(--t),
+    calc(100% - var(--m)) var(--m),
+    calc(100% - var(--t)) var(--m),
+    calc(100% - var(--t)) calc(100% - var(--m)),
+    calc(100% - var(--m)) calc(100% - var(--m)),
+    calc(100% - var(--m)) calc(100% - var(--t)),
+    var(--m) calc(100% - var(--t)),
+    var(--m) calc(100% - var(--m)),
+    var(--t) calc(100% - var(--m)),
+    var(--t) var(--m),
+    var(--m) var(--m),
+    var(--m) var(--t)
+  );
+}
+
+/* ---- keys, as on a typewriter ---- */
+.k {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.42em;
+  min-width: 1.72em;
+  height: 1.72em;
+  margin: 0.12em 0.16em;
+  padding: 0;
+  border-radius: 1em;
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 0.09em var(--ink),
+    0 0 0 0.2em var(--brass);
+  font: 700 0.86em/1 var(--text);
+  white-space: nowrap;
+}
+.k-wide {
+  padding: 0 0.62em;
+}
+.k-pad {
+  font-weight: 800;
+}
+.k .ic {
+  width: 1.24em;
+  height: 1.24em;
+  stroke-width: 2;
+}
+.k-mouse {
+  min-width: 1.72em;
+}
+.k-mouse .ic {
+  width: 1.36em;
+  height: 1.36em;
+}
+.k-none {
+  background: var(--ink2);
+  color: var(--dim);
+}
+.k-word {
+  font-weight: 700;
+}
+
+/* ---- the page before the game: a poster, a name, and an honest account of progress ---- */
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--bone);
+  color: var(--ink);
+  padding: calc(var(--frame) + var(--st)) calc(var(--frame) + var(--sr)) calc(var(--frame) + var(--sb)) calc(var(--frame) + var(--sl));
+  --frame: clamp(6px, 1.6vmin, 16px);
+  transition:
+    opacity 0.45s ease,
+    visibility 0s linear 0.45s;
+}
+#boot.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#boot .art {
+  position: relative;
+  overflow: hidden;
+  background: #e2a47e;
+  min-height: 0;
+}
+#boot .art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.boot-load {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 5vh, 48px);
+  transform: translateX(-50%);
+  width: min(27em, calc(100% - 28px));
+  padding: 0.75em 1.1em 0.9em;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: clamp(14px, 2.1vmin, 19px);
+}
+.boot-load p {
+  min-height: 1.4em;
+}
+.boot-bar {
+  height: 10px;
+  margin-top: 0.5em;
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+.boot-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--brass);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0.02));
+  transition: transform 0.25s ease-out;
+}
+#boot.failed .boot-bar {
+  display: none;
+}
+#boot.failed .boot-load {
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(36em, calc(100% - 28px));
+  padding: 1.3em 1.5em 1.5em;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+}
+.boot-load h2 {
+  font: 400 1.7em/1.1 var(--title);
+  margin-bottom: 0.4em;
+}
+.boot-load code {
+  font: 500 0.92em/1.4 ui-monospace, Menlo, Consolas, monospace;
+  background: var(--ink2);
+  padding: 0.1em 0.4em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.boot-load p + p {
+  margin-top: 0.6em;
+}
+.boot-load .small {
+  color: var(--dim);
+  font-size: 0.86em;
+}
+
+/* the name, on its band at the foot of the poster; the title screen keeps it exactly here */
+.band {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(12px, 3vw, 48px);
+  color: var(--ink);
+  padding: clamp(5px, 1.5vmin, 14px) clamp(4px, 1vw, 14px) 0;
+}
+.wordmark {
+  font: 400 clamp(58px, min(12.4vw, 21vh), 210px) / 0.92 var(--title);
+  letter-spacing: 0.035em;
+  margin: 0 0 -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.band-say {
+  text-align: right;
+  font-size: clamp(13px, min(1.7vw, 2.6vh), 24px);
+  line-height: 1.25;
+  font-weight: 500;
+  padding-bottom: 0.7em;
+  text-wrap: balance;
+}
+.band-say small {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 0.68em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim-p);
+}
+@media (orientation: portrait) {
+  .band {
+    display: block;
+    text-align: center;
+  }
+  .wordmark {
+    font-size: min(16.4vw, 150px);
+    letter-spacing: 0.02em;
+  }
+  .band-say {
+    text-align: center;
+    padding: 0.3em 0 0.5em;
+    font-size: clamp(14px, 3.7vw, 24px);
+  }
+  .band-say small {
+    display: none;
+  }
+}
+noscript p {
+  position: fixed;
+  inset: auto 0 40% 0;
+  z-index: 30;
+  padding: 1em;
+  text-align: center;
+  background: var(--ink);
+  color: var(--bone);
+}

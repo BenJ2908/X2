@@ -968,7 +968,13 @@ const MODEL_TINT = {
   hull: 0xb5ada0,
   plate: 0xbdb8ae,
 };
-/** Same primitives, but everything lands in one bucket with material response stored per vertex. */
+/**
+ * Same primitives, but everything lands in one bucket with material response stored per vertex.
+ * Models that bend call startSkin() first; after that every vertex also gets up to four bones:
+ *   mb.hangOn(3, (b) => b.box(...))                      // rigid: all of it follows bone 3
+ *   mb.hangOn((x, y, z, out) => { ... }, (b) => ...)     // soft: fill out with [bone, weight, bone, weight, ...]
+ * The point handed to the function is where the vertex ends up in the finished model.
+ */
 export class ModelBuilder extends Builder {
   constructor(o = {}) {
     super({ tileOf: () => 0.5, seg: 99, ...o });
@@ -976,6 +982,56 @@ export class ModelBuilder extends Builder {
     this.bone = 0;
     this.boneFn = null;
     this.skin = null;
+  }
+  /** Begin collecting bone weights (rigid models never pay for them). */
+  startSkin() {
+    this.skin = { i: new Uint8Array(1024), w: new Uint8Array(1024), out: new Float32Array(8) };
+    return this;
+  }
+  hangOn(bone, fn) {
+    const was = [this.bone, this.boneFn];
+    if (typeof bone === 'function') this.boneFn = bone;
+    else [this.bone, this.boneFn] = [bone, null];
+    try {
+      fn(this);
+    } finally {
+      [this.bone, this.boneFn] = was;
+    }
+    return this;
+  }
+  _v(b, x, y, z, nx, ny, nz, u, v, raw) {
+    const i = super._v(b, x, y, z, nx, ny, nz, u, v, raw);
+    if (this.skin) this._weigh(b, i);
+    return i;
+  }
+  /** Store one vertex's bones as bytes that add up to exactly 255, so nothing drifts off its skeleton. */
+  _weigh(b, i) {
+    const s = this.skin,
+      k = i * 4;
+    if (k + 4 > s.i.length)
+      for (const a of ['i', 'w']) {
+        const n = new Uint8Array(s[a].length * 2);
+        n.set(s[a]);
+        s[a] = n;
+      }
+    if (!this.boneFn) {
+      s.i[k] = this.bone;
+      s.w[k] = 255;
+      return;
+    }
+    const o = s.out.fill(0);
+    this.boneFn(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2], o);
+    const sum = o[1] + o[3] + o[5] + o[7] || 1;
+    let left = 255,
+      top = 0;
+    for (let q = 0; q < 4; q++) {
+      const w = Math.min(left, Math.round((o[q * 2 + 1] / sum) * 255));
+      s.i[k + q] = o[q * 2];
+      s.w[k + q] = w;
+      left -= w;
+      if (w > s.w[k + top]) top = q;
+    }
+    s.w[k + top] += left;
   }
   bucket() {
     return super.bucket('model');
@@ -988,14 +1044,14 @@ export class ModelBuilder extends Builder {
     if (!m) throw new Error(`No model material "${mat}"`);
     this._ex = [clamp(m[0] * (o.gloss ?? 1), 0.04, 1), o.metal ?? m[1], m[2] ? (o.power ?? 4) : 0, m[3]];
   }
-  /** Finish as a BufferGeometry with position, normal, uv, color, aMat. */
+  /** Finish as a BufferGeometry with position, normal, uv, color, aMat (and skinIndex, skinWeight). */
   geometry() {
     const b = super.bucket('model');
-    return bucketGeometry(b, 'aMat');
+    return bucketGeometry(b, 'aMat', this.skin);
   }
 }
 
-export function bucketGeometry(b, exName = 'aEx') {
+export function bucketGeometry(b, exName = 'aEx', skin = null) {
   const g = new THREE.BufferGeometry(),
     n = b.nv;
   g.setAttribute('position', new THREE.BufferAttribute(b.pos.slice(0, n * 3), 3));
@@ -1003,6 +1059,10 @@ export function bucketGeometry(b, exName = 'aEx') {
   g.setAttribute('uv', new THREE.BufferAttribute(b.uv.slice(0, n * 2), 2));
   g.setAttribute('color', new THREE.BufferAttribute(b.col.slice(0, n * 4), 4, true));
   if (b.ex) g.setAttribute(exName, new THREE.BufferAttribute(b.ex.slice(0, n * 4), 4));
+  if (skin) {
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(skin.i.slice(0, n * 4), 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(skin.w.slice(0, n * 4), 4, true));
+  }
   g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(b.idx.subarray(0, b.ni)) : b.idx.slice(0, b.ni), 1));
   g.computeBoundingSphere();
   g.computeBoundingBox();

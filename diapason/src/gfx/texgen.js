@@ -285,6 +285,56 @@ export const RECIPES = {
     s.alb = vec3(.70)*mix(.92,1.05,id)*mix(1.05,.74,smoothstep(.4,.85,drip*.5+big*.5))*mix(.94,1.05,fine)*mix(1.0,.3,gap);
     s.h = .6 - gap*.6 + bolt*.3 + fine*.04; s.r = .50+fine*.12+big*.1; s.m = .15; s.ao = 1.0-gap*.6;`,
   },
+
+  // Front of house: herringbone walnut blocks, waxed. Turn the UVs 45 degrees for chevrons.
+  parquet: {
+    tile: 2.4,
+    relief: 0.0014,
+    body: `
+    vec2 g = uv*32.0, c = floor(g); float k = mod(c.x-c.y, 8.0); bool hz = k < 4.0; vec2 o = hz ? vec2(c.x-k, c.y) : vec2(c.x, c.y-(7.0-k));
+    vec2 f = hz ? vec2((g.x-o.x)*.25, g.y-o.y) : vec2((g.y-o.y)*.25, g.x-o.x); vec2 id = mod(o, 32.0); float h1 = hash(id+3.0), h2 = hash(id+57.0), h3 = hash(id+131.0);
+    float e = min(min(f.x,1.0-f.x)*4.0, min(f.y,1.0-f.y)); float gap = 1.0-smoothstep(.015,.055,e); vec2 q = vec2(f.x*2.0+h1*60.0, f.y+h2*60.0);
+    float w = vn(vec2(q.x, q.y*1.5), vec2(997.0)); float ring = .5+.5*sin((q.y*1.6+w*1.7)*PI*3.0); float gr = vn(vec2(q.x*2.0,q.y*13.0),vec2(997.0))*.6+vn(vec2(q.x*5.0,q.y*41.0),vec2(997.0))*.4;
+    float big = fbm(uv, vec2(3.0),5), scuff = smoothstep(.52,.85,fbm(uv+.3, vec2(5.0),6));
+    s.alb = mix(vec3(.080,.034,.015), vec3(.300,.150,.066), clamp(ring*.30+gr*.42+(h3-.5)*.55+.10,0.0,1.0))*mix(.9,1.08,big); s.alb = mix(s.alb, vec3(.020,.009,.005), gap*.85);
+    s.h = .6+(h1-.5)*.10-gap*.45+gr*.04; s.r = .13+gr*.06+scuff*.16+gap*.3; s.m = 0.0; s.ao = 1.0-gap*.35;`,
+  },
+
+  // Front of house: figured veneer with a standing, bookmatched flame. For panels and desk fronts.
+  burl: {
+    tile: 1.3,
+    relief: 0.0006,
+    body: `
+    vec2 p = vec2(abs(fract(uv.x)-.5)*2.0, uv.y); float wa = fbm(p, vec2(2.0,3.0),4), wb = fbm(p+.37, vec2(5.0,4.0),4);
+    float d = p.x*2.6 + wa*2.6 + wb*.9 + .35*sin(uv.y*PI*2.0); float ring = .5+.5*sin(d*PI*2.0); ring = mix(ring, ring*ring, .5); float eye = smoothstep(.30,.10, worley(p, vec2(5.0,6.0)).x)*smoothstep(.45,.75,wb);
+    float gr = fbm(p, vec2(150.0,7.0),3), pore = smoothstep(.64,.80, fbm(p, vec2(230.0,20.0),2)); float curl = .5+.5*sin((uv.y*26.0+wa*9.0)*PI*2.0/2.0);
+    s.alb = mix(vec3(.120,.046,.018), vec3(.430,.215,.088), ring*.52+gr*.34+curl*.14); s.alb = mix(s.alb, vec3(.075,.026,.010), eye*.7+pore*.45);
+    s.h = .5+gr*.06-pore*.12; s.r = .13+gr*.05+pore*.10+fbm(uv,vec2(3.0),4)*.06; s.m = 0.0; s.ao = 1.0;`,
+  },
+
+  // Front of house: deep-buttoned hide.
+  tufted: {
+    tile: 0.64,
+    relief: 0.04,
+    body: `
+    vec2 g = uv*4.0, p = vec2(g.x+g.y, g.x-g.y)*.5, f = fract(p)-.5; float ph = max(0.0,(1.0-4.0*f.x*f.x)*(1.0-4.0*f.y*f.y)); float puff = pow(ph,.42);
+    float bd = length(fract(p+.5)-.5); float but = 1.0-smoothstep(.085,.105,bd); vec4 w = worley(uv, vec2(34.0)); float cr = 1.0-smoothstep(.0,.16,w.y-w.x);
+    float big = fbm(uv, vec2(3.0),5), pull = (1.0-smoothstep(.0,.30,abs(f.x*f.y)*4.0))*(1.0-puff);
+    s.alb = vec3(.62)*mix(.42,1.08,puff)*mix(.86,1.08,big)*mix(1.0,.84,cr); s.alb = mix(s.alb, vec3(.46), but*.8);
+    s.h = mix(.12+puff*.80-cr*.025-pull*.05, .34+.16*sqrt(max(0.0,1.0-bd*bd*90.0)), but); s.r = .34+cr*.14+(1.0-puff)*.22; s.m = 0.0; s.ao = mix(.42,1.0,smoothstep(.0,.45,ph));`,
+  },
+
+  // Front of house: marbled linoleum squares, two tones of whatever tint it is given, worn where people walk.
+  lino: {
+    tile: 1.6,
+    relief: 0.0009,
+    body: `
+    vec2 g = uv*4.0, c = floor(g), f = fract(g); float o = mod(c.x+c.y,2.0), id = hash(c+11.0); vec2 wq = vec2(fbm(uv,vec2(4.0),4), fbm(uv+.43,vec2(4.0),4))-.5;
+    float sw = fbm(uv+wq*.35+id*.0, vec2(7.0),6), vein = 1.0-smoothstep(.0,.06,abs(sw-.5)); float fine = fbm(uv, vec2(70.0),3), big = fbm(uv+.2, vec2(3.0),6);
+    float e = min(min(f.x,1.0-f.x),min(f.y,1.0-f.y)); float seam = 1.0-smoothstep(.004,.012,e); float wear = smoothstep(.45,.80,big);
+    s.alb = mix(vec3(.80,.775,.70), vec3(.285,.275,.255), o)*mix(.90,1.10,sw)*mix(.96,1.04,fine)*mix(.95,1.03,id); s.alb = mix(s.alb, mix(vec3(.62),vec3(.42),1.0-o), vein*.22);
+    s.alb = mix(s.alb, s.alb*.80+.02, wear*.6); s.alb *= mix(1.0,.35,seam); s.h = .5-seam*.4+sw*.05; s.r = .24+wear*.26+fine*.06; s.m = 0.0; s.ao = 1.0-seam*.3;`,
+  },
 };
 
 const VERT = `out vec2 vUv; void main(){ vUv = position.xy*.5+.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;

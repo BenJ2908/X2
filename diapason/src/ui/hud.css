@@ -1,0 +1,1399 @@
+/* On-screen information during play. Everything is sized in em from --fs, which hud.js sets from the window. */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  font: 500 var(--fs) / 1.3 var(--text);
+  color: var(--bone);
+  --edge: 1.15em;
+}
+.hud .pl {
+  filter: none;
+}
+.hud .ic {
+  stroke-width: 1.9;
+}
+html[data-state='pause'] .hud,
+html[data-state='dead'] .hud > :not(.h-under) {
+  visibility: hidden;
+}
+.h-under,
+.h-marks,
+.h-figures {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- crosshair and scope ---- */
+.h-ret {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.asking .h-ret,
+.scene .h-ret,
+.out .h-ret {
+  visibility: hidden;
+}
+.h-scope {
+  position: absolute;
+  inset: 0;
+  --r: 42vmin;
+}
+.sc-mask {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax var(--ink);
+}
+.sc-glass {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2.08);
+  height: calc(var(--r) * 2.08);
+  transform: translate(-50%, -50%);
+  fill: none;
+}
+.sc-rim {
+  stroke: var(--brass);
+  stroke-width: 2.6;
+}
+.sc-line {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.sc-hair {
+  stroke: var(--ink);
+  stroke-width: 0.5;
+}
+.sc-mark {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.sc-dot {
+  fill: var(--oxide);
+}
+.sc-glass text {
+  fill: var(--ink);
+  font: 700 4.6px var(--text);
+  letter-spacing: 0.9px;
+  text-anchor: middle;
+}
+
+/* ---- bottom left: wind, vest, gauges ---- */
+.h-status {
+  position: absolute;
+  left: calc(var(--edge) + var(--sl));
+  bottom: calc(var(--edge) + var(--sb));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7em;
+}
+.h-dial {
+  width: 7.6em;
+  height: 7.6em;
+  display: block;
+  flex: none;
+}
+.d-rim {
+  fill: var(--brass);
+}
+.d-well {
+  fill: var(--ink);
+}
+.d-face {
+  fill: var(--bone);
+}
+.d-stud {
+  fill: none;
+  stroke: #4a4032;
+  stroke-width: 6.4;
+  transition: stroke 0.12s;
+}
+.d-stud.on {
+  stroke: var(--celadon);
+}
+.d-low {
+  fill: none;
+  stroke: var(--oxide);
+  stroke-width: 4.2;
+}
+.d-tick,
+.d-bold {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.d-bold {
+  stroke-width: 2;
+}
+.d-word {
+  font: 700 7px var(--text);
+  letter-spacing: 1.5px;
+  text-anchor: middle;
+  fill: var(--dim-p);
+}
+.d-needle,
+.d-hub {
+  fill: var(--ink);
+}
+.d-ghost {
+  fill: var(--oxide);
+  opacity: 0;
+}
+.d-ghost.on {
+  opacity: 1;
+}
+.d-pin {
+  fill: var(--brass);
+}
+.d-window {
+  fill: var(--ink);
+}
+.d-num {
+  fill: var(--bone);
+  font: 400 16px var(--title);
+  text-anchor: middle;
+}
+.d-screw {
+  stroke: var(--line);
+  stroke-width: 1.4;
+}
+.h-dial.low .d-rim {
+  fill: var(--oxide);
+}
+.h-dial.low .d-num {
+  fill: #ff9f82;
+}
+.h-gauges {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35em;
+  margin-bottom: 0.1em;
+}
+.gauge {
+  width: 10.6em;
+  padding: 0.42em 0.75em 0.55em 0.6em;
+  display: grid;
+  grid-template: 'i l v' auto 'i s s' auto / auto 1fr auto;
+  align-items: center;
+  column-gap: 0.5em;
+  row-gap: 0.22em;
+  --g: var(--celadon);
+}
+.g-heat {
+  --g: #e98d57;
+}
+.g-noise {
+  --g: #a9b6f0;
+}
+.g-tine,
+.g-integrity {
+  --g: var(--brass);
+}
+.ga-i {
+  grid-area: i;
+  font-size: 1.32em;
+  color: var(--g);
+}
+.ga-l {
+  grid-area: l;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.ga-v {
+  grid-area: v;
+  font: 400 1em/1 var(--title);
+}
+/* a ruler with a brass slider, not a health bar */
+.ga-s {
+  grid-area: s;
+  position: relative;
+  height: 0.5em;
+  background: var(--ink2);
+  border-bottom: 1px solid var(--line);
+}
+.ga-s::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--ink) calc(10% - 1px) 10%);
+}
+.ga-s u {
+  position: absolute;
+  inset: 0;
+  background: var(--g);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v, 0));
+  transition: transform 0.12s linear;
+}
+.gauge.warn {
+  --line: var(--oxide-ink);
+  --g: var(--oxide-ink);
+}
+.gauge.warn .ga-i {
+  animation: throb 0.7s steps(2, jump-none) infinite;
+}
+@keyframes throb {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* ---- bottom right: the rack ---- */
+.h-rack {
+  position: absolute;
+  right: calc(var(--edge) + var(--sr));
+  bottom: calc(var(--edge) + var(--sb));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6em;
+  transition: transform 0.28s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.h-rack.away {
+  transform: translateY(130%);
+}
+.r-plate {
+  min-width: 14.6em;
+  padding: 0.6em 0.95em 0.5em 0.95em;
+  display: grid;
+  grid-template: 'p c' auto 'r c' auto 'f c' auto / 1fr auto;
+  column-gap: 0.9em;
+}
+.r-pins {
+  grid-area: p;
+  display: flex;
+  align-items: flex-end;
+  height: 1.9em;
+  gap: calc(var(--pw) * 0.62);
+  --pw: clamp(0.1em, calc(6.6em / var(--n, 20)), 0.52em);
+  --ph: 1.25em;
+}
+.r-pins i {
+  display: block;
+  width: var(--pw);
+  height: var(--ph);
+  background: var(--bone);
+  transition:
+    transform 0.16s var(--spring) var(--d, 0ms),
+    opacity 0.08s linear var(--d, 0ms);
+}
+.r-pins i.gone {
+  transform: translateY(1.5em) rotate(24deg);
+  opacity: 0;
+  transition:
+    transform 0.26s cubic-bezier(0.5, 0, 1, 0.6),
+    opacity 0.12s linear 0.16s;
+}
+/* pressure carbine: round-headed pins */
+.p-carbine i {
+  border-radius: 1em 1em 0 0;
+}
+/* shutter gun: slats */
+.p-shutter i {
+  transform: skewX(-14deg);
+}
+.p-shutter {
+  --pw: clamp(0.3em, calc(6.4em / var(--n, 8)), 0.72em);
+}
+/* bell-caster: bells */
+.p-bell i {
+  clip-path: polygon(34% 0, 66% 0, 78% 14%, 82% 62%, 100% 84%, 100% 100%, 0 100%, 0 84%, 18% 62%, 22% 14%);
+}
+.p-bell {
+  --pw: clamp(0.5em, calc(6em / var(--n, 6)), 1.15em);
+  --ph: 1.4em;
+}
+/* long reed: tapered tongues */
+.p-reed i {
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+.p-reed {
+  --pw: clamp(0.24em, calc(5em / var(--n, 6)), 0.5em);
+  --ph: 1.8em;
+}
+/* chorus: a facade of pipes, tallest at the sides */
+.p-chorus i {
+  height: calc(0.75em + 1.1em * var(--u));
+  clip-path: polygon(0 0, 100% 0, 100% 68%, 82% 74%, 100% 80%, 100% 100%, 0 100%, 0 80%, 18% 74%, 0 68%);
+}
+.r-rail {
+  grid-area: r;
+  height: 0.2em;
+  background: var(--brass);
+  margin-bottom: 0.4em;
+}
+.r-foot {
+  grid-area: f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  min-height: 1.2em;
+}
+.r-name {
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.r-slots {
+  display: flex;
+  gap: 0.22em;
+}
+.r-slots i {
+  min-width: 1.45em;
+  padding: 0.12em 0.2em 0.06em;
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--dim);
+  border-bottom: 2px solid var(--line);
+}
+.r-slots i.on {
+  color: var(--ink);
+  background: var(--brass);
+  border-color: var(--brass);
+}
+.r-count {
+  grid-area: c;
+  align-self: center;
+  min-width: 2.5em;
+  text-align: right;
+  line-height: 1;
+}
+.r-count b {
+  display: block;
+  font: 400 2.35em/0.95 var(--title);
+}
+.r-count span {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--dim);
+}
+.r-plate.thin .r-count b {
+  color: #f0bd5c;
+}
+.r-plate.dry .r-count b {
+  color: #ff9f82;
+}
+.r-plate.bare {
+  min-width: 0;
+}
+.r-plate.bare .r-pins,
+.r-plate.bare .r-rail,
+.r-plate.bare .r-count {
+  display: none;
+}
+/* the two round ones: key and clappers */
+.r-disc {
+  position: relative;
+  width: 3.7em;
+  height: 3.7em;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow:
+    inset 0 0 0 0.16em var(--ink),
+    inset 0 0 0 0.23em var(--line);
+  display: grid;
+  place-items: center;
+}
+.r-disc.off {
+  display: none;
+}
+.r-key {
+  position: absolute;
+  right: -0.42em;
+  bottom: -0.3em;
+  font-size: 0.78em;
+}
+.r-key .k {
+  margin: 0;
+}
+.r-fork svg {
+  height: 2.6em;
+}
+.r-empty {
+  fill: #4a4032;
+}
+.r-full {
+  fill: var(--dim);
+}
+.r-fork.ready .r-full {
+  fill: var(--brass);
+}
+.r-fork.ready {
+  box-shadow:
+    inset 0 0 0 0.16em var(--ink),
+    inset 0 0 0 0.24em var(--brass);
+}
+.r-pouch .ic {
+  font-size: 1.75em;
+  transform: translateX(-0.3em);
+}
+.r-pouch b {
+  position: absolute;
+  left: 57%;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 400 1.6em/1 var(--title);
+}
+.r-pouch.none {
+  color: var(--line);
+}
+
+/* ---- top centre: compass, place, boss ---- */
+.h-compass {
+  position: absolute;
+  top: calc(0.9em + var(--st));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.c-strip {
+  display: flex;
+  align-items: stretch;
+  padding: 0.22em 0.62em;
+  gap: 0.5em;
+}
+.c-tape {
+  display: block;
+}
+.c-lamp {
+  width: 0.55em;
+  height: 0.55em;
+  align-self: center;
+  border-radius: 50%;
+  background: #4f8f78;
+}
+[data-alert='amber'] .c-lamp {
+  background: var(--brass);
+}
+[data-alert='red'] .c-lamp {
+  background: #f0623f;
+  animation: throb 0.9s steps(2, jump-none) infinite;
+}
+.c-hand {
+  position: absolute;
+  left: 50%;
+  top: 0.1em;
+  width: 0;
+  height: 0;
+  margin-left: -0.32em;
+  border: 0.32em solid transparent;
+  border-top-color: var(--oxide-ink);
+  border-bottom-width: 0;
+}
+.c-place {
+  display: inline-block;
+  margin-top: 0.42em;
+  padding: 0.2em 0.9em 0.14em;
+  font: 400 1.35em/1.15 var(--title);
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  text-transform: uppercase;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.5s;
+  white-space: nowrap;
+}
+.c-place.on {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+.h-boss {
+  position: absolute;
+  top: calc(100% + 0.2em);
+  left: 50%;
+  transform: translate(-50%, 0);
+  text-align: center;
+}
+.boss-n {
+  display: inline-block;
+  padding: 0.16em 0.8em 0.06em;
+  background: var(--ink);
+  font: 400 1.35em/1.2 var(--title);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.jamb {
+  display: flex;
+  gap: 0.4em;
+  padding: 0.62em 0.9em;
+}
+/* a drawn stop stands proud on its shank; pushed in, only the hole and the ring are left */
+.jamb i {
+  position: relative;
+  width: 1.32em;
+  height: 1.32em;
+  border-radius: 50%;
+  background: var(--ink2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.jamb u {
+  position: absolute;
+  inset: -0.08em;
+  border-radius: 50%;
+  background: var(--bone);
+  box-shadow:
+    inset 0 0 0 0.12em var(--brass),
+    inset 0 0 0 0.2em var(--ink),
+    0 0.2em 0 var(--brass-p);
+  transform: translateY(-0.12em) scale(calc(0.62 + 0.38 * var(--part, 1)));
+  transition:
+    transform 0.2s var(--spring) var(--d, 0ms),
+    opacity 0.12s;
+}
+.jamb i.in u {
+  transform: scale(0.3);
+  opacity: 0;
+}
+.h-boss:not([hidden]) ~ .c-place,
+.c-place:has(~ .h-boss:not([hidden])) {
+  opacity: 0;
+}
+
+/* ---- top left: duty and notices ---- */
+.h-left {
+  position: absolute;
+  left: 0;
+  top: calc(0.9em + var(--st));
+  width: calc(21em + var(--sl));
+  padding-left: calc(var(--edge) + var(--sl));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7em;
+}
+.h-duty {
+  max-width: 100%;
+}
+.duty {
+  display: flex;
+  padding: 0.55em 1em 0.6em 0;
+}
+.duty-box {
+  flex: none;
+  width: 2.3em;
+  position: relative;
+  /* where the ticket tears */
+  border-right: 0;
+}
+.duty-box::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -0.35em;
+  bottom: -0.4em;
+  width: 3px;
+  background: radial-gradient(circle, var(--line) 1.1px, transparent 1.5px) 0 0/3px 7px repeat-y;
+}
+.duty-box::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.72em;
+  height: 0.72em;
+  margin: -0.36em 0 0 -0.3em;
+  background: var(--brass);
+  transform: rotate(45deg);
+}
+.duty.done .duty-box::before {
+  background: none;
+  border: solid var(--celadon);
+  border-width: 0 0.2em 0.2em 0;
+  width: 0.5em;
+  height: 0.95em;
+  margin: -0.62em 0 0 -0.2em;
+  transform: rotate(42deg);
+}
+.duty-in {
+  padding-left: 0.75em;
+}
+.duty-t,
+.card-t {
+  display: block;
+  font-size: 0.7em;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+  line-height: 1.2;
+}
+.duty-p {
+  font-size: 1.12em;
+  line-height: 1.22;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.duty-n {
+  margin-top: 0.15em;
+  font-size: 0.92em;
+  line-height: 1.25;
+  color: var(--dim);
+}
+.duty.done .duty-p {
+  color: var(--dim);
+}
+.duty.shown {
+  --line: var(--brass);
+}
+/* an instruction card: the one bright sheet on the glass, because it wants reading */
+.card {
+  position: relative;
+  max-width: 18.4em;
+  padding: 0.7em 1em 0.8em 1.1em;
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--bone),
+    inset 0 0 0 4px var(--line-p);
+}
+.card-t {
+  color: var(--oxide-p);
+  margin-bottom: 0.15em;
+}
+.card p {
+  font-size: 1.06em;
+  line-height: 1.36;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.card .k {
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow:
+    0 0 0 0.09em var(--bone),
+    0 0 0 0.2em var(--brass-p);
+}
+
+/* ---- top right: countdown and chits ---- */
+.h-right {
+  position: absolute;
+  right: 0;
+  top: calc(0.9em + var(--st));
+  width: calc(20em + var(--sr));
+  padding-right: calc(var(--edge) + var(--sr));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6em;
+}
+.h-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  background: var(--ink);
+  padding: 0.3em 0.3em 0.3em 0.8em;
+}
+.tm-l {
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  max-width: 11em;
+  text-align: right;
+}
+.tm-d {
+  display: flex;
+  gap: 0.1em;
+  font: 400 1.75em/1 var(--title);
+}
+.flap {
+  position: relative;
+  width: 0.86em;
+  padding: 0.16em 0 0.1em;
+  text-align: center;
+  background: var(--bone);
+  color: var(--ink);
+}
+.flap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ink);
+}
+.tm-c {
+  align-self: center;
+  width: 0.34em;
+  text-align: center;
+}
+.late .flap {
+  background: var(--oxide);
+  color: #fff6e6;
+}
+.h-toasts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35em;
+  max-width: 100%;
+}
+.chit {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.5em 1em 0.5em 0.7em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.chit.plain {
+  padding-left: 1em;
+}
+.chit-i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--brass);
+  color: var(--ink);
+}
+.chit-i .ic {
+  font-size: 1.2em;
+  stroke-width: 2.1;
+}
+.chit-i b {
+  font: 400 1.1em/1 var(--title);
+}
+
+/* ---- the middle: use, notes, look ---- */
+.h-prompt {
+  position: absolute;
+  left: 50%;
+  top: 61%;
+  transform: translate(-50%, 0);
+  display: flex;
+  align-items: center;
+  max-width: min(30em, calc(100% - 2em));
+}
+.pr-key {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-width: 2.9em;
+  height: 2.9em;
+  margin-right: -0.7em;
+  display: grid;
+  place-items: center;
+}
+.pr-key .k {
+  font-size: 1.08em;
+  margin: 0;
+}
+.pr-ring {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.9em;
+  height: 2.9em;
+  margin-left: -1.45em;
+  transform: rotate(-90deg);
+  visibility: hidden;
+}
+.pr-track,
+.pr-fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+.pr-fill {
+  stroke: var(--brass);
+  stroke-width: 4;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.h-prompt.hold .pr-ring {
+  visibility: visible;
+}
+.h-prompt.hold .pr-ring + .pr-cap .k {
+  box-shadow: 0 0 0 0.09em var(--ink);
+}
+.pr-text {
+  padding: 0.44em 1.05em 0.44em 1.15em;
+  font-size: 1.06em;
+  line-height: 1.22;
+}
+.pr-text i {
+  color: var(--dim);
+  margin-right: 0.4em;
+}
+.pr-text i:empty {
+  display: none;
+}
+.pr-text b {
+  font-weight: 700;
+}
+.locked .pr-text b {
+  color: var(--dim);
+}
+.k-lock {
+  background: var(--oxide);
+  color: #fff6e6;
+}
+.asking .h-prompt,
+.scene .h-prompt {
+  visibility: hidden;
+}
+.h-note {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 2.4em);
+  transform: translateX(-50%);
+  padding: 0.12em 0.7em;
+  background: var(--ink);
+  color: #ffb59c;
+  font-size: 0.95em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.h-look {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.h-look .pl {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 7em;
+  padding: 0.7em 1.3em;
+  font-size: 1.15em;
+}
+.h-look .ic {
+  font-size: 1.7em;
+}
+
+/* ---- speech ---- */
+.h-talk {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.3em + var(--sb));
+  transform: translateX(-50%);
+  width: min(42em, calc(100% - 46em));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7em;
+}
+.cap {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  font-size: calc(1em * var(--sub, 1));
+}
+.cap-face {
+  flex: none;
+  position: relative;
+  width: 4.3em;
+  min-height: 4.3em;
+  margin: 6px 0 6px 6px;
+  background: var(--who);
+  overflow: hidden;
+}
+.cap-face canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cap-sign {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 2.5em/1 var(--title);
+  color: var(--ink);
+}
+.cap-body {
+  align-self: center;
+  padding: 0.5em 1.25em 0.62em 0.95em;
+}
+.cap-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.cap-who {
+  color: var(--who);
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.cap-via {
+  display: none;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--dim);
+}
+.cap-line {
+  font-size: 1.24em;
+  line-height: 1.26;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.cap-line em {
+  color: var(--who);
+  font-weight: 400;
+}
+/* by wireless: the face goes behind a loudspeaker cloth and the frame turns to dashes */
+.radio .cap-via {
+  display: inline;
+}
+.radio .cap-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 0.9px, var(--ink) 1.25px) 0 0/4px 4px;
+}
+.cap.radio {
+  --line: transparent;
+}
+.cap.radio::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed var(--who);
+  pointer-events: none;
+}
+/* shouted in passing */
+.cap.bark {
+  font-size: calc(0.86em * var(--sub, 1));
+}
+.bark .cap-face {
+  display: none;
+}
+.bark .cap-body {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  padding: 0.36em 1.1em 0.42em;
+}
+.bark .cap-who {
+  white-space: nowrap;
+}
+
+/* ---- answers ---- */
+.h-choice {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.36em;
+}
+.ask-prompt {
+  align-self: center;
+  padding: 0.25em 1em 0.3em;
+  background: var(--ink);
+  color: var(--dim);
+  font-size: 1.02em;
+  text-align: center;
+}
+.ask-row {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  width: 100%;
+  min-height: 2.9em;
+  padding: 0.42em 1.2em 0.42em 0.55em;
+  font-size: 1.12em;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: transform 0.14s var(--spring);
+}
+.ask-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--ink2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 400 1.05em/1 var(--title);
+}
+.ask-row.on {
+  --line: var(--brass);
+  transform: translateX(0.55em);
+  font-weight: 700;
+}
+.ask-row.on .ask-n {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 0.12em var(--brass),
+    inset 0 0 0 0.2em var(--ink);
+}
+.ask-how {
+  align-self: center;
+  padding: 0.1em 0.9em 0.16em;
+  background: var(--ink);
+  color: var(--dim);
+  font-size: 0.86em;
+}
+
+/* ---- scene bars ---- */
+.h-bars {
+  position: absolute;
+  inset: 0;
+}
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: var(--ink);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bar:first-child {
+  top: 0;
+  transform: translateY(-101%);
+}
+.bar:nth-child(2) {
+  bottom: 0;
+  transform: translateY(101%);
+}
+.h-bars.on .bar {
+  transform: none;
+}
+.bar-skip {
+  position: absolute;
+  right: calc(var(--edge) + var(--sr));
+  bottom: calc(11vh * 0.5 + var(--sb) * 0.5);
+  transform: translateY(50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  pointer-events: auto;
+  color: var(--dim);
+  min-height: 44px;
+}
+.bar-skip svg {
+  width: 1.7em;
+  height: 1.7em;
+  transform: rotate(-90deg);
+}
+.bar-skip .pr-track {
+  stroke: var(--ink2);
+}
+.scene .h-left,
+.scene .h-right,
+.scene .h-status,
+.scene .h-rack,
+.scene .h-compass,
+.scene .h-marks,
+.scene .h-figures {
+  visibility: hidden;
+}
+.scene .h-talk {
+  bottom: calc(11vh + 0.8em);
+}
+
+/* ---- marks on the world ---- */
+.mk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transition: opacity 0.18s;
+  will-change: transform;
+}
+.mk-knob {
+  position: absolute;
+  left: -0.95em;
+  top: -0.95em;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow:
+    inset 0 0 0 0.13em var(--bone),
+    0 0 0 0.12em var(--ink);
+}
+.mk-knob .ic {
+  font-size: 1.06em;
+}
+.mk-goal .mk-knob {
+  background: var(--brass);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 0.12em var(--ink),
+    0 0 0 0.12em var(--brass),
+    0 0 0 0.22em var(--ink);
+}
+.mk-goal .mk-knob .ic {
+  font-size: 0.95em;
+}
+.mk-danger .mk-knob {
+  background: var(--oxide);
+  color: #fff6e6;
+}
+.mk-ally .mk-knob {
+  background: var(--bottle);
+}
+.mk-d,
+.mk-l {
+  position: absolute;
+  top: 1.35em;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 0.05em 0.45em;
+  background: var(--ink);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.mk-d:empty,
+.mk-l:empty {
+  display: none;
+}
+.mk-l {
+  top: auto;
+  bottom: 1.5em;
+}
+.mk-ptr {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: rotate(var(--a, 0deg));
+}
+.mk-ptr::before,
+.ear-ptr::before {
+  content: '';
+  position: absolute;
+  left: -0.55em;
+  top: -2em;
+  border: 0.55em solid transparent;
+  border-top-width: 0;
+  border-bottom: 0.75em solid var(--ink);
+}
+.mk-ptr::after,
+.ear-ptr::after {
+  content: '';
+  position: absolute;
+  left: -0.36em;
+  top: -1.86em;
+  border: 0.36em solid transparent;
+  border-top-width: 0;
+  border-bottom: 0.5em solid var(--brass);
+}
+.mk.off .mk-ptr {
+  display: block;
+}
+.mk.off .mk-l {
+  display: none;
+}
+.mk.shy {
+  opacity: 0.42;
+}
+
+/* ---- someone is wondering: an ear that fills ---- */
+.ear {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.ear-art {
+  position: absolute;
+  left: -1.05em;
+  top: -1.05em;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow: inset 0 0 0 0.1em var(--line);
+}
+.ear-art .ic {
+  font-size: 1.35em;
+}
+.ear-hot {
+  background: var(--brass);
+  color: var(--ink);
+  clip-path: inset(calc(100% - 100% * var(--k, 0)) 0 0 0);
+}
+.ear.sure .ear-hot {
+  background: #f0623f;
+}
+.ear.sure .ear-art {
+  animation: startle 0.3s var(--spring);
+}
+@keyframes startle {
+  from {
+    transform: scale(1.7);
+  }
+}
+.ear-ptr {
+  display: none;
+  position: absolute;
+  transform: rotate(var(--a, 0deg));
+}
+.ear.off .ear-ptr {
+  display: block;
+}
+
+/* ---- narrow windows: speech moves up over the instruments ---- */
+@media (max-width: 1100px), (max-aspect-ratio: 5/4) {
+  .h-talk {
+    width: min(42em, calc(100% - 2em));
+    bottom: calc(9.6em + var(--sb));
+  }
+}
+@media (max-width: 760px) {
+  .h-left {
+    top: calc(4em + var(--st));
+    width: calc(min(21em, 62%) + var(--sl));
+  }
+  .h-right {
+    top: calc(4em + var(--st));
+    width: calc(min(18em, 50%) + var(--sr));
+  }
+  .r-plate {
+    min-width: 12.5em;
+  }
+}
+
+/* ---- touch: instruments go to the top, thumbs have the bottom ---- */
+.hud[data-device='touch'] .h-status {
+  top: calc(0.7em + var(--st));
+  bottom: auto;
+  align-items: flex-start;
+}
+.hud[data-device='touch'] .h-dial {
+  width: 5.8em;
+  height: 5.8em;
+}
+.hud[data-device='touch'] .h-left {
+  top: calc(0.7em + var(--st));
+  padding-left: calc(var(--edge) + var(--sl) + 6.4em);
+  width: calc(min(24em, 38%) + var(--sl));
+}
+.hud[data-device='touch'] .h-gauges {
+  position: absolute;
+  top: calc(100% + 0.5em);
+  left: 0;
+  flex-direction: column;
+}
+.hud[data-device='touch'] .h-rack {
+  top: calc(0.7em + var(--st));
+  bottom: auto;
+  right: calc(var(--edge) + var(--sr) + 56px);
+  transform-origin: 100% 0;
+}
+.hud[data-device='touch'] .h-rack.away {
+  transform: translateY(-130%);
+}
+.hud[data-device='touch'] .r-disc {
+  display: none;
+}
+.hud[data-device='touch'] .r-plate {
+  min-width: 0;
+  padding: 0.4em 0.75em;
+}
+.hud[data-device='touch'] .r-slots,
+.hud[data-device='touch'] .r-rail,
+.hud[data-device='touch'] .r-foot {
+  display: none;
+}
+.hud[data-device='touch'] .r-pins {
+  align-self: center;
+}
+.hud[data-device='touch'] .r-count b {
+  font-size: 1.7em;
+}
+.hud[data-device='touch'] .r-plate.bare {
+  display: none;
+}
+.hud[data-device='touch'] .h-right {
+  top: calc(4.6em + var(--st));
+}
+.hud[data-device='touch'] .h-talk {
+  width: min(34em, calc(100% - 26em));
+  bottom: calc(0.9em + var(--sb));
+}
+.hud[data-device='touch'] .h-prompt {
+  pointer-events: auto;
+  min-height: 48px;
+}
+.hud[data-device='touch'] .c-tape {
+  max-width: 30vw;
+  object-fit: cover;
+}
+@media (orientation: portrait) {
+  .hud[data-device='touch'] .h-compass {
+    top: calc(0.7em + var(--st));
+    left: calc(50% - 20px);
+  }
+  .hud[data-device='touch'] .h-status {
+    top: calc(4em + var(--st));
+  }
+  .hud[data-device='touch'] .h-left {
+    top: calc(4em + var(--st));
+    width: calc(70% + var(--sl));
+  }
+  .hud[data-device='touch'] .h-rack {
+    top: calc(4em + var(--st));
+    right: calc(var(--edge) + var(--sr));
+  }
+  .hud[data-device='touch'] .h-right {
+    top: calc(7.6em + var(--st));
+  }
+  .hud[data-device='touch'] .h-talk {
+    width: calc(100% - 1.6em);
+    bottom: calc(24em + var(--sb));
+  }
+  .hud[data-device='touch'] .h-prompt {
+    top: 44%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-lamp,
+  .ga-i,
+  .ear-art {
+    animation: none !important;
+  }
+}
+html[data-reduce] .hud * {
+  animation: none !important;
+  transition-duration: 0.01s !important;
+}

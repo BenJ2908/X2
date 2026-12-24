@@ -1,0 +1,167 @@
+// The dust. A cloud the colour of peach skin and strong tea, marched once into a cube at load,
+// then drawn every frame as a few texture reads with a slow drift laid over it.
+import * as THREE from 'three';
+import { dustVolume } from './noise.js';
+
+/** Direction in the station frame (tines run along -z, y is up): degrees right of straight down the Gap, degrees up. */
+export const skyDir = (az, el) => {
+  const a = (az * Math.PI) / 180;
+  const e = (el * Math.PI) / 180;
+  return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+};
+export const SUN = skyDir(28, 20);
+export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.62);
+
+const DIRS = /* glsl */ `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+
+// Pass one: march through the cloud. rgb = light, a = how much of what is behind still shows.
+const MARCH = /* glsl */ `
+precision highp float; precision highp sampler3D;
+uniform sampler3D tN; uniform vec3 uSun; uniform float uSteps;
+varying vec3 vD;
+const vec3 PEACH = vec3(1.0,.585,.355), TEA = vec3(.42,.150,.052), ROSE = vec3(.60,.205,.175), UMBER = vec3(.150,.056,.044);
+const float NEAR = 1.3, FAR = 4.5;
+vec3 warp; float macro;
+// Banks of dust put where the views want them, and lanes kept clear for the moon and the sun.
+float bank(vec3 d, vec3 c, float inner, float outer){ return smoothstep(outer, inner, dot(d, c)); }
+float bias(vec3 d){
+  float k = 0.0;
+  k += .17*bank(d, normalize(vec3(-.52,.50,-.72)), .985, .80);
+  k += .13*bank(d, normalize(vec3(.80,.10,-.55)), .98, .84);
+  k += .12*bank(d, normalize(vec3(-.93,-.12,-.35)), .97, .80);
+  k += .14*bank(d, normalize(vec3(.35,-.25,.90)), .96, .72);
+  k -= .16*bank(d, vec3(0.0,0.0,-1.0), 1.0, .93);
+  k -= .13*bank(d, uSun, 1.0, .95);
+  return k;
+}
+float cover(float r){ return mix(.66, .475, smoothstep(1.3, 2.5, r)) - .26*smoothstep(3.3, 4.5, r) - macro; }
+float shape(vec3 p, float r){
+  vec3 q = p + warp;
+  float s = texture(tN, q*.215 + .05).r*.66 + texture(tN, q*.66 + .31).r*.34, c = cover(r);
+  return smoothstep(c, c + .16, s);
+}
+float erode(float f, vec3 p){
+  float e = texture(tN, p*1.45 + .11).g*1.05 + texture(tN, p*3.6 + .43).g*.50;
+  return clamp(f - (1.0 - f)*(1.33 - e), 0.0, 1.0);
+}
+float hg(float c, float g){ float k = 1.0 + g*g - 2.0*g*c; return (1.0 - g*g)/(k*sqrt(k)); }
+void main(){
+  vec3 d = normalize(vD);
+  float mu = dot(d, uSun), toward = .5 + .5*mu;
+  macro = bias(d);
+  // the side of the cloud away from the sun is a long way from the light
+  float lit = mix(.34, 1.0, smoothstep(.0, .78, toward));
+  // what shows through the holes: more dust, very far off, itself unevenly lit
+  vec4 far = texture(tN, d*.21 + .5), far2 = texture(tN, d*.62 + .2);
+  float drift = far.b*.6 + far2.a*.4;
+  vec3 back = mix(vec3(.052,.017,.022), vec3(.25,.098,.055), smoothstep(.34, .66, drift))*(.45 + .75*toward) + vec3(.70,.36,.17)*(.55*pow(max(mu, 0.0), 9.0) + .13*pow(toward, 3.0));
+  float phase = .40 + .20*hg(mu, .58) + .10*hg(mu, -.30);
+  vec3 sun = vec3(1.0,.83,.56)*1.75*lit;
+  float T = 1.0; vec3 L = vec3(0.0);
+  float dt = (FAR - NEAR)/uSteps, t = NEAR + dt*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
+  for (float i = 0.0; i < 72.0; i++){
+    if (i >= uSteps || T < .02) break;
+    vec3 p = d*t;
+    vec4 w = texture(tN, p*.095 + vec3(.13,.71,.37));
+    warp = (w.baa - .5)*vec3(1.4,1.0,1.4);
+    float f = shape(p, t);
+    if (f > .004){
+      float r = erode(f, p);
+      if (r > .003){
+        vec3 a1 = p + uSun*.06, a2 = p + uSun*.18, a3 = p + uSun*.44;
+        float f1 = shape(a1, t), f2 = shape(a2, t);
+        float tau = erode(f1, a1)*.075 + clamp(f2*1.25 - .22, 0.0, 1.0)*.15 + shape(a3, t)*.30 + shape(p + uSun*1.0, t)*.42;
+        float sh = exp(-tau*9.5)*.88 + exp(-tau*2.0)*.12;
+        vec3 alb = mix(TEA, PEACH, smoothstep(.36,.62, w.b*.55 + w.a*.45));
+        vec3 amb = mix(UMBER, ROSE, clamp(.24 + .28*d.y + .40*(1.0 - r), 0.0, 1.0))*mix(.62, 1.0, toward);
+        vec3 S = alb*sun*sh*phase + amb*(.26 + .5*alb);
+        S = mix(S, vec3(.52,.225,.120)*(.34 + .66*toward), smoothstep(1.7, 5.0, t)*.55);
+        float a = 1.0 - exp(-r*dt*9.0);
+        L += T*a*S; T *= 1.0 - a;
+      }
+    }
+    t += dt;
+  }
+  gl_FragColor = vec4(L + T*back, T);
+}`;
+
+// Pass two: smooth the grain of pass one, and pull soft shafts out of the gaps around the sun.
+const SETTLE = /* glsl */ `
+uniform samplerCube tIn; uniform vec3 uSun; uniform float uPx, uRays;
+varying vec3 vD;
+void main(){
+  vec3 d = normalize(vD), u = normalize(cross(d, abs(d.y) < .9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0))), v = cross(d, u);
+  vec4 c = textureCube(tIn, d)*.20;
+  for (int i = 0; i < 8; i++){
+    float a = float(i)*.7853982 + .39, r = i%2 == 0 ? .75 : 1.3;
+    c += textureCube(tIn, d + (u*cos(a) + v*sin(a))*uPx*r)*.10;
+  }
+  float mu = dot(d, uSun), shaft = 0.0, jit = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
+  if (mu > .2 && uRays > 0.0){
+    for (int i = 0; i < 20; i++){
+      float k = (float(i) + jit)/20.0;
+      vec3 q = normalize(mix(d, uSun, k*.94));
+      float m = max(dot(q, uSun), 0.0);
+      shaft += textureCube(tIn, q).a*pow(m, 40.0)*(1.0 - k*.55);
+    }
+    c.rgb += vec3(1.0,.70,.42)*shaft/20.0*uRays*smoothstep(.2, .95, mu)*mix(.5, 1.0, c.a);
+  }
+  gl_FragColor = c;
+}`;
+
+let baked = null;
+/** Cube of the dust: rgb light, a how much shows through. Baked once per page and shared by every view. */
+export function bakeSky(renderer, tier) {
+  if (baked) return baked;
+  const low = tier.name === 'low';
+  const size = low ? 256 : tier.name === 'medium' ? 512 : 768;
+  const opts = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter };
+  const raw = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearFilter, generateMipmaps: false });
+  const rt = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
+  const pass = (frag, uniforms, target) => {
+    const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms, vertexShader: DIRS, fragmentShader: frag });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
+    const scene = new THREE.Scene();
+    scene.add(box);
+    new THREE.CubeCamera(0.1, 10, target).update(renderer, scene);
+    box.geometry.dispose();
+    mat.dispose();
+  };
+  const was = renderer.getRenderTarget();
+  pass(MARCH, { tN: { value: dustVolume() }, uSun: { value: SUN }, uSteps: { value: low ? 34 : 56 } }, raw);
+  pass(SETTLE, { tIn: { value: raw.texture }, uSun: { value: SUN }, uPx: { value: 2 / size }, uRays: { value: 1.6 } }, rt);
+  renderer.setRenderTarget(was);
+  raw.dispose();
+  baked = { texture: rt.texture, size };
+  return baked;
+}
+
+const DOME_VERT = /* glsl */ `
+varying vec3 vD;
+void main(){ vD = (modelMatrix*vec4(position,0.0)).xyz; vec4 p = projectionMatrix*vec4(mat3(viewMatrix)*vD, 1.0); gl_Position = p.xyww; }`;
+const DOME_FRAG = /* glsl */ `
+uniform samplerCube tSky; uniform vec3 uSun; uniform float uTime;
+varying vec3 vD;
+void main(){
+  vec3 d = normalize(vD);
+  vec4 s = textureCube(tSky, d);
+  float mu = dot(d, uSun);
+  float a = acos(clamp(mu, -1.0, 1.0));
+  vec3 c = s.rgb;
+  float disc = smoothstep(.0135, .0115, a);
+  c += vec3(1.0,.88,.66)*(disc*42.0 + .035/(a*a*60.0 + .012)*.5)*mix(.35, 1.0, s.a);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+/** The dome every view draws first. */
+export function makeDome(G) {
+  const sky = bakeSky(G.engine.renderer, G.engine.tier);
+  const u = { tSky: { value: sky.texture }, uSun: { value: SUN }, uTime: { value: 0 } };
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(2, 2, 2),
+    new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT, fragmentShader: DOME_FRAG }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = -100;
+  return { mesh: m, u, sky };
+}

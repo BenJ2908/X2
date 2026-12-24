@@ -1,0 +1,180 @@
+// Geometry for things measured in kilometres. One unit is a hundred metres.
+// Every vertex knows what it is made of (kind), which district it belongs to, and where it sits on
+// its surface in metres, so one shader can draw windows, streets, plating and brass.
+import * as THREE from 'three';
+
+export const K = { plate: 0, facade: 1, street: 2, bone: 3, brass: 4, dark: 5, pipe: 6, lamp: 7, felt: 8 };
+export const M = 100; // metres in a unit
+
+const V = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (a) => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+
+export class Geo {
+  constructor() {
+    this.p = [];
+    this.n = [];
+    this.uv = [];
+    this.k = [];
+    this.i = [];
+    this.nv = 0;
+    // current paint: kind, district, seed (0..1), extra (surface height in metres, or lamp power)
+    this.pen = [0, 0, 0, 0];
+  }
+  paint(kind, district = this.pen[1], seed = this.pen[2], extra = 0) {
+    this.pen = [kind, district, seed, extra];
+    return this;
+  }
+  v(p, n, u, w, k = this.pen) {
+    this.p.push(p[0], p[1], p[2]);
+    this.n.push(n[0], n[1], n[2]);
+    this.uv.push(u, w);
+    this.k.push(k[0], k[1], k[2], k[3]);
+    return this.nv++;
+  }
+  tri(a, b, c) {
+    this.i.push(a, b, c);
+  }
+  /** Flat four-sided face, corners counter-clockwise from the visible side. uv runs in metres from corner a, u along ab. */
+  quad(a, b, c, d, o = {}) {
+    const e = V(a, b);
+    const f = V(a, d);
+    const g = V(a, c);
+    const n = o.n || norm(cross(Math.hypot(...e) > 1e-6 ? e : V(d, c), Math.hypot(...f) > 1e-6 ? f : g));
+    const lu = Math.max(Math.hypot(...e), Math.hypot(...V(d, c))) * M;
+    const lv = Math.max(Math.hypot(...f), Math.hypot(...V(b, c))) * M;
+    const u = o.u || 0;
+    const w = o.v || 0;
+    const N = o.ns || [n, n, n, n];
+    const i = this.v(a, N[0], u, w);
+    this.v(b, N[1], u + lu, w);
+    this.v(c, N[2], u + lu, w + lv);
+    this.v(d, N[3], u, w + lv);
+    this.tri(i, i + 1, i + 2);
+    this.tri(i, i + 2, i + 3);
+    return this;
+  }
+  /** Axis-aligned box by centre and size. skip: string of faces to leave out, e.g. 'y-'. */
+  box(c, s, o = {}) {
+    const [x, y, z] = c;
+    const [a, b, d] = [s[0] / 2, s[1] / 2, s[2] / 2];
+    const t = o.taper ?? 1; // top is this much of the bottom
+    const skip = o.skip || '';
+    const P = (i, j, k) => {
+      const q = j > 0 ? t : 1;
+      return [x + i * a * q, y + j * b, z + k * d * q];
+    };
+    if (!skip.includes('x+')) this.quad(P(1, -1, 1), P(1, -1, -1), P(1, 1, -1), P(1, 1, 1));
+    if (!skip.includes('x-')) this.quad(P(-1, -1, -1), P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1));
+    if (!skip.includes('z+')) this.quad(P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1));
+    if (!skip.includes('z-')) this.quad(P(1, -1, -1), P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1));
+    if (!skip.includes('y+')) this.quad(P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), P(-1, 1, -1));
+    if (!skip.includes('y-')) this.quad(P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), P(-1, -1, 1));
+    return this;
+  }
+  /** Turned shape about an axis from a to b. profile: [[radius, distance along the axis, kind?], …] */
+  lathe(a, axis, profile, o = {}) {
+    const n = o.seg || 20;
+    const ax = norm(axis);
+    const e1 = norm(cross(Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], ax));
+    const e2 = cross(ax, e1);
+    const a0 = o.from ?? 0;
+    const a1 = o.to ?? Math.PI * 2;
+    const at = (r, h, t) => [0, 1, 2].map((q) => a[q] + ax[q] * h + (e1[q] * Math.cos(t) + e2[q] * Math.sin(t)) * r);
+    let run = o.v || 0;
+    for (let j = 0; j < profile.length - 1; j++) {
+      const P = profile[j];
+      const Q = profile[j + 1];
+      const dr = Q[0] - P[0];
+      const dh = Q[1] - P[1];
+      const l = Math.hypot(dr, dh);
+      if (l < 1e-6) continue;
+      if (P[2] !== undefined) this.paint(P[2], this.pen[1], this.pen[2], P[3] || 0);
+      const nr = dh / l;
+      const nh = -dr / l;
+      const R = Math.max(P[0], Q[0]);
+      const base = this.nv;
+      for (let i = 0; i <= n; i++) {
+        const t = a0 + ((a1 - a0) * i) / n;
+        const nn = [0, 1, 2].map((q) => (e1[q] * Math.cos(t) + e2[q] * Math.sin(t)) * nr + ax[q] * nh);
+        const u = ((a1 - a0) * R * i * M) / n;
+        this.v(at(P[0], P[1], t), nn, u, run);
+        this.v(at(Q[0], Q[1], t), nn, u, run + l * M);
+      }
+      for (let i = 0; i < n; i++) {
+        const q = base + i * 2;
+        this.tri(q, q + 2, q + 3);
+        this.tri(q, q + 3, q + 1);
+      }
+      run += l * M;
+    }
+    return this;
+  }
+  /** Straight round bar between two points. */
+  rod(a, b, r, o = {}) {
+    const d = V(a, b);
+    const l = Math.hypot(...d);
+    const pr = o.caps === false ? [[r, 0], [r, l]] : [[0, 0], [r, 0], [r, l], [0, l]];
+    return this.lathe(a, d, pr, { seg: o.seg || 8, ...o });
+  }
+  /** Closed outline [[x,y],…] (counter-clockwise seen from +z) pushed from z0 to z1. */
+  prism(outline, z0, z1, o = {}) {
+    const n = outline.length;
+    for (let i = 0; i < n; i++) {
+      const a = outline[i];
+      const b = outline[(i + 1) % n];
+      if (a[2] !== undefined) this.paint(a[2], this.pen[1], this.pen[2], a[3] || 0);
+      this.quad([a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]);
+    }
+    if (o.caps === false) return this;
+    const tri = THREE.ShapeUtils.triangulateShape(
+      outline.map((q) => new THREE.Vector2(q[0], q[1])),
+      [],
+    );
+    if (o.capKind !== undefined) this.paint(o.capKind, this.pen[1], this.pen[2], 0);
+    for (const s of o.only ? [o.only] : [1, -1]) {
+      const ids = outline.map((q) => this.v([q[0], q[1], s > 0 ? z1 : z0], [0, 0, s], q[0] * M * s, q[1] * M));
+      for (const f of tri) s > 0 ? this.tri(ids[f[0]], ids[f[1]], ids[f[2]]) : this.tri(ids[f[0]], ids[f[2]], ids[f[1]]);
+    }
+    return this;
+  }
+  /** Add everything again, passed through fn(x,y,z) -> [x,y,z]; mirrored:true flips the winding. */
+  copy(from, fn, mirrored = false) {
+    const base = this.nv;
+    const q = [];
+    for (let i = 0; i < from.nv; i++) {
+      const a = fn(from.p[i * 3], from.p[i * 3 + 1], from.p[i * 3 + 2]);
+      const o = fn(0, 0, 0);
+      const n = fn(from.n[i * 3], from.n[i * 3 + 1], from.n[i * 3 + 2]);
+      this.p.push(a[0], a[1], a[2]);
+      this.n.push(n[0] - o[0], n[1] - o[1], n[2] - o[2]);
+      this.uv.push(from.uv[i * 2], from.uv[i * 2 + 1]);
+      for (let c = 0; c < 4; c++) this.k.push(from.k[i * 4 + c]);
+      this.nv++;
+    }
+    for (let i = 0; i < from.i.length; i += 3) {
+      const [a, b, c] = [from.i[i], from.i[i + 1], from.i[i + 2]];
+      q.push(base + a, base + (mirrored ? c : b), base + (mirrored ? b : c));
+    }
+    for (const v of q) this.i.push(v);
+    return this;
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    const n = new Int16Array(this.nv * 4);
+    for (let i = 0; i < this.nv; i++) {
+      const l = Math.hypot(this.n[i * 3], this.n[i * 3 + 1], this.n[i * 3 + 2]) || 1;
+      for (let c = 0; c < 3; c++) n[i * 4 + c] = (this.n[i * 3 + c] / l) * 32767;
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.uv), 2));
+    g.setAttribute('aK', new THREE.BufferAttribute(new Float32Array(this.k), 4));
+    g.setIndex(this.nv < 65536 ? new THREE.BufferAttribute(new Uint16Array(this.i), 1) : new THREE.BufferAttribute(new Uint32Array(this.i), 1));
+    g.computeBoundingSphere();
+    return g;
+  }
+}

@@ -1,1 +1,6 @@
-// STAND-IN. Working decks: strings, hangar, pedal, echo, choir, hull.
+// Working decks: strings, hangar, pedal, echo, choir, hull, additions to service, the tram and the gun-house.
+// Importing this registers the styles with the kit. Catalogue: docs/KIT-WORKS.md.
+export * from './works/common.js';
+export * from './works/ironwork.js';
+export * from './works/lamps.js';
+export * from './works/strings.js';

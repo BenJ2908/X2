@@ -1,0 +1,393 @@
+// The Diapason itself: two tines sixty kilometres long, the bend that joins them, and the handle behind.
+// One unit is a hundred metres. Tines run from z = 0 (the root) to z = -600 (the tips), either side of x = 0.
+import * as THREE from 'three';
+import { makeRng } from '../../core/util.js';
+import { Geo, K, M } from './geo.js';
+import { DISTRICTS, cityMaterial } from './citymat.js';
+import { couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework } from './works.js';
+import { LAMP, Lamps, Wires, sag, traffic } from './lights.js';
+
+export const HALF_GAP = 20; // four kilometres, wall to wall
+export const TINE = 24; // thick and tall
+export const MID = HALF_GAP + TINE / 2; // centre line of a tine
+const H = TINE / 2;
+const BEND_R = MID;
+
+// Views from inside the fork foreshorten it a little, so the tips stand wide enough apart to frame the moon.
+// Everything below is laid out from these four, set by setLength().
+export let LEN = 600;
+export let PATH_LEN = 0;
+export let RIBS = [];
+export function setLength(len) {
+  LEN = len;
+  PATH_LEN = LEN * 2 + Math.PI * BEND_R;
+  // ribs are spaced like the frets of a lute, closing up toward the tips
+  RIBS = [];
+  for (let k = 0; k <= 26; k++) {
+    const z = -LEN * (1 - Math.pow(2, -k / 12)) * 1.06;
+    if (z > -LEN + 14) RIBS.push(z);
+  }
+}
+setLength(600);
+
+/** The centre line of the bent bar. s = 0 at the left tip, runs round the bend, ends at the right tip. */
+export function along(s) {
+  // returns centre x,z, the unit vector w that points into the Gap, and the unit direction of travel t
+  if (s <= LEN) return { x: -MID, z: s - LEN, w: [1, 0], t: [0, 1] };
+  if (s >= PATH_LEN - LEN) return { x: MID, z: -(s - (PATH_LEN - LEN)), w: [-1, 0], t: [0, -1] };
+  const a = (s - LEN) / BEND_R; // 0..PI
+  return { x: -Math.cos(a) * MID, z: Math.sin(a) * MID, w: [Math.cos(a), -Math.sin(a)], t: [Math.sin(a), Math.cos(a)] };
+}
+/** Place a piece built in (a = away from the Gap, y, along the bar) coordinates at distance s along the bar. */
+export function setAt(s) {
+  const c = along(s);
+  return (a, y, q) => [c.x - c.w[0] * a + c.t[0] * q, y, c.z - c.w[1] * a + c.t[1] * q];
+}
+
+const bulge = (y, k = 3) => H + k * (1 - (y / H) * (y / H));
+
+/** Heights of the balconies (mirrored above and below the avenue) and how far back each one stands. */
+function tiers(kind) {
+  const Y = kind === 'fine' ? [10.7, 9.5, 8.2, 6.9, 5.6, 4.3, 3.0, 1.5] : kind === 'broad' ? [10.6, 7.0, 3.6, 1.3] : [10.7, 8.5, 6.5, 4.6, 2.9, 1.4];
+  return { Y, R: Y.map((_, i) => (i ? 0.5 + 3.4 * Math.pow(i / (Y.length - 1), 0.8) : 0)) };
+}
+
+/**
+ * Cross-section of the bar as a loop of [a, y, kind, extra], counter-clockwise with the Gap on the left.
+ * The Gap side is a theatre: balconies stepping back to a deep lit avenue in the middle. The far side is a curved hull.
+ */
+function section(kind) {
+  const p = [];
+  const add = (a, y, k, e = 0) => p.push([a, y, k, e]);
+  const top = (sgn) => {
+    // deck, inner lip to outer shoulder (or back again for the top)
+    const d = [
+      [-H + 0.7, H, K.bone],
+      [-H + 2.2, H, K.plate],
+      [-H + 2.2, H - 0.7, K.dark],
+      [-H + 4.6, H - 0.7, K.dark],
+      [-H + 4.6, H + 0.2, K.plate],
+      [-2.6, H + 0.5, K.bone],
+      [-2.2, H + 1.5, K.plate],
+      [2.2, H + 1.5, K.bone],
+      [2.6, H + 0.5, K.plate],
+      [H - 2.4, H - 0.1, K.plate],
+    ];
+    if (sgn < 0) for (const q of d) add(q[0], -q[1], q[2]);
+    else for (let i = d.length - 1; i >= 0; i--) add(d[i][0], d[i][1], i ? d[i - 1][2] : K.bone);
+  };
+  top(-1);
+  // hull side, a shallow curve in overlapping plates
+  const n = 9;
+  for (let i = 0; i <= n; i++) {
+    const y = -H + 0.7 + ((TINE - 1.4) * i) / n;
+    add(bulge(y), y, i === 4 ? K.bone : K.plate);
+  }
+  top(1);
+  add(-H, H - 0.7, K.bone);
+  // Gap side, from the top down: hanging galleries, avenue, terraces
+  const { Y, R } = tiers(kind);
+  if (kind === 'case') {
+    // an organ case: one tall shallow bay, filled with pipes by pipework()
+    add(-H, 10.4, K.dark);
+    add(-H + 2.6, 10.4, K.dark);
+    add(-H + 2.6, 1.5, K.dark);
+    add(-H + 6.4, 1.5, K.facade, 300);
+    add(-H + 6.4, -1.5, K.street, 380);
+    add(-H + 2.6, -1.5, K.dark);
+    add(-H + 2.6, -10.4, K.street, 260);
+    add(-H, -10.4, K.bone);
+    add(-H, -H + 0.7, K.bone);
+    return p;
+  }
+  for (let i = 0; i < Y.length; i++) {
+    const next = i < Y.length - 1 ? R[i + 1] : 6.4;
+    add(-H + R[i], Y[i], K.dark);
+    add(-H + next, Y[i], K.facade, (Y[i] - (Y[i + 1] ?? -Y[i])) * M);
+  }
+  for (let i = Y.length - 1; i >= 0; i--) {
+    const inner = i < Y.length - 1 ? R[i + 1] : 6.4;
+    add(-H + inner, -Y[i], K.street, (inner - R[i]) * M);
+    add(-H + R[i], -Y[i], i ? K.facade : K.bone, i ? (Y[i - 1] - Y[i]) * M : 0);
+  }
+  add(-H, -H + 0.7, K.bone);
+  return p;
+}
+
+/** Push a section along the bar from s0 to s1. */
+function sweep(g, sec, s0, s1, steps, district, rng, grow = () => 1) {
+  const n = sec.length;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const s = s0 + ((s1 - s0) * i) / steps;
+    pts.push([along(s), s, grow(s)]);
+  }
+  for (let j = 0; j < n; j++) {
+    const A = sec[j];
+    const B = sec[(j + 1) % n];
+    const da = B[0] - A[0];
+    const dy = B[1] - A[1];
+    const l = Math.hypot(da, dy);
+    if (l < 1e-4) continue;
+    const na = dy / l;
+    const ny = -da / l;
+    // heights are measured up from the foot of a wall, widths out from the edge of a street
+    const up = Math.abs(dy) > Math.abs(da) ? dy > 0 : da > 0;
+    const v0 = up ? 0 : l * M;
+    const v1 = up ? l * M : 0;
+    g.paint(A[2], district, rng(), A[3]);
+    const base = g.nv;
+    for (const [c, s, k] of pts) {
+      const q = (a, y) => [c.x - c.w[0] * (a > 0 ? a * k : a), y * (a > 0 ? 1 + (k - 1) * 0.35 : 1), c.z - c.w[1] * (a > 0 ? a * k : a)];
+      const nn = [-c.w[0] * na, ny, -c.w[1] * na];
+      g.v(q(A[0], A[1]), nn, s * M, v0);
+      g.v(q(B[0], B[1]), nn, s * M, v1);
+    }
+    for (let i = 0; i < steps; i++) {
+      const q = base + i * 2;
+      g.tri(q, q + 2, q + 3);
+      g.tri(q, q + 3, q + 1);
+    }
+  }
+}
+
+/** One rib: a moulded ring clasped round the bar, with an arch left for the avenue. */
+function rib(g, s, w, out, district, rng, plain) {
+  const ring = (o, y) => {
+    const p = [];
+    const a0 = -H - o;
+    p.push([a0 + 0.8, -H - y, K.bone], [H - 1.4, -H - y, K.plate]);
+    for (let i = 0; i <= 6; i++) {
+      const t = -H + 0.4 + ((TINE - 0.8) * i) / 6;
+      p.push([bulge(t) + o * 0.9, t * (1 + (y / H) * 0.8), K.plate]);
+    }
+    p.push([H - 1.4, H + y, K.bone], [a0 + 0.8, H + y, K.bone], [a0, H + y - 0.9, K.facade, 800]);
+    if (!plain) for (const [r, h] of [[0, 3.1], [2.2, 2.7], [4.0, 1.9], [4.8, 0], [4.0, -1.9], [2.2, -2.7], [0, -3.1]]) p.push([a0 + r, h, r === 0 && h < 0 ? K.facade : K.brass, 800]);
+    p.push([a0, -H - y + 0.9, K.bone]);
+    return p;
+  };
+  const f = new Geo();
+  const place = setAt(s);
+  f.paint(K.plate, district, rng(), 0);
+  // prism() pushes along z, which here means along the bar
+  f.prism(ring(out, out * 0.75), -w / 2, w / 2, { capKind: K.facade });
+  f.prism(ring(out + 0.5, out * 0.75 + 0.45), -w * 0.22, w * 0.22, { capKind: K.bone });
+  // (away from the Gap, up, along the bar) is a left-handed set, so faces turn over on the way
+  g.copy(f, place, true);
+}
+
+const districtOf = (side, z) => (side < 0 ? 0 : DISTRICTS / 2) + Math.min(DISTRICTS / 2 - 1, Math.floor((-z / LEN) * (DISTRICTS / 2)));
+
+/** Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs. */
+export function hullGeometry(q = 1) {
+  const g = new Geo();
+  const rng = makeRng('hull');
+  const order = ['fine', 'terraces', 'case', 'terraces', 'broad', 'fine', 'terraces', 'case', 'fine', 'broad'];
+  const secs = Object.fromEntries(['fine', 'terraces', 'broad', 'case'].map((k) => [k, section(k)]));
+  const bays = [];
+  const bay = (kind, s0, s1, district, far, side) => {
+    const b = { kind, s0, s1, district, far, side, tiers: tiers(kind), put: (a, y, o, s) => setAt(s)(a, y, o), dirs: along };
+    bays.push(b);
+    return b;
+  };
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < RIBS.length; i++) {
+      const z0 = RIBS[i];
+      const z1 = i + 1 < RIBS.length ? RIBS[i + 1] : -LEN;
+      const d = districtOf(side, (z0 + z1) / 2);
+      const s = (z) => (side < 0 ? LEN + z : PATH_LEN - LEN - z);
+      const kind = i === 0 ? 'fine' : order[(i + (side > 0 ? 3 : 0)) % order.length];
+      const [a, b] = [Math.min(s(z0), s(z1)), Math.max(s(z0), s(z1))];
+      sweep(g, secs[kind], a, b, 2, d, rng);
+      bay(kind, a, b, d, i / RIBS.length, side);
+      const t = 1 - (0.5 * i) / RIBS.length;
+      if (i) rib(g, s(z0), 2.6 * t, 1.5 * t, d, rng);
+      if (kind === 'case') pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 14 ? 1 : 0);
+      if (i && i < 20) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 10 ? 1 : 0);
+    }
+  }
+  // the bend: swells outward like the shoulder of a real fork
+  const round = (s) => 1 + 0.34 * Math.sin(((s - LEN) / (PATH_LEN - 2 * LEN)) * Math.PI);
+  const n = q ? 9 : 7;
+  for (let i = 0; i < n; i++) {
+    const a = LEN + ((PATH_LEN - 2 * LEN) * i) / n;
+    const b = LEN + ((PATH_LEN - 2 * LEN) * (i + 1)) / n;
+    const d = i < n / 2 ? 0 : DISTRICTS / 2;
+    sweep(g, secs.fine, a, b, 3, d, rng, round);
+    bay('fine', a, b, d, 0, 0);
+  }
+  tips(g, rng, secs.fine);
+  handle(g, rng, q);
+  return { g, bays };
+}
+
+function tips(g, rng, sec) {
+  for (const side of [-1, 1]) {
+    const s = side < 0 ? 0 : PATH_LEN;
+    const out = side < 0 ? -1 : 1; // which way along the path is off the end
+    const f = new Geo();
+    const d = side < 0 ? 7 : 15;
+    const cap = (k, l0, l1, kind, capKind) => {
+      const o = sec.filter((_, i) => i % 1 === 0).map((p) => [p[0] * k, p[1] * k]);
+      // simplified outline: the four corners rounded, following the hull curve
+      const r = [];
+      r.push([-H * k, -H * k + 1.4], [-H * k + 1.4, -H * k]);
+      r.push([H * k - 1.4, -H * k]);
+      for (let i = 0; i <= 6; i++) {
+        const y = -H + 0.6 + ((TINE - 1.2) * i) / 6;
+        r.push([bulge(y) * k, y * k]);
+      }
+      r.push([H * k - 1.4, H * k], [-H * k + 1.4, H * k], [-H * k, H * k - 1.4]);
+      void o;
+      f.paint(kind, d, rng(), 900);
+      f.prism(r, Math.min(l0, l1) * 1, Math.max(l0, l1) * 1, { capKind });
+    };
+    cap(1.06, 0, 5 * out, K.bone, K.plate);
+    cap(1.1, 1.2 * out, 2.2 * out, K.brass, K.brass);
+    cap(1.1, 3.2 * out, 3.8 * out, K.brass, K.brass);
+    cap(0.9, 5 * out, 7.5 * out, K.plate, K.facade);
+    cap(0.6, 7.5 * out, 9.5 * out, K.bone, K.facade);
+    g.copy(f, setAt(s), true);
+  }
+}
+
+/** The stem: turned like a chess piece, brass at the joints, a bulb on the end. */
+function handle(g, rng, q) {
+  const z0 = MID + bulge(0) * 1.34 - 3;
+  const seg = q ? 28 : 20;
+  g.paint(K.plate, 0, rng(), 0);
+  const p = [
+    [17, -4, K.plate],
+    [16.4, 2, K.bone],
+    [13.2, 6, K.plate],
+    [10.8, 12, K.brass],
+    [11.6, 13.2, K.brass],
+    [10.6, 14.4, K.facade, 1600],
+    [9.4, 34, K.bone],
+    [10.4, 35.5, K.brass],
+    [10.4, 37, K.bone],
+    [8.4, 39, K.plate],
+    [7.6, 70, K.bone],
+    [8.8, 71, K.brass],
+    [8.8, 72.4, K.bone],
+    [7.2, 74, K.facade, 3000],
+    [6.6, 106, K.bone],
+    [8.0, 107, K.brass],
+    [8.0, 108.4, K.bone],
+    [6.4, 110, K.plate],
+    [6.2, 138, K.brass],
+    [7.6, 139.5, K.brass],
+    [7.6, 141, K.bone],
+    [9.6, 144, K.plate],
+    [11.2, 149, K.facade, 700],
+    [11.4, 155, K.plate],
+    [9.8, 161, K.bone],
+    [6.4, 165.5, K.brass],
+    [2.6, 167.5, K.brass],
+    [0, 168, K.brass],
+  ];
+  g.lathe([0, 0, z0], [0, 0, 1], p, { seg });
+}
+
+/** Lamps along every edge that needs one, so the lines run true to the vanishing point. */
+function hangLamps(lamps, q) {
+  const rng = makeRng('lamps');
+  const step = q ? 0.9 : 1.5;
+  for (const side of [-1, 1]) {
+    for (let z = -1; z > -LEN; z -= step * (1 + (-z / LEN) * 1.5)) {
+      const d = districtOf(side, z);
+      for (const y of [H - 0.55, -H + 0.55]) lamps.add([side * (HALF_GAP - 0.06), y, z], LAMP.CREAM, 3.2, 0.055, { district: d });
+      for (const y of [1.35, -1.35]) lamps.add([side * (HALF_GAP + 3.6), y, z], LAMP.AMBER, 3.6, 0.07, { district: d });
+    }
+    RIBS.forEach((z, i) => {
+      if (!i) return;
+      const d = districtOf(side, z);
+      const t = 1 - (0.5 * i) / RIBS.length;
+      for (const y of [H * 0.98, -H * 0.98]) {
+        lamps.add([side * (HALF_GAP - 1.5 * t - 0.6), y, z], LAMP.RED, 14, 0.13, { blink: 0.42, phase: (i * 0.09) % 1, district: d });
+        lamps.add([side * (MID + H + 1.6), y * 0.9, z], LAMP.RED, 10, 0.12, { blink: 0.42, phase: (i * 0.09) % 1, district: d });
+      }
+      for (let k = -4; k <= 4; k++) if (k) lamps.add([side * (HALF_GAP - 1.5 * t - 0.1), k * 2.3 + Math.sign(k) * 1.4, z + 1.4 * t], LAMP.CREAM, 5, 0.075, { district: d });
+    });
+    // the tips: a steady crown of white and one slow gold beacon
+    const d = districtOf(side, -LEN + 1);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      lamps.add([side * (MID + Math.cos(a) * 11), Math.sin(a) * 11, -LEN - 5.2], LAMP.WHITE, 7, 0.12, { district: d });
+    }
+    lamps.add([side * MID, 0, -LEN - 10], LAMP.WHITE, 40, 0.5, { sweep: 0.13, phase: 0, district: d });
+  }
+  void rng;
+}
+
+/** Trams on wires, wall to wall. */
+function hangWires(wires, lamps, q) {
+  const rng = makeRng('wires');
+  const n = q ? 13 : 8;
+  for (let i = 0; i < n; i++) {
+    const z = -LEN * (0.035 + 0.62 * Math.pow(i / n, 1.25));
+    const [y0, y1] = [rng.range(-6, 6.5), rng.range(-6, 6.5)];
+    const a = [-HALF_GAP - 1.5, y0, z];
+    const b = [HALF_GAP + 1.5, y1, z + rng.range(-5, 5)];
+    for (const o of [-0.09, 0.09]) wires.add(sag([a[0], a[1], a[2] + o], [b[0], b[1], b[2] + o], 0.9, 18), 0.012);
+    const back = rng() < 0.5;
+    const [s, e] = back ? [b, a] : [a, b];
+    const go = [e[0] - s[0], e[1] - s[1], e[2] - s[2]];
+    const ph = rng();
+    const speed = rng.range(0.011, 0.018);
+    // three lit windows and a tail lamp; the sag is small enough not to miss
+    for (let k = 0; k < 3; k++) lamps.add([s[0] + Math.sign(go[0]) * k * 0.055, s[1] - 0.45, s[2]], LAMP.CREAM, 9, 0.085, { go, speed, phase: ph });
+    lamps.add([s[0] - Math.sign(go[0]) * 0.05, s[1] - 0.45, s[2]], LAMP.RED, 6, 0.05, { go, speed, phase: ph });
+  }
+}
+
+export function makeStation(G, u, o = {}) {
+  setLength(o.len || 600);
+  u.uLen.value = LEN;
+  const q = o.detail ?? G.engine.tier.detail;
+  const group = new THREE.Group();
+  const mat = cityMaterial(u);
+  const { g, bays } = hullGeometry(q);
+  const add = (geo, name) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.name = name;
+    m.frustumCulled = false;
+    group.add(m);
+    return m;
+  };
+  const hull = add(g.build(), 'hull');
+  const blocks = makeBlocks(bays, cityMaterial(u, { blocks: true }), q);
+  group.add(blocks);
+
+  // four couplers, standing where ribs already do
+  const cg = new Geo();
+  const at = [3, 6, 10, 15].map((i) => RIBS[Math.min(i, RIBS.length - 2)]);
+  const one = couplerGeometry(q);
+  for (const z of at) cg.copy(one, (x, y, w) => [x, y, w + z], false);
+  const couplers = add(cg.build(), 'couplers');
+
+  // the hammers rest against stops either side of the bridge window
+  const hg = hammerGeometry(q).build();
+  const hammers = [-1, 1].map((side) => {
+    const m = add(hg, 'hammer');
+    m.position.set(side * 11.5, 0, 12.5);
+    m.scale.x = side;
+    return m;
+  });
+  const setHammer = (angle) => hammers.forEach((m, i) => (m.rotation.y = (i ? -1 : 1) * angle));
+  setHammer(0);
+
+  const lamps = new Lamps();
+  const wires = new Wires();
+  hangLamps(lamps, q);
+  hangWires(wires, lamps, q);
+  traffic(lamps, LEN, q ? 110 : 60);
+  for (const z of at)
+    for (const s of [1, -1]) {
+      for (let i = -13; i <= 13; i++) lamps.add([i * 1.55, s * 6.42, z + 0.52], LAMP.AMBER, 4, 0.06, { district: districtOf(i || 1, z) });
+      lamps.add([0, s * 16.2, z], LAMP.RED, 22, 0.2, { blink: 0.5, phase: z * 0.01 });
+    }
+  const shining = [lamps.build(u), wires.build(u)];
+  group.add(...shining);
+  return { group, mat, hull, blocks, couplers, hammers, setHammer, couplersAt: at, solid: [hull, blocks, couplers, ...hammers], shining };
+}

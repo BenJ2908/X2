@@ -1,50 +1,256 @@
-// STAND-IN. On-screen information during play.
+// On-screen information during play. This file owns the parts and hands each one what it needs;
+// what they look like is in hud.css. See docs/ARCHITECTURE.md for the calls the rest of the game makes.
+import { clamp, damp } from '../core/util.js';
+import { el, setClass, setHidden, setHtml, setText } from './dom.js';
+import { icon, mouseIcon } from './icons.js';
+import { keycap } from './keys.js';
+import { readGun } from './gunstate.js';
+import { Dial } from './dial.js';
+import { Rack } from './rack.js';
+import { Reticle } from './reticle.js';
+import { Compass } from './compass.js';
+import { Markers } from './markers.js';
+import { Captions } from './captions.js';
+import { Bars, Boss, Duty, Gauges, Hint, Prompt, Timer, Toasts } from './notices.js';
+import { Touch } from './touch.js';
+
 export class Hud {
   constructor(G, ui) {
     this.G = G;
-    this.el = document.createElement('div');
-    this.el.className = 'hud';
-    this.el.innerHTML =
-      '<div class="h-obj"></div><div class="h-sub"></div><div class="h-prompt"></div><div class="h-hp"></div><div class="h-choice"></div><div class="h-dot"></div>';
+    this.el = el('div', { class: 'hud' });
     ui.append(this.el);
-    this.q = (s) => this.el.querySelector(s);
-    this.markers = new Map();
+    this.figuresFirst = el('div', { class: 'h-under' });
+    this.el.append(this.figuresFirst);
+    this.compass = new Compass(G, this.el);
+    this.marks = new Markers(G, this.figuresFirst, this.compass);
+    this.ret = new Reticle(G, this.el);
+    this.scope = el('div', { class: 'h-scope', html: SCOPE, hidden: true });
+    this.el.append(this.scope);
+    this.status = el('div', { class: 'h-status' });
+    this.el.append(this.status);
+    this.dial = new Dial(G, this.status);
+    this.gauges = new Gauges(G, this.status);
+    this.rack = new Rack(G, this.el);
+    this.left = el('div', { class: 'h-left' });
+    this.el.append(this.left);
+    this.duty = new Duty(G, this.left);
+    this.tip = new Hint(G, this.left);
+    this.right = el('div', { class: 'h-right' });
+    this.el.append(this.right);
+    this.clock = new Timer(G, this.right);
+    this.chits = new Toasts(G, this.right);
+    this.jamb = new Boss(G, this.compass.el);
+    this.use = new Prompt(G, this.el);
+    this.note = el('div', { class: 'h-note', hidden: true });
+    this.bars = new Bars(G, this.el);
+    this.caps = new Captions(G, this.el);
+    this.lookAt = el('div', { class: 'h-look', hidden: true, html: `<span class="pl">${mouseIcon(0)}<b>Click to look around</b></span>` });
+    this.el.append(this.lookAt);
+    this.el.append(this.note);
+    // held by G so modes and menus can ask for their own controls
+    this.touch = G.touch = new Touch(G, ui);
+
+    this.hurtV = 0;
+    this.hot = null;
+    this.hotT = 0;
+    this.dryT = 0;
+    this.heartT = 0;
+    G.events.on('hit', (e) => this._landed(e));
+    G.events.on('device', () => this.relabel());
+    G.events.on('settings', () => this.relabel());
+    G.events.on('state', (e) => this._state(e.now));
+    addEventListener('resize', () => this.measure());
+    this.measure();
+    this.show(false);
   }
+
+  // ---- size and settings ----------------------------------------------------------------------------
+  /** One number, the size of the HUD's text, decides the size of everything. */
+  measure() {
+    const W = innerWidth;
+    const H = innerHeight;
+    const fs = Math.round(clamp(Math.min(H * 0.0222, W * 0.0365), 13, 34) * 10) / 10;
+    this.fs = fs;
+    document.documentElement.style.setProperty('--fs', `${fs}px`);
+    this.ret.scale(clamp(fs / 16, 0.86, 2));
+    this.compass.scale(fs);
+    this.marks.scale(fs);
+    this.touch.measure();
+  }
+  applySettings(s) {
+    this.caps.settings(s);
+    document.documentElement.toggleAttribute('data-reduce', !!s.reduce);
+  }
+  relabel() {
+    for (const p of [this.duty, this.tip]) p.render();
+    for (const p of [this.use, this.rack, this.bars, this.caps]) p.relabel();
+    this.noteKey = null;
+    this.el.dataset.device = this.G.input.device;
+  }
+
+  // ---- the calls the game makes ------------------------------------------------------------------------
   show(on) {
-    this.el.hidden = !on;
+    this.on = !!on;
+    setHidden(this.el, !on);
+    this.touch.refresh();
   }
   reset() {
-    this.markers.clear();
-    this.objective(null);
+    this.marks.reset();
+    this.compass.reset();
+    for (const p of [this.duty, this.tip, this.chits, this.clock, this.jamb, this.gauges, this.ret, this.dial, this.rack]) p.reset();
     this.prompt(null);
+    this.letterbox(false);
+    this.ret.set(null);
+    this.hurtV = 0;
+    this._hurtUniform(0);
+    this.touch.release();
   }
-  objective(text) {
-    this.q('.h-obj').textContent = text || '';
+  objective(text, note) {
+    this.duty.set(text, note);
   }
-  marker(id, fn) {
-    fn ? this.markers.set(id, fn) : this.markers.delete(id);
+  /** fn returns a point in the world. o: { icon, label, kind: goal|use|fight|item|ally|danger, compass } */
+  marker(id, fn, o) {
+    this.marks.set(id, fn, o);
   }
-  prompt(text) {
-    const t = text ? `[${this.G.input.label('use')}] ${text}` : '';
-    if (this._p !== t) this.q('.h-prompt').textContent = this._p = t;
+  prompt(text, progress = -1, locked = false) {
+    this.using = !!text && !locked;
+    this.use.set(this.G.input.device === 'touch' && this.G.touch?.name === 'none' ? null : text, progress, locked);
   }
   subtitle(s) {
-    this.q('.h-sub').textContent = s ? `${s.name}: ${s.text}` : '';
+    this.caps.subtitle(s);
   }
   choice(c) {
-    this.q('.h-choice').textContent = c ? c.prompt + ' ' + c.options.map((o, i) => `${i === c.index ? '>' : ''}${i + 1}. ${o.text}`).join('   ') : '';
+    this.caps.choice(c);
+    setClass(this.el, 'asking', !!c);
   }
-  toast() {}
-  hint() {}
-  hurt() {}
-  hit() {}
-  boss() {}
-  timer() {}
-  gauge() {}
-  letterbox() {}
-  update() {
-    const P = this.G.player;
-    const t = `${Math.ceil(P.shield)} | ${Math.ceil(P.hp)}`;
-    if (this._h !== t) this.q('.h-hp').textContent = this._h = t;
+  toast(text, o) {
+    this.chits.add(text, typeof o === 'string' ? { icon: o } : o);
+  }
+  hint(text, sec) {
+    this.tip.set(text, sec);
+  }
+  /** angle: radians, 0 ahead, positive to the left; null when it came from nowhere in particular. amt 0..1 */
+  hurt(angle, amt = 1) {
+    if (angle !== null && angle !== undefined) this.ret.hurt(angle, amt);
+    this.hurtV = Math.min(1, this.hurtV + 0.22 + 0.4 * amt);
+  }
+  /** kind: 'hit' | 'head' | 'down' | 'shield' */
+  hit(kind = 'hit') {
+    this.ret.hit(kind);
+  }
+  boss(name, frac) {
+    this.jamb.set(name, frac);
+  }
+  timer(label, sec) {
+    this.clock.set(label, sec);
+  }
+  gauge(id, o) {
+    this.gauges.set(id, o);
+  }
+  letterbox(on, skippable = true) {
+    this.bars.set(on, skippable);
+    setClass(this.el, 'scene', !!on);
+    this.touch.refresh();
+  }
+  /** A mode's own crosshair: 'turret', 'flight', 'dot', 'none', or null for the gun in hand. o: { spread, hot } */
+  reticle(kind, o) {
+    this.ret.set(kind, o);
+  }
+  /** Name a place under the compass, as when walking into a room. */
+  place(text) {
+    this.compass.announce(text);
+  }
+
+  // ---- every step -------------------------------------------------------------------------------------------
+  update(dt) {
+    const { G } = this;
+    const P = G.player;
+    const gun = readGun(G);
+    this.scene = !!G.cineCam;
+    gun.scoped = gun.scope && gun.aiming > 0.82 && gun.up;
+    setHidden(this.scope, !gun.scoped);
+    this._aimedAt(dt, gun);
+    this.ret.update(dt, gun, !!P.focus && this.using, this.hot);
+    this.dial.update(dt);
+    this.rack.update(dt, gun);
+    this.compass.update(dt);
+    this.marks.update(dt);
+    this.caps.update(dt);
+    for (const p of [this.duty, this.tip, this.chits]) p.update(dt);
+    if (G.input.hit('map')) {
+      this.duty.again();
+      if (G.level?.here?.label) this.compass.announce(G.level.here.label);
+    }
+    this._wound(dt, P);
+    this._note(dt, gun);
+    if (this.bars.on) this.bars.progress(G.cine.run?.held || 0);
+    const I = G.input;
+    setHidden(this.lookAt, !(I.device === 'mouse' && !I.locked && !I.lockRefused && !G.manual && G.wantsLock()));
+    setClass(this.el, 'out', !P.active && !G.mode);
+    this.touch.update(dt, gun, this);
+  }
+  draw() {
+    this.marks.draw();
+    this.compass.draw();
+  }
+
+  /** Is the crosshair on someone who would object? Checked ten times a second. */
+  _aimedAt(dt, gun) {
+    this.hotT -= dt;
+    if (this.hotT > 0) return;
+    this.hotT = 0.1;
+    const { G } = this;
+    const P = G.player;
+    const ready = gun.up && gun.uses !== 'none' && P.active && !P.dead && G.level;
+    const h = ready ? G.combat.trace(P.eye, P.dir, { max: 90, team: 'player' }) : null;
+    this.hot = !!h?.actor;
+  }
+  _landed(e) {
+    if (!e.actor) return this.ret.hit(e.kill ? 'head' : 'hit');
+    this.ret.hit(e.kill ? 'down' : e.part === 'shield' || !(e.dmg > 0) ? 'shield' : e.part === 'head' ? 'head' : 'hit');
+  }
+  /** Vignette: a knock fades, being nearly out stays and beats. */
+  _wound(dt, P) {
+    this.hurtV = damp(this.hurtV, 0, 2.6, dt);
+    const low = P.dead ? 1 : clamp((0.34 - P.hp / P.maxHp) / 0.34);
+    let v = this.hurtV;
+    if (low > 0) {
+      const t = (this.G.time * 1.15) % 1;
+      const beat = this.G.settings.reduce ? 0.5 : Math.exp(-t * 7) + 0.6 * Math.exp(-Math.abs(t - 0.28) * 14);
+      v = Math.max(v, 0.2 + low * 0.34) + beat * 0.16 * low;
+      if (t < this.heartT && !P.dead) this.G.audio?.play?.('heartbeat', { vol: 0.3 + low * 0.5 });
+      this.heartT = t;
+    }
+    this._hurtUniform(Math.min(1, v));
+  }
+  _hurtUniform(v) {
+    const u = this.G.engine?.post?.u.hurt;
+    if (u) u.value = v < 0.004 ? 0 : v;
+  }
+  /** One line under the crosshair when the gun needs something. */
+  _note(dt, gun) {
+    const dry = gun.uses === 'pins' && gun.up && gun.mag === 0 && !gun.winding;
+    this.dryT = dry ? this.dryT + dt : 0;
+    const key = this.dryT > 0.25 ? (gun.spare > 0 || gun.endless ? 'wind' : 'empty') : '';
+    if (key !== this.noteKey) {
+      this.noteKey = key;
+      if (key) setHtml(this.note, key === 'wind' ? `${keycap(this.G, 'reload')}<b>Reload</b>` : '<b>Empty</b>');
+    }
+    setHidden(this.note, !key || !this.G.player.active);
+  }
+  _state(s) {
+    // the vignette belongs to play; do not let it stain the title or the pay slip
+    if (s !== 'play' && s !== 'dead' && s !== 'pause') this._hurtUniform(0);
+    this.touch.refresh();
   }
 }
+
+const SCOPE = `
+  <i class="sc-mask"></i>
+  <svg class="sc-glass" viewBox="-100 -100 200 200" aria-hidden="true">
+    <circle class="sc-rim" r="98"/><circle class="sc-line" r="92.6"/>
+    <path class="sc-hair" d="M-92 0H-7M7 0H92M0 7V92M0 -92V-40"/>
+    <path class="sc-mark" d="M-24 -3.4V3.4M-48 -4.6V4.6M-72 -3.4V3.4M24 -3.4V3.4M48 -4.6V4.6M72 -3.4V3.4M-6 18H6M-4.6 32H4.6M-3.4 48H3.4M-2.4 66H2.4"/>
+    <circle class="sc-dot" r="1.1"/>
+    <text x="0" y="-80">LONG REED</text>
+  </svg>`;

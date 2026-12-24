@@ -1,18 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Diapason</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17130f">
-<link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-</head>
-<body>
-<canvas id="view" tabindex="-1" aria-label="Game view"></canvas>
-<div id="ui"></div>
-<div id="boot"><h1>Diapason</h1><p>Warming the pipes…</p></div>
-<noscript><p>Diapason is a 3D game and needs JavaScript.</p></noscript>
-<script type="module" src="./src/main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Diapason</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="You got the job. Nobody said what the station does. A first-person game, part shooter, part job, made entirely in code." />
+    <meta name="theme-color" content="#17130f" />
+    <link rel="preload" href="./fonts/federo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/sofia-sans-semi-condensed.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./src/ui/hud.css" />
+    <link rel="stylesheet" href="./src/ui/touch.css" />
+    <link rel="stylesheet" href="./src/ui/menus.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="view" tabindex="-1" aria-label="Game view"></canvas>
+    <div id="ui"></div>
+
+    <!-- The poster. It is all there before a script has run, and stays until the station itself can be drawn. -->
+    <div id="boot">
+      <div class="art">
+        <svg id="poster" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path fill="#e2a47e" d="M0 0h1600v900H0z"/>
+        <path fill="#eab98f" d="M400 54c120-40 240 26 400 6s250-58 420-10v560c-140 46-250-22-410 4s-270 44-410-6z"/>
+        <path fill="#f3cfa6" d="M500 236c90-30 180 22 300 6s190-40 300 4v262c-100 40-190-20-300 2s-200 32-300-4z"/>
+        <path fill="#d18d6b" d="M330 756c140-40 280 18 470-6s330-34 470 10v140H330z"/>
+        <g>
+        <circle cx="846" cy="112" r="132" fill="#f9ead0"/>
+        <path fill="#dd9c84" d="M722 66a132 132 0 0 1 16-30h216a132 132 0 0 1 16 30zM714 116h264a132 132 0 0 1-2 22H716a132 132 0 0 1-2-22z"/>
+        <path fill="#eebf9f" d="M728 172h236a132 132 0 0 1-24 34H752a132 132 0 0 1-24-34z"/>
+        <g transform="rotate(-14 846 112)" fill="none">
+        <path stroke="#f9ead0" stroke-width="12" d="M622 112c0-22 100-38 224-38s224 16 224 38-100 38-224 38-224-16-224-38"/>
+        <path stroke="#c4573c" stroke-width="3" d="M604 112c0-26 108-46 242-46s242 20 242 46-108 46-242 46-242-20-242-46"/>
+        </g>
+        <path fill="#f9ead0" d="M730 50a132 132 0 0 1 232 0l-20 12-200 32z"/>
+        <path fill="#dd9c84" d="M738 36h216a132 132 0 0 1 9 15l-22 12-204 32-10-29a132 132 0 0 1 11-30z"/>
+        </g>
+        <circle cx="800" cy="372" r="30" fill="#fff6e2"/>
+        <path fill="#e2a47e" d="M806 343a30 30 0 0 1 0 58a44 44 0 0 0 0-58z"/>
+        <path fill="#17130f" d="M-156 -739 749 313 749 431 -156 1483z"/>
+        <path fill="#23483f" d="M-60 -628 89 -454 89 1198 -60 1372zM213 -311 315 -192 315 936 213 1055zM399 -95 468 -14 468 758 399 839zM526 53 574 109 574 635 526 691zM613 154 645 192 645 552 613 590zM672 223 694 249 694 495 672 521zM713 270 728 288 728 456 713 474zM740 303 751 315 751 429 740 441z"/>
+        <path fill="#f3c878" d="M-60 -448 749 324 749 325 -60 -433zM-60 -318 749 331 749 333 -60 -294zM-60 -238 749 336 749 337 -60 -228zM-60 -98 749 344 749 346 -60 -74zM-60 42 749 353 749 354 -60 68zM-60 122 749 357 749 358 -60 132zM-60 252 749 365 749 366 -60 278zM-60 412 749 374 749 375 -60 424zM-60 502 749 380 749 381 -60 530zM-60 642 749 388 749 389 -60 668zM-60 792 749 397 749 397 -60 804zM-60 892 749 403 749 404 -60 920zM-60 1052 749 412 749 413 -60 1076zM-60 1172 749 419 749 420 -60 1184z"/>
+        <path stroke="#17130f" stroke-width="7" d="M-43 -510V1254M-1 -467V1211M38 -425V1169M76 -386V1130M112 -348V1092M146 -313V1057M178 -279V1023M209 -247V991M238 -216V960M266 -187V931M292 -159V903M317 -133V877M341 -108V852M364 -84V828M385 -62V806M406 -40V784M425 -20V764M444 -1V745M461 18V726M478 35V709M494 52V692M509 68V676M524 83V661M537 97V647M550 111V633M563 124V620M574 136V608M585 147V597M596 159V585M606 169V575M616 179V565M625 189V555M634 198V546M642 206V538M650 215V529M657 222V522M664 230V514M671 237V507M677 243V501M683 250V494M689 256V488M694 262V482M700 267V477M705 272V472M709 277V467M714 282V462M718 286V458M722 291V453M726 295V449"/>
+        <path fill="none" stroke="#f7e6c8" stroke-width="5" d="M-156 -739 749 313"/>
+        <path fill="none" stroke="#c4573c" stroke-width="4" d="M-156 1483 749 431"/>
+        <path fill="#17130f" d="M1756 -739 851 313 851 431 1756 1483z"/>
+        <path fill="#23483f" d="M1660 -628 1511 -454 1511 1198 1660 1372zM1387 -311 1285 -192 1285 936 1387 1055zM1201 -95 1132 -14 1132 758 1201 839zM1074 53 1026 109 1026 635 1074 691zM987 154 955 192 955 552 987 590zM928 223 906 249 906 495 928 521zM887 270 872 288 872 456 887 474zM860 303 849 315 849 429 860 441z"/>
+        <path fill="#f3c878" d="M1660 -448 851 324 851 325 1660 -433zM1660 -318 851 331 851 333 1660 -294zM1660 -238 851 336 851 337 1660 -228zM1660 -98 851 344 851 346 1660 -74zM1660 42 851 353 851 354 1660 68zM1660 122 851 357 851 358 1660 132zM1660 252 851 365 851 366 1660 278zM1660 412 851 374 851 375 1660 424zM1660 502 851 380 851 381 1660 530zM1660 642 851 388 851 389 1660 668zM1660 792 851 397 851 397 1660 804zM1660 892 851 403 851 404 1660 920zM1660 1052 851 412 851 413 1660 1076zM1660 1172 851 419 851 420 1660 1184z"/>
+        <path stroke="#17130f" stroke-width="7" d="M1643 -510V1254M1601 -467V1211M1562 -425V1169M1524 -386V1130M1488 -348V1092M1454 -313V1057M1422 -279V1023M1391 -247V991M1362 -216V960M1334 -187V931M1308 -159V903M1283 -133V877M1259 -108V852M1236 -84V828M1215 -62V806M1194 -40V784M1175 -20V764M1156 -1V745M1139 18V726M1122 35V709M1106 52V692M1091 68V676M1076 83V661M1063 97V647M1050 111V633M1037 124V620M1026 136V608M1015 147V597M1004 159V585M994 169V575M984 179V565M975 189V555M966 198V546M958 206V538M950 215V529M943 222V522M936 230V514M929 237V507M923 243V501M917 250V494M911 256V488M906 262V482M900 267V477M895 272V472M891 277V467M886 282V462M882 286V458M878 291V453M874 295V449"/>
+        <path fill="none" stroke="#f7e6c8" stroke-width="5" d="M1756 -739 851 313"/>
+        <path fill="none" stroke="#c4573c" stroke-width="4" d="M1756 1483 851 431"/>
+        <path fill="#17130f" d="M605 447q195 -14 391 0v11q-195 -14 -391 0zM684 417q116 -8 232 0v7q-116 -8 -232 0zM725 401q75 -5 150 0v4q-75 -5 -150 0z"/>
+        <path fill="#17130f" d="M0 900V742c300 62 520 78 800 78s500-16 800-78v158z"/>
+        <path fill="none" stroke="#d9a441" stroke-width="5" d="M0 716c300 62 520 78 800 78s500-16 800-78"/>
+        <path stroke="#d9a441" stroke-width="4" d="M40 724v34M98 734v34M156 744v34M214 753v34M272 761v34M330 768v34M388 774v34M446 779v34M504 784v34M562 788v34M620 790v34M678 792v34M736 794v34M794 794v34M852 794v34M910 793v34M968 791v34M1026 788v34M1084 785v34M1142 780v34M1200 775v34M1258 769v34M1316 762v34M1374 755v34M1432 746v34M1490 736v34M1548 726v34"/>
+        <g transform="translate(800 832) scale(1.16)">
+        <path fill="#17130f" d="M-8-127c0-8 3-12 8-12s8 4 8 12-3 12-8 12-8-4-8-12z"/>
+        <path fill="#17130f" d="M-11-130c1-9 5-14 11-14s10 4 11 12l5 2-1 3h-26z"/>
+        <path fill="#17130f" d="M-4-117H4l1 4c12 2 17 6 19 16l7 29-6 3-9-24 1 18 5 25h-9l1 43 5 3-14 1-3-45h-4l-3 45-14-1 5-3 1-43h-9l5-25 1-18-6 25 1 14-6 1-3-15 6-30c2-10 7-14 19-16z"/>
+        <path fill="none" stroke="#d9a441" stroke-width="4" d="M32-70V0M20-70h24"/>
+        </g>
+        </svg>
+        <div class="boot-load" role="status">
+          <p>Warming the pipes.</p>
+          <div class="boot-bar"><i></i></div>
+        </div>
+      </div>
+      <div class="band">
+        <h1 class="wordmark">Diapason</h1>
+        <p class="band-say">You got the job.<br />Nobody said what the station does.<small>The Unison. Yoke Station, Ottava</small></p>
+      </div>
+    </div>
+    <noscript><p>Diapason is a 3D game and needs JavaScript, which is switched off here.</p></noscript>
+
+    <script>
+      // An old-fashioned script on purpose: it still runs when the game's modules cannot, and says why.
+      (function () {
+        var boot = document.getElementById('boot');
+        var box = boot.querySelector('.boot-load');
+        var said = false;
+        var stirred = Date.now();
+        /** Replace the progress bar with an explanation. lines: [text], or [[text, 'code' | 'small']] */
+        window.bootFailed = function (title, lines) {
+          if (said || !boot.parentNode) return;
+          said = true;
+          boot.className = 'failed';
+          box.textContent = '';
+          var h = document.createElement('h2');
+          h.textContent = title;
+          box.appendChild(h);
+          lines.forEach(function (l) {
+            var p = document.createElement('p');
+            var kind = l instanceof Array ? l[1] : '';
+            var text = l instanceof Array ? l[0] : l;
+            if (kind === 'code') p.appendChild(document.createElement('code')).textContent = text;
+            else p.textContent = text;
+            if (kind === 'small') p.className = 'small';
+            box.appendChild(p);
+          });
+        };
+        window.bootSay = function (text, part) {
+          if (said) return;
+          stirred = Date.now();
+          if (text) box.querySelector('p').textContent = text;
+          if (part !== undefined) box.querySelector('i').style.setProperty('--p', Math.max(0.02, part));
+        };
+        if (location.protocol === 'file:') {
+          window.bootFailed('This page needs a web server', [
+            'It was opened straight from a file, and browsers will not load a game that way. From the folder it lives in, run one of these and open the address it prints.',
+            ['node tools/serve.mjs', 'code'],
+            ['python3 -m http.server 8080', 'code'],
+          ]);
+          return;
+        }
+        if (!('noModule' in document.createElement('script'))) {
+          window.bootFailed('This browser is too old', ['The station needs a browser from the last few years. Any current Chrome, Edge, Firefox or Safari will do.']);
+          return;
+        }
+        var trouble = function (e) {
+          if (window.diapason) return;
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT')
+            window.bootFailed('Part of the station did not arrive', ['A file could not be fetched. Check the connection, then reload the page.', [t.src || 'main script', 'small']]);
+          else if (e.message || e.reason)
+            window.bootFailed('The station would not start', ['Something went wrong on the way up. Reloading sometimes settles it.', [String(e.message || e.reason).slice(0, 300), 'small']]);
+        };
+        window.addEventListener('error', trouble, true);
+        window.addEventListener('unhandledrejection', trouble);
+        // a slow line is not a failure, but it should be admitted to
+        var watch = setInterval(function () {
+          if (said || window.diapason) clearInterval(watch);
+          else if (Date.now() - stirred > 9000) window.bootSay('Still fetching. The line is slow this morning.');
+        }, 1000);
+      })();
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

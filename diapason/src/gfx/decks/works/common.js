@@ -1,0 +1,553 @@
+// Joinery shared by the working decks: straight sections, struts, rivets, girders, columns, stains and painted lanes.
+// Everything takes (b, …) and works in the current frame. Functions marked "both" also accept a ModelBuilder.
+import * as THREE from 'three';
+import { ModelBuilder } from '../../builder.js';
+import { SIGN_STYLES, FONTS } from '../../signs.js';
+import { RECIPES } from '../../texgen.js';
+import { makeRng, TAU } from '../../../core/util.js';
+
+// ---- surfaces only the works use ------------------------------------------------------------------------
+Object.assign(RECIPES, {
+  // Glazed brick, English size, running bond. Every brick sits a hair out of true, so each one catches the lamp differently.
+  brick: {
+    tile: 1.5,
+    relief: 0.007,
+    body: `
+    vec2 g = uv*vec2(6.0,18.0); float row = floor(g.y); g.x += mod(row,2.0)*.5; vec2 c = floor(g); c.x = mod(c.x,6.0); vec2 f = fract(g)-.5;
+    vec2 sz = vec2(.25,.0833); float d = box(f*sz, sz*.5 - vec2(.0062)) - .0032; float mortar = smoothstep(-.0010,.0016,d);
+    float id = hash(c+11.0), id2 = hash(c*3.0+5.0); float big = fbm(uv, vec2(2.0),5), fine = fbm(uv, vec2(70.0),3), run = fbm(uv, vec2(26.0,2.0),4);
+    float pool = smoothstep(-.016,-.002,d); float soot = smoothstep(.46,.84,big*.6+run*.4);
+    s.alb = vec3(.82)*mix(.74,1.08,id)*mix(vec3(1.03,.99,.93),vec3(.95,1.0,1.03),id2)*mix(1.0,.84,pool)*mix(.97,1.03,fine);
+    float chip = step(.86,id2)*smoothstep(.60,.65,fbm(uv+.3, vec2(34.0),3))*smoothstep(-.026,-.004,d); s.alb = mix(s.alb, vec3(.40,.19,.115), chip);
+    s.alb = mix(s.alb, vec3(.19,.175,.155)*mix(.7,1.25,fine), mortar); s.alb *= mix(1.0,.66,soot);
+    s.h = .74 - pool*.16 - mortar*.52 - chip*.16 + (id-.5)*.10 + (f.x*(id-.5) + f.y*(id2-.5)*.6)*.34 + fine*.02;
+    s.r = mix(.11+fine*.09, .93, max(mortar,chip*.8)) + soot*.24; s.m = 0.0; s.ao = 1.0 - mortar*.5;`,
+  },
+  // Steel wires laid along a strand, crowns polished and hollows packed with grease.
+  strand: {
+    tile: 0.5,
+    relief: 0.008,
+    body: `
+    float a = uv.x*9.0 + uv.y*2.0; float f = abs(fract(a)-.5)*2.0; float w = sqrt(max(0.0,1.0-f*f));
+    float big = fbm(uv, vec2(2.0),5), fine = fbm(uv, vec2(60.0),3), run = fbm(uv, vec2(9.0,2.0),4); float grease = smoothstep(.44,.74,big*.55+run*.45);
+    s.alb = mix(vec3(.055,.048,.042), vec3(.47,.455,.43), smoothstep(.15,.85,w))*mix(.8,1.12,fine); s.alb = mix(s.alb, vec3(.12,.092,.068), grease*.62);
+    float rust = smoothstep(.66,.84,fbm(uv+.4,vec2(6.0),5)); s.alb = mix(s.alb, vec3(.30,.145,.07), rust*.5);
+    s.h = w; s.r = mix(.36,.62,1.0-w) + grease*.12 + rust*.2; s.m = .88*(1.0-rust*.6); s.ao = mix(.35,1.0,w);`,
+  },
+  // Woven wire, five centimetre squares. Alpha tested, like the grating.
+  mesh: {
+    tile: 0.8,
+    relief: 0.012,
+    alpha: true,
+    body: `
+    vec2 g = uv*16.0; vec2 c = floor(g); vec2 f = abs(fract(g)-.5); float wx = smoothstep(.375,.405,f.x), wy = smoothstep(.375,.405,f.y);
+    float o = mod(c.x+c.y,2.0); float cx = sqrt(max(0.0,1.0-pow((.5-f.x)/.12,2.0))), cy = sqrt(max(0.0,1.0-pow((.5-f.y)/.12,2.0)));
+    float fine = fbm(uv, vec2(60.0),3), big = fbm(uv, vec2(3.0),5);
+    s.alb = vec3(.36,.355,.34)*mix(.75,1.15,fine)*mix(1.0,.72,big)*mix(.55,1.0,max(cx*wx,cy*wy)); s.h = max(cx*(o<.5?1.0:.6)*wx, cy*(o<.5?.6:1.0)*wy);
+    s.r = .42+fine*.2; s.m = .85; s.ao = 1.0; s.a = max(wx,wy);`,
+  },
+});
+
+export const isModel = (b) => b instanceof ModelBuilder;
+const SWAP = { panel: 'enamel', tread: 'steel', strand: 'steel', corrugated: 'enamel', foam: 'felt', tile: 'enamel', brick: 'enamel', grate: 'steel' };
+/** Material name that this builder can take: moving things have a shorter list. */
+export const mat = (b, m) => (isModel(b) ? SWAP[m] || m : m);
+
+/** Flat list of numbers to [[x, y], …]. Keeps long profiles on one line. */
+export const pairs = (a) => {
+  const o = [];
+  for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]);
+  return o;
+};
+/** Flat list of numbers to [[x, y, z], …]. */
+export const trios = (a) => {
+  const o = [];
+  for (let i = 0; i < a.length; i += 3) o.push([a[i], a[i + 1], a[i + 2]]);
+  return o;
+};
+export const lerp3 = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+const norm = (p) => {
+  const l = Math.hypot(...p) || 1;
+  return [p[0] / l, p[1] / l, p[2] / l];
+};
+
+// ---- straight sections ------------------------------------------------------------------------------------
+/** Rectangle, optionally with cut corners. For section(). */
+export const rect = (w, h, c = 0) =>
+  c
+    ? pairs([-w / 2 + c, -h / 2, w / 2 - c, -h / 2, w / 2, -h / 2 + c, w / 2, h / 2 - c, w / 2 - c, h / 2, -w / 2 + c, h / 2, -w / 2, h / 2 - c, -w / 2, -h / 2 + c]) // prettier-ignore
+    : pairs([-w / 2, -h / 2, w / 2, -h / 2, w / 2, h / 2, -w / 2, h / 2]);
+/** I-beam: d deep, w across the flanges. */
+export const iShape = (d, w, tf = d * 0.09, tw = d * 0.06) => {
+  const a = w / 2;
+  const t = tw / 2;
+  const h = d / 2;
+  return pairs([-a, -h, a, -h, a, -h + tf, t, -h + tf, t, h - tf, a, h - tf, a, h, -a, h, -a, h - tf, -t, h - tf, -t, -h + tf, -a, -h + tf]);
+};
+/** Channel lying on its back: open side up. w across, d deep, wall t. */
+export const cShape = (w, d, t = 0.02) => pairs([-w / 2, 0, w / 2, 0, w / 2, d, w / 2 - t, d, w / 2 - t, t, -w / 2 + t, t, -w / 2 + t, d, -w / 2, d]);
+
+/** Both. A bar of constant section from p to q. shape: [[side, up], …] counter-clockwise looking along the bar.
+ *  o: up (which way is up for the section), seg, caps, tint, gloss, smooth (round the corners' shading), skip:[edge numbers] */
+export function section(b, m, p, q, shape, o = {}) {
+  const t = norm(sub(q, p));
+  const L = Math.hypot(...sub(q, p));
+  const up = o.up || (Math.abs(t[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0]);
+  const s = norm(cross(t, up));
+  const u = cross(s, t);
+  const n = Math.max(1, Math.ceil(L / (o.seg ?? b.defaultSeg) - 0.001));
+  const pos = [];
+  const nor = [];
+  const uv = [];
+  const idx = [];
+  const N = shape.length;
+  const en = shape.map((a, i) => {
+    const c = shape[(i + 1) % N];
+    const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    return [(c[1] - a[1]) / l, -(c[0] - a[0]) / l, l];
+  });
+  const put = (e, k, nn, v) => {
+    const y = k * L;
+    for (let i = 0; i < 3; i++) pos.push(p[i] + s[i] * e[0] + u[i] * e[1] + t[i] * y);
+    for (let i = 0; i < 3; i++) nor.push(s[i] * nn[0] + u[i] * nn[1]);
+    uv.push(y, v);
+  };
+  let run = 0;
+  for (let i = 0; i < N; i++) {
+    const a = shape[i];
+    const c = shape[(i + 1) % N];
+    const e = en[i];
+    if (o.skip?.includes(i)) {
+      run += e[2];
+      continue;
+    }
+    let n0 = e;
+    let n1 = e;
+    if (o.smooth) {
+      const w = en[(i + N - 1) % N];
+      const x = en[(i + 1) % N];
+      n0 = [e[0] + w[0], e[1] + w[1]];
+      n1 = [e[0] + x[0], e[1] + x[1]];
+    }
+    const base = pos.length / 3;
+    for (let k = 0; k <= n; k++) {
+      put(a, k / n, n0, run);
+      put(c, k / n, n1, run + e[2]);
+    }
+    for (let k = 0; k < n; k++) {
+      const v = base + k * 2;
+      idx.push(v, v + 2, v + 3, v, v + 3, v + 1);
+    }
+    run += e[2];
+  }
+  if (o.caps) {
+    const tri = THREE.ShapeUtils.triangulateShape(
+      shape.map((k) => new THREE.Vector2(k[0], k[1])),
+      [],
+    );
+    for (const end of o.caps === 'end' ? [1] : o.caps === 'start' ? [0] : [0, 1]) {
+      const base = pos.length / 3;
+      for (const e of shape) {
+        for (let i = 0; i < 3; i++) pos.push(p[i] + s[i] * e[0] + u[i] * e[1] + t[i] * L * end);
+        nor.push(...t.map((v) => (end ? v : -v)));
+        uv.push(e[0], e[1]);
+      }
+      for (const f of tri) end ? idx.push(base + f[0], base + f[2], base + f[1]) : idx.push(base + f[0], base + f[1], base + f[2]);
+    }
+  }
+  return b.mesh(mat(b, m), { tint: o.tint, gloss: o.gloss, pos, nor, uv, idx });
+}
+/** Both. Flat bar between two points: w across, t thick, flat face toward `up`. Eight triangles. */
+export const strut = (b, m, p, q, o = {}) => section(b, m, p, q, rect(o.w || 0.08, o.t || 0.02), { seg: 99, ...o });
+/** Both. Round-shouldered bar: reads as bevelled for sixteen triangles. */
+export const post = (b, m, p, q, o = {}) => {
+  const w = o.w || 0.06;
+  const t = o.t || w;
+  return section(b, m, p, q, rect(w, t, Math.min(w, t) * 0.22), { smooth: true, seg: 3, ...o });
+};
+/** Both. I-beam from p to q. d deep, w wide. */
+export const ibeam = (b, p, q, o = {}) => section(b, o.mat || 'enamel', p, q, iShape(o.d || 0.4, o.w || 0.2, o.tf, o.tw), { tint: 'oxide', ...o });
+
+// ---- small hardware ------------------------------------------------------------------------------------------
+/** Both. Domed rivets at these points, all facing n. Six triangles each. */
+export function rivets(b, pts, n, o = {}) {
+  const r = o.r || 0.024;
+  const h = o.h || r * 0.62;
+  const N = norm(n);
+  const a = norm(cross(Math.abs(N[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0], N));
+  const c = cross(N, a);
+  const pos = [];
+  const nor = [];
+  const idx = [];
+  const k = o.sides || 6;
+  for (const p of pts) {
+    const base = pos.length / 3;
+    pos.push(p[0] + N[0] * h, p[1] + N[1] * h, p[2] + N[2] * h);
+    nor.push(...N);
+    for (let i = 0; i < k; i++) {
+      const t = (TAU * i) / k + 0.3;
+      const x = Math.cos(t);
+      const y = Math.sin(t);
+      const d = [a[0] * x + c[0] * y, a[1] * x + c[1] * y, a[2] * x + c[2] * y];
+      pos.push(p[0] + d[0] * r, p[1] + d[1] * r, p[2] + d[2] * r);
+      nor.push(...norm([d[0] + N[0] * 0.35, d[1] + N[1] * 0.35, d[2] + N[2] * 0.35]));
+      idx.push(base, base + 1 + i, base + 1 + ((i + 1) % k));
+    }
+  }
+  return b.mesh(o.mat || 'enamel', { tint: o.tint, gloss: o.gloss, pos, nor, idx });
+}
+/** Evenly spaced points from p to q, both ends included. */
+export const spaced = (p, q, pitch) => {
+  const n = Math.max(1, Math.round(Math.hypot(...sub(q, p)) / pitch));
+  return Array.from({ length: n + 1 }, (_, i) => lerp3(p, q, i / n));
+};
+/** Points on a circle in the plane facing n. */
+export const ringPts = (c, r, n, k, a0 = 0) => {
+  const N = norm(n);
+  const a = norm(cross(Math.abs(N[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0], N));
+  const e = cross(N, a);
+  return Array.from({ length: k }, (_, i) => {
+    const t = a0 + (TAU * i) / k;
+    const x = Math.cos(t) * r;
+    const y = Math.sin(t) * r;
+    return [c[0] + a[0] * x + e[0] * y, c[1] + a[1] * x + e[1] * y, c[2] + a[2] * x + e[2] * y];
+  });
+};
+/** Both. Six-sided bolt heads with a washer, facing +y of a frame turned to n. For things seen up close. */
+export function bolts(b, pts, n, o = {}) {
+  const r = o.r || 0.03;
+  const N = norm(n);
+  const rx = Math.acos(Math.max(-1, Math.min(1, N[1])));
+  const ry = Math.atan2(N[0], N[2]);
+  for (const p of pts)
+    b.lathe(o.mat || 'steel', { at: p, rot: [rx, ry, 0], tint: o.tint, profile: pairs([r * 1.45, 0, r * 1.45, r * 0.2, r, r * 0.22, r, r * 0.85, r * 0.8, r, 0, r]), seg: 6, crease: 0.3 }); // prettier-ignore
+}
+/** Both. Wheel or gear blank with teeth, lying flat (axis y). teeth: 'ratchet' | 'gear'. Origin at its underside. */
+export function gear(b, m, o) {
+  const { r, n, h } = o;
+  const d = o.depth || r * 0.09;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (TAU * i) / n;
+    const s = TAU / n;
+    const ps =
+      o.teeth === 'ratchet'
+        ? [
+            [a, r],
+            [a + s * 0.1, r],
+            [a + s * 0.94, r - d],
+          ]
+        : [
+            [a, r - d],
+            [a + s * 0.2, r - d],
+            [a + s * 0.32, r],
+            [a + s * 0.68, r],
+            [a + s * 0.8, r - d],
+          ];
+    for (const [t, q] of ps) pts.push([Math.cos(t) * q, Math.sin(t) * q]);
+  }
+  return b.extrude(mat(b, m), {
+    at: o.at,
+    rot: o.rot ? o.rot : [-Math.PI / 2, 0, 0],
+    shape: pts,
+    d: h,
+    bevel: o.bevel ?? 0.012,
+    tint: o.tint,
+    crease: 0.2,
+    back: o.back,
+    gloss: o.gloss,
+  });
+}
+/** Both. Chain between two points, drawn as alternating flat links. Keep it short: 28 triangles a link. */
+export function chain(b, p, q, o = {}) {
+  const r = o.r || 0.045;
+  const L = Math.hypot(...sub(q, p));
+  const n = Math.max(1, Math.round(L / (r * 2.5)));
+  const t = norm(sub(q, p));
+  const a = norm(cross(t, Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+  const c = cross(t, a);
+  for (let i = 0; i < n; i++) {
+    const m = lerp3(p, q, (i + 0.5) / n);
+    const w = i % 2 ? a : c;
+    const e = (L / n) * 0.62;
+    for (const s of [-1, 1]) {
+      const k = r * 0.62 * s;
+      const x = [m[0] + w[0] * k, m[1] + w[1] * k, m[2] + w[2] * k];
+      strut(b, o.mat || 'iron', [x[0] - t[0] * e, x[1] - t[1] * e, x[2] - t[2] * e], [x[0] + t[0] * e, x[1] + t[1] * e, x[2] + t[2] * e], { w: r * 0.42, t: r * 0.42, up: w, tint: o.tint || 'soot' }); // prettier-ignore
+    }
+  }
+}
+/** Both. Twisted rope or cable from p to q; strands stand proud. Vertical runs only need p and q.
+ *  o: r, strands (6), pitch (metres per turn), mat ('strand'), tint, mark (tint of one painted strand), seg (radians per ring) */
+export function rope(b, p, q, o = {}) {
+  const R = o.r || 0.05;
+  const S = o.strands || 6;
+  const t = norm(sub(q, p));
+  const L = Math.hypot(...sub(q, p));
+  const a = norm(cross(t, Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+  const c = cross(t, a);
+  const pitch = o.pitch || Math.max(R * 13, 1.2);
+  const turns = L / pitch;
+  const rings = Math.max(1, Math.ceil((turns * TAU) / (o.seg || 0.5)), Math.ceil(L / (o.step || 1.4)));
+  const per = o.per || (b.detail || o.fine ? 4 : 3);
+  const half = Math.PI / S;
+  const rs = 1 / (1 + 1 / Math.sin(half));
+  const rc = 1 - rs;
+  const prof = [];
+  for (let i = 0; i <= per; i++) {
+    const f = -half * 0.985 + (2 * half * 0.985 * i) / per;
+    const w = rc * Math.sin(f);
+    const r = rc * Math.cos(f) + Math.sqrt(Math.max(0, rs * rs - w * w));
+    // normal of the strand circle at this point
+    const nx = r * Math.cos(f) - rc;
+    const ny = r * Math.sin(f);
+    const l = Math.hypot(nx, ny) || 1;
+    prof.push([f, r * R, nx / l, ny / l, i / per]);
+  }
+  const lean = (TAU * R * 0.8) / pitch;
+  for (let s = 0; s < S; s++) {
+    const pos = [];
+    const nor = [];
+    const uv = [];
+    const idx = [];
+    for (let k = 0; k <= rings; k++) {
+      const y = (k / rings) * L;
+      const w = (TAU * s) / S + (y / pitch) * TAU * (o.left ? -1 : 1) + (o.phase || 0);
+      for (const [f, r, nx, ny, v] of prof) {
+        const g = w + f;
+        const x = Math.cos(g) * r;
+        const z = Math.sin(g) * r;
+        for (let i = 0; i < 3; i++) pos.push(p[i] + a[i] * x + c[i] * z + t[i] * y);
+        const mx = Math.cos(w) * nx - Math.sin(w) * ny;
+        const mz = Math.sin(w) * nx + Math.cos(w) * ny;
+        const lt = -ny * lean;
+        nor.push(...norm([0, 1, 2].map((i) => a[i] * mx + c[i] * mz + t[i] * lt)));
+        uv.push(v * (o.grain || 0.5), y);
+      }
+    }
+    const W = prof.length;
+    for (let k = 0; k < rings; k++)
+      for (let i = 0; i < per; i++) {
+        const v = k * W + i;
+        idx.push(v, v + 1, v + W + 1, v, v + W + 1, v + W);
+      }
+    b.mesh(mat(b, o.mat || 'strand'), { tint: s === 0 && o.mark ? o.mark : o.tint, gloss: o.gloss, pos, nor, uv, idx });
+  }
+}
+
+// ---- stains, paint, chalk ---------------------------------------------------------------------------------------
+const rnd = makeRng(77);
+/** Wear and paint drawn into the sign atlas. t: one of the keys of WEAR. */
+const WEAR = {
+  /** Rust or damp running down from a fixing. */
+  runs(g, w, h, o) {
+    const n = Math.max(3, Math.round(w / 9));
+    for (let i = 0; i < n; i++) {
+      const x = w * (0.08 + 0.84 * rnd());
+      const l = h * (0.25 + 0.72 * rnd() * rnd());
+      const k = w * (0.02 + 0.05 * rnd());
+      const s = g.createLinearGradient(0, 0, 0, l);
+      s.addColorStop(0, o.fg);
+      s.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = s;
+      g.globalAlpha = 0.25 + 0.45 * rnd();
+      g.beginPath();
+      g.moveTo(x - k, 0);
+      g.quadraticCurveTo(x - k * 0.6, l * 0.6, x, l);
+      g.quadraticCurveTo(x + k * 0.6, l * 0.6, x + k, 0);
+      g.fill();
+    }
+  },
+  /** Soft-edged blot: oil, tea, damp. */
+  blot(g, w, h, o) {
+    for (let i = 0; i < 16; i++) {
+      const a = rnd() * 7;
+      const d = rnd() * 0.24;
+      const r = Math.min(w, h) * (0.12 + 0.17 * rnd());
+      const x = w * (0.5 + Math.cos(a) * d);
+      const y = h * (0.5 + Math.sin(a) * d);
+      const s = g.createRadialGradient(x, y, r * 0.4, x, y, r);
+      s.addColorStop(0, o.fg);
+      s.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = s;
+      g.globalAlpha = 0.5;
+      g.fillRect(0, 0, w, h);
+    }
+  },
+  /** Where hands go: a band of grubby smears, thickest in the middle. */
+  hands(g, w, h, o) {
+    g.fillStyle = o.fg;
+    for (let i = 0; i < 70; i++) {
+      const x = w * rnd();
+      const y = h * (0.5 + (rnd() - 0.5) * 0.7 * (0.4 + rnd()));
+      const r = h * (0.05 + 0.13 * rnd());
+      const s = g.createRadialGradient(x, y, 0, x, y, r);
+      s.addColorStop(0, o.fg);
+      s.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = s;
+      g.globalAlpha = 0.1 + 0.2 * rnd();
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  },
+  /** Boot scuffs and trolley marks low on a wall or on a floor. */
+  scuffs(g, w, h, o) {
+    g.strokeStyle = o.fg;
+    for (let i = 0; i < 26; i++) {
+      const x = w * rnd();
+      const y = h * (0.15 + 0.8 * rnd());
+      g.globalAlpha = 0.18 + 0.4 * rnd();
+      g.lineWidth = 0.6 + rnd() * h * 0.035;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + w * 0.09 * (rnd() - 0.3), y - h * 0.12 * rnd(), x + w * 0.2 * (rnd() - 0.25), y - h * 0.1 * rnd());
+      g.stroke();
+    }
+  },
+  /** Shift tallies in chalk. */
+  tally(g, w, h, o) {
+    g.strokeStyle = o.fg;
+    g.lineCap = 'round';
+    g.lineWidth = Math.max(1, h * 0.035);
+    const rows = Math.max(1, Math.round((h / w) * 4));
+    for (let r = 0; r < rows; r++)
+      for (let k = 0; k < 4; k++) {
+        const x = w * (0.04 + k * 0.245);
+        const y = (h * (r + 0.14)) / rows;
+        const e = (h / rows) * 0.66;
+        const n = r === rows - 1 && k > 1 ? (k === 2 ? 3 : 0) : 5;
+        g.globalAlpha = 0.6 + 0.3 * rnd();
+        for (let i = 0; i < Math.min(4, n); i++) {
+          const q = x + w * 0.038 * i + rnd() * 2;
+          g.beginPath();
+          g.moveTo(q, y + rnd() * 2);
+          g.lineTo(q + rnd() * 3 - 1.5, y + e);
+          g.stroke();
+        }
+        if (n > 4) {
+          g.beginPath();
+          g.moveTo(x - w * 0.02, y + e * 0.8);
+          g.lineTo(x + w * 0.145, y + e * 0.15);
+          g.stroke();
+        }
+      }
+  },
+  /** Handwriting in chalk; o.text. */
+  chalk(g, w, h, o) {
+    const L = String(o.text).split('\n');
+    const s = (h * 0.84) / L.length;
+    g.fillStyle = o.fg;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `italic 500 ${s}px ${FONTS.ui}`;
+    L.forEach((l, i) => {
+      g.save();
+      g.translate(w / 2, (h * (i + 0.5)) / L.length);
+      g.rotate((rnd() - 0.5) * 0.05);
+      g.globalAlpha = 0.86;
+      g.fillText(l, 0, 0, w * 0.95);
+      g.restore();
+    });
+    g.globalCompositeOperation = 'destination-out';
+    g.globalAlpha = 0.5;
+    for (let i = 0; i < (w * h) / 26; i++) g.fillRect(rnd() * w, rnd() * h, 1.2, 1.2);
+  },
+};
+SIGN_STYLES.wear = (g, w, h, t, o) => WEAR[t.split('|')[0]](g, w, h, { fg: '#2a1a10', text: t.split('|')[1] || '', ...o });
+
+const WEAR_INK = { runs: '#5a2c14', blot: '#0f0d0b', hands: '#241a12', scuffs: '#15120f', tally: '#efe8d8', chalk: '#efe8d8' };
+/** A mark somebody left. kind: runs | blot | hands | scuffs | tally | chalk. Stands on +z like a sign; flat:true lays it on the floor.
+ *  o: at, ry, w, h, fg, text (chalk), gloss (0.1 makes a blot look wet), v (pick another drawing) */
+export function wear(b, kind, o) {
+  if (isModel(b)) return b;
+  const w = o.w || 1;
+  const h = o.h || 0.6;
+  const text = kind === 'chalk' ? `chalk|${o.text}` : `${kind}|${o.v || 0}`;
+  // one drawing per kind serves every size, so the atlas stays small
+  const [aw, ah] = kind === 'chalk' ? [w, h] : [0.9, Math.min(1.4, Math.max(0.35, (0.9 * h) / w))];
+  const uv = b.signs.region(text, 'wear', aw, +ah.toFixed(1), { fg: o.fg || WEAR_INK[kind], px: kind === 'chalk' ? 220 : 110 });
+  const e = o.flat ? 0.005 : 0;
+  const z = o.flat ? 0 : (o.z ?? 0.003);
+  const p = o.flat
+    ? trios([-w / 2, e, h / 2, w / 2, e, h / 2, w / 2, e, -h / 2, -w / 2, e, -h / 2])
+    : trios([-w / 2, 0, z, w / 2, 0, z, w / 2, h, z, -w / 2, h, z]);
+  return b.quad('decal', { at: o.at, ry: o.ry, rot: o.rot, gloss: o.gloss ?? 1.2, tint: o.tint, p, uv01: uv });
+}
+
+/** Painted line on a floor through [[x, z], …] at height y. Split finely so that it takes the same light as the floor. */
+export function lane(b, pts, o = {}) {
+  const w = o.w || 0.12;
+  const y = (o.y || 0) + 0.005;
+  const style = o.hazard ? 'hazard' : 'line';
+  const uv = b.signs.region('', style, 2.4, o.hazard ? 0.3 : 0.14, { fg: o.fg || '#ece2c9', px: 90 });
+  for (let i = 0; i < pts.length - (o.loop ? 0 : 1); i++) {
+    const p = pts[i];
+    const q = pts[(i + 1) % pts.length];
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (L < 0.01) continue;
+    const d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+    const s = [-d[1] * (w / 2), d[0] * (w / 2)];
+    const e = o.butt ? 0 : w / 2;
+    const n = Math.max(1, Math.round((L + e * 2) / (o.hazard ? w * 8 : 2.4)));
+    for (let k = 0; k < n; k++) {
+      const a = -e + ((L + e * 2) * k) / n;
+      const c = -e + ((L + e * 2) * (k + 1)) / n;
+      const A = [p[0] + d[0] * a, p[1] + d[1] * a];
+      const C = [p[0] + d[0] * c, p[1] + d[1] * c];
+      b.quad('decal', {
+        gloss: 1.1,
+        p: [
+          [A[0] + s[0], y, A[1] + s[1]],
+          [C[0] + s[0], y, C[1] + s[1]],
+          [C[0] - s[0], y, C[1] - s[1]],
+          [A[0] - s[0], y, A[1] - s[1]],
+        ],
+        uv01: uv,
+        nu: Math.max(1, Math.ceil((c - a) / b.defaultSeg)),
+        nv: 1,
+      });
+    }
+  }
+}
+
+// ---- floors ---------------------------------------------------------------------------------------------------------
+/** Rectangle of floor at height y, seen from above. */
+export const slab = (b, m, x0, x1, z0, z1, y, o = {}) =>
+  b.quad(m, {
+    p: [
+      [x0, y, z1],
+      [x1, y, z1],
+      [x1, y, z0],
+      [x0, y, z0],
+    ],
+    ...o,
+  });
+/** Floor with rectangular holes [[x0, z0, x1, z1], …]; also adds the colliders unless solid:false. */
+export function floorWithHoles(b, m, r, holes, y, o = {}) {
+  let list = [r];
+  for (const h of holes) {
+    const next = [];
+    for (const q of list) {
+      const x0 = Math.max(q[0], h[0]);
+      const x1 = Math.min(q[2], h[2]);
+      const z0 = Math.max(q[1], h[1]);
+      const z1 = Math.min(q[3], h[3]);
+      if (x0 >= x1 || z0 >= z1) {
+        next.push(q);
+        continue;
+      }
+      if (q[1] < z0) next.push([q[0], q[1], q[2], z0]);
+      if (z1 < q[3]) next.push([q[0], z1, q[2], q[3]]);
+      if (q[0] < x0) next.push([q[0], z0, x0, z1]);
+      if (x1 < q[2]) next.push([x1, z0, q[2], z1]);
+    }
+    list = next;
+  }
+  for (const q of list) {
+    if (q[2] - q[0] < 0.01 || q[3] - q[1] < 0.01) continue;
+    slab(b, m, q[0], q[2], q[1], q[3], y, o);
+    if (o.solid !== false) b.wall({ at: [(q[0] + q[2]) / 2, y - 0.4, (q[1] + q[3]) / 2], size: [q[2] - q[0], 0.4, q[3] - q[1]], surf: o.surf || 'metal' });
+  }
+  return list;
+}
