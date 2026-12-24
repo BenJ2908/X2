@@ -26,7 +26,7 @@ Metres, seconds, radians. y up. **Yaw 0 looks toward -z**; positive yaw turns le
 - `G.state`: `boot title loading play pause dead slip`. `G.time` is play time and stops when paused. `G.real` never stops.
 - `G.speed` slow motion multiplier. `G.freeze(sec)` hit-stop.
 - `G.goto(levelId, beat, {args})`, `G.tour(levelId)` (free roam), `G.touring`, `G.sideJob(levelId, name, args)`, `G.side`, `G.restart()`, `G.endShift(o)`, `G.checkpoint(level, beat)`, `G.tally()` (this shift's `{time,shots,hits,kills,deaths,breaks,accuracy}`).
-- Save: `G.save.data` = `{chapter (Watches finished 0..8), unlocked (highest playable), rank, scrip, path:'dissent'|'loyal'|null, flags, tones:[levelIds], up:{}, stats, best:{}, ending, difficulty:0|1|2, at, shift}`; `G.save.flag(k,v)`, `G.save.write()`.
+- Save: `G.save.data` = `{chapter (Watches finished 0..8), unlocked (highest playable), rank, scrip, path:'dissent'|'loyal'|null, flags, tones:[levelIds], up:{}, stats, best:{}, ending, seen:[endings], difficulty:0|1|2, at, shift}`; `G.save.flag(k,v)`, `G.save.write()`.
 - `G.spawnEnemy(kind, mark, o)`, `G.spawnNPC(who, mark, o)`, `G.runMode(name, o)` (Promise of its result).
 - Events on `G.events`: `state {now,was}`, `beat id`, `hit {actor|target,part,dmg,kill}`, `down {actor,hit}`, `died hit`, `alert name`, `door {id,locked}`, `mode name|null`, `beat-tick n` (music beat), `settings`, `device`, `checkpoint`.
 - Order inside `tick(dt)`: input, script, mode, player, weapons, combat, level (all things and actors), cine, talk, fx, hud, then menus, audio, music.
@@ -96,6 +96,7 @@ Dialogue lives in `src/story/lines/<level>.js` as `export default { sceneName: [
 `S.door(id)`, `S.alert`, `S.music`, `S.power`, `S.sound(name, at, o)`, `S.shake`, `S.toast`, `S.hint(text,sec)`, `S.give(weapon,ammo)`, `S.fade(to,sec,color)`,
 `S.ask({prompt, options, replies})` (asks, plays the reply, returns the id), `S.nag([[who,text],…], every)` (mutters while the player dawdles), `S.timer(label, sec)` → `{left, stop(), out}`,
 `S.camera(keys,o)`, `S.scene(keys, lines, o)`, `S.npc(who, mark, o)`, `S.mode(name,o)`, `S.flag(k,v)`, `S.end({next, rank, notes})`, `S.args`.
+The campaign's last shift ends with `S.end({ ending: 'strike'|'mute'|'turn', next: 'title', beat: 'desk' })`: Continue then goes back to that beat, so the other endings can be tried.
 
 - Everything runs on game time. When the player leaves or restarts, pending waits never resolve, so code after an `await` can assume it is still wanted.
 - Do not use setTimeout, Date or wall-clock time in gameplay.

@@ -181,6 +181,8 @@ export class Game {
     this.side = o.job || null;
     this.trip = o;
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
+    // chosen from the list without having come to the fork: take the first road
+    if (!aside && info.watch > 6) this.save.data.path ??= 'dissent';
     if (!aside) for (const w of info.issue || []) if (this.weapons.has?.(w) === false) this.weapons.give(w);
     if (!aside && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
     await this._begin(beat, o, job);
@@ -314,7 +316,8 @@ export class Game {
   }
   /**
    * End of a shift: pay, promotion, then on to the next place.
-   * o: { next (level id, default hub), beat, rank (index in RANKS), notes:[[label, amount]], slip:false to go straight on }
+   * o: { next (level id, default hub, or 'title'), beat, rank (index in RANKS), notes:[[label, amount]], slip:false to go
+   *      straight on, ending:'strike'|'mute'|'turn' (the campaign is over: `beat` is where Continue starts again) }
    */
   async endShift(o = {}) {
     const d = this.save.data;
@@ -326,14 +329,18 @@ export class Game {
       d.chapter = Math.max(d.chapter, n); // Watches finished
       d.unlocked = Math.max(d.unlocked, Math.min(WATCHES.length, n + 1));
     }
-    d.at = { level: o.next || 'hub', beat: o.beat || null, kit: this.weapons.snapshot() };
+    if (o.ending) {
+      d.ending = o.ending;
+      if (!d.seen.includes(o.ending)) d.seen.push(o.ending);
+    }
+    d.at = { level: o.ending || o.next === 'title' ? id : o.next || 'hub', beat: o.beat || null, kit: this.weapons.snapshot() };
     this.setState('slip');
     this.input.release();
     this.hud.show(false);
     let r = 'next';
     if (o.slip !== false) r = await this.menus.slip({ ...o, level: id, watch: n, tally: this.tally(), rank: d.rank, promoted: d.rank > was });
     this.save.write();
-    if (r === 'title') return this.title();
+    if (r === 'title' || o.next === 'title') return this.title();
     return this.goto(o.next || 'hub', o.beat || null);
   }
 

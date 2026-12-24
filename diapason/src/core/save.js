@@ -15,7 +15,8 @@ const FRESH = () => ({
   stats: { shots: 0, hits: 0, kills: 0, deaths: 0, time: 0, breaks: 0 },
   slips: {},
   best: {},
-  ending: null,
+  ending: null, // 'strike' | 'mute' | 'turn', once this campaign has ended
+  seen: [], // every ending ever reached, in any campaign
   weapons: ['key'],
   difficulty: 1,
 });
@@ -62,7 +63,9 @@ export class Save {
     }
   }
   reset() {
-    const keep = { best: this.data.best };
+    // a new campaign forgets what you did, not what you are allowed to visit
+    const { best, unlocked, seen } = this.data;
+    const keep = { best, unlocked, seen };
     this.data = { ...FRESH(), ...keep };
     this.write();
   }
