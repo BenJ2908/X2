@@ -293,6 +293,15 @@ export class Player {
       G.hud?.prompt?.(null);
       return;
     }
+    const label = typeof best.label === 'function' ? best.label() : best.label;
+    if (typeof best.locked === 'function' ? best.locked() : best.locked) {
+      if (I.hit('use')) {
+        G.audio?.play?.('denied');
+        best.onLocked?.(best);
+      }
+      G.hud?.prompt?.(label, -1, true);
+      return;
+    }
     const hold = best.hold || 0;
     if (hold) {
       // `keep` remembers how far a crank has been wound when you let go; `onHold` lets it turn under your hands
@@ -307,7 +316,7 @@ export class Player {
       } else if (!best.keep) this.useT = Math.max(0, Math.min(this.useT, hold) - dt * 3);
       if (best.keep && this.useT >= 0) best.prog = this.useT;
     } else if (I.hit('use')) best.fn?.(best);
-    G.hud?.prompt?.(typeof best.label === 'function' ? best.label() : best.label, hold ? clamp(this.useT / hold) : -1, best.locked);
+    G.hud?.prompt?.(label, hold ? clamp(this.useT / hold) : -1, false);
   }
 
   /** hit: { dmg, from:{x,y,z}|null, kind } */

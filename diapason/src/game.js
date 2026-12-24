@@ -179,6 +179,7 @@ export class Game {
     this.side = o.job || null;
     this.trip = o;
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
+    if (!aside) for (const w of info.issue || []) if (this.weapons.has?.(w) === false) this.weapons.give(w);
     if (!aside && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
     await this._begin(beat, o, job);
   }
@@ -231,6 +232,7 @@ export class Game {
     await nextFrame();
     if (job !== this._job) return;
     this.opening = false;
+    this._stock();
     this.menus.close();
     const D = L.def;
     const story = this.side ? D.jobs[this.side](S, L) : this.touring ? D.tour?.(S, L) : D.beats?.length ? S.run(D.beats, beat) : null;
@@ -240,6 +242,12 @@ export class Game {
       console.error('Script stopped', e);
       this.events.emit('script-error', e);
     });
+  }
+  /** Fetch the modes in the background once the first place is up, so starting one never waits on the network. */
+  _stock() {
+    if (this.stocked) return;
+    this.stocked = true;
+    for (const get of Object.values(MODES)) get().catch(() => (this.stocked = false));
   }
   _quit() {
     this.script?.stop();
@@ -359,7 +367,13 @@ export class Game {
   async runMode(name, o = {}) {
     if (!MODES[name]) throw new Error(`No mode "${name}"`);
     const S = this.script;
-    const mod = await MODES[name]();
+    this.fetching = true; // the simulator waits for it
+    let mod;
+    try {
+      mod = await MODES[name]();
+    } finally {
+      this.fetching = false;
+    }
     if (S.dead) return S.later;
     if (this.mode) this._endMode();
     const m = await mod.create(this, this.level, o);
@@ -457,7 +471,7 @@ export class Game {
       if (each?.(dt)) break;
       this.tick(dt);
       for (let k = 0; k < 6; k++) await null;
-      while (this.state === 'loading' || this.opening) await nextFrame();
+      while (this.state === 'loading' || this.opening || this.fetching) await nextFrame();
     }
   }
 }

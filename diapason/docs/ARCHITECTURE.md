@@ -49,7 +49,8 @@ export default {
 
 - `build` must be pure: no reading the save, no G state. `L.mark(name,x,y,z,yaw)`, `L.zone(name,[x0,y0,z0,x1,y1,z1])`, `L.cell(...)`, `L.portal(...)` go here.
 - A restart keeps the building and calls `L.reset()` (drops actors, things, uses, targets, doors, dynamic colliders), then `setup`, then for each earlier beat its `skip`, then the current beat's `run`.
-  So: **whatever a beat changes permanently, its `skip` must reproduce instantly** (doors unlocked, geometry moved, weapons are restored for you).
+  So: **whatever a beat changes permanently, its `skip` must reproduce instantly** (doors unlocked, geometry moved). Weapons come back with the checkpoint; if a beat
+  hands one over, let its `skip` call `S.issue('carbine')`, which gives it only to somebody who has not got it (a test that starts half way, for instance).
 - `L.backdrop = { scene, camera, scale, origin, visible, update(dt) }` is drawn first at its own scale. Make it with `gfx/backdrop.js` in `build` or `setup`. Cells that can see outside need `sky: true`.
 - Lists: `L.actors` (addActor/dropActor), `L.things` (add/remove; needs `update(dt)`, optional `root`, `dispose`), `L.targets` (addTarget: `{pos, r|box, hp, team, onHit, onBreak, surf}`), `L.uses` (use `addUse(L, {pos|follow, label, hold, reach, when, fn, once, locked})` from `world/script.js`), `L.doors` (Map).
 - `L.setAlert('green'|'amber'|'red')`, `L.setPower(cell|'all', 0..1)`, `L.flash(x,y,z,color,power,range,life)`.
@@ -78,6 +79,7 @@ Its materials have no textures, so each brings its own colour (brass is brass, w
 
 **Controls you can work by hand** (`src/world/toys.js`): `new Wheel(L,{at,ry,r,hold,keep,label,onTurn(k),onDone})`, `Lever({on,onThrow(on)})`, `Stop({text,onPull(out)})` (organ stop with a printed face),
 `Button({tint,lit,onPress})`, `Gauge({r,text,value,red})` (set `.value`), `Lamp({tint,on})` (set `.on`). `at` is the point on the panel, +z faces the user. They light themselves, add their own prompt and are cleared at a restart. See them in `tools/toysroom.js`.
+Have the player work one with `await S.work(wheel, { text: 'Open the valve' })`; `toy.use.locked = true` refuses (and says so), `toy.use.off = true` hides the prompt.
 **Tone cards** (`src/world/card.js`): `placeCard(S, L, [x,y,z], {ry})` in `setup` puts this Watch's card on a surface and does the rest.
 
 **The Quiet's way in** (`src/world/breach.js`): `breachPoint(b, L, id, {cell, at, ry, r})` in `build` after the wall exists, `new Breach(S, L, id)` in `setup`, then in a beat

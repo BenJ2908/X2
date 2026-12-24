@@ -78,7 +78,7 @@ if (has('title')) {
       );
       window.finished = false;
       G.events.on('state', (e) => {
-        if (e.now === 'slip') window.finished = true;
+        if (e.now === 'slip') window.finished = window.slipped = true;
       });
       if (o.until) G.events.on('beat', (id) => id === o.until && (window.finished = true));
       G.events.on('script-error', () => (window.finished = true));
@@ -119,6 +119,7 @@ if (has('title')) {
     const G = window.diapason;
     return {
       state: G.state,
+      paid: !!window.slipped,
       time: G.time,
       beat: G.script?.beat,
       goal: G.script?.goal?.text,
@@ -144,7 +145,7 @@ if (has('title')) {
   if (!ok) bad++;
 }
 function window_ok(r) {
-  return r.state === 'slip' || (get('until', null) && r.beat === get('until', null));
+  return r.paid || (get('until', null) && r.beat === get('until', null));
 }
 for (const [t, n] of seen) if (n > 1) console.log(`(x${n}) ${t.slice(0, 160)}`);
 await b.close();

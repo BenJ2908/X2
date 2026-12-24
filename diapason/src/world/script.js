@@ -188,6 +188,15 @@ export class Script {
     return it;
   }
 
+  /** Have the player work a control from toys.js: await S.work(lever, { text: 'Drop the shutter' }). o.until: a test of your own. */
+  async work(toy, o = {}) {
+    const n = toy.worked;
+    if (o.text) this.objective(o.text, toy.use.pos, { kind: 'use', up: 0.4, ...o });
+    await this.until(o.until || (() => toy.worked > n));
+    if (o.text) this.done();
+    return toy;
+  }
+
   // ---- fighting ------------------------------------------------------------------------------
   /** Bring in enemies: list of [kind, markName|{x,y,z,yaw}, opts]. They join group `g`. */
   spawn(g, list) {
@@ -272,6 +281,10 @@ export class Script {
   give(what, n) {
     return this.G.weapons.give(what, n);
   }
+  /** For `skip`: hand over something an earlier beat gave, unless they have it. */
+  issue(what, n) {
+    if (this.G.weapons.has?.(what) === false) this.G.weapons.give(what, n);
+  }
   /** Screen fade: to 1 = covered. colour [r,g,b]. */
   async fade(to, sec = 0.6, colour) {
     const u = this.G.engine.post.u,
@@ -323,7 +336,10 @@ export class Script {
 }
 const centre = (b) => ({ x: (b[0] + b[3]) / 2, y: b[1], z: (b[2] + b[5]) / 2 });
 
-/** Something the player can press Use on. o: { pos|follow, label, hold, reach, cone, when, fn, once } */
+/**
+ * Something the player can press Use on. o: { pos|follow, label, hold, reach, cone, when, fn, once, keep, onHold, locked, onLocked }
+ * locked (true or a function) refuses with a dull sound; off = true hides it.
+ */
 export function addUse(L, o) {
   L.uses ||= [];
   const u = { ...o };

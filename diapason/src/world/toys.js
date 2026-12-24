@@ -97,7 +97,12 @@ export class Toy {
     return mesh;
   }
   prompt(o, at = [0, 0, 0.1]) {
-    this.use = addUse(this.L, { pos: this.point(...at), ...o });
+    this.worked = 0; // how many times it has been used, for S.work()
+    const fn = (u) => {
+      this.worked++;
+      o.fn?.(u);
+    };
+    this.use = addUse(this.L, { pos: this.point(...at), ...o, fn });
     return this.use;
   }
   sound(name, o) {
@@ -293,7 +298,6 @@ export class Lever extends Toy {
       locked: o.locked,
       reach: o.reach || 2.1,
       fn: () => {
-        if (this.o.locked || this.use.locked) return this.sound('denied');
         this.set(!this.on);
         this.sound(o.sound || 'lever');
         if (o.once) this.use.off = true;
