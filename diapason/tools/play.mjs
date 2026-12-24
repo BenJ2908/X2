@@ -2,7 +2,11 @@
 //   node tools/play.mjs --level w1 [--beat id] [--sec 120] [--mortal] [--pick 0|1|id,id] [--shots dir] [--every 20] [--tier low] [--size 1280x720]
 //   --until id      stop when that beat starts          --eval js     run before starting (G, bot in scope)
 //   --title         just open the title screen and photograph it
+//   --die 3         knock the player out 3 s into every beat, to prove that each one restarts cleanly
 //   --tour          visit the level with the visitor's pass (no mission)
+//   --roam          with --tour: blunder about for --sec seconds and list every place you can fall out of the world or get stuck
+//   --path loyal    start with this campaign path already chosen     --chapter 5   ... and this many Watches finished
+//   --job name      run a side job instead of the story
 //   --mod ../../tools/arena.js   play a level definition that is not in the campaign (path relative to src/levels)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -58,7 +62,9 @@ if (has('title')) {
         const i = opts.findIndex((x) => x.id === w);
         return i >= 0 ? i : Math.min(+w || 0, opts.length - 1);
       };
-      const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick }));
+      const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick, die: +o.die || 0, roam: o.roam }));
+      if (o.path) G.save.data.path = o.path;
+      if (o.chapter) G.save.data.unlocked = 1 + (G.save.data.chapter = +o.chapter);
       if (code) await new (Object.getPrototypeOf(async function () {}).constructor)('G', 'bot', code)(G, bot);
       if (o.mod) {
         const { LEVELS } = await import('/src/levels/index.js');
@@ -66,7 +72,7 @@ if (has('title')) {
         LEVELS[lvl] = { title: lvl, sub: 'dev', load: () => import(url) };
       }
       const t0 = performance.now();
-      await (o.tour ? G.tour(lvl) : G.goto(lvl, beat || null));
+      await (o.tour ? G.tour(lvl) : o.job ? G.sideJob(lvl, o.job) : G.goto(lvl, beat || null));
       console.log(
         `[load] ${lvl} ${Math.round(performance.now() - t0)}ms bake ${Math.round(G.level.bakeMs)}ms ${JSON.stringify(G.level.stats)} nav ${G.level.nav?.nodes.length}`,
       );
@@ -80,7 +86,18 @@ if (has('title')) {
     [
       lvl,
       get('beat', null),
-      { mortal: has('mortal'), tour: has('tour'), mod: get('mod', null), pick: get('pick', '0'), until: get('until', null) },
+      {
+        mortal: has('mortal'),
+        tour: has('tour'),
+        roam: has('roam'),
+        die: get('die', 0),
+        path: get('path', null),
+        chapter: get('chapter', null),
+        job: get('job', null),
+        mod: get('mod', null),
+        pick: get('pick', '0'),
+        until: get('until', null),
+      },
       get('eval', null),
     ],
   );
@@ -110,12 +127,21 @@ if (has('title')) {
       deaths: G.save.data.stats.deaths,
       log: bot.log,
       foes: G.level?.actors.filter((a) => !a.down && G.combat.hostile('player', a.team)).length,
+      missing: [...(G.audio.missing || [])],
+      leaks: bot.r ? [...bot.r.leaks].map(([k, n]) => `${k} (x${n})`) : null,
     };
   });
   console.log(r.log.join('\n'));
   delete r.log;
-  console.log(window_ok(r) ? 'FINISHED' : 'NOT FINISHED', JSON.stringify(r), `${((Date.now() - t0) / 1000).toFixed(1)}s real`);
-  if (!window_ok(r)) bad++;
+  if (r.missing.length) console.log('SOUNDS NOBODY HAS MADE', r.missing.join(' '));
+  delete r.missing;
+  if (r.leaks) {
+    console.log(r.leaks.length ? `LEAKS\n  ${r.leaks.join('\n  ')}` : 'NO LEAKS');
+    if (r.leaks.length) bad++;
+  }
+  const ok = has('tour') || window_ok(r);
+  console.log(ok ? 'FINISHED' : 'NOT FINISHED', JSON.stringify(r), `${((Date.now() - t0) / 1000).toFixed(1)}s real`);
+  if (!ok) bad++;
 }
 function window_ok(r) {
   return r.state === 'slip' || (get('until', null) && r.beat === get('until', null));

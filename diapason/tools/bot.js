@@ -16,7 +16,13 @@ export class Bot {
     this.last = new THREE.Vector3();
     this.fireT = 0;
     this.lineT = 0;
-    G.events.on('beat', (id) => this.note('beat', id));
+    this.deadT = 0;
+    this.killed = new Set();
+    G.events.on('beat', (id) => {
+      this.note('beat', id);
+      this.beat = id;
+      this.beatT = G.time;
+    });
     G.events.on('script-error', (e) => this.note('SCRIPT ERROR', String(e?.stack || e)));
     G.events.on('mode', (n) => this.note('mode', n));
     G.events.on('died', () => this.note('died', this.where()));
@@ -92,6 +98,44 @@ export class Bot {
     }
     return best;
   }
+  /** Blunder about, jump at walls, and note every place where the world lets you out of it or holds you fast. */
+  roam(dt) {
+    const { G } = this;
+    const L = G.level;
+    const P = G.player;
+    const r = (this.r ||= { t: 0, stuck: 0, from: new THREE.Vector3(), good: new THREE.Vector3(), leaks: new Map(), floor: Math.min(...[...L.cells.values()].map((c) => c.box?.[1] ?? 0)) });
+    const jumpTo = () => {
+      const nodes = L.nav?.nodes || [];
+      const n = nodes[Math.floor(Math.random() * nodes.length)] || L.marks.get(L.def.start || 'start');
+      P.spawn({ x: n.x, y: n.y, z: n.z, yaw: Math.random() * 6.28 });
+      r.t = r.stuck = 0;
+    };
+    const tell = (what) => {
+      const key = `${what} near ${[r.good.x, r.good.y, r.good.z].map((v) => Math.round(v)).join(',')}`;
+      r.leaks.set(key, (r.leaks.get(key) || 0) + 1);
+      jumpTo();
+    };
+    const p = P.pos;
+    if (p.y < r.floor - 2.5) return tell('FELL OUT');
+    if (!L.cellAt(p.x, p.y + 0.5, p.z)) return tell('OUTSIDE EVERY CELL');
+    if (P.grounded) r.good.copy(p);
+    r.t -= dt;
+    if (r.t <= 0) {
+      r.stuck = p.distanceTo(r.from) < 0.25 ? r.stuck + 1 : 0;
+      if (r.stuck > 5) return tell('STUCK');
+      r.from.copy(p);
+      if (Math.random() < 0.12) jumpTo();
+      r.t = 0.8 + Math.random() * 2.4;
+      r.yaw = Math.random() * Math.PI * 2;
+      r.hop = Math.random() < 0.6;
+      r.run = Math.random() < 0.6;
+    }
+    P.yaw = r.yaw;
+    G.input.vmove.y = 1;
+    G.input.vmove.x = Math.sin(G.time * 1.7) * 0.5;
+    if (r.run) G.input.press('sprint', true, 'bot');
+    if (r.hop && Math.random() < dt * 2.5) G.input.tap('jump');
+  }
   /** Before every simulated step. */
   step(dt) {
     const { G } = this;
@@ -101,7 +145,23 @@ export class Bot {
     I.vmove.x = I.vmove.y = 0;
     for (const a of ['fire', 'use', 'aim', 'sprint']) I.press(a, false, 'bot');
     P.god = this.o.god;
+    if (G.state === 'dead') {
+      this.deadT += dt;
+      if (this.deadT < 2) return;
+      this.deadT = 0;
+      this.note('restart', this.beat);
+      G.restart();
+      return;
+    }
     if (G.state !== 'play') return;
+    if (this.o.roam) return this.roam(dt);
+    if (this.o.die && this.beat && !this.killed.has(this.beat) && G.time - this.beatT > this.o.die && P.active && !G.mode) {
+      // knock the player out once in every beat, to prove that each one restarts cleanly
+      this.killed.add(this.beat);
+      P.god = false;
+      P.hurt({ dmg: 9999, kind: 'fall' });
+      return;
+    }
     if (G.talk.choice) {
       const i = this.o.pick ? this.o.pick(G.talk.choice.options, G.talk.choice.prompt) : 0;
       this.note('choose', G.talk.choice.options[i]?.id);

@@ -386,6 +386,21 @@ export class Level {
         best = c;
       }
     }
+    return best || this._nearCell(x, y, z);
+  }
+  /** Between rooms (a thick doorway) belongs to whichever cell is closest; more than a metre and a half out belongs to nobody. */
+  _nearCell(x, y, z) {
+    let best = null;
+    let bd = 1.5;
+    for (const c of this.cells.values()) {
+      const b = c.box;
+      if (!b) continue;
+      const d = Math.hypot(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[1] - y, 0, y - b[4]), Math.max(b[2] - z, 0, z - b[5]));
+      if (d < bd) {
+        bd = d;
+        best = c;
+      }
+    }
     return best;
   }
   /** Light a moving object: u = mats.actorUniforms(). */

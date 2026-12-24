@@ -40,7 +40,7 @@ export class Nav {
             if (!h) break;
             const fy = h.y;
             y = Math.min(h.c.b[1], fy) - 0.02;
-            if (h.ny < 0.72 || h.c.noNav || h.c.dyn) continue;
+            if (h.ny < 0.72 || h.c.noNav || h.c.dyn || fy > b[4] - 1.4) continue; // not walkable, or the top of a wall
             if (phys.ray(x, fy + 0.12, z, 0, 1, 0, TALL, HIT.MOVE)) continue;
             if (this._hit(x, fy + 0.38, z, o)) continue;
             const l = this.map.get(k);

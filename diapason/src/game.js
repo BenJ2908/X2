@@ -227,8 +227,10 @@ export class Game {
     this.hud.show(true);
     this.tick(1 / 60);
     this.draw(); // compile everything while the loading card still covers the view
+    this.opening = true;
     await nextFrame();
     if (job !== this._job) return;
+    this.opening = false;
     this.menus.close();
     const D = L.def;
     const story = this.side ? D.jobs[this.side](S, L) : this.touring ? D.tour?.(S, L) : D.beats?.length ? S.run(D.beats, beat) : null;
@@ -455,7 +457,7 @@ export class Game {
       if (each?.(dt)) break;
       this.tick(dt);
       for (let k = 0; k < 6; k++) await null;
-      if (this.state === 'loading') await nextFrame();
+      while (this.state === 'loading' || this.opening) await nextFrame();
     }
   }
 }

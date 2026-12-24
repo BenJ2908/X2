@@ -159,6 +159,10 @@ From `diapason/`:
 ```
 node tools/shot.mjs --mod ../src/levels/w1.js --out /tmp/x --tier low --cam name:x,y,z,yaw,pitch[,fov] --cam … [--alert red] [--size 960x540] [--eval "js"]
 node tools/play.mjs --level w1 [--beat id] [--sec 240] [--mortal] [--pick id,id] [--until beat] [--shots dir --every 20] [--eval "js"] [--size 960x540]
+node tools/play.mjs --level w1 --die 3        # knocked out 3 s into every beat: every restart must come back clean
+node tools/play.mjs --level w1 --tour --roam --sec 600   # blunders about and lists every place you can fall out of or get stuck in
+node tools/play.mjs --level w6 --path loyal --chapter 5   # start with that much of the campaign behind you
+node tools/play.mjs --level w3 --job survival
 node tools/play.mjs --title --shots dir
 ```
 `shot` builds one level and photographs it from given cameras (no game loop). `play` runs the real game with the bot, without drawing except for `--shots`; it prints every beat, choice and fault, and exits non-zero on console errors.
