@@ -137,7 +137,9 @@ export class Input {
       const a = this.keys['Mouse' + e.button];
       if (a) this._set('m' + e.button, a, false);
     });
+    document.documentElement.addEventListener('mouseleave', () => (this.pointer.out = true));
     addEventListener('mousemove', (e) => {
+      this.pointer.out = false;
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       if (this.locked || (this.lockRefused && G.state === 'play' && G.wantsLock?.())) {
@@ -222,8 +224,16 @@ export class Input {
   up(a) {
     return !this.now.has(a) && this.was.has(a);
   }
+  /** Where the frame refuses to hold the pointer it runs out of room: resting near an edge keeps you turning that way. */
+  _edges(dt) {
+    const p = this.pointer;
+    if (!this.lockRefused || this.locked || p.out || this.device !== 'mouse' || this.G.state !== 'play' || !this.G.wantsLock?.()) return;
+    const push = (v, size, band) => (v < band ? v / band - 1 : v > size - band ? 1 - (size - v) / band : 0);
+    this.addLook(push(p.x, innerWidth, innerWidth * 0.12) * 2.6 * dt, push(p.y, innerHeight, innerHeight * 0.1) * 1.1 * dt);
+  }
   /** Once per simulated frame, before anything reads it. */
   update(dt) {
+    this._edges(dt);
     [this.was, this.now] = [this.now, this.was];
     this.now.clear();
     if (this.enabled) {
@@ -265,9 +275,10 @@ export class Input {
     p.buttons.forEach((b, i) => {
       if (b.pressed || b.value > 0.4) {
         any = true;
-        if (PAD[i]) this.now.add(PAD[i]);
+        // the cross moves through answers; the bottom button is only 'skip' while it is not needed for jumping
+        if (PAD[i]) this.now.add(i === 13 && this.G.talk?.choice ? 'down' : PAD[i]);
         if (i === 2) this.now.add('use');
-        if (i === 0) this.now.add('skip');
+        if (i === 0 && (this.G.player?.frozen || !this.G.player?.active)) this.now.add('skip');
       }
     });
     if (any) this.setDevice('pad');
