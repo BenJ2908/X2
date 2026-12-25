@@ -210,8 +210,8 @@
   height: 48px;
 }
 /* under the black band of a scene, not behind it */
-.touch.scene .tb-pause {
-  top: calc(11vh + 8px + var(--st));
+.touch.scene:not(.asking) .tb-pause {
+  top: calc(var(--bar) + 8px + var(--st));
 }
 .touch:is(.scene, .asking) .t-btns > :not(.tb-pause),
 .touch:is(.scene, .asking) .t-stick {

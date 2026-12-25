@@ -325,7 +325,31 @@ export default {
   ],
   // She sings one small note, and the door opens like something waking up.
 
-  // Two Vergers with lamps, coming the other way. She sings again, and every lamp in the passage goes.
+  // The way they came has been bolted. Ring B, out of sight of the guard room door. Then she sings, and the kettle starts.
+  out_cards: [
+    ['caesura', 'Wait. Two at cards, and one asleep. The one asleep is winning.'],
+    ['forty', "It's the only way. The other door's been bolted."],
+    ['caesura', "They have a kettle. It's a B flat. Would you hold my arm?"],
+  ],
+  // The two at cards, getting up for it.
+  out_kettle: ["That's never boiled already.", "I'll come. I want to see this."],
+  // When they have both gone in to look at it.
+  out_now: [['caesura', "Now. Mind the sergeant, he's a light sleeper. No. No, he isn't."]],
+  // After any fight in the passages: one each time.
+  out_after: [
+    ['caesura', 'Are they asleep? They sound asleep.'],
+    ['caesura', "You've gone a little sharp. It's only nerves."],
+  ],
+  // Ring A, passing the round window of A 8.
+  out_lodger: [
+    ['lodger', 'Is that the one with nobody in it?'],
+    ['caesura', "Good evening. You hum on Sundays. I've been doing the lower part."],
+    ['lodger', 'I thought it sounded full.', { hold: 0.8 }],
+  ],
+  // Then the spoke is unbolted from the other side.
+  out_bolt: [['caesura', "That's a bolt. Somebody's had a thought."]],
+
+  // Two Vergers with lamps come out of the spoke. She sings again, and every lamp in the passage goes.
   out_lamps: [
     ['caesura', 'Two of them. One has new boots.'],
     ['caesura', "Shut your eyes a moment. I've wanted to do this for six years."],
@@ -340,6 +364,13 @@ export default {
     ['caesura', 'Wait.', { hold: 1.5 }],
     ['caesura', 'There she is.', { hold: 3.5 }],
     ['caesura', "Four cents. You did say. It isn't the same, being told.", { hold: 1 }],
+  ],
+
+  // The shutter to the lobby has been let down. The player winds it up by a wheel, and sees boots. She listens to the rest of them.
+  out_shutter: [
+    ['caesura', 'Fourteen boots. One pair is new.'],
+    ['caesura', "And a drum. It's in A. Good for it."],
+    ['caesura', "They've all stopped talking. I've never been waited for before."],
   ],
 
   // The lobby. Vergers, and a Timpanist with his drum up.
@@ -358,6 +389,16 @@ export default {
     ['caesura', "Is it always this loud? I'm not complaining. I'd only like to know."],
     ['caesura', 'I have had a bite of the sandwich.'],
   ],
+
+  // Between the two waves. The telephone on the desk, over her head.
+  out_phone: [
+    ['caesura', 'It was ringing. I said Reception.'],
+    ['caesura', "They asked if we'd like some help. I said no. They're sending it."],
+  ],
+  // On the stairs, with the last of the second wave.
+  out_drum: [['caesura', "That's another drum. It's in B flat. They'll never agree."]],
+  // Whoever was left awake on the way comes in at the back.
+  out_behind: [['caesura', 'Behind you. New boots, and in a hurry.']],
 
   // From under the desk, once, when it is going badly for the player. Then the lamps go.
   out_help: [['caesura', 'Would it help if I did the lamps? I shall do the lamps.']],

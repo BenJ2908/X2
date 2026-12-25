@@ -13,6 +13,8 @@ export class Bot {
     this.path = null;
     this.repath = 0;
     this.useT = 0;
+    this.taps = 0; // steps in which it wanted to strike, ring or load: it does so three times a second
+    this.heldT = 0; // how long something has had hold of it
     this.log = [];
     this.still = 0;
     this.last = new THREE.Vector3();
@@ -201,7 +203,7 @@ export class Bot {
     else this.still = 0;
     this.last.copy(P.pos);
     const goal = G.script?.goal;
-    const at = goal && (typeof goal.at === 'function' ? goal.at() : goal.at);
+    const at = goal && (goal.stand || (typeof goal.at === 'function' ? goal.at() : goal.at)); // goal.stand: where to shoot them from
     const f = this.foe();
     // close enough to put a hand on it: do that, whoever is shooting (and every few seconds shoot back after all)
     // across the floor; and a place on another storey is not near, however exactly it lies below one's feet
@@ -226,16 +228,18 @@ export class Bot {
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
       if (far) I.press('aim', true, 'bot');
       if (off < (far ? 0.008 : 0.12) && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
-      if (shut && this.useT++ % 40 === 0) I.tap('reload');
+      if (shut && this.taps++ % 40 === 0) I.tap('reload');
       const held = G.level.actors.some((a) => a.latched && a.host === P); // a tick on the face: strike it off, whoever else there is
-      if ((f.d < 2 || held) && !key && this.useT++ % 20 === 0) I.tap('melee');
-      if (key && f.d < 8 && G.weapons.ringReady >= 1 && this.useT++ % 20 === 0) I.tap('ring');
-      if (!(at && goal.kind === 'use')) {
+      this.heldT = held ? this.heldT + dt : 0;
+      if ((f.d < 2 || this.heldT > 0.6) && !key && this.taps++ % 20 === 0) I.tap('melee'); // a person needs a moment to see what it is
+      if (key && f.d < 8 && G.weapons.ringReady >= 1 && this.taps++ % 20 === 0) I.tap('ring');
+      if (!(at && (goal.kind === 'use' || goal.pass))) {
+        // goal.pass: get on with it, and shoot back on the way
         if (f.d > (key ? 1.5 : 16) && !far) this.walkTo(f.a.pos, dt, false);
         return;
       }
     }
-    if (goal?.look && !urgent) {
+    if (!urgent && goal?.look?.()) {
       // somebody wants to know what a thing looks like: hold the glass on it. goal.look() is a direction
       const d = goal.look();
       this.aimAt({ x: P.eye.x + d.x * 500, y: P.eye.y + d.y * 500, z: P.eye.z + d.z * 500 }, dt);

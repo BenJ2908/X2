@@ -68,7 +68,8 @@ const FRESH = () => ({
 });
 const SETTINGS = () => ({
   quality: 'auto',
-  able: '', // with 'auto': the finish this machine turned out to need, once the guess has proved too grand
+  able: '', // with 'auto': the finish this machine turned out to need, once the choice has proved too grand
+  climb: '', // 'earned': that finish is so easy for it that it may try the grander one again; 'spent': it has, and once is enough
   sens: 1,
   invert: false,
   fov: 78,

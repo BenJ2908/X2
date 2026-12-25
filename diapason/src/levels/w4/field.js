@@ -2,6 +2,7 @@
 import T from '../../story/lines/w4.js';
 import { DECK, MINES, ground } from './map.js';
 import { EVERY } from './pulse.js';
+import { dawdle } from './slow.js';
 
 const C = [47, -46];
 const R = 27;
@@ -27,7 +28,11 @@ export const field = {
     // she says nothing on the way down, and for twenty seconds after, and does not fill it
     await S.until(() => P.pos.y < DECK - 8);
     const left = S.time;
-    S.until(() => S.time - left > 20 || hush.in).then(() => !hush.in && S.talk(T.mast_down));
+    S.until(() => S.time - left > 20 || hush.in).then(() => {
+      if (hush.in) return;
+      S.talk(T.mast_down);
+      dawdle(S, T.field_idle, 30, W.voice);
+    });
     await S.until(() => hush.depth(P.pos) > -14);
     if (!hush.in) S.talk(T.field_in);
     await S.until(() => hush.in);

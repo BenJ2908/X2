@@ -81,13 +81,13 @@ class Kettle {
     this.t = 12;
     this.S.sound('kettle', this.pos, { range: 9 });
   }
-  whistle() {
+  whistle(call = true) {
     const { men } = this.D;
     this.state = 'singing';
     this.t = 34;
     this.loop = this.S.G.audio.loop('kettle', 'kettle_whistle', this.pos, { gain: 1 });
     this.puff = this.S.G.fx.steam(this.pos, UPWARD, { rate: 9, size: 0.45 });
-    if (men) send(men.cards, { at: 'kettle', wait: 5, line: nth(T.kettle, this.n++), there: () => this.stop() });
+    if (men && call) send(men.cards, { at: 'kettle', wait: 5, line: nth(T.kettle, this.n++), there: () => this.stop() });
   }
   stop() {
     this.loop?.stop(0.5);

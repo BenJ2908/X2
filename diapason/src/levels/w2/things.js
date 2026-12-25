@@ -9,6 +9,7 @@ import { Crane } from '../../modes/crane.js';
 import { Car } from './shaft.js';
 import { Coats, Hers } from './cutters.js';
 import { Daylight, Shutter } from './shutters.js';
+import { Fort } from './fort.js';
 import { Whale } from './whale.js';
 import { Form } from './form.js';
 import { people } from './people.js';
@@ -36,6 +37,7 @@ export function hang(S, L) {
   W.hers = new Hers(L);
   W.crane = S.crane = new Crane(L, { rail: [[RUN.x, RUN.y, RUN.z0], [RUN.x, RUN.y, RUN.z1]], load: 'cutter', start: 0.1 }); // prettier-ignore
   W.whale = new Whale(L);
+  W.fort = new Fort(L); // out of sight until they dig in, but made now: later it would be a hitch
   placeCard(S, L, [WALK.x + 0.9, WALK.y + 0.02, WALK.z1 - 1.9], { ry: 0.6 });
   W.trouble = new Trouble(L, W);
   W.spanner = new Mover(L, { at: [4.766, 0.922, -20.231], ry: -1.27, build: spanner });
@@ -58,7 +60,7 @@ function spanner(b) {
 function lighten(L, W) {
   slice(L, 'deck');
   thin(W.coats.root, { edge: 0.34, far: 20 });
-  const all = L.things.filter((t) => t.root);
+  const all = L.things.filter((t) => t.root && t !== W.fort); // the fort has no size yet
   for (const t of all) if (t !== W.coats) thin(t.root);
   specks(L, all);
   for (const s of W.shutters) thin(s.root, { edge: 0.25, far: 12 });

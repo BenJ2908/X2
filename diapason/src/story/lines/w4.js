@@ -15,6 +15,12 @@ export default {
     ['achterberg', "No window. One biscuit. But I'm allowed to talk to you, so that's your day gone.", { radio: true }],
   ],
 
+  // It is still on its peg.
+  lock_slow: [
+    ['achterberg', "It's the big thing on the peg with no one in it. Feet first.", { radio: true }],
+    ['achterberg', "It doesn't bite. The old ones did. That's why they're the old ones.", { radio: true }],
+  ],
+
   // The suit goes on.
   lock_suit: [
     ['achterberg', "Helmet on. Breathe in. Breathe out. If that worked, you've done it right.", { radio: true }],
@@ -40,6 +46,12 @@ export default {
   first_mine: [
     ['achterberg', 'Six mines, stuck on like limpets. The first is just past the ridge there.', { radio: true }],
     ['achterberg', "They unscrew. Then you throw it. Away, not down. There isn't a down.", { radio: true }],
+  ],
+
+  // Somebody who has stopped, a few steps out of the lock.
+  first_idle: [
+    ['achterberg', "It's stuck to the roof, just past the ridge. Get your arms round it and turn.", { radio: true }],
+    ['achterberg', "To the left, Forty. That's all the training there is.", { radio: true }],
   ],
 
   // It goes off a long way out, without a sound.
@@ -156,6 +168,12 @@ export default {
     ['achterberg', "It's a gun with a telescope on. What do they think it's for?", { radio: true }],
   ],
 
+  // Standing about at the foot of it, and then at the top.
+  mast_slow: [
+    ['achterberg', "There's stairs in it. Round and round and up. I'd carry you, but.", { radio: true }],
+    ['achterberg', "It's on the rack, Forty. Never mind the sign. I'll sign for it.", { radio: true }],
+  ],
+
   mast_idle: [
     ['achterberg', "Up. The mast. It's the only up there is.", { radio: true }],
     ['achterberg', "They're the ones shooting at you, if that helps.", { radio: true }],
@@ -207,6 +225,9 @@ export default {
   // Walking toward the fins. She has been working up to something. The Damper's edge cuts her off in the middle.
   field_in: [['achterberg', "Listen. What I said about the timer. I don't actually know if", { radio: true }]],
 
+  // Much later, if they are still standing there. Plainly.
+  field_idle: [['achterberg', "The fins, Forty. When you're ready.", { radio: true }]],
+
   // Inside there is no wireless, no music and no Ring. Nobody speaks. Mines four, five and six, and the Damper.
 
   // The Damper breaks and the wireless comes back. She has been talking the whole time.
@@ -233,6 +254,9 @@ export default {
     ['achterberg', "That's not due. Forty, that's not on the sheet. Nobody's put that on the sheet.", { radio: true }],
     ['achterberg', "It's a big one. The tram stops won't hold. You've got a minute. Run.", { radio: true }],
   ],
+
+  // A green light goes up from the roof of the lock.
+  back_lamp: [['achterberg', "I've lit the lamp over the door. The green one. Run at that.", { radio: true }]],
 
   // As the clock goes down.
   back_40: [['achterberg', "Forty seconds. You're doing fine. Left of the hut.", { radio: true }]],

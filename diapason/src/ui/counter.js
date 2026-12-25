@@ -228,5 +228,13 @@ const CSS = `
 .ct-strip button:focus { background: var(--bone) !important; color: var(--ink) !important; }
 @media (max-width: 760px) { .ct.right .ct-sheet { width: min(38em, 78vw); } }
 @media (max-width: 620px) { .ct.right { align-items: flex-end; } .ct.right .ct-sheet { width: 100%; max-height: 72%; } }
+@media (max-width: 480px) {
+  .ct-foot { flex-wrap: wrap; gap: .5em 1em; }
+  .ct-turn { flex: 1 0 100%; order: -1; justify-content: space-between; }
+  .ct-row { grid-template-columns: 1fr auto; }
+  .ct-row > span:first-child { grid-row: 1 / 3; }
+  .ct-row .ct-pips { grid-area: 1 / 2; place-self: end; }
+  .ct-row .ct-price { grid-area: 2 / 2; align-self: start; }
+}
 @media (prefers-reduced-motion: reduce) { .ct-row.just { animation: none; } }
 `;

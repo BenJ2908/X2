@@ -141,6 +141,14 @@ const box = (e) => {
   const r = e.getBoundingClientRect();
   return [r.left, r.top, r.right, r.bottom];
 };
+/** What a piece can be seen through: its column if that hides what does not fit, or the window. */
+function frame(e) {
+  for (let p = e.parentElement; p && p !== G.hud.el; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if (s.display !== 'contents' && s.overflowY === 'hidden') return box(p);
+  }
+  return [0, 0, innerWidth, innerHeight];
+}
 /** What is on the screen now, as [name, left, top, right, bottom]. */
 function pieces() {
   const list = [];
@@ -148,11 +156,10 @@ function pieces() {
     for (const e of document.querySelectorAll(css)) {
       if (!seen(e) || e.closest('.away')) continue;
       const b = box(e);
-      if (b[2] - b[0] < 2 || b[0] >= innerWidth) continue; // a paper that went round the corner is not there at all
-      const col = e.closest('.h-cols, .h-left, .h-right');
-      const c = col && getComputedStyle(col).display !== 'contents' ? box(col) : [0, 0, innerWidth, innerHeight];
-      const cut = Math.max(c[0] - b[0], b[2] - c[2], b[1] < c[1] ? c[1] - b[1] : 0, b[3] - c[3]);
-      list.push([name, ...b, cut]);
+      const c = frame(e);
+      if (b[2] - b[0] < 2 || b[0] >= c[2] || b[1] >= c[3]) continue; // a paper that went round the corner is not there at all
+      const cut = Math.max(c[0] - b[0], c[1] - b[1], b[2] - c[2], b[3] - c[3]);
+      list.push([name, Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3]), cut]);
     }
   if (seen(G.hud.ret.cv?.c || G.hud.el.querySelector('.h-ret'))) {
     const r = G.hud.fs * 2.4;

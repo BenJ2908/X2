@@ -3,6 +3,7 @@ import T from '../../story/lines/w4.js';
 import { CHAMBER_MID } from './things.js';
 import { CHAMBER, LOCK } from './map.js';
 import { PEG } from './place.js';
+import { dawdle } from './slow.js';
 
 const { F } = LOCK;
 
@@ -16,7 +17,7 @@ export const lock = {
     S.music('calm');
     S.G.weapons.stow(true);
     S.wait(1.2).then(() => S.talk(T.lock));
-    await S.use({
+    const on = S.use({
       at: [PEG[0] - 0.1, F + 1.35, PEG[2]],
       label: 'Put the suit on',
       text: 'Put the suit on.',
@@ -25,6 +26,8 @@ export const lock = {
       cone: 0.6,
       sound: 'latch',
     });
+    dawdle(S, T.lock_slow, 26);
+    await on;
     await dress(S, W);
     const told = S.talk(T.lock_suit);
     S.objective('Go outside.', 'chamber');
@@ -81,7 +84,9 @@ export const first = {
     S.G.audio?.mix?.('suit');
     S.music('suit');
     S.talk(T.first_mine);
-    await W.mines.deal(0, { text: 'Unscrew the mine.' });
+    const one = W.mines.deal(0, { text: 'Unscrew the mine.' });
+    dawdle(S, T.first_idle, 26);
+    await one;
     await S.wait(0.8);
     await S.talk(T.first_mine_done);
     const past = W.pulse.call({ lead: 15 });

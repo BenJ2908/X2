@@ -56,15 +56,23 @@ export class Captions {
     ];
     motion(this.G, this.cap, rise, { duration: 130, easing: 'ease-out' });
   }
-  /** Speech has a slot of fixed height. A line too long for it is set smaller, so that it never grows over the hint. */
+  /** Speech has a slot of fixed height. What is too long for it is set smaller, and then without its picture, so that it
+   *  never grows over the hint. */
   fit() {
     const room = this.el.clientHeight;
     if (!room || (this.cap.hidden && this.ask.hidden)) return;
     const least = Math.min(1, LEAST / (this.size || 1));
+    setClass(this.cap, 'faceless', false);
+    if (this._shrink(room, Math.max(least, 0.85))) return;
+    setClass(this.cap, 'faceless', true);
+    this._shrink(room, least);
+  }
+  _shrink(room, least) {
     for (let k = 1; ; k = Math.max(least, k - 0.05)) {
       setVar(this.cap, '--fit', k.toFixed(2));
       setVar(this.ask, '--fit', Math.max(LEAST_ASK, k).toFixed(2));
-      if (k <= least || this._height() <= room) return;
+      if (this._height() <= room) return true;
+      if (k <= least) return false;
     }
   }
   _height() {

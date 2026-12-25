@@ -5,8 +5,10 @@ import * as D from '../../gfx/decks/works.js';
 import { GUNS } from '../../gfx/guns.js';
 import { placeCard } from '../../world/card.js';
 import { addUse } from '../../world/script.js';
+import { spawnPickup } from '../../actors/pickups.js';
 import T from '../../story/lines/w4.js';
-import { CHAMBER, DECK, HUT, LOCK, MAST_AT, PLATE, ground, lean, point } from './map.js';
+import { DoorLamp } from './bank.js';
+import { AIR, CHAMBER, DECK, HUT, LOCK, MAST_AT, PLATE, ground, lean, point } from './map.js';
 import { Mines } from './mines.js';
 import { Part } from './part.js';
 import { PEG } from './place.js';
@@ -33,11 +35,13 @@ export function hang(S, L) {
   W.pulse.onThrown = () => {
     if (!W.thrown++ && W.voice() && !L.G.touring) S.wait(1.8).then(() => S.talk(T.pulse_thrown));
   };
+  W.lamp = new DoorLamp(L);
   W.plate = new Loose(L);
   W.reed = reed(L);
   W.scope = new Scope(S, L, W);
   W.mug = new Mug(S, L, W);
   kettle(S, L);
+  flasks(L);
   const near = () => L.G.player.pos.distanceTo(W.mug.part.pos) < 3.2;
   S.until(() => W.mug.going || (near() && W.voice() && !L.G.talk.now)).then(() => W.mug.going || S.talk(T.plain_hut));
   /** Suit on, lock gone through: as it is from the moment they are outside. */
@@ -48,11 +52,27 @@ export function hang(S, L) {
     W.inner.lock(true);
     W.outer.set(1);
   };
+  /** Rounds left for the long reed. */
+  W.rounds = () => {
+    const a = L.G.weapons.ammo.reed;
+    return a ? a.mag + a.spare : 0;
+  };
+  /** The long reed, and enough to put in it: they may have brought an empty one of their own. */
   W.arm = () => {
     W.reed.show(false);
-    S.issue('reed', 24);
+    if (L.G.weapons.has('reed')) W.rounds() < 12 && L.G.weapons.give('reed', 24);
+    else S.issue('reed', 24);
   };
   return W;
+}
+
+/** Air, and something hot: a flask stands beside every post but the first, and one by the rack at the top of the mast. */
+function flasks(L) {
+  for (const [x, z, ry] of AIR.slice(1)) {
+    const [px, , pz] = point(x, z, ry, [0.62, 0, 0.45]);
+    spawnPickup(L.G, { x: px, y: ground(px, pz) + 0.02, z: pz }, 'tea');
+  }
+  spawnPickup(L.G, { x: MAST_AT.x - 0.9, y: DECK + 0.02, z: MAST_AT.z - 2.3 }, 'tea');
 }
 
 /** The long reed on its rack at the top of the mast. */

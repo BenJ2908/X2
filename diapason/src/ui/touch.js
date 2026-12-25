@@ -76,8 +76,9 @@ export class Touch {
     this.el.dataset.layout = this.name;
     for (const [a, b] of Object.entries(this.btns)) {
       b.offered = this.map.buttons.includes(a);
-      setHidden(b.e, !b.offered || a === 'use');
       const word = o.labels?.[a.replace(/2$/, '')] || '';
+      b.named = !!word; // a mode that has its own word for it wants it there all the time
+      setHidden(b.e, !b.offered || (a === 'use' && !b.named));
       setText(b.word, word);
       b.e.setAttribute('aria-label', word || BUTTONS[a][1]);
     }
@@ -292,7 +293,7 @@ export class Touch {
     const armed = gun.up && gun.uses !== 'none';
     const walk = this.name === 'walk';
     const show = (a, on) => b[a].offered && setHidden(b[a].e, !on);
-    show('use', hud.using);
+    show('use', hud.using || b.use.named);
     if (walk) {
       show('fire', gun.up);
       show('aim', armed);

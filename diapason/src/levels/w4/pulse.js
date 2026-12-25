@@ -5,6 +5,7 @@ import T from '../../story/lines/w4.js';
 import { clamp } from '../../core/util.js';
 import { teller } from '../../story/say.js';
 import { LampRun } from '../../gfx/decks/works.js';
+import { Bank } from './bank.js';
 import { LEES, LOCK, ground, leeAt, loose, point, sheltered } from './map.js';
 import { LENSES } from './place.js';
 import { Curtain, bend, lift, rattle } from './slates.js';
@@ -23,6 +24,7 @@ export class Pulse {
     Object.assign(this, { S, L, W, G: L.G, next: null, phase: 'rest', t: 0, front: FROM, count: 0 });
     this.lamps = new LampRun(L, { at: LENSES, dir: [0, 0, 1], width: WIDE, power: 30 });
     this.curtain = new Curtain(L);
+    this.bank = new Bank(L);
     this.slow = teller(S, T.pulse_idle, 6);
     this.dir = new THREE.Vector3(0, 0, 1);
     L.add(this);
@@ -74,6 +76,11 @@ export class Pulse {
     this.t += dt;
     if (this.phase === 'lamps') this._warn();
     else this._wave(dt);
+    if (this.big && this.phase !== 'rest') this.bank.at(this.off);
+  }
+  /** Where it is now, in metres on the same line, long before it gets to this end of the hull. */
+  get off() {
+    return this.phase === 'lamps' ? FROM - FAST * (this.lead - this.t) : this.front;
   }
   // ---- lamps ------------------------------------------------------------------------------------------------------------------
   _warn() {
@@ -101,7 +108,8 @@ export class Pulse {
     const wait = Math.max(0, this.lead - LAMPS);
     let t = Math.max(0, this.t - wait);
     if (!this.climb && this.t >= wait) this.climb = this.G.audio?.play?.('pulse_climb') || true;
-    this.L.backdrop.pulse?.(Math.min(1, t / LAMPS));
+    // the last one lights the lamps on the far roofs as well, all the way
+    this.L.backdrop.pulse?.(this.big ? clamp(this.t / this.lead, 0.01, 1) : Math.min(1, t / LAMPS));
     // the roof can feel it coming before you can
     rattle((this.big ? 0.007 + 0.02 * (this.t / this.lead) ** 2 : 0) + 0.012 * (t / LAMPS) ** 3, this.t);
     if (this.t < wait) return this._idle();
@@ -129,6 +137,7 @@ export class Pulse {
     this.phase = 'rest';
     rattle(0, 0);
     this.curtain.show(0);
+    this.bank.at(null);
     this.lamps.run(-1);
     this.L.backdrop.pulse?.(0);
     lift(FROM, 0);

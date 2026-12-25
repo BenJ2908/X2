@@ -27,7 +27,6 @@ export function bridge(b, L) {
     orrery: false,
     props: true,
     motto: 'ONE NOTE',
-    windowLight: 0.12, // it is night, and what comes in at the window is blue: see dress.js
     from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
   });
   dressBridge(b);

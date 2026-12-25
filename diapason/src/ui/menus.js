@@ -18,7 +18,7 @@ import { soonScreen } from './menu/soon.js';
 
 const FORMS = { settings: settingsScreen, pass: passScreen, roster: rosterScreen, credits: creditsScreen };
 const COVERS = new Set(['settings', 'pass', 'roster', 'credits']); // nothing behind these can be seen
-const LISTS = '.jp-rows, .ps-list, .ro-list, .se-pane';
+const LISTS = '.jp-rows, .ps-list, .ro-list, .se-pane, .ct-body';
 const BAND =
   '<div class="band"><h1 class="wordmark">Diapason</h1><p class="band-say">You got the job.<br>Nobody said what the station does.</p></div>';
 

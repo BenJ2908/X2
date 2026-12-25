@@ -1,6 +1,6 @@
 // The game itself: owns every system, runs the clock, moves between places.
 import * as THREE from 'three';
-import { Engine, guessTier } from './core/engine.js';
+import { Engine } from './core/engine.js';
 import { Input } from './core/input.js';
 import { Save } from './core/save.js';
 import { Emitter, clamp, nextFrame } from './core/util.js';
@@ -32,10 +32,10 @@ export class Game {
     this.state = 'boot'; // boot | title | loading | play | pause | dead | slip
     this.save = new Save();
     this.settings = this.save.settings;
-    const q = this.settings.quality;
-    const able = ['medium', 'low'].includes(this.settings.able) && this.settings.able;
-    this.engine = new Engine(canvas, q === 'auto' ? able || guessTier() : q);
+    this.held = this._held();
+    this.engine = new Engine(canvas, this.settings.quality, this.held);
     this.engine.onStrain = () => this._strained();
+    this.events.on('state', (e) => this._eased(e.now));
     this.engine.mats.fallbackEnv = makeStudioEnv(this.engine.renderer, this.engine.tier.env);
     this.input = new Input(this, canvas);
     this.time = 0; // seconds of play, stops when paused
@@ -85,12 +85,31 @@ export class Game {
     const next = { high: 'medium', medium: 'low' }[this.engine.tier.name];
     if (!next || this.settings.quality !== 'auto') return;
     this.settings.able = next;
+    if (this.settings.climb === 'earned') this.settings.climb = '';
     this.save.write();
     this.hud.toast('This machine would like a plainer picture. It gets one the next time this page opens.', { icon: 'full', sec: 7 });
   }
+  /** With 'auto': what this machine has turned out to need. One that has earned it may try the grander finish again, once. */
+  _held() {
+    const s = this.settings;
+    if (s.quality !== 'auto' || !['medium', 'low'].includes(s.able)) return '';
+    if (s.climb !== 'earned') return s.able;
+    s.able = '';
+    s.climb = 'spent';
+    this.save.write();
+    return '';
+  }
+  /** Held to a plainer finish, and yet a whole shift went by at full sharpness with every picture on time? Then it has earned it. */
+  _eased(now) {
+    const { pace } = this.engine;
+    if (now === 'loading') pace.note();
+    if (now !== 'slip' || !this.held || this.settings.climb || !pace.easy) return;
+    this.settings.climb = 'earned';
+    this.save.write();
+  }
   applySettings() {
     const s = this.settings;
-    if (s.quality !== 'auto') s.able = ''; // chosen by hand; back on Auto we guess afresh
+    if (s.quality !== 'auto') s.able = s.climb = ''; // chosen by hand; back on Auto we guess afresh
     this.engine.post.u.gam.value = 2 ** ((0.5 - s.bright) * 1.4);
     this.input.sens = s.sens;
     this.input.invert = s.invert;

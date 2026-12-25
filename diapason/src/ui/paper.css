@@ -690,6 +690,13 @@
 }
 
 /* ---- smaller windows ---- */
+/* the programme moves over for the button, which would otherwise lie across its edge */
+@media (min-width: 561px) and (max-width: 900px) {
+  .cr-paper {
+    width: min(38em, 100% - 9.8em);
+    margin: 0 9.8em 0 auto;
+  }
+}
 @media (max-width: 900px) and (orientation: landscape) {
   .ticket {
     grid-template-columns: 6.4em minmax(0, 1fr) 14em;
@@ -732,6 +739,9 @@
   }
   .in-line {
     font-size: 1.3em;
+  }
+  .incident .stubs {
+    margin-bottom: 0.6em; /* clear of the line round the form */
   }
   .till {
     min-height: 4.4em;

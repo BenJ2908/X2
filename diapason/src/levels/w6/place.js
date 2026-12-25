@@ -4,7 +4,7 @@ import { breachPoint } from '../../world/breach.js';
 import { CELL, CELLS, DOORS, HATCH, ROOMS, UP } from './map.js';
 import { mat, plates } from './floors.js';
 import { LOOK, over, ringLamps, warning, wayOut } from './lamps.js';
-import { canteen, deepCell, guardRoom, littleCells, lobby, records, ringA, ringB, ringC, scullery, shaft } from './rooms.js';
+import { canteen, deepCell, guardRoom, littleCells, lobby, records, ringA, ringB, ringC, scullery, shaft, windingPost } from './rooms.js';
 
 const SILENT = { style: 'echo', reverb: 'echo', ambience: 'brig' };
 const CORNER = { w: 2.3, h: 2.75 };
@@ -17,7 +17,7 @@ export function build(b, L) {
   room('canteen', { style: 'crew', scheme: 'green', y: UP, reverb: 'room', ambience: 'mess', label: 'Staff canteen', lampPower: 7, bay: 4 });
   room('shaft', { style: 'crew', scheme: 'cream', lamp: 'none', pipes: false, border: false, bay: 9, reverb: 'corridor', ambience: 'corridor', label: 'Service hatch' });
   // the front of the house: half of it is a respectable office
-  room('lobby', { deck: 'lino', dado: 1.35, dadoTint: 'deepgreen', plain: 's', lamps: [[-4.6, 21.6], [4.6, 21.6], [-4.6, 28], [4.6, 28], [0, 24.6]], lamp: 17, spill: 1.3, ...LOOK.lobby, reverb: 'room', ambience: 'offices', label: 'The Echo' }); // prettier-ignore
+  room('lobby', { deck: 'lino', dado: 1.35, dadoTint: 'deepgreen', plain: 's', lamps: [[-4.6, 21.6], [4.6, 21.6], [-4.6, 28], [4.6, 28], [0, 24.6]], lamp: 12, spill: 1.5, ...LOOK.lobby, reverb: 'room', ambience: 'offices', label: 'The Echo' }); // prettier-ignore
   room('stairs', { deck: 'lino', dado: 1.35, dadoTint: 'deepgreen', plain: 'nesw', lamps: [[4, 34]], lamp: 11, spill: 1.2, ...LOOK.lobby, reverb: 'corridor', ambience: 'corridor', label: 'Stairs' });
   room('sill', { floorFn: plates, lamps: [[0, 17.4]], lamp: 6, spill: 1, ...LOOK.A, label: 'The threshold' });
 
@@ -35,7 +35,7 @@ export function build(b, L) {
   room('bn', { ...B, lamps: xs([-13.9, -5, 4.4, 13.9], -14) });
   room('bw', { ...B, lamps: zs(-13.9, [-8, -1, 5]) });
   room('be', { ...B, lamps: zs(13.9, [-8, -1.4, 5]) });
-  room('crawl', { depth: 0.18, tile: 0.5, lamps: 9, lamp: 1.6, lampY: 1.42, glow: 2.6, deep: 0.5, label: 'Between the wedges' });
+  room('crawl', { depth: 0.18, tile: 0.5, lamps: 3.2, lamp: 1.6, lampY: 1.42, spill: 1, glow: 4, deep: 0.5, label: 'Between the wedges' });
   // ring C: nobody works here, because nobody is here
   const C = { ...LOOK.C, floorFn: plates, lamp: 9, spill: 1.2, label: 'Ring C' };
   room('cs', { ...C, lamps: xs([-7.9, -3.4, 0.9, 7.9], 5.3) });
@@ -43,10 +43,10 @@ export function build(b, L) {
   room('ce', { ...C, lamps: zs(7.9, [-0.6]) });
   room('deep', { ...LOOK.deep, tile: 0.95, depth: 0.55, plain: 'e', lamps: [[-0.1, -2.9]], lamp: 13, spill: 1.3, lampY: 3.9, glow: 1.6, deep: 1.5, label: 'C 11' });
 
-  const office = { deck: 'lino', dado: 1.25, spill: 0.9, ...LOOK.B };
-  room('guard', { ...office, plain: 'nws', lamps: [[19.4, -2.2], [20.8, -5.2]], lamp: 21, label: 'Guard room' }); // prettier-ignore
-  room('scullery', { ...office, plain: 'nesw', lamps: [[19.5, 4.4]], lamp: 18, label: 'Kettle' });
-  room('records', { ...office, plain: 'nesw', lamps: [[-19.5, -4.6], [-19.5, 1.4]], lamp: 21, label: 'Records' });
+  const office = { deck: 'lino', dado: 1.25, spill: 1.3, ...LOOK.B };
+  room('guard', { ...office, plain: 'nws', lamps: [[19.4, -2.2], [20.8, -5.2]], lamp: 13, label: 'Guard room' }); // prettier-ignore
+  room('scullery', { ...office, plain: 'nesw', lamps: [[19.5, 4.4]], lamp: 11, label: 'Kettle' });
+  room('records', { ...office, plain: 'nesw', lamps: [[-19.5, -4.6], [-19.5, 1.4]], lamp: 14, label: 'Records' });
   for (const [k, c] of Object.entries(CELLS))
     room(k, { x: [c.at - CELL.w / 2, c.at + CELL.w / 2], z: CELL.z, h: 2.7, deck: 'lino', tile: 0.6, depth: 0.25, lamps: k === 'asleep' ? 9 : [[c.at + 0.5, 17.2]], lamp: k === 'asleep' ? 1.2 : 5, spill: 0.4, label: c.n }); // prettier-ignore
 
@@ -77,7 +77,7 @@ export function build(b, L) {
   breachPoint(b, L, 'west', { cell: 'deep', at: [-5.6, 0, -5], ry: Math.PI / 2, shutter: false });
 
   const F = (L.F = {}); // frames and places the furniture hands on to whatever moves
-  for (const [cell, fn] of [['canteen', canteen], ['shaft', shaft], ['lobby', lobby], ['as', ringA], ['bs', ringB], ['cs', ringC], ['guard', guardRoom], ['scullery', scullery], ['records', records], ['deep', deepCell], ['as', littleCells]]) // prettier-ignore
+  for (const [cell, fn] of [['canteen', canteen], ['shaft', shaft], ['sill', windingPost], ['lobby', lobby], ['as', ringA], ['bs', ringB], ['cs', ringC], ['guard', guardRoom], ['scullery', scullery], ['records', records], ['deep', deepCell], ['as', littleCells]]) // prettier-ignore
     b.inCell(cell, () => fn(b, L, F));
   lights(b);
   marks(L);
@@ -121,7 +121,7 @@ function marks(L) {
   m('find', 18.1, -4.7, S);
   m('cell', 0, 5.6, N);
   m('choice', 0.4, -0.4, N);
-  m('out', 0, 1.2, S);
+  m('out', 0, 2.4, S);
   m('lobby', 0, 17.2, S);
   m('stand', 0, -0.4, N);
   m('sillmid', 0, 16.9, N);
@@ -157,6 +157,11 @@ function marks(L) {
   m('c3', 7.9, 0.4, N);
   m('trolley', 2.9, 4.3, N);
   m('e_sing', 9.5, 1.2, E);
+  m('b_ear', 13.3, 2.5, N);
+  m('sp_out', 0.2, 12.9, S);
+  m('sp_out2', -0.7, 12.7, S);
+  m('sp_w', -5.4, 12.2, N);
+  m('sp_w2', -7.2, 12.2, N);
   // hers. She has rehearsed where to stand
   m('h_in', 1.5, -2.4, S);
   m('h_near', 1.9, -3.2, 1.85);
@@ -185,6 +190,9 @@ function marks(L) {
   m('l_3', 5.2, 26.6, N);
   m('l_4', 2.6, 25.9, N);
   m('l_drum', 0.2, 30, N);
+  m('l_5', 6.4, 29.3, N);
+  m('l_n1', -2.6, 19.9, S);
+  m('l_n2', 2.6, 19.9, S);
   m('l_cobb', -1.7, 26.3, N);
   m('l_light', -2.7, 26.1, N);
   m('l_under', 0, 23.85, S);

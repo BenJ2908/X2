@@ -1,6 +1,6 @@
 // Everything in the Echo that moves or can be used. hang() puts it all there as it stands on Thursday evening and returns it as
 // L.w6: the beats, their skips and the tour only ever talk to this.
-import { Hinged } from '../../gfx/decks/works.js';
+import { Hinged, shutterLeaf } from '../../gfx/decks/works.js';
 import { telephone } from '../../gfx/decks/front.js';
 import { Mover } from '../../world/mover.js';
 import { Wheel } from '../../world/toys.js';
@@ -30,6 +30,7 @@ export function hang(S, L) {
   hers(S, L, W);
   records(S, L);
   lodgers(S, L, W);
+  threshold(S, L, W);
   custody(S, L, W);
   sergeant(L, W);
   W.north = new Breach(S, L, 'north', { front: FOAM });
@@ -52,6 +53,31 @@ function hatchLeaf(b) {
   b.box('brass', { at: [0.42, 0.52, 0.03], size: [0.05, 0.18, 0.04], bevel: 0.008 });
 }
 
+// ---- the threshold ---------------------------------------------------------------------------------------------------------------
+/** A shutter between the block and the lobby. It is up all day; on the way out it is down, and there is a wheel. */
+function threshold(S, L, W) {
+  const H = 2.68;
+  const at = [0, H - 0.04, 18.75];
+  const leaf = new Mover(L, {
+    at,
+    build: (b) => shutterLeaf(b, { w: 2.36, h: H, look: 'crib' }),
+    cols: [{ c: [0, H / 2, 0], h: [1.18, H / 2, 0.05] }],
+  });
+  W.wind = new Wheel(L, { at: [1.5, 1.2, 17.3], ry: E, r: 0.26, hold: 7, spokes: 5, tint: 0xb4402c, label: 'Wind it up', onTurn: (k) => W.lift(k) });
+  W.wind.use.off = true;
+  // a third of it is boots
+  W.lift = (k) => {
+    leaf.pos.y = (H - 0.04) * k;
+    leaf._place();
+  };
+  W.shutter = (down) => {
+    W.lift(down ? 0 : 1);
+    W.wind.use.off = !down;
+    if (down) W.wind.reset();
+  };
+  W.lift(1);
+}
+
 // ---- C 11 --------------------------------------------------------------------------------------------------------------------------
 function hers(S, L, W) {
   W.c11 = new Rolling(L, { ...C11, w: 1.24, h: 2.26 });
@@ -63,8 +89,8 @@ function hers(S, L, W) {
   W.choosing = (on) => (W.wheel.use.off = W.bellUse.off = !on);
   W.free = (now) => (now ? W.c11.set(1) : W.c11.to(1, 1.6));
   W.phone = new Mover(L, { at: [0.85, 1.08, 0.8], ry: Math.PI, build: (b) => telephone(b, { at: [0, 0, 0] }) });
-  W.soup = new Mover(L, { at: [3.4, 0.03, 4.72], ry: 0, build: (b) => trolley(b, { cloth: true, soup: true }), cols: [{ c: [0, 0.45, 0], h: [0.46, 0.45, 0.27] }] }); // prettier-ignore
-  W.under = addUse(L, { pos: [3.4, 0.7, 5], label: 'Look under the cloth', reach: 2, fn: () => S.toast('Your guns, in a tablecloth. A note: NOT YET. IT IS VERY QUIET IN THERE. O.', { sec: 6 }) }); // prettier-ignore
+  W.soup = new Mover(L, { at: [3.4, 0.03, 6.05], ry: Math.PI, build: (b) => trolley(b, { cloth: true, soup: true }), cols: [{ c: [0, 0.45, 0], h: [0.46, 0.45, 0.27] }] }); // prettier-ignore
+  W.under = addUse(L, { pos: [3.4, 0.7, 5.8], label: 'Look under the cloth', reach: 2, fn: () => S.toast('Your guns, in a tablecloth. A note: NOT YET. IT IS VERY QUIET IN THERE. O.', { sec: 6 }) }); // prettier-ignore
 }
 
 // ---- the sergeant ----------------------------------------------------------------------------------------------------------------
@@ -102,11 +128,17 @@ function custody(S, L, W) {
     to: 'hold',
     lines: T.custody,
     sound: 'door_foam',
-    dark: () => door.set(0),
+    tip: 'Stand still and they will take you, quite politely. Or run. Two corners, and they lose you.',
+    dark: () => {
+      door.set(0);
+      // there is no form, so one has to be made, and everybody who can spell is sent for
+      W.men?.cards.forEach((e, i) => !e.down && !e.dead && e.send({ at: { x: -20.2 + i * 1.5, y: 0, z: 1.1, yaw: 0 }, wait: 48, clip: 'look' }));
+    },
     held: async () => {
       await S.use({ at: [CELLS.hold.at - 0.25, 1.0, 14.6], label: 'Put your arm through the hatch', hold: 2.4, text: 'Do not put your arm through the hatch.', reach: 2.2, cone: 0.6, thru: true, sound: 'latch' }); // prettier-ignore
       S.sound('door_foam', { x: CELLS.hold.at, y: 1, z: 14.2 });
       void door.to(0.72, 1);
+      if (W.belt.root.visible) S.hint('The card table is empty. They have all gone to Records, to draw up a form for you.', 8);
     },
   });
 }

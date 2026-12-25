@@ -35,6 +35,8 @@
 // moves; trouble.js what goes wrong for whoever stands beside it; things.js hangs it all; people.js; the beats in wayin.js, hold.js (with siege.js), hook.js and close.js; visit.js the tour.
 import { makeShip } from '../gfx/ships.js';
 import { makeBackdrop } from '../gfx/backdrop.js';
+import { gunMaterial } from '../gfx/guns/rig.js';
+import { makeArms } from '../gfx/hands.js';
 import { build } from './w2/place.js';
 import { hang } from './w2/things.js';
 import { curtain, jam, lift } from './w2/wayin.js';
@@ -43,9 +45,15 @@ import { hook } from './w2/hook.js';
 import { close, sign } from './w2/close.js';
 import { tour } from './w2/visit.js';
 
-/** For G.warmers: the ships of the siege only come half way through the shift, and nobody should have to wait for them then. */
-const warm = (G, L) =>
-  L.id === 'w2' ? [makeShip(G, 'tender', { crew: false, fine: false, plume: false, outside: true, bd: L.backdrop }).root] : [];
+/** For G.warmers: what only comes half way through the shift, so that nobody has to wait for it then: the ships, and gloves on a lever. */
+function warm(G, L) {
+  if (L.id !== 'w2') return [];
+  const { mats } = G.engine;
+  return [
+    makeShip(G, 'tender', { crew: false, fine: false, plume: false, outside: true, bd: L.backdrop }).root,
+    makeArms(gunMaterial(mats, mats.actorUniforms())).mesh,
+  ];
+}
 
 export default {
   id: 'w2',

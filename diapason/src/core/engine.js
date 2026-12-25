@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Post } from '../gfx/post.js';
 import { MaterialLib } from '../gfx/materials.js';
+import { suit, tryCard } from './card.js';
 import { Pace } from './pace.js';
 import { clamp } from './util.js';
 
@@ -9,6 +10,7 @@ export const TIERS = {
   low: {
     name: 'low',
     dpr: 1,
+    most: 1.5, // so many times as sharp again if the card has time to spare and the screen has the pixels (core/pace.js)
     msaa: 0,
     fxaa: true,
     bloom: 3,
@@ -27,6 +29,7 @@ export const TIERS = {
   medium: {
     name: 'medium',
     dpr: 1.5,
+    most: 1.35,
     msaa: 0,
     fxaa: true,
     bloom: 4,
@@ -61,9 +64,11 @@ export const TIERS = {
     light: 'fine',
   },
 };
-/** Sensible starting tier for this machine. */
+/** A phone or a tablet, also when a keyboard with a touchpad is clipped to it. */
+const inHand = () => matchMedia?.('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac|iP/.test(navigator.platform));
+/** Sensible starting tier for a machine whose card will not say what it can do (core/card.js). */
 export function guessTier() {
-  const touch = matchMedia?.('(pointer: coarse)').matches,
+  const touch = inHand(),
     cores = navigator.hardwareConcurrency || 4,
     mem = navigator.deviceMemory || 4;
   if (touch) return cores >= 6 && mem >= 4 ? 'medium' : 'low';
@@ -71,10 +76,14 @@ export function guessTier() {
 }
 
 export class Engine {
-  constructor(canvas, tierName) {
+  /** tierName: one of TIERS, or 'auto': whatever suits this machine, but nothing grander than `able`. */
+  constructor(canvas, tierName, able = '') {
     this.canvas = canvas;
-    this.tier = TIERS[tierName] || TIERS.medium;
+    this.maxPixels = 2.6e6;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+    this.auto = tierName === 'auto';
+    const { name, start } = this.auto ? this._choose(able) : { name: tierName, start: 1 };
+    this.tier = TIERS[name] || TIERS.medium;
     this.renderer.autoClear = false;
     // asking after every shader whether it went well makes the page wait for each one: only where they are being written
     this.renderer.debug.checkShaderErrors = globalThis.checkShaders ?? /^(localhost|127\.)/.test(location.hostname);
@@ -93,7 +102,7 @@ export class Engine {
     this.vmCamera = new THREE.PerspectiveCamera(52, 1, 0.01, 10);
     this.vmVisible = false;
     this.backdrop = null; // { scene, camera, scale, origin } drawn first, at its own scale
-    this.scale = 1;
+    this.scale = start;
     this.adaptive = true;
     this.blind = false; // test runs that never look at the picture: skip what is only for the eye
     this.pace = new Pace(
@@ -103,9 +112,9 @@ export class Engine {
         this.resize();
       },
       () => this.onStrain?.(),
+      start,
     );
     this.lost = false;
-    this.maxPixels = 2.6e6;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true; // main.js puts up the notice
@@ -113,11 +122,32 @@ export class Engine {
     this.resize();
     this.post.prepare();
   }
+  /** Let the graphics card show what it can do (core/card.js), and choose the finish and the first sharpness by that. */
+  _choose(able) {
+    const here = /^(localhost|127\.)/.test(location.hostname);
+    const told = here && +(globalThis.card ?? new URLSearchParams(location.search).get('card') ?? 0); // for tests: pretend it said this
+    const t = performance.now();
+    const card = told || tryCard(this.renderer.getContext());
+    const took = performance.now() - t;
+    if (!told) this.renderer.resetState();
+    const touch = inHand();
+    // nearly the whole screen even if the window is small now, because it may not stay so
+    const area = Math.max((this.canvas.clientWidth || innerWidth) * (this.canvas.clientHeight || innerHeight), 0.75 * screen.width * screen.height, touch ? 0 : 1e6);
+    const view = { area, own: devicePixelRatio || 1, touch, mem: navigator.deviceMemory, cap: this.maxPixels };
+    const out = card ? suit(card, view, TIERS, able) : { name: able || guessTier(), start: 1 };
+    if (here) console.info(`Graphics card: ${card ? `${Math.round(card)} ${told ? '(told)' : `in ${Math.round(took)} ms`}` : 'will not say'}. ${out.name} at ${out.start}`);
+    return out;
+  }
   resize() {
     const w = Math.max(2, this.canvas.clientWidth || innerWidth),
       h = Math.max(2, this.canvas.clientHeight || innerHeight);
     // the limit first and the sharpness after it: the other way round, softening does nothing on a 4K or Retina screen
-    const dpr = Math.min(devicePixelRatio || 1, this.tier.dpr, Math.sqrt(this.maxPixels / (w * h))) * this.scale;
+    const most = Math.min(devicePixelRatio || 1, Math.sqrt(this.maxPixels / (w * h))),
+      asked = Math.min(most, this.tier.dpr);
+    const { pace } = this;
+    pace.most = Math.max(1, Math.min(this.tier.most || 1, most / asked));
+    if (this.scale > pace.most) this.scale = pace.scale = pace.most; // moved to a plainer screen
+    const dpr = asked * this.scale;
     const W = Math.max(2, Math.round(w * dpr)),
       H = Math.max(2, Math.round(h * dpr));
     this.cssW = w;

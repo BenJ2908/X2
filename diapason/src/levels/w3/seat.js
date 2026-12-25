@@ -2,7 +2,7 @@
 // player keeps the seat, the handles and the view, and only gets up when the story does.
 //
 //   await W.seat.play('moths', (name, info) => { … })     sits down first if nobody is sitting; resolves when the sky is empty
-//   await W.seat.up()                                     out of the seat, standing behind it
+//   await W.seat.up()                                     out of the seat, standing behind it at 'foot'
 export class Seat {
   constructor(S, L, W) {
     Object.assign(this, { S, L, W });
@@ -40,6 +40,12 @@ export class Seat {
   async up() {
     this.hear = null;
     if (!this.T) return;
+    // however far off somebody was when they sat down, there is one ladder: they get out at the foot of it, and whoever has
+    // come to meet them can be seen from there
+    const { pos, eye } = this.S.G.player;
+    const { x, y, z } = this.L.marks.get('foot');
+    eye.set(eye.x + x - pos.x, eye.y + y - pos.y, eye.z + z - pos.z);
+    pos.set(x, y, z);
     this.T.up();
     await this.over;
   }

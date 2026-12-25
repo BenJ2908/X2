@@ -128,10 +128,13 @@ export class Shutter extends LouvreBay {
   }
 }
 
-/** The deck is lit from outside. This keeps the lamps, the dust and the fog in step with how much of the wall is open. */
 /** How much of the deck's light is on, all shut and all open. The sun has not been told about the alarm. */
 const DAY = { green: [0.85, 1], amber: [1.2, 1.35], red: [1.35, 1.7] };
+/** An alarm turns every lamp in the ship towards red. In here most of the light is daylight, and that keeps its colour. */
+const COOL = { green: [1, 1, 1], amber: [0.95, 1.06, 1.22], red: [0.95, 1.25, 1.4] };
+const _c = new THREE.Color();
 
+/** The deck is lit from outside. This keeps the lamps, the dust and the fog in step with how much of the wall is open. */
 export class Daylight {
   constructor(L, shutters) {
     this.L = L;
@@ -139,6 +142,7 @@ export class Daylight {
     this.root = new THREE.Group();
     this.fog = L.scene.fog.color.clone();
     this.k = this.value;
+    this.cool = [...COOL.green];
     this.update(0);
     L.add(this);
   }
@@ -151,7 +155,11 @@ export class Daylight {
     const [shut, open] = DAY[L.alert] || DAY.green;
     const p = shut + (open - shut) * Math.pow(this.k, 0.75);
     L.setPower('deck', p);
-    if (!dt) L.cells.get('deck')._p = p;
+    const deck = L.cells.get('deck');
+    if (!dt) deck._p = p;
+    const c = COOL[L.alert] || COOL.green;
+    this.cool.forEach((v, i) => (this.cool[i] = dt ? damp(v, c[i], 5, dt) : c[i]));
+    if (dt) deck.u.uMain.value.multiply(_c.fromArray(this.cool)); // the level has just set it afresh
     L.scene.fog.color.copy(this.fog).multiplyScalar(0.3 + 0.7 * this.k);
   }
   dispose() {

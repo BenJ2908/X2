@@ -1,7 +1,7 @@
 // They dig in. The answer is overhead, and it has eleven payments left on it.
 import T from '../../story/lines/w2.js';
 import { teller } from '../../story/say.js';
-import { Fort, POSTS } from './fort.js';
+import { POSTS } from './fort.js';
 import { first, one, through } from './siege.js';
 import { FORT, LIP, RUN, UP } from './map.js';
 
@@ -13,7 +13,6 @@ export const hook = {
     S.G.weapons.stow(false);
     S.alert('red');
     S.music('tense');
-    W.fort = new Fort(L);
     await digIn(S, L, W);
     S.talk(T.hook);
     W.her.set('type');
@@ -48,7 +47,6 @@ export const hook = {
   skip(S, L) {
     const W = L.w2;
     W.slip();
-    W.fort = new Fort(L);
     W.crane.wreck?.((FORT.z - RUN.z0) / (RUN.z1 - RUN.z0));
   },
 };

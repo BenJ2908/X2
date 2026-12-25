@@ -96,7 +96,10 @@ function row(M, spec) {
     if (spec.sample) M.el.querySelector('.sample')?.style.setProperty('--sub', v || 1);
     if (spec.sample) M.el.querySelector('.sample')?.toggleAttribute('data-off', !v);
   };
-  return line(spec.name, spec.line, pick({ name: spec.name, options: spec.pick, value, set }), later);
+  // Auto says what it has chosen
+  const chosen = spec.key === 'quality' && value === 'auto' && G.engine.auto && spec.pick.find(([v]) => v === G.engine.tier.name);
+  const options = chosen ? spec.pick.map(([v, text]) => [v, v === 'auto' ? `${text} (${chosen[1]})` : text]) : spec.pick;
+  return line(spec.name, spec.line, pick({ name: spec.name, options, value, set }), later);
 }
 
 function fullRow(M, spec) {

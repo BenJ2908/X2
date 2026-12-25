@@ -93,7 +93,7 @@ async function paper(open) {
   campaign();
   Object.assign(G.save.data, { chapter: 6, unlocked: 6, scrip: 740 });
   open({ mode: (id, o) => G.runMode(id, o) });
-  await new Promise((ok) => setTimeout(ok, 300));
+  while (!G.menus.top) await new Promise((ok) => setTimeout(ok, 50));
 }
 
 const STATES = {
@@ -476,7 +476,9 @@ export const names = () => Object.keys(STATES);
 export async function show(name, over) {
   if (over) ROOMS.hall = ROOMS[over] || ROOMS.hall;
   await new Promise((r) => requestAnimationFrame(r));
-  return STATES[name]();
+  const note = await STATES[name]();
+  if (G.menus.top) wait(0.5); // for what a form sees to a moment later, such as "More below"
+  return note;
 }
 /** Run every one-off movement to its end, so a picture never catches one half way. */
 export function still() {

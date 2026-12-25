@@ -112,14 +112,15 @@ function ends(b) {
   mend(b);
   BAYS.forEach((x, i) => {
     louvreFrame(b, { at: [x, 0, BAY.z], w: BAY.w, h: BAY.h, blades: BAY.blades, n: i + 1 });
-    const color = i === 1 ? 0xffb488 : 0xffa27c;
-    b.light({ type: 'rect', at: [x, 10, -50.4], dir: [0, -0.12, 1], u: [1, 0, 0], w: 15, h: 18, color, power: 620, range: 105, clear: 2.2 });
+    // paler and cooler than the cloud it comes from, for everything else in here is brown, or red
+    const [color, power] = i === 1 ? [[0.84, 0.95, 1], 370] : [[0.93, 0.95, 0.9], 320];
+    b.light({ type: 'rect', at: [x, 10, -50.4], dir: [0, -0.12, 1], u: [1, 0, 0], w: 15, h: 18, color, power, range: 105, clear: 2.2 });
   });
   CRANKS.forEach(([x, z], i) => {
     crankStand(b, { at: [x, 0, z], n: i + 1, wheel: false });
     // a lamp on a stalk over each, so that they can be found from the other end of the deck
     b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.6, z - 0.5], [x, 3.6, z + 0.02]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
-    caged(b, { at: [x, 3.56, z - 0.02], power: 5, range: 8, glow: 14, color: 0xe2f1ff }); // seen from afar, and no brighter than that
+    caged(b, { at: [x, 3.56, z - 0.02], power: 13, range: 8, glow: 14, color: 0x7ff0ea }); // the one thing in a red hall that is not
   });
   // a corner to turn it in, between two screens, on the sides the weather comes from. The way in is from the side of the hull
   CRANKS.forEach(([x, z], i) => {

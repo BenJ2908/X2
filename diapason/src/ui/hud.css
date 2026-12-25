@@ -1,4 +1,8 @@
 /* On-screen information during play. Everything is sized in em from --fs, which hud.js sets from the window. */
+.hud,
+.touch {
+  --bar: max(11vh, 44px); /* each of the black bands of a scene: a finger must be able to hold what stands in it */
+}
 .hud {
   position: fixed;
   inset: 0;
@@ -984,6 +988,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
   max-width: 100%;
   font-size: calc(1em * var(--sub, 1) * var(--fit, 1));
 }
+.cap.faceless .cap-face {
+  display: none;
+}
 .cap-face {
   flex: none;
   position: relative;
@@ -1148,7 +1155,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   position: absolute;
   left: 0;
   right: 0;
-  height: 11vh;
+  height: var(--bar);
   background: var(--ink);
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1166,7 +1173,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .bar-skip {
   position: absolute;
   right: calc(var(--edge) + var(--sr));
-  bottom: calc(11vh * 0.5 + var(--sb) * 0.5);
+  bottom: calc(var(--bar) * 0.5 + var(--sb) * 0.5);
   transform: translateY(50%);
   display: flex;
   align-items: center;
@@ -1480,6 +1487,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud[data-lay='low'] .h-right {
   top: calc(4.6em + var(--st));
 }
+.hud[data-lay='low']:not(.bossed) .h-right {
+  width: calc(50% - 8em + var(--sr));
+}
 /* a boss needs the middle: the duty ticket is narrower and leaves its small print to the break card */
 .hud.bossed[data-lay='low'] .h-left {
   width: calc(50% - 11.2em);
@@ -1510,6 +1520,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud.slim[data-lay='low'] .h-left {
   top: calc(3.9em + var(--st));
   width: calc(50% - 3.6em);
+}
+/* one piece of small print at a time */
+.hud:is([data-lay='low'], [data-lay='tall']):has(.h-hint:not([hidden])) .duty-n {
+  display: none;
 }
 /* there is height for one paper: a notice lies on top of the duty ticket while it is up */
 .hud.slim[data-lay='low']:has(.h-hint:not([hidden])) .h-duty {
@@ -1575,7 +1589,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(9.8em + var(--gr, 0) * 3.07em + var(--st));
+  top: calc(7.5em + var(--st));
   bottom: calc(50% + 6.2em);
   display: flex;
   flex-flow: column wrap;
@@ -1583,15 +1597,23 @@ html[data-state='dead'] .hud > :not(.h-under) {
   gap: 0.45em 0;
   overflow: hidden;
 }
+/* past the dial, and past the gauges under it */
 .hud[data-lay='tall'] .h-cols::before {
   content: '';
   width: 100%;
+  height: calc(1.85em + var(--gr, 0) * 3.07em);
+}
+.hud.bossed[data-lay='tall'] .h-cols::before {
+  height: calc(5.85em + var(--gr, 0) * 3.07em);
 }
 .hud.hands[data-lay='tall'] .h-cols {
   top: calc(3.6em + var(--gr, 0) * 3.07em + var(--st)); /* no dial to clear */
 }
-.hud.bossed[data-lay='tall'] .h-cols {
-  padding-top: 4em;
+.hud.hands[data-lay='tall'] .h-cols::before {
+  height: 0;
+}
+.hud.hands.bossed[data-lay='tall'] .h-cols::before {
+  height: 4em;
 }
 .hud[data-lay='tall'] :is(.h-left, .h-right, .h-toasts) {
   display: contents;
@@ -1605,15 +1627,18 @@ html[data-state='dead'] .hud > :not(.h-under) {
   max-width: calc(100% - var(--edge) * 2);
   margin-right: calc(var(--edge) + var(--sr));
 }
+/* the corner between the dial and the rounds is free; with hands on something else it stands first in the column */
 .hud[data-lay='tall'] .h-timer {
   order: -1;
+}
+.hud[data-lay='tall']:not(.hands) .h-timer {
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 .hud[data-lay='tall'] .card {
   max-width: none;
   padding: 0.5em 1em 0.6em 1.1em;
-}
-.hud[data-lay='tall']:has(.h-hint:not([hidden])) .duty-n {
-  display: none; /* one piece of small print at a time */
 }
 .hud[data-lay='tall'] .h-prompt {
   top: auto;
@@ -1626,7 +1651,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   visibility: hidden;
 }
 .hud[data-lay='tall'] .h-talk {
-  top: calc(50% + 2em);
+  top: calc(50% + 2.45em);
   bottom: calc(clamp(48px, 13.4vw, 76px) * 4 + 1vh + 0.6em + var(--sb)); /* over the top row of thumbs, see touch.css */
   width: calc(100% - 1.6em);
 }
@@ -1634,7 +1659,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
 /* ---- a scene, and a question: everything else steps aside ---- */
 .hud.scene[data-lay] .h-talk {
   top: 40%;
-  bottom: calc(11vh + 0.8em);
+  bottom: calc(var(--bar) + 0.8em);
   width: min(46em, calc(100% - 2em));
 }
 .hud.asking[data-lay] .h-talk {
@@ -1654,10 +1679,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
   top: calc(0.7em + var(--st));
 }
 .hud.asking[data-lay='tall'] .h-cols {
-  top: calc(3.6em + var(--st));
+  top: calc(10px + 48px + 0.4em + var(--st)); /* under the break button */
 }
 .hud.asking[data-lay='tall'] .h-talk {
-  top: calc(6.6em + var(--st));
+  top: calc(10px + 48px + 3.2em + var(--st));
 }
 
 @media (prefers-reduced-motion: reduce) {

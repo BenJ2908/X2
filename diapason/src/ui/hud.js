@@ -152,6 +152,10 @@ export class Hud {
   }
   objective(text, note) {
     this.duty.set(text, note);
+    this._papers();
+  }
+  /** The papers are longer or shorter now, and markers at the edge go round them. */
+  _papers() {
     this.marks.corners = this._corners(this.el.dataset.lay, this.G.input.device === 'touch', innerWidth, innerHeight);
   }
   /** fn returns a point in the world. o: { icon, label, kind: goal|use|fight|item|ally|danger, compass } */
@@ -175,6 +179,7 @@ export class Hud {
   }
   hint(text, sec) {
     this.tip.set(text, sec);
+    this._papers();
   }
   /** angle: radians, 0 ahead, positive to the left; null when it came from nowhere in particular. amt 0..1 */
   hurt(angle, amt = 1) {

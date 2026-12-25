@@ -71,7 +71,7 @@ export function lobby(b, L, F) {
   // four stout piers hold the station off
   for (const [px, pz] of [[-4.6, 23.4], [4.6, 23.4], [-4.6, 28.4], [4.6, 28.6]]) pier(b, px, pz, 4.3); // prettier-ignore
   for (const [px, pz, ry] of [[-6.6, 25.6, W], [6.9, 25.8, E]]) bench(b, { at: [px, 0, pz], ry, w: 2.2 });
-  for (const [px, pz, w] of [[-2.1, 28.7, 1.7], [2.2, 27.9, 1.5]]) counterBox(b, px, pz, w);
+  for (const [px, pz, w] of [[-2.1, 28.7, 1.7], [2.2, 27.9, 1.5], [-3.2, 22, 1.7], [3.4, 22, 1.7]]) counterBox(b, px, pz, w);
   filingCabinet(b, { at: [7.96, 0, 21.4], ry: E, drawers: 4, label: 'LOST SOUNDS' });
   filingCabinet(b, { at: [7.96, 0, 22.05], ry: E, drawers: 4, open: 1, label: 'FOUND' });
   corkBoard(b, { at: [x[0] + 0.03, 1.5, 24.2], ry: W, w: 1.6, h: 1, seed: 12 });
@@ -209,6 +209,13 @@ export function records(b, L, F) {
 }
 
 // ---- hers ----------------------------------------------------------------------------------------------------------------------------
+/** What the shutter's wheel is bolted to. */
+export function windingPost(b) {
+  box(b, 'enamel', [1.6, 0, 17.3], [0.12, 1.62, 0.66], { tint: 'soot' });
+  box(b, 'enamel', [1.53, 0.86, 17.3], [0.03, 0.7, 0.6], { tint: 'cream' });
+  b.wall({ at: [1.6, 0.8, 17.3], size: [0.2, 1.62, 0.66] });
+}
+
 /** A white room, a red floor, and one wall that has been written on for six years. The chair looks at the wall. */
 export function deepCell(b, L, F) {
   const { x, z } = ROOMS.deep;
@@ -245,7 +252,7 @@ export function deepCell(b, L, F) {
   // folded napkins, six years of them, in order
   for (let i = 0; i < 9; i++) box(b, 'cloth', [2.45, 0.02 + i * 0.022, z[0] + 0.85], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
 }
-const RED = 0xb4402c;
+const RED = 0xa63b2b;
 const WHITE = 0xfff1de;
 
 export function littleCells(b, L, F) {

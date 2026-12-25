@@ -22,7 +22,7 @@ export class Follower {
     this.side = o.side ?? (chance(0.5) ? 1 : -1);
     this.t = 0;
     this.noWay = 0;
-    this.lost = 0;
+    this.lost = this.pinned = 0;
     this.off = false; // on the way back to the player's side
   }
   step(dt) {
@@ -81,7 +81,11 @@ export class Follower {
   /** Hopelessly behind, with nobody looking at either end: walk on from the wings. */
   _lost(dt, d, up) {
     const { n } = this;
-    const bad = d > 24 || this.noWay > 2 || (up > 5 && d > 9);
+    const still = Math.hypot(n.pos.x - this.x, n.pos.z - this.z) < 0.06; // walking on the spot against a tea trolley
+    this.pinned = still && d > this.far ? this.pinned + dt : 0;
+    this.x = n.pos.x;
+    this.z = n.pos.z;
+    const bad = d > 24 || this.noWay > 2 || this.pinned > 2 || (up > 5 && d > 9);
     this.lost = bad ? this.lost + dt : 0;
     if (this.lost < 1.5 || !unseen(n.G, n.pos)) return;
     const w = wings(n.G, 4, 11);

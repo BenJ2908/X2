@@ -1,5 +1,6 @@
 // The third beat: two and three, out on the flat, and somebody else's shift going the other way.
 import T from '../../story/lines/w4.js';
+import { dawdle } from './slow.js';
 
 export const plain = {
   id: 'plain',
@@ -14,9 +15,8 @@ export const plain = {
       ['hush', 'p-c', { alert: false, chat: true }],
       ['hush', 'p-b', { alert: false }],
     ]);
-    await S.until(() => near(P, L.marks.get('mine2'), 26) || S.alive('two') < 3);
-    S.nag(T.plain_idle, 40);
     const two = W.mines.deal(1, { text: 'Find the second mine.' });
+    dawdle(S, T.plain_idle, 32);
     fight(S, 'two');
     await two;
     await quiet;
@@ -30,6 +30,7 @@ export const plain = {
       ['tick', 'q-d', { alert: false }],
     ]);
     const three = W.mines.deal(2, { text: 'Find the third mine.' });
+    dawdle(S, T.plain_idle.slice(1), 40);
     fight(S, 'three');
     S.until(() => near(P, L.marks.get('plate'), 9)).then(() => S.talk(T.plain_plate));
     await three;
@@ -46,9 +47,11 @@ const near = (P, m, r) => Math.hypot(P.pos.x - m.x, P.pos.z - m.z) < r;
 function fight(S, g) {
   const on = () => (S.groups.get(g) || []).some((e) => !e.down && !e.dead && e.state === 'fighting');
   let was = null;
+  const here = () => S.beat === 'plain';
   S.until(() => {
+    if (!here()) return true;
     const now = on() ? 'fight' : 'suit';
     if (now !== was) S.music((was = now));
     return !S.alive(g);
-  }).then(() => S.music('suit'));
+  }).then(() => here() && S.music('suit'));
 }

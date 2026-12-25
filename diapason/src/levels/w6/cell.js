@@ -166,12 +166,16 @@ export const choice = {
     D.choosing(true);
     const bot = data.path === 'loyal' ? D.bell : D.wheel.use.pos;
     quietly(S, bot);
+    S.G.hud.marker('door', () => D.wheel.use.pos, { kind: 'goal', label: 'The door' });
+    S.G.hud.marker('bell', () => D.bell, { kind: 'goal', label: 'Captain Stroud' });
+    S.hint('Two ways to finish this. The wheel opens the cell. The telephone rings Captain Stroud.', 10);
     S.nag(T.cell_idle, 17);
     const path = await new Promise((ok) => {
       D.wheel.o.onDone = () => ok('dissent');
       D.ring = () => ok('loyal');
     });
     D.choosing(false);
+    for (const id of ['door', 'bell']) S.G.hud.marker(id, null);
     S.done();
     hushHud(S, false);
     data.path = path;

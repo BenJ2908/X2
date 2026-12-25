@@ -25,7 +25,9 @@ export const back = {
       ['hush', 'h-b', { alert: false }],
       ['tick', 'h-c', { alert: false }],
     ]);
-    S.talk(T.back);
+    // a light to run to, and she says so
+    W.lamp.show();
+    S.talk(T.back).then(() => clock.left > 43 && S.talk(T.back_lamp));
     S.objective('Get back to the lock.', 'inside', { up: 1.6 });
     const clock = S.timer('THE WAVE', CLOCK);
     const at = (sec, lines) => S.until(() => clock.left < sec || !clock.on).then(() => clock.on && S.talk(lines));
@@ -45,6 +47,7 @@ export const back = {
     S.sound('shutter_big', { x: 0, y: LOCK.F + 1, z: LOCK.z });
     await W.outer.to(0, 0.7);
     await over(S, W, P);
+    W.lamp.show(false);
     S.G.audio?.mix?.('play');
     W.suit.wear(false);
     S.alert('green');
