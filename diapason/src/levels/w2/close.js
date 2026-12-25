@@ -159,9 +159,9 @@ function spill(S, W) {
   e.hurt({ dmg: 9999, kind: 'blast', dir: { x: 0.25, y: 0.35, z: 0.9 }, push: 7, from: { x: 0, y: 1, z: -36 }, part: 'body' });
   W.last = { e, on: 1 };
   let t = 0;
-  S.until(() => {
+  S.until((dt = 1 / 60) => {
     const u = e.body?.u?.uGlow;
-    if (!u || (t += 1 / 60) < 1) return !u;
+    if (!u || (t += dt) < 1) return !u;
     // like a wireless with a loose valve
     const k = W.last.on;
     u.value = k * (0.75 + 0.2 * Math.sin(t * 7) + (Math.sin(t * 31) > 0.93 ? -0.5 : 0));

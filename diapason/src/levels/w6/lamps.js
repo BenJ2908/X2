@@ -37,7 +37,7 @@ export function over(b, { at, ry, n, power = 5 }) {
 }
 
 /** Whatever is green leads out. at = [x, y, z] on a wall. */
-export function wayOut(b, { at, ry, text = 'WAY OUT', power = 4 }) {
+export function wayOut(b, { at, ry, text = 'WAY OUT', power = 2.2 }) {
   b.at({ x: at[0], y: at[1], z: at[2], ry }, () => {
     b.box('enamel', { at: [0, 0, 0.05], size: [0.74, 0.25, 0.1], tint: 'soot', bevel: 0.012 });
     b.glow('box', { at: [0, 0.03, 0.103], size: [0.66, 0.045, 0.012], tint: GREEN, power: 5 });

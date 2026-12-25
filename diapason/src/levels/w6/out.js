@@ -39,6 +39,7 @@ export const out = {
     const she = her(S, L, 'h_near');
     D.free(false);
     D.doors.east.locked = D.doors.spoke.locked = true;
+    if (!L.F.wound) D.lift(0); // let down while nobody is there to see it, so that nobody strolls into the lobby early
     D.awake = [];
     S.G.combat.setHostile('verger', 'player', true);
     she.follow(true, NEAR);
@@ -310,15 +311,17 @@ export const lobby = {
 /** The shutter has been let down. It goes up as slowly as you turn it, boots first. */
 async function windUp(S, L) {
   const D = L.w6;
-  if (L.F.wound) return; // a restart keeps the building, and it has been wound up once
+  const P = S.G.player;
+  const through = () => P.pos.z > 18.9; // on the far side of it, however they did that: the wheel is no use to them there
+  if (L.F.wound || through()) return D.shutter(false); // a restart keeps the building, and it has been wound up once
   L.F.wound = true;
   D.shutter(true);
-  S.sound('door_heavy', { x: 0, y: 1, z: 18.7 });
   S.objective(WALK, D.wind.use.pos, { kind: 'use' });
   const talk = S.until(() => D.wind.k > 0.12).then(() => S.talk(T.out_shutter));
-  await S.until(() => D.wind.done);
+  await S.until(() => D.wind.done || through());
+  D.shutter(false);
   S.done();
-  await talk;
+  if (D.wind.done) await talk;
 }
 /** The telephone rings, she answers it, and they send some help. Whoever was left awake on the way comes in at the back. */
 async function secondWave(S, L, front) {

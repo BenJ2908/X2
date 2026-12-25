@@ -1,5 +1,5 @@
 // Written by tools/faces.mjs: who is where on faces.jpg, counted along the rows, by look and seed.
-export const FROM = '4d96b55c56';
+export const FROM = '2abb58816a';
 export const COLS = 6;
 export const FACES = {
   'dunnock|0': 0, // dunnock

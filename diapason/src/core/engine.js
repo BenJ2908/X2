@@ -64,6 +64,7 @@ export const TIERS = {
     light: 'fine',
   },
 };
+const ASK = true; // whether 'auto' asks the graphics card (core/card.js). false: the old guess by cores, here below
 /** A phone or a tablet, also when a keyboard with a touchpad is clipped to it. */
 const inHand = () => matchMedia?.('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac|iP/.test(navigator.platform));
 /** Sensible starting tier for a machine whose card will not say what it can do (core/card.js). */
@@ -125,9 +126,11 @@ export class Engine {
   /** Let the graphics card show what it can do (core/card.js), and choose the finish and the first sharpness by that. */
   _choose(able) {
     const here = /^(localhost|127\.)/.test(location.hostname);
-    const told = here && +(globalThis.card ?? new URLSearchParams(location.search).get('card') ?? 0); // for tests: pretend it said this
+    // for tests: ?card=450 pretends that it said this, ?card=try asks it even where the processor draws
+    const word = here && (globalThis.card ?? new URLSearchParams(location.search).get('card'));
+    const told = +word || 0;
     const t = performance.now();
-    const card = told || tryCard(this.renderer.getContext());
+    const card = told || (ASK && tryCard(this.renderer.getContext(), word === 'try'));
     const took = performance.now() - t;
     if (!told) this.renderer.resetState();
     const touch = inHand();
@@ -135,7 +138,7 @@ export class Engine {
     const area = Math.max((this.canvas.clientWidth || innerWidth) * (this.canvas.clientHeight || innerHeight), 0.75 * screen.width * screen.height, touch ? 0 : 1e6);
     const view = { area, own: devicePixelRatio || 1, touch, mem: navigator.deviceMemory, cap: this.maxPixels };
     const out = card ? suit(card, view, TIERS, able) : { name: able || guessTier(), start: 1 };
-    if (here) console.info(`Graphics card: ${card ? `${Math.round(card)} ${told ? '(told)' : `in ${Math.round(took)} ms`}` : 'will not say'}. ${out.name} at ${out.start}`);
+    if (here) console.info(`Graphics card: ${told ? `${told} (told)` : `${card ? Math.round(card) : 'will not say'} after ${Math.round(took)} ms`}. ${out.name} at ${out.start}`);
     return out;
   }
   resize() {

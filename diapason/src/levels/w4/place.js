@@ -286,6 +286,6 @@ function windScreen(b) {
   b.box('enamel', { at: [x - 0.017, y + h * 0.82, 0], size: [0.004, 0.07, d - 0.06], tint: 'cream', bevel: 0 });
   b.box('brass', { at: [x, y + h, 0], size: [0.055, 0.03, d + 0.02], bevel: 0.01 });
   for (const z of [-d / 2, -d / 6, d / 6, d / 2]) b.box('iron', { at: [x - 0.03, y, z], size: [0.04, h, 0.05], tint: 'soot', bevel: 0.008 });
-  sign(b, 'WIND SCREEN\nIF IN DOUBT, GET DOWN BEHIND IT', { at: [x - 0.022, y + 0.5, -0.95], ry: -Math.PI / 2, h: 0.24, w: 0.95, style: 'plate' });
+  sign(b, 'WIND SCREEN\nIF IN DOUBT, GET DOWN BEHIND IT', { at: [x - 0.022, y + 0.5, 0], ry: -Math.PI / 2, h: 0.24, w: 0.95, style: 'plate' });
   b.wall({ at: [x, y, 0], size: [0.09, h + 0.04, d], noBake: true });
 }

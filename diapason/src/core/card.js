@@ -2,10 +2,11 @@
 // may draw slower than a phone. So before anything else is made the card gets a piece of wall to draw, and how long it takes
 // decides the finish, and the sharpness of the first picture. From there core/pace.js follows the machine.
 //
-//   tryCard(gl)                      thousands of wall pixels in a millisecond, after a tenth of a second; 0: it will not say
+//   tryCard(gl, anyway)              thousands of wall pixels in a millisecond, after a tenth of a second; 0: it will not say
 //   suit(card, screen, tiers, able)  -> { name, start, ms }: the finish that suits it, and the sharpness to begin with
 const SIDE = 256; // of the picture it draws for us, in pixels
 const LONG = 12; // milliseconds a run has to take before it is believed: some clocks only count whole ones
+const LIMIT = 115; // milliseconds: nothing is begun that would end after this, for somebody is waiting for the page
 
 const FLAT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p*.5 + .5; gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -26,8 +27,14 @@ void main(){
   sum += mix(g.rgb, h.rgb, r)*base*(.5 + .5*j.x); o = vec4(sum*.004 + .004, 1.0);
 }`;
 
-export function tryCard(gl) {
+export function tryCard(gl, anyway = false) {
+  // where the processor draws there is nothing to find out, and making the shader alone would take too long
+  const who = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = `${gl.getParameter(gl.RENDERER)} ${who ? gl.getParameter(who.UNMASKED_RENDERER_WEBGL) : ''}`;
+  if (!anyway && /swiftshader|llvmpipe|softpipe|basic render/i.test(name)) return 4;
   const t0 = performance.now();
+  const spent = () => performance.now() - t0;
+  let late = false;
   const bin = []; // how to be rid of it all again
   const keep = (what, away) => (bin.push(() => gl[away](what)), what);
   const sheet = (data) => {
@@ -47,8 +54,14 @@ export function tryCard(gl) {
       gl.attachShader(q, s);
     }
     gl.bindAttribLocation(q, 0, 'p');
+    const ask = gl.getExtension('KHR_parallel_shader_compile'); // has to be there before the linking, or it does not count
     gl.linkProgram(q);
-    if (!gl.getProgramParameter(q, gl.LINK_STATUS)) return 0;
+    if (ask) {
+      gl.flush();
+      // some drivers think about a shader for a long time: then there is no trial, and nobody waits for the rest of it either
+      while (!gl.getProgramParameter(q, ask.COMPLETION_STATUS_KHR)) if ((late = spent() > 0.75 * LIMIT)) return 0;
+    }
+    if (!gl.getProgramParameter(q, gl.LINK_STATUS) || spent() > LIMIT) return 0;
     const paper = sheet(null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, keep(gl.createFramebuffer(), 'deleteFramebuffer'));
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, paper, 0);
@@ -79,14 +92,15 @@ export function tryCard(gl) {
     gl.scissor(0, 0, 8, 8);
     run(1); // the shader is only finished when it is first used: that is not to count
     gl.disable(gl.SCISSOR_TEST);
+    if (spent() > LIMIT) return 0;
     let n = 1;
     let ms = run(n);
-    while (ms < LONG && n < 8192) ms = run((n *= ms < LONG / 4 ? 4 : 2));
+    for (let more; ms < LONG && n < 8192 && spent() + ms * (more = ms < LONG / 4 ? 4 : 2) < LIMIT; ) ms = run((n *= more));
     // a card is half asleep when a page opens, and there may be others at work on it: the best of a few
     let best = ms;
     let sum = ms;
     let k = 1;
-    for (; k < 7 && ms < 40 && performance.now() - t0 < 80; k++) {
+    for (; k < 7 && spent() + ms < 0.7 * LIMIT; k++) {
       ms = run(n);
       best = Math.min(best, ms);
       sum += ms;
@@ -97,26 +111,31 @@ export function tryCard(gl) {
     console.warn('The graphics card could not be tried:', e);
     return 0;
   } finally {
-    for (const f of bin.reverse()) f();
+    const empty = () => bin.reverse().forEach((f) => f());
+    if (late) setTimeout(empty, 9000);
+    else empty();
   }
 }
 
 // THE RECKONING, short enough to be put right with one real measurement (on localhost the console says what was found).
-// A wall in Watch 1 takes 10 reads and about 1500 sums a pixel, and the trial draws just that. A whole picture costs WORK walls
-// for every pixel it has: what lies behind other things, glass, people and the city outside are in it, and so is the bloom. Then
+// A wall in Watch 1 takes 10 reads and about 1500 sums a pixel, and the trial draws just that. A whole picture costs WORK walls for
+// every pixel it has, with everything that lies behind other things, the city outside and the bloom: timed against the trial on a
+// machine that draws both without a card, the average of twelve views in Watch 1. The worst of them cost half as much again. Then
 //   milliseconds = WORK x thousands of pixels / card
-// and it is given ALLOW of them, so that a bad corner still makes sixty a second. What the trial should find, going by published
-// speeds: UHD 620 110, Iris Xe 480, GTX 1050 530, M1 1100, RTX 3060 3000; A12 210, A14 340, A15 450, A17 600; Adreno 610 50,
-// 650 230, 740 470; Mali G78 220. In doubt the plainer finish is taken: the pace makes up for it.
-const WORK = { low: 1.7, medium: 1.9, high: 2.7 };
-const ALLOW = { desk: 10, hand: 8 }; // phones get hot, and slow
+// and an average view may take ALLOW of them. A finish is only chosen if that leaves it LEAST of the sharpness it asks for.
+// What the trial should find, going by published speeds: UHD 620 110, Iris Xe 480, GTX 1050 530, M1 1000, M2 1400, RTX 3060 3000;
+// A12 210, A13 270, A14 340, A15 450, A17 600; Adreno 610 50, 650 230, 740 470; Mali G78 220. In doubt the plainer finish is
+// taken: the pace makes up for it.
+const WORK = { low: 3.8, medium: 4, high: 5.8 };
+const ALLOW = { desk: 12, hand: 10 }; // phones get hot, and slow
+const LEAST = { desk: { high: 1, medium: 0.7 }, hand: { high: 1, medium: 0.85 } };
 
 /**
  * screen: { area: in CSS pixels, own: its pixels to one of those, touch, mem: gigabytes, cap: more than so many pixels are never
  * drawn }. tiers: from core/engine.js. able: nothing grander than this one.
  */
 export function suit(card, { area, own = 1, touch = false, mem = 8, cap = 2.6e6 }, tiers, able = '') {
-  const allow = touch ? ALLOW.hand : ALLOW.desk;
+  const where = touch ? 'hand' : 'desk';
   const all = ['high', 'medium', 'low'];
   // the grandest wants two thirds of a gigabyte for itself: a phone would close the page
   let i = touch && mem < 4 ? 2 : touch || mem < 4 ? 1 : 0;
@@ -126,9 +145,9 @@ export function suit(card, { area, own = 1, touch = false, mem = 8, cap = 2.6e6 
     const room = Math.min(own, Math.sqrt(cap / area));
     const asked = Math.min(room, dpr);
     const ms = (WORK[all[i]] * area * asked * asked) / 1000 / card;
-    if (ms > allow && i < 2) continue;
-    // the first picture may be a little bolder than that: the pace takes sharpness away in seconds, and gives it back slowly
-    const start = Math.min(Math.floor(Math.sqrt((allow * 1.25) / ms) * 20) / 20, able ? 1 : most, room / asked);
+    const sharp = Math.sqrt(ALLOW[where] / ms);
+    if (sharp < LEAST[where][all[i]]) continue; // there is no least for the plainest
+    const start = Math.min(Math.floor(sharp * 20) / 20, able ? 1 : most, room / asked);
     return { name: all[i], ms, start: Math.max(0.5, Math.round(start * 100) / 100) };
   }
 }

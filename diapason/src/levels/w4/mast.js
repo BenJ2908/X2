@@ -2,7 +2,7 @@
 import T from '../../story/lines/w4.js';
 import { teller } from '../../story/say.js';
 import { addUse } from '../../world/script.js';
-import { DECK, climb, ground, landing } from './map.js';
+import { DECK, MAST_AT, climb, ground, landing } from './map.js';
 import { dawdle } from './slow.js';
 
 const SNIPERS = ['fin1b', 'fin2a', 'fin4a', 'fin5b'];
@@ -91,15 +91,20 @@ function box(S, L, W, rack) {
   });
   S.until(() => !S.alive('radiators') || !W.rounds()).then(() => S.alive('radiators') && S.hint('There are more rounds on the rack', 7));
 }
-/** To the foot of the stairs, and then up them one landing at a time. */
+/**
+ * To the foot of the stairs, and then up them one landing at a time. Whoever has slipped past them stands on the plates under the first
+ * landing, with the marker straight overhead: back to the foot. Whoever got onto them from the side is on them all the same.
+ */
 function way(P, L) {
   const foot = L.marks.get('mastfoot');
   let on = false;
   let k = 0;
   const at = () => {
-    const d = Math.hypot(P.pos.x - foot.x, P.pos.z - foot.z);
-    if (d < 1.1) on = true;
-    else if (d > 7 && P.pos.y < ground(P.pos.x, P.pos.z) + 1.5) on = false;
+    const { x, y, z } = P.pos;
+    const d = Math.hypot(x - foot.x, z - foot.z);
+    const high = y > ground(x, z) + 1.2 && Math.max(Math.abs(x - MAST_AT.x), Math.abs(z - MAST_AT.z)) < 4.2;
+    if (d < 1.1 || high) on = true;
+    else if (d > 4.2) on = false; // the stairs are 2.2 m up by then
     if (!on) return foot;
     if (P.pos.y > DECK - 0.4) return L.marks.get('deck');
     return landing((k = climb(P.pos, k)));

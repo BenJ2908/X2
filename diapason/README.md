@@ -37,7 +37,8 @@ picture quality; it also turns itself down when it has to.
 | Change gun | 1 to 5, Q, wheel | Y |
 | Pause | Esc or P | Start |
 
-On a touch screen the controls are drawn on the glass. All keys can be changed in Settings.
+On a touch screen the controls are drawn on the glass. All keys can be changed in Settings, and so can whether you hold the button
+to aim or to crouch, or press it once (once is easier on a trackpad).
 
 Progress is kept in the browser. **Visitor's pass**, on the title screen, opens every deck for a walk round without any fighting.
 
