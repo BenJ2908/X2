@@ -3,7 +3,7 @@ import T from '../../story/lines/w2.js';
 import { teller } from '../../story/say.js';
 import { Fort, POSTS } from './fort.js';
 import { STUCK } from './hold.js';
-import { FORT, RUN } from './map.js';
+import { FORT, RUN, UP } from './map.js';
 
 export const hook = {
   id: 'hook',
@@ -18,9 +18,15 @@ export const hook = {
     S.talk(T.hook);
     W.her.set('type');
     S.nag(T.hook_idle, 26);
-    await S.reach('booth', { text: 'Get up to the booth. Drop the cutter on them.', r: 2.2 });
-    S.objective('Get up to the booth. Drop the cutter on them.', 'booth');
-    S.talk(T.hook_booth);
+    const P = S.G.player;
+    const b = L.marks.get('booth');
+    let up = false;
+    S.until(() => up || (P.pos.y > UP - 0.5 && Math.hypot(P.pos.x - b.x, P.pos.z - b.z) < 5)).then(() => S.talk(T.hook_booth));
+    await S.use({
+      at: { x: b.x - 1.25, y: b.y + 1.05, z: b.z }, label: 'Take the crane', text: 'Get up to the booth. Drop the cutter on them.', reach: 2.4, cone: 0.3,
+    }); // prettier-ignore
+    up = true;
+    S.objective('Drop the cutter on them.', null);
     const miss = teller(S, T.hook_miss);
     const idle = teller(S, T.hook_idle);
     await S.mode('crane', {

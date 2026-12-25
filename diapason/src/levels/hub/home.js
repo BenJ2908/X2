@@ -23,15 +23,15 @@ async function wake(S, L) {
   if (said) S.talk(said);
 }
 /**
- * Home again on the same day: from a job off the duty board, from looking round another deck, or because the lift went to one
- * that is not open. You step out of the lift, and nobody plays you the evening twice.
+ * Home again on the same day (from a job off the duty board, from looking round another deck, or because the lift went to one that
+ * is not open), and visitors: you step out of the lift, and nobody plays you the evening twice. Called before anything is seen.
  */
-function back(S, L) {
+export function outOfTheLift(S, L) {
   const { door } = L.F.lifts[1];
   S.G.player.spawn({ x: door.x, y: 0, z: -1.45, yaw: 0 });
   L.H.lifts.arrive();
-  if (L.who.fipple && !L.who.fipple.asleep) L.who.fipple.warp({ x: door.x + 0.5, y: 0, z: -1.1, yaw: 0 });
-  S.fade(0, 0.7);
+  const { fipple } = L.who;
+  if (fipple?.follower) fipple.warp({ x: door.x + 0.75, y: 0, z: -2.9, yaw: 0.6 });
 }
 
 export const home = {
@@ -42,7 +42,7 @@ export const home = {
     const { n, next } = L.tonight;
     const F = L.F;
     const again = L.heard.has('woke');
-    if (again) back(S, L);
+    if (again) S.fade(0, 0.7);
     else {
       L.heard.add('woke');
       await wake(S, L);

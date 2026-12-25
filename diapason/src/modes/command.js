@@ -525,11 +525,10 @@ class Command {
       const up = (I.hit(pad ? 'up' : 'fwd') ? 1 : 0) - (I.hit(pad ? 'lamp' : 'back') ? 1 : 0);
       if (up) p.off += up;
       if (on) p.v = clamp(desk.value(on) + p.off, 0, 12);
-      if (cur.down) {
-        const n = Math.round(p.v);
-        if (n !== b.wind[p.k]) b.give(p.k, n);
-        return;
-      }
+      // on the frame it is let go as well: a finger often moves and lifts within one
+      const n = Math.round(p.v);
+      if (n !== b.wind[p.k]) b.give(p.k, n);
+      if (cur.down) return;
       if (cur.steered) {
         const s = cur.project(desk.knob[p.k]);
         [cur.x, cur.y] = [s.x, s.y];

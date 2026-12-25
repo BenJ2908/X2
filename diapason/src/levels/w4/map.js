@@ -92,7 +92,18 @@ export const MINES = [
 ];
 export const HUT = { x: 6, z: 27, ry: 0.55 };
 export const MAST_AT = { x: -10, z: -46 };
-export const DECK = ground(MAST_AT.x, MAST_AT.z) + 22;
+const FOOT = ground(MAST_AT.x, MAST_AT.z);
+export const DECK = FOOT + 22;
+const [FLIGHTS, LANDING] = [8, 1.9];
+/** Going up the mast: the landing to make for from where you are now, or null when you are up. */
+export function climb(p) {
+  const h = p.y - FOOT;
+  if (h > 21.6) return null;
+  const k = Math.min(FLIGHTS - 1, Math.max(0, Math.floor((h * FLIGHTS) / 22 - 0.03)));
+  const [c, s] = [Math.cos((-k * Math.PI) / 2), Math.sin((-k * Math.PI) / 2)];
+  const at = [-LANDING * c - LANDING * s, LANDING * s - LANDING * c];
+  return { x: MAST_AT.x + at[0], y: FOOT + ((k + 1) * 22) / FLIGHTS, z: MAST_AT.z + at[1] };
+}
 /** x, z, ry, w, h, d */
 export const FINS = [
   [30, -29, 0.45, 12, 7],

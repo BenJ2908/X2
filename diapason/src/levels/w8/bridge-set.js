@@ -1,17 +1,17 @@
 // The antechamber, and the bridge at half light. Its organ is not part of the building: that has to be able to stand up.
 import { antechamber, buildBridge } from '../../gfx/decks/front.js';
 import { makeBackdrop } from '../../gfx/backdrop.js';
-import { ANTE, LEG, SEAT, SILL, Y } from './map.js';
+import { ANTE, SEAT, SILL2, Y } from './map.js';
 
 const PI = Math.PI;
 
 export function anteRooms(p) {
-  p.room('sill', { ...SILL, y: Y, style: 'console', reverb: 'room', lampPower: 3 });
+  p.room('sill', { ...SILL2, y: Y, style: 'console', reverb: 'room', lampPower: 3 });
   p.room('ante', {
     ...ANTE, y: Y, style: 'console', runner: 'z', runnerW: 3.4, reverb: 'room', label: 'The Antechamber',
     dress: (b, r) => (p.L.ante = antechamber(b, r, { south: true })),
   }); // prettier-ignore
-  p.link('ante', 'sill', { at: LEG, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood' }, id: 'last-door' });
+  p.link('ante', 'sill', { at: 0, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood' }, id: 'last-door' });
 }
 
 export function bridge(b, L) {
@@ -29,8 +29,8 @@ export function bridge(b, L) {
   });
   b.detail = fine;
   const m = (n, x, y, z, yaw = 0) => L.mark(n, x, y, z, yaw);
-  m('sill', SILL.x[1] - 0.9, Y, LEG, PI / 2);
-  m('ante', 3.6, Y, LEG, PI / 2);
+  m('sill', 0, Y, SILL2.z[1] - 1);
+  m('ante', 0, Y, 37.6);
   m('ante-door', 0, Y, 28.8, 0);
   m('carpet', 0, Y, 21.4, 0);
   m('seat', SEAT.at[0], Y, SEAT.at[2], SEAT.ry);

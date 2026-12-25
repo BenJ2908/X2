@@ -602,7 +602,7 @@ class Final extends Work {
   }
   stand() {
     this.away = 0.0001;
-    this.o.on?.leave?.();
+    this.o.on?.leave?.(this.last?.id);
     this.hands.leave('right', 0.4);
     this.hands.leave('left', 0.4);
     this.eyes.back(0.65);

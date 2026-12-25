@@ -16,7 +16,14 @@ export function hang(S, L) {
   H.lifts = new Lifts(L, F);
   H.tram = new Tram(L, F.tram);
   still(L, F.telescope.tube, telescopeTube);
-  L.add({ update: (dt) => H.board.update(dt) });
+  const B = H.board;
+  L.add({
+    update: (dt) => B.update(dt),
+    dispose() {
+      for (const m of B.meshes) m.removeFromParent();
+      for (const q of [B.geo, B.mat, B.tex]) q.dispose();
+    },
+  });
   return H;
 }
 /** What the big board has on it: the days left, or how it came out. */
@@ -25,7 +32,7 @@ function says(G, T) {
   if (d.ending && !T.visitor && d.chapter >= 8) return boardText(d.ending);
   return boardText(T.n, T.n === 3 && !!d.flags.dark);
 }
-/** One small thing built in place, in the hall's own light. */
+/** One small thing built in place, in the hall's own light. It goes when the level starts again, like anything else in L.things. */
 export function still(L, f, fn, o = {}) {
   const mats = L.G.engine.mats;
   const u = mats.actorUniforms();
@@ -34,9 +41,9 @@ export function still(L, f, fn, o = {}) {
   const m = new THREE.Mesh(mb.geometry(), mats.actor(u, {}));
   m.position.set(f.x, f.y, f.z);
   if (f.q) m.quaternion.fromArray(f.q);
-  L.scene.add(m);
   L.light(u, f.x, f.y + (o.up || 0.1), f.z);
   m.userData.u = u;
+  L.add({ root: m, dispose: () => m.geometry.dispose() });
   return m;
 }
 
@@ -46,15 +53,17 @@ class Tram {
     this.L = L;
     this.f = f;
     this.ship = makeShip(L.G, 'tram', {});
-    const r = this.ship.root;
+    const r = (this.root = this.ship.root);
     r.quaternion.fromArray(f.berth.q);
     this.along = new THREE.Vector3(0, 0, 1).applyQuaternion(r.quaternion);
-    L.scene.add(r);
     this.gate = still(L, f.gate, (mb) => gate(mb, -0.7, 0.7, 0));
     this.t = 14; // it is standing there as you come out of your door
     this.off = 0;
     this.update(0);
     L.add(this);
+  }
+  dispose() {
+    this.ship.dispose?.();
   }
   /** 0 to 20 s standing, then out to the north, a while with nothing, and in from the south. */
   update(dt) {

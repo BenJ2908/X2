@@ -20,7 +20,7 @@ export const EAST = 21;
 
 export const RUN = { x: -9.5, y: 16.6, z0: 31, z1: -37 }; // the crane: top of its rails
 export const WALK = { x: -12.1, y: 16.6, z0: 47.6, z1: -13 }; // the catwalk that goes along beside it
-export const BOOTH = [26.6, UP, -2];
+export const BOOTH = [26.6, UP, -2.25]; // the odd quarter puts its door where paths can find it
 export const STORES = { x: 24.4, z: -2 };
 export const CHEST = [31.4, 0, -20];
 

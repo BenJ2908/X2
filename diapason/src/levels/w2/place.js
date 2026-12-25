@@ -19,7 +19,7 @@ export function build(b, L) {
   CRANKS.forEach(([x, z], i) => m(`crank${i + 1}`, x, 0, z + 1.25, 0));
   // the booth and what is under it
   m('booth', BOOTH[0] - 0.75, UP, -3.1, Q);
-  m('booth-door', 29.9, UP, -5.75, Q);
+  m('booth-door', 29.9, UP, -6, Q);
   m('booth-her', BOOTH[0] - 1.1, UP, -4.9, 1.2);
   m('stores', STORES.x + 1.7, 0, STORES.z, Q);
   m('under', STORES.x + 0.9, 0, STORES.z + 1.2, Q);

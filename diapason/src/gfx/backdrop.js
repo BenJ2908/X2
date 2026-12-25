@@ -29,7 +29,8 @@ const VIEWS = {
   gap: { outside: false, at: [3, 2, -60], len: 380, near: 0.03, ottava: BELOW, tacet: { size: 0.036 },
     ride: [[-7, 5, -150], [-2, 1, -112], [6, 3, -70], [3, -1, -30], [0, 0.6, 8]] },
   hull: { at: [47.06, 2, -101], up: X, forward: [0, 0, -1], near: 0.25, houses: 0, bare: -101, roof: 'side',
-    ottava: { dir: [0.4, -0.9, 0.12], size: 0.6, pole: [0.82, -0.06, 0.57] } },
+    ottava: { dir: [0.4, -0.9, 0.12], size: 0.6, pole: [0.82, -0.06, 0.57] },
+    tacet: { dir: [0.2334, -0.0509, -0.971], size: 0.042 } }, // clear of the roofs, beside the signal mast as you come out of the lock
   battery: { at: [36, 13.62, -101], forward: [0.94, 0, -0.34], near: 0.08, houses: -1, roof: 'top',
     roofing: { keep: 0.35, reach: 9, wide: 2.6, n: 40 }, ottava: { dir: skyDir(104, 6), size: 0.4, pole: [0.42, 0.78, 0.46] } },
   swell: { at: [55, -5, 18], forward: [0.72, 0, -0.69], near: 0.1, houses: 0, lead: true,

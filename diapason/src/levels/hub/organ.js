@@ -42,13 +42,14 @@ export class PracticeOrgan {
     const mats = L.G.engine.mats;
     this.u = mats.actorUniforms();
     const mat = mats.actor(this.u, {});
-    const room = L.cells.get('practice').group;
+    this.root = new THREE.Group();
+    L.cells.get('practice').group.add(this.root);
     const many = (fn, n) => {
       const mb = new ModelBuilder();
       fn(mb);
       const m = new THREE.InstancedMesh(mb.geometry(), mat, n);
       m.frustumCulled = false; // it is only there while its room is
-      room.add(m);
+      this.root.add(m);
       return m;
     };
     this.meshes = [many((b) => organKey(b, {}), 22), many((b) => organKey(b, { black: true }), 15)];
@@ -63,6 +64,12 @@ export class PracticeOrgan {
     this._knobs(1);
     L.light(this.u, F.music.x + 0.3, F.music.y, F.music.z);
     L.add(this);
+  }
+  dispose() {
+    for (const m of this.root.children) {
+      m.geometry.dispose();
+      m.dispose();
+    }
   }
   _lay(i) {
     const k = this.F.keys[i];

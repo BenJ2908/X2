@@ -464,6 +464,15 @@ export class Mind {
     // nobody sleeps through that, though some take longer over it than others
     for (const o of this.men) if (o.asleep && o.team === e.team && o.distTo(at) < 45) o.later(rnd(1, 3.5), () => o.rouse(at));
   }
+  /** Everybody on one side forgets what the trouble was and is back at his post: a scene, or the player has been caught. */
+  standDown(team = 'verger') {
+    for (const e of [...this.men]) if (e.team === team) e.forget();
+    this.nets.delete(team);
+    this.alarmBy = null;
+    if (!this.alarmed) return;
+    this.alarmed = false;
+    this.G.events.emit('alarm-over');
+  }
   /** When the last of them gives up looking, the lamps go back to how they were. */
   _standDown() {
     if (!this.alarmed || this.L.alert !== 'red') return;

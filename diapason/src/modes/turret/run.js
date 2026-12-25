@@ -47,7 +47,6 @@ export class Run {
       if (e.wave !== undefined) {
         if (!this._breath(0, e.breath ?? 2, dt)) return;
         this._wave(e);
-        if (this.hold) return;
       } else if (e.gate !== undefined) {
         if (!this._breath(e.gate, e.breath ?? 1, dt)) return;
         this.clock = 0;
@@ -56,6 +55,7 @@ export class Run {
         this.enter(e);
       }
       this.i++;
+      if (this.hold) return; // the level has something to say first
       dt = 0;
     }
   }

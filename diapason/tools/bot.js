@@ -219,8 +219,21 @@ export class Bot {
         return;
       }
     }
+    if (goal?.look && !urgent) {
+      // somebody wants to know what a thing looks like: hold the glass on it. goal.look() is a direction
+      const d = goal.look();
+      this.aimAt({ x: P.eye.x + d.x * 500, y: P.eye.y + d.y * 500, z: P.eye.z + d.z * 500 }, dt);
+      I.press('aim', true, 'bot');
+      return;
+    }
     if (at) {
       const d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z);
+      // something to be shot off something: from wherever it can be seen
+      if (goal.kind === 'shoot' && !urgent && d < 45 && G.level.phys.sees(P.eye.x, P.eye.y, P.eye.z, at.x, at.y, at.z, 2)) {
+        if (G.weapons.cur === 'shutter' && d > 9) G.weapons.select('carbine');
+        if (this.aimAt(at, dt, 10) < 0.04) I.press('fire', true, 'bot');
+        return;
+      }
       if (goal.kind === 'use') {
         if (P.focus && Math.hypot((P.focus.pos?.x ?? at.x) - at.x, (P.focus.pos?.z ?? at.z) - at.z) < 0.6) {
           this.useT += dt;

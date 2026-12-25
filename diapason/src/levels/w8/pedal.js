@@ -111,11 +111,10 @@ export const foes = {
   loyal: ['hush', 'muffler', 'damper', 'stopper'],
 };
 
-/** A door in the wall opens and people come out of it; it shuts again when they have. */
+/** A door in the wall opens and people come out of it. It stays open: there is tea in there. */
 function through(S, L, group, [door, list]) {
   S.door(door).force(true);
   S.spawn(group, list);
-  S.wait(7).then(() => S.door(door).force(null));
 }
 
 export const pedal = [
@@ -137,7 +136,6 @@ export const pedal = [
       S.say(...on(S, 'pedal_stop')[0]);
       await S.wait(1.4);
       // the way out of the first corner: a fight on the floor, with the wind in it
-      S.alert('red');
       S.music('fight');
       const [west, east] = floorFight(S, L);
       through(S, L, 'floor', west);
@@ -148,7 +146,6 @@ export const pedal = [
       else chatter(S, T.pedal_fight_dissent, 8, fighting);
       await S.wait(8.2);
       await S.clear('floor', { text: TEXT, note: 'The floor is not clear' });
-      S.alert('off');
       S.music('tense');
     },
     skip(S, L) {
@@ -169,7 +166,6 @@ export const pedal = [
       S.nag(on(S, 'pedal_idle'), 30);
       const { pos } = S.G.player;
       await S.until(() => pos.y > G1 - 1.2 && (pos.z < 134 || Math.abs(pos.x) < 14));
-      S.alert('red');
       S.music('fight');
       const [near, far] = galleryFight(S, L);
       const mine = pos.x > 0;
@@ -177,7 +173,6 @@ export const pedal = [
       await S.wait(5);
       through(S, L, 'gallery', mine ? near : far);
       await S.clear('gallery', { text: TEXT, note: 'The gallery is not clear', left: 1 });
-      S.alert('off');
       S.music('tense');
       await S.work(L.stops[1], { text: TEXT });
       S.say(...on(S, 'pedal_stop')[1]);

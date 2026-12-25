@@ -673,7 +673,7 @@ export const practiceOrgan = bright((b, o) => {
   }
   F.seat = frameOf(b, [0, 0.545, 1.1]);
   F.stand = frameOf(b, [0, 0, 1.55]);
-  b.light({ at: [0, y + 0.86, 1.05], color: 0xffd6a0, power: 0.7, range: 3, size: 0.3, clear: 0.14 });
+  b.light({ at: [0, y + 0.92, 1.1], color: 0xffd6a0, power: 0.42, range: 3, size: 0.3, clear: 0.14 });
   b.wall({ at: [0, 0, 0.34], size: [W, 1.2, 0.68], surf: 'wood' });
   b.wall({ at: [0, 1.2, 0.24], size: [W, H - 1.2, 0.44], noNav: true, surf: 'wood' });
   return F;

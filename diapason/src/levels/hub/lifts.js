@@ -22,11 +22,12 @@ export class Lifts {
     const mats = L.G.engine.mats;
     this.u = mats.actorUniforms();
     const mat = mats.actor(this.u, {});
+    this.root = new THREE.Group();
     const mesh = (fn) => {
       const mb = new ModelBuilder();
       fn(mb);
       const m = new THREE.Mesh(mb.geometry(), mat);
-      L.scene.add(m);
+      this.root.add(m);
       return m;
     };
     // the two leaves of the middle door
@@ -49,6 +50,9 @@ export class Lifts {
     L.light(this.u, d.x, 1.6, d.z - 1);
     this._pose();
     L.add(this);
+  }
+  dispose() {
+    for (const m of this.root.children) m.geometry.dispose();
   }
   /** Which floor a needle is asked to show. */
   send(i, floor) {
@@ -78,7 +82,7 @@ export class Lifts {
         if (near) this.G.audio.play('lift_doors', { at: this.door, delay: 0.25 });
       }
     }
-    this.open = clamp(this.open + (this.want > this.open ? dt : -dt) / 0.9);
+    this.open += clamp(this.want - this.open, -dt / 0.9, dt / 0.9);
     for (const q of this.dials) q.at = damp(q.at, q.want, 1.6, dt);
     this._pose();
   }

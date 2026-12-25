@@ -23,7 +23,13 @@ class Thrown {
     const quad = (a, b, c, d, m) => [a, b, c, a, c, d].forEach((v) => (p.push(...v), n.push(...m)));
     quad([-seat, 0.024, l], [seat, 0.024, l], [seat, 0.024, -l], [-seat, 0.024, -l], [0, 1, 0]);
     for (const e of [-1, 1])
-      for (const [z0, z1] of e < 0 ? [[-l + 0.4, l - 0.4]] : [[-l + 0.4, -0.95], [0.95, l - 0.4]]) { // prettier-ignore
+      for (const [z0, z1] of e < 0
+        ? [[-l + 0.4, l - 0.4]]
+        : [
+            [-l + 0.4, -0.95],
+            [0.95, l - 0.4],
+          ]) {
+        // prettier-ignore
         quad([e * seat, 0.51, z0], [e * seat, 0.51, z1], [e * x, 0.51, z1], [e * x, 0.51, z0], [0, 1, 0]);
         quad([e * (x - 0.09), 0.5, z0], [e * (x - 0.09), 0.5, z1], [e * (x - 0.05), 0.92, z1], [e * (x - 0.05), 0.92, z0], [-e, 0, 0]);
       }
@@ -176,7 +182,12 @@ export class Ride {
   /** Lit hoops go by every couple of seconds, and between them a lamp on a pylon, first one side and then the other. */
   _hoops(dt) {
     if (this.pass) this._sweep(dt);
-    if ((this.next -= dt * (0.25 + this.v)) > 0 || this.v < 0.12 || (this.state === 'in' && this.yoke.group.position.z > FAR + 4 && this.t > IN * 0.7)) return;
+    if (
+      (this.next -= dt * (0.25 + this.v)) > 0 ||
+      this.v < 0.12 ||
+      (this.state === 'in' && this.yoke.group.position.z > FAR + 4 && this.t > IN * 0.7)
+    )
+      return;
     this.next = 2.3;
     this.side = -(this.side || 1);
     this.pass = { t: 0, x: this.side * 4.2 };

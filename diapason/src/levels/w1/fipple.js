@@ -1,5 +1,4 @@
 // Fipple, before and after oiling: stuck under a bench, and then nobody's in particular, following you.
-import { F } from './map.js';
 import { UNDER } from './wayin.js';
 
 export class Fipple {
@@ -28,4 +27,3 @@ export class Fipple {
     this.n.follow(true);
   }
 }
-void F;

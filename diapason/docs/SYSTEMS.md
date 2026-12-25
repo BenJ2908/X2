@@ -570,6 +570,106 @@ Example:
     node tools/range.mjs --try "js" [--shot f.png]          run something with G, W, P and run(sec, ...buttons)
     node tools/play.mjs --mod ../../tools/range.js --beat drill    the test pilot fights with each gun
 
+## Head-up display, menus, touch
+
+### The interface (`src/ui/`)
+
+Levels talk to it through the script (`S`), modes through `G.hud` and `G.touch`. `G.hud.reset()` runs before every level. Inside a mode, take down the gauges, timer and markers you put up when the mode ends.
+
+**Keys in text.** Duties, notes, hints, toasts and mode help may contain `{fire} {aim} {reload} {ring} {grenade} {melee} {jump} {crouch} {sprint} {use} {next} {prev} {lamp} {map} {skip} {pause} {move} {look}`. They are drawn as the right key for the current device and redrawn when the device or a binding changes.
+
+#### From a level script
+
+- `S.objective(text, at, { note, kind, up = 1.5, sound })` sets the duty. `at` is a mark's name, a position, a function returning a position or null, or nothing. `sound: false` keeps it quiet.
+- `S.done()` hands the duty in.
+- `S.timer(label, sec)` returns `{ left, stop(), out }`. `out` is a promise: true when time ran out, false when stopped.
+- `S.toast(text, o)` and `S.hint(text, sec = 6)` work like the HUD calls below.
+- `S.end({ rank, next, beat, notes, ending, slip })` ends the Watch with a pay slip.
+  - `next` is a level id (default `'hub'`) or `'title'`.
+  - `notes` is `[[label, number paid | words | fn(tally)]]`.
+  - `ending` is `'strike'`, `'mute'` or `'turn'`: the slip is printed but not paid, then credits, then title.
+  - `slip: false` skips the slip.
+- `S.jobDone({ key, title, score, unit, low, pay, medal, lines })` ends a side job with a score card.
+  - `low: true` means a smaller score is better.
+  - `medal` is `'Gold'`, `'Silver'` or `'Bronze'`.
+  - `lines` is `[[label, value]]`.
+  - Best score and record are worked out for you. "Go again" restarts, anything else goes to the Great.
+
+```js
+S.objective('Hold the shutters', 'shutters', { note: '{use} to crank.', kind: 'use' });
+const clock = S.timer('Tender clear in', 90);
+if (await clock.out) S.done();
+```
+
+#### HUD calls (`G.hud`)
+
+- `objective(text, note)`; `objective(null)` hands it in.
+- `marker(id, fn, { kind, icon, label, compass })`; `marker(id, null)` removes it. `fn()` returns `{ x, y, z }`, or null for "not now".
+  - Kinds: `goal reach use fight item ally danger key` (default `item`).
+  - `compass: false` keeps it off the strip.
+  - The id `'goal'` belongs to `S.objective`.
+- `toast(text, { icon, sec = 3.4, sound })`. `icon` is a name from the list below, or one or two letters. `sound: false` is silent. Repeating a text keeps it up. Four at most.
+- `hint(text, sec = 6)`; `hint(null)` clears it.
+- `gauge(id, { label, value, text, warn, icon })`, with `value` from 0 to 1; `gauge(id, null)` removes it. The ids `air heat noise tine integrity wind` bring their own picture.
+- `timer(label, sec)`; `timer(null)` hides it. The last ten seconds are red and tick.
+- `boss(name, 0..1)`; `boss(null)` hides it.
+- `place(text)` announces a place. A cell's `label` does this on entry.
+- `prompt(text, progress = -1, locked = false)`. 0 to 1 draws the hold ring, `locked` a padlock. `addUse` calls it for you.
+- `reticle(kind, { spread, hot })`. Kinds: `dot key carbine shutter bell reed chorus turret flight none`. `reticle(null)` goes back to the gun. It is cleared when a mode ends.
+- `hurt(angle, amt)`: 0 is ahead, positive is left, null is from nowhere.
+- `hit('hit' | 'head' | 'down' | 'shield')`.
+- `subtitle({ who, name, color, text, radio })`, `choice(...)` and `letterbox(on, skippable)` are used by the talk and scene systems. Levels do not call them.
+
+Icons: `fire aim reload ring clapper melee jump crouch swap use lamp pause sprint full goal key card scrip badge gun lock tick cross warn note shield medal air heat ear fork clock horn back save turn`.
+
+```js
+G.hud.gauge('air', { label: 'Air', value: 0.4, text: '40', warn: true });
+G.hud.marker('valve', () => valve.pos, { kind: 'use', label: 'Valve 3' });
+G.hud.toast('Tone card found', { icon: 'card' });
+```
+
+#### On a level or an actor
+
+- `def.compass = [[yaw, 'NAME'], ...]` replaces the deck names on the strip.
+- `actor.revealed = seconds` draws a figure through walls.
+- The events `noticed { actor, level }` (0 to 1) and `spotted { actor, target }` drive the ear marks.
+
+#### On a mode
+
+- `lock: false` frees the mouse.
+- `player: true` keeps the walking HUD. Without it there is no crosshair unless you call `hud.reticle`.
+- `dial: true` keeps the wind gauge.
+- `plain: true` hides compass, dial and ammunition.
+- `help: 'text'` is printed on the break card.
+
+#### Touch layouts
+
+`G.touch.layout(name, { buttons, labels })`
+
+- `walk`: stick, look, and fire aim reload ring grenade jump crouch melee next use. It offers only what would do something, so no gun means no fire button.
+- `turret`: look, and fire fire2 aim use.
+- `flight`: stick, look, and fire aim sprint crouch use.
+- `point`: fingers act as the mouse.
+- `none`: only the break button.
+
+A mode named like a layout gets it. Otherwise `lock: false` gets `point`, and the rest get `walk`. A call made while the mode starts wins. It goes back to `walk` at the end.
+
+```js
+G.touch.layout('flight', { labels: { sprint: 'Boost' } });
+```
+
+#### Screens
+
+`G.menus.open('pass' | 'roster' | 'settings' | 'credits')`. `soon: true` on a level in `src/levels/index.js` shuts it on the pass and the roster and puts up a notice.
+
+#### Lengths that fit
+
+Duty about 60 characters, note 110, toast 36, boss name 26, gauge label 8.
+
+#### Trying it
+
+`node tools/ui.mjs --out dir --size 960x540,1280x720 [--touch] [--only play-boss,menu-pass]` photographs every state in `tools/ui-states.js` and lists whatever touches, scrolls or leaves the window.
+
 ## The words
 
 ### The words (`src/story/`)
@@ -991,6 +1091,183 @@ node tools/score.mjs --read                                        voice leading
 node tools/score-live.mjs w1 [--quick | --freeze]                  the real game with live sound
 ```
 
+## The view outside, ships, cockpit
+
+### The view outside: `src/gfx/backdrop.js`
+
+```js
+import { makeBackdrop, sunIn, buildGap, makeRock } from '../gfx/backdrop.js';
+L.backdrop = makeBackdrop(L.G, L, { view: 'bridge' });
+```
+
+Assign the result to `L.backdrop`. The level then draws it, updates it and disposes it. `sunIn(view, yaw = 0)` returns `[x, y, z]`, the direction of the sun in level axes, for a level's `sunShadow.dir`.
+
+**Views (`o.view`)**
+
+| view | what it is |
+|---|---|
+| `gap` (default) | between the tines, from the promenade or the tram; has the tram line, so `travel(k)` works |
+| `bridge` | straight down the Gap, symmetrical, Tacet between the tips |
+| `hull` | standing on the plating; level up is outward |
+| `battery` | on the roof of the outer tine, open sky on one side |
+| `swell` | the hangar mouth, with leading lights |
+| `flight` | sky and planets for `buildGap`; no station |
+| `sky` | dust and planets only |
+| `title` | used by the title scene |
+
+**Options.** Any of them overrides the view's own value.
+
+| option | meaning |
+|---|---|
+| `yaw` | turn the level, in radians |
+| `at`, `up`, `forward` | level origin and axes in the station frame: 1 unit is 100 m, tines run along -z either side of x = 0 |
+| `len` | length of the tines in units |
+| `near` | nearest thing drawn, in units |
+| `ottava: { dir, size, pole }`, `tacet: { dir, size }` | the planets |
+| `outside: false` | the backs of the tines are never seen |
+| `houses` | leave out for all; `-1` only the far wall of the Gap; `0` nothing inside the Gap |
+| `roof: 'side'` or `'top'`, `roofing: { reach, wide, keep, n }` | things standing on the plating |
+| `ride` | points of the tram line |
+| `detail` | 0 or 1; the default is the tier's |
+| `strike: true` | prepare the blurred copies at load (`bridge` does) |
+| `rock: true` or `{ at, r, seed, seat, steps }` | the proving target |
+| `room` | how far from its origin the view may be looked at from, in units (default 4, which is 400 m) |
+| `roam: true` | draw every face. Needed if you fly the outside camera further than `room` |
+| `quick`, `lead`, `bare`, `stretch` | internal |
+
+**Result:** `scene, camera, scale (0.01), origin, visible, u, station, ottava, tacet, rock, sun` (Vector3, level axes)`, toSky, districts` (16)`, hoops`, plus the methods below and `update(dt)`, `dispose()`.
+
+To drive the camera yourself, set `bd.free = true` and `bd.camera.userData.inS = true`, place `bd.camera` in the station frame, and pass `roam: true`.
+
+### Moving the station's parts
+
+| call | effect |
+|---|---|
+| `bd.travel(k)` | `gap` only. 0 is far out over the Gap, 1 is at the platform. The level stays still and the view moves |
+| `bd.hoops` | 30 values of `k` at which a lit hoop goes by |
+| `bd.setHammer(k)` | 0 at rest, 1 felt on brass, a little below 0 (such as -0.55) leans back. Stays where you put it |
+| `bd.setDistrict(i, on)` | lights of one district. 0 to 7 left tine from root to tip, 8 to 15 right. `on` is true, false or 0..1 |
+| `bd.pulse(k)` | `hull`: lamps run down the plating toward you. 1 is at you, a little past 1 has gone by |
+| `bd.setScope(k)` | 1 shows the city lights on Tacet's night side |
+| `bd.strike(k, amp = 1)` | the Note. 0 silence, .06 felt meets brass, .08 to .7 a wave of dust marches out and the tines blur, .7 to 1 it passes the tips and light bends. Set 0 when done |
+| `bd.listen(k)` | 1 is perfectly still, with dust standing in patterns in the Gap |
+| `bd.jam(k)` | the Mute: hammers stop short at .36, the dark runs out from .3 to .9, lights come back at half |
+| `bd.crumble(k)` | the rock, with `rock: true`; see below |
+| `bd.tacetEnd(k)` | needs `setScope(1)`. One ripple from .02 to .34 with lamps going out behind it, the last town holds to about .58, the edge loosens from .26 to .95, 1 is a paler smudge |
+
+The Yoke and the couplers in these views have no moving parts. Couplers that open exist in `buildGap`.
+
+```js
+bd.strike(k, 1);                                  // Strike: k from 0 to 1 over the length of the Note
+bd.setScope(1); bd.tacetEnd(k);                   // then what it did
+bd.jam(k);                                        // Mute
+bd.setHammer(-0.55 * k); bd.listen(k);            // Turn it round
+bd.strike(k, 0.35); if (k > 0.66) bd.crumble(c);  // the proving, one sixteenth power
+```
+
+### The proving rock
+
+`makeRock(G, { u: bd.u, at: [x, y, z], r = 15, seed, seat, steps })` returns `{ group, rock, r, pieces, turn, crumble(k), update(dt), dispose() }`. Units are hundreds of metres; add `group` to `bd.scene`. `seat: false` leaves out the claw. `makeBackdrop(…, { view: 'bridge', rock: true })` does all of this for you.
+
+`crumble(k)`: 0 is a rock. From .05 to .3 it hums and sand runs to the still places. From .24 to .46 it opens along every seam. From .44 to .98 the pieces turn over and wear away. 1 is dust, which clears in about 20 s. The rock is about 4 degrees across from the bridge, so use a field of view of 8 to 20.
+
+```js
+const bd = L.backdrop = makeBackdrop(G, L, { view: 'bridge', rock: true });
+bd.crumble(k);
+```
+
+### The Gap at flying height: `buildGap(G, o)`
+
+Metres, level axes. Fly from z = 0 toward -z.
+
+**Options:** `length` 9000, `width` 760, `sun` (`bd.sun`), `haze` 115, `detail`, `seed`, `couplers: [z…]` (default -1800, -3600, -5400, -7200), `hammers: [z…]` (default none), `hammerRest`, `cranes` 14, `wires` 12, `wrecks` 9, `intake: false` to leave it out.
+
+**Result:**
+- `group, u, length, width, bounds { x: 348.5, y: 462 }`
+- `couplers: [{ z, up, root, head, pos, r: 62, broken, part(t) }]`; `part` 0 whole, 1 arms hang back
+- `hammers: [{ z, k, set(t) }]`; 0 open, 1 they meet
+- `trams`, `wrecks: [{ root, pos, r, axis, spin, col }]`
+- `intake: { pos, r: 58, set(t) }` (0 open, 1 shut) or `null`
+- `colliders: [{ c: [x,y,z], h: [hx,hy,hz], kind, on }]`, sorted along the run; moving ones are updated in place. Kinds: rib, wall, crane, tram, wreck, hammer, coupler, shutter
+- `setDistrict(i, on)`, `update(dt)`, `dispose()`
+
+```js
+const bd = L.backdrop = makeBackdrop(G, L, { view: 'flight' });
+const gap = buildGap(G, { sun: bd.sun, hammers: [-900] });
+G.engine.scene.add(gap.group);
+G.engine.camera.far = 7000;
+G.engine.camera.updateProjectionMatrix();
+gap.couplers[0].part(1);   // it opens
+```
+
+### Ships: `src/gfx/ships.js`
+
+`makeShip(G, kind, o)`. Metres, -z forward, y up.
+
+**Options:** `outside: true` (in open space, with haze), `sun`, `bd` (haze takes the colour of that sky), `fine: false` (fewer triangles), `crew: false`, `wreck: true` (tram), `side: 1` or `-1` (rest), `plume: false`, `env`, `u`, `shadow`.
+
+**Result:** `kind, root, u, length, r, parts, hard, materials, burn(k), haze(metres or 0), shed(name, scene)` (returns a mesh or null)`, update(dt), dispose()`.
+
+**Light:** indoors `L.light(s.u, x, y, z)`; in the open `openAir(s.u, bd.sun, lit = 1, k = 1)`. To put a ship in `bd.scene`, leave out `outside` and scale its root by .01.
+
+| kind | length, r | parts | hard | extras |
+|---|---|---|---|---|
+| `cutter` | 11, 3 | body crew engineL engineR paint glass | seatFront seatBack gunL gunR exhaustL exhaustR bow belly tow hook0-2 | |
+| `vcutter` | 11, 3 | body engineL engineR paint | same as cutter | |
+| `moth` | 5.6, 2.2 | body wingL wingR | eye gun tail belly | `flap(v)` -.5..1.2, `null` flaps by itself; `pace` |
+| `tender` | 20, 3.4 | body jaw paint | eye ramp hold exhaustL exhaustR mouth | `ramp(k)`, `rampK` |
+| `bomber` | 12, 4.5 | body paint mute0-3 | eye load0-3 exhaustL exhaustR | `load[]`, `drop(scene)` returns a mesh or null |
+| `rest` | 900, 70 | hull | eye bell belly door garden0-5 | `lamps(k)`; `gardens[6]`: `{ i, root, r: 44, out, u, k, to, dead, open(k), flash(k), kill() }` |
+| `tram` | 12.2, 2.8 | body paint | lamp hoopF hoopB card roof | `lights(k)` |
+| `barge` | 31, 4.4 | body | eyeL eyeR mast exhaustL exhaustR tow | |
+| `borer` | 5.4, 2.2 | body | mouth step lamp | `open(k)`, `spin(a)`, `petals` |
+| `drogue` | 8, 1.7 | body | tow lamp | |
+
+```js
+const s = makeShip(G, 'cutter', { outside: true, bd });
+G.engine.scene.add(s.root);
+s.haze(900); s.burn(0.6);
+openAir(s.u, bd.sun, 1);      // each frame, then s.update(dt)
+const wing = s.shed('engineL', G.engine.scene);
+```
+
+**Triangles, fine / coarse:** cutter 17.8k / 6.1k, vcutter 13.7k / 5.4k, moth 6.7k / 3.1k, tender 10.8k / 5.2k, bomber 13k / 6.2k, barge 19.6k / 8.9k, drogue 4.9k / 3.1k, tram 7.8k, borer 9.1k, rest 60.4k in 31 calls.
+
+`makeFlock(G, kind, n, o)` makes many of one kind in three draw calls. It returns `{ group, u, count, haze(m), pose(i, position, quaternion, flap = .2, scale = 1), hide(i), flash(i, k), commit(), dispose() }`. Call `commit()` once per frame.
+
+```js
+const f = makeFlock(G, 'moth', 30, { outside: true, bd });
+G.engine.scene.add(f.group);
+f.pose(0, pos, quat, 0.4); f.commit();
+```
+
+`shipGeometry(kind, { fine: false })` returns one BufferGeometry for your own shader, with `aPart` (0 hull, -1 port wing, 1 starboard wing). `SHIPS[kind]` holds `length, r, hard, parts, build(modelBuilder, o)`.
+
+### The cutter's cockpit
+
+`makeCockpit(G, { crew: false, env, sun })`, from `src/gfx/ships.js`. The eye is at the origin and looks along -z. About 17,300 triangles in 9 calls.
+
+**Handles:**
+- `root, u, hard { muzzleL muzzleR achterberg heater badge pie stick bell }`
+- `dial(name, v)`: `'revs' 'steam' 'hum' 'heat' 'trim'`
+- `lamp(name, k)`: `'badge' 'left' 'right' 'low' 'fire' 'note'`
+- `balance(-1..1)`, `stick(x, y, fire)`, `throttle(k)`, `badge(k)`, `heater(on)`, `chart(k)`
+- `look(yaw, pitch = 0)` turns Achterberg; `push(x, z = 0)` leans the seat
+- `light(sun, lit = 1, k = 1)`, `update(dt)`, `dispose()`
+
+```js
+const c = makeCockpit(G);
+G.engine.vmScene.add(c.root);
+mode.vm = true;                                   // Game.draw then shows vmScene
+Object.assign(G.engine.vmCamera, { near: 0.03, far: 12, fov: G.engine.camera.fov });
+G.engine.vmCamera.updateProjectionMatrix();
+c.dial('revs', 0.7); c.stick(x, y, firing); c.light(bd.sun, 1); c.update(dt);
+```
+
+### The title view: `src/ui/titlescene.js`
+
+`new TitleScene(G)`, `update(dt)`, `draw()`, `dispose()`; `ready`, `still` and `sharp` can be read. It builds itself in small steps while the poster is up. It draws every other frame on low, and keeps the camera still with `settings.reduce`. After about 4 s of pictures slower than 100 ms it holds as a photograph, retaken only if the window or canvas changes. A tram passes every 58 s and a cutter every 71 s.
+
 ## Modes: valves and crane
 
 ### Valves: `S.mode('valves', o)`
@@ -1184,8 +1461,6 @@ A run that takes no pictures simulates faster than a flight can be built, so its
 
 Their builders are at work right now. Until their section appears here, read the header comment of the file.
 
-- Head-up display, menus, touch: `src/ui/hud.js, src/ui/menus.js, src/ui/touch.js`
-- The view outside, ships, cockpit: `src/gfx/backdrop.js, src/gfx/ships.js`
 - Mode: tuning: `src/modes/tuning.js`
 - Mode: turret: `src/modes/turret.js`
 - Mode: command: `src/modes/command.js`

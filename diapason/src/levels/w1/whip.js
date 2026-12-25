@@ -246,7 +246,7 @@ export class Whip {
     if (a.z > -34.4) return;
     const [x, y] = [a.x - HEAD.x, a.y - HEAD.y];
     const r = Math.hypot(x, y);
-    if (r > 1.5) (a.x = HEAD.x + (x / r) * 1.5), (a.y = HEAD.y + (y / r) * 1.5);
+    if (r > 1.5) ((a.x = HEAD.x + (x / r) * 1.5), (a.y = HEAD.y + (y / r) * 1.5));
   }
   /** Carry a sideways direction along the chain without letting it twist. */
   _frames() {

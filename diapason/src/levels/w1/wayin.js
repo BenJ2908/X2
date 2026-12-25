@@ -2,7 +2,7 @@
 import T from '../../story/lines/w1.js';
 import { teller } from '../../story/say.js';
 import { addUse } from '../../world/script.js';
-import { BELL, RACK } from './arrival.js';
+import { BELL } from './arrival.js';
 import { F, TRAM_AT } from './map.js';
 
 const [TX, , TZ] = TRAM_AT;
@@ -215,7 +215,14 @@ async function locker(S, L, W) {
   });
   await S.wait(0.35);
   const key = W.locker.key;
-  await S.use({ at: key.pos.clone(), label: 'Take the pitch key', text: 'Get the pitch key from your locker.', reach: 2.2, cone: 0.6, sound: 'key_turn' });
+  await S.use({
+    at: key.pos.clone(),
+    label: 'Take the pitch key',
+    text: 'Get the pitch key from your locker.',
+    reach: 2.2,
+    cone: 0.6,
+    sound: 'key_turn',
+  });
   takeKey(S, W);
   await S.wait(0.6);
   S.G.weapons.act('inspect');
@@ -251,7 +258,6 @@ async function plate(S, L, W) {
   await openCrib(S, W);
   await S.talk(T.punch_ring_done);
   S.door('strings').unlock();
-  void RACK;
 }
 
 /** Up goes the shutter, and there is the thing on the rack, with a light on it, that nobody has mentioned. */

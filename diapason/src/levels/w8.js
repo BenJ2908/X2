@@ -33,6 +33,7 @@ import { setupStroud, stroud } from './w8/stroud.js';
 import { consoleBeats, setupConsole } from './w8/console.js';
 import { desk } from './w8/desk.js';
 import { visit } from './w8/visit.js';
+import { loyal } from './w8/say.js';
 
 /** Which building. For photographs of one by itself: tools/shot.mjs --mod '../src/levels/w8.js?part=console' */
 const upstairs = (L) => (L.part ??= new URL(import.meta.url).searchParams.get('part')) === 'console';
@@ -48,7 +49,7 @@ export default {
   killY: -70,
   build(b, L) {
     const up = upstairs(L);
-    const road = L.G.save.data.path === 'loyal' ? 'loyal' : 'dissent';
+    const road = L.G.save?.data?.path === 'loyal' ? 'loyal' : 'dissent';
     Object.assign(L.def, {
       start: up ? 'sill' : 'start',
       music: up ? 'bridge' : 'tense',
@@ -59,6 +60,8 @@ export default {
     L.W = build(b, L);
   },
   setup(S, L) {
+    // on the first road the Vergers have orders about you; on the second you are one of theirs
+    S.G.combat.setHostile('verger', 'player', !loyal(S));
     L.clock = new Clock(S, L);
     L.fipple = S.npc('fipple', L.def.start, { follow: true });
     if (upstairs(L)) return setupConsole(S, L);

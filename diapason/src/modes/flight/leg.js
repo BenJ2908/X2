@@ -36,7 +36,7 @@ export class Leg {
     this.group = new THREE.Group();
     this.passes = []; // { x, y, z, r }: openings the boat goes through; the air says so
     this.group.add(this.gap.group);
-    plan.pieces.forEach((p) => (p.inst = new p.type(F, p, this)));
+    this.insts = plan.pieces.map((p) => (p.inst = new p.type(F, p, this)));
     for (const p of plan.pieces) {
       p.inst.furnish?.();
       dress(this, p);
@@ -107,7 +107,7 @@ export class Leg {
   }
   dispose() {
     this.F.herds.drop(this);
-    for (const p of this.plan.pieces) p.inst.dispose?.();
+    for (const i of this.insts) i.dispose?.();
     this.group.removeFromParent();
     for (const m of this.own) {
       m.geometry.dispose();

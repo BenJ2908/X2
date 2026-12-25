@@ -98,12 +98,21 @@ export class Soldier extends Enemy {
   /** They would rather you came quietly: guns up, a chance to run, then the bell. */
   *arrest() {
     const M = this.mind;
+    const cell = this.foe?.isPlayer ? this.L.custody : null; // somewhere to put you: world/custody.js
+    const good = cell?.watch();
     this.G.events.emit('arrest', { actor: this });
     try {
       this.aiming = true;
-      yield until(() => this.dist < 3 || this.hurtAgo < 0.5, 2.6 * M.skill.react);
+      if (good) yield until(() => !good() || this.hurtAgo < 0.5, 2.2);
+      else yield until(() => this.dist < 3 || this.hurtAgo < 0.5, 2.6 * M.skill.react);
     } finally {
       this.lower();
+    }
+    if (good?.() && this.hurtAgo > 0.5) {
+      M.voice.say(this, 'calm', PRIO.warning);
+      void cell.take(this);
+      yield 3;
+      return;
     }
     if (!M.alarmed && this.dist > 3) yield* calm.alarm(this);
   }

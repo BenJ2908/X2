@@ -1,8 +1,9 @@
 // Can the gun be worked by every kind of hand, and does leaving it half way leave anything behind?
 //   node tools/gunhands.mjs [mouse|touch|keys|pad ...] [leave] [--shots dir]
-// Hands: a small loop looks at where the lead mark is and moves a real mouse, a real finger, the arrow keys or a pretend
-// pad's stick toward it, fires when it is there, vents, looks closer, and pauses. Leave: thrown out in the middle of a fight
-// five times, counting what is held on the card, in the scenes and on the page each time.
+// Hands: a small loop looks at where the lead mark is and turns the gun toward it, fires when it is there, vents and pauses.
+// The mouse and the keys are the events a browser would send, the pad is a pretend one, the two thumbs are real touches.
+// Leave: thrown out in the middle of a fight five times (TIMES=n for another number), counting what is held on the card, in
+// the scenes and on the page each time, and then gets up properly.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from './serve.mjs';

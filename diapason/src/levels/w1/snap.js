@@ -9,6 +9,7 @@ import { GANTRY, stringAt } from './map.js';
 import { TIGHT, Whip } from './whip.js';
 
 const [, NX, NZ, NR] = stringAt(9);
+const SWING = new Set(['melee', 'swing0', 'swing1']); // what the hands are doing when they hit something with the key
 const PAIR = [
   ['muffler', -2.6],
   ['stopper', 2.9],
@@ -36,9 +37,8 @@ export const snap = {
     await S.wait(3.4);
     fraying(S, W);
     await talk;
-    const more = S.talk(T.snap_fray);
+    S.talk(T.snap_fray); // goes on while they run
     await hitIt(S, L, W);
-    void more;
     S.G.talk.reset();
     await letGo(S, L, W, pair);
     await quiet(S, L, W);
@@ -93,24 +93,41 @@ function fraying(S, W) {
 
 async function hitIt(S, L, W) {
   const P = S.G.player;
+  const guns = S.G.weapons;
   const at = { x: NX, y: 1.25, z: NZ };
-  await S.until(() => S.G.talk.now?.text === T.snap_fray[3][1] || S.G.talk.now?.text === T.snap_fray[4][1] || (S.goal && 0) || !S.G.talk.now);
-  // from across the hall the mark is on the deck, where they have to stand; it moves on to the string itself as they come up to it
-  const mark = () => ({ ...at, x: NX + 2 * clamp((Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y) - 4) / 5) });
-  S.objective('Hit string Nine with the key.', mark, { kind: 'use', up: 0.9 });
+  const plate = L.marks.get('string9'); // where they stood to tune it, an hour ago
+  const away = () => Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y);
+  const cry = [T.snap_fray[3][1], T.snap_fray[4][1]]; // not before Dunnock has said it
+  await S.until(() => !S.G.talk.now || cry.includes(S.G.talk.now.text));
+  // from across the hall the mark is over the plate they have to stand on; as they come up to it, it moves on to the string itself
+  const mark = () => ({ x: NX + (plate.x - NX) * clamp(away() - 3), y: 0, z: NZ });
+  S.objective('Hit string Nine with the key.', mark, { kind: 'use', up: 2.1 });
   S.nag(T.snap_idle, 13);
-  let near = false;
+  // where to stand, then what to press, and both again for as long as it takes
+  let said = '';
+  let until = 0;
   S.until(() => {
-    if (!near && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 4) {
-      near = true;
-      S.hint('{melee} Hit it with the key', 20);
+    const near = away() < 3.4;
+    const tip = near ? `${guns.cur === 'key' ? '{fire}' : '{melee}'} Hit the string` : 'Stand on the plate by string Nine, where you tuned it';
+    if (tip !== said || S.time > until) {
+      if (tip !== said || near) S.hint(tip, 14);
+      said = tip;
+      until = S.time + 20;
     }
     return W.gone;
   });
   await new Promise((ok) => {
     let done = false;
     const go = () => !done && ((done = true), ok());
-    const t = L.addTarget({ pos: { x: NX + 0.35, y: 1.3, z: NZ }, r: NR + 0.62, hp: 1e9, team: 'none', surf: 'metal', onHit: (h) => h?.kind === 'key' && go() });
+    // no team: then everybody's swing can meet it. And a swing that only comes near it will do, because nobody aims at a time like this
+    const t = L.addTarget({ pos: { x: NX + 0.35, y: 1.3, z: NZ }, r: NR + 0.62, hp: 1e9, surf: 'metal', onHit: (h) => h?.kind === 'key' && go() });
+    S.until(() => {
+      t.off = done || away() > 3.4; // out of the way of everything else that flies about
+      if (!SWING.has(guns.doing) || away() > 3.1) return done;
+      const [dx, dz] = [NX - P.pos.x, NZ - P.pos.z];
+      if ((dx * P.dir.x + dz * P.dir.z) / (Math.hypot(dx, dz) || 1) > 0.3) S.wait(0.17).then(go);
+      return done;
+    });
     const u = addUse(L, {
       pos: at,
       label: 'Hit it',
@@ -118,7 +135,7 @@ async function hitIt(S, L, W) {
       cone: 0.35,
       thru: true,
       fn: () => {
-        S.G.weapons.act('melee');
+        guns.act('melee');
         S.wait(0.17).then(go);
       },
     });
@@ -203,9 +220,8 @@ const CUES = {
   over(S) {
     S.sound('melee_swing', null, { vol: 1, rate: 0.28 });
   },
-  gantry(S, L, W) {
+  gantry(S) {
     S.sound('metal_crash', { x: 9, y: 10, z: -28 }, { vol: 1, rate: 0.8, range: 120 });
-    void W;
   },
   caught(S, L, W) {
     S.sound('metal_crash', { x: 0, y: 2, z: -34 }, { vol: 1, rate: 0.55, range: 120 });
@@ -216,11 +232,13 @@ const CUES = {
   },
 };
 
-/** Along the rail from the east end: whatever stands there does not stand there any more. */
+/** Along the rail from the east end: whatever stands there does not stand there any more. The far corner is a good place to hide,
+ * and the end of the cable only just gets there, so whoever is left at the last moment goes as well: nobody may come out of this. */
 function sweep(S, W, pair, t) {
-  if (t < 3.95 || t > 4.85) return;
+  if (t < 3.95 || W.swept) return;
   const { fx } = S.G;
-  const x = W.whip.tip.x;
+  W.swept = t > 4.82;
+  const x = W.swept ? -99 : W.whip.tip.x;
   for (const s of W.screens.list) if (x < s.x + 1) W.screens.tear(s);
   for (const e of pair) {
     if (e.down || x > e.pos.x + 0.6) continue;
@@ -231,7 +249,7 @@ function sweep(S, W, pair, t) {
     e.grounded = false;
     fx.debris?.(e.pos, { n: 14, mat: 'cloth', size: 0.2, speed: 6 });
   }
-  fx.sparks?.({ x, y: GANTRY.y + 0.9, z: GANTRY.z + 1.1 }, new THREE.Vector3(-0.6, 0.5, 0.8), 10, 0xffd090);
+  if (!W.swept) fx.sparks?.({ x, y: GANTRY.y + 0.9, z: GANTRY.z + 1.1 }, new THREE.Vector3(-0.6, 0.5, 0.8), 10, 0xffd090);
 }
 
 /** Where anybody would look. Only a hand on the shoulder: it stops as soon as they are looking about right. */
@@ -262,7 +280,8 @@ async function quiet(S, L, W) {
   gone(W);
   G.weapons.holster(false);
   S.alert('amber');
-  for (let i = 0; i < 9; i++) G.fx.smoke?.({ x: (i - 4) * 1.6, y: 0.6 + (i % 3), z: -30 + (i % 4) }, { n: 3, r: 1.8, life: 7, rise: 0.15, color: 0xcdbfa6, alpha: 0.5 });
+  for (let i = 0; i < 9; i++)
+    G.fx.smoke?.({ x: (i - 4) * 1.6, y: 0.6 + (i % 3), z: -30 + (i % 4) }, { n: 3, r: 1.8, life: 7, rise: 0.15, color: 0xcdbfa6, alpha: 0.5 });
   await S.wait(1.1);
   const to = { x: P.pos.x + (P.pos.x > 6.4 ? -0.6 : 0.6), z: P.pos.z - 1.3 };
   if (P.pos.y < 0.6 && P.pos.x > 5) W.bolt.roll(to);

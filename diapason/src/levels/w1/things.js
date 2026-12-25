@@ -221,7 +221,11 @@ function locker(L, W) {
     onUse: () => W.onLocker?.(),
   });
   door.at = at;
-  door.key = new Mover(L, { at: [at[0], y + 1.42, z - 0.36], ry: Math.PI, build: (b) => b.at({ s: 1.2, rx: -Math.PI / 2 }, () => GUNS.key.build(b)) });
+  door.key = new Mover(L, {
+    at: [at[0], y + 1.42, z - 0.36],
+    ry: Math.PI,
+    build: (b) => b.at({ s: 1.2, rx: -Math.PI / 2 }, () => GUNS.key.build(b)),
+  });
   return door;
 }
 

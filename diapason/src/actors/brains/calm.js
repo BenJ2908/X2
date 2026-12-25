@@ -11,9 +11,24 @@ export function* routine(e) {
   e.crouch = 0;
   e.gazeTo = 0;
   if (e.asleep) yield* sleep(e);
+  if (e.task) yield* errand(e);
   else if (e.o.chat) yield* gossip(e);
   else if (e.route) yield* rounds(e);
   else yield* standing(e);
+}
+
+/** Sent to see to something: the kettle, the lamps. See Enemy.send. */
+function* errand(e) {
+  const t = e.task;
+  if (t.line) e.mind.voice.line(e, t.line);
+  yield* e.go(t.to, { near: 0.5, sec: 30, run: !!t.run });
+  if (t.to.yaw !== undefined) e.face(t.to.yaw);
+  if (t.clip) e.pose(t.clip, { loop: true });
+  t.there?.();
+  yield t.wait ?? 2;
+  if (t.clip) e.pose('idle');
+  if (e.task === t) e.task = null;
+  t.done?.();
 }
 
 // ---- on duty ------------------------------------------------------------------------------------

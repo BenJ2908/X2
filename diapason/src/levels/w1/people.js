@@ -54,7 +54,20 @@ function punchHall(add) {
 function hall(add) {
   return [
     // somebody tiny, seventeen metres up, going about it
-    add('rigger', { x: -9, y: 17, z: 6, yaw: E }, { do: 'carry', route: [{ at: { x: 9, y: 17, z: 6 }, wait: 3 }, { at: { x: -9, y: 17, z: 6 }, wait: 4 }], seed: 2, name: 'Rigger', cell: 'hall' }),
+    add(
+      'rigger',
+      { x: -9, y: 17, z: 6, yaw: E },
+      {
+        do: 'carry',
+        route: [
+          { at: { x: 9, y: 17, z: 6 }, wait: 3 },
+          { at: { x: -9, y: 17, z: 6 }, wait: 4 },
+        ],
+        seed: 2,
+        name: 'Rigger',
+        cell: 'hall',
+      },
+    ),
     add('tuner', { x: 9.6, y: 0, z: 25.4, yaw: 0 }, { do: 'work', seed: 0, name: 'Tuner', cell: 'hall' }),
     add('rigger', { x: -10.6, y: 0, z: 20.6, yaw: W_ }, { do: 'sweep', wander: 3, seed: 1, name: 'Sweeper', cell: 'hall' }),
     add('tuner', { x: -6.8, y: 5, z: 22, yaw: W_ }, { do: 'watch', seed: 1, name: 'Tuner', cell: 'hall' }),

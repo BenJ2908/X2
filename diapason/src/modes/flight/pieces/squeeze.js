@@ -11,12 +11,14 @@ const STEP = 430;
 const Y = 88; // the height at which they meet
 const WIN = [118, 60]; // half the window
 const THROAT = 82; // the throat of the intake is this far short of the end of the piece
-const LEN = FIRST + STEP * 3 + 1010;
+const LEN = FIRST + STEP * 3 + 1910;
+const SAY = 2.8; // how long somebody needs to say "on my now, four, three, two"
+const ARMS = [520, 860]; // two broken gantry arms on the way to the shutter: metres past the last hammer
 const PACE = 232; // the speed that carries you through all four
 
 export class Squeeze extends Piece {
   static plan() {
-    return { len: LEN, path: [[0, Y, 0.16], [0, Y, 0.7], [0, 0, 0.88], [0, 0, 1]], w: 40, hammers: [0, 1, 2, 3].map((i) => FIRST + i * STEP), intake: true }; // prettier-ignore
+    return { len: LEN, path: [[0, Y, 0.12], [0, Y, 0.555], [38, 62, 0.661], [-38, 30, 0.744], [0, 0, 0.83], [0, 0, 1]], w: 40, hammers: [0, 1, 2, 3].map((i) => FIRST + i * STEP), intake: true }; // prettier-ignore
   }
   furnish() {
     const { leg } = this;
@@ -56,6 +58,7 @@ export class Squeeze extends Piece {
         for (let x = -half + 40; x < half; x += 64) leg.lamp([x + rng.range(-8, 8), y - 6, zp + 9], rng() < 0.2 ? LAMP.RED : LAMP.AMBER, 4, 2);
       }
     }
+    this._arms(g, rng);
     // the horn, which the plain boxes round it leave out
     const it = leg.gap.intake;
     const z0 = it.pos.z + 338;
@@ -72,6 +75,30 @@ export class Squeeze extends Piece {
     for (const b of [...leg.gap.colliders]) if (b.kind === 'shutter') leg.solids.remove(b);
     this.stage = 0;
     this.clock = 0;
+  }
+  /** Two gantries that were being mended by the last hammer when the test began. Each leaves one side free, and not the same one. */
+  _arms(g, rng) {
+    const { leg } = this;
+    ARMS.forEach((d, i) => {
+      const s = i ? 1 : -1; // the side it comes from
+      const z = this.hs[3].z - d;
+      const y = i ? 30 : 62;
+      const from = s * (leg.width / 2 + 30);
+      const tip = s * -2;
+      g.paint(i ? K.felt : K.brass, 0, rng(), 0);
+      for (const [dy, dz] of [[-15, 0], [15, 0], [0, -13]]) g.rod([from, y + dy + 26, z + dz], [tip, y + dy, z + dz], 2.4, { seg: 5 }); // prettier-ignore
+      for (let k = 0; k <= 9; k++) {
+        const x = lerp(from, tip, k / 9);
+        const yy = y + 26 * (1 - k / 9);
+        g.paint(K.trim, 0, rng(), 0).rod([x, yy - 15, z], [lerp(from, tip, Math.min(1, (k + 1) / 9)), y + 26 * (1 - Math.min(1, (k + 1) / 9)) + 15, z], 1.5, { seg: 5 });
+        leg.lamp([x, yy - 18, z + 4], k > 6 ? LAMP.RED : LAMP.AMBER, 9, 3, k > 6 ? { blink: 0.5 } : undefined);
+      }
+      // a cage of cable drums swinging off the end of it
+      g.paint(K.dark, 0, rng(), 0).box([tip + s * 8, y - 34, z], [18, 26, 18]);
+      leg.box([(from + tip) / 2, y + 10, z], [Math.abs(from - tip) / 2, 26, 12], 'arm');
+      leg.box([tip + s * 8, y - 34, z], [9, 13, 9], 'arm');
+      leg.passes.push({ x: -s * 38, y, z, r: 90 });
+    });
   }
   /** The intake is on the shady side of everything. */
   get iris() {
@@ -102,6 +129,29 @@ export class Squeeze extends Piece {
   get period() {
     return 9;
   }
+  /** How fast the hammers' clock runs. From three kilometres off it makes up or loses a little, so that they meet just as somebody
+   * who goes at that moment, flat out, will be through all four of them in the widest part. Fires 'count' and says when. */
+  _fall_in(slow) {
+    const { F } = this;
+    if (this.kind || this.stage || this.counted) return 1;
+    const { boat } = F;
+    const c = (this.clock + 90) % this.period;
+    const want = this.period + 0.6 * slow - SAY;
+    const d = boat.pos.z - this.hs[0].z;
+    if (d < 420) this.counted = true; // somebody is in too much of a hurry to be helped
+    const left = (d - 1000 - boat.speed * SAY) / Math.max(boat.speed, 60);
+    if (left < 0.4 && c >= want && c < want + 0.5) {
+      this.counted = this.counting = true;
+      F.event('count', { in: SAY });
+      return 1;
+    }
+    let e = (want - ((c + Math.max(left, 0)) % this.period)) % this.period;
+    if (e > this.period / 2) e -= this.period;
+    if (e < -this.period / 2) e += this.period;
+    // late already: hurry the part of the round where nothing moves
+    if (left < 0.4) return c > 3.6 && c < want ? 2.6 : 1.3;
+    return d > 4200 ? 1 : 1 + clamp(e / left, -0.32, 0.32);
+  }
   get done() {
     return this.over;
   }
@@ -112,8 +162,8 @@ export class Squeeze extends Piece {
     const { F } = this;
     const { boat } = F;
     this.t += dt;
-    this.clock += dt;
     const slow = 1 + Math.min(0.8, (this.kind || 0) * 0.16) + (F.diff === 0 ? 0.35 : 0);
+    this.clock += dt * this._fall_in(slow);
     for (const h of this.hs) {
       const c = (this.clock - h.i * (STEP / PACE) + 90) % this.period;
       const swing = 0.6 * slow;
@@ -126,6 +176,10 @@ export class Squeeze extends Piece {
       if (k >= 1 && !h.slammed) {
         h.slammed = true;
         this._slam(h);
+        if (this.counting && h.i === 0) {
+          this.counting = false;
+          F.event('now', {});
+        }
       }
       if (k < 0.5) h.slammed = false;
       h.k = k;
@@ -169,7 +223,7 @@ export class Squeeze extends Piece {
       F.snd.at('alarm', it.pos, { vol: 0.8, range: 4000, ref: 260 });
     }
     // whoever boosts has a second in hand; whoever does not has not
-    const T = [8.4, 6.6, 5.7][F.diff] * (0.6 + 0.4 * slow);
+    const T = [12.8, 10.4, 9.1][F.diff] * (0.6 + 0.4 * slow);
     const k = clamp((this.clock - this.shut0) / T);
     it.set(k);
     if (boat.pos.z < it.pos.z + 6 && !this.over) {
@@ -197,8 +251,9 @@ export class Squeeze extends Piece {
       const it = this.leg.gap.intake.pos;
       P.c.boost = true;
       const d = boat.pos.z - it.z;
-      // down into the horn early, and between two slats, not at one
-      P.to.set(0, d < 620 ? 0 : lerp(0, Y, clamp((d - 620) / 320)), boat.pos.z - Math.min(170, Math.max(40, d)));
+      // round the arms, down into the horn early, and between two slats, not at one
+      if (d > 760) this.leg.lane.at(boat.pos.z - 190, P.to);
+      else P.to.set(0, 0, boat.pos.z - Math.min(170, Math.max(40, d)));
       return;
     }
     const h = this.hs[this.stage];

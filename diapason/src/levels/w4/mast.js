@@ -1,7 +1,7 @@
 // The fourth beat: up the signal mast, four of them on the radiators, and then what the moon looks like.
 import T from '../../story/lines/w4.js';
 import { teller } from '../../story/say.js';
-import { DECK, ground } from './map.js';
+import { DECK, climb, ground } from './map.js';
 
 const SNIPERS = ['fin1b', 'fin3a', 'fin4a', 'fin5b'];
 
@@ -13,9 +13,9 @@ export const mast = {
     const P = S.G.player;
     const up = () => P.pos.y > DECK - 0.6;
     S.music('tense');
-    S.spawn('radiators', SNIPERS.map((m) => ['stopper', m, { hold: 0.6 }])); // prettier-ignore
+    for (const e of S.spawn('radiators', SNIPERS.map((m) => ['stopper', m]))) perch(e); // prettier-ignore
     S.talk(T.mast_go);
-    S.objective('Climb the signal mast.', () => (P.pos.y > ground(P.pos.x, P.pos.z) + 2 || near(P, L.marks.get('mastfoot'), 1.5) ? L.marks.get('deck') : L.marks.get('mastfoot')));
+    S.objective('Climb the signal mast.', way(P, L));
     S.nag(T.mast_idle.slice(0, 1), 22);
     await S.until(up);
     S.done();
@@ -35,7 +35,22 @@ export const mast = {
     L.w4.arm();
   },
 };
-const near = (P, m, r) => Math.hypot(P.pos.x - m.x, P.pos.z - m.z) < r;
+
+/** They have the best places on the hull and they are not giving them up. */
+function perch(e) {
+  e.nest = { x: e.pos.x, y: e.pos.y, z: e.pos.z, c: { by: null }, uses: -1e6, step: null, open: true };
+}
+/** To the foot of the stairs, and then up them one landing at a time. */
+function way(P, L) {
+  const foot = L.marks.get('mastfoot');
+  let on = false;
+  return () => {
+    const d = Math.hypot(P.pos.x - foot.x, P.pos.z - foot.z);
+    if (d < 1.1) on = true;
+    else if (d > 7 && P.pos.y < ground(P.pos.x, P.pos.z) + 1.5) on = false;
+    return on ? climb(P.pos) || L.marks.get('deck') : foot;
+  };
+}
 
 /** Nobody shooting, no music, nothing due. This is what the whole game turns on: do not hurry it, and do not point. */
 async function moon(S, L, W) {
@@ -60,8 +75,9 @@ async function moon(S, L, W) {
   await S.until(() => scope.on && scope.k > 0.25);
   seen = true;
   for (const [i, l] of T.mast_scope_on.entries()) {
-    await S.until(() => scope.on || S.G.talk.fast);
-    scope.cue?.(i);
+    await S.until(() => scope.on);
+    const first = scope.cue(i);
+    if (first) await S.wait(first);
     await S.say(...l);
   }
   S.done();

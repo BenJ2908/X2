@@ -51,7 +51,15 @@ function string(S, L, W, n) {
     label: `Tune string ${NAMES[n]}`,
     reach: 2.2,
     cone: 0.7,
-    fn: () => S.mode('tuning', { string: n, at: `string${n}`, cable: W.strings[n], strobe: W.strobes[n], partials: n === 4 ? 1 : 2, on: (what) => what === 'over' && miss() }),
+    fn: () =>
+      S.mode('tuning', {
+        string: n,
+        at: `string${n}`,
+        cable: W.strings[n],
+        strobe: W.strobes[n],
+        partials: n === 4 ? 1 : 2,
+        on: (what) => what === 'over' && miss(),
+      }),
   });
 }
 

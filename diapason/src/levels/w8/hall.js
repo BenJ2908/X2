@@ -101,7 +101,7 @@ function post(b, { at, ry }) {
     b.box('walnut', { at: [0, 1.46, 0], size: [0.84, 0.08, 0.56], bevel: 0.02 });
     b.glow('sphere', { at: [0, 1.68, 0], r: 0.11, tint: 0xffd9a0, power: 5, seg: 12, rings: 8 });
     b.light({ at: [0, 1.7, 0.3], color: 0xffcf94, power: 9, range: 9, size: 0.15 });
-    b.wall({ at: [0, 0, 0], size: [0.84, 1.54, 0.6], surf: 'wood' });
+    b.wall({ at: [0, 0, 0], size: [0.84, 1.54, 0.6], surf: 'wood', noNav: true }); // or the way to it would end on top of it
   });
 }
 

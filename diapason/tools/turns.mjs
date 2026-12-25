@@ -1,5 +1,5 @@
 // Several robots on one machine take turns. Every tool that opens a browser asks here first, and only a few are let in at a
-// time: a computer that is drawing six stations at once finishes none of them. A turn ends when the tool does, or after two
+// time: a computer that is drawing six stations at once finishes none of them. A turn ends when the tool does, or after three
 // minutes, whichever comes first.
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
@@ -7,8 +7,8 @@ import { join } from 'node:path';
 
 const DIR = join(tmpdir(), 'diapason-turns');
 const SEATS = Math.max(1, cpus().length - 1);
-const HOLD = 120e3; // milliseconds a seat may be kept
-const PATIENCE = 240e3; // after this long a tool goes ahead anyway
+const HOLD = 180e3; // milliseconds a seat may be kept
+const PATIENCE = 330e3; // after this long a tool goes ahead anyway
 
 const alive = (pid) => {
   try {

@@ -60,8 +60,9 @@ export const CHAIR = { at: [10.7, Y, 43.4], ry: -0.7 };
 // ---- between the Choir and the bridge ----------------------------------------------------------------------------------------
 export const VESTRY = { x: [6, 11], z: [30.6, 40], h: 3.6 };
 export const ANTE = { x: [-5.5, 5.5], z: [27.1, 40], h: 4.6 };
-export const LEG = 34.2; // z of the door between those two
-export const SILL = { x: [5.9, 8.3], z: [LEG - 1.3, LEG + 1.3], h: 3 }; // the dark behind that door: one building ends in it and the next begins
+/** The dark behind the last door of the first building, and behind the first door of the second: the same door. */
+export const SILL1 = { x: [7.2, 9.8], z: [27.8, 30.2], h: 3 };
+export const SILL2 = { x: [-1.3, 1.3], z: [40.4, 42.8], h: 3 };
 
 // ---- the bridge -----------------------------------------------------------------------------------------------------------------
 export const DESK = [0, 0, -14];

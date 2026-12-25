@@ -7,9 +7,31 @@ const E = -Math.PI / 2; // on an east wall, facing west
 const O = Math.PI / 2; // on a west wall, facing east
 
 export function officeRooms(p) {
-  p.room('yoke', { x: YOKE.x, z: YOKE.z, y: F, h: 6.2, style: 'yoke', slot: { side: 'w', w: 4, open: ['s'] }, title: 'THE YOKE', reverb: 'hall', ambience: 'tram', label: 'The Yoke' });
+  p.room('yoke', {
+    x: YOKE.x,
+    z: YOKE.z,
+    y: F,
+    h: 6.2,
+    style: 'yoke',
+    slot: { side: 'w', w: 4, open: ['s'] },
+    title: 'THE YOKE',
+    reverb: 'hall',
+    ambience: 'tram',
+    label: 'The Yoke',
+  });
   p.room('punch', { x: PUNCH.x, z: PUNCH.z, y: F, h: 4.2, style: 'yoke', reverb: 'room', ambience: 'works', label: 'Punch Hall' });
-  p.room('crib', { x: CRIB.x, z: CRIB.z, y: F, h: 3.2, style: 'yoke', lamp: 1.1, reverb: 'room', ambience: 'works', field: 0xb9ab8f, label: 'Tool Crib' });
+  p.room('crib', {
+    x: CRIB.x,
+    z: CRIB.z,
+    y: F,
+    h: 3.2,
+    style: 'yoke',
+    lamp: 1.1,
+    reverb: 'room',
+    ambience: 'works',
+    field: 0xb9ab8f,
+    label: 'Tool Crib',
+  });
   p.link('yoke', 'punch', { w: 2.4, h: 2.7, at: YOKE.door, trim: 'bottle', id: 'in', door: { type: 'louvre', locked: true } });
   p.link('punch', 'crib', { w: 2.2, h: 2.4, at: CRIB.door, trim: 'bottle', id: 'crib' });
   p.link('hall', 'punch', { w: 3.4, h: 3.2, at: 0, trim: 'bottle', id: 'strings', door: { type: 'louvre', locked: true } });
@@ -102,5 +124,14 @@ function crib(b) {
   W.toolWall(b, { at: [7.6, F + 0.95, CRIB.z[1] - 0.04], ry: Math.PI, w: 3.3 });
   W.binShelves(b, { at: [7.6, F, CRIB.z[0] + 0.02], w: 3 });
   W.cribCounter(b, { at: [6.6, F, 40.72], ry: Math.PI, w: 1.6 });
-  b.light({ type: 'spot', at: [CRIB.x[1] - 1.7, F + 3.05, CRIB.door], dir: [0.86, -1, 0], angle: 0.52, color: 0xfff0d0, power: 46, range: 7, size: 0.06 });
+  b.light({
+    type: 'spot',
+    at: [CRIB.x[1] - 1.7, F + 3.05, CRIB.door],
+    dir: [0.86, -1, 0],
+    angle: 0.52,
+    color: 0xfff0d0,
+    power: 46,
+    range: 7,
+    size: 0.06,
+  });
 }

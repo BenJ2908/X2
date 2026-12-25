@@ -2,7 +2,7 @@
 import { spawnPickup } from '../../actors/pickups.js';
 import { placeDesk } from '../../modes/strike.js';
 import { Console } from './grand.js';
-import { DESK, LEG, SEAT, Y } from './map.js';
+import { DESK, SEAT, Y } from './map.js';
 import { Lines, T, chatter, loyal, on } from './say.js';
 
 const PI = Math.PI;
@@ -120,7 +120,7 @@ export const consoleBeats = [
       const bad = loyal(S);
       L.clock.window(560, 330);
       S.music('bridge');
-      await S.reach({ x: 0, y: Y, z: LEG - 1.6 }, { text: 'Go in', r: 2.2 });
+      await S.reach({ x: 0, y: Y, z: 31.4 }, { text: 'Go in', r: 2.2 });
       if (L.cobb) await S.talk(on(S, 'door'));
       await S.reach('carpet', { text: 'Go in', r: 2.6 });
       S.done();

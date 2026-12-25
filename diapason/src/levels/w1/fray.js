@@ -5,7 +5,7 @@ import { ModelBuilder } from '../../gfx/builder.js';
 import { Mover } from '../../world/mover.js';
 import { Spring, clamp, makeRng, smooth } from '../../core/util.js';
 import { CLAMP } from './things.js';
-import { F, GANTRY, LANDING, PITS, stringAt } from './map.js';
+import { GANTRY, stringAt } from './map.js';
 
 const NINE = stringAt(9);
 const STRANDS = 11;
@@ -29,7 +29,13 @@ export class Fray {
     this.root = new THREE.InstancedMesh(b.geometry(), mats.actor(this.u, {}), STRANDS);
     this.root.frustumCulled = false;
     this.rng = makeRng('fray');
-    this.list = Array.from({ length: STRANDS }, (_, i) => ({ a: i * 2.4 + this.rng(), up: i % 2 ? -1 : 1, s: 0.8 + this.rng() * 0.7, k: 0, w: new Spring(60, 3.2, 0) }));
+    this.list = Array.from({ length: STRANDS }, (_, i) => ({
+      a: i * 2.4 + this.rng(),
+      up: i % 2 ? -1 : 1,
+      s: 0.8 + this.rng() * 0.7,
+      k: 0,
+      w: new Spring(60, 3.2, 0),
+    }));
     this.n = 0;
     this.pull = 0; // 0 still, 1 about to go
     this.pos = new THREE.Vector3(...CLAMP);
@@ -98,7 +104,15 @@ export class Screens {
       const m = new Mover(L, { at: [x, GANTRY.y, z], build: (b) => screen(b, i) });
       L.light(m.u, x, GANTRY.y + 1, z + 1);
       m.root.visible = false;
-      const t = L.addTarget({ pos: { x, y: GANTRY.y + 1.05, z }, box: [1.03, 1.05, 0.08], hp: 1e9, team: 'quiet', surf: 'felt', off: true, onHit: (h) => this.swallow(h) });
+      const t = L.addTarget({
+        pos: { x, y: GANTRY.y + 1.05, z },
+        box: [1.03, 1.05, 0.08],
+        hp: 1e9,
+        team: 'quiet',
+        surf: 'felt',
+        off: true,
+        onHit: (h) => this.swallow(h),
+      });
       return { m, t, x, k: 0, up: false, spin: 0 };
     });
     this.heard = 0;
@@ -161,7 +175,15 @@ function screen(b, i) {
   for (const e of [-1, 1]) b.cyl('brass', { at: [e * (w / 2 - 0.02), 0, -0.04], r: 0.028, h: 2.12, seg: 8 });
   b.box('felt', { at: [0, 0.04, 0], size: [w - 0.05, 2.02, 0.07], tint: i % 2 ? 0x474f78 : 0x3f3d62, bevel: 0.03 });
   for (let r = 0; r < 4; r++)
-    for (let c = 0; c < 4; c++) b.sphere('leather', { at: [(c - 1.5) * 0.48 + (r % 2 ? 0.12 : -0.12), 0.32 + r * 0.48, 0.04], r: 0.032, sy: 0.6, seg: 6, rings: 4, tint: 0x9a7448 });
+    for (let c = 0; c < 4; c++)
+      b.sphere('leather', {
+        at: [(c - 1.5) * 0.48 + (r % 2 ? 0.12 : -0.12), 0.32 + r * 0.48, 0.04],
+        r: 0.032,
+        sy: 0.6,
+        seg: 6,
+        rings: 4,
+        tint: 0x9a7448,
+      });
   b.box('leather', { at: [0, 2.0, 0], size: [w, 0.09, 0.1], tint: 0x9a7448, bevel: 0.02 });
 }
 
@@ -210,6 +232,3 @@ export class Bolt {
     }
   }
 }
-void F;
-void LANDING;
-void PITS;

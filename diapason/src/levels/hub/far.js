@@ -11,6 +11,7 @@ const N = 13; // the last one is the window and what stands in it
 const CELLS = [0, 0.05, 0.12];
 const LEAST = 1500; // triangles: below that it is not worth the trouble
 const SKIP = new Set(['decal', 'glow', 'glass']);
+const SMALL = new Set(['houses', 'couplers', 'tramline', 'hammer', 'bracket']); // outside the window, by name
 /** Which list for a slab so many slabs off. */
 const list = (d) => (d <= 2 ? 0 : d <= 4 ? 1 : 2);
 
@@ -33,11 +34,19 @@ export class FarEnd {
     this.parts = cell.group.children
       .filter((q) => q.isMesh && q.geometry.index && !SKIP.has(q.userData.mat) && q.geometry.index.count >= LEAST * 3)
       .map((mesh) => new Part(mesh));
-    L.add(this);
+    this.small = [];
+    const out = L.backdrop && (L.backdrop.root || L.backdrop.group || L.backdrop.scene);
+    out?.traverse((q) => SMALL.has(q.name) && this.small.push(q));
+  }
+  /** Start, or start again: the building outlasts the script, and its lists must only be made from the whole of it once. */
+  join() {
+    this.at = -1;
+    this.L.add(this);
     this.update();
+    return this;
   }
   update() {
-    if (!this.cell.visible) return;
+    // also while a door is shut between here and there: it is drawn in the very frame the door opens
     const cam = this.L.G.engine.camera;
     cam.updateMatrixWorld();
     this.f.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
@@ -60,7 +69,15 @@ export class FarEnd {
         b = Math.max(b, i);
       }
     for (const p of this.parts) p.show(a, b);
-    if (this.window) this.cell.sky = this.f.intersectsBox(this.window);
+    this.cell.sky = this.f.intersectsBox(this.window);
+    this._outside(cam.position.z);
+  }
+  /** The houses across the Gap, and the couplers: not a pixel each from the lifts. */
+  _outside(z) {
+    const on = z < -40;
+    if (on === this.fine) return;
+    this.fine = on;
+    for (const m of this.small) m.visible = on;
   }
 }
 
@@ -71,8 +88,8 @@ class Part {
     const g = mesh.geometry;
     const idx = g.index.array;
     const P = g.attributes.position.array;
-    const lists = CELLS.map((c) => (c ? joined(g, idx, c) : idx));
-    this.sets = lists.map((l) => bySlab(l, P));
+    const where = slabs(idx, P);
+    this.sets = CELLS.map((c) => bySlab(idx, where, c ? joined(g, c) : null));
     this.off = new Uint32Array(N + 1);
     this.index = new THREE.BufferAttribute(new idx.constructor(idx.length), 1);
     this.index.setUsage(THREE.DynamicDrawUsage);
@@ -100,27 +117,45 @@ class Part {
   }
 }
 
-/** Triangles sorted into slabs by where their middle is. Everything in the hall is cut into pieces shorter than a slab. */
-function bySlab(idx, P) {
-  const count = new Uint32Array(N);
+/** Which slab each triangle belongs to: the one its middle is in. Everything in the hall is cut into pieces shorter than a slab. */
+function slabs(idx, P) {
   const where = new Uint8Array(idx.length / 3);
-  for (let i = 0, t = 0; i < idx.length; i += 3, t++) {
-    const z = (P[idx[i] * 3 + 2] + P[idx[i + 1] * 3 + 2] + P[idx[i + 2] * 3 + 2]) / 3;
-    count[(where[t] = slabOf(z))]++;
-  }
-  const out = Array.from(count, (n) => new idx.constructor(n * 3));
-  const at = new Uint32Array(N);
-  for (let i = 0, t = 0; i < idx.length; i += 3, t++) {
-    const s = where[t];
-    out[s][at[s]++] = idx[i];
-    out[s][at[s]++] = idx[i + 1];
-    out[s][at[s]++] = idx[i + 2];
-  }
+  for (let i = 0, t = 0; i < idx.length; i += 3, t++)
+    where[t] = slabOf((P[idx[i] * 3 + 2] + P[idx[i + 1] * 3 + 2] + P[idx[i + 2] * 3 + 2]) / 3);
+  return where;
+}
+/**
+ * The triangles of each slab, with points exchanged for the ones they have been joined to (to: point -> point, or null), and without
+ * those that have nothing left in them. A triangle stays in the slab it began in, so the lists always fit where the whole one did.
+ */
+function bySlab(idx, where, to) {
+  const count = new Uint32Array(N);
+  const out = [];
+  const put = (write) => {
+    for (let i = 0, t = 0; i < idx.length; i += 3, t++) {
+      const a = to ? to[idx[i]] : idx[i];
+      const b = to ? to[idx[i + 1]] : idx[i + 1];
+      const c = to ? to[idx[i + 2]] : idx[i + 2];
+      if (to && (a === b || b === c || a === c)) continue;
+      const s = where[t];
+      if (write) {
+        const k = count[s];
+        out[s][k] = a;
+        out[s][k + 1] = b;
+        out[s][k + 2] = c;
+      }
+      count[s] += 3;
+    }
+  };
+  put(false);
+  for (let s = 0; s < N; s++) out.push(new idx.constructor(count[s]));
+  count.fill(0);
+  put(true);
   return out;
 }
 
-/** The same triangles after points that are near one another, and face the same way, have been made one point. */
-function joined(g, idx, cell) {
+/** Points near one another that face the same way become one point: for each point, the one that stands for it. */
+function joined(g, cell) {
   const P = g.attributes.position.array;
   const nr = g.attributes.normal;
   const n = P.length / 3;
@@ -136,16 +171,5 @@ function joined(g, idx, cell) {
     if (r === undefined) rep.set(k, (to[i] = i));
     else to[i] = r;
   }
-  const out = new idx.constructor(idx.length);
-  let m = 0;
-  for (let i = 0; i < idx.length; i += 3) {
-    const a = to[idx[i]];
-    const b = to[idx[i + 1]];
-    const c = to[idx[i + 2]];
-    if (a === b || b === c || a === c) continue;
-    out[m++] = a;
-    out[m++] = b;
-    out[m++] = c;
-  }
-  return out.slice(0, m);
+  return to;
 }

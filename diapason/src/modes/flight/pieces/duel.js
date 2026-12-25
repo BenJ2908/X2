@@ -46,6 +46,11 @@ class Duel extends Piece {
   get done() {
     return this.over;
   }
+  /** The walls end before the chase does: this far short of the end it goes on from the beginning, through a bank of dust. Early,
+   * while nothing is happening; at the last moment, if something is. */
+  get round() {
+    return this._calm ? 3600 : 450;
+  }
   /** When it is over there is nothing to wait for. */
   get exit() {
     return this.over ? 1e9 : this.p.z1;
@@ -97,6 +102,9 @@ export class Chase extends Duel {
   }
   leave() {
     this.F.G.hud.prompt?.(null);
+  }
+  get _calm() {
+    return this.st === 'tail' || this.st === 'back';
   }
   _go(st) {
     this.st = st;
@@ -340,7 +348,15 @@ export class Quarry extends Duel {
     });
     this.f.nolock = true;
     this.f.hit = (dmg, p) => this._hit(dmg, p);
-    if (first) F.event('quarry', {});
+    if (!first) return;
+    // there may be a good deal to say while he is all over the sky
+    const said = F.event('quarry', {});
+    this.ready = !said?.then;
+    this.least = this.ready ? 15 : 5;
+    said?.then?.(() => (this.ready = true));
+  }
+  get _calm() {
+    return this.st === 'flee';
   }
   _fly(f, dt) {
     const { F } = this;
@@ -354,7 +370,7 @@ export class Quarry extends Duel {
       const w = 1 + 0.4 * Math.sin(t * 0.31);
       this.x = (Math.sin(t * 1.15) * 22 + Math.sin(t * 2.7) * 9) * w;
       this.y = (Math.sin(t * 0.93 + 1) * 15 + Math.sin(t * 3.1) * 6) * w;
-      if (t > 15 && f.a < 130) this._line_up();
+      if (this.ready && t > this.least && f.a < 130) this._line_up();
     } else if (this.st === 'lined') {
       a = 34;
       this.x = damp(this.x, Math.sin(t * 2) * 1.5, 2, dt);

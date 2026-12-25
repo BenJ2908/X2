@@ -44,10 +44,10 @@ const GLOW = /* glsl */ `
 #ifdef UNDER
 if ( uSlate.y > 0.0 ) {
   float d_ = uSlate.x + 3.2 * sin( vWP.x * .045 ) + 1.4 * sin( vWP.x * .13 + 1.0 ) - vWP.z - uSlate.z * .5;
-  totalEmissiveRadiance += vec3( 1.0, .50, .15 ) * exp( - d_ * d_ / ( uSlate.z * uSlate.z * .12 ) ) * 5.0;
+  totalEmissiveRadiance += vec3( 1.0, .42, .10 ) * exp( - d_ * d_ / ( uSlate.z * uSlate.z * .07 ) ) * 2.6;
 }
 #else
-if ( ! gl_FrontFacing ) totalEmissiveRadiance += vec3( 1.0, .46, .14 ) * min( 1.0, vOpen * 3.0 ) * 1.5;
+if ( ! gl_FrontFacing ) totalEmissiveRadiance += vec3( 1.0, .36, .08 ) * min( 1.0, vOpen * 2.0 ) * .22;
 #endif
 `;
 

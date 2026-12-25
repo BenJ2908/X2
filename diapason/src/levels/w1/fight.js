@@ -130,7 +130,6 @@ export const shift = {
     W.top.set(1);
     W.crew(false);
     stock(S.G);
-    void L;
   },
 };
 

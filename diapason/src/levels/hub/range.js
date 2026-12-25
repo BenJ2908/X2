@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
 import { RANGE } from './rooms.js';
 
-/** The five plates: how far down, how far across, how high, and the note, counted in semitones above A. */
+/** The five plates, left to right from the counter: how far down, how far across, how high, and the note in semitones above A. */
 const PLATES = [
-  { name: 'A', x: 18.2, z: -19.3, y: 1.62, up: 0, tint: 'oxblood' },
-  { name: 'B', x: 20.6, z: -21.4, y: 1.86, up: 2, tint: 'mustard' },
-  { name: 'D', x: 19.4, z: -20.4, y: 1.42, up: 5, tint: 'bottle' },
-  { name: 'E', x: 22.6, z: -19.0, y: 1.98, up: 7, tint: 'celadon' },
-  { name: 'F#', x: 24.0, z: -20.9, y: 1.7, up: 9, tint: 'coral' },
+  { x: 18.0, z: -21.7, y: 1.75, up: 0, tint: 'oxblood' },
+  { x: 20.4, z: -21.0, y: 1.95, up: 2, tint: 'mustard' },
+  { x: 19.0, z: -20.3, y: 1.5, up: 5, tint: 'bottle' },
+  { x: 22.4, z: -19.5, y: 1.9, up: 7, tint: 'celadon' },
+  { x: 23.8, z: -18.75, y: 1.62, up: 9, tint: 'coral' },
 ];
 const TINS = [-22.35, -21.98, -21.6];
 const R = 0.24;
@@ -29,14 +29,15 @@ export class Range {
     this.inside = false;
     this.run = [];
     const mats = L.G.engine.mats;
-    const room = L.cells.get('range').group;
+    this.root = new THREE.Group();
+    L.cells.get('range').group.add(this.root);
     const mesh = (fn, x, y, z) => {
       const u = mats.actorUniforms();
       const mb = new ModelBuilder();
       fn(mb);
       const m = new THREE.Mesh(mb.geometry(), mats.actor(u, {}));
       m.position.set(x, y, z);
-      room.add(m);
+      this.root.add(m);
       L.light(u, x - 0.3, Math.min(y, 1.9), z);
       return m;
     };
@@ -54,6 +55,9 @@ export class Range {
       return q;
     });
     L.add(this);
+  }
+  dispose() {
+    for (const m of this.root.children) m.geometry.dispose();
   }
   rang(q) {
     const { G } = this;
@@ -113,7 +117,8 @@ export class Range {
     if (inside) {
       this.kit = W.snapshot();
       W.stow(false);
-      this.S.hint('Help yourself. Everything is loaded. A, B, D, E, F sharp, if you feel like a tune.', 6);
+      if (!W.guns.size) W.give('carbine', 99); // visitors are lent one
+      this.S.hint('Everything is loaded. The plates are in order, left to right, if you feel like a tune.', 6);
     } else {
       if (this.kit) W.restore(this.kit);
       this.kit = null;

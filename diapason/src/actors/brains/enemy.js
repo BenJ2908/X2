@@ -354,6 +354,33 @@ export class Enemy extends Actor {
     this.become('fighting');
     this.fresh = false;
   }
+  /** Never mind. Back where it was put, doing what it was doing. */
+  forget() {
+    if (this.down || this.state === 'arriving') return;
+    this.foe = this.belief = this.forced = this.lead = this.task = null;
+    this.foeIn = 0;
+    this.leads = 0;
+    this.leg = undefined;
+    this.leaveSpot?.();
+    this.stop();
+    this.pos.set(this.post.x, this.post.y, this.post.z);
+    this.yaw = this.post.yaw;
+    this.asleep = !!this.o.asleep && !this.woken;
+    if (this.state === 'unaware') this.job.stop();
+    else this.become('unaware');
+    this.aware = 0;
+    this._tell();
+  }
+  /**
+   * A small job for somebody on duty, before going back to the round: { at: mark or point, wait, clip, run, line: text, there(), done() }.
+   * Only for the calm; whoever has noticed something drops it. Returns false if it cannot.
+   */
+  send(task) {
+    if (this.state !== 'unaware' || this.asleep || this.down) return false;
+    this.task = { ...task, to: this._stop(task.at) };
+    this.job.stop();
+    return true;
+  }
   hear(pos, by, kind, loud) {
     if (this.down || this.state === 'arriving' || this.spec.deaf) return;
     if (this.asleep) {

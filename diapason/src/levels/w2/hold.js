@@ -136,7 +136,8 @@ function chatter(S, L, W, siege) {
     return hit;
   }).then(() => S.talk(T.hold_kept));
   S.wait(38).then(() => S.talk(T.hold_shells));
-  S.until(() => S.time > 55 && !siege.alive && !G.talk.now).then(() => S.talk(T.hold_live));
+  const from = S.time;
+  S.until(() => S.time > from + 50 && !siege.alive && !G.talk.now).then(() => S.talk(T.hold_live));
   const good = teller(S, T.hold_good, 14);
   const bad = teller(S, T.hold_bad, 18);
   let downs = [];

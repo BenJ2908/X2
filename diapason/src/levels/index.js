@@ -3,7 +3,8 @@
 // from the list, tests); in an ordinary campaign they have it all already.
 // soon: not built yet. The game puts up a notice (ui/menu/soon.js) and keeps the player's place.
 export const LEVELS = {
-  hub: { title: 'The Great', sub: 'Off shift', load: () => import('./hub.js') },
+  // built for the morning it is, so never kept from one to the next
+  hub: { title: 'The Great', sub: 'Off shift', part: (beat, G) => morning(G), load: () => import('./hub.js') },
   w1: { watch: 1, title: 'Clock In', sub: 'First Watch · Stringworks', load: () => import('./w1.js') },
   w2: { watch: 2, soon: true, title: 'Hazard Pay', sub: 'Second Watch · Swell Deck', issue: ['carbine'], load: () => import('./w2.js') },
   w3: { watch: 3, soon: true, title: 'Battery Six', sub: 'Third Watch · Outer Tine', issue: ['carbine', 'shutter', 'clapper'], load: () => import('./w3.js') },
@@ -34,3 +35,4 @@ export const RANKS = [
   'Cantor of the Watch',
   'Precentor',
 ];
+const morning = ({ save, menus }) => `${save.data.chapter} ${save.data.path} ${!!menus.visiting}`;

@@ -36,7 +36,7 @@ import * as THREE from 'three';
 import { makeBackdrop } from '../gfx/backdrop.js';
 import { place } from './hub/place.js';
 import { hang } from './hub/moving.js';
-import { home, tour } from './hub/home.js';
+import { home, outOfTheLift, tour } from './hub/home.js';
 import { crowd, redCoats } from './hub/people.js';
 import { company } from './hub/talk.js';
 import { Airs, things } from './hub/doing.js';
@@ -68,7 +68,9 @@ export default {
     things(S, L);
     mood(S, L);
     L.airs = new Airs(S, L);
-    L.far = new FarEnd(L, L.cells.get('hall'), new THREE.Box3(new THREE.Vector3(-11, 0, -97), new THREE.Vector3(11, 15, -95)));
+    L.far ||= new FarEnd(L, L.cells.get('hall'), new THREE.Box3(new THREE.Vector3(-11, 0, -97), new THREE.Vector3(11, 15, -95)));
+    L.far.join();
+    if (S.G.touring || L.heard.has('woke')) outOfTheLift(S, L);
     S.G.weapons.stow(true); // nobody walks about the Great with anything in their hands
   },
   beats: [home],

@@ -22,7 +22,8 @@ export function build(b, L) {
   b.inCell('hull', () => things(b));
   L.navBoxes = [
     [-62, -9, -76, 74, 2.2, 71.6],
-    [MAST_AT.x - 3.4, ground(MAST_AT.x, MAST_AT.z) + 2, MAST_AT.z - 3.4, MAST_AT.x + 3.4, DECK + 2.4, MAST_AT.z + 3.4],
+    // on the same half metres as the first, or the two would not join
+    [MAST_AT.x - 4, ground(MAST_AT.x, MAST_AT.z) + 1.5, MAST_AT.z - 4, MAST_AT.x + 4, DECK + 2.4, MAST_AT.z + 4],
     [SUITS.x[0], F, 71.6, SUITS.x[1], F + 2.5, SUITS.z[1]],
   ];
   marks(L);
@@ -34,8 +35,8 @@ const warm = (G, L) => hinge(L);
 // ---- the lock --------------------------------------------------------------------------------------------------------
 function lock(b, L) {
   const p = new Plan(b, L);
-  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 4.5, dress: suits });
-  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 2.6, floor: 'tread' });
+  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 15, dress: suits });
+  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 11, floor: 'tread' });
   p.link('chamber', 'suits', { at: 0, w: 1.5, h: 2.2, id: 'inner', door: { type: 'heavy', locked: true, auto: false } });
   p.cut('chamber', 'n', { at: 0, w: 2.4, h: 2.5 });
   p.build();
@@ -89,7 +90,9 @@ function roof(b) {
   for (const [x, z, ry] of AIR) on(b, x, z, ry, () => W.airPost(b, {}));
   for (const [x, z] of LAMPS) on(b, x, z, 0, () => W.lampPost(b, {}));
   on(b, HUT.x, HUT.z, HUT.ry, () => W.hullHut(b, { at: [0, 0.02, 0] }));
-  on(b, MAST_AT.x, MAST_AT.z, 0, () => W.signalMast(b, {}));
+  // plumb, whatever the hull is doing: they had a spirit level and nowhere to put it
+  b.at({ x: MAST_AT.x, y: ground(MAST_AT.x, MAST_AT.z), z: MAST_AT.z }, () => W.signalMast(b, {}));
+  for (const x of AERIALS) on(b, x, -71, 0, () => aerial(b));
   const lines = [
     [[-2.3, 70], [-2.6, 58], [-9, 45], [-19, 37], [-28, 36]],
     [[2.4, 70], [2.6, 62]],
@@ -98,6 +101,22 @@ function roof(b) {
   ]; // prettier-ignore
   for (const l of lines) drape(b, () => W.lifeline(b, l, 0));
   rail(b);
+}
+/** Two aerials north of the mast. From the top of it, the moon stands between them. */
+const AERIALS = [-12.6, -5.2];
+function aerial(b) {
+  const top = 37;
+  b.lathe('iron', { tint: 'soot', seg: 10, profile: [[0.5, -0.1], [0.5, 0.12], [0.2, 0.3]] }); // prettier-ignore
+  b.cyl('enamel', { at: [0, 0.2, 0], r: 0.2, h: top * 0.45, seg: 8, tint: 'oxide' });
+  b.cyl('enamel', { at: [0, top * 0.45, 0], r: 0.14, h: top * 0.35, seg: 7, tint: 'cream' });
+  b.cyl('brass', { at: [0, top * 0.8, 0], r: 0.07, h: top * 0.2, seg: 6 });
+  b.glow('sphere', { at: [0, top + 0.1, 0], r: 0.11, tint: 0xff5a3a, power: 9, seg: 8, rings: 6, pulse: 0.6 });
+  for (const y of [top * 0.45, top * 0.8]) b.torus('iron', { at: [0, y, 0], R: 0.26, r: 0.05, seg: 10, tubeSeg: 5, tint: 'ink' });
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.5;
+    b.tube('steel', { r: 0.012, radial: 3, path: [[0, top * 0.8, 0], [Math.cos(a) * 6.5, 0, Math.sin(a) * 6.5]] }); // prettier-ignore
+  }
+  b.wall({ at: [0, 0, 0], size: [0.5, top, 0.5], noBake: true });
 }
 /** The handrail right round the edge. After that you are on your own. */
 function rail(b) {
@@ -188,11 +207,10 @@ function marks(L) {
   m('f-e', 28, -56, -1.2);
   // the platform
   const deck = (n, x, z, yaw) => L.mark(n, MAST_AT.x + x, DECK + 0.02, MAST_AT.z + z, yaw);
-  deck('deck', 0.4, 1.9, -0.6);
+  deck('deck', -1.7, 1.2, 0);
   deck('rack', -1.9, -1.75, 0);
-  deck('look', 1.2, -2.3, 0);
-  deck('snipe', 2.2, 0.6, -1.7);
-  m('mastfoot', -11.9, -41.4, 0.0);
+  deck('look', 0.6, -2.3, 0);
+  m('mastfoot', -11.9, -42.4, 0);
   // on the radiators: the flat of the crossbars, high up
   FINS.forEach(([x, z, ry, w, h], i) => {
     for (const s of [-1, 1]) {

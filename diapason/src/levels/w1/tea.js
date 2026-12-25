@@ -14,7 +14,14 @@ export const tea = {
     S.objective('Have your tea.', 'desk', { up: 1.4 });
     S.nag(T.tea_idle, 20);
     await S.reach('desk', { r: 1.8 });
-    await S.use({ at: { x: DESK[0] - 0.3, y: F + 1.02, z: DESK[2] + 0.5 }, label: 'Take the lid', text: 'Have your tea.', reach: 2.4, cone: 0.4, sound: 'cup' });
+    await S.use({
+      at: { x: DESK[0] - 0.3, y: F + 1.02, z: DESK[2] + 0.5 },
+      label: 'Take the lid',
+      text: 'Have your tea.',
+      reach: 2.4,
+      cone: 0.4,
+      sound: 'cup',
+    });
     S.done();
     await S.talk(T.tea);
     S.end({ next: 'hub', rank: 1 });

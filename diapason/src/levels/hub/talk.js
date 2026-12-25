@@ -6,8 +6,8 @@ import { lookThinner } from './thin.js';
 const E = Math.PI / 2;
 
 /** What has been heard this morning, so that coming back from a side job does not start everybody off again. */
-export function heard(G, n, path) {
-  const f = G.save.data.flags;
+export function heard(G, n, path, visitor) {
+  const f = visitor ? {} : G.save.data.flags; // somebody on a pass is not you
   const at = `${n}${path || ''}`;
   if (f.heard?.at !== at) f.heard = { at, who: [] };
   return {
@@ -62,7 +62,7 @@ export function company(S, L) {
   const { F } = L;
   const G = S.G;
   const d = G.save.data;
-  L.heard = heard(G, n, path);
+  L.heard = heard(G, n, path, L.tonight.visitor);
   const C = {};
   const put = (who, at, o) => {
     C[who] = S.npc(who, at, { alert: 'stay', ...o });

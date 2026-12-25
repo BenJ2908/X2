@@ -27,7 +27,8 @@ const SHELF = join(tmpdir(), 'diapason-kept');
 async function kept(req, res, name) {
   const f = join(SHELF, name);
   if (req.method !== 'PUT') {
-    const data = await readFile(f);
+    const data = await readFile(f).catch(() => null);
+    if (!data) return res.writeHead(204).end(); // nothing kept, which is not a fault worth a line in the console
     utimes(f, new Date(), new Date()).catch(() => {});
     res.writeHead(200, { 'content-type': 'application/octet-stream' });
     return res.end(data);

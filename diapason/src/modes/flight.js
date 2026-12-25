@@ -7,7 +7,9 @@
 //
 // BUILD IT BEHIND THE LOADING CARD. A course takes about a second to build. If the flight starts a beat, call
 //   import { prepare } from '../modes/flight.js';   await prepare(G, L, { path: 'dissent' });    // in setup(S, L)
-// with the same options, and S.mode('flight', …) then starts at once. Unused, it is thrown away with the level.
+// and S.mode('flight', …) then starts at once. What was prepared stays for as long as the level does, walls, shaders and all,
+// and every flight over any part of the same course uses it: prepare the whole of it once, then fly it in pieces with from and
+// to. A stretch that has been flown is built afresh the next time (a third of a second). setup() may call prepare at every start.
 //
 // OPTIONS
 //   path      'dissent' | 'loyal'     which course (default: the player's own path, else 'dissent')
@@ -22,8 +24,11 @@
 //             with S.fade(0, sec). Give this to a flight that is followed by another one: a course cut up with from and to, a
 //             beat for each part, then looks like one flight and can be saved in the middle
 //   outside   true: begin with the outside view (the player can change it: {melee}, or Y on a pad)
+//   count     { couplers, kept, lost }: how many of each there were before this flight began, for a course flown in pieces
 //   onEvent   (name, info) => …       said once for everything worth a line. The mode says nothing itself. Names:
-//     drop {}  out {}  fly {}         let go of the rail; clear of the hull; the engine has caught and the stick is yours
+//     hang {}                         on the rail, nose down over the shaft. Return a promise to go on hanging there until it is
+//                                     kept: for whatever has to be said first
+//     badge {}  drop {}  out {}  fly {}   the reader has said yes; let go; clear of the hull; the engine has caught, the stick is yours
 //     piece { id }                    a piece begins, which is also a checkpoint
 //     approach { n, how }             a coupler ahead; n already gone; how: clamps tunnel hammer shutters
 //     clamp { left }  coupler { n }   a clamp off; the n-th coupler broken
@@ -35,10 +40,13 @@
 //     tram { pos }  card {}           the old number nine is near; the tone card is aboard
 //     chase {}  overshoot { n }  twice {}  choice { who }  saved {}  left {}                       Captain Stroud
 //     quarry {}  lined { who }  shot {}  spared {}                                                 Obuya
+//               Return a promise from 'quarry' and he does not come into the middle of the glass before it is kept.
 //               Return nothing from 'lined' and the player answers by firing within nine seconds, or by not firing. Return a
 //               promise of 'shoot' or 'spare' to ask the question out loud: while it is open his ship cannot be hurt, and
 //               after 'shoot' the player still has to pull the trigger, within seven seconds, or he is away all the same.
-//     squeeze { every }  through { n }  shutter {}  in {}                                          the hammers, the intake
+//     squeeze { every }  count { in }  now {}  through { n }  shutter {}  in {}                    the hammers, the intake
+//               The hammers fall in with whoever is flying: 'count' comes a good kilometre short of the first of them, `in`
+//               seconds before they meet, and 'now' as they do, which is the moment to go. (Not on a second try.)
 //     fail { why, n, line }           why: paint hammer shutter. line: 0, 1 or 2, never the same twice running
 //     hit { why, paint }  near {}  idle {}  good {}  help {}                                       small talk, well spaced out
 //     over { score, medal }           picket only
@@ -91,18 +99,19 @@ const W = new THREE.Vector3();
 const ready = new WeakMap();
 const nextFrame = () => new Promise((ok) => setTimeout(ok, 0));
 
-/** Build a flight now and keep it for when S.mode('flight', …) asks for it with the same course. */
+/** Build a flight now and keep it for as long as the level lasts. S.mode('flight', …) uses it for any part of the same course. */
 export async function prepare(G, L, o = {}) {
   const old = ready.get(L);
-  if (old && !old.gone && old.key === keyOf(G, o)) return old.built;
-  old?.dispose();
+  if (old?.holds(o)) return old.built;
+  if (old) old.scrap();
   const F = new Flight(G, L, o);
+  F.kept = true;
   ready.set(L, F);
   const off = G.events.on('state', () => {
     if (G.level === L) return;
     off?.();
-    if (ready.get(L) === F) F.dispose();
-    ready.delete(L);
+    F.scrap();
+    if (ready.get(L) === F) ready.delete(L);
   });
   return (F.built = F.build());
 }
@@ -110,10 +119,10 @@ export async function prepare(G, L, o = {}) {
 export async function create(G, L, o = {}) {
   const S = G.script;
   let F = ready.get(L);
-  if (F && !F.gone && F.key === keyOf(G, o)) {
-    ready.delete(L);
+  if (F?.holds(o)) {
     F.adopt(o);
     await F.built;
+    await F.renew();
   } else {
     F = new Flight(G, L, o);
     await F.build();
@@ -125,44 +134,26 @@ export async function create(G, L, o = {}) {
 }
 
 const nameOf = (G, o) => (typeof o.course === 'string' ? o.course : o.endless ? 'picket' : o.path || G.save?.data?.path || 'dissent');
-const keyOf = (G, o) => `${o.course && typeof o.course !== 'string' ? 'own' : nameOf(G, o)}|${o.from || ''}|${o.to || ''}`;
 
 class Flight {
   constructor(G, L, o) {
     this.G = G;
     this.L = L;
-    this.key = keyOf(G, o);
     this.lock = true;
     this.player = false;
     this.hideHands = true;
     this.vm = true; // the cockpit is drawn where the hands usually are
-    [this.done, this.finish] = promise();
     this.adopt(o);
-    const name = nameOf(G, o);
+    const name = (this.name = Array.isArray(o.course) ? o.course : nameOf(G, o));
     this.path = o.path || (name === 'loyal' ? 'loyal' : name === 'dissent' ? 'dissent' : G.save?.data?.path || 'dissent');
     this.endless = name === 'picket';
     const list = Array.isArray(o.course) ? o.course : COURSES[name];
     if (!list) throw new Error(`flight: no course called "${name}"`);
     this.plan = readCourse(list, { path: this.path, from: o.from, to: o.to });
+    this.ids = this.plan.flatMap((p) => p.pieces.map((q) => q.id));
 
     this.targets = []; // everything a shot can hit
-    this.time = 0;
-    this.stats = {
-      shots: 0,
-      hits: 0,
-      down: 0,
-      clappers: 0,
-      couplers: 0,
-      kept: 0,
-      lost: 0,
-      falls: 0,
-      checkpoints: 0,
-      rounds: 0,
-      score: 0,
-      spared: null,
-      stroud: null,
-      card: false,
-    };
+    this.time = 0; // never set back: the sounds count on it
     this.stage = new Stage(G, L);
     this.fx = new Fx(this);
     this.herds = new Herds(this);
@@ -181,16 +172,38 @@ class Flight {
     this.pilot = new Pilot(this);
     this.legs = [];
     this.lit = 1;
-    this.gone = false;
   }
+  /** A flight about to begin: what it was asked for, and a promise that it will end. */
   adopt(o) {
     this.o = o;
     this.diff = clamp(this.G.save?.data?.difficulty ?? 1, 0, 2);
+    [this.done, this.finish] = promise();
+    this.gone = this.over = this.ending = false;
+  }
+  /** Can what has been built here be used for this? */
+  holds(o) {
+    if (this.scrapped || this.name !== (Array.isArray(o.course) ? o.course : nameOf(this.G, o))) return false;
+    return [o.from ?? this.ids[0], o.to ?? this.ids.at(-1)].every((id) => this.ids.includes(id));
+  }
+  /** The pieces that are wanted this time, and the legs they are in. */
+  _wanted() {
+    const all = this.plan.flatMap((p, i) => p.pieces.map((q) => ({ q, leg: this.legs[i] })));
+    const { from, to } = this.o;
+    return all.slice(from ? this.ids.indexOf(from) : 0, (to ? this.ids.indexOf(to) : this.ids.length - 1) + 1);
+  }
+  /** Stretches that have been flown before are full of holes: put up new ones, and only then take the old ones down (the
+   * shaders stay warm that way). */
+  async renew() {
+    const old = [...new Set(this._wanted().map((w) => w.leg))].filter((l) => l.used);
+    if (!old.length) return;
+    for (const l of old) this.legs[this.legs.indexOf(l)] = new Leg(this, l.plan);
+    await this.stage.compile();
+    for (const l of old) l.dispose();
   }
   /** The slow part: walls, and every shader. */
   async build() {
     for (const p of this.plan) {
-      if (this.gone) return;
+      if (this.gone || this.scrapped) return;
       const leg = new Leg(this, p);
       this.legs.push(leg);
       await nextFrame();
@@ -200,14 +213,19 @@ class Flight {
     this.herds.warm(['hoop', 'bollardL', 'bollardR', 'chute', 'beam', 'sheet']);
     this.legs[0].show(true);
     this.leg = this.legs[0];
-    if (!this.gone) await this.stage.compile();
+    if (!this.gone && !this.scrapped) await this.stage.compile();
   }
 
   // ---- beginning, and going on -------------------------------------------------------------------------------------
   begin() {
     const { G } = this;
     this.stage.take();
-    this.pieces = this.plan.flatMap((p, i) => p.pieces.map((q) => ({ q, leg: this.legs[i] })));
+    this.pieces = this._wanted();
+    this.t0 = this.time;
+    this.stats = {
+      shots: 0, hits: 0, down: 0, clappers: 0, couplers: 0, kept: 0, lost: 0, falls: 0, checkpoints: 0, rounds: 0, score: 0, spared: null, stroud: null, card: false,
+      ...this.o.count,
+    }; // prettier-ignore
     this.n = -1;
     this.mercy = 0; // 0..1: how much kinder things have become here
     this.tries = 0;
@@ -218,7 +236,11 @@ class Flight {
     this.eye.out = !!this.o.outside;
     this.slowT = 0;
     this.flashV = 0;
-    this.said = { hit: -9, near: -9, idle: 0, good: -9 };
+    this.said = { hit: this.time - 9, near: this.time - 9, idle: 0, good: this.time - 9 };
+    this.dark = this.hunter = null;
+    this.hunterT = this.heat = this.holdT = 0;
+    this.prompting = this.offered = this.trusted = false;
+    this.shownRack = this.shownScore = this.shownMark = this.shownHunter = undefined;
     this.streak = 0;
     this.lastLine = -1;
     this.boat.paint = 1;
@@ -228,7 +250,7 @@ class Flight {
     G.hud?.prompt?.(null);
     G.hud?.marker?.('flight', () => this.markPos, this.markAs || { kind: 'goal' });
     G.hud?.marker?.('flight', null);
-    G.music?.set?.('flight');
+    if (!this.pieces[0].q.inst.hush) G.music?.set?.('flight');
     this.snd.start();
     // out of whatever the screen was covered with, or out of dust
     const { fade, fadeC } = G.engine.post.u;
@@ -279,6 +301,7 @@ class Flight {
   _show(leg) {
     this.leg?.show(false);
     this.leg = leg;
+    leg.used = true;
     leg.show(true);
     this.solids = leg.solids;
   }
@@ -324,7 +347,7 @@ class Flight {
     const s = this.stats;
     const medal = this.endless ? MEDALS.find((m) => s.score >= m[1])?.[0] || null : null;
     if (this.endless) this.event('over', { score: Math.round(s.score), medal });
-    return { win: true, time: this.time, ...s, score: Math.round(s.score), medal };
+    return { win: true, time: this.time - this.t0, ...s, score: Math.round(s.score), medal };
   }
 
   // ---- every step ---------------------------------------------------------------------------------------------------
@@ -394,6 +417,9 @@ class Flight {
     if (p.done) {
       this._drop_help();
       if (boat.pos.z < (p.exit ?? p.p.z1)) this._next();
+    } else if (p.round && boat.pos.z < p.p.z1 + p.round) {
+      // a chase does not end where the walls do: through a bank of dust, and on, with everybody where they were
+      this.cut({ out: 0.5, in: 0.6, at: () => this._wrap(p) });
     } else if (boat.pos.z < p.missed) {
       // past it, and it is still there: the dust closes, and we come round again
       this.tries++;
@@ -401,6 +427,22 @@ class Flight {
       this.event('again', { n: this.tries, how: p.p.how });
       this.cut({ out: 0.45, in: 0.55, at: () => this._round(p) });
     } else this._help(dt);
+  }
+  _wrap(p) {
+    const { boat } = this;
+    const { lane } = this.leg;
+    lane.at(boat.pos.z, V);
+    const [dx, dy, z] = [boat.pos.x - V.x, boat.pos.y - V.y, p.p.z0 - 60];
+    lane.at(z, W);
+    const d = { x: W.x + dx - boat.pos.x, y: W.y + dy - boat.pos.y, z: z - boat.pos.z };
+    boat.pos.x += d.x;
+    boat.pos.y += d.y;
+    boat.pos.z += d.z;
+    for (const f of this.foes.list) f.pos.add(d);
+    this.lastZ = z;
+    this.shots.reset();
+    this.fx.clear();
+    this.eye.snap();
   }
   _round(p) {
     const at = { pos: V, yaw: 0, pitch: 0, speed: 170 };
@@ -699,13 +741,14 @@ class Flight {
     const blink = Math.sin(this.time * 26) > 0 ? 1 : 0;
     c.lamp('left', this.hunter && side <= 4 ? blink : 0);
     c.lamp('right', this.hunter && side >= -4 ? blink : 0);
-    c.lamp('badge', 1);
+    const badge = this.piece?.badge ?? 1;
+    c.lamp('badge', badge);
     c.lamp('low', boat.paint < 0.4 ? 0.6 + 0.4 * Math.sin(this.time * 5) : 0);
     c.lamp('fire', boat.paint < 0.2 ? blink : 0);
     c.lamp('note', shots.lockK >= 1 ? 1 : shots.lockK * 0.3);
     c.stick(helm.lean, helm.tip, this.helm.ctl.fire);
     c.throttle(boat.brake > 0.4 ? 0.1 : 0.45 + 0.55 * boat.boost);
-    c.badge(1);
+    c.badge(badge > 0.5 ? 1 : 0);
     // she looks where the trouble is, and ducks when it comes close
     const g = this.hunter || this.shots.best || (this.markOn && { pos: this.markPos });
     let [yaw, pitch] = [Math.sin(this.time * 0.23) * 0.5, 0];
@@ -725,6 +768,7 @@ class Flight {
     const H = G.hud;
     if (!H) return;
     const paint = Math.round(boat.paint * 50);
+    if (this.piece?.hush && boat.free) return; // hanging on the rail: nothing to read yet
     if (paint !== this.shownPaint) {
       this.shownPaint = paint;
       H.gauge?.('paint', { label: 'Paint', value: boat.paint, warn: boat.paint < 0.3, icon: 'shield' });
@@ -778,6 +822,7 @@ class Flight {
   }
 
   // ---- the end ------------------------------------------------------------------------------------------------------
+  /** The end of one flight. If it was prepared it stays built, for the next one. */
   dispose() {
     if (this.gone) return;
     const { G } = this;
@@ -794,7 +839,21 @@ class Flight {
       H?.prompt?.(null);
       H?.hint?.(null);
       H?.reticle?.(null);
+      this.piece?.leave();
+      this.foes.clear();
+      this.debris.clear();
+      this.fx.clear();
+      this.targets.length = 0;
+      this.stage.hold = !!this.o.hold && !!this.over;
+      this.stage.give();
     }
+    if (!this.kept) this.scrap();
+    this.finish({ win: false, gone: true });
+  }
+  scrap() {
+    if (this.scrapped) return;
+    this.dispose();
+    this.scrapped = true;
     this.foes.dispose();
     this.sight.dispose();
     for (const l of this.legs) l.dispose();
@@ -802,8 +861,6 @@ class Flight {
     this.hull.dispose();
     this.cockpit.dispose();
     this.fx.dispose();
-    this.stage.hold = !!this.o.hold && !!this.over;
     this.stage.dispose();
-    this.finish({ win: false, gone: true });
   }
 }

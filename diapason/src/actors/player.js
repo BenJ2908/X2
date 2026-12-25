@@ -347,6 +347,7 @@ export class Player {
     G.audio?.play?.(d > 0 ? 'hurt' : 'shield_hit');
     if (this.hp <= 0) {
       this.hp = 0;
+      if (this.rescue?.(hit)) return d; // somebody has other plans for you: world/custody.js
       this.dead = true;
       this.crouched = false;
       G.events.emit('died', hit);

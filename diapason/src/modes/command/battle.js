@@ -20,7 +20,7 @@ export const RULES = {
   pry: 45, // and a tender
   sip: 7, // seconds between the lamps a tender drinks
   swing: 0.0095, // radians a second she turns for each measure
-  curve: 1.4, // wind likes to go one way: half of it does well under half the work
+  curve: 1.5, // wind likes to go one way: half of it does about a third of the work
   touch: 0.6, // but not for Trim, where a little goes a long way: two measures turn her at a third of full speed
 };
 /** What w measures are worth, still counted in twelfths. */

@@ -1,5 +1,6 @@
 // Everything in the Great that does something when you press it, except the lift to work (home.js) and people (talk.js).
 // None of it has to be done. Each thing is one small function below, in the order you would come across them.
+import * as THREE from 'three';
 import { addUse } from '../../world/script.js';
 import { layGun } from '../../actors/pickups.js';
 import { UPGRADES } from '../../actors/weapons.js';
@@ -11,19 +12,20 @@ import { issued, shop } from '../../ui/shop.js';
 import { LEVELS } from '../index.js';
 import { sitDown } from './organ.js';
 import { floorOf } from './lifts.js';
+import { still } from './moving.js';
 import { lookOut } from './glass.js';
 import { upTo } from './tonight.js';
 import { KEEPSAKES } from './words.js';
 
 export function things(S, L) {
   const free = () => !S.G.mode && !S.G.player.frozen && !S.G.talk.choice;
-  /** Something to press. f: a frame or a point; off: how far out from it to look, along the frame's own z. */
+  /** Something to press. f: a frame or a point; out: how far out from it to look, along the frame's own z. */
   const press = (f, label, fn, o = {}) => {
     const q = f.q || [0, 0, 0, 1];
-    const off = o.off || 0;
+    const out = o.out || 0;
     const z = { x: 2 * (q[0] * q[2] + q[3] * q[1]), y: 2 * (q[1] * q[2] - q[3] * q[0]), z: 1 - 2 * (q[0] * q[0] + q[1] * q[1]) };
     return addUse(L, {
-      pos: { x: f.x + z.x * off, y: f.y + z.y * off + (o.up || 0), z: f.z + z.z * off },
+      pos: { x: f.x + z.x * out, y: f.y + z.y * out + (o.up || 0), z: f.z + z.z * out },
       reach: 2.4, cone: 0.86, when: free, label, fn, thru: true, ...o,
     });
   };
@@ -42,19 +44,22 @@ function bunk(S, L, press) {
   const B = L.F.bunk;
   const letter = T[`letter_${n}`];
   if (letter) {
+    const post = still(L, B.letter, (mb) => mb.box('cloth', { at: [0.02, 0, -0.01], rot: [0, 0, -0.2], size: [0.012, 0.19, 0.14], tint: 'ivory', bevel: 0 }));
+    post.visible = !L.heard.has('letter');
     const u = press(B.letter, () => (L.heard.has('letter') ? 'Read it again' : 'A letter from home'), async () => {
       L.heard.add('letter');
+      post.visible = false;
       G.audio.play('paper', { at: B.letter });
       u.off = true;
       await S.talk(letter);
       u.off = false;
-    }, { reach: 2, off: 0.08, up: 0.06 });
+    }, { reach: 2, out: 0.08, up: 0.06 });
   }
   const old = slips(G);
   const pin = B.board.items[0];
   if (pin && old.length)
     press(pin, old.length > 1 ? 'Your old pay slips' : 'Your first pay slip', () =>
-      read(S, { title: old.length > 1 ? 'Pay, so far' : 'Your first pay', sub: 'Kept', sheets: old, at: old.length - 1, back: 'Pin it back up' }), { off: 0.1 });
+      read(S, { title: old.length > 1 ? 'Pay, so far' : 'Your first pay', sub: 'Kept', sheets: old, at: old.length - 1, back: 'Pin it back up' }), { out: 0.1 });
   for (const [k, f] of Object.entries(B.things)) press(f, KEEPSAKES[k][0], () => S.hint(KEEPSAKES[k][1], 5), { reach: 1.8, cone: 0.95 });
   const bed = B.bed.berths[0];
   press(bed, 'Have a lie down', () => sleep(S, L), { hold: 0.6, up: 0.1, reach: 2.2 });
@@ -112,7 +117,7 @@ function papers(S, L, press) {
     read(S, {
       title: 'Lost property', sub: 'Most of it is gloves', back: 'None of it is mine',
       sheets: [{ text: lost, foot: 'Owners may collect between nine and ten. The clock is with the mender.' }],
-    }), { off: 0.1, reach: 2.6 }); // prettier-ignore
+    }), { out: 0.1, reach: 2.6 }); // prettier-ignore
   crossword(S, L, press);
 }
 /** One clue is left every day, and everybody has the wrong answer to it. */
@@ -153,9 +158,9 @@ function lifts(S, L, press) {
     G.audio.play('denied', { at: L.F.lifts[i].call });
     no();
   };
-  press(L.F.lifts[0].call, 'Other decks', async () => ride(0, await decks(S, { locked: LIFT.locked })), { off: 0.06 });
+  press(L.F.lifts[0].call, 'Other decks', async () => ride(0, await decks(S, { locked: LIFT.locked })), { out: 0.06 });
   const upstairs = () => d.chapter >= 5 && !LEVELS.w5.soon && !L.tonight.visitor;
-  press(L.F.lifts[2].call, () => (upstairs() ? 'To the Console' : 'Call the lift'), () => (upstairs() ? ride(2, 'w5') : shut(2)), { off: 0.06 });
+  press(L.F.lifts[2].call, () => (upstairs() ? 'To the Console' : 'Call the lift'), () => (upstairs() ? ride(2, 'w5') : shut(2)), { out: 0.06 });
 }
 
 // ---- the workbench --------------------------------------------------------------------------------------------------------------
@@ -164,13 +169,7 @@ function workbench(S, L, press) {
   const { G } = S;
   const d = G.save.data;
   const { mat } = L.F.shops.workbench;
-  const laid = G.weapons.snapshot().list.slice(0, 4);
-  const hall = L.cells.get('hall').group;
-  laid.forEach((kind, i) => {
-    const g = layGun(G, kind, { x: mat.x + 0.02, y: mat.y + 0.045, z: mat.z + (i - (laid.length - 1) / 2) * 0.27, yaw: -Math.PI / 2, roll: Math.PI / 2 }, { give: false });
-    g.use.remove();
-    hall.add(g.root);
-  });
+  layOut(G, L, mat, G.weapons.snapshot().list.slice(0, 4));
   const bag = () => (d.flags.bag ||= []);
   /** What the next thing in the bag is called: the last one fitted counts back from how many you own. */
   const part = () => {
@@ -188,6 +187,24 @@ function workbench(S, L, press) {
     S.toast(`${p.name}, fitted. The range is through the green door`);
     return null;
   }, { hold: 0.5, up: 0.06, reach: 2.6, cone: 0.8 });
+}
+/** On their sides on the mat, barrels to the left, each with its middle in the middle of its place. */
+function layOut(G, L, mat, list) {
+  const hall = L.cells.get('hall').group;
+  const box = new THREE.Box3();
+  list.forEach((kind, i) => {
+    const row = list.length > 2 ? (i >> 1 ? 0.125 : -0.125) : 0;
+    const x = mat.x + row;
+    const z = mat.z + (list.length > 1 ? ((i & 1) - 0.5) * 0.76 : 0);
+    const g = layGun(G, kind, { x, y: mat.y + 0.03, z, yaw: 0, roll: -Math.PI / 2 }, { give: false });
+    g.use.remove();
+    hall.add(g.root);
+    g.root.updateMatrixWorld();
+    box.setFromObject(g.root);
+    g.root.position.x += x - (box.min.x + box.max.x) / 2;
+    g.root.position.z += z - (box.min.z + box.max.z) / 2;
+    g.root.position.y += mat.y + 0.002 - box.min.y;
+  });
 }
 /** One line for each thing you carry, and the last thing done to it. */
 function fitted(G) {

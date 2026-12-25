@@ -74,7 +74,19 @@ function walkLamps(b, s) {
         b.at({ x: e * 7.42, y: y + 2.7, z: z * s, ry: (-e * Math.PI) / 2 }, () => {
           b.box('enamel', { at: [0, 0.05, 0.24], size: [0.34, 0.05, 0.46], tint: 'bottle', bevel: 0 });
           b.glow('box', { at: [0, -0.02, 0.27], size: [0.2, 0.06, 0.28], tint: WARM, power: 5 });
-          if (y === 5) b.light({ type: 'spot', at: [0, -0.06, 0.6], dir: [0, -1, 0.3], angle: 1.2, soft: 0.4, color: WARM, power: 20, range: 10, size: 0.15, clear: 0.35 });
+          if (y === 5)
+            b.light({
+              type: 'spot',
+              at: [0, -0.06, 0.6],
+              dir: [0, -1, 0.3],
+              angle: 1.2,
+              soft: 0.4,
+              color: WARM,
+              power: 20,
+              range: 10,
+              size: 0.15,
+              clear: 0.35,
+            });
         });
 }
 
@@ -86,7 +98,16 @@ function climb(b, mine) {
     const k = [4, 7, 9].includes(n) ? 0.14 : 1;
     const d = r + 0.75;
     const line = (dx, dz, color, power) =>
-      b.light({ type: 'tube', at: [x + dx * d, -1, z + dz * d], to: [x + dx * d, H - 1.5, z + dz * d], color, power: power * k, range: 2.7 + r, size: 0.1, noShadow: true });
+      b.light({
+        type: 'tube',
+        at: [x + dx * d, -1, z + dz * d],
+        to: [x + dx * d, H - 1.5, z + dz * d],
+        color,
+        power: power * k,
+        range: 2.7 + r,
+        size: 0.1,
+        noShadow: true,
+      });
     line(-0.9, r > 0.22 ? -0.1 : 0.4, SKY, 100);
     if (r > 0.22) line(0.6, 0.75, WARM, 60);
   }
@@ -102,12 +123,24 @@ function endWall(b) {
   for (const x of [-7.5, 0, 7.5]) {
     b.box('iron', { at: [x, 9.1, -29.7], size: [0.5, 0.22, 0.3], tint: 'ink', bevel: 0 });
     b.glow('box', { at: [x, 9.04, -29.86], size: [0.4, 0.07, 0.2], tint: WARM, power: 7 });
-    b.light({ type: 'spot', at: [x, 8.9, -30.2], dir: [0, -0.8, -0.62], angle: 0.95, soft: 0.4, color: WARM, power: 54, range: 17, size: 0.2, clear: 0.6 });
+    b.light({
+      type: 'spot',
+      at: [x, 8.9, -30.2],
+      dir: [0, -0.8, -0.62],
+      angle: 0.95,
+      soft: 0.4,
+      color: WARM,
+      power: 54,
+      range: 17,
+      size: 0.2,
+      clear: 0.6,
+    });
   }
 }
 
 /** Cones of dust under the lamps on the two decks. */
-export const lampDust = (s) => [5.83, 17.5, 29.17].flatMap((z) => [-9.6, 9.6].map((x) => ({ at: [x, 7.5, z * s], r: 0.4, r2: 2.5, h: 6.4, k: 0.11, color: WARM })));
+export const lampDust = (s) =>
+  [5.83, 17.5, 29.17].flatMap((z) => [-9.6, 9.6].map((x) => ({ at: [x, 7.5, z * s], r: 0.4, r2: 2.5, h: 6.4, k: 0.11, color: WARM })));
 
 // ---- what stands in the air ------------------------------------------------------------------------------------------------
 
@@ -173,7 +206,15 @@ function sheets(list) {
     for (const dz of [-0.85, 0.85])
       for (let i = 0; i < N; i++) {
         const [a, c] = [i / N, (i + 1) / N];
-        for (const [u, v] of [[0, a], [1, a], [1, c], [0, a], [1, c], [0, c]]) { // prettier-ignore
+        for (const [u, v] of [
+          [0, a],
+          [1, a],
+          [1, c],
+          [0, a],
+          [1, c],
+          [0, c],
+        ]) {
+          // prettier-ignore
           point(y0 + (y1 - y0) * u, v, zm + dz);
           at.push(u, v);
         }

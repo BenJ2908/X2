@@ -37,9 +37,16 @@ export class Run extends Piece {
   }
 }
 
-const TOP = 474;
+const TOP = 474; // the underside of the station
 const SHAFT = 178;
-/** Out through the bottom of the station: a shaft with a light at the end of it, and then nothing under you at all. */
+const R = 12; // half its width: two metres of air either side of somebody's paint
+const NOSE = -1.28; // how she hangs: not quite straight down
+const PULL = 88; // m/s². The station's own gravity helps until you are out of it
+const RIBS = 9;
+const ribY = (i) => TOP + 6 + (i * (SHAFT - 10)) / (RIBS - 1);
+
+/** Out through the bottom of the station. She is tipped off the level, hangs by the tail over a shaft with a light at the end of
+ * it for as long as there is something to say, is let go one clamp at a time, and then there is nothing under you at all. */
 export class Drop extends Piece {
   static plan() {
     return {
@@ -55,167 +62,232 @@ export class Drop extends Piece {
   get iris() {
     return this.F.boat.pos.y > TOP - 6 ? 1.75 : 1;
   }
+  /** No music before we are out, and nothing to read. */
+  get hush() {
+    return true;
+  }
   furnish() {
     const { leg } = this;
     const { geo: g, rng } = leg;
     const z = (this.z = this.p.z0 - 90);
-    const r = 21;
     const e = leg.width / 2 + 420;
     const y = TOP + SHAFT / 2;
     // the underside of the hull, in four pieces round the hole
     g.paint(K.plate, 0, rng(), 0);
-    for (const s of [-1, 1]) g.box([s * (r + (e - r) / 2), y, z], [e - r, SHAFT, r * 2]);
-    g.box([0, y, z + r + 420], [e * 2, SHAFT, 840]);
-    g.box([0, y, z - r - 150], [e * 2, SHAFT, 300]);
-    for (const [c, h] of [
-      [
-        [0, y, z + r + 420],
-        [e, SHAFT / 2, 420],
-      ],
-      [
-        [0, y, z - r - 150],
-        [e, SHAFT / 2, 150],
-      ],
-    ])
-      leg.box(c, h, 'hull');
-    // ribs down the shaft, with lamps in them to count
-    for (let i = 0; i < 9; i++) {
-      const yy = TOP + 6 + (i * (SHAFT - 10)) / 8;
+    for (const s of [-1, 1]) g.box([s * (R + (e - R) / 2), y, z], [e - R, SHAFT, R * 2]);
+    g.box([0, y, z + R + 420], [e * 2, SHAFT, 840]);
+    g.box([0, y, z - R - 150], [e * 2, SHAFT, 300]);
+    leg.box([0, y, z + R + 420], [e, SHAFT / 2, 420], 'hull');
+    leg.box([0, y, z - R - 150], [e, SHAFT / 2, 150], 'hull');
+    // ribs down the shaft, with lamps in them to count; rails in the corners; a stripe that says which way is down
+    for (let i = 0; i < RIBS; i++) {
+      const yy = ribY(i);
       g.paint(i % 2 ? K.trim : K.brass, 0, rng(), 0);
       for (const s of [-1, 1]) {
-        g.box([s * (r - 1), yy, z], [3, 3.4, r * 2]);
-        g.box([0, yy, z + s * (r - 1)], [r * 2, 3.4, 3]);
+        g.box([s * (R - 0.6), yy, z], [1.8, 2.4, R * 2]);
+        g.box([0, yy, z + s * (R - 0.6)], [R * 2, 2.4, 1.8]);
       }
-      for (let j = 0; j < 16; j++) {
-        const t = ((j % 4) + 0.5) / 2 - 1;
-        const q = j >> 2;
-        leg.lamp(
-          q < 2 ? [(q ? 1 : -1) * (r - 2.8), yy, z + t * r] : [t * r, yy, z + (q === 2 ? 1 : -1) * (r - 2.8)],
-          i % 2 ? LAMP.CREAM : LAMP.AMBER,
-          3.2,
-          1.3,
-        );
+      for (let j = 0; j < 12; j++) {
+        const t = ((j % 3) - 1) * 0.62;
+        const q = Math.floor(j / 3);
+        const k = R - 1.8;
+        const at = q < 2 ? [(q ? 1 : -1) * k, yy, z + t * R] : [t * R, yy, z + (q === 2 ? 1 : -1) * k];
+        leg.lamp(at, i % 2 ? LAMP.CREAM : LAMP.AMBER, 2.6, 0.9);
       }
     }
-    g.paint(K.dark, 0, rng(), 0).box([0, TOP + SHAFT + 6, z], [r * 2.4, 12, r * 2.4]);
+    for (const s of [-1, 1])
+      for (const q of [-1, 1]) {
+        g.paint(K.brass, 0, rng(), 0).box([s * (R - 0.5), y, z + q * R * 0.5], [0.8, SHAFT, 0.8]);
+        g.paint(K.felt, 1, rng(), 0).box([s * R * 0.72, y, z + q * (R - 0.15)], [1.6, SHAFT, 0.3]);
+      }
+    g.paint(K.dark, 0, rng(), 0).box([0, TOP + SHAFT + 6, z], [R * 2.4, 12, R * 2.4]);
     // things on the underside, so that there is something to leave behind
     for (let i = 0; i < 26; i++) {
       const [x, zz] = [rng.range(-e * 0.7, e * 0.7), z + rng.range(-280, 500)];
-      if (Math.abs(x) < 46 && Math.abs(zz - z) < 46) continue;
+      if (Math.abs(x) < 40 && Math.abs(zz - z) < 40) continue;
       const h = rng.range(8, 34);
       g.paint(rng() < 0.5 ? K.trim : K.dark, 0, rng(), 0).box([x, TOP - h / 2, zz], [rng.range(10, 44), h, rng.range(10, 60)]);
       leg.lamp([x, TOP - h - 1, zz], rng() < 0.3 ? LAMP.RED : LAMP.CREAM, 7, 2.6);
     }
-    for (const s of [-1, 1]) for (const q of [-1, 1]) leg.lamp([s * r, TOP - 2, z + q * r], LAMP.RED, 22, 5);
+    for (const s of [-1, 1]) for (const q of [-1, 1]) leg.lamp([s * R, TOP - 2, z + q * R], LAMP.RED, 16, 4);
     // the doors that have just let go of you
     g.paint(K.brass, 0, rng(), 0);
-    for (const s of [-1, 1]) g.box([s * (r + 3), TOP - 17, z], [2.4, 34, r * 1.9]);
+    for (const s of [-1, 1]) g.box([s * (R + 3), TOP - 13, z], [1.8, 26, R * 1.9]);
   }
   start(o) {
     o.pos.set(0, TOP + SHAFT - 30, this.z);
     o.yaw = 0;
-    o.pitch = -1.28;
+    o.pitch = -0.03;
     o.speed = 0;
   }
   enter() {
-    const { boat } = this.F;
-    this.phase = 'hang';
-    this.t = 0;
-    this.v = 0;
+    const { F } = this;
+    const { boat } = F;
+    this.t = this.v = this.pv = this.rv = 0;
+    this.phase = 'tip';
+    this.badge = 0;
     boat.free = true;
-    this.F.quiet = true;
-    this.F.engineK = 0;
-    this.F.eye.out = false;
+    F.quiet = true;
+    F.engineK = 0;
+    F.eye.out = false;
+    // whoever sent for the flight may have something to say first
+    const said = F.event('hang', {});
+    this.ready = !said?.then;
+    said?.then?.(() => (this.ready = true));
   }
   leave() {
     this.F.engineK = 1;
+    this.F.G.hud.prompt?.(null);
+  }
+  _go(phase) {
+    this.phase = phase;
+    this.t = 0;
+  }
+  /** One press, whatever is nearest to hand; or nobody presses, and it happens anyway. */
+  _pressed(after) {
+    const I = this.F.G.input;
+    return I.hit('use') || I.hit('fire') || I.hit('jump') || this.t > after;
   }
   update(dt) {
     const { F } = this;
-    const { boat, G } = F;
-    const I = G.input;
+    const { boat } = F;
     this.t += dt;
-    const set = () => {
-      boat._axes();
-      boat.aimYaw = boat.yaw;
-      boat.aimPitch = boat.pitch;
-      boat.vel.set(0, -this.v, 0);
-      boat.speed = Math.max(this.v, 60);
-    };
-    if (this.phase === 'hang') {
-      boat.roll = Math.sin(this.t * 0.9) * 0.05;
-      boat.pitch = -1.28 + Math.sin(this.t * 0.7) * 0.02;
-      if (this.t > 0.6) G.hud.prompt?.('Let go');
-      if (this.t > 0.6 && (I.hit('use') || I.hit('fire') || I.hit('jump') || this.t > 7)) {
-        this.phase = 'fall';
-        this.t = 0;
+    if (this.phase === 'pull') return this._pull(dt);
+    if (this.phase === 'fly') return;
+    if (this.phase === 'fall') this._fall(dt);
+    else this._hang(dt);
+    boat._axes();
+    boat.aimYaw = boat.yaw;
+    boat.aimPitch = boat.pitch;
+    boat.vel.set(0, -this.v, 0);
+    boat.speed = Math.max(this.v, 60);
+  }
+  _hang(dt) {
+    const { F, t } = this;
+    const { boat, G } = F;
+    // a pendulum with a boat on the end of it
+    this.pv += (-(boat.pitch - NOSE) * 8.5 - this.pv * 3) * dt;
+    this.rv += (-boat.roll * 14 - this.rv * 2.4 + Math.sin(F.time * 0.9) * 0.35) * dt;
+    boat.pitch += this.pv * dt;
+    boat.roll += this.rv * dt;
+    if (this.phase === 'tip') {
+      if (!this.tipped) {
+        this.tipped = true;
+        F.snd.one('clamp_release', { vol: 0.8, rate: 0.9 });
+        F.snd.one('hoist', { vol: 0.7, rate: 0.8 });
+        F.eye.shake(0.3);
+      }
+      if (t > 1.5) this._go('hang');
+    } else if (this.phase === 'hang') {
+      // the reader on the dashboard first: nothing goes anywhere without a badge
+      if (!this.ready) return void (this.t = 0);
+      if (t > 0.3) G.hud.prompt?.('Show it your badge');
+      if (t > 0.3 && this._pressed(12)) {
+        this.badge = 1;
+        F.snd.one('badge_ok', { vol: 1 });
         G.hud.prompt?.(null);
-        F.snd.one('clamp_release');
+        F.event('badge', {});
+        this._go('held');
+      }
+    } else if (this.phase === 'held') {
+      if (t > 0.9) G.hud.prompt?.('Let go');
+      if (t > 0.9 && this._pressed(12)) {
+        G.hud.prompt?.(null);
+        this.n = 0;
+        this._go('loose');
+      }
+    } else if (this.phase === 'loose') {
+      // left, right, and then nothing at all for as long as it takes to wish you had not
+      if (this.n < 2 && t > this.n * 0.38) {
+        F.snd.one('clamp_release', { vol: 1, rate: 1 + this.n * 0.12, pan: this.n ? 0.6 : -0.6, gap: 0 });
+        this.rv += this.n ? -1.5 : 1.1;
+        this.pv -= 0.25;
+        boat.pos.y -= 0.35;
+        F.eye.shake(0.4);
+        G.input.rumble?.(0.6, 0.2, 90);
+        this.n++;
+      }
+      if (t > 1.35) {
         F.snd.one('latch', { vol: 1, rate: 0.7 });
-        F.eye.shake(0.7);
-        F.event('drop', {});
-      }
-      set();
-      return;
-    }
-    if (this.phase === 'fall') {
-      const y0 = boat.pos.y;
-      this.v += 88 * dt;
-      boat.pos.y -= this.v * dt;
-      boat.roll = lerp(boat.roll, -0.34, 1 - Math.exp(-1.1 * dt));
-      F.eye.shake(dt * (0.6 + this.v * 0.006));
-      if (y0 >= TOP && boat.pos.y < TOP) {
-        // out: all the light there is, and the wind
-        F.snd.one('near_miss', { vol: 1.2, rate: 0.7 });
-        F.snd.one('blast', { vol: 0.5, rate: 0.6 });
-        F.flash(0.09);
-        F.eye.shake(0.8);
-        F.event('out', {});
-        F.G.hud?.place?.('The Gap');
-        this.out = this.t;
-      }
-      set();
-      if (boat.pos.y < 335) {
-        this.phase = 'pull';
-        this.t = 0;
-        this.p0 = boat.pitch;
-        this.r0 = boat.roll;
-        F.snd.one('engine_start', { vol: 1 });
-        F.engineK = 1;
-      }
-      return;
-    }
-    if (this.phase === 'pull') {
-      // the engine catches and the nose comes up by itself; the hand is already on it
-      const k = smooth(clamp(this.t / 1.35));
-      boat.pitch = lerp(this.p0, -0.06, k) + clamp(boat.aimPitch - boat.pitch, -0.2, 0.2) * 0;
-      boat.roll = lerp(this.r0, 0, k);
-      boat._axes();
-      const speed = Math.max(this.v, 200);
-      V.copy(boat.fwd).multiplyScalar(speed);
-      boat.vel.lerp(V, 1 - Math.exp(-3.4 * dt));
-      boat.pos.addScaledVector(boat.vel, dt);
-      boat.boost = k;
-      boat.speed = speed;
-      boat.push = 1 - k;
-      boat.aimYaw = boat.yaw;
-      boat.aimPitch = boat.pitch;
-      if (this.t > 0.5 && !this.kicked) {
-        this.kicked = true;
-        F.snd.one('boost', { vol: 1 });
         F.eye.shake(0.5);
-      }
-      if (this.t >= 1.35) {
-        this.phase = 'fly';
-        boat.free = false;
-        boat.place(V.copy(boat.pos), boat.yaw, boat.pitch, 210);
-        this.F.quiet = false;
-        F.event('fly', {});
+        F.event('drop', {});
+        this._go('fall');
       }
     }
   }
+  _fall(dt) {
+    const { F } = this;
+    const { boat, G } = F;
+    const y0 = boat.pos.y;
+    this.v += PULL * dt;
+    boat.pos.y -= this.v * dt;
+    const y1 = boat.pos.y;
+    boat.pitch = lerp(boat.pitch, NOSE - 0.06, 1 - Math.exp(-2 * dt));
+    boat.roll = lerp(boat.roll, -0.34, 1 - Math.exp(-1.1 * dt));
+    F.eye.shake(dt * (0.6 + this.v * 0.006));
+    // every rib goes by with a little more to say
+    for (let i = 0; i < RIBS; i++) if (y0 >= ribY(i) && y1 < ribY(i)) F.snd.pass(i % 2 ? 0.5 : -0.5, 0.2 + this.v * 0.006);
+    // the band comes in as the floor goes out: it needs a little under a second to take its breath
+    if (!this.struck && y1 - this.v * 0.75 < TOP) {
+      this.struck = true;
+      G.music?.set?.('flight');
+    }
+    if (y0 >= TOP && y1 < TOP) {
+      // out: all the light there is, and the wind
+      F.snd.one('near_miss', { vol: 1.2, rate: 0.7 });
+      F.snd.one('blast', { vol: 0.5, rate: 0.6 });
+      F.flash(0.09);
+      F.eye.shake(0.8);
+      F.event('out', {});
+      G.hud?.place?.('The Gap');
+      this.coughs = 0;
+      this.outT = this.t;
+    }
+    // it does not catch at once
+    if (this.outT !== undefined && this.coughs < 2 && this.t - this.outT > 0.3 + this.coughs * 0.42) {
+      this.coughs++;
+      F.snd.one('engine_stop', { vol: 0.55, rate: 1.5 + this.coughs * 0.2, gap: 0 });
+      F.eye.shake(0.25);
+    }
+    if (y1 < 310) {
+      this._go('pull');
+      this.p0 = boat.pitch;
+      this.r0 = boat.roll;
+      F.snd.one('engine_start', { vol: 1 });
+      F.engineK = 1;
+    }
+  }
+  /** The engine catches and the nose comes up by itself; the hand is already on it. */
+  _pull(dt) {
+    const { F } = this;
+    const { boat } = F;
+    const k = smooth(clamp(this.t / 1.35));
+    boat.pitch = lerp(this.p0, -0.06, k);
+    boat.roll = lerp(this.r0, 0, k);
+    boat._axes();
+    const speed = Math.max(this.v, 200);
+    V.copy(boat.fwd).multiplyScalar(speed);
+    boat.vel.lerp(V, 1 - Math.exp(-3.4 * dt));
+    boat.pos.addScaledVector(boat.vel, dt);
+    boat.boost = k;
+    boat.speed = speed;
+    boat.push = 1 - k;
+    boat.aimYaw = boat.yaw;
+    boat.aimPitch = boat.pitch;
+    if (this.t > 0.5 && !this.kicked) {
+      this.kicked = true;
+      F.snd.one('boost', { vol: 1 });
+      F.eye.shake(0.5);
+    }
+    if (this.t < 1.35) return;
+    this.phase = 'fly';
+    boat.free = false;
+    boat.place(V.copy(boat.pos), boat.yaw, boat.pitch, 210);
+    F.quiet = false;
+    F.event('fly', {});
+  }
   pilot() {
-    if (this.phase === 'hang' && this.t > 1) this.F.G.input.tap('use');
+    if ((this.phase === 'hang' && this.ready && this.t > 0.8) || (this.phase === 'held' && this.t > 1.4)) this.F.G.input.tap('use');
   }
 }
 
@@ -227,7 +299,7 @@ export class Tram extends Run {
   furnish() {
     const { leg, p } = this;
     const { geo: g, rng } = leg;
-    const z = p.z0 - p.len * 0.62;
+    const z = p.z0 - (p.tram || p.len * 0.62);
     leg.lane.at(z, V);
     const side = p.side || (V.x > 0 ? -1 : 1);
     const c = (this.c = new THREE.Vector3(V.x + side * (leg.lane.width(z) + 34), V.y + 14, z));

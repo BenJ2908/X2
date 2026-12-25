@@ -73,7 +73,14 @@ function shaft(b, [x0, z0, x1, z1], gaps) {
       b.box('enamel', { at: [len / 2, -0.62, 0.025], size: [len, 0.16, 0.05], tint: 'cream', bevel: 0, skip: 'z- x- x+', seg: 3 });
       rings.forEach((v, i) => {
         const k = Math.pow(0.86, i);
-        b.box('enamel', { at: [len / 2, -v - 0.3 * k, 0.12], size: [len, 0.3 * k, 0.24], tint: i > 4 ? 'rust' : 'oxide', bevel: 0, skip: 'z- x- x+', seg: i < 3 ? 2.4 : 5 });
+        b.box('enamel', {
+          at: [len / 2, -v - 0.3 * k, 0.12],
+          size: [len, 0.3 * k, 0.24],
+          tint: i > 4 ? 'rust' : 'oxide',
+          bevel: 0,
+          skip: 'z- x- x+',
+          seg: i < 3 ? 2.4 : 5,
+        });
         const n = Math.max(2, Math.round(len / 3));
         const burns = (i === 0 || i === 2) && (n > 4 && wi === 3 ? 2 : 1); // which of them give light: one stands for the six round it
         for (let j = 0; j < n; j++) {
@@ -84,7 +91,9 @@ function shaft(b, [x0, z0, x1, z1], gaps) {
         }
       });
       // the kerb, with a strip of brass for boots
-      const cut = gaps.filter((g) => g.side === side).map((g) => (side === 'w' || side === 's' ? [z1 - g.to, z1 - g.from] : [g.from - z0, g.to - z0]));
+      const cut = gaps
+        .filter((g) => g.side === side)
+        .map((g) => (side === 'w' || side === 's' ? [z1 - g.to, z1 - g.from] : [g.from - z0, g.to - z0]));
       for (const [a, c] of W.runsOf(-0.15, len + 0.15, cut)) {
         b.box('iron', { at: [(a + c) / 2, -0.24, -0.02], size: [c - a, 0.33, 0.34], tint: 'ink', bevel: 0.02, skip: 'y- x- x+' });
         b.box('brass', { at: [(a + c) / 2, 0.088, -0.02], size: [c - a - 0.1, 0.012, 0.07], bevel: 0, skip: 'y- x- x+' });
@@ -95,7 +104,12 @@ function shaft(b, [x0, z0, x1, z1], gaps) {
   const [cx, cz, w, d] = [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0];
   for (const [px, pz, sx, sz] of [[cx, z0 - 0.2, w + 0.8, 0.4], [cx, z1 + 0.2, w + 0.8, 0.4], [x0 - 0.2, cz, 0.4, d], [x1 + 0.2, cz, 0.4, d]]) b.wall({ at: [px, -deep, pz], size: [sx, deep - 0.42, sz], noNav: true }); // prettier-ignore
   const m = 0.3;
-  const rail = (side, a, c, f) => W.runsOf(a, c, gaps.filter((g) => g.side === side).map((g) => [g.from, g.to])).forEach(([p, q]) => W.guard(b, f(p, q), 0, { infill: 'cross' }));
+  const rail = (side, a, c, f) =>
+    W.runsOf(
+      a,
+      c,
+      gaps.filter((g) => g.side === side).map((g) => [g.from, g.to]),
+    ).forEach(([p, q]) => W.guard(b, f(p, q), 0, { infill: 'cross' }));
   rail('n', x0 - m, x1 + m, (p, q) => [[p, z0 - m], [q, z0 - m]]); // prettier-ignore
   rail('s', x0 - m, x1 + m, (p, q) => [[p, z1 + m], [q, z1 + m]]); // prettier-ignore
   rail('w', z0 - m, z1 + m, (p, q) => [[x0 - m, p], [x0 - m, q]]); // prettier-ignore
@@ -175,7 +189,8 @@ function galleries(b, s) {
     }
   }
   // the columns that carry them, clear up to the roof girders
-  for (const z of [4.4, 13.1, 21.9, 30.6]) for (const e of [-1, 1]) W.lacedColumn(b, { at: [e * 7.72, 0, z * s], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2, pitch: 1.1 });
+  for (const z of [4.4, 13.1, 21.9, 30.6])
+    for (const e of [-1, 1]) W.lacedColumn(b, { at: [e * 7.72, 0, z * s], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2, pitch: 1.1 });
 }
 
 function stairs(b, s) {
@@ -187,7 +202,12 @@ function stairs(b, s) {
     // the flight below arrives on the south edge, the one above leaves from the north
     const flight = [[e > 0 ? 2.7 : 0, e > 0 ? 4.2 : 1.5]];
     const last = y === 5;
-    W.platform(b, { at: [e * 9.5, y + 5, top - 1.025], size: [4.2, 2.05], rails: e > 0 ? 'nes' : 'nws', gaps: last ? { s: flight } : { s: flight, n: flight } });
+    W.platform(b, {
+      at: [e * 9.5, y + 5, top - 1.025],
+      size: [4.2, 2.05],
+      rails: e > 0 ? 'nes' : 'nws',
+      gaps: last ? { s: flight } : { s: flight, n: flight },
+    });
   }
 }
 
@@ -231,7 +251,8 @@ function landing(b) {
 
 /** The long window onto the Gap, the bench nobody sits on, and the pillars between the panes. */
 function windowBay(b) {
-  for (const z of [12.5, 17.5, 22.5]) W.platedColumn(b, { at: [-14.8, 0, z], ry: Math.PI / 2, h: H - 0.02, w: 0.46, d: 0.34, back: false, rivetTo: 3, pitch: 0.5 });
+  for (const z of [12.5, 17.5, 22.5])
+    W.platedColumn(b, { at: [-14.8, 0, z], ry: Math.PI / 2, h: H - 0.02, w: 0.46, d: 0.34, back: false, rivetTo: 3, pitch: 0.5 });
   bench(b, { at: [-13.9, 0, 17.5], ry: Math.PI / 2, w: 2.4 });
   sign(b, 'THE GAP.\nIT IS STILL THERE.', { at: [-14.98, 4.05, 17.5], ry: Math.PI / 2, h: 0.5, w: 2.2, style: 'plate' });
 }
@@ -277,7 +298,16 @@ function chest(b, { at, ry = 0, w = 1, h = 0.86, d = 0.72, i = 0 }) {
 function cover(b, s) {
   COVER.forEach(([x, z, what, ry], i) => {
     if (!mine(s, z)) return;
-    if (what === 'drum') return W.cableDrum(b, { at: [x, 0, z], ry, r: 0.82, w: 0.8, cable: 0.08, tint: i % 2 ? 'oxide' : 'celadon', label: `No. ${1 + (i % 12)} SPARE` });
+    if (what === 'drum')
+      return W.cableDrum(b, {
+        at: [x, 0, z],
+        ry,
+        r: 0.82,
+        w: 0.8,
+        cable: 0.08,
+        tint: i % 2 ? 'oxide' : 'celadon',
+        label: `No. ${1 + (i % 12)} SPARE`,
+      });
     if (what === 'barrels') {
       W.rosinBarrel(b, { at: [x, 0, z], open: i % 2 === 0, face: 1 });
       W.rosinBarrel(b, { at: [x + 0.66, 0, z + 0.14], face: 2 });
@@ -288,14 +318,35 @@ function cover(b, s) {
     if (i % 2) chest(b, { at: [x + Math.cos(ry) * 0.5, 0.86, z - Math.sin(ry) * 0.5], ry: ry - 0.12, w: 0.8, h: 0.6, d: 0.6, i: i + 1 });
   });
   // up on the walkways: tool chests, left where somebody will need them
-  for (const [x, y, z] of [[6.9, 5, 19], [-6.9, 5, 14.5], [6.9, 5, -4.4], [-6.9, 5, -16.4], [6.9, 5, -19], [6.9, 10, 14], [-6.9, 10, 18], [-6.9, 10, 3.6], [6.9, 10, -10.6], [-6.9, 10, -13]]) // prettier-ignore
+  for (const [x, y, z] of [
+    [6.9, 5, 19],
+    [-6.9, 5, 14.5],
+    [6.9, 5, -4.4],
+    [-6.9, 5, -16.4],
+    [6.9, 5, -19],
+    [6.9, 10, 14],
+    [-6.9, 10, 18],
+    [-6.9, 10, 3.6],
+    [6.9, 10, -10.6],
+    [-6.9, 10, -13],
+  ])
+    // prettier-ignore
     if (mine(s, z)) chest(b, { at: [x, y, z], ry: Math.PI / 2 + z * 0.01, w: 0.9, h: 0.92, d: 0.6, i: Math.round(z + 40) });
 }
 
 /** The deck between the two halves of the pit. Drums either side of it: nobody goes this way. */
 function strip(b) {
   for (const e of [-1, 1])
-    for (const z of [-1.04, 1.04]) W.cableDrum(b, { at: [e * 3.92, 0, z], ry: z > 0 ? 0.03 : -0.04, r: 1.02, w: 0.84, cable: 0.09, tint: e * z > 0 ? 'oxide' : 'bottle', label: z > 0 ? 'SPARE' : 'NOT SPARE' });
+    for (const z of [-1.04, 1.04])
+      W.cableDrum(b, {
+        at: [e * 3.92, 0, z],
+        ry: z > 0 ? 0.03 : -0.04,
+        r: 1.02,
+        w: 0.84,
+        cable: 0.09,
+        tint: e * z > 0 ? 'oxide' : 'bottle',
+        label: z > 0 ? 'SPARE' : 'NOT SPARE',
+      });
   sign(b, 'NO WAY THROUGH.\nTHERE IS A DUCT.', { at: [5.08, 1.2, 0], ry: Math.PI / 2, h: 0.46, w: 1.5, style: 'note' });
 }
 
@@ -318,7 +369,9 @@ function duct(b, L) {
       if (e < 0) side(-well, 0.8, -well, -0.8);
       else side(well, -0.8, well, 0.8);
       // the wall round the mouth of the duct
-      for (const q of [-1, 1]) if (e < 0) side(-x, q > 0 ? z : -0.8, -x, q > 0 ? 0.8 : -z, y, 0); // prettier-ignore
+      for (const q of [-1, 1])
+        if (e < 0)
+          side(-x, q > 0 ? z : -0.8, -x, q > 0 ? 0.8 : -z, y, 0); // prettier-ignore
         else side(x, q > 0 ? 0.8 : -z, x, q > 0 ? z : -0.8, y, 0);
       if (e < 0) side(-x, -z, -x, z, y + h, 0);
       else side(x, z, x, -z, y + h, 0);
@@ -331,7 +384,14 @@ function duct(b, L) {
       }
       W.ramp(b, [e * (well - 2), y, 0], [e * well, 0, 0], 1.6); // what feet walk on: the steps are higher than a person climbs
       W.guard(b, [[e * (well - 0.1), -0.92], [e * (x - 0.1), -0.92], [e * (x - 0.1), 0.92], [e * (well - 0.1), 0.92]], 0, { infill: 'lines', tint: 'mustard' }); // prettier-ignore
-      W.ductHatch(b, { at: [e * (x + 0.005), y, 0], ry: (e * Math.PI) / 2, w: 1.3, h: 1.25, grille: 0, text: e < 0 ? 'NOT A SHORT CUT' : 'YOU TOOK IT, THEN' });
+      W.ductHatch(b, {
+        at: [e * (x + 0.005), y, 0],
+        ry: (e * Math.PI) / 2,
+        w: 1.3,
+        h: 1.25,
+        grille: 0,
+        text: e < 0 ? 'NOT A SHORT CUT' : 'YOU TOOK IT, THEN',
+      });
       b.light({ at: [e * 8.2, -0.3, 0], color: 0xffc37a, power: 3.4, range: 4.5, size: 0.3 });
     }
     // the alcove: three steps up into the middle of the strip

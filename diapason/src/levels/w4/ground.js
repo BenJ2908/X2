@@ -92,6 +92,11 @@ export const NUMBERS = [
   { text: '3', at: [44, 32], h: 16, tint: 'mustard', ry: 0.2 },
 ];
 
+/** They are slates, not mirrors: without this the sun leaves a white hole in the picture wherever you look towards it. */
+function matt(b) {
+  for (const [name, k] of b.cells.get('slates')) if (name !== 'iron') for (let i = 3; i < k.nv * 4; i += 4) k.col[i] = Math.min(255, k.col[i] * 1.5);
+}
+
 export function slates(b) {
   floor(b);
   drape(b, () => {
@@ -104,4 +109,5 @@ export function slates(b) {
     hullField(b, [-FAR, -HALF, -HALF, HALF], 0, { ...big, seed: 'w' });
     hullField(b, [HALF, -HALF, FAR, HALF], 0, { ...big, seed: 'e' });
   });
+  matt(b);
 }

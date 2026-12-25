@@ -173,7 +173,7 @@ export class Game {
       this._leave();
       return this.menus.soon(id);
     }
-    const part = info.part?.(beat) ?? null; // a Watch may be two buildings: this is the one the beat is in
+    const part = info.part?.(beat, this) ?? null; // a Watch may be two buildings, and the Great is another one every morning
     if (this.level?.id !== id || (this.level.part ?? null) !== part) {
       this._leave(true);
       let def;

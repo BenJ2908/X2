@@ -124,7 +124,7 @@ function galleries(b) {
   const w = 2.6;
   const mid = [0, 0];
   gallery(b, [-SIDE, UP, LONG], [-SIDE, UP, -44], { side: mid, w, brackets: 10, gaps: [[0, 2.65], [L_(26), L_(24)], [L_(-31), L_(-33)], [L_(-41.4), L_(-44)]] }); // prettier-ignore
-  gallery(b, [SIDE, UP, LONG], [SIDE, UP, -44], { side: mid, w, brackets: 10, ends: 'q', gaps: [[0, 2.65], [L_(6), L_(4)], [L_(2.5), L_(-6.5)], [L_(-31), L_(-33)]] }); // prettier-ignore
+  gallery(b, [SIDE, UP, LONG], [SIDE, UP, -44], { side: mid, w, brackets: 10, ends: 'q', gaps: [[0, 2.65], [L_(6), L_(4)], [L_(2.25), L_(-6.75)], [L_(-31), L_(-33)]] }); // prettier-ignore
   gallery(b, [-SIDE + w, UP, LONG], [SIDE - w, UP, LONG], { side: mid, w, brackets: 10 });
   // stairs: at the south end and at the north end of both
   const x = SIDE - w - 1;
@@ -138,7 +138,7 @@ function galleries(b) {
     stairs([s * x, 0, -41.1], Math.PI);
   }
   // the keepers' landing, over crank One: where a gangway would come in, if anybody had one
-  platform(b, { at: [-27.1, UP, -44.6], size: [3.1, 3.4], rails: 'w', legs: UP });
+  platform(b, { at: [-27.1, UP, -44.6], size: [3.1, 3.4], rails: 'sen', gaps: { n: [[1.95, 3.1]] }, legs: UP });
 }
 
 /** Up over everything: two flights along the south wall, then along beside the crane to where the view is. */
@@ -286,7 +286,7 @@ function clutter(b) {
   box(-20.6, -34.4, 0.1, 'RIGHT WINGS');
   box(-19.4, -34.9, -0.25, 'MIDDLES');
   box(-28.4, -19, 0.2, 'SMALL SIGNS');
-  box(28.4, -36.6, 0.1, 'LARGE SIGNS');
+  box(23.4, -35.6, 0.1, 'LARGE SIGNS');
   for (const [x, z] of [[25, 38], [25.7, 38.6], [24.7, 38.9], [-24.6, -14], [-25.3, -14.5], [13.4, -36.2], [14.1, -36.5], [-6, 9.4], [-6.6, 9.9]]) drum(b, { at: [x, 0, z] }); // prettier-ignore
   fuelCart(b, { at: [-29.4, 0, 31], ry: 0.1, tint: 'celadon', label: 'BREATHABLE (ISH)' });
 }

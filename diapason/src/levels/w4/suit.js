@@ -8,6 +8,7 @@ import { AIR, EDGE, LOCK, RAIL, ground, out } from './map.js';
 export const FULL = 120;
 const LOW = 30;
 const LIGHT = 0.35;
+const SLOW = 11.5;
 const REACH = 2.1; // how near a post you have to stand
 
 export class Suit {
@@ -35,6 +36,8 @@ export class Suit {
     if (this.G.state !== 'play' || P.dead) return;
     const outside = this.outside;
     if (!this.away) P.gravity = outside ? LIGHT : 1;
+    // nothing falls very fast out here: you may step off the mast, and everybody should
+    if (outside && P.vel.y < -SLOW) P.vel.y = -SLOW;
     if (this.on) this._breathe(dt, P, outside && !this.free);
     this._line(dt, P);
   }

@@ -23,7 +23,7 @@ async function open({ size = '960x540', touch = false, tier = 'low', pad = false
   const c = await b.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
   const p = await c.newPage();
   p.on('pageerror', (e) => (bad++, console.log('PAGE ERROR', (e.stack || e.message).slice(0, 600))));
-  p.on('console', (m) => m.type() === 'error' && (bad++, console.log('ERROR', m.text().slice(0, 600))));
+  p.on('console', (m) => m.type() === 'error' && (bad++, console.log('ERROR', m.text().slice(0, 600), m.location()?.url || '')));
   await p.addInitScript(
     ([q, on]) => {
       localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: q } }));

@@ -44,7 +44,7 @@ const mode = {
         const w = (I.hit('prev') || I.hit('up') ? 1 : 0) - (I.hit('next') || I.hit('lamp') ? 1 : 0);
         this.want = clamp((this.want ?? 13) * (w > 0 ? 0.8 : w < 0 ? 1.25 : 1), 6, 26);
         fov = damp(fov, this.want, 5, dt);
-        cam.position.set(o.eye.x, o.eye.y + 0.02, o.eye.z - 0.9);
+        cam.position.set(o.eye.x, o.eye.y + 0.6, o.eye.z - 5.2); // the far side of the glass, clear of the bars
         cam.quaternion.setFromEuler(e.set(pitch, yaw, 0));
         cam.fov = fov;
         cam.updateProjectionMatrix();

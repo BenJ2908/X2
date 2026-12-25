@@ -2,7 +2,7 @@
 import T from '../../story/lines/w1.js';
 import { teller } from '../../story/say.js';
 import { CLAMP } from './things.js';
-import { GALLERY, LANDING, STAIRS, stringAt } from './map.js';
+import { LANDING, STAIRS } from './map.js';
 
 /** What each string is like to tune. */
 const JOBS = {
@@ -15,7 +15,14 @@ const JOBS = {
 async function tune(S, n, o) {
   const W = S.L.w1;
   const miss = teller(S, o.miss || [], 6);
-  const r = await S.mode('tuning', { string: n, at: `string${n}`, cable: W.strings[n], strobe: W.strobes[n], ...JOBS[n], on: (what) => (what === 'over' ? miss() : o.on?.(what)) });
+  const r = await S.mode('tuning', {
+    string: n,
+    at: `string${n}`,
+    cable: W.strings[n],
+    strobe: W.strobes[n],
+    ...JOBS[n],
+    on: (what) => (what === 'over' ? miss() : o.on?.(what)),
+  });
   return r;
 }
 
@@ -62,7 +69,10 @@ function extras(S, L, W) {
   const once = (test, fn) => S.until(test).then(fn);
   // the flight down from the landing: the ninth of its thirteen steps
   const z9 = LANDING.z - (2.4 * 1.35 * 9) / 13;
-  once(() => P.pos.z < z9 && P.pos.z > z9 - 1.2 && Math.abs(Math.abs(P.pos.x) - LANDING.steps) < 1 && P.pos.y > 0.2, () => S.talk(T.strings_4_step));
+  once(
+    () => P.pos.z < z9 && P.pos.z > z9 - 1.2 && Math.abs(Math.abs(P.pos.x) - LANDING.steps) < 1 && P.pos.y > 0.2,
+    () => S.talk(T.strings_4_step),
+  );
   let still = 0;
   once(
     () => {
@@ -130,5 +140,3 @@ function wayDown(P, L) {
   if (P.pos.y > 1.5) return { x: s.x, y: P.pos.y - 0.2, z: P.pos.z < s.z - 5 ? s.z - 4 : s.z + 0.6 };
   return L.marks.get('ductwest');
 }
-void GALLERY;
-void stringAt;

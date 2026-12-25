@@ -1,6 +1,6 @@
 // The punch hall and the tool crib: where forty people hang up their coats and one of them is always early.
 import { Toy } from '../../../world/toys.js';
-import { clamp, smooth } from '../../../core/util.js';
+import { clamp, makeRng, smooth } from '../../../core/util.js';
 import { sign, gauge } from '../../kit.js';
 import { arc, isModel, loft, pairs, post, rivets, strut, tone, trios, wear } from './common.js';
 import { place } from './ironwork.js';
@@ -207,7 +207,7 @@ export function punchClock(b, o) {
     });
     b.light({ at: [0, 1.95, 0.75], color: 0xffe2b4, power: 1.6, range: 3, size: 0.2, noShadow: true });
     if (o.racks !== false) {
-      const rng = b.L?.rng || Math.random;
+      const rng = makeRng('cards'); // the same cards every time: a level that is always built alike can keep its light
       cardRack(b, -0.62, 'IN', (i) => i === 9, rng);
       cardRack(b, 0.72, 'OUT', (i) => i !== 5 && i !== 6, rng);
     }

@@ -49,7 +49,7 @@ globalThis.keptBakes = {
     const f = await fingerprint(job).catch(() => null);
     known.set(job, f);
     const r = f && (await fetch('/kept/' + f));
-    return r?.ok ? unpack(await r.arrayBuffer()) : null;
+    return r?.status === 200 ? unpack(await r.arrayBuffer()) : null;
   },
   keep(job, out) {
     const f = known.get(job);

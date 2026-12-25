@@ -1,6 +1,7 @@
 // What is a long way off is drawn cheaply, and what nobody can see is not drawn. The String Hall is one open room of seventy metres
 // with a great deal in it that moves, so this is a third of the picture.
 import * as THREE from 'three';
+import { shade } from '../../modes/tuning/shapes.js';
 import { Mover } from '../../world/mover.js';
 
 const NEAR = 14; // metres at which a strobe turns into the real one
@@ -21,7 +22,7 @@ export class Far {
       const real = W.strobes[n].root;
       const sham = new Mover(L, { at: real.position.toArray(), ry: real.rotation.y, build: strobe });
       into(L, n === 4 ? 'hall' : 'north', real, sham);
-      return { n, real, sham: sham.root };
+      return { n, real, sham };
     });
     into(L, 'north', W.breach.shutter);
     // the long window onto the Gap: the view costs as much as the hall. It is only wanted when the window is in the picture, and
@@ -39,7 +40,8 @@ export class Far {
       const gone = n === 9 && W.gone;
       const far = eye.distanceToSquared(real.position) > NEAR * NEAR;
       real.visible = !gone && !far;
-      sham.visible = !gone && far;
+      sham.root.visible = !gone && far;
+      if (sham.root.visible) shade(sham.u, 0.42); // as dim as the real one makes itself
     }
     const br = W.breach;
     br.head.visible = br.rim.visible = br.state !== 'whole' && br.state !== 'sealed';
@@ -61,7 +63,10 @@ class Photo {
     this.L = L;
     this.taken = false;
     this.rt = new THREE.WebGLRenderTarget(1024, 208, { type: THREE.HalfFloatType });
-    this.root = new THREE.Mesh(new THREE.PlaneGeometry(PANE.w, PANE.h), new THREE.MeshBasicMaterial({ map: this.rt.texture, fog: false, toneMapped: false }));
+    this.root = new THREE.Mesh(
+      new THREE.PlaneGeometry(PANE.w, PANE.h),
+      new THREE.MeshBasicMaterial({ map: this.rt.texture, fog: false, toneMapped: false }),
+    );
     this.root.position.set(PANE.x, PANE.y, PANE.z);
     this.root.rotation.y = Math.PI / 2;
     this.root.visible = false;
@@ -102,7 +107,7 @@ class Photo {
 
 /** A strobe as it looks from the other side of the hall: a column, a drum with a pale face, a plate and a lamp. */
 function strobe(b) {
-  b.cyl('enamel', { at: [0.2, 0, -0.42], r: 0.07, h: 1.3, seg: 8, tint: 'cream' });
+  b.cyl('enamel', { at: [0.2, 0, -0.42], r: 0.055, h: 1.3, seg: 8, tint: 'cream' });
   b.cyl('iron', { at: [0.2, 0, -0.42], r: 0.2, h: 0.08, seg: 10, tint: 'ink' });
   b.at({ x: 0.2, y: 1.62, z: -0.42, rx: Math.PI / 2 }, () => {
     b.cyl('brass', { at: [0, -0.16, 0], r: 0.37, h: 0.3, seg: 18 });

@@ -221,7 +221,8 @@ export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, ins
       const far = lean ? off(z0) : 0;
       // the arches stay round: the strike console looks at the tips through a long lens
       const plain = { arch: inside && far < 40 ? 12 : 10, back: !outside ? 0 : far > 40 ? 3 : 6 };
-      rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng, along, lean ? plain : undefined);
+      const within = bare && side > 0 && Math.abs(z0 - bare) < 1; // Watch Four walks about inside this one: from its edge it is a wall
+      if (!within) rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng, along, lean ? plain : undefined);
       if (kind === 'case' && inside) pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 8 ? 1 : 0, far > 130 ? 2 : far > 30 ? 1 : 0);
       const cleared = bare && side > 0 && z0 > bare && z1 < bare; // the battery's own stretch of roof is the level's to furnish
       if (outside && i && i < 20 && side >= near && !cleared) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 6 ? 1 : 0);

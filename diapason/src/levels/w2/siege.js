@@ -12,16 +12,28 @@ import { EAST, LIP, RAIL_Y, UP, WEST } from './map.js';
 const GANG = { x: -26, z0: -46.2, z1: -55.4 };
 const CROSS = -45; // where the transfer rail runs from side to side
 
-/** Do this first, then arrive as usual. */
+/**
+ * Do this first, then arrive as usual. Nobody is talked out of it half way down a ramp or along a rail, and somebody who has been
+ * knocked about on the way goes on from where they were: steps(e, at) gets a note to itself, { n: 0 }, to keep its place in.
+ */
 function first(e, steps) {
-  const usual = e.arrive.bind(e);
+  const { arrive, become } = e;
+  const at = { n: 0 };
   e.entering = true;
+  e.become = () => {};
   e.arrive = function* () {
-    yield* steps(e);
+    yield* steps(e, at);
     e.entering = false;
+    delete e.become;
+    delete e.arrive;
     e.o = { ...e.o, from: null, drop: 0 };
-    yield* usual();
+    yield* arrive.call(e);
   };
+  void become;
+}
+/** Walk through these points in turn. */
+function* through(e, at, pts) {
+  for (; at.n < pts.length; at.n++) yield* e.go(pts[at.n], { direct: true, run: true, near: 0.6, sec: 5 });
 }
 
 export class Siege {
@@ -60,10 +72,7 @@ export class Siege {
     const from = this.W.whale.seat(i);
     const side = ((i % 3) - 1) * 3.4;
     const [e] = this.S.spawn('ramp', [[kind, { x: side, y: 0, z: LIP + 4 + (i % 2) * 2, yaw: Math.PI }, { from, ...o }]]);
-    first(e, function* () {
-      yield* e.go({ x: from.x * 0.6, y: 0, z: LIP - 4 }, { direct: true, run: true, near: 0.7, sec: 4 });
-      yield* e.go({ x: from.x * 0.8 + side * 0.2, y: 0, z: LIP + 1.8 }, { direct: true, run: true, near: 0.6, sec: 3 });
-    });
+    first(e, (_, at) => through(e, at, [{ x: from.x * 0.6, y: 0, z: LIP - 4 }, { x: from.x * 0.8 + side * 0.2, y: 0, z: LIP + 1.8 }])); // prettier-ignore
     return e;
   }
   async wave(list, gap = 1.1) {
@@ -108,9 +117,7 @@ export class Siege {
     const from = { x: GANG.x, y: UP + 0.02, z: GANG.z1 + 1.4, yaw: Math.PI };
     const post = { x: -29.9, y: UP, z: -36 + (i % 3) * 5, yaw: Math.PI };
     const [e] = this.S.spawn('gallery', [[kind, post, { from, ...o }]]);
-    first(e, function* () {
-      yield* e.go({ x: GANG.x, y: UP, z: GANG.z0 + 1.4 }, { direct: true, run: true, near: 0.5, sec: 6 });
-    });
+    first(e, (_, at) => through(e, at, [{ x: GANG.x, y: UP, z: GANG.z0 + 1.6 }, { x: -29.4, y: UP, z: -43.6 }])); // prettier-ignore
     return e;
   }
   async gallery(squads, lull = 16) {
@@ -146,8 +153,9 @@ export class Siege {
     const [e] = S.spawn('rails', [['tick', { x, y: land, z, yaw: 0 }, { from: { x: EAST, y, z: -54 - i * 1.6, yaw: Math.PI } }]]);
     e.fly = true;
     e.o.onDown = () => (e.fly = false);
-    first(e, function* () {
-      for (const p of way) {
+    first(e, function* (_, at) {
+      for (; at.n < way.length; at.n++) {
+        const p = way[at.n];
         yield () => {
           const [dx, dz] = [p.x - e.pos.x, p.z - e.pos.z];
           const d = Math.hypot(dx, dz);
