@@ -77,8 +77,10 @@ export function makeHandles(m) {
       loose: 24,
       drag: 44,
       load: (x) => 1.5 + 19 * Math.cos(1.72 * x),
+      catches: [{ at: 0.05, w: 0.04, f: 1 }], // only so that it can be heard coming up off its baize
+      onCatch: () => play('lid_lift', 1, 1, glass.base),
       onEnd(e, v) {
-        play('glass_note', e ? 0.12 : 0.1 + 0.2 * clamp(v), e ? 0.62 : 0.8, glass.base);
+        play('lid_down', e ? 0.35 : 0.5 + 0.5 * clamp(v), e ? 1.2 : 1, glass.base);
         play('click', e ? 0.5 : 0.7, e ? 0.8 : 0.55, glass.base);
         buzz(0, 0.35, 40);
       },
@@ -132,15 +134,14 @@ export function makeHandles(m) {
       load: (x) => (7 + 31 * Math.pow(clamp(x), 1.5)) * hard,
       catches: [{ id: 'over', at: 0.88, w: 0.085, f: 15, give: 4.4, lock: true }],
       onTick(n, v) {
-        play('click', 0.34 + 0.03 * n, 0.52 + 0.02 * n + (v < 0 ? -0.08 : 0), lever.base);
+        play('pawl', 0.5 + 0.04 * n, 0.9 + 0.015 * n + (v < 0 ? -0.06 : 0), lever.base);
         buzz(0.05 + 0.02 * n, 0.18, 26);
       },
       onCatch() {
-        play('clamp_release', 0.8, 0.62, lever.base);
-        play('lever', 0.9, 0.7, lever.base);
+        play('lever_over', 1, 1, lever.base);
         buzz(1, 0.6, 180);
       },
-      onEnd: (e, v) => play('door_heavy', e ? 0.5 : 0.1 + 0.2 * clamp(v), e ? 1.35 : 1.9, lever.base),
+      onEnd: (e, v) => play('lever_rest', e ? 1 : 0.4 + 0.4 * clamp(v), e ? 0.9 : 1.1, lever.base),
     }),
   };
 
@@ -165,12 +166,11 @@ export function makeHandles(m) {
       catches: [{ id: 'mouth', at: 0.54, w: 0.05, f: 10 }, { id: 'in', at: 0.87, w: 0.09, f: 17, give: 4, lock: true }],
       onTick: (n) => n > 4 && (play('tick', 0.5, 0.5 + 0.03 * n, jam.base), buzz(0.1, 0.2, 26)),
       onCatch(c) {
-        if (c.id === 'mouth') return play('ring_dull', 0.35, 1.5, jam.base), buzz(0.2, 0.3, 40);
-        play('clamp_release', 1, 0.8, jam.base);
-        play('latch', 1, 0.6, jam.base);
+        if (c.id === 'mouth') return play('jam_touch', 1, 1, jam.base), buzz(0.2, 0.3, 40);
+        play('jam_in', 1, 1, jam.base);
         buzz(1, 1, 200);
       },
-      onEnd: (e) => e && play('ring_dull', 0.7, 0.7, jam.base),
+      onEnd: (e) => e && play('jam_touch', 0.6, 0.75, jam.base),
     }),
   };
 
@@ -195,8 +195,7 @@ export function makeHandles(m) {
       catches: [{ at: 0.06, w: 0.06, f: 34 * hard, give: 0.3 }],
       onCatch(c) {
         c.off = true;
-        play('latch', 0.9, 0.7, door.base);
-        play('hatch', 0.35, 1.5, door.base);
+        play('catch_old', 1, 1, door.base);
         buzz(0.5, 0.5, 80);
       },
       onEnd: (e) => play('click', 0.6, e ? 0.5 : 0.7, door.base),
@@ -247,10 +246,10 @@ export function makeHandles(m) {
       catches: [{ id: 'out', at: 0.05, w: 0.05, f: 14 }, { id: 'over', at: 0.5, w: 0.16, f: 18, give: 1.2, lock: true }],
       onTick: (n) => (play('tick', 0.42, 0.62 + 0.012 * n, lyre.base), buzz(0.06, 0.2, 26)),
       onCatch(c) {
-        play(c.id === 'out' ? 'latch' : 'clamp_release', c.id === 'out' ? 0.6 : 0.9, c.id === 'out' ? 1 : 0.55, lyre.base);
+        play(c.id === 'out' ? 'latch' : 'lever_over', c.id === 'out' ? 0.6 : 0.8, c.id === 'out' ? 1 : 1.1, lyre.base);
         buzz(c.id === 'out' ? 0.3 : 1, 0.5, c.id === 'out' ? 60 : 200);
       },
-      onEnd: (e) => e && play('stop', 0.9, 0.6, lyre.base),
+      onEnd: (e) => e && play('lever_rest', 1, 1, lyre.base),
     }),
   };
   lyre.grips = { right: hands.grip({ on: desk.lever, at: [0.108, BAR, 0], f: [-0.2, 0.2, -0.95], p: [-0.25, -0.95, -0.1], pose: 'bar', by: 'palm', r: 0.0235, deep: 0.082, bend: (q) => roll(desk.lever, Y, PI * 0.82 * s.turn, q) }) };

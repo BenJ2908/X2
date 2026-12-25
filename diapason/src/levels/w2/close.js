@@ -11,7 +11,7 @@ export const close = {
     const { hers } = W;
     W.T = T;
     S.G.weapons.stow(false);
-    S.alert('red');
+    S.alert('amber');
     S.music('fight');
     W.slip();
     let off = 0;
@@ -87,8 +87,8 @@ const FILM = (W) => {
     { t: 5.2, pos: [11.4, 3, -24.2], look: [0.2, 3.6, -34.5], fov: 54 },
     { t: 8.4, pos: [10.4, 3.3, -22.4], look: [0, 5.4, -48], fov: 52 },
     { t: 11, pos: [10.3, 3.3, -22.2], look: [0, 5.4, -48], fov: 51 },
-    { t: 11, cut: true, pos: [6.5, 1.28, -18.5], look: [4.9, 0.95, -20.1], fov: 34 },
-    { t: 14.2, pos: [6.35, 1.26, -18.62], look: [4.92, 0.9, -20.1], fov: 32 },
+    { t: 11, cut: true, pos: [6.5, 1.28, -18.5], look: [4.82, 0.84, -20.08], fov: 34 },
+    { t: 14.2, pos: [6.35, 1.26, -18.62], look: [4.86, 0.72, -20.02], fov: 32 },
   ];
 };
 
@@ -175,7 +175,7 @@ async function quiet(S, W, film) {
     m.root.rotation.z = -Math.sin(t * 9) * 0.05 * t;
     return t > 1.2;
   });
-  await m.moveTo([5.42, 0.03, -19.7], 0.42, { ease: 'fall', ry: 2 });
+  await m.moveTo([5.03, 0.01, -19.55], 0.42, { ease: 'fall', ry: 0.6 });
   m.root.rotation.z = 0;
   S.sound('metal_crash', m.pos, { vol: 0.9, range: 120, rate: 1.7 });
   await S.wait(0.35);
@@ -216,9 +216,9 @@ export const sign = {
     S.G.weapons.stow(true);
     S.alert('green');
     S.music('calm');
-    const at = { x: 4.4, y: 0.99, z: -20.4 };
+    const at = { x: 4.34, y: 0.93, z: -20.4 };
     W.wicks.goTo({ x: 5.6, y: 0, z: -21.6 }, { near: 0.6 });
-    W.form.lay(at.x, at.y, at.z, 0.3);
+    W.form.lay(at.x, at.y, at.z, Math.PI + 0.3); // the right way up from the north side
     W.form.sign(0);
     await S.talk(T.sign);
     S.nag(T.sign_idle, 14);

@@ -55,8 +55,8 @@ const warm = (G, L) => hinge(L);
 // ---- the lock --------------------------------------------------------------------------------------------------------
 function lock(b, L) {
   const p = new Plan(b, L);
-  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 16, dress: suits });
-  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 6, floor: 'tread' });
+  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 6, dress: suits });
+  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 0.6, floor: 'tread', dress: chamber });
   p.link('chamber', 'suits', { at: 0, w: 1.5, h: 2.2, id: 'inner', door: { type: 'heavy', locked: true, auto: false } });
   p.cut('chamber', 'n', { at: 0, w: 2.4, h: 2.5 });
   p.build();
@@ -76,13 +76,19 @@ function lock(b, L) {
     sign(b, 'HAVE YOU BEEN?', { at: [CHAMBER.x[1] - 0.012, F + 1.62, 74.4], ry: -Math.PI / 2, h: 0.26, w: 1.0, style: 'note' });
   });
 }
+/** Lit from the sides: the samples people are lit by would sit right under a lamp in the middle, and they would shine like lamps too. */
+function chamber(b, r) {
+  for (const z of [73.7, 76.2])
+    for (const s of [0, 1])
+      caged(b, { at: [r.x[s] - (s - 0.5) * 0.04, r.y + 1.95, z], wall: true, ry: ((1 - 2 * s) * Math.PI) / 2, power: 1.8, range: 6 });
+}
 /** The room where the suits hang. Everybody has a peg. Somebody has two. */
 function suits(b, r) {
   const y = r.y;
   const [w, e] = [r.x[0] + 0.02, r.x[1] - 0.02];
   // light for the walls: the lamp in the ceiling only cares about the floor
   for (const z of [79.7, 83.3])
-    for (const s of [-1, 1]) caged(b, { at: [s < 0 ? w : e, y + 2.3, z], wall: true, ry: (-s * Math.PI) / 2, power: 9, range: 7 });
+    for (const s of [-1, 1]) caged(b, { at: [s < 0 ? w : e, y + 2.3, z], wall: true, ry: (-s * Math.PI) / 2, power: 3.2, range: 7 });
   W.lockerBay(b, {
     at: [w, y, 81.4],
     ry: Math.PI / 2,

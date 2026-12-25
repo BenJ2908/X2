@@ -62,7 +62,7 @@ export class Sneak {
     this.load = this.near;
     this.near = null;
     this.G.player.speedK = 0.62;
-    this.G.audio?.at?.('paper', this.load.pos, { range: 8 });
+    this.G.audio?.at?.('cloth', this.load.pos, { range: 8 });
   }
   drop() {
     if (!this.load) return;

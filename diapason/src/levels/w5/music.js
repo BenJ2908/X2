@@ -2,6 +2,7 @@
 // whole of the bridge stops to listen, and for half a minute there is nothing whatever for you to do.
 import T from '../../story/lines/w5.js';
 import { teller } from '../../story/say.js';
+import { clamp, smooth } from '../../core/util.js';
 
 const FIVE = [72, 74, 76, 77, 79];
 const FLAT = -42; // cents: enough for anybody to hear and for nobody to mention
@@ -42,6 +43,7 @@ export const organ = {
   },
   skip(S, L) {
     L.W5.people.sit('round');
+    L.W5.hands_off = true; // the desks have work to do from here on
   },
 };
 
@@ -80,10 +82,13 @@ async function mend(S, L) {
   W.people.hands.hands[0].notes.length = 0;
 }
 
+/** The best minute in the game, and there is nothing in it to do. The lamps go down by themselves; the window comes up, by comparison. */
 async function evening(S, L) {
   const W = L.W5;
   const { people } = W;
-  await S.wait(0.8);
+  const P = S.G.player;
+  await lookTo(S, () => people.ambry.eye || people.ambry.pos, 1.4);
+  await S.wait(0.3);
   S.sound('radio_on', people.ambry.pos, { vol: 0.6 });
   await S.wait(0.5);
   await S.talk(T.organ_play);
@@ -91,6 +96,35 @@ async function evening(S, L) {
   people.play(true);
   S.music('bridge');
   people.still(true);
+  W.wind.dim(0.5, 9);
   S.G.music?.duck?.(0, 0);
-  await S.wait(34);
+  const t0 = S.time;
+  // out over the bridge, if they have not gone for a look themselves: it is all still down there
+  await S.wait(9);
+  if (P.pos.y > 3.6 && still(S)) await lookTo(S, { x: -4, y: 3, z: -20 }, 5);
+  await S.until(() => S.time - t0 > 34);
+  W.wind.dim(1, 6);
+}
+const still = (S) => {
+  const { x, z } = S.G.player.vel;
+  return Math.hypot(x, z) < 0.2;
+};
+
+/** Turn the player's head, the way anybody's turns when somebody has touched their sleeve. Any movement of their own ends it. */
+export async function lookTo(S, at, sec = 1.2) {
+  const { player: P, input: I } = S.G;
+  const t0 = S.time;
+  const yaw = P.yaw;
+  const pitch = P.pitch;
+  await S.until(() => {
+    if (P.dead || Math.abs(I.look?.x || 0) + Math.abs(I.look?.y || 0) > 6) return true;
+    const k = clamp((S.time - t0) / sec);
+    const q = typeof at === 'function' ? at() : at;
+    const e = P.eye;
+    const [dx, dy, dz] = [q.x - e.x, q.y - e.y, q.z - e.z];
+    const turn = Math.atan2(-dx, -dz) - yaw;
+    P.yaw = yaw + (turn - Math.round(turn / 6.2832) * 6.2832) * smooth(k);
+    P.pitch = pitch + (Math.atan2(dy, Math.hypot(dx, dz)) - pitch) * smooth(k);
+    return k >= 1;
+  });
 }

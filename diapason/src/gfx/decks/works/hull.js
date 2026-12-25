@@ -322,7 +322,8 @@ export function trench(b, r, o = {}) {
           b.box('brass', { at: [0, top - 0.05, i * 0.42 + 0.02], size: [w, 0.045, 0.02], bevel: 0.004 });
           b.wall({ at: [0, -D, (i - 0.5) * 0.42], size: [w, D + top - 0.24, 0.42], noBake: true });
         }
-        ramp(b, [0, -D, m * 0.42], [0, 0, -0.02], w, { surf: 'grate' });
+        // a little proud of the rim: feet coming up a slope this steep catch on anything level with it
+        ramp(b, [0, -D, m * 0.42 + 0.08], [0, 0.07, -0.02], w, { surf: 'grate' });
         for (const e of [-1, 1])
           strut(b, 'enamel', [e * (w / 2 + 0.03), -D + 0.05, m * 0.42 - 0.2], [e * (w / 2 + 0.03), -0.12, 0.1], { w: 0.05, t: 0.3, tint: 'mustard' });
       });

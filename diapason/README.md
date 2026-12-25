@@ -64,6 +64,9 @@ The tools need Node and Playwright with Chromium.
 ```
 node tools/play.mjs --level w1            a robot plays Watch 1 through the same controls a person uses
 node tools/play.mjs --level w1 --die 3    ... and is knocked out in every beat, to prove each one restarts
+node tools/campaign.mjs                   the whole story in one sitting, from the first shift to an ending
+node tools/firstminute.mjs mouse phone    the first minute through the browser's own events, as a stranger has it
+node tools/soak.mjs w1 hub w2             goes round and round, to see whether anything piles up
 node tools/shot.mjs --mod ../src/levels/w1.js --out pictures --cam hall:0,1.7,4,0,0
 ```
 
@@ -74,6 +77,7 @@ game has more. For those, join its modules into a few dozen readable files:
 
 ```
 npm install --no-save rollup
+node tools/light.mjs                      works out the light of every deck whose lamps or walls have changed
 node tools/pack.mjs                       writes the whole site to dist/
 SITE=dist node tools/play.mjs --level w1  the robot plays the packed copy
 ```

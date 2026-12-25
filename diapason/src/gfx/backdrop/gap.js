@@ -30,7 +30,7 @@ export function buildGap(G, o = {}) {
   u.uFog.value = 1 / (o.haze || 115);
   u.uSun.value = sun;
   u.uAmb.value = 0.33;
-  u.uGain.value = 0.85;
+  u.uGain.value = 0.78;
   // the sun may have been turned with the level; turn the sky the same way
   const turn = new THREE.Quaternion().setFromUnitVectors(flat(sun), flat(SUN));
   u.uToSky.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn));
@@ -495,7 +495,9 @@ function makeIntake(add, solidBox, L, z, q, width) {
   g.lathe(
     [0, 0, z + 14],
     [0, 0, 1],
-    [[300, 0, K.brass], [262, -8], [214, -28], [168, -62], [128, -112], [96, -180], [74, -262], [R + 5, -330, K.trim], [R + 5, -344, K.brass],
+    // cream enamel between brass hoops, and iron ones further in, where it is Pedal's
+    [[300, 0, K.brass], [270, -6, K.bone], [214, -28, K.brass], [208, -32, K.bone], [168, -62, K.brass], [163, -67, K.bone], [128, -112, K.dark],
+      [124, -119, K.bone], [96, -180, K.dark], [93, -189, K.bone], [74, -262, K.dark], [R + 5, -330, K.trim], [R + 5, -344, K.brass],
       [R, -346], [R, -700, K.dark], [0, -700]],
     { seg },
   );

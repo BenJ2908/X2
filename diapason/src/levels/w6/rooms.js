@@ -135,7 +135,7 @@ export function ringC(b, L, F) {
   for (const x of [-6.4, -3.9, -1.2, 1.6, 4.4, 6.6]) mat(b, x - 0.55, x + 0.55, 4.7, 5.8);
   b.inCell('ce', () => { for (const c of [-1.4, 0.3, 2.2]) mat(b, 7.3, 8.5, c - 0.5, c + 0.5); }); // prettier-ignore
   b.inCell('cw', () => { for (const c of [-0.4, 1.8]) mat(b, -8.5, -7.3, c - 0.5, c + 0.5); }); // prettier-ignore
-  F.ears = [[4.9, 4.55], [-4.9, 6]]; // prettier-ignore
+  F.ears = [[4.9, 4.55, 0], [-4.9, 6.05, S]]; // prettier-ignore
   sign(b, 'C 11', { at: [0, 2.42, 3.74], h: 0.3, w: 0.62, style: 'plate' });
   box(b, 'enamel', [-1.7, 1.38, 3.7 + 0.47], [1.1, 0.46, 0.04], { tint: 'bone' });
   sign(b, 'NO GUARD REQUIRED\nNOBODY HERE', { at: [-1.7, 1.42, 3.7 + 0.495], h: 0.36, w: 1, ...SMALL });
@@ -199,6 +199,16 @@ export function records(b, L, F) {
     box(b, 'walnut', [px, 1.3, z[1] - 0.09], [0.72, 0.03, 0.18], {});
     for (let k = 0; k < 7; k++) parcel(b, { at: [px - 0.27 + k * 0.085, 1.33, z[1] - 0.1], size: [0.02, 0.1 + ((k * 7 + i) % 3) * 0.02, 0.14], ry: 0.06 * ((k % 3) - 1) }); // prettier-ignore
   }
+  // C has a cabinet to itself. Nobody has noticed
+  b.at({ x: x[1] - 0.24, z: -5.2, ry: E }, () => {
+    box(b, 'walnut', [0, 0, 0], [0.56, 1.32, 0.44], { bevel: 0.014 });
+    for (const y of [0.16, 0.44, 1.0]) {
+      box(b, 'walnut', [0, y, 0.225], [0.44, 0.24, 0.016], { tint: 'rust' });
+      box(b, 'brass', [0, y + 0.06, 0.24], [0.11, 0.022, 0.02], {});
+    }
+    solid(b, [0, 0, 0], [0.56, 1.32, 0.46]);
+  });
+  F.drawer = { x: x[1] - 0.24 - 0.225, y: 0.72, z: -5.2 };
   F.letters = [-21.6, -20.4, -18.8, -17.6].map((px) => [px, 1.4, z[1] - 0.24]);
 }
 

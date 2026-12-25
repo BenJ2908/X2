@@ -1,14 +1,16 @@
 // Several robots on one machine take turns. Every tool that opens a browser asks here first, and only a few are let in at a
-// time: a computer that is drawing six stations at once finishes none of them. A turn ends when the tool does, or after three
-// minutes, whichever comes first.
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+// time: a computer that is drawing six stations at once finishes none of them. First come, first served. A turn ends when the
+// tool does, or after some minutes, whichever comes first.
+import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const DIR = join(tmpdir(), 'diapason-turns');
+const LINE = join(DIR, 'line'); // one empty file for everybody who is waiting, named after when they came
 const SEATS = Math.max(1, cpus().length - 1);
-const HOLD = 180e3; // milliseconds a seat may be kept
-const PATIENCE = 330e3; // after this long a tool goes ahead anyway
+const HOLD = 420e3; // milliseconds a seat may be kept
+const PATIENCE = 1500e3; // after this long a tool goes ahead anyway
+let mine = null; // one seat to a process is enough
 
 const alive = (pid) => {
   try {
@@ -16,6 +18,13 @@ const alive = (pid) => {
     return true;
   } catch (e) {
     return e.code === 'EPERM';
+  }
+};
+const drop = (f) => {
+  try {
+    unlinkSync(f);
+  } catch {
+    // somebody else was quicker, or it never was
   }
 };
 
@@ -37,26 +46,48 @@ function take(n) {
   }
 }
 
+/** How many who are still there came before me? */
+function before(me) {
+  let k = 0;
+  for (const w of readdirSync(LINE).sort()) {
+    if (w === me) break;
+    if (alive(+w.split('-')[1])) k++;
+    else drop(join(LINE, w));
+  }
+  return k;
+}
+
 /** Resolves when this tool may start its browser. */
 export async function turn() {
-  mkdirSync(DIR, { recursive: true });
+  if (mine) return;
+  mkdirSync(LINE, { recursive: true });
   const t0 = Date.now();
+  const me = `${t0}-${process.pid}`;
+  writeFileSync(join(LINE, me), '');
+  process.on('exit', () => {
+    drop(join(LINE, me));
+    try {
+      if (mine && readFileSync(mine, 'utf8').startsWith(`${process.pid} `)) unlinkSync(mine);
+    } catch {
+      // taken over, or already gone
+    }
+  });
   for (let said = false; Date.now() - t0 < PATIENCE; ) {
-    for (let n = 0; n < SEATS; n++) {
-      const f = take(n);
-      if (!f) continue;
-      process.on('exit', () => {
-        try {
-          if (readFileSync(f, 'utf8').startsWith(`${process.pid} `)) unlinkSync(f);
-        } catch {
-          // taken over, or already gone
-        }
-      });
+    const k = before(me);
+    for (let n = 0; k < SEATS && n < SEATS && !mine; n++) mine = take(n);
+    if (mine) {
+      drop(join(LINE, me));
       if (said) console.log(`My turn after ${Math.round((Date.now() - t0) / 1000)} s.`);
       return;
     }
-    if (!said) console.log('Waiting for a turn: other tools are using this machine.');
+    if (!said)
+      console.log(
+        `Waiting for a turn: ${k} before this one, about ${Math.max(1, Math.round(((k + 1) * 0.8) / SEATS))} to ${Math.round(((k + 1) * 2) / SEATS) + 1} minutes. ` +
+          'Leave it in the background and do something else; a time limit around it must allow for the wait.',
+      );
     said = true;
     await new Promise((ok) => setTimeout(ok, 400 + Math.random() * 500));
   }
+  drop(join(LINE, me));
+  console.log('Nobody made room in all this time, so this goes ahead anyway.');
 }

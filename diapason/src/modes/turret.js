@@ -408,7 +408,7 @@ class Turret {
   }
   /** A moth goes by the glass, close enough to see the stitching. */
   pass(f) {
-    this.sound('near_miss', f.pos, { vol: 1.2, rate: 0.7 });
+    this.sound('moth_past', f.pos, { vol: 1.2 });
     this.trauma = Math.max(this.trauma, 0.16);
   }
 

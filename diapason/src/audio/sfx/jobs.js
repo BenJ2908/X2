@@ -16,7 +16,13 @@ function wings(p, { at = 0, dur, rate, up = 1, open = [900, 2600], g = 1, to }) 
   l.frequency.setValueAtTime(rate[0], at);
   l.frequency.exponentialRampToValueAtTime(rate[1], at + dur);
   const lid = p.filter('lowpass', open, 0.9, beat, { at, sec: dur });
-  for (const [f, k] of [[103.83, 0.5], [207.65, 0.6], [311.13, 0.34], [415.3, 0.24]]) // prettier-ignore
+  for (const [f, k] of [
+    [103.83, 0.5],
+    [207.65, 0.6],
+    [311.13, 0.34],
+    [415.3, 0.24],
+  ])
+    // prettier-ignore
     p.tone([f, f * up], { type: 'reed', det: p.rand(-6, 6), at, a: 0.02, hold: dur - 0.04, d: 0.04, glide: dur, g: g * k * 0.5, to: lid });
   p.noise({ color: 'cloth', at, a: 0.02, hold: dur - 0.04, d: 0.04, bp: [700, 1500], q: 0.6, g: g * 2, to: beat });
   p.noise({ color: 'pink', at, a: 0.02, hold: dur - 0.04, d: 0.04, bp: [1500, 3400], q: 0.8, g: g * 0.4, to: beat });
@@ -26,7 +32,13 @@ function drinking(p, { f, gulps, dur, at = 0 }) {
   const hum = p.shape([[0, 0], [at, 0], [at + 0.5, 1], [dur - 0.9, 0.8], [dur - 0.05, 0]]); // prettier-ignore
   const throat = p.gain(0.7, hum);
   p.lfo(throat.gain, 6.5, 0.16);
-  for (const [m, g, type] of [[1, 0.5, 'hollow'], [2, 0.42, 'hollow'], [3, 0.16, 'stopped'], [4.5, 0.1, 'stopped']]) // prettier-ignore
+  for (const [m, g, type] of [
+    [1, 0.5, 'hollow'],
+    [2, 0.42, 'hollow'],
+    [3, 0.16, 'stopped'],
+    [4.5, 0.1, 'stopped'],
+  ])
+    // prettier-ignore
     p.tone(f * m, { type, at, a: 0.01, hold: dur - at, d: 0.05, g: g * 0.5, vib: [4.4, 14], to: throat });
   p.noise({ color: 'pink', at, a: 0.01, hold: dur - at, d: 0.05, bp: 620, q: 3, g: 0.35, to: throat });
   for (const t of gulps) {
@@ -126,7 +138,13 @@ export default {
       // the wave of it going up
       p.noise({ color: 'pink', a: 0.2, hold: 0.7, d: 1.4, bp: [240, 900, 3200], glide: 2, q: 1.1, g: 0.26, to: all });
       // and the hall
-      for (const [f, side] of [[220, -0.8], [329.63, 0.8], [440, -0.3], [493.88, 0.4]]) // prettier-ignore
+      for (const [f, side] of [
+        [220, -0.8],
+        [329.63, 0.8],
+        [440, -0.3],
+        [493.88, 0.4],
+      ])
+        // prettier-ignore
         p.tone(f, { type: 'vox', at: 1.7, a: 1.5, hold: 0.8, d: 1.9, g: 0.05, vib: [4.8, 10, 0.5], to: p.pan(side, all) });
     },
   },
@@ -186,9 +204,10 @@ export default {
     walls: 1,
     make(p) {
       const f = p.rand(0.9, 1.1);
-      p.thump(78 * f, { d: 0.3, g: 1 });
-      p.noise({ color: 'cloth', a: 0.004, d: 0.13, bp: 700, q: 0.5, g: 1.6 });
-      for (const [r, t] of [[1, 0.5], [1.52, 0.4], [2.37, 0.24]]) p.hit(494 * f * r, 'glass', { at: 0.004, d: t, soft: 0.0016, g: 0.24 }); // prettier-ignore
+      p.thump(78 * f, { d: 0.24, g: 0.7 });
+      p.noise({ color: 'cloth', a: 0.004, d: 0.13, bp: 700, q: 0.5, g: 2.6 });
+      p.hit(233 * f, 'drum', { d: 0.24, soft: 0.0014, g: 0.8 });
+      for (const [r, t] of [[1, 0.5], [1.52, 0.4], [2.37, 0.24]]) p.hit(494 * f * r, 'glass', { at: 0.004, d: t, soft: 0.0012, g: 0.5 }); // prettier-ignore
       p.rattle(bounces(9, 0.05, 0.82, 0.03), [[1330 * f, 1, 0.03], [2900 * f, 0.5, 0.014]], { g: 0.2, wander: 0.4 }); // prettier-ignore
       wings(p, { at: 0.22, dur: 0.7, rate: [18, 26], up: 1.2, open: [700, 1600], g: 0.25, to: p.shape([[0, 0], [0.24, 0.6], [0.95, 0]]) }); // prettier-ignore
       p.squeak({ at: 0.3, dur: 0.4, rate: [60, 24], rough: 0.5, modes: [[620, 1, 0.012], [1500, 0.5, 0.007]], g: 0.08 }); // prettier-ignore
@@ -233,7 +252,12 @@ export default {
       for (const f of [103.83, 155.56, 207.65]) p.tone([f, f, f * 0.88], { type: 'stopped', a: 0.3, hold: 0.8, d: 2.2, g: 0.2, to: all });
       // the timbers, taking the load one after another
       const wood = [[58, 1, 0.24], [121, 0.9, 0.17], [233, 0.7, 0.1], [410, 0.5, 0.06], [870, 0.3, 0.03]]; // prettier-ignore
-      for (const [at, dur, a, b, g] of [[1.4, 3.6, 7, 17, 0.5], [3.6, 3.4, 18, 9, 0.6], [6, 2.8, 12, 5, 0.44]]) // prettier-ignore
+      for (const [at, dur, a, b, g] of [
+        [1.4, 3.6, 7, 17, 0.5],
+        [3.6, 3.4, 18, 9, 0.6],
+        [6, 2.8, 12, 5, 0.44],
+      ])
+        // prettier-ignore
         p.squeak({ at, dur, rate: [a, b], rough: 0.45, swell: 0.4, modes: wood, g, to: all });
       const throat = p.filter('peaking', [420, 190, 330, 150], 3, p.filter('lowpass', [700, 1300, 420], 0.8, all, { at: 1.4, sec: 7 }), { db: 11, at: 1.4, sec: 7 }); // prettier-ignore
       const s = p.shape([[0, 0], [1.4, 0], [3.4, 1], [6.2, 0.8], [9.2, 0]], throat); // prettier-ignore
@@ -255,7 +279,11 @@ export default {
     range: 140,
     rate: 22050,
     make(p) {
-      for (const [at, g] of [[0, 1], [2.9, 0.5]]) { // prettier-ignore
+      for (const [at, g] of [
+        [0, 1],
+        [2.9, 0.5],
+      ]) {
+        // prettier-ignore
         p.thump(69, { at, d: 0.4, g: 0.8 * g });
         p.noise({ color: 'cloth', at, a: 0.006, d: 0.16, bp: 520, q: 0.6, g: 1.4 * g });
         p.hit(103.83, 'bell', { at, d: 3.6, soft: 0.0022, g: 0.6 * g, jitter: 0.1 });
@@ -329,17 +357,17 @@ export default {
     dur: 2.2,
     n: 4,
     max: 4,
-    gap: 0.08,
+    gap: 0.4,
     make(p) {
-      const wall = p.filter('lowpass', 900, 0.6);
-      wall.connect(p.tail({ t: 1.8, lp: 600, hp: 70, pre: 0.08, g: 0.5 }));
+      const wall = p.filter('lowpass', 1500, 0.6);
+      wall.connect(p.tail({ t: 1.8, lp: 900, hp: 110, pre: 0.08, g: 0.4 }));
       let at = 0;
       for (let i = 0; i < 3 + Math.floor(p.rng() * 3); i++) {
         const f = [110, 82.41, 123.47, 92.5][Math.floor(p.rng() * 4)];
         const g = p.rand(0.6, 1);
-        p.thump(f * 0.75, { at, d: 0.26, g: 0.8 * g, to: wall });
-        pipe(p, f * 2, { at, type: 'stopped', a: 0.012, hold: 0.03, d: 0.4, g: 0.3 * g, chiff: 0.8, to: wall });
-        p.noise({ color: 'pink', at, a: 0.004, d: 0.2, lp: [900, 240], g: 0.7 * g, to: wall });
+        p.thump(f * 0.75, { at, d: 0.22, g: 0.4 * g, to: wall });
+        pipe(p, f * 2, { at, a: 0.012, hold: 0.04, d: 0.42, g: 0.5 * g, chiff: 1, to: wall });
+        p.noise({ color: 'pink', at, a: 0.004, d: 0.2, bp: [900, 330], q: 0.7, g: 1.3 * g, to: wall });
         at += p.rand(0.08, 0.2);
       }
     },

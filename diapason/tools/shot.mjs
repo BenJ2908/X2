@@ -22,6 +22,7 @@ p.on('console', (m) => {
   if (m.type() === 'error' || m.type() === 'warning' || t.startsWith('[lab]')) console.log(m.type(), t.slice(0, 1500));
   if (m.type() === 'error') bad++;
 });
+p.on('response', (r) => r.status() >= 400 && console.log('MISSING', r.status(), r.url().replace(/^https?:..[^/]*/, '')));
 p.on('pageerror', (e) => {
   bad++;
   console.log('PAGEERROR', e.stack || e.message);

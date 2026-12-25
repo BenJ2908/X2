@@ -23,7 +23,7 @@ const [check, force, luck] = [args.includes('--check'), args.includes('--force')
 const wanted = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--luck');
 const how = createHash('sha1').update(readFileSync(join(ROOT, 'src/gfx/bake-core.js'))).digest('hex').slice(0, 10);
 const { LIGHT } = await import(LIST);
-const { FORMAT, WIDTH } = await import('../src/gfx/light.js');
+const { FORMAT, WIDTH, misfit, open } = await import('../src/gfx/light.js');
 
 function png(bytes) {
   const h = Math.ceil(bytes.length / WIDTH);
@@ -45,6 +45,22 @@ function png(bytes) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ...parts]);
 }
 
+/** What a finished file says it was made for, or null. */
+async function head(file) {
+  try {
+    const { buffer, byteOffset, length } = readFileSync(join(DIR, file + '.png'));
+    return (await open(buffer.slice(byteOffset, byteOffset + length))).head;
+  } catch {
+    return null;
+  }
+}
+/** Why a file is no good for this deck, or ''. */
+function wrong(h, gist) {
+  if (!h) return 'new';
+  if (h.v !== FORMAT) return 'another format';
+  return misfit(h.gist, gist) || (h.how !== how ? 'the sums have changed' : '');
+}
+
 const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync(DIR, { recursive: true });
 const s = await serve();
@@ -52,6 +68,7 @@ const b = await chromium.launch();
 const list = { ...LIGHT };
 let late = 0;
 let bad = 0;
+const fault = (line) => (bad++, console.log(line));
 try {
   // one tier for each kind of finished light
   for (const tier of ['low', 'medium']) {
@@ -60,88 +77,52 @@ try {
     await p.addInitScript((q) => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: q } })), tier);
     await p.goto(`http://127.0.0.1:${s.port}/index.html`);
     await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 90000 });
-    const jobs = await p.evaluate(async (wanted) => {
-      const G = window.diapason;
-      G.manual = G.engine.blind = true;
-      G.engine.mats.gen.size = 64;
-      const out = [];
-      for (const [id, info] of Object.entries(G.levels)) {
-        if (wanted.length ? !wanted.includes(id) : info.soon) continue;
-        delete info.soon;
-        // some places are several: every version of them a player can come to
-        const ways = info.ways?.() || [{}];
-        for (const w of ways) out.push({ id, ...w });
-      }
-      return out;
+    const ways = await p.evaluate(async (wanted) => {
+      const { Lamps } = await import('/tools/light-page.js');
+      window.lamps = new Lamps(window.diapason);
+      return window.lamps.ways(wanted);
     }, wanted);
-    for (const w of wanted) if (!jobs.some((j) => j.id === w)) (bad++, console.log(`There is no deck called ${w}`));
-    for (const j of jobs) {
-      const old = {};
+    for (const w of wanted) if (!ways.some((j) => j.id === w)) fault(`There is no deck called ${w}`);
+    const good = {}; // the files known to be right so far, by deck
+    for (const way of ways) {
       const t0 = Date.now();
-      const r = await p.evaluate(
-        async ([j, how, luck, check, force, format]) => {
-          const G = window.diapason;
-          const [{ work }, L, { Average, text }] = await Promise.all([
-            import('/src/gfx/bake.js'), import('/src/gfx/light.js'), import('/tools/light-page.js')]);
-          const save = JSON.stringify(G.save.data);
-          Object.assign(G.save.data, j.save);
-          const visiting = G.menus.visiting;
-          G.menus.visiting = j.visiting || visiting;
-          const r = {};
-          const STOP = new Error('that is all that was wanted');
-          globalThis.keptBakes = {
-            afresh: true,
-            async find(job) {
-              r.name = L.lightName(j.id, G.next.part, G.engine.tier);
-              const now = L.gist(job);
-              // what stands in light/ under this name at the moment
-              const file = await fetch(`./light/${r.name}.png`).then((x) => (x.ok ? x.arrayBuffer() : null));
-              const was = file && (await L.open(file).catch(() => null))?.head;
-              if (!was) r.why = 'new';
-              else if (was.v !== format) r.why = 'another format';
-              else r.why = L.misfit(was.gist, now) || (was.how !== how ? 'the sums have changed' : '');
-              r.points = now.n.reduce((a, b) => a + b, 0);
-              r.lamps = job.lights.length;
-              if ((r.why || force) && !check) {
-                const sum = new Average(job);
-                for (let i = 0; i < luck; i++) sum.add(await work({ ...job, luck: i }));
-                r.bytes = text(sum.bytes({ how, luck }));
-              }
-              throw STOP;
-            },
-            keep() {},
-          };
-          try {
-            await G.goto(j.id, j.beat || null);
-          } catch (e) {
-            if (e !== STOP) r.error = String(e.stack || e).slice(0, 400);
-          }
-          G.next?.dispose();
-          G._leave();
-          G.save.data = JSON.parse(save);
-          G.menus.visiting = visiting;
-          return r;
-        },
-        [j, how, luck, check, force, FORMAT],
-      );
-      const sec = ((Date.now() - t0) / 1000).toFixed(0);
-      if (!r.name) {
-        bad++;
-        console.log(`${j.id} could not be built: ${r.error || 'no reason given'}`);
+      const build = () => p.evaluate((way) => window.lamps.build(way), way);
+      const r = await build();
+      if (r.error) {
+        fault(`${way.id}${way.beat ? ` (${way.beat})` : ''} could not be built: ${r.error}`);
         continue;
       }
-      if (r.error) (bad++, console.log(`${r.name}: ${r.error}`));
+      const { name, gist } = r;
+      // versions of a place that come out alike share a file: whichever was seen first
+      const same = (good[way.id] ||= []);
+      const twin = same.find((f) => !misfit(f.gist, gist))?.file;
+      const why = twin ? '' : wrong(await head(name), gist);
+      if (twin) {
+        if (check && LIGHT[name] !== twin) (late++, console.log(`${name}: OUT OF DATE, the same as ${twin} now`));
+        else console.log(`${name}: the same as ${twin}`);
+        list[name] = twin;
+        continue;
+      }
+      same.push({ file: name, gist });
       if (check) {
-        if (r.why || !LIGHT[r.name]) late++;
-        console.log(`${r.name}: ${r.why ? 'OUT OF DATE, ' + r.why : LIGHT[r.name] ? 'up to date' : 'NOT ON THE LIST'}`);
+        if (why || LIGHT[name] !== name) late++;
+        console.log(`${name}: ${why ? 'OUT OF DATE, ' + why : LIGHT[name] === name ? 'up to date' : 'NOT ON THE LIST'}`);
         continue;
       }
-      if (r.bytes) {
-        const f = png(Buffer.from(r.bytes, 'base64'));
-        writeFileSync(join(DIR, r.name + '.png'), f);
-        console.log(`${r.name}: ${r.why || 'again'}; ${r.points} points, ${r.lamps} lamps, ${Math.round(f.length / 1000)} kB, ${sec} s`);
-      } else console.log(`${r.name}: up to date`);
-      list[r.name] = r.name;
+      list[name] = name;
+      if (!why && !force) {
+        console.log(`${name}: up to date`);
+        continue;
+      }
+      const f = png(Buffer.from(await p.evaluate(([luck, note]) => window.lamps.bake(luck, note), [luck, { how, luck }]), 'base64'));
+      writeFileSync(join(DIR, name + '.png'), f);
+      const n = gist.n.reduce((a, b) => a + b, 0);
+      const sec = Math.round((Date.now() - t0) / 1000);
+      console.log(`${name}: ${why || 'again'}; ${n} points, ${r.lamps} lamps, ${Math.round(f.length / 1000)} kB, ${sec} s`);
+      // once more, only to see that it comes out alike: light for a deck with dice in it would never fit
+      const again = await build();
+      const odd = again.error || misfit(gist, again.gist);
+      if (odd) fault(`${name}: NOT ALIKE TWICE, so its light will never be used (${odd}). Is there a Math.random in what it is built of?`);
     }
     await p.close();
   }

@@ -14,6 +14,14 @@ export const CUPBOARDS = [
   { id: 'c6', wall: 'e', at: 5 },
 ];
 export const HATCH = { x: -9, z: 13 };
+/** Twenty bulbs on the north wall, ten on either side of the board. r: how large; the medals are larger. */
+export const BULBS = Array.from({ length: 20 }, (_, i) => {
+  const side = i < 10 ? -1 : 1;
+  const c = i % 5;
+  const row = Math.floor((i % 10) / 5);
+  const medal = i === 4 || i === 9 || i === 19;
+  return { x: (side < 0 ? -9.55 : 5.75) + c * 0.95, y: 4.62 - row * 0.86, z: -HALL.z + 0.2, r: medal ? 1.75 : 1 };
+});
 export const UP = 2.8; // the upper floor of the ring
 
 /**

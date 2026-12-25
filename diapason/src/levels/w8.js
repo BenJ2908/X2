@@ -12,8 +12,8 @@
 //   | |        carpet        |   | z 18       |:::niche 4  | niche 5:::|       |17 m     |  lid   |         |
 //   | |organ              chair| |            |:::horns    | horns  :::|       |up       '--------'  [east]  | z 136
 //   |____________door____________| z 27       |:::niche 2  | niche 3:::|       |  w   1st stop   w           | z 142
-//          | ante |___sill                    |:::niche 0  | niche 1:::|       |[west]  w      w       stairs|
-//          |______|                           |_________ _________| z 96       |________________ ____________| z 160
+//          | ante |                           |:::niche 0  | niche 1:::|       |[west]  w      w       stairs|
+//          |_sill_|                           |_________ _________| z 96       |________________ ____________| z 160
 //                                                 lobby, lift                               door, start
 //
 // pedal      in by the south door. The lung first, the size of a church, straight ahead. First stop just this side of it, behind the iron

@@ -129,7 +129,12 @@ export function sheet(o) {
     </div>`);
   page.querySelector('.ct-body').append(...[o.body].flat().filter(Boolean));
   page.querySelector('.ct-foot').append(...(o.foot || []).filter(Boolean), ...(o.note ? [el('p', { class: 'ct-note', text: o.note })] : []));
-  return { name: o.name || 'counter', el: page, scroller: page.querySelector('.ct-body'), first: o.first || (() => page.querySelector('button:not([disabled])')) };
+  return {
+    name: o.name || 'counter',
+    el: page,
+    scroller: page.querySelector('.ct-body'),
+    first: o.first || (() => page.querySelector('button:not([disabled])')),
+  };
 }
 /**
  * A line of help along the bottom while your hands are busy, with a way out of it. Returns the element.
@@ -160,14 +165,16 @@ const CSS = `
 .ct-sheet { pointer-events: auto; display: flex; flex-direction: column; min-height: 0; max-height: 100%; width: min(38em, 60vw);
   background: var(--bone); color: var(--ink); border: 1px solid var(--ink); outline: 3px solid var(--bone); box-shadow: 0 .5em 2em rgb(0 0 0 / .45); }
 .ct.mid .ct-sheet { width: min(52em, 100%); }
-.ct-head { padding: .85em 1.2em .55em; border-bottom: 3px double var(--ink); display: grid; grid-template-columns: 1fr auto; gap: 0 1em; align-items: end; }
+.ct-head { padding: .85em 1.2em .55em; border-bottom: 3px double var(--ink); 
+  display: grid; grid-template-columns: 1fr auto; gap: 0 1em; align-items: end; }
 .ct-head h2 { font-size: 2.05em; text-wrap: balance; }
 .ct-head p { font-weight: 600; color: var(--dim-p); padding-bottom: .2em; text-align: right; }
 .ct-body { flex: 1 1 auto; min-height: 0; padding: .25em 1.2em .5em; }
 .ct-foot { display: flex; align-items: center; gap: 1em; padding: .55em 1.2em .75em; border-top: 1px solid var(--line-p); }
 .ct-note { color: var(--dim-p); font-size: .86em; line-height: 1.25; margin-left: auto; text-align: right; text-wrap: balance; }
 .ct button { font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; border-radius: 0; }
-.ct-leave { min-height: 44px; padding: .3em 1.1em !important; border: 2px solid var(--ink) !important; font: 400 1.12em/1.1 var(--title) !important; white-space: nowrap; }
+.ct-leave { min-height: 44px; padding: .3em 1.1em !important; border: 2px solid var(--ink) !important;
+  font: 400 1.12em/1.1 var(--title) !important; white-space: nowrap; }
 .ct-leave:focus-visible, .menu .ct-leave:focus { background: var(--ink) !important; color: var(--bone) !important; }
 /* Pell's list */
 .ct-say { min-height: 3.3em; display: flex; align-items: center; gap: .8em; font-size: 1.08em; line-height: 1.3; font-weight: 600; text-wrap: pretty;
@@ -191,7 +198,8 @@ const CSS = `
 @keyframes ct-just { 30% { background: var(--brass); color: var(--ink); } }
 /* cards on a board */
 .ct-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19em, 100%), 1fr)); gap: .8em; padding: .6em 0; }
-.ct-card { display: flex !important; flex-direction: column; gap: .3em; min-height: 9.4em; padding: .8em 1em !important; border: 2px solid var(--ink) !important; }
+.ct-card { display: flex !important; flex-direction: column; gap: .3em; min-height: 9.4em; 
+  padding: .8em 1em !important; border: 2px solid var(--ink) !important; }
 .ct-card b { font: 400 1.5em/1.05 var(--title); display: flex; justify-content: space-between; align-items: center; gap: .6em; }
 .ct-card b .ct-pips { font-size: .62em; flex: none; }
 .ct-card[disabled] .ct-pips { opacity: .35; }
@@ -211,8 +219,9 @@ const CSS = `
 .ct-paper dd { font-weight: 700; text-align: right; border-bottom: 1px dotted var(--line-p); }
 .ct-turn { display: flex; align-items: center; gap: .7em; }
 .ct-turn span { min-width: 5.4em; text-align: center; font-weight: 600; }
-.ct-strip { position: fixed; left: 50%; bottom: calc(1.1em + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center;
-  gap: 0 1.3em; width: max-content; max-width: calc(100% - 2em); padding: .3em .35em .3em 1.1em; background: var(--ink); color: var(--bone); border: 1px solid var(--brass);
+.ct-strip { position: fixed; left: 50%; bottom: calc(1.1em + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center;  gap: 0 1.3em; width: max-content; max-width: calc(100% - 2em); padding: .3em .35em .3em 1.1em;
+  background: var(--ink); color: var(--bone); border: 1px solid var(--brass);
   font: 500 clamp(14px, min(2vh, 1.5vw), 21px)/1.25 var(--text); }
 .ct-strip span + span { border-left: 1px solid var(--line); padding-left: 1.3em; }
 .ct-strip button { background: var(--brass); color: var(--ink); cursor: pointer; border-color: var(--brass) !important; }

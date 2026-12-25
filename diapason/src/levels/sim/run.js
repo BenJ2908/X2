@@ -5,7 +5,9 @@ import { teller } from '../../story/say.js';
 import { layGun } from '../../actors/pickups.js';
 import { FlapBoard } from '../../gfx/decks/front/flaps.js';
 import { CUPBOARDS, HALL, ROOMS } from './map.js';
-import { Questions } from './waves.js';
+import { Questions, TIPS } from './waves.js';
+import { Bulbs, LADDER } from './tally.js';
+import { Floor } from './end.js';
 import { Score, count } from './score.js';
 import { breath } from './trolley.js';
 
@@ -47,13 +49,19 @@ export class Run {
     this.board = L.simFrames?.board ? new FlapBoard(L, L.simFrames.board.faces, {}) : null;
     this.G.player.rescue = () => this.knocked();
     this.places = placesOf(L);
+    this.bulbs = new Bulbs(L);
+    this.n = (S.args.from || 1) - 1;
+    this.done = this.n;
+    this.said = 0; // seconds until the board may change again
+    this.slow = 0;
     L.run = this;
     L.add(this);
-    this.show(['THE SIMULATOR', ''], [['', ''], ['NOTHING IN HERE IS REAL', ''], ['EXCEPT THE SCORE', '']]); // prettier-ignore
+    this.show(['BEST EVER', ''], this._ladder());
   }
   dispose() {
     const { G, L } = this;
     G.player.rescue = null;
+    G.speed = 1;
     this.score.dispose();
     this.board?.dispose();
     this.kit?.undo();
@@ -117,6 +125,8 @@ export class Run {
     this.show([`QUESTION ${this.n}`, ''], [...wrap(said[1]), ['', ''], ...this._tally()].slice(0, 8));
     G.hud.place(`${this.n}. ${w.name}`);
     S.bark(...said);
+    if (TIPS[w.id] && this.best.waves < this.n) S.hint(TIPS[w.id], 7);
+    this.tidy(w.room);
     await L.blocks.become(w.room);
     await S.wait(0.5);
   }
@@ -128,12 +138,16 @@ export class Run {
     score.scratched = false;
     score.lost = 0;
     this.shots = G.save.data.stats.shots;
+    this.hits = G.save.data.stats.hits;
     if (this.clappers) G.weapons.give('clapper', this.clappers);
-    S.music('fight');
+    S.music(w.boss ? 'boss' : 'fight');
     this.began = S.time;
+    this.last = false;
+    if (w.boss) await this.enter(w);
     for (let i = 0; i < w.push.length && !this.over; i++) {
       this.send(w.push[i], w);
       const more = i < w.push.length - 1;
+      this.last = !more;
       score.still = false;
       await S.clear(this.group, { text: w.name, note: `Question ${this.n}`, left: more ? (w.left ?? 2) : 0, sound: false });
     }
@@ -146,27 +160,33 @@ export class Run {
     this.done = n;
     const quick = Math.max(0, Math.round(w.par * 1.7 - sec)) * 10;
     const whole = score.scratched ? 0 : 200 + 20 * n;
+    const { shots, hits } = G.save.data.stats;
+    const aim = shots > this.shots ? Math.min(1, (hits - this.hits) / (shots - this.shots)) : 0;
+    const neat = Math.round(aim * 30) * 10;
     if (whole) score.clean++;
-    if (quick + whole) score.add((quick + whole) * score.k);
+    score.add((quick + whole + neat) * score.k);
     G.audio?.play?.('goal_done');
+    this.bulbs.show(n);
     const m = MEDALS[n];
-    this.show([`${n} DONE`, ''], [['IN ' + Math.round(sec) + ' SECONDS', String(quick)], [whole ? 'NOT A SCRATCH' : 'SOME BRUISES', String(whole)], ['', ''], ...this._tally()]); // prettier-ignore
+    const verdict = whole ? (quick > w.par * 3 ? 'Correct' : 'Correct, in the end') : score.lost > 60 ? 'Nearly everybody gets that one' : 'Correct, with a bruise'; // prettier-ignore
+    G.hud.place(verdict);
+    this.show([`ANSWER ${n}`, ''], [[verdict.toUpperCase().replace(',', ''), ''], ['', ''], [`${Math.round(sec)} SECONDS`, String(quick)], [`${Math.round(aim * 100)} IN A HUNDRED ARRIVED`, String(neat)], [whole ? 'NOT A SCRATCH' : 'SOME BRUISES', String(whole)], ['', ''], ...this._tally().slice(0, 2)]); // prettier-ignore
     if (this.tea) G.player.heal(this.tea);
     if (m) {
       this.medal = m;
       G.music?.sting?.('promote');
+      G.audio?.play?.('applause', { vol: 0.6 }); // it is a recording, too
       G.hud.toast(m.note, { icon: 'medal' });
       const P = G.player.pos;
       G.fx.burst('confetti', { x: P.x, y: P.y + 2.4, z: P.z }, { r: 1.6 });
       await S.wait(0.8);
       await S.talk(T[m.say]);
     } else {
-      G.hud.toast(whole ? `Not a scratch. ${quick + whole} more` : `${quick} for being quick`);
+      G.hud.toast(`${count(quick + whole + neat)} for the answer`);
       if (score.lost > 60) this.tell.bad();
       else if (whole) this.tell.good();
       await S.wait(1.6);
     }
-    L.blocks.moved?.();
   }
 
   // ---- cupboards ---------------------------------------------------------------------------------------------------------
@@ -205,6 +225,60 @@ export class Run {
         e.maxHp *= w.hp;
       }
     L.G.audio?.at?.('door_heavy', { x: by[0].x, y: 1.2, z: by[0].z }, { vol: 0.8, range: 50, ref: 7 });
+  }
+  /** The two who do not fit into a cupboard. */
+  async enter(w) {
+    const { S, L, G } = this;
+    const P = G.player.pos;
+    const at = { x: 0, y: 0, z: P.z > 0 ? -6.5 : 6.5 };
+    at.yaw = Math.atan2(at.x - P.x, at.z - P.z);
+    const from = { x: at.x, y: 4, z: at.z };
+    const helpers = ['c2', 'c5'];
+    for (const id of helpers) {
+      this.open(id);
+      this.doors[id] = 1e9;
+    }
+    if (w.boss === 'rest') {
+      S.power('hall', 0.02);
+      G.audio?.play?.('power_down');
+      for (let i = 0; i < 3; i++) {
+        await S.wait(0.75);
+        G.audio?.at?.('rest_step', from, { vol: 1, range: 60, ref: 10 });
+      }
+    } else
+      for (let i = 0; i < 3; i++) {
+        G.audio?.at?.('stomp', from, { vol: 1, range: 60, ref: 10, rate: 0.6 });
+        G.player.shake(0.3);
+        for (let j = 0; j < 3; j++) G.fx.burst('dust', { x: at.x + (Math.random() - 0.5) * 5, y: HALL.h - 0.3, z: at.z + (Math.random() - 0.5) * 5 }, { r: 1.4 }); // prettier-ignore
+        await S.wait(0.6);
+      }
+    if (this.over) return;
+    const o = { hold: 9, calls: true, helpers, ...(w.boss === 'grand' ? { drop: 6.5 } : { sealHp: 200 }) };
+    S.spawn(this.group, [[w.boss, at, o]]);
+    await S.wait(0.5);
+    S.power('hall', 1);
+    if (w.boss === 'rest') G.audio?.play?.('power_up');
+    else {
+      G.audio?.at?.('breach_slam', from, { vol: 1, range: 70, ref: 12 });
+      G.player.shake(0.8);
+    }
+    L.G.combat.setHostile('verger', 'player');
+  }
+  /** Whatever is lying about and would be of use comes to you; the rest goes down with the room. */
+  tidy(room) {
+    const { pickups, player } = this.G;
+    if (!pickups?.all) return;
+    const P = player.pos;
+    let i = 0;
+    for (const p of [...pickups.all]) {
+      if (p.o.still && !p.simOld) continue;
+      if (pickups.room(p.kind)) {
+        const a = i++ * 2.4;
+        p.pos.set(P.x + Math.cos(a) * 0.9, P.y + 0.9, P.z + Math.sin(a) * 0.9);
+        p.age = 1;
+        p.landed = false;
+      } else if (this.L.blocks.covers(room, p.pos.x, p.pos.z)) pickups._drop(p);
+    }
   }
   /** Somewhere to run to, a few steps out of a cupboard, or up on the gallery. */
   spot(q, up) {
@@ -251,7 +325,16 @@ export class Run {
   update(dt) {
     const { S, L, G } = this;
     this.board?.update(dt);
-    if (dt > 0) this.score.update(dt);
+    if (dt <= 0) return;
+    this.score.update(dt);
+    if (this.slow > 0 && (this.slow -= dt) <= 0) G.speed = 1;
+    // the last one of a question goes down slowly
+    if (this.last && !this.over && S.alive(this.group) === 0) {
+      this.last = false;
+      this.slow = 0.16;
+      G.speed = 0.3;
+    }
+    this._write(dt);
     for (const id in this.doors) {
       if (S.time < this.doors[id]) continue;
       const box = L.cells.get(id).box;
@@ -271,7 +354,33 @@ export class Run {
     }
   }
   show(head, rows) {
+    this.said = 2.5;
     this.board?.set({ head, rows }, this.S.time);
+  }
+  /** While there is fighting: how it stands, now and then. */
+  _write(dt) {
+    const { score } = this;
+    while (this.next === undefined || (this.next >= 0 && score.points >= LADDER[this.next].points)) {
+      if (this.next === undefined) this.next = LADDER.length - 1;
+      else {
+        // one toast for each of them, the first time anybody gets that far today
+        this.G.hud.toast(LADDER[this.next--].say);
+        this.G.audio?.play?.('tuned', { vol: 0.6 });
+      }
+    }
+    if ((this.said -= dt) > 0 || score.still) return;
+    const key = `${score.points}/${score.mult}`;
+    if (key === this.wrote) return;
+    this.wrote = key;
+    const r = LADDER[this.next];
+    this.show([count(score.points), score.run > 1 ? `X${score.mult}` : ''], [['', ''], ['QUESTION', String(this.n)], ['LONGEST RUN', String(score.longest)], ['', ''], r ? [`NEXT ${r.name}`, count(r.points)] : ['NOBODY IS LEFT', '']]); // prettier-ignore
+    this.said = 1.2;
+  }
+  _ladder() {
+    const { points } = this.best;
+    const rows = LADDER.map((r) => ({ ...r }));
+    if (points) rows.push({ name: 'YOU', points });
+    return rows.sort((a, b) => b.points - a.points).map((r) => [r.name, count(r.points)]);
   }
   _tally() {
     const { score, best } = this;
@@ -308,6 +417,7 @@ export class Run {
   }
   async _lights() {
     const { S, L } = this;
+    this.G.audio?.play?.('power_down', { vol: 0.7 });
     await S.fade(1, 0.7);
     for (const e of [...(S.groups.get(this.group) || [])]) if (!e.dead) e.remove();
     L.blocks.set(null);
@@ -321,10 +431,23 @@ export class Run {
     const { best } = G.save.data;
     const record = this.done > this.best.waves || score.points > this.best.points;
     if (this.out) {
-      await S.wait(0.8);
-      await S.talk(T.out);
+      // on your back, with the lamps above you
+      await S.wait(0.7);
+      S.power('hall', 0.55);
+      const floor = new Floor(S, this.L);
+      G.hud.show(false);
+      void S.fade(0, 0.9);
+      const said = S.talk(T.out).then(() => 1);
+      let over = false;
+      void said.then(() => (over = true));
+      await S.until(() => floor.t > 0.6 && ((over && floor.t > 5.4) || G.input.hit('skip') || G.input.hit('use') || G.input.hit('fire') || G.input.hit('jump')));
+      G.talk.skip?.();
+      await S.fade(1, 0.35);
+      this.L.remove(floor);
+      floor.dispose();
+      S.power('hall', 1);
     } else await S.fade(1, 0.6);
-    if (record && this.done) await S.talk(T.best);
+    if (record && this.done) S.bark(...T.best[0]);
     best.drillPoints = Math.max(this.best.points, score.points);
     const pay = Math.min(30, this.done) + (this.medal?.pay || 0);
     await S.jobDone({

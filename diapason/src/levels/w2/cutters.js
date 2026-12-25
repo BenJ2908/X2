@@ -198,8 +198,8 @@ export class Hers {
     if (this.state === 'lit' || this.state === 'dash' || this.state === 'push') {
       if ((this.light -= dt) <= 0) {
         this.light = 0.07;
-        const k = this.state === 'lit' ? 1 : 2.2;
-        for (const s of [-1, 1]) L.flash(pos.x + s * 3.2, pos.y - 0.4, pos.z + 4.6, 0xffa45a, 26 * k * (0.8 + Math.random() * 0.4), 17, 0.14);
+        const k = this.state === 'lit' ? 2 : 3;
+        for (const s of [-1, 1]) L.flash(pos.x + s * 3.2, pos.y - 0.4, pos.z + 4.6, 0xffa45a, 26 * k * (0.8 + Math.random() * 0.4), 24, 0.14);
       }
       if (this.state === 'lit' && Math.random() < dt * 16) {
         const s = Math.random() < 0.5 ? -1 : 1;

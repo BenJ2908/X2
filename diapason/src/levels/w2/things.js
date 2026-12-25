@@ -38,7 +38,7 @@ export function hang(S, L) {
   W.whale = new Whale(L);
   placeCard(S, L, [WALK.x + 0.9, WALK.y + 0.02, WALK.z1 - 1.9], { ry: 0.6 });
   W.trouble = new Trouble(L, W);
-  W.spanner = new Mover(L, { at: [4.98, 0.99, -20.02], ry: 0.5, build: spanner });
+  W.spanner = new Mover(L, { at: [4.766, 0.922, -20.231], ry: -1.27, build: spanner });
   people(S, L, W);
   lighten(L, W);
   return W;

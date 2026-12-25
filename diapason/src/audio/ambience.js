@@ -78,12 +78,20 @@ export const PLACES = {
     each: 12,
   },
   strings: { hum: 1, strings: 1, works: 0.6, far: [['string_pluck', 0.09, 0.5], ['crank', 0.3], ['door_heavy', 0.25]], each: 19 }, // prettier-ignore
-  tram: { hum: 0.35, rails: 1, far: [['strap', 1, 1, 2], ['strap', 0.8, 0.86, 3]], each: 5 },
+  tram: {
+    hum: 0.35,
+    rails: 1,
+    far: [
+      ['strap', 1, 1, 2],
+      ['strap', 0.8, 0.86, 3],
+    ],
+    each: 5,
+  },
   bellows: { hum: 0.7, bellows: 1, pipes: 0.4 },
   choir: { hum: 0.5, choir: 1, gap: 0.4, far: [['organ_note', 0.12, 0.5], ['organ_note', 0.1, 0.75]], each: 24 }, // prettier-ignore
   bridge: { hum: 0.7, vent: 0.5, bridge: 1, far: [['paper', 0.4], ['switch', 0.4], ['telephone_up', 0.4]], each: 12 }, // prettier-ignore
   brig: { blood: 1 },
-  title: { hum: 0.5, gap: 0.4, wires: 1, far: [['tram_far', 1, 1, 6]], each: 21 },
+  title: { hum: 0.5, gap: 0.4, wires: 1, far: [['tram_far', 0.7, 0.9, 6]], each: 55 },
   silence: {},
 };
 /** These are inside the player's head or helmet: walls, dampers and hull do not touch them. */
@@ -168,7 +176,7 @@ export class Ambience {
     if (Math.abs(l.want - l.now) > 0.01) {
       l.now = l.want;
       // the hum going is a thing you notice: it stops at the threshold, it does not wander off
-      const sec = l.want < 0.02 && l.name === 'hum' ? 0.22 : INNER.has(l.name) ? 0.7 : this.slow;
+      const sec = l.want < 0.02 && l.name === 'hum' && !this.forced ? 0.22 : INNER.has(l.name) ? 0.7 : this.slow;
       l.g.gain.setTargetAtTime(l.want, t, sec);
       l.off = l.want > 0 ? 0 : t + sec * 7;
     }

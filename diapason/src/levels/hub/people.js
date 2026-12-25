@@ -46,19 +46,105 @@ const CROWD = [
   { look: 'clerk', seed: 1, at: [-2.2, -92.6, N], do: 'watch', on: [7, 7] },
   { look: 'tuner', seed: 2, at: [2.4, -93.1, N + 0.2], do: 'watch', on: [7, 7] },
   // on their way
-  { look: 'tuner', seed: 1, route: [[1.9, -8], [1.8, -44], [6.4, -66.8]], pause: [3, 9], on: [0, 6] },
-  { look: 'clerk', seed: 2, route: [[-1.7, -88], [-1.6, -58], [-1.9, -14], [-6.6, -18.6]], pause: [2, 6], held: 'clipboard', on: [0, 7] },
-  { look: 'rigger', seed: 3, route: [[6.2, -43.9], [1.2, -34], [3.3, -4.2]], pause: [2, 4], do: 'carry', on: [0, 6] },
-  { look: 'pilot', seed: 1, route: [[-8.4, -18, 4.2], [-8.4, -80, 4.2]], pause: [4, 10], on: [0, 6] },
-  { look: 'cook', seed: 0, route: [[-6.3, -46.2], [-5.6, -72], [2.1, -78]], pause: [3, 6], held: 'tray', on: [0, 5], rich: true },
-  { look: 'medic', seed: 3, route: [[2.4, -30], [2.2, -84]], pause: [3, 8], on: [1, 5], rich: true },
+  {
+    look: 'tuner',
+    seed: 1,
+    route: [
+      [1.9, -8],
+      [1.8, -44],
+      [6.4, -66.8],
+    ],
+    pause: [3, 9],
+    on: [0, 6],
+  },
+  {
+    look: 'clerk',
+    seed: 2,
+    route: [
+      [-1.7, -88],
+      [-1.6, -58],
+      [-1.9, -14],
+      [-6.6, -18.6],
+    ],
+    pause: [2, 6],
+    held: 'clipboard',
+    on: [0, 7],
+  },
+  {
+    look: 'rigger',
+    seed: 3,
+    route: [
+      [6.2, -43.9],
+      [1.2, -34],
+      [3.3, -4.2],
+    ],
+    pause: [2, 4],
+    do: 'carry',
+    on: [0, 6],
+  },
+  {
+    look: 'pilot',
+    seed: 1,
+    route: [
+      [-8.4, -18, 4.2],
+      [-8.4, -80, 4.2],
+    ],
+    pause: [4, 10],
+    on: [0, 6],
+  },
+  {
+    look: 'cook',
+    seed: 0,
+    route: [
+      [-6.3, -46.2],
+      [-5.6, -72],
+      [2.1, -78],
+    ],
+    pause: [3, 6],
+    held: 'tray',
+    on: [0, 5],
+    rich: true,
+  },
+  {
+    look: 'medic',
+    seed: 3,
+    route: [
+      [2.4, -30],
+      [2.2, -84],
+    ],
+    pause: [3, 8],
+    on: [1, 5],
+    rich: true,
+  },
 ];
 
 /** Vergers, in twos. One more pair every other morning. */
 const PAIRS = [
-  { from: 2, route: [[1.0, -26], [1.2, -56], [-1.4, -70], [-1.2, -30]] },
-  { from: 4, route: [[-8.3, -84, 4.2], [-8.3, -20, 4.2]] },
-  { from: 5, route: [[5.6, -62], [2.6, -86], [-2.4, -86], [0.4, -64]] },
+  {
+    from: 2,
+    route: [
+      [1.0, -26],
+      [1.2, -56],
+      [-1.4, -70],
+      [-1.2, -30],
+    ],
+  },
+  {
+    from: 4,
+    route: [
+      [-8.3, -84, 4.2],
+      [-8.3, -20, 4.2],
+    ],
+  },
+  {
+    from: 5,
+    route: [
+      [5.6, -62],
+      [2.6, -86],
+      [-2.4, -86],
+      [0.4, -64],
+    ],
+  },
 ];
 
 const mark = (q) => ({ x: q[0], y: q[3] || 0, z: q[1], yaw: q[2] || 0 });
@@ -85,8 +171,18 @@ export function crowd(S, L) {
       seat = 0.45;
     }
     const npc = S.npc('crew', at, {
-      look: q.look, seed: q.seed, do: q.do || 'idle', held: q.held, seat, radius: q.radius, height: q.height, low: q.low, pause: q.pause,
-      route: q.route?.map(stop), alert: 'stay', glance: !L.tonight.hidden,
+      look: q.look,
+      seed: q.seed,
+      do: q.do || 'idle',
+      held: q.held,
+      seat,
+      radius: q.radius,
+      height: q.height,
+      low: q.low,
+      pause: q.pause,
+      route: q.route?.map(stop),
+      alert: 'stay',
+      glance: !L.tonight.hidden,
     });
     npc.q = q;
     lookThinner(npc.body);

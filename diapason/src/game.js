@@ -167,6 +167,7 @@ export class Game {
     this.setState('loading');
     this.input.clear();
     this.hud.show(false);
+    this.audio.ahead?.(id); // its sounds are made while it is being built
     this.menus.loading(info, o);
     await nextFrame();
     if (info.soon) {

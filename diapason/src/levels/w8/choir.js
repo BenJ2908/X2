@@ -23,7 +23,7 @@ export function setupChoir(S, L) {
     onUse: (d) => {
       d.use.off = true;
       d.to(1);
-      S.sound('latch', d.m.pos);
+      S.sound('case_door', d.m.pos);
     },
   });
   if (!S.G.weapons.has('chorus')) {
@@ -70,8 +70,8 @@ class Tone {
     this.n++;
     this.state = 'coming';
     // the great horn draws breath: dust comes off everything at that end
-    S.sound('breath_suit', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, rate: 0.4, vol: 1 });
-    S.sound('charge', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, rate: 0.5, vol: 0.6 });
+    S.sound('lung_in', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, vol: 0.8 });
+    S.sound('horn_draw', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, vol: 1 });
     for (const x of [-4, 0, 4]) G.fx.smoke({ x, y: Y + 1, z: 56 }, { n: 6, size: 1.4, soft: true, life: 3, dir: { x: 0, y: 0.2, z: 1 } });
     await S.wait(4);
     this.state = 'rolling';

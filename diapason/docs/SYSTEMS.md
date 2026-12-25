@@ -863,7 +863,7 @@ G.fx.impact({ x: 1, y: 1.2, z: -5, nx: 0, ny: 0, nz: 1, surf: 'wood' }, 'verger'
 - Both return `{ dur, on, set({ vol, pos, rate }), stop(sec) }`.
 - In a script: `S.sound('bell_plate', 'crib')`, where the second argument is a mark or a position. With no second argument, or a mark that does not exist, it plays nowhere in particular.
 - `G.audio.step('terrazzo', { vol, pan, at })` plays one footfall of the player's. Any floor or wall name used by materials works.
-- `G.audio.need(['string_snap'])` makes sounds ready soon. This is rarely needed: any name written in a level's own functions is found and prepared when the level loads. Names used only inside imported helper functions are not found that way, so use `need()` for big moments there.
+- `G.audio.need(['string_snap'])` makes sounds ready soon. This is rarely needed: `node tools/listen.mjs --needs` reads the source and writes down in `src/audio/needs.js` which sounds each place (its helpers and desks included) can ask for, and those are made while it loads. Run it again after giving a level a sound it did not have. A sound that is not on the list still plays, a little late the first time.
 
 **Loops**
 - `const l = G.audio.loop('w1:pump', 'steam', pos, { vol, rate, range, ref, pan, follow })`. A null `pos` means nowhere in particular.

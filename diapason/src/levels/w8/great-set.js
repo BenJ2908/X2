@@ -9,7 +9,7 @@ const [X] = STAIR.at;
 /** The room round it, through the Plan like any other. */
 export function cornerRoom(p) {
   p.room('great', {
-    x: GREAT.x, z: GREAT.z, y: 0, h: GREAT.h, style: 'great', bay: 6, reverb: 'hall', label: 'The Great', lamp: 15,
+    x: GREAT.x, z: GREAT.z, y: 0, h: GREAT.h, style: 'great', bay: 6, reverb: 'hall', label: 'The Great', lamp: 7,
   }); // prettier-ignore
 }
 
@@ -25,8 +25,8 @@ export function corner(b, L) {
     });
     for (const s of [-1, 1]) hallBench(b, { at: [X + s * 6.6, 0, -2.6], ry: (s * Math.PI) / 2, single: true });
     // warm over the stairs, and a colder lamp on whoever is standing in the way
-    b.light({ type: 'spot', at: [X - 2, 7, 6], dir: [0.18, -0.62, -0.76], angle: 0.62, soft: 0.8, color: 0xffdcaa, power: 260, range: 22, size: 0.3, clear: 0.3 }); // prettier-ignore
-    b.light({ type: 'spot', at: [X + 3, 6.6, -3], dir: [-0.2, -0.62, 0.75], angle: 0.6, soft: 0.8, color: 0xd6e4f2, power: 120, range: 18, size: 0.3, clear: 0.3 }); // prettier-ignore
+    b.light({ type: 'spot', at: [X - 2, 7, 6], dir: [0.18, -0.62, -0.76], angle: 0.62, soft: 0.8, color: 0xffdcaa, power: 90, range: 22, size: 0.3, clear: 0.3 }); // prettier-ignore
+    b.light({ type: 'spot', at: [X + 3, 6.6, -3], dir: [-0.2, -0.62, 0.75], angle: 0.6, soft: 0.8, color: 0xd6e4f2, power: 45, range: 18, size: 0.3, clear: 0.3 }); // prettier-ignore
   });
   const m = (n, x, y, z, yaw = 0) => L.mark(n, X + x, y, z, yaw);
   m('g.step', 0, 0, 2);

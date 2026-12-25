@@ -29,7 +29,11 @@ function theNote(p, { power, join, high, gone, end }) {
   const all = p.gain(1);
   all.connect(p.tail({ t: 6, lp: 1700, hp: 70, pre: 0.03, g: 0.4, stereo: true }));
   const warm = p.drive(1.4, all);
-  for (const [at, side] of [[0, -0.6], [0.06, 0.6]]) { // prettier-ignore
+  for (const [at, side] of [
+    [0, -0.6],
+    [0.06, 0.6],
+  ]) {
+    // prettier-ignore
     const to = p.pan(side, all);
     felt(p, { at, g: 2.6 * power, to });
     p.hit(110, 'fork', { at, d: 8, soft: 0.0012, g: 0.6 * power, to });
@@ -39,7 +43,14 @@ function theNote(p, { power, join, high, gone, end }) {
   p.thump(27.5, { d: 3.2, g: 2 * power, from: 4, drop: 0.2, to: all });
   // the tines: very nearly the same note, so the whole sky leans slowly from side to side
   const tine = [[0, 0], [0.5, 0.16], [high[0] * 0.5, 0.55], [high[0], 1], [high[1], 0.92], [gone, 0.5], [end - 0.2, 0]]; // prettier-ignore
-  for (const [f, g] of [[55, 0.3], [110, 0.42], [220, 0.42], [440, 0.27], [880, 0.08]]) // prettier-ignore
+  for (const [f, g] of [
+    [55, 0.3],
+    [110, 0.42],
+    [220, 0.42],
+    [440, 0.27],
+    [880, 0.08],
+  ])
+    // prettier-ignore
     for (const side of SIDES)
       p.tone(f + side * 0.11, { a: 0.05, hold: end - 0.4, d: 0.2, g: g * (side < 0 ? 1.1 : 0.62), to: p.shape(tine, p.pan(side * 0.75, all)) });
   const ranks = [
@@ -74,7 +85,12 @@ function theNote(p, { power, join, high, gone, end }) {
   for (const side of SIDES) {
     const v = p.gain(1);
     v.disconnect();
-    for (const [f, q, g] of [[[340, 760], 6, 1], [[760, 1180], 8, 0.7], [[2300, 2650], 9, 0.35]]) // prettier-ignore
+    for (const [f, q, g] of [
+      [[340, 760], 6, 1],
+      [[760, 1180], 8, 0.7],
+      [[2300, 2650], 9, 0.35],
+    ])
+      // prettier-ignore
       v.connect(p.filter('bandpass', f, q, p.gain(g, p.pan(side * 0.5, mouths)), { at: from, sec: 3.4 }));
     for (const f of [220, 329.63, 440, 659.26])
       for (const det of [-11, 2, 13])
@@ -151,6 +167,19 @@ export default {
       p.squeak({ at: 0.03, dur: 0.12, rate: [120, 70], modes: [[540, 1, 0.012], [1210, 0.5, 0.008]], g: 0.16 }); // prettier-ignore
     },
   },
+  /** Steel with a load on it, thinking. Under the last half of the lever. */
+  strain: {
+    ...HAND,
+    loud: -14,
+    dur: 3,
+    loop: true,
+    lap: 0.4,
+    make(p) {
+      const n = p.len;
+      p.squeak({ dur: n, rate: [11, 12.5], rough: 0.7, swell: 0.001, modes: [[147, 1, 0.09], [330, 0.8, 0.05], [740, 0.5, 0.025], [1480, 0.3, 0.012]], g: 0.6 }); // prettier-ignore
+      p.squeak({ dur: n, rate: [27, 23], rough: 0.6, swell: 0.001, modes: [[494, 1, 0.03], [1175, 0.6, 0.016], [2350, 0.3, 0.008]], g: 0.24 }); // prettier-ignore
+    },
+  },
   /** A framed glass lid coming up off its baize: the hinge first, then the pane, noticing. */
   lid_lift: {
     ...HAND,
@@ -185,15 +214,15 @@ export default {
     dur: 1.1,
     n: 1,
     make(p) {
-      p.squeak({ dur: 0.24, rate: [36, 150], rough: 0.5, modes: [[830, 1, 0.014], [1960, 0.7, 0.009], [3300, 0.35, 0.005]], g: 0.3 }); // prettier-ignore
-      p.noise({ at: 0.25, a: 0.0005, d: 0.02, hp: 1800, g: 0.7 });
-      clack(p, { at: 0.252, f: 1480, set: 'bar', d: 0.16, g: 1, tick: 0.9 });
-      clunk(p, { at: 0.256, f: 196, g: 0.6, d: 0.1, bright: 0.8 });
-      p.string(370, { at: 0.256, d: 0.4, bright: 0.8, stiff: 0.62, g: 0.3 });
+      p.squeak({ dur: 0.1, rate: [60, 170], rough: 0.5, modes: [[830, 1, 0.014], [1960, 0.7, 0.009], [3300, 0.35, 0.005]], g: 0.3 }); // prettier-ignore
+      p.noise({ at: 0.1, a: 0.0005, d: 0.02, hp: 1800, g: 0.7 });
+      clack(p, { at: 0.102, f: 1480, set: 'bar', d: 0.16, g: 1, tick: 0.9 });
+      clunk(p, { at: 0.106, f: 196, g: 0.6, d: 0.1, bright: 0.8 });
+      p.string(370, { at: 0.106, d: 0.4, bright: 0.8, stiff: 0.62, g: 0.3 });
       // old lacquer, and air from six years ago
-      p.grains({ at: 0.27, dur: 0.36, n: 26, f: [2300, 6500], d: [0.003, 0.014], g: 0.3, dirt: 0.6, when: (u) => u * u });
-      puff(p, { at: 0.3, a: 0.05, d: 0.34, bp: [520, 240], q: 0.7, g: 0.5 });
-      p.squeak({ at: 0.36, dur: 0.4, rate: [24, 40], rough: 0.5, modes: [[470, 1, 0.02], [1130, 0.5, 0.012]], g: 0.13 }); // prettier-ignore
+      p.grains({ at: 0.12, dur: 0.36, n: 26, f: [2300, 6500], d: [0.003, 0.014], g: 0.3, dirt: 0.6, when: (u) => u * u });
+      puff(p, { at: 0.15, a: 0.05, d: 0.34, bp: [520, 240], q: 0.7, g: 0.5 });
+      p.squeak({ at: 0.21, dur: 0.4, rate: [24, 40], rough: 0.5, modes: [[470, 1, 0.02], [1130, 0.5, 0.012]], g: 0.13 }); // prettier-ignore
     },
   },
   /** A cotton glove closing on brass. */
@@ -227,19 +256,18 @@ export default {
   /** And going in, between two pieces of brass that were never meant to have anything between them. */
   jam_in: {
     ...HAND,
-    loud: -12,
-    dur: 1.7,
+    loud: -13,
+    dur: 0.9,
     n: 1,
-    duck: 0.5,
     make(p) {
-      p.squeak({ dur: 0.34, rate: [150, 38], rough: 0.4, modes: [[466, 1, 0.03], [1180, 0.8, 0.018], [2630, 0.5, 0.008]], g: 0.5 }); // prettier-ignore
-      clunk(p, { at: 0.33, f: 98, g: 1.1, d: 0.3, bright: 0.7 });
-      p.hit(466.16, 'tin', { at: 0.33, d: 0.5, soft: 0.0004, g: 0.6 });
-      p.tone([466, 440, 392], { type: 'hollow', at: 0.33, a: 0.003, d: 0.5, glide: 0.5, g: 0.4 });
+      clunk(p, { f: 98, g: 1.1, d: 0.3, bright: 0.7 });
+      p.hit(466.16, 'tin', { d: 0.4, soft: 0.0004, g: 0.6 });
+      p.tone([466, 440, 392], { type: 'hollow', a: 0.003, d: 0.4, glide: 0.4, g: 0.4 });
       // the two horns of the lyre close on it, and cannot ring
-      for (const f of [220, 440, 660]) p.hit(f, [[1, 1, 0.28], [2.76, 0.6, 0.12], [5.4, 0.3, 0.05]], { at: 0.35, soft: 0.0008, g: 0.34 }); // prettier-ignore
-      p.rattle(bounces(9, 0.075, 0.8, 0.42), [[311, 1, 0.05], [660, 0.7, 0.03], [1490, 0.4, 0.014]], { g: 0.4, wander: 0.3 }); // prettier-ignore
-      clunk(p, { at: 0.74, f: 73, g: 0.5, d: 0.26, bright: 0.2 });
+      for (const f of [220, 440, 660]) p.hit(f, [[1, 1, 0.26], [2.76, 0.6, 0.12], [5.4, 0.3, 0.05]], { at: 0.015, soft: 0.0008, g: 0.34 }); // prettier-ignore
+      p.squeak({ at: 0.05, dur: 0.26, rate: [150, 40], rough: 0.4, modes: [[466, 1, 0.03], [1180, 0.8, 0.018], [2630, 0.5, 0.008]], g: 0.5 }); // prettier-ignore
+      clunk(p, { at: 0.31, f: 123, g: 0.8, d: 0.12, bright: 0.4 });
+      p.rattle(bounces(9, 0.05, 0.8, 0.33), [[311, 1, 0.05], [660, 0.7, 0.03], [1490, 0.4, 0.014]], { g: 0.3, wander: 0.3 }); // prettier-ignore
     },
   },
   /** A pencil on a hard floor. For a moment it is the only thing there is to hear. */
@@ -326,7 +354,12 @@ export default {
         const off = 12.6 - i * 0.62; // the thin ones let go of it first
         const to = p.pan(((i * 0.618) % 1) * 1.8 - 0.9, p.shape([[0, 0], [at, 0], [at + 1.6, g], [off - 2.2, g * 0.8], [off, 0]], all)); // prettier-ignore
         const beat = p.rand(0.3, 0.8);
-        for (const [m, k] of [[1, 0.3], [2.32, 0.07], [4.25, 0.025]]) // prettier-ignore
+        for (const [m, k] of [
+          [1, 0.3],
+          [2.32, 0.07],
+          [4.25, 0.025],
+        ])
+          // prettier-ignore
           for (const s of SIDES) p.tone(f * m + s * beat, { at, a: 0.05, hold: off - at, d: 0.2, g: k * 0.5, to });
         // a wet finger on the rim
         p.noise({ at, a: 0.4, hold: off - at - 0.6, d: 0.4, bp: f, q: 40, g: 1.1, to });
@@ -338,7 +371,13 @@ export default {
       chatter(4.2, 84, 0.13, 0.5, 1175);
       chatter(6.4, 48, 0.08, -0.2, 1976);
       // the wires: they swell, and then you hear the wave run off along each of them
-      for (const [f, at, side] of [[110, 1.2, -0.8], [164.81, 2.6, 0.8], [220, 3.8, -0.5], [329.63, 4.8, 0.6]]) { // prettier-ignore
+      for (const [f, at, side] of [
+        [110, 1.2, -0.8],
+        [164.81, 2.6, 0.8],
+        [220, 3.8, -0.5],
+        [329.63, 4.8, 0.6],
+      ]) {
+        // prettier-ignore
         const s = p.shape([[0, 0], [at, 0], [at + 2, 0.5], [10, 0.4], [13, 0]], p.pan(side, all)); // prettier-ignore
         p.tone(f, { type: 'bowed', at, a: 0.1, hold: 13 - at, d: 0.2, g: 0.13, vib: [5.2, 5, 1], trem: [5.5 + p.rng(), 0.4], to: s });
       }
@@ -448,24 +487,6 @@ export default {
         }
     },
   },
-  /** And coming back, which is only gas and glass, from the far end to this one. You hear the last few. */
-  lamps_back: {
-    ...BIG,
-    loud: -30,
-    dur: 3.4,
-    rate: 32000,
-    send: 0.8,
-    make(p) {
-      for (let i = 0; i < 6; i++)
-        for (const side of SIDES) {
-          const at = i * 0.46 + (side > 0 ? 0.11 : 0) + p.rand(0, 0.05);
-          const g = 0.12 * Math.pow(1.5, i);
-          const to = p.filter('lowpass', 900 * Math.pow(1.5, i), 0.7, p.pan(side * (0.15 + 0.12 * i)));
-          puff(p, { at, a: 0.03, d: 0.3, bp: [420, 1000], g: 1.6 * g, to });
-          p.hit(side > 0 ? 1318.5 : 987.77, 'glass', { at: at + 0.05, d: 0.5, soft: 0.0004, g: 0.4 * g, to });
-        }
-    },
-  },
 };
 
 /** Everything in a building that hums, each in its own place, and how each of them stops. */
@@ -496,7 +517,18 @@ function house(p, to) {
   }
   puff(p, { at: 5.8, a: 0.3, d: 0.9, bp: [600, 220], g: 0.12, to: p.pan(0.6, to) });
   // a pump, a long way down, taking its last few steps
-  for (const [at, g] of [[3.2, 1], [3.8, 1], [4.4, 1], [5, 1], [5.6, 1], [6.25, 0.95], [7, 0.9], [7.95, 0.8], [9.3, 0.6]]) { // prettier-ignore
+  for (const [at, g] of [
+    [3.2, 1],
+    [3.8, 1],
+    [4.4, 1],
+    [5, 1],
+    [5.6, 1],
+    [6.25, 0.95],
+    [7, 0.9],
+    [7.95, 0.8],
+    [9.3, 0.6],
+  ]) {
+    // prettier-ignore
     p.thump(73.4, { at, d: 0.2, g: 0.075 * g, to: p.pan(-0.4, to) });
     p.hit(294, 'drum', { at: at + 0.02, d: 0.09, soft: 0.002, g: 0.06 * g, to: p.pan(-0.4, to) });
   }
@@ -504,13 +536,26 @@ function house(p, to) {
   p.noise({ a: 0.01, hold: 7.1, d: 0.2, bp: 3100, q: 0.7, g: 0.03, to: put(0.85, 7.1, 1, 0.2) });
   // the hum itself, which you have been hearing since you came aboard
   const hum = p.shape([[0, 1], [8.4, 1], [10.1, 0]], to); // prettier-ignore
-  for (const [f, g] of [[55, 0.05], [110, 0.055], [164.81, 0.018], [220, 0.034], [440, 0.008]]) // prettier-ignore
+  for (const [f, g] of [
+    [55, 0.05],
+    [110, 0.055],
+    [164.81, 0.018],
+    [220, 0.034],
+    [440, 0.008],
+  ])
+    // prettier-ignore
     for (const side of SIDES) p.tone(f + side * 0.13, { hold: 10.2, d: 0.05, g, to: p.pan(side * 0.7, hum) });
   // iron, cooling
-  for (const [at, f, side] of [[6.6, 2090, 0.3], [7.55, 1660, -0.6], [8.9, 2350, 0.7], [10.45, 1480, -0.2]]) // prettier-ignore
+  for (const [at, f, side] of [
+    [6.6, 2090, 0.3],
+    [7.55, 1660, -0.6],
+    [8.9, 2350, 0.7],
+    [10.45, 1480, -0.2],
+  ])
+    // prettier-ignore
     p.hit(f, 'tin', { at, d: 0.07, g: 0.05, to: p.pan(side, to) });
   // and one thing more
   const last = put(0.12, 11.5, 1, 0.09);
-  for (const [f, g] of [[1318.5, 0.02], [1318.9, 0.02], [2637, 0.007]]) p.tone(f, { hold: 11.7, d: 0.05, g, to: last }); // prettier-ignore
+  for (const [f, g] of [[1318.5, 0.02], [1318.7, 0.02], [2637, 0.007]]) p.tone(f, { hold: 11.7, d: 0.05, g, to: last }); // prettier-ignore
   p.hit(2637, 'bar', { at: 11.58, d: 0.04, soft: 0.0003, g: 0.03, to: p.pan(0.12, to) });
 }

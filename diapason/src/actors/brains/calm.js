@@ -150,7 +150,8 @@ function* converse(e, mates) {
   const M = e.mind;
   const G = e.G;
   const all = [e, ...mates];
-  const lines = e.o.lines || M.voice.linesFor(e, 'chat') || [];
+  let lines = e.o.lines || M.voice.linesFor(e, 'chat') || [];
+  if (Array.isArray(lines[0]?.[0])) lines = lines[(e.topic = (e.topic ?? -1) + 1) % lines.length]; // several conversations, in turn
   const near = () => G.player.active && e.distTo(G.player.pos) < EAVESDROP;
   yield rnd(0.5, 2);
   let i = 0;

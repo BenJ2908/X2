@@ -48,6 +48,11 @@ export const boarders = {
     S.alert('green');
     people.up();
     G.weapons.stow(true);
+    for (const n of [people.cobb, people.lightowler]) {
+      n.fight(false);
+      n.hold(null);
+      n.set('idle', { at: n.was.at }); // and back to the door, at a walk, as if it had been nothing
+    }
     await S.wait(1.6);
     people.play(false);
     people.sit('round');
@@ -58,8 +63,7 @@ export const boarders = {
   skip(S, L) {
     const W = L.W5;
     W.pod.set('sealed');
-    W.chairs.knock(true);
-    W.from = 0;
+    W.people.sit('round');
   },
 };
 

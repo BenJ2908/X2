@@ -71,7 +71,9 @@ export class Tea {
   /** One of them has walked far enough. It rolls off the front of the desk, and it is the only thing you can hear. */
   fall() {
     const p = this.pencils[1];
-    if (!p.off && !p.vz) p.vz = 0.02;
+    if (p.off || p.vz) return;
+    p.vz = 0.02;
+    this.desk.G.audio?.play?.('pencil_roll');
   }
   update(dt, shake) {
     this.t = (this.t + dt) % 1000;
@@ -130,7 +132,7 @@ export class Tea {
     p.mesh.rotateZ(dt * (7 - p.n * 2));
     if (p.at.y < p.floor) {
       p.at.y = p.floor;
-      p.desk = this.desk.G.audio?.at?.('tick', p.at, { vol: 0.9 / (1 + p.n * 1.4), rate: 1.35 + p.n * 0.12, range: 14 });
+      p.desk = this.desk.G.audio?.at?.('pencil', p.at, { vol: 1 / (1 + p.n * 1.1), rate: 1 + p.n * 0.06, range: 14 });
       p.vel.y = Math.abs(p.vel.y) * 0.36;
       if (++p.n > 3) p.mesh.rotation.set(0, p.a + 0.4, 0);
     }

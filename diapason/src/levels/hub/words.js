@@ -10,7 +10,8 @@ export function PINNED(n, path) {
   if (n >= 3) pin(0.8, 0.12, 0.34, 0.3, 'EARS|Lent: one pair. Please return with ears.', { bg: '#e2e6d4' });
   if (n >= 4) pin(1.2, 0.34, 0.32, 0.46, 'THE HULL|I went outside. It was dark and there was a lot of it.', { bg: '#f0dcc4' });
   if (n >= 5) pin(1.58, 0.5, 0.36, 0.36, 'THE A FROM UPSTAIRS', { style: 'music' });
-  if (n >= 6) pin(1.56, 0.1, 0.34, 0.32, path === 'loyal' ? 'CANTOR|Forty. With thanks.' : 'SIT DOWN AND WAIT|Forty. Have you seen Forty?', { bg: '#efe6d2' });
+  if (n >= 6)
+    pin(1.56, 0.1, 0.34, 0.32, path === 'loyal' ? 'CANTOR|Forty. With thanks.' : 'SIT DOWN AND WAIT|Forty. Have you seen Forty?', { bg: '#efe6d2' });
   return out;
 }
 
@@ -25,7 +26,12 @@ export const KEEPSAKES = {
 };
 
 /** Vergers who think they know you, on the road where they are looking for you. */
-export const SPOTTED = ['Excuse me.', 'Hold on. Is that a forty?', 'You there. Could you be somebody else, please.', 'Sorry. Have we got you written down?'];
+export const SPOTTED = [
+  'Excuse me.',
+  'Hold on. Is that a forty?',
+  'You there. Could you be somebody else, please.',
+  'Sorry. Have we got you written down?',
+];
 /** Who gets you out of it: where you come up again (x, z, which way you face), and what happened. */
 export const FRIENDS = [
   [-6.9, -25.4, -1.2, 'Hone had a towel over your face before anybody could be sure. You are clean shaven.'],
@@ -34,8 +40,4 @@ export const FRIENDS = [
 ];
 
 /** Pell's cat, each time you stroke it. */
-export const CAT = [
-  'It is down in the accounts as a tea cosy.',
-  'One ear goes round, and comes back.',
-  'That is as much as it does before noon.',
-];
+export const CAT = ['It is down in the accounts as a tea cosy.', 'One ear goes round, and comes back.', 'That is as much as it does before noon.'];

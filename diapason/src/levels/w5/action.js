@@ -17,7 +17,7 @@ export const action = {
       people.sit('round');
     }
     S.sound('bell_plate', people.obuya.pos);
-    level(L, 0.62);
+    W.wind.dim(0.62, 2); // battle lighting: the lamps go down, and the table does not
     await S.wait(0.5);
     await S.talk(T.action);
     S.music('tense');
@@ -28,26 +28,20 @@ export const action = {
     await teach;
     await S.use({ at: tableTop(W), label: 'Take the table', text: 'Take the table.', reach: 2.6, cone: 0.6, sound: 'lever' });
     S.done();
+    W.plot.show(false); // the paper goes under the table, with the pencil
     const r = await S.mode('command', { lesson: true, dark: true, onEvent: voices(S, W) });
     if (r?.let) S.flag('let', r.let);
+    W.plot.show(true);
     S.music('calm');
-    level(L, 1);
+    W.wind.dim(1, 3);
     await S.talk(T.action_win);
   },
-  skip(S, L) {
-    level(L, 1);
-  },
+  skip() {},
 };
 const tableTop = (W) => {
   const f = W.F.plot.chart;
   return { x: f.x, y: f.y + 0.1, z: f.z + 0.6 };
 };
-/** Battle lighting: the lamps go down and the table does not. */
-export function level(L, k) {
-  L.W5.wind.level = k;
-  L.setPower('bridge', k * (L.W5.wind.lamp || 1));
-}
-
 /** Who says what about which thing. Returning true stops the bridge from saying its own, plainer version of it. */
 function voices(S, W) {
   const low = teller(S, T.action_low, 26);

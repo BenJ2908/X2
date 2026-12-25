@@ -3,6 +3,7 @@ import { Lung } from '../../gfx/decks/works.js';
 import { Stop } from '../../world/toys.js';
 import { spawnPickup } from '../../actors/pickups.js';
 import { Air } from './air.js';
+import { Fans } from './fans.js';
 import { Flap } from './flaps.js';
 import { Lid } from './lid.js';
 import { Lift } from './lift.js';
@@ -19,6 +20,7 @@ export function setupPedal(S, L) {
   FEEDERS.forEach((_, i) => new Lung(L, `feeder${i}`).breathe({ in: 1.9, out: 2.3, phase: i * 0.5 }));
   L.air = new Air(S, L, L.lung);
   L.lid = new Lid(L, L.lung);
+  new Fans(L, L.lung);
   for (const [x, out] of [[5.4, true], [-5.4, false]]) new Flap(L, { at: [x, G1, BRIDGE1], ry: Math.PI / 2, out, lung: L.lung }); // prettier-ignore
   L.lift = new Lift(S, L);
   L.stops = STOPS.map((s, i) => handle(S, L, s, i));
@@ -60,7 +62,7 @@ function depth(L, n) {
 function turn(S, L, dir) {
   const { G } = S;
   const at = { x: 0, y: P + 3, z: LUNG.at[2] + LUNG.d / 2 + 1 };
-  S.sound(dir > 0 ? 'breath_suit' : 'shove_wind', at, { range: 70, vol: dir > 0 ? 0.5 : 0.9, rate: 0.45 });
+  S.sound(dir > 0 ? 'lung_in' : 'lung_out', at, { range: 70, vol: dir > 0 ? 0.8 : 1 });
   if (dir > 0) return;
   for (const [x, z, dx, dz] of [[-3, 1, -0.2, 1], [4, 1, 0.25, 1], [8, -8, 1, 0.1], [-8, -10, -1, 0]]) // prettier-ignore
     G.fx.emitter('paper', { x, y: P + 0.6, z: at.z + z }, { x: dx, y: 0.25, z: dz }, { rate: 5, sec: 3.2, reach: 16 });

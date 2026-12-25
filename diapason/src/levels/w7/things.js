@@ -4,7 +4,7 @@ import { makeShip } from '../../gfx/ships.js';
 import { Mover } from '../../world/mover.js';
 import { Spring } from '../../core/util.js';
 import { addUse } from '../../world/script.js';
-import { COUNTER, DOCK_Y, HANG, HERS, INTAKE, RAILS, RAIL_Y, WRECK } from './map.js';
+import { COUNTER, DOCK_Y, HANG, HERS, INTAKE, RAILS, RAIL_Y, STEP, WRECK } from './map.js';
 
 const UPV = { x: 0, y: 1, z: 0 };
 
@@ -114,7 +114,20 @@ export class Hers {
   }
 }
 
-/** A pair of gloves, for laying on a seat. */
+/** What people climb into a cutter from: tall for getting out of one, low for sitting on afterwards. */
+export function step(L, h) {
+  return new Mover(L, {
+    at: [STEP.x, INTAKE.y, STEP.z],
+    ry: 0.24,
+    cols: [{ c: [0, h / 2, 0], h: [0.43, h / 2, 0.31], surf: 'wood' }],
+    build: (b) => {
+      b.box('enamel', { at: [0, 0, 0], size: [0.8, h - 0.05, 0.56], tint: 'mustard', bevel: 0.02 });
+      b.box('walnut', { at: [0, h - 0.05, 0], size: [0.88, 0.05, 0.64], bevel: 0.012 });
+    },
+  });
+}
+
+/** A pair of gloves, for laying down. */
 export function gloves(L, at) {
   return new Mover(L, {
     at,
@@ -149,7 +162,7 @@ function spare(S, L) {
     once: true,
     fn() {
       S.sound('pickup', at, { vol: 1 });
-      box.group.visible = false;
+      box.root.visible = false;
       S.flag('clapper7', true);
       S.toast('One more clapper for the boat', { icon: 'clapper', sec: 4 });
     },

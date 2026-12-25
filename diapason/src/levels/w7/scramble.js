@@ -7,7 +7,7 @@ import { CROSS, GANTRY, HERS, UP } from './map.js';
 export const road = (S) => (S.G.save.data.path === 'loyal' ? 'loyal' : 'dissent');
 const SEAT = { x: HERS.x - 1.1, y: HERS.y + 1.1, z: HERS.z + 0.6 };
 const GO = 'Get to the cutter on rail four.';
-const BRIGHT = 3.2;
+const BRIGHT = 2.7;
 
 export const scramble = {
   id: 'scramble',

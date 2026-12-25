@@ -139,12 +139,53 @@ function plate(b, p) {
   const l = TOP - p.y;
   for (const s of [-1, 1]) b.box('brass', { at: [0, -l + R * 0.9, s * R * 0.62], size: [0.012, l - R * 0.9, 0.012], bevel: 0 });
   b.at({ y: -l, rz: Math.PI / 2 }, () => {
-    b.lathe('enamel', { profile: [[0, -0.012], [R, -0.012], [R + 0.012, 0], [R, 0.016], [R * 0.8, 0.026], [0, 0.03]], seg: 22, tint: p.tint, gloss: 0.7 });
-    b.lathe('enamel', { at: [0, 0.027, 0], profile: [[R * 0.56, 0], [R * 0.54, 0.006], [0, 0.007]], seg: 18, tint: 'ivory' });
-    b.lathe('brass', { at: [0, 0.03, 0], profile: [[R * 0.16, 0], [R * 0.12, 0.014], [0, 0.018]], seg: 12 });
+    b.lathe('enamel', {
+      profile: [
+        [0, -0.012],
+        [R, -0.012],
+        [R + 0.012, 0],
+        [R, 0.016],
+        [R * 0.8, 0.026],
+        [0, 0.03],
+      ],
+      seg: 22,
+      tint: p.tint,
+      gloss: 0.7,
+    });
+    b.lathe('enamel', {
+      at: [0, 0.027, 0],
+      profile: [
+        [R * 0.56, 0],
+        [R * 0.54, 0.006],
+        [0, 0.007],
+      ],
+      seg: 18,
+      tint: 'ivory',
+    });
+    b.lathe('brass', {
+      at: [0, 0.03, 0],
+      profile: [
+        [R * 0.16, 0],
+        [R * 0.12, 0.014],
+        [0, 0.018],
+      ],
+      seg: 12,
+    });
   });
 }
 function tin(b) {
   b.at({ y: 0.11, rz: Math.PI / 2 }, () =>
-    b.lathe('steel', { profile: [[0, 0.004], [0.085, 0.004], [0.108, 0.034], [0.114, 0.034], [0.09, 0], [0, 0]], seg: 16, gloss: 0.9 }));
+    b.lathe('steel', {
+      profile: [
+        [0, 0.004],
+        [0.085, 0.004],
+        [0.108, 0.034],
+        [0.114, 0.034],
+        [0.09, 0],
+        [0, 0],
+      ],
+      seg: 16,
+      gloss: 0.9,
+    }),
+  );
 }

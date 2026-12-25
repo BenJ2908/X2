@@ -31,6 +31,7 @@ export function hang(S, L) {
   W.chairs = new Chairs(S, L);
   placeDesk(S.G, L, W.F.strike, { as: 'shut', tea: true });
   W.pod = new Breach(S, L, 'pod');
+  S.G.weapons.stow(true); // not in here. Not until somebody else does
   collar(L, W);
   W.people = new People(S, L, W);
   bench(S, L, W);

@@ -61,7 +61,7 @@ async function captain(S, L, she) {
   const cobb = S.npc('cobb', 'c_two', { alert: 'stay', held: 'verger' });
   const light = S.npc('lightowler', 'c_three', { alert: 'stay', held: 'verger' });
   S.objective('Captain Stroud.', () => stroud.pos, { up: 2 });
-  S.sound('breach_knock', { x: 0.7, y: 1.4, z: 3.2 });
+  S.sound('knock', { x: 0.7, y: 1.4, z: 3.2 });
   await S.wait(0.8);
   void stroud.goToMark('s_in');
   void cobb.goToMark('s_two');

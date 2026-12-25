@@ -65,6 +65,9 @@ class Work {
       at.getWorldPosition(_a);
       G.audio?.at?.(name, _a, { vol, rate, range: 14 });
     };
+    // the long ones take a few seconds to make, and must be there when the lever is
+    G.audio?.need?.(o.proving ? ['proving_note', 'glass_answer', 'rock_break'] : ['strike_note', 'fork_stop', 'lamps_fail', 'glass_answer', 'moon_break']);
+    G.audio?.need?.(['pawl', 'strain', 'lever_over', 'lid_lift', 'lid_down', 'catch_old', 'jam_touch', 'jam_in', 'hammer_swing', 'pencil', 'pencil_roll']);
     this.all = makeHandles(this);
     this.room = new Room(G, L, this.desk);
   }
@@ -87,7 +90,7 @@ class Work {
     if (!this._thumb()) this.G.hud.prompt(null);
     if (this.hinted) this.G.hud.hint?.(null);
     this.hinted = false;
-    this.play('paper', 0.12, 0.7); // a glove closing
+    this.play('glove_close', 1);
   }
   /** On a touch screen the notice is the button; hiding it under a thumb would let go of it. */
   _thumb() {
@@ -164,8 +167,8 @@ class Work {
   /** Metal under load, very quietly. */
   _creak(s) {
     const v = s > 0.5 ? (s - 0.5) * 0.24 : 0;
-    if (v && !this.creak) this.creak = this.G.audio?.loop?.('strike strain', 'crank', this.desk.center, { vol: 0, rate: 0.4 });
-    this.creak?.set({ vol: v, rate: 0.38 + 0.14 * s });
+    if (v && !this.creak) this.creak = this.G.audio?.loop?.('strike strain', 'strain', this.desk.center, { vol: 0 });
+    this.creak?.set({ vol: v, rate: 0.8 + 0.3 * s });
   }
   _frame(dt) {
     this.desk.apply();
@@ -436,10 +439,10 @@ class Proving extends Work {
     s.lever = Math.min(s.lever, k);
     s.knob = Math.min(s.knob, 1 - smooth(clamp((this.home - 0.5) / 0.5)));
     s.cover = Math.min(s.cover, 1 - smooth(clamp((this.home - 0.45) / 1.0)));
-    if (Math.floor(s.lever * 12) !== was) this.play('tick', 0.2, 0.7, this.all.lever.base);
+    if (Math.floor(s.lever * 12) !== was) this.play('pawl', 0.4, 1, this.all.lever.base);
     if (s.cover === 0 && !this.shut) {
       this.shut = true;
-      this.play('glass_note', 0.12, 0.8, this.desk.cover);
+      this.play('lid_down', 0.7, 1, this.desk.cover);
     }
   }
   _words() {

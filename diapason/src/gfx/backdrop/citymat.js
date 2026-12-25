@@ -2,7 +2,7 @@
 // coordinates in metres, and keeps its lights crisp at any distance: near by they are windows, further off the
 // same light is gathered into fewer, brighter sparks, so a wall fifty kilometres away still glitters.
 import * as THREE from 'three';
-import { SUN } from './sky.js';
+import { SUN, MOOD, mood } from './sky.js';
 
 export const DISTRICTS = 16;
 
@@ -17,7 +17,8 @@ vec4 h4(ivec3 i){
 /** Dust between here and there: the far end of everything takes the colour of the cloud behind it. */
 export const AIR = /* glsl */ `
 uniform samplerCube tSky; uniform float uFog, uFogLod; uniform mat3 uToSky;
-vec3 skyAt(vec3 d, float lod){ return textureLod(tSky, uToSky*d, lod).rgb; }
+${MOOD}
+vec3 skyAt(vec3 d, float lod){ return inMood(textureLod(tSky, uToSky*d, lod).rgb); }
 vec3 throughDust(vec3 c, vec3 ray, float dist){
   float f = 1.0 - exp(-pow(dist*uFog, 1.12));
   return mix(c, skyAt(ray, uFogLod), f);
@@ -68,9 +69,13 @@ const vec3 TEAL = vec3(.30,.93,.88), COOL = vec3(.13,.47,.53);
 vec3 coat(float r, vec3 was){ r = fract(r); return r < .17 ? was : r < .55 ? vec3(.25,.42,.34) : r < .74 ? vec3(.60,.55,.43) : r < .90 ? vec3(.030,.115,.085)
   : vec3(.19,.020,.020); }
 #endif
-vec3 lampColour(float r, float warm){ vec3 c = mix(CREAM, AMBER, smoothstep(.15, .75, fract(r*7.31) + warm));
+vec3 lampColour(float r, float warm){
   #ifdef PAINT
-    c = mix(c, TEAL, step(.76, r));
+    warm -= .22;
+  #endif
+  vec3 c = mix(CREAM, AMBER, smoothstep(.15, .75, fract(r*7.31) + warm));
+  #ifdef PAINT
+    c = mix(c, TEAL, step(.71, r));
   #endif
   c = mix(c, MINT, step(.945, r));
   return mix(c, CORAL, step(.978, r)); }
@@ -251,6 +256,7 @@ function blankShadow() {
 export function cityUniforms(G, sky) {
   return {
     tSky: sky.u,
+    uMood: mood,
     uFogLod: sky.lod,
     uFog: { value: 1 / 430 },
     uToSky: { value: new THREE.Matrix3() }, // from the scene's axes to the sky's

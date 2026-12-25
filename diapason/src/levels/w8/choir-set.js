@@ -14,7 +14,7 @@ export function choirRooms(p) {
   p.cut('lobby', 's', { at: 0, w: 3, h: 2.9 });
   p.room('choir', { ...CHOIR, y: Y, style: 'choir', reverb: 'hall', ambience: 'choir', label: 'The Choir', probe: [0, Y + 5, 56] });
   p.link('choir', 'lobby', { w: 2.4, h: 2.7, at: 0, trim: 'bottle', door: { type: 'louvre', tint: 'bottle' }, id: 'choir-door' });
-  p.room('vestry', { ...VESTRY, y: Y, style: 'console', reverb: 'room', runner: 'z', runnerW: 1.5, lampPower: 10, label: 'To the Console' });
+  p.room('vestry', { ...VESTRY, y: Y, style: 'console', reverb: 'room', runner: 'z', runnerW: 1.5, lampPower: 4.5, label: 'To the Console' });
   p.link('choir', 'vestry', { at: WAYOUT, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood', locked: true }, id: 'stroud-door' });
   // the next building begins behind the last door
   p.room('sill', { ...SILL1, y: Y, style: 'console', reverb: 'room', lampPower: 3 });
@@ -45,6 +45,7 @@ export function choir(b, L) {
     haze(b, L, [...BAYS, 54.6].map((z, i) => ({ at: [0, Y + 10.3 - (i % 2) * 1.2, z], r: 0.9, r2: 3.4, h: 9, k: 0.05 }))); // prettier-ignore
     W.organ = practiceOrgan(b, { ...ORGAN, live: true, tune: 'The Morning Note', plate: 'FOR LISTENING WITH' });
     lampAndChair(b);
+    torchere(b, { at: [-7.9, Y, 43.7], h: 1.75 });
     sign(b, 'THE CHOIR IS NOT TO BE\nJOINED IN WITH.', { at: [2.6, Y + 1.6, 95.98], ry: PI, h: 0.46, w: 1.6, style: 'plate' });
     sign(b, 'THE CONSOLE\nWIPE YOUR FEET', { at: [WAYOUT, Y + 2.95, CHOIR.z[0] + 0.02], h: 0.42, w: 1.7, style: 'plate' });
   });
@@ -65,6 +66,7 @@ function lampAndChair(b) {
     b.wall({ at: [0, 0, 0], size: [0.46, 0.5, 0.44], noNav: true, surf: 'wood' });
   });
   torchere(b, { at: [CHAIR.at[0] + 0.9, Y, CHAIR.at[2] - 1.1], h: 1.9 });
+  b.light({ type: 'spot', at: [6.2, Y + 5.6, 48.4], dir: [0.42, -0.62, -0.66], angle: 0.4, soft: 0.8, color: 0xffe2bd, power: 60, range: 14, size: 0.3 });
 }
 
 function marks(L) {

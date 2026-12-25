@@ -26,7 +26,13 @@ export function things(S, L) {
     const z = { x: 2 * (q[0] * q[2] + q[3] * q[1]), y: 2 * (q[1] * q[2] - q[3] * q[0]), z: 1 - 2 * (q[0] * q[0] + q[1] * q[1]) };
     return addUse(L, {
       pos: { x: f.x + z.x * out, y: f.y + z.y * out + (o.up || 0), z: f.z + z.z * out },
-      reach: 2.4, cone: 0.86, when: free, label, fn, thru: true, ...o,
+      reach: 2.4,
+      cone: 0.86,
+      when: free,
+      label,
+      fn,
+      thru: true,
+      ...o,
     });
   };
   bunk(S, L, press);
@@ -44,22 +50,34 @@ function bunk(S, L, press) {
   const B = L.F.bunk;
   const letter = T[`letter_${n}`];
   if (letter) {
-    const post = still(L, B.letter, (mb) => mb.box('cloth', { at: [0.02, 0, -0.01], rot: [0, 0, -0.2], size: [0.012, 0.19, 0.14], tint: 'ivory', bevel: 0 }));
+    const post = still(L, B.letter, (mb) =>
+      mb.box('cloth', { at: [0.02, 0, -0.01], rot: [0, 0, -0.2], size: [0.012, 0.19, 0.14], tint: 'ivory', bevel: 0 }),
+    );
     post.visible = !L.heard.has('letter');
-    const u = press(B.letter, () => (L.heard.has('letter') ? 'Read it again' : 'A letter from home'), async () => {
-      L.heard.add('letter');
-      post.visible = false;
-      G.audio.play('paper', { at: B.letter });
-      u.off = true;
-      await S.talk(letter);
-      u.off = false;
-    }, { reach: 2, out: 0.08, up: 0.06 });
+    const u = press(
+      B.letter,
+      () => (L.heard.has('letter') ? 'Read it again' : 'A letter from home'),
+      async () => {
+        L.heard.add('letter');
+        post.visible = false;
+        G.audio.play('paper', { at: B.letter });
+        u.off = true;
+        await S.talk(letter);
+        u.off = false;
+      },
+      { reach: 2, out: 0.08, up: 0.06 },
+    );
   }
   const old = slips(G);
   const pin = B.board.items[0];
   if (pin && old.length)
-    press(pin, old.length > 1 ? 'Your old pay slips' : 'Your first pay slip', () =>
-      read(S, { title: old.length > 1 ? 'Pay, so far' : 'Your first pay', sub: 'Kept', sheets: old, at: old.length - 1, back: 'Pin it back up' }), { out: 0.1 });
+    press(
+      pin,
+      old.length > 1 ? 'Your old pay slips' : 'Your first pay slip',
+      () =>
+        read(S, { title: old.length > 1 ? 'Pay, so far' : 'Your first pay', sub: 'Kept', sheets: old, at: old.length - 1, back: 'Pin it back up' }),
+      { out: 0.1 },
+    );
   for (const [k, f] of Object.entries(B.things)) press(f, KEEPSAKES[k][0], () => S.hint(KEEPSAKES[k][1], 5), { reach: 1.8, cone: 0.95 });
   const bed = B.bed.berths[0];
   press(bed, 'Have a lie down', () => sleep(S, L), { hold: 0.6, up: 0.1, reach: 2.2 });
@@ -91,7 +109,8 @@ function counter(S, L) {
   L.shop = () => {
     const { pell } = L.who;
     return shop(S, {
-      pell, visitor: L.tonight.visitor,
+      pell,
+      visitor: L.tonight.visitor,
       view: { eye: [-6.35, 1.58, -44.75], at: [-8.4, 1.36, -46.75], fov: 50 },
       bought: (id, k) => S.toast(`${UPGRADES[id].tiers[k - 1].name}. The workbench is by the lifts`),
     });
@@ -109,7 +128,10 @@ function papers(S, L, press) {
   };
   press({ x: 7.6, y: 1.5, z: -0.3 }, 'The duty board', duty, { reach: 2.8, cone: 0.8 });
   const pinned = upTo(PAPERS, n, path).slice(0, 7).map(asSheet);
-  press({ x: -7.55, y: 1.6, z: -0.3 }, 'Read the notices', () => read(S, { title: 'Notices', sub: 'Please do not add your own', sheets: pinned }), { reach: 2.8, cone: 0.8 });
+  press({ x: -7.55, y: 1.6, z: -0.3 }, 'Read the notices', () => read(S, { title: 'Notices', sub: 'Please do not add your own', sheets: pinned }), {
+    reach: 2.8,
+    cone: 0.8,
+  });
 
   // lost property, on its own list
   const lost = upTo(LOST, n, path).slice(0, 9);
@@ -124,17 +146,21 @@ function papers(S, L, press) {
 function crossword(S, L, press) {
   const [clue, right, wrong] = CROSSWORD[L.tonight.n];
   const f = L.F.kiosk.counter;
-  const u = press({ x: f.x, y: f.y + 0.1, z: f.z + 0.5 }, () => (L.heard.has('crossword') ? 'The crossword. It is finished' : 'The crossword, all but one'), async () => {
-    if (L.heard.has('crossword')) return S.hint('It is finished. It is still wrong in the corner, but that was not you.', 4);
-    u.off = true;
-    const options = [right, wrong].filter((w, i, a) => w && a.indexOf(w) === i).map((w) => ({ id: w, text: w }));
-    if (options.length > 1 && L.tonight.n % 2) options.reverse();
-    const said = await S.choose(clue, options);
-    S.sound('page');
-    if (said === right) L.heard.add('crossword');
-    S.hint(said === right ? 'It fits. Nobody had thought of that.' : 'It fits if you write the last letter small.', 4);
-    u.off = false;
-  });
+  const u = press(
+    { x: f.x, y: f.y + 0.1, z: f.z + 0.5 },
+    () => (L.heard.has('crossword') ? 'The crossword. It is finished' : 'The crossword, all but one'),
+    async () => {
+      if (L.heard.has('crossword')) return S.hint('It is finished. It is still wrong in the corner, but that was not you.', 4);
+      u.off = true;
+      const options = [right, wrong].filter((w, i, a) => w && a.indexOf(w) === i).map((w) => ({ id: w, text: w }));
+      if (options.length > 1 && L.tonight.n % 2) options.reverse();
+      const said = await S.choose(clue, options);
+      S.sound('page');
+      if (said === right) L.heard.add('crossword');
+      S.hint(said === right ? 'It fits. Nobody had thought of that.' : 'It fits if you write the last letter small.', 4);
+      u.off = false;
+    },
+  );
 }
 /** Leave the hall for somewhere else, in the dark. */
 async function away(S, L, go) {
@@ -147,7 +173,12 @@ async function away(S, L, go) {
 function lifts(S, L, press) {
   const { G } = S;
   const d = G.save.data;
-  const no = teller(S, LIFT.locked.map((t) => ['tannoy', t]), 0, true);
+  const no = teller(
+    S,
+    LIFT.locked.map((t) => ['tannoy', t]),
+    0,
+    true,
+  );
   const ride = async (i, id) => {
     if (!id) return;
     L.H.lifts.send(i, floorOf(id));
@@ -160,7 +191,12 @@ function lifts(S, L, press) {
   };
   press(L.F.lifts[0].call, 'Other decks', async () => ride(0, await decks(S, { locked: LIFT.locked })), { out: 0.06 });
   const upstairs = () => d.chapter >= 5 && !LEVELS.w5.soon && !L.tonight.visitor;
-  press(L.F.lifts[2].call, () => (upstairs() ? 'To the Console' : 'Call the lift'), () => (upstairs() ? ride(2, 'w5') : shut(2)), { out: 0.06 });
+  press(
+    L.F.lifts[2].call,
+    () => (upstairs() ? 'To the Console' : 'Call the lift'),
+    () => (upstairs() ? ride(2, 'w5') : shut(2)),
+    { out: 0.06 },
+  );
 }
 
 // ---- the workbench --------------------------------------------------------------------------------------------------------------
@@ -177,16 +213,21 @@ function workbench(S, L, press) {
     const same = bag().filter((q) => q === id).length;
     return UPGRADES[id].tiers[(d.up[id] | 0) - same];
   };
-  press(mat, () => (bag().length ? `Fit it: ${part().name}` : 'See to your things'), async () => {
-    if (!bag().length) return read(S, { title: 'Yours', sub: 'The workbench', sheets: [{ rows: fitted(G) }], back: 'Leave it all as it is' });
-    const p = part();
-    bag().shift();
-    G.save.write();
-    G.audio.play('upgrade', { at: mat });
-    G.fx?.sparks?.({ x: mat.x, y: mat.y + 0.08, z: mat.z }, { x: -0.3, y: 1, z: 0 }, 10);
-    S.toast(`${p.name}, fitted. The range is through the green door`);
-    return null;
-  }, { hold: 0.5, up: 0.06, reach: 2.6, cone: 0.8 });
+  press(
+    mat,
+    () => (bag().length ? `Fit it: ${part().name}` : 'See to your things'),
+    async () => {
+      if (!bag().length) return read(S, { title: 'Yours', sub: 'The workbench', sheets: [{ rows: fitted(G) }], back: 'Leave it all as it is' });
+      const p = part();
+      bag().shift();
+      G.save.write();
+      G.audio.play('upgrade', { at: mat });
+      G.fx?.sparks?.({ x: mat.x, y: mat.y + 0.08, z: mat.z }, { x: -0.3, y: 1, z: 0 }, 10);
+      S.toast(`${p.name}, fitted. The range is through the green door`);
+      return null;
+    },
+    { hold: 0.5, up: 0.06, reach: 2.6, cone: 0.8 },
+  );
 }
 /** On their sides on the mat, barrels to the left, each with its middle in the middle of its place. */
 function layOut(G, L, mat, list) {
@@ -224,16 +265,26 @@ function odds(S, L, press) {
   press({ x: K[18].x + 0.12, y: K[18].y + 0.08, z: K[18].z }, 'Play the organ', () => sitDown(S, L), { reach: 2.4, cone: 0.8 });
 
   const eye = F.telescope.eye;
-  press(eye, 'Look through the telescope', () => {
-    if (n < 4 || n === 7) return lookOut(S, L);
-    return S.hint('You have a very good view of the back of a curtain.', 4);
-  }, { reach: 2.2, cone: 0.8 });
+  press(
+    eye,
+    'Look through the telescope',
+    () => {
+      if (n < 4 || n === 7) return lookOut(S, L);
+      return S.hint('You have a very good view of the back of a curtain.', 4);
+    },
+    { reach: 2.2, cone: 0.8 },
+  );
 
   // it always leaves in nine minutes
-  press({ x: F.tram.gate.x - 0.25, y: 1.2, z: F.tram.gate.z }, 'Ask about the tram', () => {
-    G.audio.play('tannoy_chime', { vol: 0.5 });
-    S.bark('tannoy', TANNOY[0][1]);
-  }, { reach: 2.6, cone: 0.8 });
+  press(
+    { x: F.tram.gate.x - 0.25, y: 1.2, z: F.tram.gate.z },
+    'Ask about the tram',
+    () => {
+      G.audio.play('tannoy_chime', { vol: 0.5 });
+      S.bark('tannoy', TANNOY[0][1]);
+    },
+    { reach: 2.6, cone: 0.8 },
+  );
 }
 
 // ---- what is in the air ------------------------------------------------------------------------------------------------------------

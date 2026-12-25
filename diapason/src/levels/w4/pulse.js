@@ -122,7 +122,7 @@ export class Pulse {
     const lap = Math.floor(t);
     if (lap === this.lap || t < 0) return;
     this.lap = lap;
-    this.G.audio?.play?.('pulse_tick', { rate: 0.8 + lap * 0.012, vol: 0.55 });
+    this.G.audio?.play?.('lamp_run', { vol: 1 });
   }
   _rest() {
     this.phase = 'rest';
@@ -147,7 +147,7 @@ export class Pulse {
     const now = this.at(P.pos.x);
     if (!this.heard && now > P.pos.z - FAST * REACHES) {
       this.heard = true;
-      this.G.audio?.play?.('pulse_wave');
+      this.G.audio?.play?.(this._safe(P.pos) ? 'pulse_lee' : 'pulse_wave');
     }
     const d = P.pos.z - now;
     if (d > 0 && d < 40) P.shake(0.018 * (1 - d / 40) ** 2);

@@ -3,6 +3,7 @@ import { floorSign, sign } from '../../gfx/kit.js';
 import {
   bridge, buildLung, floodlight, floorDrain, gallery, haloRing, highbay, ironStairs, platform, pressureDial, puddle, speakingTubes, swanLamp, windTrunk,
 } from '../../gfx/decks/works.js'; // prettier-ignore
+import { fanFrames } from './fans.js';
 import { BRIDGE1, FEEDERS, G1, G2, HALL, LUNG, NOOKS, P, SHAFT, STOPS, TOP, WEIGHTS, Y } from './map.js';
 
 const PI = Math.PI;
@@ -28,7 +29,7 @@ function upper(p, n) {
 }
 
 export function bellowsHall(b, L) {
-  buildLung(b, L, 'lung', { cell: 'bellows', ...LUNG, floods: 40 });
+  buildLung(b, L, 'lung', { cell: 'bellows', ...LUNG, floods: 95 });
   FEEDERS.forEach((at, i) =>
     buildLung(b, L, `feeder${i}`, { cell: 'bellows', at, w: 2.6, d: 4, h: 4, pleats: 7, base: 0.5, low: 0.35, tint: 0x7a3a34, weights: true }),
   );
@@ -36,8 +37,10 @@ export function bellowsHall(b, L) {
     galleries(b);
     floor(b);
     signs(b);
+    floodlight(b, { at: [-15.2, P, 109.4], ry: 0.62, tilt: 0.7, power: 80, range: 40, angle: 0.6 });
     for (const n of NOOKS.slice(2)) lining(b, L, n);
   });
+  b.inCell('blowers', () => lowShelf(b));
   shaft(b, L);
   marks(L);
 }
@@ -73,12 +76,27 @@ function floor(b) {
   speakingTubes(b, { at: [-6.6, P, 159.95], ry: PI, n: 5, top: 6 });
   pressureDial(b, { at: [0, P + 9.6, 106.05], r: 1.5, name: 'EIGHT BELLS', hand: true });
   pressureDial(b, { at: [0, P + 7.4, 159.95], ry: PI, r: 1.2, name: 'PEDAL', hand: false });
-  highbay(b, { at: [0, P + 25, 146], drop: 8.4, power: 40, range: 30 });
+  highbay(b, { at: [0, P + 25, 146], drop: 8.4, power: 56, range: 32 });
   haloRing(b, { at: [0, TOP + 5.9, 119.4], r: 1.2, power: 16, range: 12 });
   for (const [x, z, ry] of [[-19.9, 126, PI / 2], [-19.9, 152, PI / 2], [19.9, 130, -PI / 2], [19.9, 153, -PI / 2]]) // prettier-ignore
     swanLamp(b, { at: [x, G1 + 2.3, z], ry, power: 8, range: 9 });
   floodlight(b, { at: [0, P, 158.8], ry: PI, tilt: 0.62, power: 90, range: 40, angle: 0.55 });
+  fanFrames(b);
   for (const s of STOPS) post(b, s);
+}
+/** Where the cups go. Everybody has done as they were asked, and it was a small shelf. */
+function lowShelf(b) {
+  b.at({ x: -3.86, y: P, z: 164.6, ry: PI / 2 }, () => {
+    b.box('walnut', { at: [0, 0.34, 0.16], size: [2.5, 0.05, 0.3], bevel: 0.012 });
+    for (const x of [-1.05, 0, 1.05]) b.box('iron', { at: [x, 0.1, 0.13], size: [0.04, 0.24, 0.24], tint: 'soot', bevel: 0.008 });
+    const cup = (x, y, z, i) => b.cyl('enamel', { at: [x, y, z], r: 0.045, r2: 0.05, h: 0.1, seg: 9, tint: ['ivory', 'bottle', 'cream', 'oxblood'][(i * 5) % 4] });
+    for (let i = 0; i < 26; i++) cup(-1.16 + (i % 13) * 0.193, 0.39, 0.09 + Math.floor(i / 13) * 0.13, i);
+    for (let i = 0; i < 11; i++) cup(-0.98 + (i % 11) * 0.193, 0.49, 0.15, i + 2);
+    for (let i = 0; i < 9; i++) cup(-1.3 + i * 0.31 + Math.sin(i * 9) * 0.06, 0, 0.5 + Math.abs(Math.sin(i * 4)) * 0.22, i);
+    sign(b, 'LOW SHELF', { at: [0, 0.72, 0.01], w: 0.9, h: 0.2, style: 'plate' });
+    sign(b, 'HIGH SHELF\n(CLOSED DURING STRIKES)', { at: [0, 1.62, 0.01], w: 1.3, h: 0.34, style: 'plate' });
+    b.box('walnut', { at: [0, 1.5, 0.13], size: [2.5, 0.04, 0.26], bevel: 0.012 });
+  });
 }
 /** An iron counterweight: slabs with their weight cast in them, on a trolley nobody has moved since. Something heavy to be behind. */
 function weight(b, x, z, ry, n) {

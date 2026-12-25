@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { TAU, clamp } from '../../core/util.js';
 import { ModelBuilder } from '../builder.js';
+import { MOOD, mood } from '../backdrop/sky.js';
 
 export const C = {
   bronze: 0xb07a42,
@@ -101,7 +102,7 @@ const HAZE = /* glsl */ `
 if ( uHaze > 0.0 ) {
   float far_ = length( vViewPosition ) * uHaze, a_ = 1.0 - exp( -far_ * sqrt( far_ ) );
     vec3 dir_ = uToSky * inverseTransformDirection( normalize( -vViewPosition ), viewMatrix );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, textureLod( tSky, dir_, 3.5 ).rgb,
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, inMood( textureLod( tSky, dir_, 3.5 ).rgb ),
     a_ ) + totalEmissiveRadiance * ( exp( -far_ * .55 ) - ( 1.0 - a_ ) ) * step( .001, vMat.z );
 }
 `;
@@ -121,14 +122,14 @@ export function shipMaterial(G, u, o = {}) {
     inner(s, r);
     cloudlight(s);
     s.uniforms.uPlate = plate;
-    if (air) Object.assign(s.uniforms, air);
+    if (air) Object.assign(s.uniforms, air, { uMood: mood });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuv;').replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvSuv = uv;');
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>\nvarying vec2 vSuv; uniform vec4 uPlate;
-        ${air ? 'uniform float uHaze; uniform mat3 uToSky; uniform samplerCube tSky;' : ''}`,
+        ${air ? 'uniform float uHaze; uniform mat3 uToSky; uniform samplerCube tSky;' + MOOD : ''}`,
       )
       .replace('vMat.w > 0.01', '( vMat.w > .01 && vMat.w < 1.5 ) || vMat.w > 3.95')
       .replace('#include <clearcoat_normal_fragment_begin>', `${AGE}#include <clearcoat_normal_fragment_begin>`)

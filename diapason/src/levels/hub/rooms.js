@@ -15,11 +15,19 @@ const HALF = Math.PI / 2;
 export function bunkRoom(p, F, T) {
   const { n, path } = T;
   p.room('bunk', {
-    x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', bay: 4, lampPower: 4.6, label: 'Your bunk', reverb: 'cabin',
+    x: [10.5, 14],
+    z: [-37.2, -33.4],
+    h: 2.7,
+    style: 'crew',
+    scheme: 'rose',
+    bay: 4,
+    lampPower: 4.6,
+    label: 'Your bunk',
+    reverb: 'cabin',
     dress(b) {
       F.bunk = { bed: bunk(b, { at: [12.9, 0, -37.2], tiers: 1, made: false }), things: {} };
       ragRug(b, { at: [12.2, 0, -35.3], w: 1.7, d: 1.1 });
-      suitcase(b, { at: [11.45, 0, -33.72], ry: Math.PI, });
+      suitcase(b, { at: [11.45, 0, -33.72], ry: Math.PI });
       F.bunk.board = corkBoard(b, { at: [12.35, 1.12, -33.4], ry: Math.PI, w: 1.9, h: 1.0, items: PINNED(n, path), lamp: false });
       readingLamp(b, { at: [13.62, 1.02, -35.9], ry: -HALF, w: 0.2, h: 0.3, power: 1.6 });
       nightstand(b);
@@ -43,8 +51,18 @@ function pigeonhole(b, F, n) {
     const H = 0.3;
     for (const y of [0, H]) b.box('walnut', { at: [0, y - 0.01, 0.09], size: [W, 0.02, 0.18], bevel: 0.004, skip: 'z-' });
     for (let i = 0; i <= 3; i++) b.box('walnut', { at: [-W / 2 + (i * W) / 3, 0, 0.09], size: [0.018, H, 0.17], bevel: 0.004, skip: 'z- y-' });
-    b.quad('walnut', { p: [[-W / 2, 0, 0.004], [W / 2, 0, 0.004], [W / 2, H, 0.004], [-W / 2, H, 0.004]], seg: 1 });
-    ['40-116', '40-117', '40-118'].forEach((t, i) => sign(b, t, { style: 'plate', at: [(i - 1) * (W / 3), H + 0.02, 0.17], w: 0.17, h: 0.06, px: 300 }));
+    b.quad('walnut', {
+      p: [
+        [-W / 2, 0, 0.004],
+        [W / 2, 0, 0.004],
+        [W / 2, H, 0.004],
+        [-W / 2, H, 0.004],
+      ],
+      seg: 1,
+    });
+    ['40-116', '40-117', '40-118'].forEach((t, i) =>
+      sign(b, t, { style: 'plate', at: [(i - 1) * (W / 3), H + 0.02, 0.17], w: 0.17, h: 0.06, px: 300 }),
+    );
     // yesterday's, slit open; today's is the level's to hang, because it is going to be taken out
     if (n > 1) b.box('cloth', { at: [0.04, 0.02, 0.09], rot: [0, 0, 0.24], size: [0.012, 0.18, 0.13], bevel: 0, tint: 'ivory' });
     F.bunk.letter = frameOf(b, [-0.02, 0.02, 0.1]);
@@ -62,17 +80,44 @@ function shelf(b, K, n, path) {
     if (n >= 2) put('tin', -0.52, (at) => tin(b, at));
     if (n >= 3) put('badge', -0.26, (at) => badge(b, at));
     if (n >= 4) put('glove', -0.02, (at) => glove(b, { at, ry: 0.35, tint: 0xb9b2a2 }));
-    if (n >= 5) put('card', 0.22, (at) => sign(b, 'THE CONSOLE|Please have clean feet.', { style: 'notice', at: [at[0], 0.0, 0.08], rot: [-0.2, 0, 0], w: 0.2, h: 0.15, px: 500 }));
+    if (n >= 5)
+      put('card', 0.22, (at) =>
+        sign(b, 'THE CONSOLE|Please have clean feet.', { style: 'notice', at: [at[0], 0.0, 0.08], rot: [-0.2, 0, 0], w: 0.2, h: 0.15, px: 500 }),
+      );
     if (n >= 6) put('napkin', 0.44, (at) => (path === 'loyal' ? medal(b, at) : napkin(b, at)));
     if (n >= 7) put('ring', 0.63, (at) => b.torus('brass', { at: [at[0], 0.075, 0.12], R: 0.065, r: 0.009, seg: 18, tubeSeg: 6, rot: [0.25, 0, 0] }));
   });
 }
 function tin(b, at) {
-  b.lathe('steel', { at, rot: [-HALF * 0.86, 0, 0], profile: [[0, 0.004], [0.085, 0.004], [0.108, 0.034], [0.114, 0.034], [0.09, 0], [0, 0]], seg: 18, gloss: 0.9 });
+  b.lathe('steel', {
+    at,
+    rot: [-HALF * 0.86, 0, 0],
+    profile: [
+      [0, 0.004],
+      [0.085, 0.004],
+      [0.108, 0.034],
+      [0.114, 0.034],
+      [0.09, 0],
+      [0, 0],
+    ],
+    seg: 18,
+    gloss: 0.9,
+  });
 }
 function badge(b, at) {
   b.box('cloth', { at: [at[0], 0, 0.12], size: [0.12, 0.1, 0.05], tint: 'oxblood', bevel: 0.008 });
-  b.lathe('brass', { at: [at[0], 0.06, 0.146], rot: [HALF, 0, 0], profile: [[0.042, 0], [0.04, 0.006], [0.028, 0.008], [0.026, 0.004], [0, 0.005]], seg: 16 });
+  b.lathe('brass', {
+    at: [at[0], 0.06, 0.146],
+    rot: [HALF, 0, 0],
+    profile: [
+      [0.042, 0],
+      [0.04, 0.006],
+      [0.028, 0.008],
+      [0.026, 0.004],
+      [0, 0.005],
+    ],
+    seg: 16,
+  });
 }
 function medal(b, at) {
   badge(b, at);
@@ -87,11 +132,24 @@ function napkin(b, at) {
 /** Sacks, jars, and a place to sit where nobody looks. */
 export function dryStore(p, F, T) {
   p.room('dry', {
-    x: [-14.5, -10.5], z: [-73.5, -71], h: 2.7, style: 'crew', scheme: 'cream', bay: 5, lampPower: 3, label: 'Dry store', reverb: 'cabin',
+    x: [-14.5, -10.5],
+    z: [-73.5, -71],
+    h: 2.7,
+    style: 'crew',
+    scheme: 'cream',
+    bay: 5,
+    lampPower: 3,
+    label: 'Dry store',
+    reverb: 'cabin',
     dress(b) {
       const things = ['jar', 'jar', 'jar', 'plates', 'jar', 'jar', 'pot', 'jar'];
       shelfOfThings(b, { at: [-12.7, 0, -73.5], w: 3.2, ys: [1.2, 1.62, 2.04], things });
-      for (const [x, z, r, tint] of [[-14.05, -71.5, 0.3, 0xa58c62], [-14.05, -72.2, 0.32, 0x9c8156], [-13.5, -71.42, 0.27, 0xb39a70]]) sack(b, x, z, r, tint);
+      for (const [x, z, r, tint] of [
+        [-14.05, -71.5, 0.3, 0xa58c62],
+        [-14.05, -72.2, 0.32, 0x9c8156],
+        [-13.5, -71.42, 0.27, 0xb39a70],
+      ])
+        sack(b, x, z, r, tint);
       b.box('walnut', { at: [-13.2, 0, -73.2], size: [0.9, 0.44, 0.5], bevel: 0.015, seg: 1 });
       b.wall({ at: [-13.2, 0, -73.2], size: [0.9, 0.44, 0.5], surf: 'wood' });
       sign(b, 'BUNS|NOT BUNS', { style: 'notice', at: [-13.2, 0.1, -72.945], w: 0.5, h: 0.24, px: 200 });
@@ -105,8 +163,18 @@ export function dryStore(p, F, T) {
 }
 function sack(b, x, z, r, tint) {
   b.lathe('cloth', {
-    at: [x, 0, z], tint, seg: 11,
-    profile: [[r * 0.8, 0], [r, r * 0.4], [r * 1.02, r * 1.1], [r * 0.8, r * 1.9], [r * 0.3, r * 2.25], [r * 0.42, r * 2.5], [0, r * 2.45]],
+    at: [x, 0, z],
+    tint,
+    seg: 11,
+    profile: [
+      [r * 0.8, 0],
+      [r, r * 0.4],
+      [r * 1.02, r * 1.1],
+      [r * 0.8, r * 1.9],
+      [r * 0.3, r * 2.25],
+      [r * 0.42, r * 2.5],
+      [0, r * 2.45],
+    ],
   });
   b._solidCyl(x, 0, z, r, r * 2.3, { surf: 'cloth' });
 }
@@ -114,7 +182,13 @@ function sack(b, x, z, r, tint) {
 // ---- the practice room ----------------------------------------------------------------------------------------------------
 export function practiceRoom(p, F) {
   p.room('practice', {
-    x: [-15, -10.5], z: [-78, -74], h: 2.9, style: 'crew', scheme: 'blue', label: 'Practice room', reverb: 'room',
+    x: [-15, -10.5],
+    z: [-78, -74],
+    h: 2.9,
+    style: 'crew',
+    scheme: 'blue',
+    label: 'Practice room',
+    reverb: 'room',
     dress(b) {
       F.organ = practiceOrgan(b, { at: [-15, 0, -76], ry: HALF, live: true });
       ragRug(b, { at: [-13.2, 0, -76], w: 1.5, d: 2.1 });
@@ -134,23 +208,40 @@ export function rangeRoom(p, F) {
   const { x, z, line } = RANGE;
   const mid = (z[0] + z[1]) / 2;
   p.room('range', {
-    x, z, h: 3, style: 'crew', scheme: 'green', lamp: 'none', bay: 3.1, label: 'The range', reverb: 'room',
+    x,
+    z,
+    h: 3,
+    style: 'crew',
+    scheme: 'green',
+    lamp: 'none',
+    bay: 3.1,
+    label: 'The range',
+    reverb: 'room',
     dress(b) {
       b.at({ x: line, z: mid, ry: -HALF }, () => {
         const w = z[1] - z[0];
         counter(b, { x0: -w / 2, x1: w / 2, z: 0.25, d: 0.5, h: 0.98, mat: 'walnut', top: 'cloth', topTint: 'bottle' });
       });
       // the far end is sacking and felt, and has had a good deal said to it
-      for (let i = 0; i < 5; i++) b.box('foam', { at: [x[1] - 0.22, 0.05, z[0] + 0.56 + i * 1.07], size: [0.42, 2.7, 1.02], bevel: 0.05, tint: i % 2 ? 'soot' : 'ink' });
+      for (let i = 0; i < 5; i++)
+        b.box('foam', { at: [x[1] - 0.22, 0.05, z[0] + 0.56 + i * 1.07], size: [0.42, 2.7, 1.02], bevel: 0.05, tint: i % 2 ? 'soot' : 'ink' });
       b.wall({ at: [x[1] - 0.25, 0, mid], size: [0.5, 3, z[1] - z[0]], surf: 'cloth' });
-      for (const [lx, k] of [[line - 1.4, 5], [17.6, 9], [22.4, 12]]) {
+      for (const [lx, k] of [
+        [line - 1.4, 5],
+        [17.6, 9],
+        [22.4, 12],
+      ]) {
         coneLamp(b, { at: [lx, 3, mid], drop: 0.5, tint: 'bottle', power: 0 });
         b.light({ at: [lx, 2.35, mid], color: 0xffe2b4, power: k, range: 8, size: 0.2, clear: 0.2 });
       }
       sign(b, 'PLEASE APOLOGISE TO THE TARGETS|They have done nothing.', { style: 'notice', at: [11.6, 1.35, z[0] + 0.02], w: 0.7, h: 0.5, px: 230 });
       sign(b, DUTY.strings.line, { style: 'chalk', at: [12.6, 1.2, z[0] + 0.02], w: 1.1, h: 0.3, px: 160 });
       jar(b, { at: [line - 0.02, 0.98, z[1] - 0.3], r: 0.06, h: 0.16, tint: 'cream' });
-      for (const [i, q] of [[0, z[0] + 0.4], [1, z[0] + 0.62]]) (i ? cup : pie)(b, { at: [line, 0.98, q], r: 0.08 });
+      for (const [i, q] of [
+        [0, z[0] + 0.4],
+        [1, z[0] + 0.62],
+      ])
+        (i ? cup : pie)(b, { at: [line, 0.98, q], r: 0.08 });
       plates(b, { at: [line - 0.02, 0.98, z[0] + 0.98], n: 6, r: 0.1 });
       kettle(b, { at: [line, 0.98, z[1] - 0.62], ry: 2 });
       tinShelf(b, 21.16, -21.98);

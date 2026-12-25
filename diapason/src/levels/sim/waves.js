@@ -8,12 +8,26 @@
 const drop = { drop: true };
 const near = { door: 4 };
 
+/** What beats it, for whoever has not answered that one yet. */
+export const TIPS = {
+  look: 'The thin line takes nearly two seconds. Step out of it, or hit them first.',
+  ankles: 'Strike a Tick with the key. If one has hold of you, strike again, or Ring.',
+  shield: 'Three or four Rings break the shield. Or get behind it.',
+  silence: 'There is no Ring inside its dome. Shoot the eye when it opens.',
+  whistle: 'The officer gives the orders. Officer first.',
+  floor: 'A ring on the floor is where it lands. The tank on their back takes double.',
+  backs: 'A Muffler turns slowly. Keep moving round it.',
+  count: 'It fires on the beat. The weight on its arm and the drum behind are soft.',
+  rest: 'Only the wax seals matter. When it holds its breath, get behind something.',
+  grand: 'Three chests open when it breathes. Nothing else hurts it.',
+};
+
 export const FIRST = [
   { id: 'corridor', name: 'Three men and a corridor', room: 'lanes', par: 26, push: [[['hush', 3, { door: 0 }]]] },
   { id: 'look', name: 'A long look', room: 'ring', par: 30, push: [[['stopper', 1, { door: 0, up: true }], ['hush', 2, { door: 2 }]], [['hush', 2, near]]] },
-  { id: 'ankles', name: 'Ankles', room: 'maze', par: 30, push: [[['tick', 4, drop], ['hush', 1]], [['tick', 4, near], ['hush', 2]]] },
+  { id: 'ankles', name: 'Ankles', room: 'maze', par: 30, push: [[['tick', 3, drop], ['hush', 1]], [['tick', 3, near], ['hush', 2, { door: 1 }]]] },
   { id: 'shield', name: 'He has a shield', room: 'lanes', par: 42, push: [[['muffler', 1, { door: 1 }], ['stopper', 2, { door: 0 }]], [['hush', 2, near]]] },
-  { id: 'silence', name: 'No sound at all', room: 'maze', par: 45, push: [[['damper', 1, { door: 0 }], ['tick', 4, drop]], [['tick', 4, near], ['hush', 1]]] },
+  { id: 'silence', name: 'No sound at all', room: 'maze', par: 45, push: [[['damper', 1, { door: 0 }], ['tick', 3, drop]], [['tick', 3, near], ['hush', 2, { door: 1 }]]] },
   { id: 'whistle', name: 'The one with the whistle', room: 'ring', par: 45, push: [[['officer', 1, { door: 0 }], ['verger', 3, { door: 0 }]], [['verger', 2, near]]] },
   { id: 'middle', name: 'In the middle', room: 'lanes', par: 45, push: [[['verger', 4, { door: 0 }], ['hush', 4, { door: 5 }]], [['officer', 1, { door: 1 }], ['stopper', 1, near]]] },
   { id: 'floor', name: 'Mind the floor', room: 'maze', par: 55, push: [[['timpanist', 1, { door: 0 }], ['verger', 2, { door: 2 }]], [['verger', 3, near]]] },
@@ -34,8 +48,8 @@ const LATER = [
 ]; // prettier-ignore
 const HARD = {
   note: { id: 'note', name: 'Everybody else', room: 'maze', par: 95, push: (k) => [[['muffler', 2], ['hush', 3]], [['timpanist', 1], ['verger', 3], ['officer', 1]], [['damper', 1], ['tick', 5 + k, drop], ['stopper', 2]], [['metronome', 1], ['muffler', 1], ['hush', 2 + k, near]]] },
-  rest: { id: 'rest', name: 'It came with the building', room: 'ballroom', par: 110, boss: 'rest', push: () => [[['rest', 1, { door: 0 }]]] },
-  grand: { id: 'grand', name: 'Mind the ceiling', room: 'ballroom', par: 130, boss: 'grand', push: () => [[['grand', 1, { drop: true }]]] },
+  rest: { id: 'rest', name: 'It came with the building', room: 'ballroom', par: 110, boss: 'rest', push: () => [[]] },
+  grand: { id: 'grand', name: 'Mind the ceiling', room: 'ballroom', par: 130, boss: 'grand', push: () => [[]] },
 }; // prettier-ignore
 
 /** Shakes the box. known: has this person met the two large ones upstairs? */

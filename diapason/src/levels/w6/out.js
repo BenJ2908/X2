@@ -11,7 +11,7 @@ const WALK = 'Walk her out.';
 /** What was sent down under the soup. Does nothing if you have it. */
 export async function yourThings(S, L) {
   if (S.G.weapons.list.length > 1) return;
-  await S.use({ at: L.w6.under.pos, label: 'Take your guns', text: 'Get your things. They came down with the soup.', reach: 2.1, cone: 0.5, thru: true, sound: 'paper', goal: { up: 0.7 } }); // prettier-ignore
+  await S.use({ at: L.w6.under.pos, label: 'Take your guns', text: 'Get your things. They came down with the soup.', reach: 2.1, cone: 0.5, thru: true, sound: 'cloth', goal: { up: 0.7 } }); // prettier-ignore
   rearm(S);
 }
 

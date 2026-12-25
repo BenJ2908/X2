@@ -12,6 +12,14 @@ export const skyDir = (az, el) => {
 export const SUN = skyDir(28, 20);
 export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.62);
 
+// The hour of the day. The cloud is painted once and is the same for the whole game. A view may let its shadows turn another
+// colour while the light in it stays the colour of peach skin: rgb is that colour, as bright as white is, and w how far they
+// go. Shared by everything that takes its colour from the dust; whichever outside is about to be drawn sets it.
+export const mood = { value: new THREE.Vector4(1, 1, 1, 0) };
+export const MOOD = /* glsl */ `
+uniform vec4 uMood;
+vec3 inMood(vec3 c){ float l = dot(c, vec3(.30,.59,.11)); return mix(c, l*uMood.rgb, uMood.a*(1.0 - smoothstep(.16, .72, l))); }`;
+
 const DIRS = /* glsl */ `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
 
 // Pass one: march through the cloud. rgb = light, a = how much of what is behind still shows.
@@ -201,10 +209,11 @@ const DOME_FRAG = /* glsl */ `
 precision highp sampler3D;
 uniform samplerCube tSky; uniform sampler3D tN; uniform vec3 uSun; uniform float uTime;
 varying vec3 vD;
+${MOOD}
 ${WARP}
 void main(){
   vec3 d = warp(normalize(vD));
-  vec4 s = textureCube(tSky, d); vec3 c = s.rgb, e = abs(d);
+  vec4 s = textureCube(tSky, d); vec3 c = inMood(s.rgb), e = abs(d);
   float mu = dot(d, uSun), a = acos(clamp(mu, -1.0, 1.0)), px = length(fwidth(vD))*.5/length(vD);
   // a face of a cube, for things scattered on the sky
   vec2 q = e.x > e.y && e.x > e.z ? d.yz/e.x + 3.0 : e.y > e.z ? d.zx/e.y + 7.0 : d.xy/e.z + 11.0;
@@ -225,7 +234,7 @@ void main(){
 /** The dome every view draws first. */
 export function makeDome(G, quick) {
   const sky = (quick ? quickSky : bakeSky)(G.engine.renderer, G.engine.tier);
-  const u = { tSky: sky.u, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
+  const u = { tSky: sky.u, uMood: mood, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(2, 2, 2),
     new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT,

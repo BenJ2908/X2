@@ -1,8 +1,11 @@
 // WHAT IT IS ALL WORTH. People knocked out close after one another make a run, and every one in the run counts for more than the last,
 // up to eight times over. The clock on a run stands still while the room is moving, so a careful person can carry one all evening.
+import { Pops } from './tally.js';
+
 const WORTH = { tick: 50, hush: 100, verger: 120, stopper: 150, officer: 200, muffler: 250, damper: 300, timpanist: 400, metronome: 400, rest: 3000, grand: 4000 }; // prettier-ignore
 const NOTES = [1, 9 / 8, 4 / 3, 3 / 2, 5 / 3, 2, 9 / 4, 8 / 3]; // A B D E F#, and up
 export const TOP = 8;
+const HOLD = 8; // seconds, less 0.4 for every step up
 export const count = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ' ');
 
 export class Score {
@@ -13,7 +16,14 @@ export class Score {
     const { stats } = this.G.save.data;
     this.from = { shots: stats?.shots || 0, hits: stats?.hits || 0 };
     this.hp = this.G.player.hp;
-    this.off = [this.G.events.on('down', (e) => this.down(e))];
+    this.pops = new Pops(this.G);
+    this.off = [
+      this.G.events.on('down', (e) => this.down(e)),
+      // working on somebody large is work too
+      this.G.events.on('hit', (e) => {
+        if (e.actor && this.run && e.hit?.by === this.G.player) this.left = Math.max(this.left, this.hold * 0.45);
+      }),
+    ];
     this._show();
   }
   /** How many times everything counts just now. */
@@ -21,7 +31,7 @@ export class Score {
     return Math.min(TOP, Math.max(1, this.run));
   }
   get hold() {
-    return (6.6 - 0.32 * this.mult) * this.stretch;
+    return (HOLD - 0.4 * this.mult) * this.stretch;
   }
   get accuracy() {
     const { stats } = this.G.save.data;
@@ -42,7 +52,8 @@ export class Score {
     const i = Math.min(NOTES.length - 1, this.mult - 1);
     this.G.audio?.play?.('glass_note', { vol: 0.32 + 0.05 * i, rate: NOTES[i] });
     if (this.run === TOP) this.G.audio?.play?.('bell_plate', { vol: 0.5 });
-    this.onDown?.(actor, head, worth);
+    this.pops.show(`+${count(Math.round(worth / 10) * 10)}`, 1, head);
+    if (this.run > 1 && this.run <= TOP) this.pops.show(`x${this.mult}`, -1, this.run === TOP);
   }
   add(v) {
     this.points += Math.round(v / 10) * 10;
@@ -80,6 +91,7 @@ export class Score {
   }
   dispose() {
     for (const f of this.off) f?.();
+    this.pops.dispose();
     this.G.hud.gauge('points', null);
     this.G.hud.gauge('run', null);
   }

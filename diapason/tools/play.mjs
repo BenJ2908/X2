@@ -71,7 +71,7 @@ if (has('title')) {
       G.engine.adaptive = false;
       // nobody is going to look, so do not spend most of the loading time on fine surfaces and reflections
       if (o.blind) (G.engine.blind = true), (G.engine.mats.gen.size = 64);
-      else if (o.small) G.engine.mats.gen.size = 256; // plenty for a contact sheet
+      else if (o.small) (G.engine.mats.gen.size = 256), (G.engine.scale = 0.5), G.engine.resize(); // plenty for a contact sheet
       const picks = (o.pick || '0').split(',');
       let k = 0;
       const pick = (opts) => {

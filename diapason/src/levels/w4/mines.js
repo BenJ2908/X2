@@ -53,7 +53,7 @@ class Mine {
     if (m === this.wheel) m.matrixWorld.multiply(this.wheel.matrix);
   }
   turn(k) {
-    if (k > this.k && Math.floor(k * 7) !== Math.floor(this.k * 7)) this.G.audio?.at?.('crank', this.pos, { vol: 0.7, rate: 1.25 });
+    if (k > this.k && Math.floor(k * 7) !== Math.floor(this.k * 7)) this.G.audio?.at?.('mine_unscrew', this.pos, { vol: 1 });
     this.k = k;
     this.wheel.rotation.y = -k * Math.PI * 6;
     this.wheel.position.y = 0.37 + k * 0.1;

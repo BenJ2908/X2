@@ -1,7 +1,7 @@
 // Every effect in the game, by name. The recipes live in sfx/*.js and are played with G.audio.play('bell') or G.audio.at('bell', pos).
 //
 // HOW TO ADD A SOUND
-// 1. Write it in sfx/levels.js, whose three recipes are there to be copied. The key is the name. If somebody already asks for a name
+// 1. Write it in sfx/levels.js, whose first recipes are short and there to be copied. The key is the name. If somebody already asks for a name
 //    and gets a stand-in, G.audio.missing says which. A second name for a sound you have goes in NEAREST, further down.
 //
 //      bell: {
@@ -29,7 +29,8 @@
 // 3. Look at it, since nobody here can hear it:   node tools/listen.mjs bell --out /tmp/x   (add --takes for every take)
 //    It prints and draws. "small" worse than -6 means a laptop loses most of it: add something between 200 Hz and 4 kHz.
 //    "<<<" marks what is wrong: clip, dc, end (a click), level (it cannot be made as loud as asked, so it is all spike: soften it).
-// It is then found by levels on its own: every name a level's script mentions is made ready while the level loads.
+// 4. node tools/listen.mjs --needs   reads the source and writes down in needs.js which places ask for it, so that it is made while they
+//    load. Do that again whenever a level starts to use a sound it did not use before. If you forget, it plays a little late once.
 import guns from './sfx/guns.js';
 import enemies from './sfx/enemies.js';
 import foes from './sfx/foes.js';

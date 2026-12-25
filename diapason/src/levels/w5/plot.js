@@ -213,7 +213,7 @@ export class Cloth extends Live {
   jolt() {
     this.jump = 2.6;
     this.next = this.t + 5;
-    this.S.sound('punch_clock', this.cloth.position, { vol: 0.32, rate: 1.4, range: 16 });
+    this.S.sound('counter_topple', this.cloth.position, { vol: 0.9, range: 16 });
   }
   move(dt) {
     this.t += dt;
@@ -222,7 +222,7 @@ export class Cloth extends Live {
       const P = this.G.player;
       if (P && Math.hypot(P.pos.x - CLOTH[0], P.pos.z - CLOTH[2]) < 7) {
         this.jump = 1;
-        this.S.sound('punch_clock', this.cloth.position, { vol: 0.13, rate: 2.1, range: 9 });
+        this.S.sound('table_notch', this.cloth.position, { vol: 0.9, range: 9 });
       }
     }
     this.jump = damp(this.jump, 0, 9, dt);

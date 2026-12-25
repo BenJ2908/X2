@@ -46,7 +46,7 @@ async function ride(S, L, W) {
   await S.until(() => Math.abs(P.pos.x) < 1 && P.pos.z < L.marks.get('car').z + 1.7, { reach: L.marks.get('car') });
   S.done();
   await car.gate('bottom', 0);
-  S.sound('tram_bell', L.marks.get('car'), { vol: 0.5 });
+  S.sound('gong', L.marks.get('car'), { vol: 0.9 });
   await S.wait(0.4);
   await car.ride(1, 15);
   W.bell.ring();

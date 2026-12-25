@@ -18,22 +18,21 @@ export function onDuty(S, L) {
   [M.lone] = S.spawn('rounds', [['verger', 'bn1', { patrol: RING_B, lamp: true, arrest, pace: 1.25 }]]);
   const at = (i) => ({ x: seats[i].x, y: 0, z: seats[i].z, yaw: seats[i].ry + S_ });
   M.cards = S.spawn('cards', [
-    ['verger', at(0), { clip: 'sit', chat: 'cards', lines: T.cards, arrest }],
+    ['verger', at(0), { clip: 'sit', chat: 'cards', lines: [T.cards, T.cards_kettle, T.cards_smoke], arrest }],
     ['verger', at(1), { clip: 'sit', chat: 'cards', arrest }],
   ]);
   M.pruett = S.npc('pruett', { ...L.F.pruett }, { do: 'sit', alert: 'stay', glance: false });
   M.pruett.body.eyes?.(0);
   void E;
   gossip(S, M);
+  called(S, L);
   snoring(S, L, M.pruett);
   return M;
 }
 export function dismiss(S, L) {
   const D = L.w6;
   if (!D.men) return;
-  const { pruett, ...rest } = D.men;
-  for (const e of Object.values(rest).flat()) e.remove();
-  pruett?.remove();
+  for (const a of [...L.actors]) if (a.team === 'verger') a.remove();
   D.men = null;
 }
 /** Three conversations for the two who go round together, well apart. */
@@ -42,6 +41,21 @@ async function gossip(S, M) {
     await S.until(() => S.L.w6.passed);
     await S.wait(9);
     await overheard(S, [M.cobb, M.lightowler], T[k]);
+  }
+}
+/** The bell brings two more down the front stairs. Twice at the most: there are only so many on a Thursday. */
+async function called(S, L) {
+  const front = L.doors.get('front');
+  for (let n = 0; n < 2; n++) {
+    await S.event('alarm');
+    await S.wait(5);
+    if (!L.w6.men) return;
+    front.force(true);
+    const from = ['l_stairs', 'l_stairs2'];
+    S.spawn('called', from.map((f, i) => ['verger', i ? 'sillmid' : 'desk', { from: f, arrest, lamp: true, alert: true }])); // prettier-ignore
+    await S.wait(5);
+    front.force(false);
+    await S.until(() => !S.alive('called'));
   }
 }
 function snoring(S, L, who) {

@@ -2,7 +2,7 @@
 import { Plan, STYLES, bench, caged, crate, face, floorSign, locker, rail, sign, vent } from '../../gfx/kit.js';
 import { departureBoard } from '../../gfx/decks/front/station.js';
 import { coatRow, gramophone, shelfOfThings } from '../../gfx/decks/front/crewprops.js';
-import { CUPBOARDS, HALL, HATCH, KIT, PLATE, ROOMS } from './map.js';
+import { BULBS, CUPBOARDS, HALL, HATCH, KIT, PLATE, ROOMS } from './map.js';
 
 const T = 0.35; // wall
 const PAD = 2.36; // the padding goes this high
@@ -148,6 +148,7 @@ export function build(b, L) {
     booth(b);
     plate(b);
     signs(b);
+    sockets(b);
   });
   L.mark('start', 0, 0, Z + 4.7, 0);
   L.mark('plate', PLATE.x, 0, PLATE.z, 0);
@@ -216,6 +217,22 @@ function booth(b) {
   }
   gramophone(b, { at: [x + 0.8, y + 0.1, 0.4], ry: -Q });
   b.light({ at: [x + 1, y + 1.9, -0.6], color: 0xffc27a, power: 9, range: 7, clear: 0.3 });
+}
+
+/** What the bulbs sit in (sim/tally.js lights them). */
+function sockets(b) {
+  const z = -HALL.z;
+  for (const s of [-1, 1]) {
+    const x = s < 0 ? -7.65 : 7.65;
+    b.box('walnut', { at: [x, 3.25, z + 0.07], size: [4.95, 1.95, 0.1], bevel: 0.02 });
+    for (const y of [3.22, 5.17]) b.box('brass', { at: [x, y, z + 0.09], size: [5.03, 0.06, 0.16], bevel: 0.014 });
+    for (const e of [-1, 1]) b.box('brass', { at: [x + e * 2.48, 3.28, z + 0.09], size: [0.06, 1.9, 0.16], bevel: 0.014 });
+  }
+  BULBS.forEach((q) => {
+    b.at({ x: q.x, y: q.y, z: z + 0.12, rx: Math.PI / 2 }, () => b.lathe('brass', { seg: 16, crease: 0.6, profile: [[0, 0], [0.24 * q.r, 0], [0.22 * q.r, 0.03], [0.17 * q.r, 0.05], [0.12 * q.r, 0.07]].reverse(), flip: true })); // prettier-ignore
+  });
+  sign(b, 'QUESTIONS ANSWERED', { at: [-7.65, 5.46, z + 0.02], h: 0.3 });
+  sign(b, '5, 10 AND 20: MEDALS', { at: [7.65, 5.46, z + 0.02], h: 0.3 });
 }
 
 function signs(b) {

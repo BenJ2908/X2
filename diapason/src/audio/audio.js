@@ -2,7 +2,8 @@
 // world (strips.js) and mixed (mixer.js). Voices and ambience have their own files. Nothing here ever throws because a browser
 // has no sound, has not been clicked yet, or has put the tab to sleep: calls just do nothing until there is something to do.
 import { SFX, SURFACE, stand } from './sfx.js';
-import { Bank, canRender } from './bank.js';
+import { Bank, canRender, weight } from './bank.js';
+import { NEEDS } from './needs.js';
 import { Mixer, SCENES } from './mixer.js';
 import { Ears, Strips, whereIs, quiet, hold } from './strips.js';
 import { Loop } from './loops.js';
@@ -17,6 +18,13 @@ const FIRST = `tick click pick use save goal hint toast step_metal step_rubber s
   shield_hit shield_break heartbeat blast pickup heal step_tile step_wood step_grate step_carpet card_chime tone_card lever switch valve crank string_pluck string_hum
   breach_cut breach_knock breach_fall breach_slam breach_push breach_bloom shutter_big bell_plate punch_clock string_fray
   string_snap`.split(/\s+/);
+const words = (s) => s.trim().split(/\s+/);
+/** Everything a place can ask for, small things before big ones. Where nobody has looked (a test level), everything there is. */
+function list(id) {
+  const known = id === null || NEEDS[id];
+  const rest = known ? [...words(NEEDS[id] || ''), ...words(NEEDS.all)] : Object.keys(SFX);
+  return [...FIRST, ...rest.filter((n) => SFX[n]).sort((a, b) => weight(SFX[a]) - weight(SFX[b]))];
+}
 const NOTHING = Object.freeze({ stop() {}, set() {}, dur: 0 });
 /** Which effects does a script mention? Reads the source of every function it can reach, so that nobody has to keep a list. */
 export function mentioned(def) {
@@ -47,6 +55,7 @@ export class Audio {
     this.loops = new Map();
     this.speech = new Speech(this);
     this.ambient = new Ambience(this);
+    this.place = null; // the level on its way, or here
     this.cell = null;
     this.slow = 1;
     this.tick = 0;
@@ -108,7 +117,7 @@ export class Audio {
     if (!this.lent) {
       ctx.resume?.().catch(() => {});
       this._stayAwake(ctx);
-      this.bank.fill(FIRST);
+      this.ahead(this.place);
     }
     this.G?.events?.emit?.('sound-on', ctx);
   }
@@ -143,15 +152,20 @@ export class Audio {
     this.settings = s;
     this.mix_?.levels(s);
   }
+  /** A place is being built: what only it can ask for is made now, and what only the last one needed is let go. */
+  ahead(id) {
+    this.place = id;
+    if (this.mix_ && !this.lent) this.bank.fill(list(id));
+  }
   /** Have these ready soon. A level can call this in setup for the big moments it knows are coming. */
   need(names) {
     if (this.mix_) this.bank.soon([names].flat().filter((n) => SFX[n]));
   }
 
   // ---- one sound ----------------------------------------------------------------------------------------------
-  /** A sound that is nowhere in particular: your own hands, the interface. o: { vol, rate, pan } */
+  /** A sound that is nowhere in particular: your own hands, the interface. o: { vol, rate, pan, delay } (or at: a place, as in at()) */
   play(name, o = {}) {
-    return this._fire(name, o, null);
+    return this._fire(name, o, o.at || null);
   }
   /** A sound somewhere in the world. pos: a vector, a mark or a person. o: { vol, rate, range, ref, follow, lid (Hz), walls (0: ignore them) } */
   at(name, pos, o = {}) {
@@ -174,7 +188,7 @@ export class Audio {
   }
   _fire(name, o, pos) {
     name = this._find(name);
-    if (!name || !this.live || o.vol === 0) return NOTHING;
+    if (!name || !this.live || (o.vol ?? o.gain) === 0) return NOTHING;
     const e = this.bank.entry(name);
     if (pos) pos = whereIs(pos, this.at_);
     if (e.takes.length) return this._start(e, o, pos);
@@ -195,7 +209,7 @@ export class Audio {
     const d = e.def;
     const S = this.strips;
     const now = this.ctx.currentTime;
-    const vol = o.vol ?? 1;
+    const vol = o.vol ?? o.gain ?? 1;
     if (now - e.at < (d.gap ?? LAG)) return NOTHING;
     const range = o.range || d.range || 40;
     const ref = o.ref || Math.min(d.ref || 3, range * 0.3);
@@ -217,7 +231,7 @@ export class Audio {
     const vary = d.vary ?? 0.03;
     const rate = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * vary);
     const k = kind === 'ui' ? 1 : this.slow;
-    const t = Math.max(now, s.stolen || 0);
+    const t = Math.max(now, s.stolen || 0) + (o.delay || 0);
     S.fit(s, {
       name: e.name,
       vol,
@@ -320,6 +334,7 @@ export class Audio {
       if (now === 'loading' && was !== 'loading') for (const l of this.loops.values()) l.rest();
     }
     if (now === 'play') this.paused = false;
+    if (now === 'title') this.ahead(null);
     this.bank.hurry = now !== 'play';
     this._scene();
   }
@@ -344,13 +359,16 @@ export class Audio {
     this.mix_.update(dt, this.speech.floor);
   }
   _where(L) {
+    this.bank.calm = !L || L.alert === 'green';
     const p = this.ears.p;
     const c = L?.cellAt?.(p.x, p.y, p.z) || null;
     if (L !== this.level_) {
       this.level_ = L;
       this.cell = null;
       if (L?.cells) this.mix_.space.prepare([...L.cells.values()].map((x) => x.reverb));
-      if (L?.def && !this.lent) this.need(mentioned(L.def));
+      const id = L?.def?.id ?? L?.id ?? null;
+      if (L && id !== this.place) this.ahead(id); // nobody said it was coming
+      if (L?.def && !this.lent && !NEEDS[id]) this.need(mentioned(L.def));
     }
     if (c === this.cell && c) return;
     if (c || !L) this.cell = c;

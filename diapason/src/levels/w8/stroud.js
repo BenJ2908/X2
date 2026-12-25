@@ -108,7 +108,7 @@ class Pencil {
         this.at.y = Y + 0.006;
         this.v *= -0.32;
         this.n++;
-        this.L.G.audio?.at?.('impact_wood', this.at, { vol: 0.4 / this.n, rate: 2.4 });
+        this.L.G.audio?.at?.('pencil', this.at, { vol: 1 / this.n });
         if (this.n === 3) this.root.rotation.x = 0;
       }
     } else if (this.n < 4) {

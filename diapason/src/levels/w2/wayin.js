@@ -131,7 +131,7 @@ export const curtain = {
     S.music('silence');
     await S.wait(1.1);
     W.shutters.forEach((s, i) => S.wait(i * 0.5).then(() => s.glide(1, 1, 4.6)));
-    S.sound('shutter_big', { x: 0, y: 8, z: -49 }, { vol: 1, range: 120, rate: 0.8 });
+    S.sound('louvre_motor', { x: 0, y: 8, z: -49 }, { vol: 1, range: 120, rate: 0.65 });
     S.objective('Look at that.', () => ({ x: W.whale.pos.x, y: 4, z: Math.max(-46, W.whale.nose) }), { kind: 'info', up: 4 });
     const in_ = W.whale.arrive(13);
     S.until(() => W.whale.nose > -49.1).then(() => {

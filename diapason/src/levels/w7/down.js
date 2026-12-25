@@ -1,9 +1,9 @@
 // Inside. The flight leaves the screen black, and this opens it.
 import T from '../../story/lines/w7.js';
-import { INTAKE, WRECK } from './map.js';
+import { INTAKE, STEP } from './map.js';
 import { empty } from './people.js';
 import { road } from './scramble.js';
-import { gloves } from './things.js';
+import { gloves, step } from './things.js';
 
 export const down = {
   id: 'down',
@@ -20,11 +20,14 @@ export const down = {
     W.hers.land(loyal);
     const y = INTAKE.y;
     G.player.spawn(L.marks.get('intake'));
+    G.player.pitch = -0.05;
+    const high = loyal ? 0.92 : 0.46;
+    step(L, high);
     G.weapons.stow(true);
     const her = (W.her = S.npc(
       'achterberg',
-      loyal ? { x: WRECK.x - 2.3, y, z: WRECK.z + 0.4, yaw: -1.9 } : { x: WRECK.x - 2.5, y, z: WRECK.z - 0.4, yaw: -2.2 },
-      { do: loyal ? 'idle' : 'sit', seat: 0.1, alert: 'stay' },
+      loyal ? { x: STEP.x - 0.75, y, z: STEP.z + 0.35, yaw: 2.4 } : { x: STEP.x, y, z: STEP.z, yaw: 2.4 },
+      { do: loyal ? 'idle' : 'sit', seat: high, alert: 'stay' },
     ));
     await S.wait(loyal ? 0.6 : 1.8);
     if (!loyal) S.sound('metal_crash', { x: WRECK.x + 4, y, z: WRECK.z + 7 }, { vol: 0.5, rate: 1.5 });
@@ -32,7 +35,7 @@ export const down = {
     await S.wait(loyal ? 1.6 : 2.4);
     if (loyal) {
       await S.talk(T.squeeze_done_loyal.slice(0, 2));
-      W.gloves = gloves(L, [WRECK.x - 1.1, y + 2.9, WRECK.z + 0.9]);
+      W.gloves = gloves(L, [STEP.x - 0.08, y + high + 0.02, STEP.z + 0.04]);
       S.sound('impact_leather', W.gloves.pos, { vol: 0.5 });
       her.play?.('give');
       await S.talk(T.squeeze_done_loyal.slice(2));

@@ -185,7 +185,7 @@ export class Siege {
     for (let n = 0; this.on && !this.pulled; n++) {
       const list = squads(n);
       if (!list) return;
-      await S.until(() => !this.on || this.pulled || this.alive < 7);
+      await S.until(() => !this.on || this.pulled || this.alive < 5);
       for (let i = 0; i < list.length && this.on && !this.pulled; i++) {
         this.across(list[i], i);
         await S.wait(1.3);
@@ -245,7 +245,7 @@ export class Siege {
     for (let n = 0; this.on && !W.home[2]; n++) {
       const k = counts(n);
       if (!k) return;
-      await S.until(() => !this.on || W.home[2] || this.alive < 7);
+      await S.until(() => !this.on || W.home[2] || this.alive < 5);
       for (let i = 0; i < k && this.on && !W.home[2]; i++) {
         this.bead(i);
         await S.wait(0.55);

@@ -8,7 +8,7 @@ export const proving = {
     const W = L.W5;
     const { people } = W;
     S.music('calm');
-    tidy(S, W);
+    tidy(W);
     people.sit('round');
     await S.wait(0.8);
     await S.talk(T.proving);
@@ -50,8 +50,6 @@ export const proving = {
     S.music('calm');
   },
   skip(S, L) {
-    const W = L.W5;
-    tidy(S, W, true);
     L.strikeDesk?.put?.('shut');
     L.backdrop?.crumble?.(1);
   },
@@ -83,17 +81,8 @@ export const count = {
   },
 };
 
-/** Two people with brooms, and the chairs back on their feet. */
-function tidy(S, W, now = false) {
-  if (!W.chairs.want && !now) return;
-  const b = W.people.get('brass');
-  const u = W.people.get('under');
-  if (!now) {
-    b?.goToMark?.('sweep-a', { do: 'sweep' });
-    u?.set?.('idle', {});
-    u?.goToMark?.('sweep-b', { do: 'sweep' });
-    S.wait(14).then(() => W.chairs.pickUp());
-    return;
-  }
-  W.chairs.pickUp();
+/** Two people with brooms, and a good deal of glass. */
+function tidy(W) {
+  W.people.get('brass')?.set('sweep', { at: 'sweep-a', wander: 0 });
+  W.people.get('gunsB')?.set('sweep', { at: 'sweep-b', held: null });
 }

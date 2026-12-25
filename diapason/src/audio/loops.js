@@ -12,7 +12,7 @@ export class Loop {
     this.name = name;
     this.def = def;
     this.pos = pos ? whereIs(pos, { x: 0, y: 0, z: 0 }) : null;
-    this.vol = o.vol ?? 1;
+    this.vol = o.vol ?? o.gain ?? 1;
     this.rate = o.rate || 1;
     this.range = o.range || def.range || 40;
     this.ref = o.ref || Math.min(def.ref || 3, this.range * 0.3);

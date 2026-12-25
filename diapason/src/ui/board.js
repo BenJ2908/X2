@@ -34,9 +34,10 @@ export function dutyBoard(S, o = {}) {
         const locked = o.visitor || d.chapter < J.after;
         const best = J.best.map((k) => d.best[k]).find((v) => v !== undefined);
         const won = J.medals.filter((k) => best >= k).length;
+        const pips = J.medals.map((_, i) => `<i class="${i < won ? 'on' : ''}"></i>`).join('');
         const foot = locked ? `After the ${ORD[J.after]} Watch` : shut ? 'The room is being painted' : record(J, best, won);
         const b = make(`
-          <button type="button" class="ct-card"><b>${esc(c.title)}<span class="ct-pips" aria-hidden="true">${J.medals.map((_, i) => `<i class="${i < won ? 'on' : ''}"></i>`).join('')}</span></b>
+          <button type="button" class="ct-card"><b>${esc(c.title)}<span class="ct-pips" aria-hidden="true">${pips}</span></b>
             <span>${esc(c.line)}</span><small>${esc(c.small)}</small><em><i></i><span></span></em></button>`);
         b.querySelector('em i').textContent = foot;
         b.querySelector('em span').textContent = locked || shut ? '' : 'Take it';
@@ -45,8 +46,13 @@ export function dutyBoard(S, o = {}) {
         cards.append(b);
       }
       const s = sheet({
-        name: 'duty', title: 'Duty board', sub: 'Nobody is making you', side: 'middle', body: cards,
-        foot: [leave('Put it back', () => done(null))], note: 'Paid in scrip, on the day, if you come back.',
+        name: 'duty',
+        title: 'Duty board',
+        sub: 'Nobody is making you',
+        side: 'middle',
+        body: cards,
+        foot: [leave('Put it back', () => done(null))],
+        note: 'Paid in scrip, on the day, if you come back.',
       });
       s.first = () => cards.querySelector('button:not([disabled])') || s.el.querySelector('.ct-leave');
       return s;
@@ -70,7 +76,8 @@ export function decks(S, o = {}) {
         const I = LEVELS[id];
         const open = i < d.chapter && !I.soon;
         const b = make(`
-          <button type="button" class="ct-row"><span><b>${esc(open ? I.title : 'Not yet')}</b><small></small></span><span></span><span class="ct-price"></span></button>`);
+          <button type="button" class="ct-row">
+            <span><b>${esc(open ? I.title : 'Not yet')}</b><small></small></span><span></span><span class="ct-price"></span></button>`);
         b.querySelector('small').textContent = open ? I.sub.split(' · ')[1] : o.locked?.[i % o.locked.length] || '';
         b.querySelector('.ct-price').innerHTML = open ? '<small>Go up</small>' : '';
         b.disabled = !open;
@@ -78,8 +85,13 @@ export function decks(S, o = {}) {
         if (open || i <= d.chapter) list.append(b);
       });
       const s = sheet({
-        name: 'decks', title: 'Other decks', sub: 'Off shift', side: 'middle', body: list,
-        foot: [leave('Stay here', () => done(null))], note: 'Look, by all means. Nothing you do there counts. The lift will wait.',
+        name: 'decks',
+        title: 'Other decks',
+        sub: 'Off shift',
+        side: 'middle',
+        body: list,
+        foot: [leave('Stay here', () => done(null))],
+        note: 'Look, by all means. Nothing you do there counts. The lift will wait.',
       });
       s.first = () => list.querySelector('button:not([disabled])') || s.el.querySelector('.ct-leave');
       return s;
@@ -115,10 +127,22 @@ export function read(S, o) {
         show();
       };
       const s = sheet({
-        name: 'read', title: o.title, sub: o.sub, side: 'middle', body: page, note: o.note,
+        name: 'read',
+        title: o.title,
+        sub: o.sub,
+        side: 'middle',
+        body: page,
+        note: o.note,
         foot: [
           leave(o.back || 'Put it back', () => done(null)),
-          n > 1 && el('div', { class: 'ct-turn' }, leave('Back', () => turn(-1)), count, leave('Next', () => turn(1))),
+          n > 1 &&
+            el(
+              'div',
+              { class: 'ct-turn' },
+              leave('Back', () => turn(-1)),
+              count,
+              leave('Next', () => turn(1)),
+            ),
         ],
       });
       s.first = () => (n > 1 ? [...s.el.querySelectorAll('.ct-turn .ct-leave')].pop() : s.el.querySelector('.ct-leave'));

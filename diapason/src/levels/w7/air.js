@@ -23,10 +23,10 @@ async function fly(S, L, W, o, says = {}) {
   W.small ||= { idle: air.small(T.fly_idle, 24), near: air.small(T.fly_close, 20), hit: air.small(T.fly_hit, 16), good: air.small(T.fly_good, 26), fail: air.small([T.squeeze_again[2], ...T.fly_hit], 3, true), early: air.small(T.squeeze_again, 3, true) };
   const { small } = W;
   const all = {
-    idle: () => small.idle(),
+    idle: () => talkative() && small.idle(),
     near: () => talkative() && small.near(),
     good: () => talkative() && small.good(),
-    hit: () => small.hit(),
+    hit: () => talkative() && small.hit(),
     fail: () => (o.from === 'gate' ? small.early() : small.fail()),
     ...says,
   };

@@ -148,12 +148,12 @@ function shaft(b) {
   b.wall({ at: [HOIST.at[0] - 0.3, y, HOIST.at[2]], size: [0.7, SHAFT.h, 1.7], see: true, shot: false, noBake: true });
   D.roundRack(b, { at: [8.6, y, z[1] - 0.02], ry: S, w: 1.7, rows: 2 });
   crate(b, { at: [6.7, y, 15.7], ry: 0.3, size: [0.8, 0.7, 0.8], label: 'LIDS' });
-  crate(b, { at: [6.5, y, 9.9], ry: -0.2, size: [0.9, 0.8, 0.9], label: 'CHAIN' });
-  crate(b, { at: [7.4, y, 9.8], ry: 0.4, size: [0.6, 0.5, 0.6] });
+  crate(b, { at: [6.4, y, 9.6], ry: -0.2, size: [0.9, 0.8, 0.9], label: 'CHAIN' });
+  crate(b, { at: [7.3, y, 9.4], ry: 0.4, size: [0.6, 0.5, 0.6] });
   // under the gallery, where the work is done; and how the gun-house can be heard down here
   D.toolWall(b, { at: [x[0] + 0.02, y + 1.0, 11.7], ry: W, w: 2.2, h: 1.4, gone: [5] });
   D.toolChest(b, { at: [x[0] + 0.5, y, 13.7], ry: W, open: 1 });
-  D.cableReel(b, { at: [9.7, y, 8.5], ry: 0.2 });
+  D.cableReel(b, { at: [10.3, y, 8.5], ry: 0.2 });
   D.speakingTubes(b, { at: [x[0] + 0.02, 0, 15.2], ry: W, n: 2, top: 3.2, labels: ['GUN', 'MESS'] });
   sign(b, 'IF IT STOPS, SHOUT.', { at: [x[1] - 0.02, y + 2.5, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
   sign(b, 'IF IT STARTS, SHOUT.', { at: [x[1] - 0.02, y + 2.2, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
@@ -192,6 +192,7 @@ function marks(L, foot) {
   m('shaftdoor', 2.7, 0, SHAFT.door, E);
   m('gallery', 4.9, 0, SHAFT.door, E);
   m('locker', BAY.at[0], 0, BAY.at[2] - 1.0, S);
+  m('landing', 4.5, LANDING.y, 8.2, E);
   m('floor', 7.8, SHAFT.y, 12.2, E);
   m('lever', STAND.at[0] - 0.75, SHAFT.y, STAND.at[2], E);
   m('tea', -0.55, 0, 10.9, W);
@@ -214,14 +215,23 @@ function marks(L, foot) {
 /** Round the cradle, and where the rest of them fall. */
 function ticks(m) {
   const { y } = SHAFT;
-  m('tick1', 9.3, y, 11.3, W);
-  m('tick2', 9.0, y, 12.2, W);
-  m('tick3', 9.3, y, 13.1, W);
-  m('tick4', 9.6, y, 10.7, W);
-  m('tick5', 8.6, y, 12.8, W);
-  m('drop1', 7.0, y, 11.4, W);
-  m('drop2', 8.0, y, 13.9, W);
-  m('drop3', 6.6, y, 13.4, W);
-  m('drop4', 8.6, y, 10.2, W);
-  m('drop5', 4.8, 0, 13.0, 0);
+  m('tick1', 9.6, y, 11.3, W);
+  m('tick2', 9.3, y, 12.2, W);
+  m('tick3', 9.6, y, 13.1, W);
+  m('tick4', 9.9, y, 10.7, W);
+  m('tick5', 8.9, y, 12.8, W);
+  // behind whoever is on the stairs
+  m('behind1', 4.9, 0, 13.4, 0);
+  m('behind2', 5.2, 0, 14.6, 0);
+  m('behind3', 7.4, y, 11.6, W);
+  // all round whoever is on the floor
+  m('drop1', 7.0, y, 13.6, W);
+  m('drop2', 8.2, y, 14.4, W);
+  m('drop3', 6.4, y, 11.0, E);
+  m('drop4', 9.4, y, 10.2, W);
+  m('drop5', 7.8, y, 10.6, W);
+  // out of the works
+  m('hole1', 9.9, y, 11.6, W);
+  m('hole2', 9.9, y, 12.8, W);
+  m('hole3', 9.7, y, 13.6, W);
 }

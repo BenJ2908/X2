@@ -29,8 +29,16 @@ export function build(b, L) {
     live: true, playable: true, from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
   }); // prettier-ignore
   b.inCell('bridge', () => polished(b, () => lived(b, W)));
+  clearShelf(b);
   breachPoint(b, L, 'pod', { cell: 'bridge', at: POD.at, ry: POD.ry });
   marks(L, W.F);
+}
+
+/** The pipe shelf over the way in goes with the wall when the pod comes through, and a Damper on the sill of the pod is taller than it. */
+function clearShelf(b) {
+  const [x, y, z] = POD.at;
+  const inWay = (c) => c.type === 'box' && c.c[0] > x && c.c[0] < x + 2 && c.c[1] > y + 2 && c.c[1] < y + 3.2 && Math.abs(c.c[2] - z) < 4;
+  for (let i = b.colliders.length - 1; i >= 0; i--) if (inWay(b.colliders[i])) b.colliders.splice(i, 1);
 }
 
 // ---- the lift ------------------------------------------------------------------------------------------------------------

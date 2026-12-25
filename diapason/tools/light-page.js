@@ -1,5 +1,6 @@
 // The half of tools/light.mjs that runs in the page: catches what a level hands to the baker, and writes the answer down.
-import { AIM, BELL, DARK, FORMAT, LEAN, STEP, TINT, gist } from '../src/gfx/light.js';
+import { work } from '../src/gfx/bake.js';
+import { AIM, BELL, DARK, FORMAT, LEAN, STEP, TINT, gist, lightName } from '../src/gfx/light.js';
 
 const code = (m) => (m <= DARK ? 0 : Math.min(255, 1 + Math.round(Math.log(m / DARK) / STEP)));
 const clamp = (v, k) => Math.max(-k, Math.min(k, v));
@@ -91,4 +92,61 @@ export function text(u8) {
   let s = '';
   for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
   return btoa(s);
+}
+
+/**
+ * One deck after another, built only as far as the moment when the lamps are hung.
+ *   ways(wanted)        [{ id, beat, save, visiting }], everything players can come to, or every version of the decks named
+ *   build(way)       -> { name, gist, lamps } or { error }
+ *   bake(luck, note) -> the last one's light as text, from so many bakes
+ */
+export class Lamps {
+  constructor(G) {
+    this.G = G;
+    G.manual = G.engine.blind = true;
+    G.engine.mats.gen.size = 64;
+  }
+  ways(wanted) {
+    const out = [];
+    for (const [id, to] of Object.entries(this.G.levels)) {
+      if (wanted.length ? !wanted.includes(id) : to.soon) continue;
+      delete to.soon;
+      for (const way of to.ways?.() || [{}]) out.push({ id, ...way });
+    }
+    return out;
+  }
+  async build({ id, beat = null, save, visiting = false }) {
+    const { G } = this;
+    const kept = JSON.stringify(G.save.data);
+    const r = {};
+    const STOP = new Error('that is all that was wanted');
+    Object.assign(G.save.data, save);
+    G.menus.visiting = visiting;
+    globalThis.keptBakes = {
+      afresh: true,
+      find: async (job) => {
+        this.job = job;
+        const part = G.levels[id].part?.(beat, G) ?? null;
+        Object.assign(r, { name: lightName(id, part, G.engine.tier), gist: gist(job), lamps: job.lights.length });
+        throw STOP;
+      },
+      keep() {},
+    };
+    try {
+      await G.goto(id, beat);
+      r.error ||= 'it never hung its lamps';
+    } catch (e) {
+      if (e !== STOP) r.error = String(e?.stack || e).slice(0, 400);
+    }
+    G.next?.dispose();
+    G._leave();
+    G.save.data = JSON.parse(kept);
+    G.menus.visiting = false;
+    return r;
+  }
+  async bake(luck, note) {
+    const sum = new Average(this.job);
+    for (let i = 0; i < luck; i++) sum.add(await work({ ...this.job, luck: i }));
+    return text(sum.bytes(note));
+  }
 }

@@ -9,7 +9,7 @@ import { tonight, upTo } from './tonight.js';
 const HALF = Math.PI / 2;
 const KINDS = { HONE: 'barber', BOOTS: 'boots', 'FORKS & UMBRELLAS': 'umbrellas', POST: 'post', HATS: 'hats', BUNS: 'buns' };
 /** How bright the lamps are, by Watches finished. The admin office is saving something, and will not say what for. */
-const DIM = [1, 1, 1, 0.94, 0.9, 0.92, 0.74, 0.7];
+const DIM = [1, 1, 1, 0.94, 0.9, 0.92, 0.78, 0.76];
 const FLAGS = [0, 0, 0, 1, 2, 5, 6, 6];
 
 export function place(b, L) {

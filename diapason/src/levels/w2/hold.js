@@ -19,6 +19,7 @@ export const hold = {
     S.alert('red');
     S.music('fight');
     supplies(S);
+    keep(S, L, W);
     const siege = (W.siege = new Siege(S, L, W));
     const goal = cranks(S, L, W, siege);
     S.talk(T.hold);
@@ -28,11 +29,12 @@ export const hold = {
       await siege.queue();
       if (W.home[0] || siege.pulled) return;
       siege.extend();
-      siege.gallery((n) => [['hush', 'hush'], ['hush', 'stopper'], ['hush', 'hush', 'hush'], ['hush', 'stopper']][n], 15);
+      siege.gallery((n) => [['hush', 'hush'], ['hush', 'stopper'], ['hush', 'hush'], ['hush', 'stopper']][n % 4], 20);
     });
-    S.wait(24).then(() => siege.rails((n) => [3, 3, 4, 4, 5][n], 16));
+    S.wait(24).then(() => siege.rails((n) => [2, 3, 3][n % 3], 20));
     await goal;
     siege.stop();
+    L.w2kept = null;
     await S.wait(1.5);
     await S.clear(['ramp', 'gallery', 'rails'], { left: 1, text: 'Clear the deck.' });
     S.done();
@@ -50,8 +52,8 @@ export const hold = {
 const M = ['muffler'];
 /** What comes down the ramp: three waves over and over, heavier once a shutter is home. */
 const RAMP = [
-  [['hush', 'hush', 'hush'], ['hush', 'hush', 'stopper'], ['hush', 'hush', 'hush', 'hush']],
-  [[M, 'hush', 'hush'], ['hush', 'hush', 'stopper', 'hush'], [M, 'hush', 'hush', 'hush']],
+  [['hush', 'hush', 'hush'], ['hush', 'hush', 'stopper'], ['hush', 'hush', 'hush']],
+  [[M, 'hush'], ['hush', 'hush', 'stopper'], [M, 'hush', 'hush']],
 ];
 
 /** Wicks's idea of a well-stocked fight. */
@@ -73,16 +75,9 @@ function cranks(S, L, W, siege) {
   let last = -1;
   const left = () => CRANKS.map((c, i) => i).filter((i) => !W.home[i] && !(i === 1 && W.stuck));
   W.onCrank = (i, k, s) => {
-    if (i === 1 && k > STUCK) {
-      W.stuck = true;
-      W.wheels[1].use.off = true;
-      s.crank(STUCK);
-      S.sound('breach_drag', { x: 0, y: 6, z: -50 }, { vol: 1, range: 90 });
-      S.shake(0.15);
-      S.talk(T.hold_stuck);
-      return;
-    }
+    if (W.stuck && i === 1) return;
     s.crank(k);
+    if (i === 1 && k > 0.2) return runaway(S, W);
     last = i;
     if (i === 0 && k > 0.42) siege.pull();
   };
@@ -112,13 +107,53 @@ function cranks(S, L, W, siege) {
     W.wheels[i].use.off = false;
     G.hud.marker(`crank${i}`, () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== W.wheels[i].use.pos ? { ...W.wheels[i].use.pos, y: 1.9 } : null), { label: NAMES[i], minor: true });
   }
-  S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 0.6, note: '0 of 3' });
+  S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 0.6, note: `${siege.shut} of 3` });
   S.nag(T.hold_idle, 30);
   S.hint('{use} Hold to turn a crank. It stays where you leave it.', 9);
   return S.until(() => W.home[0] && W.home[2]).then(() => {
     for (let i = 0; i < 3; i++) G.hud.marker(`crank${i}`, null);
     for (const w of W.wheels) w.use.off = true;
     W.onCrank = W.onHome = null;
+  });
+}
+
+/** Shutter Two gets away from you, and there is something in the way. */
+async function runaway(S, W) {
+  W.stuck = true;
+  const w = W.wheels[1];
+  w.use.off = true;
+  S.sound('crane_drop', { x: 0, y: 14, z: -49 }, { vol: 0.7, range: 90, rate: 1.4 });
+  const t0 = S.time;
+  await S.until(() => {
+    const t = Math.min(1, (S.time - t0) / 0.75);
+    const k = 0.2 + (STUCK - 0.2) * t * t;
+    W.shutters[1].crank(k);
+    w.reset(k);
+    w.use.off = true;
+    return t >= 1;
+  });
+  const at = { x: 0, y: 6, z: -49 };
+  S.sound('impact_felt', at, { vol: 1, range: 120, rate: 0.5 });
+  S.sound('breach_drag', at, { vol: 1, range: 90 });
+  S.G.fx?.burst?.('dust', { x: 0, y: 6, z: -48.6 }, { r: 3 });
+  W.whale.nod.v += 1.1;
+  S.shake(0.2);
+  S.talk(T.hold_stuck);
+}
+
+/** What you have shut stays shut, even if you do not stay up. */
+function keep(S, L, W) {
+  for (const i of [0, 2]) {
+    if (!L.w2kept?.[i]) continue;
+    W.shutters[i].put(0, 0);
+    W.home[i] = true;
+    W.wheels[i].reset(1);
+    W.wheels[i].use.off = W.wheels[i].done = true;
+  }
+  L.w2kept = null;
+  const off = S.G.events.on('state', (e) => {
+    if (e.now === 'dead' && !S.dead) L.w2kept = W.home.slice();
+    if (S.dead || e.now === 'dead') off();
   });
 }
 

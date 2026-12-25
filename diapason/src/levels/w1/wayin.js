@@ -83,7 +83,7 @@ export const tram = {
     await S.wait(0.5);
     S.sound('tram_bell', { x: TX, y: F + 2, z: TZ }, { vol: 0.5 });
     W.tram.doors.to(1);
-    S.sound('door', { x: TX + 1.4, y: F + 1, z: TZ });
+    S.sound('tram_doors', { x: TX + 1.4, y: F + 1, z: TZ });
     S.talk(T.tram_doors);
     S.objective('Get off at the Yoke.', 'alight', { up: 1.4 });
     S.nag(T.tram_idle, 14);

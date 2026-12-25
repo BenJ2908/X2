@@ -5,7 +5,7 @@
 // Station frame (S): one unit is a hundred metres, tines run along -z either side of x = 0, y is up. Each view
 // says where in S the level's origin sits and which way the level faces; levels never need to think in S.
 import * as THREE from 'three';
-import { makeDome, skyDir, SUN } from './backdrop/sky.js';
+import { makeDome, skyDir, SUN, mood as shared } from './backdrop/sky.js';
 import { cityUniforms, DISTRICTS } from './backdrop/citymat.js';
 import { makeStation } from './backdrop/station.js';
 import { SunShadow } from './backdrop/shade.js';
@@ -22,6 +22,7 @@ const v3 = (a) => new THREE.Vector3(...a);
 // at: level origin in S. up, forward: level +y and -z in S. len: how long the tines are drawn (60 km is 600;
 // views down the Gap foreshorten them so the tips frame the moon). near: nearest thing drawn, in units. A view only draws what can
 // be seen from within `room` units of its origin, or of the tram's way: say roam: true if a camera is to go anywhere else.
+// mood: [r, g, b, how far], the colour the shadows of the cloud turn to at this hour (backdrop/sky.js).
 const BELOW = { dir: skyDir(0, -52), size: 0.52, pole: [0.16, 0.8, 0.58] };
 const VIEWS = {
   sky: { at: [0, 0, 0], station: false },
@@ -98,7 +99,9 @@ export function makeBackdrop(G, L, o = {}) {
   const q = new THREE.Quaternion();
   const one = new THREE.Vector3(1, 1, 1);
   const size = new THREE.Vector2();
+  const mood = new THREE.Vector4(...(V.mood || [1, 1, 1, 0]));
   scene.onBeforeRender = (r, _s, cam) => {
+    shared.value.copy(mood);
     const rt = r.getRenderTarget();
     u.uPx.value = (rt ? rt.height : r.getDrawingBufferSize(size).y) / 2;
     p.setFromMatrixPosition(cam.matrixWorld);
@@ -118,6 +121,7 @@ export function makeBackdrop(G, L, o = {}) {
     scale: 0.01,
     origin,
     visible: true,
+    mood, // may be changed at any time
     u,
     station,
     ottava,

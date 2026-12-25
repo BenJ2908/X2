@@ -71,6 +71,15 @@ class Show {
       if (h) this.loops.push({ h, level });
     });
   }
+  /** What the building itself sounds like from here on, and the score gets out of its way. */
+  hush(t, what, sec) {
+    this.at(t, () => {
+      if (this.o.sound === false) return;
+      this.G.audio?.ambience?.(what, sec);
+      if (what === 'silence') this.G.music?.set?.('silence', { now: true });
+      this.hushed = true;
+    });
+  }
   look(t, stand, sec) {
     this.at(t, () => this.eyes?.stand(stand, sec));
   }
@@ -128,11 +137,12 @@ class Show {
       bd.scene.add(this.rock.group);
     }
     const rock = bd?.rock || this.rock;
-    this.say(3, 'strike_note', 0.85, 0.62);
-    this.say(3, 'door_heavy', 0.32, 0.5);
+    this.say(3, 'proving_note', 1);
+    this.say(1.4, 'hammer_swing', 0.55);
     // it climbs up through the floor until the glass sings
     this.hum(4, 'string_hum', (t) => ({ vol: 0.42 * hump(t, 4, 20, 28, 35), rate: 0.5 * Math.pow(2, 2.1 * ramp(t, 5, 25)) }));
-    this.say(19, 'glass_note', 0.12, 0.5, -0.5);
+    this.say(16.4, 'rock_break', 1);
+    this.say(18.6, 'glass_answer', 0.6);
     this.say(22, 'glass_note', 0.2, 0.75, 0.5);
     this.say(24.6, 'glass_note', 0.3, 1, 0);
     this.let(4.4, 'left');
@@ -157,11 +167,11 @@ class Show {
   strike() {
     const { bd } = this;
     if (bd) this.moon = this.desk?.moon || (this.mine = new Moon(this.G, this.L));
-    this.say(1.9, 'strike_note', 1, 0.5);
-    this.say(1.9, 'door_heavy', 0.6, 0.4);
+    this.say(1.9, 'strike_note', 1);
+    this.say(0.3, 'hammer_swing', 1);
     this.hum(2.4, 'string_hum', (t) => ({ vol: 0.55 * hump(t, 2.4, 11, 20, 27), rate: 0.5 * Math.pow(2, 2.6 * ramp(t, 3, 19)) }));
-    this.say(9, 'glass_note', 0.25, 0.5, -0.4);
-    this.say(11.5, 'glass_note', 0.35, 0.75, 0.4);
+    this.say(8.6, 'glass_answer', 1);
+    this.say(21.2, 'moon_break', 1);
     // what is left when it has gone: the same hum as always
     this.hum(33, 'string_hum', (t) => ({ vol: 0.1 * ease(t, 33, 39), rate: 0.5 }));
     this.look(0.3, 'window', 3.4);
@@ -191,11 +201,10 @@ class Show {
   // ---- the ending in which it is stopped -------------------------------------------------------------------------------------
   mute() {
     const { bd } = this;
-    this.say(0.05, 'door_heavy', 1, 0.42);
-    this.say(0.05, 'ring_dull', 0.9, 0.32);
-    this.say(0.12, 'bell_plate', 0.5, 0.3);
-    this.hum(0.1, 'string_hum', (t) => ({ vol: 0.75 * hump(t, 0, 0.25, 3.5, 11.5), rate: 1.1 * Math.pow(2, -2.5 * Math.pow(ramp(t, 0.3, 11), 0.8)) }));
-    this.say(0.6, 'power_down', 0.5, 0.5);
+    this.say(0.4, 'fork_stop', 1);
+    this.say(1, 'lamps_fail', 1.2);
+    this.hush(0.4, 'silence', 0.6); // the station's own hum goes into fork_stop, and is stopped in it
+    this.hush(14.6, { vent: 0.5, murmur: 0.3, wires: 0.4 }, 9); // everything comes back but that
     this.look(0.9, 'window', 2.6);
     this.look(8, 'whole', 7);
     this.let(1.3);
@@ -229,6 +238,7 @@ class Show {
     const { bd } = this;
     if (bd) this.moon = this.desk?.moon || (this.mine = new Moon(this.G, this.L));
     this.say(0.3, 'tines_still', 0.9);
+    this.hush(0.3, { gap: 0.4, wires: 0.3 }, 7);
     this.look(1.4, 'window', 4.5);
     this.let(1.6);
     this.look(11, 'moon', 9);
@@ -254,6 +264,7 @@ class Show {
     this.room.dispose();
     // what has been done stays done; only something broken off in the middle is put back
     if (this.k < 0.97) outsideAsBefore(this.L);
+    if (this.k < 0.97 && this.hushed) this.G.audio?.ambience?.(null);
     if (this.rock) {
       this.bd.scene.remove(this.rock.group);
       this.rock.dispose?.();

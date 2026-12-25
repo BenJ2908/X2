@@ -16,9 +16,9 @@ const HOLE = [WELL.x0, WELL.z0, WELL.x1, WELL.z1];
 export function build(b, L) {
   const p = new Plan(b, L);
   p.room('deck', {
-    ...DECK, style: 'hangar', lamp: 215, reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6], number: false,
+    ...DECK, style: 'hangar', lamp: 245, reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6], number: false,
   }); // prettier-ignore
-  p.room('stores', { ...STORES, style: 'hangar', lamp: 4.4, reverb: 'room', ambience: 'hangar', label: 'Stores' });
+  p.room('stores', { ...STORES, style: 'hangar', lamp: 6, reverb: 'room', ambience: 'hangar', label: 'Stores' });
   p.link('deck', 'stores', { at: DOOR, w: 3.4, h: 2.8 });
   // the rest of the deck, as far as anybody here needs it: two doors, and whoever comes through them
   for (const [id, at, x] of [['way-w', -11, [-31, -24.4]], ['way-e', -16, [24.4, 31]]]) {
@@ -292,7 +292,7 @@ function marks(L) {
   m('bridge-east', GALLERY.x + 1.1, UP, CROSS, Q);
   m('way-w', -28, 0, -11, -Q);
   m('way-e', 28, 0, -16, Q);
-  m('intake', WRECK.x - 4.2, INTAKE.y, WRECK.z + 2.6, -0.9);
+  m('intake', WRECK.x - 7.3, INTAKE.y, WRECK.z + 2.1, -0.86);
   m('ledge', (INTAKE.x[0] + INTAKE.x[1]) / 2, LEDGE.y, INTAKE.z[0] + 2, 0);
   L.zone('deck', [DECK.x[0], -1, DECK.z[0], DECK.x[1], DECK.h, DECK.z[1]]);
 }

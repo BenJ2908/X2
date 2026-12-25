@@ -15,7 +15,9 @@ export const rounds = {
     S.music('silence');
     W.hands_off = true;
     S.objective('Go in.', 'in', { sound: false });
+    W.wind.dim(0.3); // the window first, and then the room round it, as your eyes get used to the idea
     S.door('bridge-door').force(true);
+    W.wind.dim(1, 7);
     S.sound('door_heavy', L.marks.get('in'), { vol: 0.7 });
     await S.until(() => P.pos.z < 25.4);
     S.done();

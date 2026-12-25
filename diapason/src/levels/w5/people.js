@@ -11,8 +11,16 @@ import { Organist } from './manuals.js';
 const PI = Math.PI;
 const chair = (i, turn = 0) => {
   const [a, r, tier] = CHAIRS[i];
-  return on(a, r, tier, turn);
+  return Object.assign(on(a, r, tier, turn), { chair: i });
 };
+/** Next to where somebody sits, and in under the edge of the desk. */
+const beside = (p, s = 0.62, f = 0.34) => ({
+  x: p.x + Math.cos(p.yaw) * s - Math.sin(p.yaw) * f,
+  y: p.y,
+  z: p.z - Math.sin(p.yaw) * s - Math.cos(p.yaw) * f,
+  yaw: p.yaw,
+});
+const NEVER = ['ambry', 'cobb', 'lightowler']; // some people do not get down on floors
 
 /** id, what they look like, where, and the rest for S.npc(). `rest`: what they do while he plays. */
 const STAFF = [
@@ -137,19 +145,30 @@ export class People {
   /** Anyone who isn't armed, on the floor, please. */
   duck() {
     for (const [id, n] of this.all) {
-      if (['ambry', 'cobb', 'lightowler'].includes(id) || n.gone) continue;
+      if (NEVER.includes(id) || n.gone) continue;
       n.o.glance = false;
-      n.route = null;
-      n.set(id === 'relief' ? 'sleep' : 'hide', {});
+      const p = n.was.at;
+      if (id === 'relief') continue; // on at four
+      n.set('hide', p.chair === undefined ? { at: n.pos.clone(), route: null } : { at: beside(p) });
     }
   }
-  /** Up again, and nobody remarks on it. */
+  /** Up again, one after another. Each picks up a chair, and nobody remarks on it. */
   up() {
     this.mouth(false);
+    let wait = 0.8;
     for (const [id, n] of this.all) {
-      if (['ambry', 'cobb', 'lightowler'].includes(id) || n.gone) continue;
-      n.o.glance = id === 'relief' ? false : undefined;
-      this.back(id);
+      if (NEVER.includes(id) || id === 'relief' || n.gone) continue;
+      n.o.glance = undefined;
+      const { chair: c } = n.was.at;
+      if (c === undefined) {
+        this.back(id);
+        continue;
+      }
+      n.set('idle', {});
+      this.S.wait((wait += 0.55)).then(() => {
+        this.W.chairs.raise(c);
+        this.S.wait(0.9).then(() => this.back(id));
+      });
     }
   }
   /** Talking, all of them, as hard as they can, and nothing comes out. */
@@ -164,7 +183,7 @@ export class People {
     let i = 0;
     for (const n of this.all.values()) {
       i++;
-      if (this.shouting && !n.down) n.talking = Math.sin(this.S.time * (1.9 + (i % 5) * 0.23) + i * 2.1) > -0.35;
+      if (this.shouting && !n.down && n !== this.ambry && n.chore !== 'sleep') n.talking = Math.sin(this.S.time * (1.9 + (i % 5) * 0.23) + i * 2.1) > -0.35;
       // they stand up straight, whichever way up the floor is
       const r = n.body?.root;
       if (!r || !trim) continue;
@@ -189,36 +208,37 @@ export class Chairs extends Live {
     this.list = CHAIRS.map(([a, r, tier, turn]) => {
       const p = on(a, r, tier, turn);
       const away = 0.5 + rnd() * 0.6;
-      const side = rnd() * 1.6 - 0.8;
-      const dir = a + side;
+      const dir = a + rnd() * 1.6 - 0.8;
       return {
-        p, side: rnd() > 0.5 ? 1 : -1, back: rnd() > 0.4, late: rnd() * 0.5, spin: (rnd() - 0.5) * 2.4,
+        p, side: rnd() > 0.5 ? 1 : -1, back: rnd() > 0.4, late: 0.2 + rnd() * 0.6, spin: (rnd() - 0.5) * 2.4, k: 0, goal: 0, wait: 0,
         to: [p.x + Math.sin(dir) * away, p.y, p.z + Math.cos(dir) * away],
       }; // prettier-ignore
     });
-    this.k = 0;
-    this.want = 0;
-    this.write(0);
+    this.write();
   }
-  /** at once: for a restart after it has happened. */
+  /** Over they go. now: at once, for a restart after it has happened. */
   knock(now = false) {
-    this.want = 1;
-    if (now) this.k = 1.6;
-    else for (const c of this.list) this.S.wait(c.late + 0.3).then(() => this.S.sound('impact_wood', c.p, { vol: 0.8, rate: 0.8, range: 30 }));
-    this.write(this.k);
+    for (const c of this.list) Object.assign(c, { goal: 1, wait: now ? 0 : c.late, k: now ? 1 : c.k });
+    this.write();
   }
-  pickUp() {
-    this.want = this.k = 0;
-    this.write(0);
+  raise(i) {
+    this.list[i].goal = 0;
   }
   move(dt) {
-    if (!this.want || this.k >= 1.6) return;
-    this.k += dt;
-    this.write(this.k);
+    let moved = false;
+    for (const c of this.list) {
+      if (c.k === c.goal || (c.wait -= dt) > 0) continue;
+      const was = c.k;
+      c.k = clamp(c.k + (c.goal ? dt / 0.45 : -dt / 0.8));
+      moved = true;
+      if (was < 0.9 && c.k >= 0.9) this.S.sound('impact_wood', c.p, { vol: 0.8, rate: 0.8, range: 30 });
+      if (was > 0.1 && c.k <= 0.1) this.S.sound('footlocker', c.p, { vol: 0.25, rate: 1.3, range: 18 });
+    }
+    if (moved) this.write();
   }
-  write(t) {
+  write() {
     this.list.forEach((c, i) => {
-      const k = smooth(clamp((t - c.late) / 0.45));
+      const k = smooth(c.k);
       _e.set(c.back ? k * 1.52 : 0, c.p.yaw + PI + c.spin * k, c.back ? 0 : c.side * k * 1.5, 'YXZ');
       const y = c.p.y + Math.sin(k * PI) * 0.16 + k * (c.back ? 0.21 : 0.19);
       _p.set(c.p.x + (c.to[0] - c.p.x) * k, y, c.p.z + (c.to[2] - c.p.z) * k);

@@ -52,6 +52,7 @@ export async function serve(port = 0) {
       try {
         let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
         if (p.endsWith('/')) p += 'index.html';
+        if (p.startsWith('/tools/light/')) p = p.slice(6); // the test pages lie one folder down from the game's own
         const old = /^\/kept\/([0-9a-f]{40})$/.exec(p);
         if (old) return await kept(req, res, old[1]);
         // the tools themselves, and what they import, are not part of a packed copy

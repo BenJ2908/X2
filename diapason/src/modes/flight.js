@@ -23,6 +23,9 @@
 //   hold      true: leave the screen covered at the end (dust between stretches, black inside the intake) for the level to open
 //             with S.fade(0, sec). Give this to a flight that is followed by another one: a course cut up with from and to, a
 //             beat for each part, then looks like one flight and can be saved in the middle
+//   stay      true, together with hold: another part of the same flight follows at once. The picture then goes on, cockpit, dust
+//             and all, until that one takes over, so that nothing at all shows where a beat ends (see src/levels/w7/air.js)
+//   rack      how many clappers the boat carries: 3
 //   outside   true: begin with the outside view (the player can change it: {melee}, or Y on a pad)
 //   count     { couplers, kept, lost }: how many of each there were before this flight began, for a course flown in pieces
 //   onEvent   (name, info) => …       said once for everything worth a line. The mode says nothing itself. Names:
@@ -40,7 +43,8 @@
 //     tram { pos }  card {}           the old number nine is near; the tone card is aboard
 //     chase {}  overshoot { n }  twice {}  choice { who }  saved {}  left {}                       Captain Stroud
 //     quarry {}  lined { who }  shot {}  spared {}                                                 Obuya
-//               Return a promise from 'quarry' and he does not come into the middle of the glass before it is kept.
+//               Return a promise from 'chase' or 'twice' and Stroud can only be tricked once it is kept: she does not make
+//               mistakes while she is speaking. The same from 'quarry': he does not come into the middle of the glass before.
 //               Return nothing from 'lined' and the player answers by firing within nine seconds, or by not firing. Return a
 //               promise of 'shoot' or 'spare' to ask the question out loud: while it is open his ship cannot be hurt, and
 //               after 'shoot' the player still has to pull the trigger, within seven seconds, or he is away all the same.
@@ -200,7 +204,7 @@ class Flight {
   /** Stretches that have been flown before are full of holes: put up new ones. The old ones come down when the new part begins:
    * one of them may still be on the screen, and the shaders stay warm that way. */
   async renew(o) {
-    const old = [...new Set(this._wanted(o).map((w) => w.leg))].filter((l) => l.used);
+    const old = [...new Set(this._wanted(o).filter((w) => w.q.inst.flown).map((w) => w.leg))];
     if (!old.length) return;
     for (const l of old) this.legs[this.legs.indexOf(l)] = new Leg(this, l.plan);
     this.spent.push(...old);
@@ -284,6 +288,7 @@ class Flight {
     const start = () => {
       from?.q.inst.leave();
       this.n = n;
+      to.q.inst.flown = true;
       this.tries = 0;
       this.mercy *= 0.4;
       this.stats.checkpoints++;
@@ -309,7 +314,6 @@ class Flight {
   _show(leg) {
     this.leg?.show(false);
     this.leg = leg;
-    leg.used = true;
     leg.show(true);
     this.solids = leg.solids;
   }

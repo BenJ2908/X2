@@ -133,7 +133,10 @@ export class TitleScene {
     const along = (s, out) => out.fromArray(bd.station.ride.at(s));
     const v = t % TRAM.every;
     const total = bd.station.ride.total;
-    if (v < this.v || this.v === undefined) this.at = this.s - TRAM.behind / total; // sets off from just behind you
+    if (v < this.v || this.v === undefined) {
+      this.at = this.s - TRAM.behind / total; // sets off from just behind you
+      this.G.audio?.play?.('tram_far');
+    }
     this.v = v;
     // overtakes at a walking pace, whichever way the camera happens to be drifting, and never goes backwards
     const drift = dt > 0 && this.wasS !== undefined ? ((this.s - this.wasS) * total) / dt : 0;

@@ -159,8 +159,8 @@ export default {
       for (let i = 0; i < Math.ceil(n / T); i++) {
         const at = i * T;
         const g = i % 2 ? 0.86 : 1;
-        p.noise({ color: 'brown', at, a: 0.05, d: 0.2, lp: 300, g: 1.3 * g });
-        p.noise({ color: 'pink', at: at + 0.02, a: 0.05, d: 0.16, bp: [380, 900, 420], glide: 0.2, q: 1, g: 0.9 * g });
+        p.noise({ color: 'brown', at, a: 0.05, d: 0.2, lp: 300, g: 1.05 * g });
+        p.noise({ color: 'pink', at: at + 0.02, a: 0.05, d: 0.16, bp: [420, 980, 460], glide: 0.2, q: 0.9, g: 1.45 * g });
         p.tone([92, 55], { at, a: 0.03, d: 0.2, glide: 0.12, g: 0.8 * g });
       }
       p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: 260, q: 0.6, g: 0.2 });

@@ -36,7 +36,7 @@ export async function tour(S, L) {
       cone: 0.3,
       async fn() {
         await S.fade(1, 0.35);
-        S.sound('door_open');
+        S.sound('door');
         G.player.spawn(L.marks.get(to));
         S.fade(0, 0.5);
       },

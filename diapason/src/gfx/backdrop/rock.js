@@ -309,7 +309,7 @@ export function makeRock(G, o = {}) {
   const group = new THREE.Group();
   group.name = 'proving target';
   group.position.fromArray(o.at || [0, 0.6, -400]);
-  const shared = { tSky: u.tSky, uFogLod: u.uFogLod, uFog: u.uFog, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uTime: u.uTime,
+  const shared = { tSky: u.tSky, uMood: u.uMood, uFogLod: u.uFogLod, uFog: u.uFog, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uTime: u.uTime,
     tN: { value: dustVolume() } };
   const pits = BITES.map(([d, w]) => new THREE.Vector4(...d, w * 0.92));
   for (let i = 0; i < 16; i++) pits.push(new THREE.Vector4(...unit(add(spread(16, i), [rng() - 0.5, rng() - 0.5, rng() - 0.5], 0.7)),

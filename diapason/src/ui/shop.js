@@ -61,7 +61,11 @@ function shopScreen(S, M, done, o) {
       const n = Math.min(3, d.up[id] | 0);
       const t = U.tiers[n];
       const yes = have.has(id);
-      e.querySelector('small').textContent = !yes ? 'You have not been given one of these yet.' : t ? `${t.name}. ${t.line}` : 'All there is. You have it.';
+      e.querySelector('small').textContent = !yes
+        ? 'You have not been given one of these yet.'
+        : t
+          ? `${t.name}. ${t.line}`
+          : 'All there is. You have it.';
       const pips = e.querySelector('.ct-pips');
       pips.setAttribute('aria-label', `${n} of 3 fitted`);
       [...pips.children].forEach((p, i) => p.classList.toggle('on', i < n));

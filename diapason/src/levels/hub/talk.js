@@ -50,7 +50,8 @@ function speaker(S, L, npc, who, o = {}) {
 export function overheard(S, L, key, people, lines, o = {}) {
   if (!lines || L.heard.has(key)) return;
   const P = S.G.player;
-  const near = () => people.some((q) => Math.hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z) < (o.near || 6.5)) && Math.abs(P.pos.y - people[0].pos.y) < 2.5;
+  const near = () =>
+    people.some((q) => Math.hypot(q.pos.x - P.pos.x, q.pos.z - P.pos.z) < (o.near || 6.5)) && Math.abs(P.pos.y - people[0].pos.y) < 2.5;
   (async () => {
     await S.until(() => !S.G.talk.now && !S.G.talk.choice && near());
     L.heard.add(key);
@@ -79,12 +80,25 @@ export function company(S, L) {
   // ---- Pell, always
   put('pell', PELL, { do: 'work', low: false, height: 1.05 });
   if (hidden && n === 6) downstairs(S, L, C);
-  else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => postcard(S, L), later: 'See what fell off the trolley' });
+  else
+    speaker(S, L, C.pell, 'pell', {
+      ifs: [
+        ['pell_if_deaths', falls > 2],
+        ['pell_if_perfect', falls === 0 && n > 0],
+      ],
+      after: () => postcard(S, L),
+      later: 'See what fell off the trolley',
+    });
 
   // ---- Dunnock, the same table every night, his back to the window
   const seat = (name, i) => F.tables[name].seats[i];
   put('dunnock', seat('dunnock', 1), { do: 'sit', held: n === 6 && path === 'loyal' ? undefined : 'flask', seat: 0.47 });
-  speaker(S, L, C.dunnock, 'dunnock', { ifs: [['dunnock_if_cards_6', cards >= 6], ['dunnock_if_cards_3', cards >= 3 && cards < 6]] });
+  speaker(S, L, C.dunnock, 'dunnock', {
+    ifs: [
+      ['dunnock_if_cards_6', cards >= 6],
+      ['dunnock_if_cards_3', cards >= 3 && cards < 6],
+    ],
+  });
 
   // ---- Achterberg
   if (!(n === 7 && path === 'loyal')) {
@@ -138,7 +152,12 @@ function stroud(S, L, C, put) {
       near: 8,
       then: () => {
         L.heard.add('card');
-        C.stroud.set('watch', { route: [{ x: 2.2, y: 0, z: -58 }, { x: 1.2, y: 0, z: -12 }] });
+        C.stroud.set('watch', {
+          route: [
+            { x: 2.2, y: 0, z: -58 },
+            { x: 1.2, y: 0, z: -12 },
+          ],
+        });
       },
     });
     return;
@@ -148,7 +167,12 @@ function stroud(S, L, C, put) {
     return;
   }
   const at = n === 6 ? { x: 1.4, y: 0, z: -45.4, yaw: Math.PI } : { x: 2.1, y: 0, z: -31, yaw: Math.PI };
-  put('stroud', at, { do: 'watch', held: 'notebook', route: n === 6 ? undefined : [at, { x: 1.9, y: 0, z: -56 }, { x: -2.2, y: 0, z: -30 }], pause: [16, 26] });
+  put('stroud', at, {
+    do: 'watch',
+    held: 'notebook',
+    route: n === 6 ? undefined : [at, { x: 1.9, y: 0, z: -56 }, { x: -2.2, y: 0, z: -30 }],
+    pause: [16, 26],
+  });
   speaker(S, L, C.stroud, 'stroud');
 }
 
@@ -193,7 +217,7 @@ function nine(S, L, C, put) {
       if (n === 7) {
         S.flag('letter', true);
         S.sound('paper');
-        S.toast?.('An envelope, to somebody\'s gran');
+        S.toast?.("An envelope, to somebody's gran");
       }
     },
   });
@@ -249,9 +273,12 @@ function downstairs(S, L, C) {
   const P = S.G.player;
   C.caesura = S.npc('caesura', F.dry.seat, { do: 'sit', seat: 0.45, alert: 'stay', glance: true });
   const counter = () => {
-    C.pell.setTalk(async () => {
-      await L.shop();
-    }, { reach: 2.8, label: 'See what fell off the trolley' });
+    C.pell.setTalk(
+      async () => {
+        await L.shop();
+      },
+      { reach: 2.8, label: 'See what fell off the trolley' },
+    );
   };
   counter();
   if (L.heard.has('pell')) return;

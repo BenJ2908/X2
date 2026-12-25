@@ -47,8 +47,9 @@ function footlight(b, a, r) {
   b.light({ type: 'spot', at: [x * 0.985, 0.42, z * 0.985], dir: [-x / l, 0.34, -(z + 6.4) / l], angle: 0.72, soft: 0.8, color: 0xfff0dc, power: 20, range: 24, size: 0.25, clear: 0.3 }); // prettier-ignore
 }
 
-/** Daylight, such as it is at ten to six, through blue glass. */
+/** Daylight, such as it is at ten to six, through blue glass. And a lamp of his own for whoever is at the organ. */
 function cold(b) {
+  b.light({ type: 'spot', at: [-6.4, 13.6, 13.6], dir: [-0.24, -0.86, 0.45], angle: 0.36, soft: 0.7, color: 0xffe6c0, power: 210, range: 20, size: 0.3, clear: 0.3 }); // prettier-ignore
   b.light({ type: 'rect', at: [0, 8, -26.2], dir: [0, -0.16, 1], u: [1, 0, 0], w: 32, h: 11, color: COLD, power: 70, range: 60, clear: 0.6 });
   for (const [x, tx, tz] of [[-11, 3, -9], [0, 0, -14], [11, -3, -9]]) { // prettier-ignore
     const d = [tx - x, -12.6, tz + 26.2];

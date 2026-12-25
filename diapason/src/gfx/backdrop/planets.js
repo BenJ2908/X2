@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { clamp, makeRng, smooth } from '../../core/util.js';
 import { dustVolume } from './noise.js';
 import { HASH } from './citymat.js';
-import { SUN, WARP } from './sky.js';
+import { SUN, WARP, MOOD, mood } from './sky.js';
 
 const PATCH_VERT = /* glsl */ `
 uniform vec3 uC, uU, uV; uniform float uExt; varying vec3 vD;
@@ -78,6 +78,7 @@ const OTTAVA = /* glsl */ `
 precision highp float;
 uniform sampler2D tFace, tRing; uniform samplerCube tSky; uniform vec3 uC, uSun, uPole, uE; uniform float uR, uTime, uVeil; varying vec3 vD;
 const float R0 = 1.28, R1 = 2.42;
+${MOOD}
 ${WARP}
 vec4 ring(float r){ float x = (r - R0)/(R1 - R0); return texture2D(tRing, vec2(x, .5))*step(0.0, x)*step(x, 1.0); }
 void main(){
@@ -112,7 +113,7 @@ void main(){
   }
   if (o.a < .002) discard;
   // it stands a little way back in the dust
-  vec3 far = textureLod(tSky, d, 5.6).rgb; float T = 1.0 - uVeil*.34;
+  vec3 far = inMood(textureLod(tSky, d, 5.6).rgb); float T = 1.0 - uVeil*.34;
   o.rgb = mix(far, o.rgb/max(o.a, 1e-4), T)*o.a;
   gl_FragColor = o;
 }`;
@@ -122,6 +123,7 @@ precision highp float; precision highp int; precision highp sampler3D;
 uniform sampler3D tN; uniform samplerCube tSky; uniform vec3 uC, uSun, uPole, uE; uniform float uR, uTime, uScope, uEnd; uniform vec2 uLast;
   varying vec3 vD;
 ${HASH}
+${MOOD}
 ${WARP}
 float sm(float a, float b, float x){ return smoothstep(a, b, x); }
 // Towns on Tacet are laid out in rings, like something dropped in a pond.
@@ -177,7 +179,7 @@ void main(){
   float air = exp(-max(rc - 1.0, 0.0)*30.0)*(1.0 - hit)*(1.0 - sm(.20, .46, uEnd + (w1.a - .5)*.3)), w = .16 + 1.35*pow(.5 + .5*toward, 3.0);
   col = col*a + vec3(.86,.96,.80)*air*w; a = max(a, clamp(air*w, 0.0, 1.0));
   if (a < .003) discard;
-  gl_FragColor = vec4(mix(col, textureLod(tSky, d, 3.0).rgb*a, .10), a);
+  gl_FragColor = vec4(mix(col, inMood(textureLod(tSky, d, 3.0).rgb)*a, .10), a);
 }`;
 
 const frame = (c, pole) => {
@@ -248,6 +250,7 @@ export function makeOttava(G, sky, o = {}) {
     tFace: { value: paintFace(G.engine.renderer, G.engine.tier).texture },
     tRing: { value: rings },
     tSky: sky.u,
+    uMood: mood,
     uC: { value: c },
     uU: { value: u },
     uV: { value: v },
@@ -303,6 +306,7 @@ export function makeTacet(G, sky, o = {}) {
   const un = {
     tN: { value: dustVolume() },
     tSky: sky.u,
+    uMood: mood,
     uC: { value: c },
     uU: { value: u },
     uV: { value: v },

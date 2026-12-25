@@ -152,7 +152,7 @@ class Tuning {
     this._look(this.o.stay ? 0.5 : 1.15);
     this.G.hud.prompt?.(null);
     this.G.touch?.layout?.('turret', { buttons: ['use'] });
-    this.G.audio.need?.(['crank', 'tick', 'tuned', 'string_fray', 'impact_felt', 'string_pluck', 'key_turn', 'lever', 'switch']);
+    this.G.audio.need?.(['crank', 'tick', 'tuned', 'string_fray', 'impact_felt', 'string_pluck', 'key_turn', 'lever', 'switch', 'string_sing', 'strobe_shut', 'louvre', 'pawl_lift', 'pawl']);
     this.G.audio.play?.('key_turn', { vol: 0.7 });
   }
   /** The thing itself: plucked, or blown. */
@@ -320,7 +320,7 @@ class Tuning {
   _closed() {
     const { audio, input } = this.G;
     this.held = 1;
-    audio.play?.('lever', { vol: 0.8, rate: 1.15 });
+    audio.play?.('strobe_shut', { vol: 1 });
     audio.play?.('ring_ready', { vol: 0.35, rate: this.stage ? 1.5 : 1.12 });
     input.rumble?.(0.4, 0.6, 130);
     this.rig.grip.jolt = 1;
@@ -441,7 +441,7 @@ class Tuning {
     this._hint('off');
     if (this.o.clock) hud.timer?.(null);
     hud.prompt?.(null);
-    audio.play?.('tuned', { vol: 1 });
+    audio.play?.(this.rig.how === 'tap' || this.o.quick ? 'tuned' : 'string_sing', { vol: 1, rate: this.rig.how === 'tap' ? 1 : this.hz / 110 });
     this._ring(1.2);
     if (this.perfect) audio.play?.('ring', { vol: 0.5, rate: 1.5 });
     input.rumble?.(0.5, 0.8, 260);
@@ -633,17 +633,17 @@ class Tuning {
       const up = p.clicks > 0;
       const load = clamp(0.5 + p.cents / 120);
       if (this.rig.how === 'tap') {
-        audio.play?.('impact_metal', { vol: 0.34, rate: 1.7 + 0.5 * this.rng() });
+        audio.play?.('collar_tap', { vol: 0.9, rate: 0.94 + 0.12 * this.rng() });
         this.tapT = up ? 1 : -1;
       } else audio.play?.('crank', { vol: up ? 0.5 : 0.36, rate: (up ? 0.94 + load * 0.22 : 0.8) * (this.stage ? 1.25 : 1) });
       input.rumble?.(0.05 + 0.1 * (p.heavy - 1), 0.28, 26);
     }
-    if (p.lifted && this.rig.how === 'tee') audio.play?.('click', { vol: 0.45, rate: 0.62 });
-    if (p.swung && this.rig.how === 'tee') audio.play?.('tick', { vol: 0.5, rate: 0.7 });
+    if (p.lifted && this.rig.how === 'tee') audio.play?.('pawl_lift', { vol: 1 });
+    if (p.swung && this.rig.how === 'tee') audio.play?.('pawl', { vol: 0.4, rate: 1.1 });
     // the leaves of the shutter, each a little higher than the last
     const n = this.s.fans.reduce((a, i) => a + this.rig.strobe.out(i), 0);
     if (n !== this.leaves) {
-      if (this.state === 'work' && Math.abs(n - this.leaves) < 4) audio.play?.('tick', { vol: n > this.leaves ? 0.34 : 0.2, rate: 1 + n * 0.028 });
+      if (this.state === 'work' && Math.abs(n - this.leaves) < 4) audio.play?.('louvre', { vol: n > this.leaves ? 1 : 0.6, rate: 1 + n * 0.028 });
       this.leaves = n;
     }
     // the two notes, slower and slower as they come together

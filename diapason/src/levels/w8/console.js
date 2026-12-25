@@ -17,6 +17,7 @@ export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Sto
 export function setupConsole(S, L) {
   const { G } = S;
   const F = L.W.bridge;
+  Object.assign(L, { rest: null, cobb: null, lightowler: null, obuya: null, heard: false, over: false, asked: false, badAt: 0 }); // after a death too
   slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -28), new THREE.Vector3(20, 15, -22)) });
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
   L.house = new House(L, 'bridge', 0.72);
@@ -91,7 +92,12 @@ function listen(S, L) {
     const P = S.G.player;
     if (P.hp < P.maxHp * 0.3 && S.time > (L.badAt || 0) && S.alive('boss')) {
       L.badAt = S.time + 30;
-      next('grand_bad');
+      if (!loyal(S)) next('grand_bad');
+      else if (!L.asked) {
+        L.asked = true;
+        S.bark(...T.grand_bad[0]);
+      }
+      kettle(S);
     }
     return !!L.over;
   });
@@ -133,6 +139,22 @@ function restock(S) {
   for (const [kind, x, y, z] of PANTRY.slice(0, n)) spawnPickup(G, { x, y, z }, kind);
 }
 
+/** Somebody has put the kettle on. When you are badly hurt there is a mug a few steps away, and you can hear where. */
+function kettle(S) {
+  const { G } = S;
+  const { pos, yaw } = G.player;
+  let best = null;
+  let least = 1e9;
+  for (const [, x, y, z] of PANTRY) {
+    const d = Math.hypot(x - pos.x, z - pos.z);
+    const ahead = (-Math.sin(yaw) * (x - pos.x) - Math.cos(yaw) * (z - pos.z)) / (d || 1);
+    const worse = Math.abs(d - 7) + (ahead > 0.4 ? 14 : 0); // not in front of your eyes
+    if (worse < least) [best, least] = [{ x, y, z }, worse];
+  }
+  spawnPickup(G, best, 'tea');
+  S.sound('kettle', { ...best, y: best.y + 1 }, { range: 45, vol: 0.6 });
+}
+
 // ---- the Grand ----------------------------------------------------------------------------------------------------------------------
 /** On its feet, with n lungs gone, whether it has walked there or the shift has begun again at a checkpoint. */
 function grand(S, L, n) {
@@ -144,7 +166,7 @@ function grand(S, L, n) {
   L.heard = true;
   return g;
 }
-const burst = (S, L, n) => S.until(() => L.organ.movement >= n || L.organ.down);
+const burst = (S, L, n) => S.until(() => L.organ.movement >= n || L.organ.beaten);
 /** The marker is on the lung that is open and nearest to you. While they are shut it is on the whole of it. */
 const aim = (L) => () => {
   const g = L.organ;
@@ -224,7 +246,7 @@ export const consoleBeats = [
     at: 'b.landing',
     async run(S, L) {
       L.clock.window(420, 200);
-      S.music('boss');
+      S.music(loyal(S) ? 'bridge' : 'boss'); // on the second road he plays all through it, and does not look round
       if (loyal(S)) {
         rest(S, L, 2);
         chase(S, L);
@@ -259,10 +281,12 @@ export const consoleBeats = [
       S.music('silence'); // from here on he is playing the tune, and nothing else is
       goal(S, L, 2);
       restock(S);
-      await S.until(() => L.organ.down);
+      await S.until(() => L.organ.beaten);
       S.done();
       L.over = true;
-      await S.wait(5);
+      L.house.to(0.62, 9);
+      const t0 = S.time;
+      await S.until(() => L.organ.settled || S.time > t0 + 32);
       await S.talk(T.console_grand_done);
     },
     skip(S, L) {
@@ -275,11 +299,7 @@ export const consoleBeats = [
 /** What is left of it when the shift begins again at the desk. */
 function gone(S, L) {
   if (loyal(S)) return;
-  const g = L.organ;
-  g.wake(2);
-  g.hp = 0;
-  g.immortal = false;
-  g.fall({ dir: { x: 0, y: 0, z: 1 }, dmg: 1, quiet: true });
+  L.organ.settle();
 }
 
 /** The house lights go down, a row at a time. When they come up again there is somebody else on the stage. */

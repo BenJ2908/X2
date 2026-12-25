@@ -134,6 +134,7 @@ class Command {
     G.audio.need?.([
       'stop', 'stop_push', 'tick', 'lock_on', 'switch', 'turret_fire', 'explosion_far', 'shutter_big', 'power_down', 'power_up',
       'latch', 'clamp_release', 'bell_plate', 'goal', 'goal_done', 'denied', 'glass_note', 'paper', 'card_chime', 'pick', 'quiet_chime',
+      'far_guns', 'table_notch', 'counter_push', 'counter_topple', 'big_feed',
     ]);
     this.play('switch', 0.5);
     T.use(this.b, { scale: this.F.scale });
@@ -195,7 +196,7 @@ class Command {
     this.out.flash(e.b.i);
     if (this.boom > 0) return;
     this.boom = 0.09;
-    this.play('turret_fire', 0.16, 1.15 + 0.12 * (e.b.i % 3));
+    this.play('far_guns', 0.8, 0.9 + 0.1 * (e.b.i % 3));
   }
   on_down(e) {
     this._over(e);
@@ -210,10 +211,12 @@ class Command {
   _over(e) {
     const c = this.known?.get(e.id);
     if (c) this.T.drop(c, Math.max(1, c.was || 1));
+    if (c) this.play('counter_topple', 0.9);
   }
   on_contact(e) {
     (this.known ||= new Map()).set(e.id, e.c);
     e.c.was = e.c.n;
+    this.play('counter_push', 0.8);
   }
   on_ship(e) {
     e.c.was = e.c.n;
@@ -223,7 +226,7 @@ class Command {
     this.play('quiet_chime', 0.5);
   }
   on_latched() {
-    this.play('latch', 0.7, 0.8);
+    this.play('big_feed', 0.9);
   }
   on_pried(e) {
     this.play('clamp_release', 0.7);
@@ -338,7 +341,7 @@ class Command {
     const n = desk.update(dt, b.wind);
     if (n && this.state !== 'come' && (this.noise -= dt) <= 0) {
       this.noise = 0.035;
-      this.play('stop', 0.28, 0.9 + 0.05 * b.wind[desk.pull?.k ?? 0]);
+      this.play('table_notch', 1, 0.9 + 0.05 * b.wind[desk.pull?.k ?? 0]);
       this.G.input.rumble?.(0, 0.16, 26);
     }
     T.picked = this.picked;

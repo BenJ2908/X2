@@ -191,7 +191,7 @@ class Kettle {
       this.t = 0.16;
       fx?.smoke?.(this.spout, { n: 1, size: 0.07 + this.k * 0.12, life: 1.1, rise: 0.5 + this.k * 0.8, color: 0xe8eef0, alpha: 0.16 + this.k * 0.3 });
     }
-    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('w1:kettle', 'kettle', this.spout, { vol: 0.1, range: 16 });
+    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('w1:kettle', 'kettle_sing', this.spout, { vol: 0.1, range: 16 });
     this.loop?.set?.({ vol: clamp((this.k - 0.7) * 2.4) * 0.55, rate: 0.9 + this.k * 0.08 });
     if (this.k < 0.62 && this.loop) this.quiet();
   }

@@ -325,7 +325,7 @@ export class Moth extends Foe {
       // up on one wing, and over
       if ((this.wait -= dt) > 0) return this.steer(this.flock.post(this, this.goal), 60, 2, dt);
       if (!this.dive) {
-        T.sound('whiz', this.pos, { vol: 0.8, rate: 0.5 });
+        T.sound('moth_dive', this.pos, { vol: 0.9 });
         T.sky.puff(5, this.pos, 0, 0, 0, 0.5, 10, 14, 0.5, 1, 0.9, 5);
       }
       this.dive += dt;
@@ -554,7 +554,7 @@ export class Tender extends Foe {
     if (d < 26) {
       this.latched = true;
       T.event('latch', { street: this.id, name: this.street.name, district: this.street.i });
-      T.sound('latch', this.pos, { vol: 0.9, rate: 0.5 });
+      T.sound('tender_drink', this.pos, { vol: 1 });
     }
     return undefined;
   }

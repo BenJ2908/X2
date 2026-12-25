@@ -218,7 +218,7 @@ const CUES = {
     if (!S.G.settings.reduce) S.shake(0.5);
   },
   over(S) {
-    S.sound('melee_swing', null, { vol: 1, rate: 0.28 });
+    S.sound('cable_whip', null, { vol: 1 });
   },
   gantry(S) {
     S.sound('metal_crash', { x: 9, y: 10, z: -28 }, { vol: 1, rate: 0.8, range: 120 });

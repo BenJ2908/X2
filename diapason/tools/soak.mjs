@@ -24,8 +24,8 @@ await p.goto(`http://127.0.0.1:${s.port}/index.html`);
 await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
 await p.evaluate(async (list) => {
   await import('/tools/bot.js');
-  const { LEVELS } = await import('/src/levels/index.js');
   const G = window.diapason;
+  const LEVELS = G.levels; // from the game itself, so that a packed copy will do
   G.manual = true;
   G.engine.adaptive = false;
   window.bot = new window.Bot(G, { god: true, pick: () => 0 });

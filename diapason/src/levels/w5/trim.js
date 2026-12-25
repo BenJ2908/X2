@@ -33,8 +33,10 @@ export class Trim extends Live {
     const one = new THREE.Vector3(1, 1, 1);
     bd.scene.onBeforeRender = (r, s, cam, ...more) => {
       if (this.on && !cam.userData.inS) {
-        p.setFromMatrixPosition(cam.matrixWorld).sub(bd.origin).applyQuaternion(this.inv).add(bd.origin);
-        q.setFromRotationMatrix(cam.matrixWorld).premultiply(this.inv);
+        // a room that stands still while the world tips is not for everybody: half as much for those who asked for less
+        const by = this.G.settings.reduce ? _a.identity().slerp(this.inv, 0.45) : this.inv;
+        p.setFromMatrixPosition(cam.matrixWorld).sub(bd.origin).applyQuaternion(by).add(bd.origin);
+        q.setFromRotationMatrix(cam.matrixWorld).premultiply(by);
         cam.matrixWorld.compose(p, q, one);
         cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
       }

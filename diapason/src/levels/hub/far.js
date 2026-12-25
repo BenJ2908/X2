@@ -120,8 +120,7 @@ class Part {
 /** Which slab each triangle belongs to: the one its middle is in. Everything in the hall is cut into pieces shorter than a slab. */
 function slabs(idx, P) {
   const where = new Uint8Array(idx.length / 3);
-  for (let i = 0, t = 0; i < idx.length; i += 3, t++)
-    where[t] = slabOf((P[idx[i] * 3 + 2] + P[idx[i + 1] * 3 + 2] + P[idx[i + 2] * 3 + 2]) / 3);
+  for (let i = 0, t = 0; i < idx.length; i += 3, t++) where[t] = slabOf((P[idx[i] * 3 + 2] + P[idx[i + 1] * 3 + 2] + P[idx[i + 2] * 3 + 2]) / 3);
   return where;
 }
 /**

@@ -37,7 +37,7 @@ export function hang(S, L) {
     W.hoist.free();
     W.siege.on = false;
     if (now) return;
-    S.sound('hoist', W.lever.use.pos, { vol: 0.9 });
+    S.sound('chain_free', W.lever.use.pos, { vol: 1 });
     S.sound('power_up', W.lever.use.pos, { vol: 0.5 });
   };
   W.seat = new Seat(S, L, W);
@@ -106,7 +106,7 @@ class Kettle {
       fx?.smoke?.(this.spout, { n: 1, size: 0.06 + this.k * 0.14, life: 1.1, rise: 0.5 + this.k * 0.8, color: 0xe8eef0, alpha: 0.14 + this.k * 0.3 });
     }
     // an E, a bit sharp, and it wobbles at the end
-    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('w3 kettle', 'kettle', this.spout, { vol: 0.1, range: 26 });
+    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('w3 kettle', 'kettle_e', this.spout, { vol: 0.1, range: 26 });
     this.loop?.set?.({ vol: clamp((this.k - 0.7) * 2.6) * 0.8, rate: 0.96 + this.k * 0.06 });
     if (this.k < 0.62 && this.loop) this.quiet();
   }
@@ -143,7 +143,7 @@ class Bell {
   ring() {
     const at = { x: BELL[0], y: BELL[1] - 0.6, z: BELL[2] };
     this.lean.v += 2.6;
-    this.L.G.audio?.at?.('bell_plate', at, { vol: 1.6, rate: 0.36, range: 40 });
+    this.L.G.audio?.at?.('bell_great', at, { vol: 1, range: 40 });
     this.L.G.audio?.at?.('ring', at, { vol: 0.7, rate: 0.5, range: 40 });
   }
   update(dt) {
@@ -163,10 +163,7 @@ class Siege {
     const { S, L } = this;
     if (this.on && (this.t -= dt) <= 0) {
       this.t = 3.2 + L.rng() * 4.5;
-      this.k = 0.25;
-      const at = { x: 0, y: 3, z: 0 };
-      S.sound('hull_hit', at, { vol: 0.9, rate: 0.7 + L.rng() * 0.25, range: 60 });
-      S.shake(0.22);
+      this.thud();
     }
     const goal = this.on ? 0.62 : 1;
     this.k += (goal - this.k) * Math.min(1, dt * 1.8);
@@ -174,6 +171,11 @@ class Siege {
     this.shown = this.k;
     S.power('shaft', this.k);
     S.power('mess', 0.35 + 0.65 * this.k);
+  }
+  thud() {
+    this.k = 0.25;
+    this.S.sound('hull_hit', { x: 0, y: 3, z: 0 }, { vol: 0.9, rate: 0.7 + this.L.rng() * 0.25, range: 60 });
+    this.S.shake(0.22);
   }
   dispose() {}
 }
@@ -205,18 +207,23 @@ class Net {
   dispose() {}
 }
 
-/** There is one sun, and no roof stops it: it goes in when the player does. */
+/**
+ * There is one sun, and no roof stops it: without this it burns a white patch into every polished floor in the building. So it
+ * goes in when the player does. Where nothing casts a shadow (the lowest tier) it stays low on the gun-house floor as well,
+ * until somebody sits down and has only sky in front of them.
+ */
 class Daylight {
   constructor(L) {
     this.L = L;
     this.full = L.sun?.intensity || 0;
+    this.floor = L.sun?.castShadow ? 1 : 0.25;
     L.add(this);
   }
   update() {
     const { sun, G } = this.L;
     if (!sun) return;
     const { z, x } = G.player.pos;
-    const gun = 1 - smooth(clamp((z - 5.6) / 3));
+    const gun = this.floor * (1 - smooth(clamp((z - 5.6) / 3)));
     const way = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6));
     const inside = x > MESS.x[1] || z > MESS.z[0] ? 0 : gun;
     sun.intensity = this.full * Math.max(G.mode ? 1 : inside, x > SHAFT.x[0] ? 0 : way);

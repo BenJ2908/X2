@@ -104,6 +104,7 @@ export class Sky {
     const u = bd.u;
     this.u = {
       tSky: u.tSky,
+      uMood: u.uMood,
       uFog: u.uFog,
       uFogLod: u.uFogLod,
       uToSky: u.uToSky,

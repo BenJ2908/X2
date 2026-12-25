@@ -3,7 +3,11 @@ import { ANSWER, TUNE } from '../../audio/score.js';
 import { STAIR } from './map.js';
 import { T, loyal } from './say.js';
 
+/** While an ending runs there is no HUD, and no line can be passed over. */
+const STILL = { still: true };
+
 export async function ending(S, L, how, show) {
+  S.G.cineCam ||= STILL;
   if (how === 'strike') await note(S, L, show);
   else if (how === 'mute') await jammed(S, L, show);
   else await turned(S, L, show);
@@ -49,11 +53,11 @@ async function jammed(S, L, show) {
   const { G } = S;
   quiet(S, L);
   await pass(S, show, 0, 1, show.sec);
+  // the pitch key, in the yoke, thick end first
+  show.own?.stand('yoke', 5);
+  await S.talk(T.end_mute);
   show.dispose();
   G.player.active = false;
-  // the pitch key, in the yoke, thick end first
-  shot(S, [[0.5, 1.5, -11.7], [0, 1.0, -14.1], 44], [[0.24, 1.34, -12.5], [0, 1.0, -14.1], 40], 16);
-  await S.talk(T.end_mute);
   // the whole room from the door, with nothing going on in it
   shot(S, [[0, 6.4, 24.2], [0, 3, -20], 54], [[0, 5.9, 20.6], [0, 3, -20], 52], 22);
   await S.talk(T.end_mute_roll);
@@ -82,7 +86,7 @@ function portrait(S, L, sec, near = 1) {
   const h = g.body.player.head?.(g.pos.clone()) ?? { x: g.pos.x, y: g.pos.y + 2.2, z: g.pos.z };
   const f = { x: -Math.sin(g.yaw), z: -Math.cos(g.yaw) };
   const at = (d, side, up) => [h.x + f.x * d + f.z * side, h.y + up, h.z + f.z * d - f.x * side];
-  const look = [h.x, h.y - 0.05, h.z];
+  const look = [h.x, h.y - 0.22, h.z];
   shot(S, [at(2.7 * near, 1.5 * near, 0.3), look, 34], [at(2.3 * near, 1.2 * near, 0.22), look, 33], sec);
 }
 
@@ -161,6 +165,8 @@ async function turned(S, L, show) {
   const away = () => (show.own = null);
   const back = () => {
     G.cine._finish();
+    G.cineCam = STILL;
+    G.hud.letterbox(true, false);
     show.own = eyes;
   };
   S.music('silence');
@@ -170,12 +176,12 @@ async function turned(S, L, show) {
   await S.talk(T.end_turn);
   // everybody on the bridge, standing still
   away();
-  shot(S, [[-9.5, 6.3, 14.5], [1.5, 2.2, -13], 52], [[-7.6, 6.1, 13.4], [1.2, 2.2, -13], 51], 22);
+  shot(S, [[4.6, 2.1, -25.2], [-0.6, 3.6, 4], 58], [[3.2, 2.1, -25.2], [-0.4, 3.6, 4], 57], 22);
   await S.talk(loyal(S) ? T.end_turn_here_loyal : T.end_turn_here_dissent);
   back();
   if (loyal(S) && !S.flag('fled')) await S.talk(T.end_turn_door);
   // a Sunday morning, very close
-  S.sound('kettle', null, { vol: 0.16, rate: 0.94 });
+  S.sound('kettle_c', null, { vol: 0.45 });
   await S.wait(3.4);
   S.sound('tram_bell', null, { vol: 0.14, rate: 1.08 });
   await S.wait(2.3);

@@ -5,13 +5,14 @@ import { telephone } from '../../gfx/decks/front.js';
 import { Mover } from '../../world/mover.js';
 import { Wheel } from '../../world/toys.js';
 import { Breach } from '../../world/breach.js';
-import { placeCard } from '../../world/card.js';
 import { Custody } from '../../world/custody.js';
 import { addUse } from '../../world/script.js';
 import T from '../../story/lines/w6.js';
 import { C11, CELLS, DOORS, HATCH, UP } from './map.js';
 import { FoamDoor, Rolling, cellLeaf } from './doors.js';
 import { trolley } from './props.js';
+import { lodgers, records } from './cells.js';
+import { toys } from './play.js';
 import { Sneak } from './sneak.js';
 import * as THREE from 'three';
 
@@ -26,12 +27,14 @@ export function hang(S, L) {
   for (const k in CELLS) W.cells[k] = cellLeaf(L, k, k === 'empty' || k === 'hold' ? 0.72 : 0);
   W.empty = addUse(L, { pos: [CELLS.empty.at + 0.35, 1.1, 14.2], reach: 2.2, cone: 0.7, thru: true, label: () => (W.cells.empty.open > 0.3 ? 'Pull the door to' : 'Push the door open'), fn: () => (S.sound('door_foam', { x: CELLS.empty.at, y: 1, z: 14.2 }), W.cells.empty.to(W.cells.empty.open > 0.3 ? 0 : 0.72, 0.8)) }); // prettier-ignore
   hers(S, L, W);
-  paper(S, L, W);
+  records(S, L);
+  lodgers(S, L, W);
   custody(S, L, W);
   sergeant(L, W);
   W.north = new Breach(S, L, 'north', { front: FOAM });
   W.west = new Breach(S, L, 'west', { front: FOAM });
   W.sneak = new Sneak(S, L);
+  toys(S, L, W);
   S.G.combat.setHostile('verger', 'player', !S.G.touring);
   return W;
 }
@@ -89,16 +92,6 @@ function sergeant(L, W) {
       },
     });
   };
-}
-
-// ---- records -------------------------------------------------------------------------------------------------------------------------
-function paper(S, L, W) {
-  const { F } = L;
-  const read = (pos, label, scene, o = {}) => addUse(L, { pos, label, reach: 1.9, fn: () => !S.G.talk.now && S.talk(T[scene]), ...o });
-  read([-19.6, 1.7, 3.8], 'Read the label', 'rings_post');
-  read(F.records.register, 'Look at the register', 'rings_register');
-  ['ferry', 'cups', 'school', 'unison'].forEach((k, i) => read(F.letters[i], 'Read a letter', `rings_letter_${k}`));
-  placeCard(S, L, [-16.75, 1.0, 2.9], { ry: E });
 }
 
 // ---- being caught ---------------------------------------------------------------------------------------------------------------------

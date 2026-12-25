@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { makeBackdrop } from '../../gfx/backdrop.js';
 import { clamp } from '../../core/util.js';
-import { SUN, bakeSky } from '../../gfx/backdrop/sky.js';
+import { SUN, bakeSky, MOOD, mood } from '../../gfx/backdrop/sky.js';
 
 const LEFT = new THREE.Color(-1, -1, -1); // the dust a held flight left on the screen: ours, not a colour of the level's
 
@@ -13,10 +13,11 @@ const BANK_V = 'varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = ve
 const BANK_F = /* glsl */ `
 precision highp float; precision highp samplerCube;
 varying vec2 vQ; uniform sampler2D uNoise; uniform samplerCube tSky; uniform mat3 uToSky; uniform vec3 uFwd, uRight, uUp; uniform vec2 uLens; uniform float uVeil, uT;
+${MOOD}
 void main(){
   vec2 q = vQ*uLens; vec3 ray = normalize(uFwd + q.x*uRight + q.y*uUp); float r = length(q) + .03, a = atan(q.y, q.x), z = uT + .5/r;
   float n = texture2D(uNoise, vec2(a*.47746, z*.21)).r*.42 + texture2D(uNoise, vec2(a*.95493 + .3, z*.55)).g*.33 + texture2D(uNoise, vec2(a*2.38732, z*.13 + .5)).b*.25;
-  n = smoothstep(.22, .78, n); vec3 c = textureLod(tSky, uToSky*ray, 5.0).rgb;
+  n = smoothstep(.22, .78, n); vec3 c = inMood(textureLod(tSky, uToSky*ray, 5.0).rgb);
   c *= mix(vec3(.42,.52,.60), vec3(1.30,1.18,1.06), n); c *= .8 + .5*exp(-r*r*2.4);
   gl_FragColor = vec4(c, smoothstep(n*.55, n*.55 + .45, uVeil));
 }`;
@@ -44,7 +45,7 @@ export class Stage {
     const turn = new THREE.Quaternion().setFromUnitVectors(flat(this.sun), flat(SUN));
     const vec = () => ({ value: new THREE.Vector3() });
     this.bankU = {
-      uNoise: G.engine.mats.noise, tSky: bakeSky(G.engine.renderer, G.engine.tier).u, uToSky: { value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn)) },
+      uNoise: G.engine.mats.noise, uMood: mood, tSky: bakeSky(G.engine.renderer, G.engine.tier).u, uToSky: { value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn)) },
       uFwd: vec(), uRight: vec(), uUp: vec(), uLens: { value: new THREE.Vector2(1, 1) }, uVeil: { value: 0 }, uT: { value: 0 },
     }; // prettier-ignore
     const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -131,7 +132,7 @@ export class Stage {
   update(dt) {
     const d = this.veilTo - this.veil;
     this.veil += Math.sign(d) * Math.min(Math.abs(d), this.veilRate * dt);
-    this.bankU.uT.value = (this.bankU.uT.value + dt * 2.3) % 100;
+    this.bankU.uT.value = (this.bankU.uT.value + dt * (this.G.settings?.reduce ? 0.5 : 2.3)) % 100;
     this.bd.update(dt);
   }
   /** Just before the picture: the fade is shared with the script, which may be using it. */

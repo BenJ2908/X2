@@ -109,6 +109,12 @@ export class Blocks {
     this.frames.frustumCulled = false;
     this.frames.renderOrder = 2;
     this.root.add(this.frames);
+    // and what they take away from the floor
+    this.shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadow(), 60);
+    this.shade.count = 0;
+    this.shade.frustumCulled = false;
+    this.shade.renderOrder = 1;
+    this.root.add(this.shade);
     this._light();
     this._tones();
     L.add(this);
@@ -120,6 +126,8 @@ export class Blocks {
   }
   _light() {
     this.L.light(this.u, 0, 2.2, 0);
+    const q = this.u.uSH.value[0]; // padding does not shine along its edges as people do
+    this.u.uRim.value.setRGB(-0.27 * q.x, -0.27 * q.y, -0.27 * q.z);
   }
   /** Each block is as bright as the spot it stands on: the whole set shares one light, so the difference goes into its colour. */
   _tones() {
@@ -137,6 +145,15 @@ export class Blocks {
   }
 
   // ---- being another room --------------------------------------------------------------------------------------------
+  /** Will something be standing here in that room? */
+  covers(id, x, z) {
+    for (const b of this.L.sim.rooms[id] || []) {
+      if (b.K.drop && b.kind !== 'bag') continue;
+      const turned = Math.abs(Math.sin(b.a)) > 0.5;
+      if (Math.abs(x - b.x) < (turned ? b.K.d : b.K.w) / 2 + 0.3 && Math.abs(z - b.z) < (turned ? b.K.w : b.K.d) / 2 + 0.3) return true;
+    }
+    return false;
+  }
   /** At once, without moving. */
   set(id) {
     for (const k in this.L.sim.rooms)
@@ -307,6 +324,7 @@ export class Blocks {
     for (const k in this.meshes) n[k] = 0;
     let rods = 0;
     let frames = 0;
+    let shades = 0;
     const rod = (x, y, z) => {
       if (rods >= 64 || y > HALL.h) return;
       _s.set(1, HALL.h - y, 1);
@@ -321,6 +339,12 @@ export class Blocks {
         if (b.k <= 0) continue;
         const m = this.meshes[b.kind];
         _q.setFromAxisAngle(Y, b.a);
+        if (b.kind !== 'pad' && shades < 60) {
+          // darker the nearer its foot is to the floor
+          const near = b.K.drop ? Math.max(0, 1 - (b.y + b.off) / 5) * (b.y > 1 ? 0.6 : 0.85) : clamp(b.k * 2);
+          _s.set(b.K.w + 2 * SOFT, near || 0.001, b.K.d + 2 * SOFT);
+          this.shade.setMatrixAt(shades++, _m.compose(_p.set(b.x, 0.012, b.z), _q, _s));
+        }
         _s.set(1, 1, 1);
         _p.set(b.x, b.y + b.off, b.z);
         _m.compose(_p, _q, _s);
@@ -349,6 +373,9 @@ export class Blocks {
     this.rods.count = rods;
     this.rods.visible = rods > 0;
     this.rods.instanceMatrix.needsUpdate = true;
+    this.shade.count = shades;
+    this.shade.visible = shades > 0;
+    this.shade.instanceMatrix.needsUpdate = true;
     this.frames.count = frames;
     this.frames.visible = frames > 0;
     this.frames.instanceMatrix.needsUpdate = true;
@@ -358,17 +385,42 @@ export class Blocks {
   dispose() {
     this.rumble?.stop(0.1);
     for (const id in this.L.sim.rooms) for (const b of this.L.sim.rooms[id]) for (const c of b.cols) c.on = false;
-    for (const m of [...Object.values(this.meshes), this.rods, this.frames]) {
+    for (const m of [...Object.values(this.meshes), this.rods, this.frames, this.shade]) {
       m.geometry.dispose();
       m.dispose();
     }
     this.mat.dispose();
     this.rods.material.dispose();
     this.frames.material.dispose();
+    this.shade.material.dispose();
   }
 }
 const _c3 = new THREE.Vector3();
 const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]]; // prettier-ignore
+
+const SOFT = 0.55; // metres a shadow reaches beyond the block
+/** The soft dark round the foot of a block. The size of each comes out of its matrix, so one square does for all of them. */
+function shadow() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    vertexShader: `varying vec2 vP; varying vec2 vH; varying float vK;
+void main() {
+  vec2 s = vec2( length( instanceMatrix[0].xyz ), length( instanceMatrix[2].xyz ) );
+  vP = position.xz * s; vH = s * .5 - ${SOFT}; vK = length( instanceMatrix[1].xyz );
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1. );
+}`,
+    fragmentShader: `varying vec2 vP; varying vec2 vH; varying float vK;
+void main() {
+  float d = length( max( abs( vP ) - vH, 0. ) );
+  float a = 1. - smoothstep( 0., ${SOFT}, d );
+  gl_FragColor = vec4( 0., 0., 0., .62 * a * a * vK );
+}`,
+  });
+}
 
 /** A flat frame, one by one, lying on the floor. */
 function frame() {

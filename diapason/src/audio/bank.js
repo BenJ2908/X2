@@ -8,7 +8,7 @@ const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioC
 export const canRender = !!Offline && typeof AudioBuffer === 'function';
 
 /** Roughly how much work a recipe is: seconds of sound, twice over in stereo. */
-const weight = (d) => d.dur * (d.ch || 1);
+export const weight = (d) => d.dur * (d.ch || 1);
 const HEAVY = 2.2;
 /** Phones and small tablets get everything they ask for, but not everything in advance. */
 const SMALL = globalThis.navigator?.deviceMemory <= 4 || (globalThis.matchMedia?.('(pointer: coarse)').matches && !(navigator.deviceMemory > 4));
@@ -51,12 +51,13 @@ export class Bank {
     this.busy = 0;
     this.bytes = 0;
     this.on = false;
+    this.calm = true; // nobody is shooting
     this.failed = new Set();
   }
   entry(name) {
     let e = this.map.get(name);
     if (!e && this.defs[name]) {
-      e = { name, def: this.defs[name], takes: [], last: -1, asked: false, wait: [], at: -1e9, run: 0 };
+      e = { name, def: this.defs[name], takes: [], last: -1, wait: [], at: -1e9, run: 0 };
       this.map.set(name, e);
     }
     return e;
@@ -95,28 +96,32 @@ export class Bank {
     this._pump();
   }
   /**
-   * Work through all of them in the background: one take each of `first`, in that order, then of everything else, small things
-   * before big ones, then the variations.
+   * What is worth having from now on, the most wanted first: one take of each, then the variations. Everything else is let go
+   * (whatever is sounding keeps its own copy until it ends).
    */
-  fill(first) {
+  fill(names) {
     if (!canRender) return;
-    const rest = Object.keys(this.defs).sort((a, b) => weight(this.defs[a]) - weight(this.defs[b]));
+    const want = new Set(names.filter((n) => this.defs[n]));
+    for (const e of this.map.values()) if (!want.has(e.name) && !e.busy && !e.wait.length) this._drop(e);
+    const first = [];
     const more = [];
-    for (const n of [...first, ...rest]) {
+    for (const n of want) {
       const e = this.entry(n);
-      if (!e || e.asked) continue;
-      e.asked = true;
-      const count = e.def.n || 1;
-      this.queue.push([e, 0]);
-      for (let i = 1; i < count; i++) more.push([e, i]);
+      for (let i = 0; i < (e.def.n || 1); i++) if (!e.takes[i]) (i ? more : first).push([e, i]);
     }
-    this.queue.push(...more);
+    this.queue = [...first, ...more];
     this._pump();
   }
-  /** The next job. While the game is being played the heavy ones wait for a pause, a pay slip or a loading screen. */
+  _drop(e) {
+    for (const b of e.takes) if (b) this.bytes -= b.length * b.numberOfChannels * 4;
+    e.takes = [];
+    e.last = -1;
+    e.all = false;
+  }
+  /** The next job. In a fight the heavy ones wait until it is over. */
   _next() {
     if (this.hurry) return this.queue.shift();
-    const i = this.queue.findIndex((q) => q[2] || weight(q[0].def) < HEAVY);
+    const i = this.queue.findIndex((q) => q[2] || this.calm || weight(q[0].def) < HEAVY);
     return i < 0 ? null : this.queue.splice(i, 1)[0];
   }
   async _pump() {

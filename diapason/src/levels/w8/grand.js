@@ -2,6 +2,7 @@
 // the window, and is the Grand. The last movement is the tune itself: he plays a line, and in the gap at the end of it there is a silence with
 // its last lung open, where the answer belongs.
 import { Grand } from '../../actors/brains/grand.js';
+import { disband } from '../../actors/brains/squad.js';
 import { KINDS } from '../../actors/enemies.js';
 import { TUNE, ANSWER } from '../../audio/score.js';
 import { clamp, smooth } from '../../core/util.js';
@@ -10,6 +11,9 @@ import { DESK } from './map.js';
 /** The way down from the top tier: between the desks, round the strike desk, to the stage. */
 const WAY = [[-8.6, 18.6], [-6.6, 9.4], [-4.6, -1], [-6.6, -8], [-6.4, -15.5], [0, -20.4]]; // prettier-ignore
 const STRIDE = 4.4; // metres a second, over everything
+/** Where it goes when it has nothing left to breathe with: to one side, out of the way of the window, and it is an organ again. */
+const ASIDE = [[-4.6, -18.6], [-9.3, -18.9]]; // prettier-ignore
+const ASIDE_YAW = -2.05; // he faces the desk
 const BEAT = 0.4; // seconds a beat of the tune lasts when he plays it at you
 const GAP = 4.2; // seconds of silence at the end of a line
 const FLANK = [-1.38, 0, 1.38]; // which way each of its lungs looks: right side, belly, left side
@@ -28,6 +32,10 @@ export class Console extends Grand {
     this.body.setPose('organ');
   }
   think(dt) {
+    if (this.beaten) {
+      this.t += dt;
+      return void this.job.step(dt);
+    }
     if (!this.folded) return super.think(dt);
     this.t += dt;
     if (!this.job.step(dt)) this.job.start('organ', this.sit());
@@ -77,7 +85,7 @@ export class Console extends Grand {
     this.up = true;
   }
   /** Over the desks and down the tiers, in long steps, looking where it is going. */
-  *march(way) {
+  *march(way, stride = STRIDE) {
     this.marching = this.fly = true;
     this.watch = false;
     let i = 1;
@@ -87,7 +95,7 @@ export class Console extends Grand {
       const dx = x - this.pos.x;
       const dz = z - this.pos.z;
       const d = Math.hypot(dx, dz);
-      const v = Math.min(STRIDE, STRIDE * (i === way.length - 1 ? clamp(d / 2.5, 0.25, 1) : 1));
+      const v = stride * (i === way.length - 1 ? clamp(d / 2.5, 0.25, 1) : 1);
       this.vel.set((dx / d) * v, 0, (dz / d) * v);
       const f = this.L.phys.floor(this.pos.x, this.pos.z, this.pos.y + 1.6, 6) ?? this.pos.y;
       this.vel.y = clamp((f - this.pos.y) * 3.2, -3.4, 3.4);
@@ -114,7 +122,7 @@ export class Console extends Grand {
   ready() {
     const [x, z] = WAY.at(-1);
     Object.assign(this.post, { x, z, y: 0, yaw: Math.PI });
-    this.folded = this.immortal = this.ghost = false;
+    this.folded = this.ghost = false; // and immortal it stays: see finale()
     this.up = true;
     this.setTarget(this.G.player);
     this.spot?.();
@@ -135,6 +143,59 @@ export class Console extends Grand {
     this.movement = n;
     this.hp = this.chest.reduce((a, c) => a + c, 0);
     this.ready();
+  }
+
+  // ---- when it is over ------------------------------------------------------------------------------------------------------
+  /** It has no breath left. It does not fall, and it does not burst. It goes and sits down. */
+  finale() {
+    const { G } = this;
+    this.beaten = this.ghost = true;
+    this.watch = this.aiming = this.open = false;
+    this.shoulder = -1;
+    for (const n of TUNE.flat()) this.hush(n.midi);
+    G.player.wind.set(0, 0, 0);
+    G.combat.shots.forEach((s) => s.by === this && (s.life = 0));
+    G.hud?.boss?.(null);
+    disband(this.band);
+    this.tell('down');
+    this.job.start('bow', this.bow());
+  }
+  *bow() {
+    this.body.setPose('kneel');
+    yield 3.4;
+    this.body.setPose('stand');
+    this.sound('grand_lift', { range: 90, vol: 0.6, rate: 0.8 });
+    yield 2;
+    yield* this.march([[this.pos.x, this.pos.z], ...ASIDE], 1.7);
+    this.wantYaw = ASIDE_YAW;
+    yield 1.6;
+    this.body.setPose('organ');
+    this.sound('grand_fall', { range: 90, vol: 0.3, rate: 0.8 });
+    yield 2.8;
+    // he is still playing, softly. One line. And where the answer goes, he stops
+    const t0 = this.t;
+    for (const n of TUNE[0]) {
+      if (n.at >= 6) break;
+      yield () => this.t - t0 >= n.at * 0.62;
+      this.G.music.noteOn?.(n.midi, 'flute', 0.5);
+      this.later(n.beats * 0.58, () => this.G.music.noteOff?.(n.midi, 'flute'));
+    }
+    yield 3.4;
+    this.body.hands?.(0);
+    this.settled = true;
+    for (;;) yield 1;
+  }
+  /** For a shift that begins again at the desk: sitting there already. */
+  settle() {
+    const [x, z] = ASIDE.at(-1);
+    this.job.stop();
+    this.beaten = this.ghost = this.settled = this.folded = true;
+    this.pos.set(x, 0, z);
+    this.yaw = this.wantYaw = ASIDE_YAW;
+    this.chest.fill(0);
+    for (let i = 0; i < 3; i++) this.body.breakChest(i);
+    this.body.setPose('organ');
+    this.body.k.sit = 1;
   }
 
   // ---- the last movement -------------------------------------------------------------------------------------------------
@@ -230,7 +291,8 @@ export class Console extends Grand {
   /** Whoever hits it in the gap is, note by note, playing what belongs there. */
   onHurt(hit, d) {
     super.onHurt(hit, d);
-    if (this.movement < 2 || this.hp <= 0) return;
+    if (this.chest.every((c) => c <= 0)) return this.finale();
+    if (this.movement < 2) return;
     const now = this.G.time;
     if (now - (this.rang || 0) < 0.16) return;
     this.rang = now;
@@ -238,10 +300,6 @@ export class Console extends Grand {
     const m = list[this.answered++ % list.length].midi;
     this.G.music.noteOn?.(m, 'flute', 0.8);
     this.later(0.3, () => this.G.music.noteOff?.(m, 'flute'));
-  }
-  onDown(hit) {
-    for (const n of TUNE.flat()) this.hush(n.midi);
-    super.onDown(hit);
   }
 }
 /** How far from the desk somebody is. */

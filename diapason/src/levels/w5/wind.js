@@ -50,6 +50,8 @@ export class WindDesk extends Live {
     this.q = new THREE.Quaternion();
     this.stale = true;
     this.lamp = 1;
+    this.level = this.levelTo = 1;
+    this.levelBy = 1e9;
   }
   get right() {
     return this.out.every((o, i) => o === CARD.includes(i));
@@ -99,19 +101,25 @@ export class WindDesk extends Live {
     });
     this.lung(dt);
   }
+  /** Bring the lamps on the bridge to k of what they are, over so many seconds. Everything that dims this room goes through here. */
+  dim(k, sec = 0) {
+    this.levelTo = k;
+    this.levelBy = sec ? Math.abs(k - this.level) / sec : 1e9;
+  }
   /** Nine seconds, in and out: the lamps on the bridge go with it, a very little, and so does whatever you are standing on. */
-  lung() {
-    if (this.breath < 0.01) return;
+  lung(dt) {
+    const step = this.levelBy * dt;
+    this.level += clamp(this.levelTo - this.level, -step, step);
     const a = (this.t % BREATH) / BREATH;
-    const k = 1 + Math.sin(a * 6.283) * 0.035 * this.breath * (this.G.settings.reduce ? 0.3 : 1);
-    if (Math.abs(k - this.lamp) > 0.004 && !this.leave) {
+    const k = this.level * (1 + Math.sin(a * 6.283) * 0.035 * this.breath * (this.G.settings.reduce ? 0.3 : 1));
+    if (Math.abs(k - this.lamp) > 0.004) {
       this.lamp = k;
-      this.L.setPower('bridge', k * (this.level ?? 1));
+      this.L.setPower('bridge', k);
     }
     const side = a < 0.5 ? 0 : 1;
     if (side !== this.side) {
       this.side = side;
-      this.S.sound('lung_far', { x: 0, y: -4, z: 0 }, { rate: side ? 0.86 : 1, range: 90, vol: 0.8 });
+      if (this.breath > 0.01) this.S.sound('lung_far', { x: 0, y: -4, z: 0 }, { rate: side ? 0.86 : 1, range: 90, vol: 0.8 });
     }
   }
 }

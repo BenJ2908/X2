@@ -72,8 +72,7 @@ export class Kit {
 
 function helper(R) {
   const { S, L } = R;
-  const b = S.npc('binns', { x: 0, y: 0, z: HALL.z + 2, yaw: 0 }, { do: 'stand' });
-  S.door('in').unlock();
+  const b = S.npc('binns', { x: HATCH.x + 1.2, y: 0, z: HALL.z + 1.6, yaw: 0 }, { do: 'stand' });
   b.fight(true, { gun: 'carbine', radius: 26, immortal: true });
   b.follow(true, { near: 2.6, far: 8 });
   L.G.hud.toast('Binns is with you');
@@ -116,11 +115,12 @@ export async function breath(S, L, R) {
   const P = G.player;
   R.kit ||= new Kit(R);
   S.music('calm');
+  R.tidy(null);
   await L.blocks.become(null);
   const pell = (R.pell ||= S.npc('pell', 'pell', { do: 'stand' }));
   const trolley = (R.trolley ||= new Trolley(L, pell));
   S.door('hatch').force(true);
-  R.show(['TEA', ''], [['', ''], ['THE EXERCISE IS RESTING', ''], ['SO MAY YOU', ''], ['', ''], ...R._tally()]);
+  R.show(['TEA', ''], [['THE EXERCISE IS RESTING', ''], ['', ''], ...R._ladder().slice(0, 6)]);
   pell.goToMark('counter');
   S.objective('Choose something from the trolley', 'counter', { kind: 'reach', up: 1.2 });
   await S.until(() => trolley.out);
