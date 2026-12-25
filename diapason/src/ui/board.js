@@ -9,13 +9,17 @@ import { atCounter, leave, sheet } from './counter.js';
 import { el, esc, make } from './dom.js';
 import { clock, percent, scrip } from './menu/parts.js';
 
-/** Which Watch each job comes from, where it is played, and what its score counts. after: Watches that must be finished. */
+/**
+ * Which Watch each job comes from, where it is played, and what its score counts. after: Watches that must be finished.
+ * medals: what bronze, silver and gold take. The jobs give them out; this is so the card can show the one you have, and the next.
+ */
 export const JOBS = {
-  sim: { level: 'sim', job: 'drill', after: 1, best: ['drill', 'sim'], unit: 'waves' },
-  strings: { level: 'w1', job: 'strings', after: 1, best: ['strings'], unit: 'strings' },
-  battery: { level: 'w3', job: 'survival', after: 3, best: ['survival', 'battery'], unit: 'raiders' },
-  picket: { level: 'w7', job: 'picket', after: 7, best: ['picket'], unit: 'points' },
+  sim: { level: 'sim', job: 'drill', after: 1, best: ['drill', 'sim'], unit: 'waves', medals: [5, 10, 20] },
+  strings: { level: 'w1', job: 'strings', after: 1, best: ['strings'], unit: 'strings', medals: [4, 7, 10] },
+  battery: { level: 'w3', job: 'survival', after: 3, best: ['survival', 'battery'], unit: 'raiders', medals: [20, 55, 100] },
+  picket: { level: 'w7', job: 'picket', after: 7, best: ['picket'], unit: 'points', medals: [200, 600, 1500] },
 };
+const MEDAL = ['Bronze', 'Silver', 'Gold'];
 const ORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
 
 export function dutyBoard(S, o = {}) {
@@ -29,10 +33,11 @@ export function dutyBoard(S, o = {}) {
         const shut = LEVELS[J.level].soon;
         const locked = o.visitor || d.chapter < J.after;
         const best = J.best.map((k) => d.best[k]).find((v) => v !== undefined);
-        const foot = locked ? `After the ${ORD[J.after]} Watch` : shut ? 'The room is being painted' : best === undefined ? 'No score yet' : `Best: ${best} ${J.unit}`;
+        const won = J.medals.filter((k) => best >= k).length;
+        const foot = locked ? `After the ${ORD[J.after]} Watch` : shut ? 'The room is being painted' : record(J, best, won);
         const b = make(`
-          <button type="button" class="ct-card"><b>${esc(c.title)}</b><span>${esc(c.line)}</span><small>${esc(c.small)}</small>
-            <em><i></i><span></span></em></button>`);
+          <button type="button" class="ct-card"><b>${esc(c.title)}<span class="ct-pips" aria-hidden="true">${J.medals.map((_, i) => `<i class="${i < won ? 'on' : ''}"></i>`).join('')}</span></b>
+            <span>${esc(c.line)}</span><small>${esc(c.small)}</small><em><i></i><span></span></em></button>`);
         b.querySelector('em i').textContent = foot;
         b.querySelector('em span').textContent = locked || shut ? '' : 'Take it';
         b.disabled = locked || !!shut;
@@ -47,6 +52,12 @@ export function dutyBoard(S, o = {}) {
       return s;
     },
   });
+}
+
+/** The foot of a card: what you did, and what the next medal takes. */
+function record(J, best, won) {
+  const next = won < 3 ? `${MEDAL[won]} at ${J.medals[won]}` : MEDAL[2];
+  return best === undefined ? `${next} ${J.unit}` : `Best: ${best}. ${next}`;
 }
 
 /** Everywhere you have worked, to be walked round with your hands in your pockets. */

@@ -20,6 +20,13 @@ export default {
   clock_10: [['tannoy', 'Ten minutes. Please finish your tea.']],
   clock_5: [['tannoy', 'Five minutes. Please put your cup down.']],
   clock_1: [['tannoy', 'One minute. Thank you all for coming.']],
+  // the count is being held (the player has taken longer than this part of the shift allows). One each time
+  clock_held: [
+    ['tannoy', 'The count is held. Somebody has moved the stepladder.'],
+    ['tannoy', 'The count is held. This is not a tea break.'],
+    ['tannoy', 'The count is held. All right, it is a tea break.'],
+    ['tannoy', 'The count is held, for the man who winds it.'],
+  ],
 
   // ---- pedal (dissent) ----------------------------------------------------------------------------------------------
 

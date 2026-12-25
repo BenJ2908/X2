@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { clamp, makeRng } from '../../core/util.js';
 
 const AWAY = 180; // metres: past everything on the hull, short of the far plane
-const SIZE = 0.0255; // half its width, in radians; the moon is 0.042
-const AT = [0.005, -0.006]; // where on the moon, right and up of its middle
+const SIZE = 0.0305; // half its width, in radians; the moon is 0.042
+const AT = [0.0025, -0.0045]; // where on the moon, right and up of its middle
+
+const DISC = 0.0388; // and as much of it as the night covers
 
 const line = (...p) => new THREE.CatmullRomCurve3(p.map(([x, y]) => new THREE.Vector3(x, y, 0)));
 const FRONT = line([-1.05, 0.2], [-0.62, 0.3], [-0.2, 0.27], [0.22, 0.34], [0.62, 0.45], [1.05, 0.42]); // where the tram goes
@@ -175,11 +177,11 @@ export class Town {
   }
   _night() {
     const m = new THREE.Mesh(
-      new THREE.CircleGeometry(1.52, 48),
+      new THREE.CircleGeometry(DISC / SIZE, 48),
       new THREE.ShaderMaterial({
         name: 'town-night',
         uniforms: this.u,
-        vertexShader: 'varying vec2 vQ; void main() { vQ = position.xy / 1.52; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+        vertexShader: 'varying vec2 vQ; void main() { vQ = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
         fragmentShader: DARK,
         transparent: true,
         depthWrite: false,

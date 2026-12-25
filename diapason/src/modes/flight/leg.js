@@ -75,7 +75,7 @@ export class Leg {
     this.own = [];
     if (g.nv) {
       for (let i = 0; i < g.uv.length; i++) g.uv[i] *= 0.01; // modelled in metres
-      const m = new THREE.Mesh(g.build(), cityMaterial(u));
+      const m = new THREE.Mesh(g.build(), cityMaterial(u, { paint: true }));
       m.name = 'near things';
       m.frustumCulled = false;
       this.group.add(m);

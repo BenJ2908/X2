@@ -3,8 +3,23 @@
 import * as THREE from 'three';
 import { makeBackdrop } from '../../gfx/backdrop.js';
 import { clamp } from '../../core/util.js';
+import { SUN, bakeSky } from '../../gfx/backdrop/sky.js';
 
 const LEFT = new THREE.Color(-1, -1, -1); // the dust a held flight left on the screen: ours, not a colour of the level's
+
+// A bank of dust: what one stretch of the Gap goes over into the next behind. It is outside the glass, it has the colour of the
+// sky it is in, and it goes past.
+const BANK_V = 'varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const BANK_F = /* glsl */ `
+precision highp float; precision highp samplerCube;
+varying vec2 vQ; uniform sampler2D uNoise; uniform samplerCube tSky; uniform mat3 uToSky; uniform vec3 uFwd, uRight, uUp; uniform vec2 uLens; uniform float uVeil, uT;
+void main(){
+  vec2 q = vQ*uLens; vec3 ray = normalize(uFwd + q.x*uRight + q.y*uUp); float r = length(q) + .03, a = atan(q.y, q.x), z = uT + .5/r;
+  float n = texture2D(uNoise, vec2(a*.47746, z*.21)).r*.42 + texture2D(uNoise, vec2(a*.95493 + .3, z*.55)).g*.33 + texture2D(uNoise, vec2(a*2.38732, z*.13 + .5)).b*.25;
+  n = smoothstep(.22, .78, n); vec3 c = textureLod(tSky, uToSky*ray, 5.0).rgb;
+  c *= mix(vec3(.42,.52,.60), vec3(1.30,1.18,1.06), n); c *= .8 + .5*exp(-r*r*2.4);
+  gl_FragColor = vec4(c, smoothstep(n*.55, n*.55 + .45, uVeil));
+}`;
 
 export class Stage {
   constructor(G, L) {
@@ -22,6 +37,22 @@ export class Stage {
     this.veilRate = 1;
     this.colour = new THREE.Color(0.55, 0.33, 0.21);
     this.was = null;
+    this._bank(G);
+  }
+  _bank(G) {
+    const flat = (v) => new THREE.Vector3(v.x, 0, v.z).normalize();
+    const turn = new THREE.Quaternion().setFromUnitVectors(flat(this.sun), flat(SUN));
+    const vec = () => ({ value: new THREE.Vector3() });
+    this.bankU = {
+      uNoise: G.engine.mats.noise, tSky: bakeSky(G.engine.renderer, G.engine.tier).u, uToSky: { value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn)) },
+      uFwd: vec(), uRight: vec(), uUp: vec(), uLens: { value: new THREE.Vector2(1, 1) }, uVeil: { value: 0 }, uT: { value: 0 },
+    }; // prettier-ignore
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    const m = new THREE.ShaderMaterial({ name: 'bank', uniforms: this.bankU, vertexShader: BANK_V, fragmentShader: BANK_F, transparent: true, depthTest: false, depthWrite: false });
+    this.bank = new THREE.Mesh(g, m);
+    this.bank.frustumCulled = false;
+    this.bank.renderOrder = 60;
+    this.scene.add(this.bank);
   }
   take() {
     const E = this.G.engine;
@@ -68,6 +99,10 @@ export class Stage {
     fadeC.value.copy(this.hold ? this.colour : w.fadeC);
     if (this.hold) LEFT.copy(this.colour);
   }
+  /** Is this what a held flight left on the screen? */
+  ours(c) {
+    return c.equals(LEFT);
+  }
   /** Fields of view: the world's may stretch with speed, the cockpit's does not. */
   lens(world, inner) {
     const E = this.G.engine;
@@ -89,20 +124,34 @@ export class Stage {
   dust(to, sec, colour) {
     this.veilTo = to;
     this.veilRate = 1 / Math.max(sec, 0.01);
+    this.plain = !!colour; // a flat colour over everything (the dark), or a bank of dust outside the glass
     if (colour) this.colour.setRGB(...colour);
   }
   update(dt) {
     const d = this.veilTo - this.veil;
     this.veil += Math.sign(d) * Math.min(Math.abs(d), this.veilRate * dt);
+    this.bankU.uT.value = (this.bankU.uT.value + dt * 2.3) % 100;
     this.bd.update(dt);
   }
   /** Just before the picture: the fade is shared with the script, which may be using it. */
   draw() {
     const u = this.G.engine.post.u;
-    if (this.veil > 0 || this.mine) {
-      u.fade.value = this.veil;
+    const flat = this.plain ? this.veil : 0;
+    if (flat > 0 || this.mine) {
+      u.fade.value = flat;
       u.fadeC.value.copy(this.colour);
-      this.mine = this.veil > 0;
+      this.mine = flat > 0;
+    }
+    this.bank.visible = !this.plain && this.veil > 0;
+    if (this.bank.visible) {
+      const c = this.G.engine.camera;
+      const b = this.bankU;
+      c.updateMatrixWorld();
+      c.matrixWorld.extractBasis(b.uRight.value, b.uUp.value, b.uFwd.value);
+      b.uFwd.value.negate();
+      const t = Math.tan((c.fov * Math.PI) / 360);
+      b.uLens.value.set(t * c.aspect, t);
+      b.uVeil.value = this.veil;
     }
     this.bd.visible = true;
   }
@@ -117,6 +166,8 @@ export class Stage {
   }
   dispose() {
     this.give();
+    this.bank.geometry.dispose();
+    this.bank.material.dispose();
     this.bd.dispose();
   }
 }

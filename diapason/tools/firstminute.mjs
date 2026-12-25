@@ -87,7 +87,7 @@ async function run(kind) {
 
   const t0 = Date.now();
   await p.goto(`http://127.0.0.1:${s.port}/index.html`);
-  check(await until('G?.ready && G.state === "title"', 60000), `title screen up after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check(await until('G?.ready && G.state === "title"', 120000), `title screen up after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // this machine paints in software: three pictures a second leave it time to run the game at its real speed
   await p.evaluate(() => {
     const G = window.diapason;
@@ -112,8 +112,8 @@ async function run(kind) {
   await press(process.env.SHIFT || (await p.evaluate(() => document.querySelectorAll('.stop b, .stop .name')[1]?.innerText)) || 'day');
   await p.waitForTimeout(700);
   await shot('3-loading');
-  if (!check(await until('G.state === "play" && !!G.level', 60000), `playing after ${((Date.now() - t0) / 1000).toFixed(1)} s`)) return finish();
-  await p.waitForFunction("!document.querySelector('.load')", null, { timeout: 9000 }).catch(() => check(false, 'the loading card goes away'));
+  if (!check(await until('G.state === "play" && !!G.level', 240000), `playing after ${((Date.now() - t0) / 1000).toFixed(1)} s`)) return finish();
+  await p.waitForFunction("!document.querySelector('.load')", null, { timeout: 30000 }).catch(() => check(false, 'the loading card goes away'));
   await p.evaluate('diapason.weapons.give("carbine"), diapason.weapons.select?.("carbine")'); // the story may not have handed one over yet
   await p.waitForTimeout(400);
   await shot('4-play');
@@ -150,6 +150,9 @@ async function run(kind) {
     await fingers('touchMove', [[width * 0.2, height * 0.72 - 50, 1]]);
   } else await p.evaluate('pad.axes[1] = -1');
   await p.waitForTimeout(1100);
+  // on a busy machine a second may hold three steps: give it as long as it needs to get anywhere
+  const gone = `(G.player.pos.x - ${from[0]}) * ${fx} + (G.player.pos.z - ${from[2]}) * ${fz}`;
+  await until(`${gone} > 0.6`, 8000);
   await shot('5-walk');
   if (kind === 'mouse') await p.keyboard.up('KeyW');
   else if (touch) await fingers('touchEnd', []);
@@ -157,8 +160,7 @@ async function run(kind) {
   const to = await G('G.player.pos.toArray()');
   const ahead = (to[0] - from[0]) * fx + (to[2] - from[2]) * fz;
   check(ahead > 0.5, `pushing forward walks forward (${ahead.toFixed(2)} m)`);
-  await p.waitForTimeout(300);
-  check((await G('Math.hypot(G.player.vel.x, G.player.vel.z)')) < 0.6, 'and letting go stops');
+  check(await until('Math.hypot(G.player.vel.x, G.player.vel.z) < 0.6', 3000), 'and letting go stops');
 
   // shoot; the first Watch starts before anybody has given you a gun, so there the button must not be there yet
   const shots = await G('G.save.data.stats.shots ?? 0');
@@ -197,11 +199,11 @@ async function run(kind) {
       await fingers('touchEnd', []);
     }
   } else await button(9);
-  if (check(await until('G.state === "pause"', 3000), 'taking a break stops the game')) {
+  if (check(await until('G.state === "pause"', 20000), 'taking a break stops the game')) {
     await p.waitForTimeout(700);
     await shot('7-break');
     await press(process.env.BACK || (await p.evaluate(() => [...document.querySelectorAll('.menu button')].map((e) => e.innerText.trim()).find((t) => /back to work|resume|carry on|continue|return/i.test(t))?.split('\n')[0])) || 'resume');
-    check(await until('G.state === "play"', 4000), 'and going back starts it again');
+    check(await until('G.state === "play"', 20000), 'and going back starts it again');
   }
   await finish();
   async function finish() {

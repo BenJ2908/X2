@@ -21,7 +21,7 @@ export default {
   sunShadow: { dir: sunIn('hull'), color: [1, 0.86, 0.66], power: 9, radius: 34, far: 170 },
   bake: { cell: 0.5, probe: 5 },
   killY: -80,
-  enemies: ['hush', 'stopper', 'tick', 'damper'],
+  enemies: ['hush', 'stopper', 'tick', 'muffler', 'damper'],
   crew: ['achterberg'],
   speakers: ['achterberg'],
   build(b, L) {

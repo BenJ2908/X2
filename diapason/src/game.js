@@ -6,6 +6,7 @@ import { Save } from './core/save.js';
 import { Emitter, clamp, nextFrame } from './core/util.js';
 import { makeStudioEnv } from './gfx/env.js';
 import { FX } from './gfx/fx.js';
+import { aheadLight, lightName } from './gfx/light.js';
 import { Level } from './world/level.js';
 import { hangDoors } from './world/doors.js';
 import { Script } from './world/script.js';
@@ -131,7 +132,7 @@ export class Game {
     // while they read the poster, fetch the place the first button leads to
     const job = this._job;
     const at = this.save.data.at?.level;
-    setTimeout(() => job === this._job && this._ahead(LEVELS[at] ? at : 'w1'), 1500);
+    setTimeout(() => job === this._job && this._ahead(LEVELS[at] ? at : 'w1', this.save.data.at?.beat), 1500);
   }
   /** Start a campaign from the first Watch. */
   newGame(difficulty = 1) {
@@ -176,6 +177,7 @@ export class Game {
     const part = info.part?.(beat, this) ?? null; // a Watch may be two buildings, and the Great is another one every morning
     if (this.level?.id !== id || (this.level.part ?? null) !== part) {
       this._leave(true);
+      aheadLight(lightName(id, part, this.engine.tier)); // it can come down the wire while the walls go up
       let def;
       try {
         def = (await info.load()).default;
@@ -283,14 +285,18 @@ export class Game {
   /** Once a place is up, fetch what comes next in the background, so that nothing later waits on the network. */
   _stock() {
     const n = Math.min(this.save.data.chapter, WATCHES.length - 1);
-    this._ahead(this.level.id === 'hub' ? WATCHES[n] : 'hub');
+    if (this.level.id === 'hub') this._ahead(WATCHES[n]);
+    else if (!LEVELS.hub.soon) LEVELS.hub.load().catch(() => {}); // which morning it will be is only known at the pay slip
     if (this.stocked) return;
     this.stocked = true;
     for (const get of Object.values(MODES)) get().catch(() => (this.stocked = false));
   }
-  /** Fetch the files of a place without going there. */
-  _ahead(id) {
-    if (!LEVELS[id].soon) LEVELS[id].load().catch(() => {});
+  /** Fetch the files of a place, and its light, without going there. */
+  _ahead(id, beat = null) {
+    const to = LEVELS[id];
+    if (!to || to.soon) return;
+    to.load().catch(() => {});
+    aheadLight(lightName(id, to.part?.(beat, this), this.engine.tier));
   }
   _quit() {
     this.script?.stop();
@@ -377,6 +383,7 @@ export class Game {
     this.input.release();
     this.hud.show(false);
     let r = 'next';
+    this._ahead(o.next || 'hub', o.beat);
     if (o.slip !== false) r = await this.menus.slip({ ...o, level: id, watch: n, tally: this.tally(), rank, promoted: rank > was });
     this.save.write();
     if (r === 'title' || o.next === 'title') return this.title();
@@ -397,6 +404,7 @@ export class Game {
     this.setState('slip');
     this.input.release();
     this.hud.show(false);
+    this._ahead('hub');
     const r = (await this.menus.card?.({ ...o, best: d.best[o.key], record })) || 'next';
     return r === 'again' ? this.restart() : this.goto('hub');
   }
@@ -441,7 +449,7 @@ export class Game {
     this.events.emit('mode', name);
     const r = await m.done;
     if (S.dead) return S.later;
-    if (this.mode === m) this._endMode();
+    if (this.mode === m && !m.stays) this._endMode(); // stays: more of the same follows at once, and the picture goes on
     return r;
   }
   _endMode() {

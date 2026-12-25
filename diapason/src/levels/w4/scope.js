@@ -26,7 +26,7 @@ export class Scope {
     if (this.open && this.held > 1.4) this.k = Math.min(1, this.k + dt / 6);
     else if (!on) this.k = this.G.weapons.scoped ? Math.max(0, this.k - dt / 3) : 0;
     const k = clamp(this.k);
-    this.L.backdrop.setScope(k * k * 0.55);
+    this.L.backdrop.setScope(k * k * 0.14);
     this.town.set(k);
   }
   /** The picture, line by line (T.mast_scope_on): what she is told about has to have happened. Returns how long to wait first. */

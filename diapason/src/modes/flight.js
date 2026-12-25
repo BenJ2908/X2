@@ -92,7 +92,6 @@ export const MEDALS = [
   ['bronze', 200],
 ];
 const TICK = [0.6, 1, 1.5]; // how much everything hurts, by difficulty
-const DUST = [0.62, 0.37, 0.235];
 const POSTS = ['bollardL', 'bollardR'];
 const V = new THREE.Vector3();
 const W = new THREE.Vector3();
@@ -172,6 +171,10 @@ class Flight {
     this.pilot = new Pilot(this);
     this.legs = [];
     this.lit = 1;
+  }
+  /** Asked by the game when a part is over: is there another one coming at once? Then the picture stays as it is. */
+  get stays() {
+    return !!this.o.stay && this.over && !this.gone;
   }
   /** A flight about to begin: what it was asked for, and a promise that it will end. */
   adopt(o) {
@@ -256,7 +259,7 @@ class Flight {
     const { fade, fadeC } = G.engine.post.u;
     this.stage.veil = 1;
     this.stage.mine = true;
-    this.stage.dust(0, 0.7, fade.value > 0.9 ? fadeC.value.toArray() : DUST);
+    this.stage.dust(0, 0.7, fade.value > 0.9 && !this.stage.ours(fadeC.value) ? fadeC.value.toArray() : null);
     this._next();
     this.stage.pupil = this.piece?.iris ?? 1;
     this.eye.update(1 / 60);
@@ -318,7 +321,7 @@ class Flight {
   cut(o) {
     if (this.busy) return;
     this.busy = { ...o, t: 0, st: 0 };
-    this.stage.dust(1, o.out, o.c || DUST);
+    this.stage.dust(1, o.out, o.c);
   }
   _cutting(dt) {
     const b = this.busy;
@@ -328,7 +331,7 @@ class Flight {
       b.t = 0;
       b.at?.();
       this.stage.pupil = this.piece?.iris ?? 1;
-      this.stage.dust(0, b.in, b.c || DUST);
+      this.stage.dust(0, b.in, b.c);
       if (b.last) return;
     } else if (b.st === 1 && b.t > b.in * 0.35) this.busy = null;
   }
@@ -336,7 +339,7 @@ class Flight {
     if (this.ending) return;
     this.ending = true;
     this.quiet = true;
-    this.stage.dust(1, sec, c || DUST);
+    this.stage.dust(1, sec, c);
     this.endT = sec + 0.1;
   }
   /** Into the dark of the intake. */
@@ -353,7 +356,13 @@ class Flight {
 
   // ---- every step ---------------------------------------------------------------------------------------------------
   update(dt) {
-    if (this.gone || this.over) return;
+    if (this.gone) return;
+    if (this.over) {
+      // between two parts of the same flight: the dust goes on going past
+      this.time += dt;
+      this.stage.update(dt);
+      return this._picture(dt);
+    }
     this.time += dt;
     if (this.slowT > 0) {
       this.slowT -= dt / Math.max(this.G.speed, 0.05);
@@ -707,8 +716,8 @@ class Flight {
       this.litTo = this.solids.free(boat.pos, stage.sun, 620, 1.5) > 600 ? 1 : 0.06;
     }
     this.lit = damp(this.lit, this.litTo, 13, dt);
-    openAir(this.hull.u, stage.sun, this.lit);
-    cockpit.light(stage.sun, this.lit);
+    openAir(this.hull.u, stage.sun, this.lit, 1, 1);
+    cockpit.light(stage.sun, this.lit * (stage.plain ? 1 : 1 - 0.8 * stage.veil), 1, 1.35);
     this.hull.root.position.copy(boat.pos).addScaledVector(boat.up, -0.9);
     this.hull.root.quaternion.copy(boat.q);
     this.hull.root.visible = this.eye.k > 0.4;

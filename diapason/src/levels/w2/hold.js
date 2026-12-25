@@ -24,8 +24,9 @@ export const hold = {
     S.talk(T.hold);
     chatter(S, L, W, siege);
     siege.ramp((n) => RAMP[siege.shut > 0 ? 1 : 0][n % 3], 9);
-    S.wait(9).then(() => {
-      if (W.home[0]) return;
+    S.wait(4.5).then(async () => {
+      await siege.queue();
+      if (W.home[0] || siege.pulled) return;
       siege.extend();
       siege.gallery((n) => [['hush', 'hush'], ['hush', 'stopper'], ['hush', 'hush', 'hush'], ['hush', 'stopper']][n], 15);
     });
@@ -139,6 +140,7 @@ function chatter(S, L, W, siege) {
   const from = S.time;
   S.until(() => S.time > from + 50 && !siege.alive && !G.talk.now).then(() => S.talk(T.hold_live));
   const good = teller(S, T.hold_good, 14);
+  siege.onDeaf = () => good();
   const bad = teller(S, T.hold_bad, 18);
   let downs = [];
   const off = G.events.on('down', (e) => {

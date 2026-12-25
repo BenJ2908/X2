@@ -192,7 +192,9 @@ const CSS = `
 /* cards on a board */
 .ct-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19em, 100%), 1fr)); gap: .8em; padding: .6em 0; }
 .ct-card { display: flex !important; flex-direction: column; gap: .3em; min-height: 9.4em; padding: .8em 1em !important; border: 2px solid var(--ink) !important; }
-.ct-card b { font: 400 1.5em/1.05 var(--title); }
+.ct-card b { font: 400 1.5em/1.05 var(--title); display: flex; justify-content: space-between; align-items: center; gap: .6em; }
+.ct-card b .ct-pips { font-size: .62em; flex: none; }
+.ct-card[disabled] .ct-pips { opacity: .35; }
 .ct-card span { font-weight: 600; line-height: 1.26; }
 .ct-card small { color: var(--dim-p); line-height: 1.26; text-wrap: pretty; }
 .ct-card em { margin-top: auto; padding-top: .4em; font-style: normal; font-weight: 700; display: flex; justify-content: space-between; gap: 1em; }

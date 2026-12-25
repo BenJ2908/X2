@@ -218,7 +218,7 @@ export class Player {
         this.stepAcc = 0;
         this.side = -(this.side || 1);
         G.audio?.step?.(r.surf || 'metal', { vol: this.crouched ? 0.25 : this.sprinting ? 1 : 0.6, pan: this.side * 0.12 });
-        this.noise = Math.max(this.noise, this.crouched ? 2 : this.sprinting ? 13 : 7);
+        this.noise = Math.max(this.noise, (this.crouched ? 2 : this.sprinting ? 13 : 7) * (L.def.steps?.[r.surf] ?? 1)); // def.steps: Watch 6
       }
     }
     this.noise = Math.max(0, this.noise - dt * 9);

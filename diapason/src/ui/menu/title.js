@@ -70,7 +70,7 @@ function mainJamb(M, chooseShift) {
   rows.forEach((r, i) => (r.pitch = pitches[i]));
   return jamb({
     title: at ? RANKS[d.rank] || RANKS[0] : 'Please state your business',
-    say: at ? 'Badge 40-117. You are expected.' : '',
+    say: !at ? '' : G.refit ? 'The station was refitted while you were aboard. Continue takes you back to where you were.' : 'Badge 40-117. You are expected.',
     rows,
     foot: G.save.ok ? '' : 'This browser will not keep your progress. Private windows often refuse.',
   });

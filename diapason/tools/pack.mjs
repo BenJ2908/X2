@@ -7,6 +7,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LIGHT } from '../src/gfx/light-list.js';
 import { LEVELS } from '../src/levels/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -63,7 +64,10 @@ await bundle.close();
 
 // everything that is not a module goes along as it is, in the same place
 for (const f of walk(join(ROOT, 'src')).filter((f) => !f.endsWith('.js'))) cpSync(f, join(OUT, relative(ROOT, f)));
-for (const f of ['style.css', 'fonts', 'vendor']) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
+for (const f of ['style.css', 'fonts', 'vendor', 'light']) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
+// the light worked out in advance (tools/light.mjs), for the decks that are open
+const lit = Object.values(LIGHT).filter((f) => !closed.some((id) => f.split('-')[0] === id) && existsSync(join(ROOT, 'light', `${f}.png`)));
+for (const f of lit) cpSync(join(ROOT, 'light', `${f}.png`), join(OUT, 'light', `${f}.png`));
 
 // the list of files to fetch before the title: main, what the poster asks for, and all they import
 const chunk = new Map(output.filter((o) => o.type === 'chunk').map((o) => [o.fileName, o]));
@@ -86,6 +90,7 @@ const files = walk(OUT);
 const mb = (list) => (list.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(2);
 console.log(`${files.length} files, ${mb(files)} MB in ${relative(ROOT, OUT) || OUT}`);
 if (closed.length) console.log(`left out because still being built: ${closed.join(', ')}`);
+console.log(`light worked out in advance: ${lit.join(', ') || 'none'}`);
 console.log(`${first.size + 1} of them before the title, ${mb([...first].map((f) => join(OUT, f)))} MB`);
 if (process.argv.includes('--list'))
   for (const o of [...chunk.values()].sort((x, y) => y.code.length - x.code.length))

@@ -226,7 +226,7 @@ export function lunette(b, o) {
       idx: spread(n, (i) => [0, i + 1, i + 2]).flat(),
     });
     if (o.light !== false) b.light({
-      at: [0, (o.y0 + o.y1) / 2, 0.75], color: o.color || 0xffcf98, power: o.light ?? 5, range: 9, size: w, clear: 0.8, group: o.group,
+      at: [0, (o.y0 + o.y1) / 2, 0.75], color: o.color || 0xffcf98, power: o.light ?? 5, range: o.range || 9, size: w, clear: 0.8, group: o.group,
     });
   });
 }
@@ -344,6 +344,7 @@ const GREAT = {
     const glass = room.glass === undefined ? [0x4f97a8, 0xe08a42] : room.glass;
     // over a wide opening the bays carry on, standing on brackets
     const over = w.segs.filter((s) => !s.full && s.y0 > 0.5 && s.y1 > H - 0.05 && H - s.y0 > 1.4);
+    const lamps = new Set(); // which pairs of bays have their lamp
     for (const s of [...w.full, ...over]) {
       const lift = s.full ? 0 : s.y0;
       // the end piers stand beside a door, never half across it; the bay over the door reaches out to them
@@ -380,7 +381,11 @@ const GREAT = {
         if (tall && glass && ww > 1 && y1 - y0 > 0.8 && y0 > lift) {
           const g = glass[cool ? 0 : 1];
           const f = cool ? [0xc6e6e4, g, 0xd4ecea] : [0xffd79a, g, 0xffe6bf];
-          if (g) lunette(b, { x: mid, y0, y1, w: ww, colors: f, power: cool ? 0.85 : 1.15, color: cool ? 0x9fd0da : 0xffc083, light: cool ? 6 : 4 });
+          // one lamp does for two windows: they are five metres apart and light the same stretch of floor
+          const two = Math.floor(mid / (bay * 2));
+          const lit = !lamps.has(two) && (cool ? 11 : 7.5);
+          if (g) lamps.add(two);
+          if (g) lunette(b, { x: mid, y0, y1, w: ww, colors: f, power: cool ? 0.85 : 1.15, color: cool ? 0x9fd0da : 0xffc083, light: lit, range: 11 });
         }
       }
       const inside = s.x0 > 0.01 && s.x1 < w.len - 0.01;
@@ -620,8 +625,7 @@ function crownLamp_(b, o) {
       type: 'spot', at: [0, -0.5, 0], dir: [0, -1, 0], angle: 0.92, soft: 0.85, color: c, power: p * 1.7, range: (o.range || 14) + 2, size: 0.3,
       clear: 0.2, group: g,
     });
-    b.light({ at: [0, -0.5, 0], color: c, power: p * 0.42, range: o.range || 14, size: r * 0.7, clear: r + 0.1, group: g });
-    b.light({ at: [0, 0.9, 0], color: c, power: p * 0.25, range: 8, size: 0.4, clear: 0.7, group: g });
+    b.light({ at: [0, -0.5, 0], color: c, power: p * 0.52, range: o.range || 14, size: r * 0.7, clear: r + 0.1, group: g });
   });
 }
 

@@ -10,6 +10,7 @@ export async function tour(S, L) {
   S.G.player.spawn(L.marks.get('outside'));
   S.alert('green');
   S.music('suit');
+  W.pulse.gentle = true;
   W.pulse.start(60);
   await S.wait(1.5);
   await S.talk(T.tour);

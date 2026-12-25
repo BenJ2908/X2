@@ -1683,6 +1683,103 @@ TOOLS
       flies the first stretch with real input events for each kind of hand
 A run that takes no pictures simulates faster than a flight can be built, so its clock can run out before the flight begins. Use prepare, or take a sheet.
 
+## Mode: command
+
+### COMMAND: the plot table (src/modes/command.js)
+
+Quiet ships cross the chart toward the two tines. Five batteries fire by themselves, as fast as they have wind. Twelve measures of wind are shared between GUNS, SHUTTERS, REPAIR and TRIM on four linked sliders. A clean run takes about four minutes; a failure in phase three adds about two.
+
+**`placeTable(L, { frame })`**: call it in `setup()`. It puts the lit chart on the table so that it is alive before anybody commands from it, compiles its shaders behind the loading card, and sets `L.plot`. `frame` is `{ x, y, z, ry }`, the middle of the glass with its near side toward +z turned by `ry`. `plotTable(b, …).chart` and `buildBridge(…).plot.chart` are such frames. It is disposed with the level.
+
+**`S.mode('command', options)`**: runs the battle and resolves when it is won.
+
+```js
+import { placeTable } from '../modes/command.js';
+// build():  this.F = buildBridge(b, L, …)
+// setup():
+placeTable(L, { frame: this.F.plot.chart });
+// in a beat:
+const r = await S.mode('command', {
+  lesson: true,
+  dark: true,
+  onEvent: (what, e) => {
+    if (what === 'let_go') { S.say('w5.something'); return true; } // true: the bridge does not say its own line
+  },
+});
+if (r.let) S.flag('letGo', r.let);
+```
+(`S.say` and `S.flag` stand for whatever the level uses.)
+
+Options:
+- `phases`: `['lesson', 'two', 'let']` (default, all three), any part of that, or data shaped like `PHASES` in command/plan.js.
+- `lesson`: true teaches it, one hint at a time (Guns, calling a ship, Shutters, Repair, Trim), and the battle crawls while a hint waits. Default: true on the first try of `'lesson'`.
+- `frame`: only if `placeTable()` was not called.
+- `onEvent(what, info)`: everything that happens. Return true to keep the bridge from saying its own fallback line.
+- `hard`: 0, 1 or 2. Default: the player's shift.
+- `helper`: who offers to take the table after three failures in one phase. Default `'Obuya'`. Touching anything takes it back.
+- `stay`: true does not give the camera back at the end, for a scene that follows straight away.
+- `dark`: true leaves lost districts dark in the window afterwards.
+- `skill`: 0 to 1, how well `auto()` plays. Default 0.75.
+
+Result: `{ win: true, lost: ['Saltbox', …], let: 'Far Mending' | null, stars: 1..3, time, tries, helped, score }`. `lost` includes the one let go. `tries` counts failures. `score` is 8 minus the districts lost. A failed phase starts again after 1.25 s, kinder each time, so the mode only ever resolves with a win.
+
+Stars:
+- 3: first try, nobody ever dark but the one let go, and the big one stopped short of the Yoke.
+- 2: at most one failure and at most two other districts still dark at the end.
+- 1: anything else, or somebody else finished it.
+
+Controls:
+- Drag a slider, press on its track, or use the wheel over it.
+- Tap a ship: one more battery on it (two or more count double). Tap a battery and then a ship: that battery, that ship. Tap a battery twice: it chooses for itself again.
+- Tap a dark battery or a hurt district: mend that first.
+- Keys: 1 to 5 pick a battery; hold {use} on a slider and press up or down.
+- Pad: hold {jump} on a slider and push up or down.
+
+Events (`side` is -1 left, 1 right, 0 middle):
+
+| event | info |
+|---|---|
+| phase | index, of, phase, title, again (how much kinder; 0 the first time) |
+| wave | count, from ('ahead', 'left', 'underneath', …), kinds, big, last, phase |
+| contact | id, kind ('moths', 'bombers', 'tender', 'big'), count, to, c |
+| empty | use, to (a slider ran dry because another took its wind) |
+| aim, free | battery, word ('Three'), kind, id |
+| cross | id, kind, words (two or more batteries on one ship) |
+| ship | c, left (one ship of a group is down) |
+| down, big_down | id, kind, left, cross |
+| big_moves | (none) it has fed and is coming for the Yoke |
+| shrugged | name, side, id, again (shutters turned bombers away) |
+| latched | name, side, id |
+| pried | name, side, id, left |
+| through | kind, name, side, yoke (goes on past a dark district) |
+| battery_hit, battery_out | battery, word, lamps, side |
+| battery_back, lamp | battery, word, thing, lamps; for a district: name, i, thing, lamps |
+| district_hit | name, side, lamps, by |
+| district_lost | name, i, side, doors, note, by, lost |
+| district_back | name, i, thing, lamps |
+| yoke_hit | lamps |
+| blind | side (shutters fully shut, guns there cannot see) |
+| choice | names, a, b, doors, notes (two place cards are up, 9 s to pick) |
+| kept | name, i, asked (false: nobody chose in time) |
+| let_go | name, i, side, doors, note, lost |
+| open | (none) the big one is feeding and can be hit |
+| reach | word or null (only that battery can hit the big one) |
+| last | left, 6 to 1 |
+| phase_won | index, of, lost |
+| won | stars, lost, time |
+| failed | tries, ease, phase |
+| again | tries |
+| helped | (none) the helper has the table |
+| glance | sec (everybody looks up at the window for that long; a good moment to talk) |
+| shut_mouth | (none) internal, ignore |
+
+Room: a plotTable of radius 1.25, nothing taller than the table within 1.4 m on the near side, and the window beyond it. With `makeBackdrop(G, L, { view: 'bridge' })` the window shows guns flashing, districts going dark and the big ship. Without a backdrop it plays the same.
+
+Testing:
+- tools/tableroom.js has the beats lesson, two, let, whole, lose, end. `?room=small` is a quick room; `?t=seconds&phase=let` sets the moment for the `lab()` photo hook.
+- `node tools/tablehands.mjs [mouse|touch|keys|pad|leave|offer]` uses real input.
+- `node tools/command-sim.mjs [games] [--all] [--static]` plays without a page. Run `--static` after any change to the numbers.
+
 ## Mode: strike
 
 **The desk: strike** (src/modes/strike.js, src/modes/strike/)
@@ -1758,9 +1855,3 @@ node tools/strikehands.mjs mouse|touch|keys|pad [--proving|--final]
 ```
 
 `?room=bridge` on the module path uses the real bridge.
-
-## Still being finished
-
-Their builders are at work right now. Until their section appears here, read the header comment of the file.
-
-- Mode: command: `src/modes/command.js`

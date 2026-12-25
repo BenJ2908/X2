@@ -23,4 +23,6 @@ export function people(S, L, W) {
     }
     W.hands.length = 0;
   };
+  /** Achterberg has gone up to her cutter. She goes while you are looking at something else. */
+  W.slip = () => W.her.gone || W.her.remove();
 }

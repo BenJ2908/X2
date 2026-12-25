@@ -6,6 +6,33 @@ import { K, LAMP, sag } from './leg.js';
 const p = new THREE.Vector3();
 const h = { yaw: 0, pitch: 0 };
 
+// ---- words, in light bulbs: five across and seven down, a row to a number ----------------------------------------------------------
+// prettier-ignore
+const FONT = {
+  A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14], D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31],
+  F: [31, 16, 16, 30, 16, 16, 16], G: [14, 17, 16, 23, 17, 17, 14], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14], K: [17, 18, 20, 24, 20, 18, 17],
+  L: [16, 16, 16, 16, 16, 16, 31], M: [17, 27, 21, 21, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], O: [14, 17, 17, 17, 17, 17, 14], P: [30, 17, 17, 30, 16, 16, 16],
+  Q: [14, 17, 17, 17, 21, 18, 13], R: [30, 17, 17, 30, 20, 18, 17], S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14],
+  V: [17, 17, 17, 17, 17, 10, 4], W: [17, 17, 17, 21, 21, 27, 17], Y: [17, 17, 10, 4, 4, 4, 4],
+};
+// over the gauge frames; the station likes to be read
+const SAYS = ['MIND YOUR HEAD', 'NO FISHING', 'TICKETS PLEASE', 'DELAYED', 'SLOW', 'NO LADDERS', 'QUIET PLEASE', 'WAY OUT', 'STAND ON THE RIGHT'];
+
+/** A word in bulbs. at: the middle of its lower edge; pitch: metres between bulbs; up: which way the letters stand. */
+export function letters(leg, text, at, pitch, { up = [0, 1, 0], colour = LAMP.WHITE, power = 7, size = pitch * 0.62 } = {}) {
+  const wide = text.length * 6 - 1;
+  let n = 0;
+  [...text].forEach((ch, i) => (FONT[ch] || []).forEach((row, j) => {
+    for (let k = 0; k < 5; k++) {
+      if (!(row & (16 >> k))) continue;
+      const [a, b] = [(i * 6 + k - (wide - 1) / 2) * pitch, (6.5 - j) * pitch];
+      // one in forty is on its way out, and nobody has been up there
+      const o = ++n % 40 === 17 ? { blink: 0.8, phase: n * 0.13 } : undefined;
+      leg.lamp([at[0] + a, at[1] + up[1] * b, at[2] + up[2] * b], colour, power, size, o);
+    }
+  })); // prettier-ignore
+}
+
 const DO = {
   /** Pairs of floating lamps along both sides of the lane, red to the left and green to the right. */
   bollards(leg, o, every = 130) {
@@ -42,8 +69,10 @@ const DO = {
       for (const a of [-1, 1]) leg.box([x, y + a * (top + 3), z], [w + 6, 3, 3.5], 'frame');
       for (let i = 0; i < 12; i++) {
         const t = -1 + (2 * (i + 0.5)) / 12;
-        for (const a of [-1, 1]) leg.lamp([x + t * w, y + a * top, z + 4], i % 3 ? LAMP.CREAM : LAMP.AMBER, 6, 1.7);
+        for (const a of [-1, 1]) leg.lamp([x + t * w, y + a * top, z + 4], i % 3 ? LAMP.WHITE : LAMP.GREEN, 6, 1.7);
       }
+      const text = SAYS[(leg.said = (leg.said ?? leg.rng.int(0, SAYS.length - 1)) + 1) % SAYS.length];
+      if (w > 60) letters(leg, text, [x, y + top + 9, z + 4], Math.min(1.7, (w * 1.8) / (text.length * 6)));
     }
   },
   /** Cables across the Gap, near the lane but never in it, with shirts. */
@@ -68,7 +97,7 @@ const DO = {
           const [a, b] = [pts[j], pts[j + 1]];
           const [yy, zz] = [a[1] + (b[1] - a[1]) * t - 0.4, a[2] + (b[2] - a[2]) * t];
           const [hh, ww, sw] = [rng.range(2.6, 5), rng.range(2, 3.4), rng.range(-0.9, 0.9)];
-          g.paint(rng() < 0.5 ? K.felt : K.bone, Math.floor(rng() * 8), rng(), 0);
+          g.paint(K.felt, Math.floor(rng() * 8), rng(), 1);
           g.quad([x, yy - hh, zz + sw], [x + ww, yy - hh, zz + sw * 0.6], [x + ww, yy, zz], [x, yy, zz]);
           g.quad([x + ww, yy - hh, zz + sw * 0.6], [x, yy - hh, zz + sw], [x, yy, zz], [x + ww, yy, zz]);
         }

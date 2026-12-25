@@ -1,5 +1,6 @@
 // Limpet mines. They unscrew. Then you are holding a ticking felt pudding, and you throw it: away, not down.
 import * as THREE from 'three';
+import { ModelBuilder } from '../../gfx/builder.js';
 import * as D from '../../gfx/decks/works.js';
 import { addUse } from '../../world/script.js';
 import { clamp } from '../../core/util.js';
@@ -43,10 +44,9 @@ class Mine {
     L.add(this);
   }
   _wheel() {
-    const p = new Part(this.L, D.limpetWheel, { at: [this.L.id ? 0 : 0, -50, 0] });
-    this.L.remove(p);
-    p.root.removeFromParent();
-    return [p.mesh.geometry, this.part.mesh.material];
+    const b = new ModelBuilder();
+    D.limpetWheel(b);
+    return [b.geometry(), this.part.mesh.material];
   }
   _hold(m, cam) {
     m.matrixWorld.multiplyMatrices(cam.matrixWorld, inHand);

@@ -2,15 +2,14 @@
 // hanging by one hook each, and four joints in the steam main. All of it belongs to the station, so it may be as loud as it likes:
 // what the player sets off counts as theirs, shoves them if they are close, and never does them much harm.
 import { Mover } from '../../world/mover.js';
-import { fuelCart } from '../../gfx/decks/works/hangar-props.js';
 import { ball, chain } from '../../gfx/decks/works/common.js';
 import { clamp } from '../../core/util.js';
 import { LIP } from './map.js';
 
 const CARTS = [
-  { x: 7.4, z: -27.4, ry: 0.5, label: 'FIZZY' },
-  { x: -15.2, z: -32.2, ry: -0.7, label: 'BREATHABLE (ISH)' },
-  { x: 16.8, z: -31.2, ry: 1.9, label: 'DO NOT RING' },
+  { x: 7.4, z: -27.4, ry: 0.5 },
+  { x: -15.2, z: -32.2, ry: -0.7 },
+  { x: 16.8, z: -31.2, ry: 1.9 },
 ];
 const LOADS = [
   { x: 6.6, z: -21.4 },
@@ -37,8 +36,8 @@ export class Trouble {
   }
 
   // ---- fuel ------------------------------------------------------------------------------------------------------------
-  cart({ x, z, ry, label }) {
-    const m = new Mover(this.L, { at: [x, 0, z], ry, build: (b) => fuelCart(b, { at: [0, 0, 0], tint: 'coral', label }), cols: [{ c: [0, 0.75, 0], h: [1.35, 0.75, 0.55] }] }); // prettier-ignore
+  cart({ x, z, ry }) {
+    const m = new Mover(this.L, { at: [x, 0, z], ry, build: cart, cols: [{ c: [0, 0.75, 0], h: [1.35, 0.75, 0.55] }] }); // prettier-ignore
     const c = { m, x, z, fuse: 0, leak: null };
     const at = { x, y: 0.95, z };
     c.target = this.L.addTarget({
@@ -205,6 +204,28 @@ export class Trouble {
   }
 }
 
+/** The kit's fuel cart, plainer, and in the red that means what it says. */
+function cart(b) {
+  const lie = { rz: Math.PI / 2, seg: 22 };
+  for (const x of [-0.78, 0.78])
+    for (const z of [-0.5, 0.5]) {
+      b.cyl('rubber', { at: [x, 0.25, z - 0.06], r: 0.25, h: 0.12, bevel: 0.03, rx: Math.PI / 2, seg: 16 });
+      b.cyl('enamel', { at: [x, 0.25, z + 0.055 * Math.sign(z) - 0.01], r: 0.12, h: 0.03, rx: Math.PI / 2, seg: 12, tint: 'mustard' });
+    }
+  b.box('enamel', { at: [0, 0.3, 0], size: [2.1, 0.12, 0.8], tint: 'soot', bevel: 0.03 });
+  b.cyl('enamel', { at: [0.98, 0.92, 0], r: 0.48, h: 1.96, bevel: 0.1, ...lie, tint: 'coral' });
+  for (const x of [-0.62, 0.1, 0.82]) b.cyl('brass', { at: [x, 0.92, 0], r: 0.492, h: 0.07, ...lie });
+  b.cyl('enamel', { at: [-0.18, 0.92, 0], r: 0.488, h: 0.22, ...lie, tint: 'cream' });
+  b.cyl('brass', { at: [-0.3, 1.36, 0], r: 0.13, h: 0.16, seg: 14 });
+  b.torus('enamel', { at: [-0.3, 1.58, 0], R: 0.15, r: 0.022, tubeSeg: 6, seg: 16, tint: 'coral' });
+  b.cyl('brass', { at: [0.42, 1.36, 0], r: 0.05, h: 0.14, seg: 8 });
+  // the dial: it has been in the red since the summer
+  b.cyl('brass', { at: [0.42, 1.6, -0.04], r: 0.13, h: 0.07, rx: Math.PI / 2, seg: 18 });
+  b.cyl('enamel', { at: [0.42, 1.6, 0.032], r: 0.105, h: 0.006, rx: Math.PI / 2, seg: 18, tint: 'cream' });
+  b.box('enamel', { at: [0.46, 1.62, 0.042], size: [0.1, 0.014, 0.006], rz: 0.5, tint: 'coral' });
+  b.tube('leather', { path: [[-0.98, 0.7, 0.2], [-1.25, 0.5, 0.3], [-1.2, 0.14, 0.4], [-0.7, 0.1, 0.62], [0.3, 0.06, 0.66]], r: 0.035, radial: 6, bend: 0.14, tint: 0x3a2c24 }); // prettier-ignore
+  b.tube('steel', { path: [[1.05, 0.4, -0.3], [1.4, 0.85, -0.3], [1.4, 0.85, 0.3], [1.05, 0.4, 0.3]], r: 0.025, radial: 6, bend: 0.1 });
+}
 /** Eleven days of washing in a net. */
 function bundle(b) {
   const bags = [[-0.45, 0.46, -0.4, 0.58], [0.5, 0.46, -0.35, 0.56], [-0.4, 0.48, 0.5, 0.58], [0.48, 0.46, 0.46, 0.58], [0, 1.1, 0, 0.7], [0.35, 1.32, 0.4, 0.42], [-0.45, 1.3, -0.3, 0.44]]; // prettier-ignore

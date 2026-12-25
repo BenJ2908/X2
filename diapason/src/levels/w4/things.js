@@ -5,7 +5,8 @@ import * as D from '../../gfx/decks/works.js';
 import { GUNS } from '../../gfx/guns.js';
 import { placeCard } from '../../world/card.js';
 import { addUse } from '../../world/script.js';
-import { CHAMBER, DECK, HUT, LOCK, MAST_AT, ground, lean, point } from './map.js';
+import T from '../../story/lines/w4.js';
+import { CHAMBER, DECK, HUT, LOCK, MAST_AT, PLATE, ground, lean, point } from './map.js';
 import { Mines } from './mines.js';
 import { Part } from './part.js';
 import { PEG } from './place.js';
@@ -19,16 +20,24 @@ const { F } = LOCK;
 
 export function hang(S, L) {
   hinge(L);
-  const W = (L.w4 = { S, L, carrying: null });
+  const W = (L.w4 = { S, L, carrying: null, quiet: null, thrown: 0 });
+  /** Can anybody be heard? Not in the field, until somebody has done something about it. */
+  W.voice = () => !W.quiet?.in;
   W.outer = new D.Shutter(L, { at: [0, F, LOCK.z + 0.35], ry: Math.PI, w: 2.4, h: 2.5, n: 3, look: 'blast', id: 'outer' });
   W.inner = S.door('inner');
   W.suit = new Suit(S, L, W);
   W.peg = new Part(L, hullSuit, { at: PEG, ry: -Math.PI / 2, light: [-0.6, -0.9, 0] });
   W.mines = new Mines(S, L, W);
   W.pulse = new Pulse(S, L, W);
+  W.pulse.onThrown = () => {
+    if (!W.thrown++ && W.voice() && !L.G.touring) S.wait(1.8).then(() => S.talk(T.pulse_thrown));
+  };
+  W.plate = new Loose(L);
   W.reed = reed(L);
   W.scope = new Scope(S, L, W);
   W.mug = new Mug(S, L, W);
+  const near = () => L.G.player.pos.distanceTo(W.mug.part.pos) < 3.2;
+  S.until(() => W.mug.going || (near() && W.voice() && !L.G.talk.now)).then(() => W.mug.going || S.talk(T.plain_hut));
   /** Suit on, lock gone through: as it is from the moment they are outside. */
   W.dressed = () => {
     W.peg.show(false);
@@ -51,6 +60,47 @@ function reed(L) {
   const p = new Part(L, (b) => GUNS.reed.build(b), { at, ry: Math.PI / 2, light: [0, 0.3, 0.6] });
   p.point = { x: at[0], y: at[1], z: at[2] + 0.1 };
   return p;
+}
+
+/** One plate that was never nailed down properly. It is a very good springboard. */
+class Loose {
+  constructor(L) {
+    const [x, z, ry] = PLATE;
+    Object.assign(this, { L, k: 0, v: 0, q: lean(x, z, new THREE.Quaternion()) });
+    this.part = new Part(L, loosePlate, { at: point(x, z, ry, [0, 0.055, -WIDE[1] / 2]), q: this.q, ry });
+    this.back = this.part.root.quaternion.clone().invert();
+    L.add(this);
+  }
+  update(dt) {
+    const P = this.L.G.player;
+    const p = here.copy(P.pos).sub(this.part.pos).applyQuaternion(this.back);
+    const on = P.grounded && Math.abs(p.x) < WIDE[0] / 2 && p.z > 0.1 && p.z < WIDE[1] && Math.abs(p.y) < 0.3;
+    if (on && this.k < 0.05) {
+      this.v = 7;
+      P.vel.y = 5.6;
+      P.grounded = false;
+      this.L.G.audio?.at?.('metal_crash', this.part.pos, { vol: 0.45, rate: 0.8, range: 40 });
+    }
+    if (!this.v && !this.k) return;
+    // up with you, and down again long before you are
+    this.v -= dt * (this.k > 0 ? 13 : 0);
+    this.k += this.v * dt;
+    if (this.k <= 0) {
+      this.k = 0;
+      this.v = this.v < -1.2 ? -this.v * 0.35 : 0;
+      this.L.G.audio?.at?.('land_soft', this.part.pos, { vol: 0.6, range: 24 });
+    }
+    this.part.mesh.rotation.x = -Math.min(1.1, this.k * 0.6);
+  }
+}
+const WIDE = [2.3, 1.75];
+const here = new THREE.Vector3();
+/** Hinged along z = 0; the edge that jumps is the one toward you. */
+function loosePlate(b) {
+  const [w, d] = WIDE;
+  b.box('hull', { at: [0, 0, d / 2], size: [w, 0.045, d], bevel: 0.014, tint: 'oxide' });
+  for (const x of [-0.42, 0.42]) b.box('iron', { at: [x * w, -0.03, d / 2], size: [0.07, 0.05, d * 0.92], tint: 'ink' });
+  for (const [x, z] of [[-1, 0.1], [1, 0.1], [-1, d - 0.12]]) b.cyl('brass', { at: [x * (w / 2 - 0.12), 0.02, z], r: 0.035, h: 0.022, seg: 6 }); // prettier-ignore
 }
 
 /** A mug on the floor of the hut, the wrong way up. */

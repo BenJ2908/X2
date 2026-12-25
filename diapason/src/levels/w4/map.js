@@ -119,6 +119,13 @@ export const FINS = [
   [35, -66, 0.3, 12, 8],
   [60, -60, 0.65, 12, 9],
 ];
+/** One plate that was never nailed down properly: x, z, ry. */
+export const PLATE = [-30.6, 6.2, 0.35];
+/** Two aerials north of the mast. From the top of it, the moon stands between them. */
+export const AERIALS = [
+  [-12.6, -71],
+  [-5.2, -71],
+];
 /** x, z, ry */
 export const AIR = [
   [3.8, 66, Math.PI],

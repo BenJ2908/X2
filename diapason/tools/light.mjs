@@ -93,11 +93,13 @@ try {
             afresh: true,
             async find(job) {
               r.name = L.lightName(j.id, G.next.part, G.engine.tier);
-              const file = window.lights?.[r.name];
-              const now = JSON.parse(JSON.stringify(L.gist(job)));
+              const now = L.gist(job);
               // what stands in light/ under this name at the moment
-              const was = await fetch(`./light/${r.name}.png`).then((x) => (x.ok ? x.arrayBuffer() : null)).then((x) => x && L.open(x)).catch(() => null);
-              r.why = !was ? 'new' : was.head.v !== format ? 'another format' : L.misfit(was.head.gist, now) || (was.head.how !== how ? 'the sums have changed' : '');
+              const file = await fetch(`./light/${r.name}.png`).then((x) => (x.ok ? x.arrayBuffer() : null));
+              const was = file && (await L.open(file).catch(() => null))?.head;
+              if (!was) r.why = 'new';
+              else if (was.v !== format) r.why = 'another format';
+              else r.why = L.misfit(was.gist, now) || (was.how !== how ? 'the sums have changed' : '');
               r.points = now.n.reduce((a, b) => a + b, 0);
               r.lamps = job.lights.length;
               if ((r.why || force) && !check) {

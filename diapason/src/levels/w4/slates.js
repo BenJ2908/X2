@@ -2,13 +2,15 @@
 // like the lid of a piano, the light inside comes out, and it claps shut again. All of it is done in the vertex shader: each
 // vertex only has to know which plate it belongs to.
 import * as THREE from 'three';
-import { AIR, FINS, LAMPS, RIDGES, ground, loose } from './map.js';
+import { AERIALS, AIR, FINS, LAMPS, MINES, PLATE, RIDGES, ground, loose } from './map.js';
 import { SIGNS } from './place.js';
 
 const HALF = 88;
 const ROW = 3.2;
 /** x: where the front is (z at x = 0), y: how far they open (radians, 0 at rest), z: how wide the swell is in metres */
 const uSlate = { value: new THREE.Vector4(-999, 0, 13, 0) };
+/** x: how far every loose plate jumps in its bed (radians, 0 at rest), y: seconds */
+const uRattle = { value: new THREE.Vector2(0, 0) };
 
 /** The front is not a ruler. pulse.js asks the same question in the same words. */
 export const bend = (x) => 3.2 * Math.sin(x * 0.045) + 1.4 * Math.sin(x * 0.13 + 1);
@@ -16,22 +18,26 @@ export const bend = (x) => 3.2 * Math.sin(x * 0.045) + 1.4 * Math.sin(x * 0.13 +
 export function lift(front, open, wide = 13) {
   uSlate.value.set(front, open, wide, 0);
 }
+export function rattle(k, t) {
+  uRattle.value.set(k, t);
+}
 
 const VERT_PARS = /* glsl */ `
-attribute vec4 aSlate; uniform vec4 uSlate; varying float vOpen;
+attribute vec4 aSlate; uniform vec4 uSlate; uniform vec2 uRattle; varying vec2 vOpen;
 float slateTurn() {
-  if ( uSlate.y <= 0.0 || aSlate.y < 1.0 ) return 0.0;
+  if ( uSlate.y + uRattle.x <= 0.0 || aSlate.y < 1.0 ) return 0.0;
   float w = floor( aSlate.y ) / 63.0, r = fract( aSlate.y ), x = aSlate.w, W = uSlate.z;
+  float jump = uRattle.x * pow( max( 0.0, sin( uRattle.y * ( 17.0 + 11.0 * r ) + r * 40.0 ) ), 3.0 );
   float u = uSlate.x + 3.2 * sin( x * .045 ) + 1.4 * sin( x * .13 + 1.0 ) - aSlate.x - 1.6 + ( r - .5 ) * 2.4;
   float open = smoothstep( 0.0, W * .3, u ) * ( 1.0 - smoothstep( W * .42, W, u ) );
   float clap = u > W ? exp( ( W - u ) * .3 ) * abs( sin( ( u - W ) * .8 ) ) * .09 : 0.0;
-  return ( open * ( .72 + .56 * r ) + clap ) * w * uSlate.y;
+  return ( ( open * ( .72 + .56 * r ) + clap ) * uSlate.y + jump ) * w;
 }
 vec2 slateSpin( vec2 v, float t ) { float c = cos( t ), s = sin( t ); return vec2( v.x * c + v.y * s, v.y * c - v.x * s ); }
 `;
 const VERT = /* glsl */ `
 #include <begin_vertex>
-float turn_ = slateTurn(); vOpen = turn_;
+float turn_ = slateTurn(); vOpen = vec2( turn_, ( position.z - aSlate.x ) / 3.2 );
 if ( turn_ != 0.0 ) transformed.yz = vec2( aSlate.z, aSlate.x ) + slateSpin( transformed.yz - vec2( aSlate.z, aSlate.x ), turn_ );
 `;
 const NORMAL = /* glsl */ `
@@ -42,12 +48,20 @@ objectNormal.yz = slateSpin( objectNormal.yz, slateTurn() );
 const GLOW = /* glsl */ `
 #include <emissivemap_fragment>
 #ifdef UNDER
+// what is under the roof: bays between beams, some hotter than others
+vec2 bay_ = vec2( vWP.x * .5, vWP.z * .625 );
+vec2 beam_ = smoothstep( .03, .10, abs( fract( bay_ ) - .5 ) );
+float lit_ = beam_.x * beam_.y * ( .45 + 1.1 * fract( sin( dot( floor( bay_ + .5 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) );
+totalEmissiveRadiance += vec3( 1.0, .42, .10 ) * lit_ * min( 1.0, uRattle.x * 40.0 ) * .9;
 if ( uSlate.y > 0.0 ) {
   float d_ = uSlate.x + 3.2 * sin( vWP.x * .045 ) + 1.4 * sin( vWP.x * .13 + 1.0 ) - vWP.z - uSlate.z * .5;
-  totalEmissiveRadiance += vec3( 1.0, .42, .10 ) * exp( - d_ * d_ / ( uSlate.z * uSlate.z * .07 ) ) * 2.6;
+  totalEmissiveRadiance += vec3( 1.0, .42, .10 ) * exp( - d_ * d_ / ( uSlate.z * uSlate.z * .07 ) ) * ( .12 + 3.4 * lit_ );
 }
 #else
-if ( ! gl_FrontFacing ) totalEmissiveRadiance += vec3( 1.0, .36, .08 ) * min( 1.0, vOpen * 2.0 ) * .22;
+if ( ! gl_FrontFacing ) {
+  float rib_ = smoothstep( .07, .13, abs( fract( vWP.x * 1.25 ) - .5 ) ) * smoothstep( .03, .06, abs( vOpen.y - .55 ) );
+  totalEmissiveRadiance += vec3( 1.0, .34, .07 ) * min( 1.0, vOpen.x * 2.0 ) * mix( .62, .05, vOpen.y ) * mix( .22, 1.0, rib_ );
+}
 #endif
 `;
 
@@ -71,6 +85,7 @@ function patch(m, under) {
   m.onBeforeCompile = (s, r) => {
     was.call(m, s, r);
     s.uniforms.uSlate = uSlate;
+    s.uniforms.uRattle = uRattle;
     if (under) s.fragmentShader = `#define UNDER\n${s.fragmentShader}`;
     else
       s.vertexShader = s.vertexShader
@@ -78,7 +93,7 @@ function patch(m, under) {
         .replace('#include <beginnormal_vertex>', NORMAL)
         .replace('#include <begin_vertex>', VERT);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec4 uSlate;${under ? '' : ' varying float vOpen;'}`)
+      .replace('#include <common>', `#include <common>\nuniform vec4 uSlate; uniform vec2 uRattle;${under ? '' : ' varying vec2 vOpen;'}`)
       .replace('#include <emissivemap_fragment>', GLOW);
   };
   m.customProgramCacheKey = () => `${key}|slate${under ? 'under' : ''}`;
@@ -91,6 +106,7 @@ function depth() {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.uSlate = uSlate;
+    s.uniforms.uRattle = uRattle;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}`).replace('#include <begin_vertex>', VERT);
   };
   m.customProgramCacheKey = () => 'slate-depth';
@@ -144,7 +160,7 @@ function plates(g) {
 /** 0 for a plate with something standing on it: those are bolted down. half: half its width. */
 function free(x, z, half) {
   const on = (px, pz, r = 0.3) => Math.abs(px - x) < half + r && Math.abs(pz - z) < ROW / 2 + r;
-  if ([...LAMPS, ...AIR, ...SIGNS].some((q) => on(q[0], q[1]))) return 0;
+  if ([...LAMPS, ...AIR, ...SIGNS, ...MINES, ...AERIALS, PLATE].some((q) => on(q[0], q[1]))) return 0;
   for (const [px, pz, ry, len, , w = 1.8] of RIDGES) if (along(px, pz, ry, len, w, on)) return 0;
   for (const [px, pz, ry, w, , d = 3.4] of FINS) if (along(px, pz, ry, w, d, on)) return 0;
   return loose(x, z);

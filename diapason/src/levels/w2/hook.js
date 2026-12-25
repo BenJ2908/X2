@@ -45,6 +45,7 @@ export const hook = {
   },
   skip(S, L) {
     const W = L.w2;
+    W.slip();
     W.fort = new Fort(L);
     W.crane.wreck?.((FORT.z - RUN.z0) / (RUN.z1 - RUN.z0));
   },
@@ -61,6 +62,15 @@ async function digIn(S, L, W) {
 }
 
 function landed(S, L, W, r) {
+  if (r.hit) W.slip();
   W.coats.rock(1.4);
-  if (r.hit) W.fort.burst();
+  if (!r.hit) return;
+  W.fort.burst();
+  // shields are for in front
+  for (const e of S.groups.get('fort') || []) {
+    if (e.down) continue;
+    const [x, z] = [e.pos.x - FORT.x, e.pos.z - FORT.z];
+    const d = Math.hypot(x, z) || 1;
+    e.hurt({ dmg: 9999, kind: 'blast', dir: { x: x / d, y: 0.5, z: z / d }, push: 11, by: S.G.player, team: 'player', part: 'body' });
+  }
 }

@@ -71,6 +71,10 @@ export class Whale {
     slope(HINGE.y, HINGE.z, TIP.y, TIP.z, 1.6);
     slope(TIP.y, TIP.z, -this.pos.y - 0.02, TIP.z + 0.9, 1.5);
   }
+  /** Something has gone off in it. */
+  shiver() {
+    this.nod.v += 0.5;
+  }
   /** Points inside it, for somebody to be standing at when they get up to go. */
   seat(i) {
     const { x, y, z } = this.pos;

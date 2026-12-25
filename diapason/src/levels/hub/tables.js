@@ -52,7 +52,7 @@ export function breadBin(b, shut) {
 }
 /** Origin at the hinge along the back, reaching toward +x. */
 export function breadLid(b) {
-  b.box('enamel', { at: [0.22, 0, 0], size: [0.47, 0.03, 0.65], tint: 'cream', bevel: 0.012, gloss: 0.6 });
-  b.box('enamel', { at: [0.22, 0.03, 0], size: [0.36, 0.022, 0.52], tint: 'cream', bevel: 0.01, gloss: 0.6 });
+  b.box('enamel', { at: [0.22, 0, 0], size: [0.47, 0.03, 0.65], tint: 'bottle', bevel: 0.012, gloss: 0.6 });
+  b.box('enamel', { at: [0.22, 0.03, 0], size: [0.36, 0.022, 0.52], tint: 'bottle', bevel: 0.01, gloss: 0.6 });
   b.lathe('brass', { at: [0.22, 0.05, 0], profile: [[0.012, 0], [0.012, 0.018], [0.026, 0.03], [0.02, 0.046], [0, 0.05]], seg: 10 });
 }

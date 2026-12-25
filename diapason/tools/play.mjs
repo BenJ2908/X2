@@ -41,6 +41,7 @@ p.on('console', (m) => {
   if (n === 1) console.log(m.type().toUpperCase(), t);
   if (m.type() === 'error') bad++;
 });
+p.on('response', (r) => r.status() >= 400 && console.log('MISSING', r.status(), r.url().replace(/^https?:..[^/]*/, '')));
 p.on('pageerror', (e) => {
   bad++;
   console.log('PAGE ERROR', (e.stack || e.message).slice(0, 1500));

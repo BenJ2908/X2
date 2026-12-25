@@ -3,7 +3,7 @@ import { Plan, sign, floorSign } from '../../gfx/kit.js';
 import * as W from '../../gfx/decks/works.js';
 import { drape, slates } from './ground.js';
 import { hinge } from './slates.js';
-import { AIR, CHAMBER, DECK, FINS, HUT, LAMPS, LEES, LOCK, MAST_AT, MINES, RIDGES, SUITS, TRENCHES, ground, point, stand } from './map.js';
+import { AERIALS, AIR, CHAMBER, DECK, FINS, HUT, LAMPS, LEES, LOCK, MAST_AT, MINES, PLATE, RIDGES, SUITS, TRENCHES, ground, point, stand } from './map.js';
 import { deckchair, paintPot, post, washing } from './props.js';
 
 const { F } = LOCK;
@@ -35,8 +35,8 @@ const warm = (G, L) => hinge(L);
 // ---- the lock --------------------------------------------------------------------------------------------------------
 function lock(b, L) {
   const p = new Plan(b, L);
-  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 15, dress: suits });
-  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 11, floor: 'tread' });
+  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 44, dress: suits });
+  p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 6, floor: 'tread' });
   p.link('chamber', 'suits', { at: 0, w: 1.5, h: 2.2, id: 'inner', door: { type: 'heavy', locked: true, auto: false } });
   p.cut('chamber', 'n', { at: 0, w: 2.4, h: 2.5 });
   p.build();
@@ -92,7 +92,7 @@ function roof(b) {
   on(b, HUT.x, HUT.z, HUT.ry, () => W.hullHut(b, { at: [0, 0.02, 0] }));
   // plumb, whatever the hull is doing: they had a spirit level and nowhere to put it
   b.at({ x: MAST_AT.x, y: ground(MAST_AT.x, MAST_AT.z), z: MAST_AT.z }, () => W.signalMast(b, {}));
-  for (const x of AERIALS) on(b, x, -71, 0, () => aerial(b));
+  for (const [x, z] of AERIALS) on(b, x, z, 0, () => aerial(b));
   const lines = [
     [[-2.3, 70], [-2.6, 58], [-9, 45], [-19, 37], [-28, 36]],
     [[2.4, 70], [2.6, 62]],
@@ -102,8 +102,6 @@ function roof(b) {
   for (const l of lines) drape(b, () => W.lifeline(b, l, 0));
   rail(b);
 }
-/** Two aerials north of the mast. From the top of it, the moon stands between them. */
-const AERIALS = [-12.6, -5.2];
 function aerial(b) {
   const top = 37;
   b.lathe('iron', { tint: 'soot', seg: 10, profile: [[0.5, -0.1], [0.5, 0.12], [0.2, 0.3]] }); // prettier-ignore
@@ -159,6 +157,7 @@ function things(b) {
   on(b, -18.6, 58.2, 0.8, () => paintPot(b, { at: [0, 0, 0] }));
   drape(b, () => {
     floorSign(b, 'WET PAINT', { at: [-15.4, 0.045, 65.6], h: 0.5, w: 3, style: 'paint', fg: '#e8dcc0', ry: 0.1 });
+    floorSign(b, 'LOOSE. WE KNOW.', { at: [PLATE[0] + 0.7, 0.045, PLATE[1] + 1.75], h: 0.42, w: 2.1, style: 'paint', fg: '#e8dcc0', ry: PLATE[2] });
     floorSign(b, 'LOOK UP', { at: [0, 0.045, 67.4], h: 0.62, w: 2.6, style: 'paint', fg: '#e6b34a' });
   });
 }
@@ -197,7 +196,10 @@ function marks(L) {
   m('q-c', -28, -22, 3);
   m('q-d', -18.6, -24, 2.6);
   m('q-e', -48, -8, 2.2);
-  m('plate', -30.6, 6.2, 2.6);
+  m('plate', PLATE[0], PLATE[1], PLATE[2]);
+  m('h-a', 26, -6, 0.4);
+  m('h-b', 9, 12, 0.2);
+  m('h-c', 14, 41, 0.3);
   // the field
   m('f-damper', 50, -40.6, 1.2);
   m('f-a', 40, -33, 1.4);

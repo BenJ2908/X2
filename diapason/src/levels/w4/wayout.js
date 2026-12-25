@@ -89,7 +89,8 @@ export const first = {
     S.objective('Get into the lee.', 'lee1', { up: 2.6 });
     await past;
     S.done();
-    await S.talk(T.first_pulse_done);
+    // "what if I'm not in one?" is not a question for somebody who was not in one
+    await S.talk(T.first_pulse_done.slice(W.thrown ? 2 : 0));
     W.pulse.start();
   },
   skip(S, L) {

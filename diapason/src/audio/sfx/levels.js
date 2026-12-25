@@ -123,4 +123,95 @@ export default {
       pipe(p, 880, { at: 0.12, type: 'stopped', a: 0.08, hold: 0.1, d: 0.45, g: 0.12, chiff: 0 });
     },
   },
+
+  // ---- Watch 6, the Echo ---------------------------------------------------------------------------------------------
+  /** Forty's A, hummed with the mouth shut, for as long as they like. */
+  hum_a: {
+    loud: -24,
+    dur: 4,
+    loop: true,
+    lap: 0.2,
+    pr: 8,
+    ref: 3,
+    range: 30,
+    make(p) {
+      const n = p.len;
+      const nose = p.filter('lowpass', 900, 0.7);
+      p.tone(220, { type: 'vox', a: 0.001, hold: n, d: 0.1, g: 0.5, vib: [4.4, 7, 0.1], to: nose });
+      p.tone(220, { type: 'reed', det: 3, a: 0.001, hold: n, d: 0.1, g: 0.12, to: nose });
+      p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: 700, q: 1.2, g: 0.05, to: nose });
+    },
+  },
+  /** A third above it, very softly. The first two notes anybody aboard has heard at once on purpose. */
+  sing_third: {
+    loud: -27,
+    dur: 4,
+    loop: true,
+    lap: 0.2,
+    pr: 8,
+    ref: 4,
+    range: 30,
+    make(p) {
+      const n = p.len;
+      p.tone(277.18, { type: 'vox', a: 0.001, hold: n, d: 0.1, g: 0.4, vib: [5.1, 11, 0.1] });
+      p.tone(554.37, { a: 0.001, hold: n, d: 0.1, g: 0.1, vib: [5.1, 9, 0.1] });
+      p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: 2400, q: 0.8, g: 0.03 });
+    },
+  },
+  /** One small note, and whatever is tuned to it lets go. */
+  sing_note: {
+    loud: -20,
+    dur: 2.2,
+    n: 1,
+    pr: 8,
+    ref: 6,
+    range: 60,
+    make(p) {
+      p.tone([548, 554.37, 554.37], { type: 'vox', a: 0.09, hold: 0.8, d: 0.9, glide: 0.16, g: 0.5, vib: [5.2, 12, 0.35] });
+      p.tone(1108.7, { a: 0.2, hold: 0.6, d: 0.9, g: 0.12 });
+      p.hit(554.37, 'bell', { at: 0.5, d: 1.4, soft: 0.02, g: 0.16 });
+    },
+  },
+  /** Foam against foam: a door that would rather not say anything. */
+  door_foam: {
+    loud: -27,
+    dur: 0.9,
+    n: 2,
+    ref: 4,
+    range: 22,
+    make(p) {
+      p.noise({ color: 'pink', a: 0.12, hold: 0.14, d: 0.4, bp: [420, 900, 300], glide: 0.6, q: 0.8, g: 0.8 });
+      p.thump(58, { at: 0.42, d: 0.22, g: 0.35, from: 1.6 });
+    },
+  },
+  /** The other kind. */
+  door_squeak: {
+    loud: -15,
+    dur: 1.5,
+    n: 2,
+    pr: 7,
+    ref: 7,
+    range: 50,
+    make(p) {
+      p.squeak({ dur: 1.1, rate: [70, 210], modes: [[980, 1, 0.012], [2140, 0.7, 0.008], [3320, 0.4, 0.005]], g: 0.4 }); // prettier-ignore
+      p.squeak({ at: 0.75, dur: 0.6, rate: [240, 90], modes: [[1240, 1, 0.012], [2610, 0.6, 0.007]], g: 0.3 }); // prettier-ignore
+      p.noise({ color: 'pink', a: 0.1, hold: 0.5, d: 0.4, bp: 500, q: 0.8, g: 0.2 });
+    },
+  },
+  /** The kettle has something to say, and goes on saying it until somebody comes. */
+  kettle_whistle: {
+    loud: -14,
+    dur: 3,
+    loop: true,
+    lap: 0.1,
+    pr: 7,
+    ref: 6,
+    range: 60,
+    make(p) {
+      const n = p.len;
+      p.tone([1870, 1890, 1880], { type: 'whistle', a: 0.001, hold: n, d: 0.1, glide: n, g: 0.3, vib: [6.3, 16, 0.1] });
+      p.tone(2510, { type: 'whistle', a: 0.001, hold: n, d: 0.1, g: 0.14, vib: [5.1, 20, 0.1] });
+      p.noise({ color: 'white', a: 0.001, hold: n, d: 0.1, bp: 5200, q: 0.9, g: 0.14 });
+    },
+  },
 };

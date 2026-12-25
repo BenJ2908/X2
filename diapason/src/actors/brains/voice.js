@@ -71,6 +71,7 @@ export class Voice {
     return this._speak(e, text);
   }
   _speak(e, line) {
+    if (this.M.hushed) return false; // inside a damper's silence nobody can hear them
     const text = Array.isArray(line) ? line[1] : line; // [who, text], as in the story's own files, or only the text
     // subtitles and the voice find their speaker by name, so wear the name for the length of the call
     const was = e.who;

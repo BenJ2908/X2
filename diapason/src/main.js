@@ -69,8 +69,25 @@ function openSoundOnFirstPress(G) {
   for (const k of kinds) addEventListener(k, go, { capture: true, passive: true });
 }
 
+/**
+ * A page like this one can be replaced by a newer copy while somebody is playing it. The old copy leaves word whether they were
+ * aboard, and the new one says so on the title page: the last save is where Continue takes them, as always.
+ */
+function handover() {
+  const hot = window.claude?.hot;
+  const word = { was: hot?.data ?? {}, leave() {} };
+  try {
+    hot?.ready?.((d) => (word.was = d ?? {}));
+    word.leave = (G) => hot?.snapshot?.(() => ({ aboard: G.refit || !/^(boot|title)$/.test(G.state) }));
+  } catch (e) {
+    console.warn('Start-up:', e);
+  }
+  return word;
+}
+
 async function start() {
   if (!canDraw()) return fail('No picture', NO_PICTURE);
+  const word = handover();
   let mods;
   try {
     mods = await fetchParts();
@@ -94,6 +111,8 @@ async function start() {
   readKeyboard().then(() => G.hud.relabel?.());
   openSoundOnFirstPress(G);
   canvas.addEventListener('webglcontextlost', () => G.menus.lost?.());
+  G.refit = !!word.was.aboard; // see mainJamb() in ui/menu/title.js
+  word.leave(G);
   await G.title();
   G.run();
   G.ready = true;

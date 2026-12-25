@@ -54,7 +54,7 @@ export const couplers = {
     const text = GOAL[road(S)];
     const seat = T.scramble_seat_dissent;
     S.objective(text, null, { kind: 'info', sound: false, note: '0 of 4' });
-    await fly(S, L, W, { to: 'coupler2', lesson: true }, {
+    await fly(S, L, W, { to: 'coupler2', lesson: true, stay: true }, {
       hang: () => (loyal ? S.wait(2.2) : air.tell(radio(seat, 3))),
       fly: () => air.tell(T.fly).then(() => air.tell(loyal ? T.couplers_loyal : T.couplers_dissent)),
       coupler: ({ n }) => {
@@ -103,7 +103,7 @@ export const narrows = {
         if (id === 'narrows' && loyal && !W.spoken) air.tell(T.couplers_silence_loyal).then(() => (W.spoken = true));
       },
     };
-    let r = await fly(S, L, W, { from: loyal ? 'narrows' : 'door', to: 'coupler4', lesson: !loyal }, says);
+    let r = await fly(S, L, W, { from: loyal ? 'narrows' : 'door', to: 'coupler4', lesson: !loyal, stay: true }, says);
     for (let i = 0; r.lost === 4; i++) {
       // all four gone: from the top
       air.tell([T.couplers_again_loyal[i % 2]], { now: true });
@@ -128,7 +128,7 @@ export const chase = {
     const text = loyal ? 'Catch the cutter from rail two.' : 'Do not be caught.';
     W.spoken = true;
     const sure = T.chase_sure_loyal;
-    await fly(S, L, W, { from: 'tram', to: loyal ? 'quarry' : 'chase' }, {
+    await fly(S, L, W, { from: 'tram', to: loyal ? 'quarry' : 'chase', stay: true }, {
       piece: ({ id }) => id === 'tram' && S.music('calm'),
       tram: () => air.tell(T.fly_tram, { within: 4 }),
       card: () => tone(S, L, air),

@@ -6,10 +6,13 @@
 import { makeRng } from '../../core/util.js';
 import { until } from '../../actors/brains/job.js';
 import { Mover } from '../../world/mover.js';
-import { EAST, LIP, RAIL_Y, UP, WEST } from './map.js';
+import { makeShip } from '../../gfx/ships.js';
+import { smooth } from '../../core/util.js';
+import { EAST, LIP, RAIL_Y, UP, WEST, WHALE } from './map.js';
 
 const GANG = { x: -26, z0: -46.2, z1: -55.4 };
 const CROSS = -45; // where the transfer rail runs from side to side
+const NEXT = { x: -26.6, y: 8.6, z: -64.5, away: 60 }; // the one that is queuing, outside Shutter One, with its gangway out
 
 /** One more for a group. (S.spawn answers with everybody in it, the first comers first.) */
 export const one = (S, group, kind, at, o) => S.spawn(group, [[kind, at, o]]).at(-1);
@@ -52,7 +55,53 @@ export class Siege {
       ],
     });
     this.gang.root.visible = false;
+    // another tender, waiting its turn. It is the one that puts the gangway across
+    this.next = makeShip(L.G, 'tender', { crew: false, fine: false, plume: false, outside: true, bd: L.backdrop });
+    this.root = this.next.root;
+    this.root.rotation.y = Math.PI * 0.93;
+    this.root.visible = false;
+    this.near = { k: 0, to: 0, t: 0 };
     this.lines = {};
+    this.gullet();
+    L.add(this);
+  }
+  update(dt) {
+    const n = this.near;
+    n.t += dt;
+    n.k += Math.sign(n.to - n.k) * Math.min(Math.abs(n.to - n.k), dt / (n.to ? 5 : 7));
+    const k = smooth(n.k);
+    const r = this.root;
+    r.visible = n.k > 0.001;
+    if (r.visible) r.position.set(NEXT.x - (1 - k) * 26, NEXT.y + Math.sin(n.t * 0.5) * 0.12 - (1 - k) * 3, NEXT.z - (1 - k) * NEXT.away);
+  }
+  dispose() {
+    this.next.dispose?.();
+  }
+  /**
+   * Straight down its throat. A clapper that goes off inside the tender rings everybody waiting in there like a dinner service, and
+   * nobody gets up for a while. Nobody says that this can be done.
+   */
+  gullet() {
+    const { L, G } = this;
+    this.deaf = 0;
+    L.addTarget({
+      pos: { x: WHALE.x, y: WHALE.y - 0.2, z: WHALE.z + 1.4 },
+      r: 1.5,
+      team: 'quiet',
+      surf: 'felt',
+      onHit: (h) => {
+        if (h.kind !== 'clapper' || this.S.time < this.deaf || this.W.whale.state !== 'docked') return;
+        this.deaf = this.S.time + 13;
+        const at = { x: WHALE.x, y: WHALE.y - 0.4, z: WHALE.z + 6 };
+        G.fx?.ring?.(at, { r: 5, color: 0x3ff0d0, life: 0.9, normal: { x: 0, y: 0, z: 1 } });
+        G.fx?.burst?.('dust', at, { r: 3.5, dir: { x: 0, y: 0, z: 1 } });
+        G.audio?.at?.('bell', at, { vol: 1, range: 120, rate: 0.45 });
+        G.audio?.at?.('impact_felt', at, { vol: 1, range: 90, rate: 0.5 });
+        this.S.shake(0.3);
+        this.W.whale.shiver?.();
+        this.onDeaf?.();
+      },
+    });
   }
   get alive() {
     return ['ramp', 'gallery', 'rails'].reduce((n, g) => n + this.S.alive(g), 0);
@@ -89,6 +138,7 @@ export class Siege {
     for (let n = 0; this.on; n++) {
       const w = waves(n);
       if (!w) return;
+      await S.until(() => !this.on || S.time > this.deaf);
       await this.wave(w);
       const t = S.time;
       await S.until(() => !this.on || S.alive('ramp') <= (S.time - t > 34 ? 2 : 0));
@@ -98,7 +148,15 @@ export class Siege {
   }
 
   // ---- the gangway ---------------------------------------------------------------------------------------------------------
+  /** The next one in the queue comes alongside. Resolves when it is near enough for a gangway. */
+  async queue(now) {
+    if (this.pulled) return;
+    this.near.to = 1;
+    if (now) this.near.k = 1;
+    await this.S.until(() => this.near.k > 0.97 || this.pulled);
+  }
   extend(now) {
+    if (this.pulled) return;
     this.gang.root.visible = true;
     const z = (GANG.z0 + GANG.z1) / 2;
     if (now) return;
@@ -110,6 +168,7 @@ export class Siege {
   pull() {
     if (this.pulled) return;
     this.pulled = true;
+    this.near.to = 0;
     this.S.sound('breach_drag', { x: GANG.x, y: UP, z: GANG.z0 }, { vol: 1, range: 70 });
     this.gang.moveTo([GANG.x, UP - 2, -70], 1.1).then(() => (this.gang.root.visible = false));
     for (const e of this.S.groups.get('gallery') || []) if (!e.down && e.pos.z < -46.6) e.retire?.();

@@ -1,7 +1,6 @@
 // The countdown to six o'clock. It is on the HUD from the first step to the desk, where it stops for good.
-// It is an honest clock with a kind heart: every part of the shift has its own ten minutes or so, and when they are nearly gone it goes
-// more and more slowly instead of running out. Nobody loses this Watch for having looked at something.
-import { clamp } from '../../core/util.js';
+// It is an honest clock with a kind heart: every part of the shift has its own ten minutes or so, and when they are gone the count is held,
+// and says so, until you have caught up with it. Nobody loses this Watch for having looked at something.
 import { T } from './say.js';
 
 const CALLS = [
@@ -18,6 +17,7 @@ export class Clock {
     this.floor = 1400;
     this.due = null;
     this.stopped = false;
+    this.beat = this.holds = 0;
     L.add(this);
   }
   /** What is left at the start of this part of the shift, and what there will be at least at the end of it. Seconds. */
@@ -26,6 +26,7 @@ export class Clock {
     if (this.left > from || !this.begun) this.left = from;
     this.begun = true;
     this.floor = to;
+    this.told = false;
     this.stopped = false;
     this.said = CALLS.filter(([t]) => t >= this.left).length;
     return this;
@@ -39,10 +40,16 @@ export class Clock {
   update(dt) {
     if (this.stopped || !this.begun) return;
     const { G } = this;
-    const spare = this.left - this.floor;
-    this.left = Math.max(this.floor + 0.5, this.left - dt * clamp(spare / 60, 0.06, 1));
+    this.left = Math.max(this.floor, this.left - dt);
+    const held = this.left <= this.floor;
+    this.beat = held ? (this.beat + dt) % 2.4 : 0;
     const scene = !!G.cineCam || !!G.mode;
-    G.hud.timer(scene ? null : 'THE STRIKE', this.left);
+    // held: it blinks, so that nobody takes it for a clock that has broken
+    G.hud.timer(scene ? null : held && this.beat < 1.5 ? 'COUNT HELD' : 'THE STRIKE', this.left);
+    if (held && !this.told && !this.hush && !G.talk.now && !scene) {
+      this.told = true;
+      this.S.say(...T.clock_held[this.holds++ % T.clock_held.length]);
+    }
     const c = CALLS[this.said];
     if (c && this.left <= c[0]) {
       this.said++;

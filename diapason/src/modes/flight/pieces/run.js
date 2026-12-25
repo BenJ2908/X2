@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smooth } from '../../../core/util.js';
 import { K, LAMP } from '../leg.js';
+import { letters } from '../dress.js';
 import { Piece } from './base.js';
 
 const V = new THREE.Vector3();
@@ -92,9 +93,17 @@ export class Drop extends Piece {
         const q = Math.floor(j / 3);
         const k = R - 1.8;
         const at = q < 2 ? [(q ? 1 : -1) * k, yy, z + t * R] : [t * R, yy, z + (q === 2 ? 1 : -1) * k];
-        leg.lamp(at, i % 2 ? LAMP.CREAM : LAMP.AMBER, 2.6, 0.9);
+        leg.lamp(at, i % 2 ? LAMP.WHITE : LAMP.AMBER, 2.6, 0.9);
       }
     }
+    // good advice, in the order in which you will need it
+    [['MIND', 40, 11.3], ['THE', 76, 10.4], ['GAP', 112, 8.9]].forEach(([word, down, off]) => {
+      const yy = TOP + SHAFT - 30 - down;
+      const pitch = 0.74;
+      g.paint(K.dark, 0, 0.4, 0).box([0, yy - 0.5, z - off + 2.6], [word.length * 6 * pitch + 1.4, 0.5, 7 * pitch + 1.4]);
+      for (const s of [-1, 1]) g.rod([s * word.length * 2.4 * pitch, yy - 0.5, z - R], [s * word.length * 2.4 * pitch, yy - 0.5, z - off + 5.6], 0.16, { seg: 4, caps: false });
+      letters(leg, word, [0, yy, z - off + 5.2], pitch, { up: [0, 0, -1], power: 6, size: 0.5 });
+    });
     for (const s of [-1, 1])
       for (const q of [-1, 1]) {
         g.paint(K.brass, 0, rng(), 0).box([s * (R - 0.5), y, z + q * R * 0.5], [0.8, SHAFT, 0.8]);

@@ -223,7 +223,7 @@ export function buildBridge(b, L, o = {}) {
     F.plot = plotTable(b, { at: [0, H[1], 0] });
     F.plot.stand = frameOf(b, [0, H[1], 1.8]);
     if (o.orrery !== false) F.orrery = orrery(b, { at: [0, 11.5, 3.7], up: 4.95, pitch: 0.36, live });
-    if (o.organ !== false) F.organ = organConsole(b, { at: [-8.6, H[3], 18.6], ry: 0.3, live });
+    if (o.organ !== false) F.organ = organConsole(b, { at: [-8.6, H[3], 18.6], ry: 0.3, live, playable: o.playable });
     F.pipe = tuningPipe(b, { at: [-11.6, H[3], 17.4], ry: 0.7, live });
     rug(b, { at: [8.6, H[3], 18.9], ry: -0.3, w: 4.6, d: 4.4 });
     F.chair = commandChair(b, { at: [8.6, H[3], 18.4], ry: -0.3 });

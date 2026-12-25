@@ -34,21 +34,23 @@ const LAMPS = {
   note: [0.0, 0.098, 0xffe2a8],
 };
 const FRONT = [-0.24, -0.45, -1.5]; // where her neck is
+const PAINT = 0x9fc2ae; // celadon, from the same tin as the hull
+const PAD = 0x2f5a49;
 
 function room(b) {
-  const bar = { tint: C.brass, bend: 0, radial: 6, wear: 0.45 };
-  const arch = (z, r) => pipe(b, 'brass', Array.from({ length: 21 }, (_, i) => pane(z, -Math.PI / 2 + (Math.PI * i) / 20)), r, bar);
+  const bar = { tint: PAINT, bend: 0, radial: 6, wear: 0.5 };
+  const arch = (z, r) => pipe(b, 'enamel', Array.from({ length: 21 }, (_, i) => pane(z, -Math.PI / 2 + (Math.PI * i) / 20)), r, bar);
   arch(-2.05, 0.024);
   arch(-1.0, 0.028);
   arch(0.1, 0.03);
-  for (const a of [-1.02, -0.44, 0.44, 1.02]) pipe(b, 'brass', [-2.7, -2.38, -2.05, -1.5, -1.0, -0.4, 0.1].map((z) => pane(z, a)),
+  for (const a of [-1.02, -0.44, 0.44, 1.02]) pipe(b, 'enamel', [-2.7, -2.38, -2.05, -1.5, -1.0, -0.4, 0.1].map((z) => pane(z, a)),
     Math.abs(a) < 0.6 ? 0.02 : 0.016, bar);
   // where bars cross somebody has put a bolt, and where that went missing, wire
   for (const z of [-2.05, -1.0]) for (const a of [-1.02, -0.44, 0.44, 1.02]) ball(b, 'brass', pane(z, a), z < -2 ? 0.034 : 0.038,
     { tint: C.gilt, seg: 7, rings: 5, wear: 0.3 });
   both((s) => {
     const sill = [-2.7, -2.05, -1.0, 0.1].map((z) => pane(z, (s * Math.PI) / 2));
-    pipe(b, 'leather', curve(sill, 9), 0.062, { bend: 0, tint: C.leather, radial: 8 });
+    pipe(b, 'leather', curve(sill, 9), 0.062, { bend: 0, tint: PAD, radial: 8 });
     // walls and a shelf
     const [x, w] = [s * 0.97, s * 0.72];
     const f = (p) => (s > 0 ? p : p.reverse());
@@ -58,7 +60,7 @@ function room(b) {
   // the front rail, padded, and what she has to look at
   // prettier-ignore
   pipe(b, 'leather', curve([-1.5, -1.1, -0.5, 0, 0.5, 1.1, 1.5].map((a) => { const p = pane(-2.66, a); return [p[0], p[1] - 0.03, p[2]]; }), 12),
-    0.05, { bend: 0, tint: C.leather, radial: 7 });
+    0.05, { bend: 0, tint: PAD, radial: 7 });
   block(b, 'walnut', [0, -0.78, -2.4], [1.24, 0.34, 0.1], { rx: -0.3, bevel: 0.03 });
   for (const x of [-0.5, 0.02, 0.2, 0.38]) {
     b.at({ x, y: -0.7, z: -2.34, rx: -0.3 }, () => {
@@ -106,7 +108,7 @@ function room(b) {
     rope(b, [[0.63, 0.12, 0.0], [0.64, 0.03, 0.036], [0.625, -0.06, 0.036], [0.63, -0.12, 0.0]], 0.006);
     rope(b, [[0.66, 0.12, 0.0], [0.645, 0.03, 0.038], [0.655, -0.06, 0.036], [0.65, -0.12, 0.0]], 0.006);
   });
-  pipe(b, 'leather', [[-0.8, -0.325, -0.77], [0, -0.318, -0.78], [0.8, -0.325, -0.77]], 0.028, { bend: 0.2, tint: C.leather, radial: 8 });
+  pipe(b, 'leather', [[-0.8, -0.325, -0.77], [0, -0.318, -0.78], [0.8, -0.325, -0.77]], 0.028, { bend: 0.2, tint: PAD, radial: 8 });
   block(b, 'walnut', [0, -0.352, -0.9], [1.6, 0.04, 0.26], { tint: 0x5a3a26 });
   // throttle, on the left where your hand falls
   block(b, 'brass', [-0.74, -0.57, -0.5], [0.07, 0.07, 0.3], { tint: C.brass, wear: 0.6 });
@@ -357,8 +359,8 @@ export function makeCockpit(G, o = {}) {
       now.vz += z;
     },
     /** Every frame: which way the sun is, in the axes of whatever scene this hangs in. lit: 1 sun, 0 shade. */
-    light(sun, lit = 1, k = 1) {
-      openAir(u, sun, lit, k);
+    light(sun, lit = 1, k = 1, cool = 0) {
+      openAir(u, sun, lit, k, cool);
       u.uRim.value.multiplyScalar(0.35);
     },
     update(dt) {
@@ -419,8 +421,9 @@ export function makeCockpit(G, o = {}) {
 /**
  * Light for something out in the open: a warm sky all round and one low sun.
  * sun: direction toward the sun in the scene's axes (bd.sun). lit: 1 in sunlight, 0 in the shade of something.
+ * cool: how much blue-green comes back from the city on the other side, on whatever is turned from the sun.
  */
-export function openAir(u, sun, lit = 1, k = 1) {
+export function openAir(u, sun, lit = 1, k = 1, cool = 0) {
   const c = u.uSH.value;
   const E = [1.75 * lit * k, 1.44 * lit * k, 1.07 * lit * k];
   c[0].set(0.27 * k + E[0] * 0.25, 0.19 * k + E[1] * 0.25, 0.155 * k + E[2] * 0.25);
@@ -432,5 +435,15 @@ export function openAir(u, sun, lit = 1, k = 1) {
   c[2].y += 0.075 * k;
   c[2].z += 0.055 * k;
   u.uRim.value.setRGB(0.22 * k, 0.145 * k, 0.1 * k);
+  if (cool) {
+    [0.03, 0.115, 0.13].forEach((e, i) => {
+      const a = e * cool * k;
+      const ch = 'xyz'[i];
+      c[0][ch] += a * 0.62;
+      c[1][ch] -= a * 0.45 * sun.x;
+      c[2][ch] -= a * 0.45 * sun.y;
+      c[3][ch] -= a * 0.45 * sun.z;
+    });
+  }
   return u;
 }

@@ -20,6 +20,9 @@ export default {
     ['obuya', 'I think it might be whoever built this.'],
   ],
 
+  // The napkin is turned over; before the player gets up. Where the guns are, for the whole Watch.
+  ask_things: [['obuya', "Your guns went down at six, with the soup. Under the cloth. They'd only rattle."]],
+
   // The player gets up. He says the rest to the soup.
   ask_count: [
     ['obuya', "It's eleven million, four thousand, three hundred and twelve."],
@@ -84,6 +87,70 @@ export default {
     ['verger', "You can't be down here."],
     ['forty', "I'm the soup."],
     ['verger', "You're not the soup. The soup's got a limp."],
+  ],
+
+  // Put away in a cell, in the dark: once, twice, and from then on.
+  custody: [
+    [
+      ['verger', "There's a form for this."],
+      ['verger', "There isn't. I'll make one."],
+    ],
+    [
+      ['verger', 'How did you get out?'],
+      ['forty', 'The hatch.'],
+      ['verger', "It says not to. It's the one thing it says."],
+    ],
+    [['verger', "We've put a second blanket in, this time."]],
+  ],
+
+  // The card game, while the sergeant holds up play. Some of it is worth knowing.
+  cards: [
+    [0, "It's his go."],
+    [1, "It's been his go since ten."],
+    [0, 'We could play round him.'],
+    [1, "That's cheating."],
+    [0, "He's got the queen. I can see it from here."],
+    [1, "So can I. I didn't like to say."],
+  ],
+  cards_kettle: [
+    [1, 'Tea?'],
+    [0, "You put it on. It whistles. I have to get up."],
+    [1, "That's how it works."],
+    [0, "It's never you that gets up."],
+    [1, "That's also how it works."],
+  ],
+  cards_smoke: [
+    [0, "Where's he off to?"],
+    [1, "He's having his smoke. Every time that lamp by the grille starts buzzing."],
+    [0, "It's no smoking down here."],
+    [1, "He says it helps the lamp."],
+  ],
+  // Said by whoever gets up for it.
+  kettle: ["That's the kettle.", 'All right. All right. I heard you.', "That's never boiled already."],
+  lamps: ["Who's had the lamps off?", "It's the switch by the door again.", "They're not on a timer. I asked."],
+  ears: ["The ear's gone off.", "It's never gone off before. Somebody ought to write it down.", 'Did it like it?'],
+  smoke: ['Is that the time?', 'Back in a minute. If the lamp asks.'],
+
+  // The lodger in A 8, through the round window, once a visit. The card on his door says KNOWS WHY.
+  lodger: [
+    [
+      ['lodger', "Don't mind me. I'm in for knowing why."],
+      ['forty', 'Why what?'],
+      ['lodger', "That's what they said."],
+    ],
+    [
+      ['lodger', "If it's the key you're after, the sergeant's got it. He's been asleep since they fitted the doors."],
+      ['lodger', "There's a kettle next to him. It whistles. They get up for it. It's the nearest thing they've got to a band."],
+    ],
+    [
+      ['lodger', "The door through to C squeaks. If you hold it, it doesn't."],
+      ['lodger', "I've had four years to think about that door."],
+    ],
+    [
+      ['lodger', "Do you know, it's better with company. I'd forgotten."],
+      ['forty', "I'll come back."],
+      ['lodger', "People do say that. It's nice of them."],
+    ],
   ],
 
   // Records. Shelves of post sacks from floor to roof, and a rubber stamp on the desk. The label on the nearest rack:

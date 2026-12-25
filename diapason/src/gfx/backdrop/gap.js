@@ -36,8 +36,8 @@ export function buildGap(G, o = {}) {
 
   const group = new THREE.Group();
   group.name = 'gap';
-  const mat = cityMaterial(u);
-  const matB = cityMaterial(u, { blocks: true });
+  const mat = cityMaterial(u, { paint: true });
+  const matB = cityMaterial(u, { blocks: true, paint: true });
   const colliders = [];
   const solidBox = (c, h, kind = 'wall') => {
     const b = { c, h, kind, on: true };
@@ -118,7 +118,7 @@ export function buildGap(G, o = {}) {
   for (const side of [-1, 1])
     for (let z = 200; z > -length - 600; z -= q ? 45 : 75) {
       const d = districtAt(side, z);
-      for (const y of [11.45 * k, -11.45 * k]) L(side * (width / 2 - 2), y, z, LAMP.CREAM, 3, 3.2, { district: d });
+      for (const y of [11.45 * k, -11.45 * k]) L(side * (width / 2 - 2), y, z, LAMP.WHITE, 3, 3.2, { district: d });
       for (const y of [1.35 * k, -1.35 * k]) L(side * (width / 2 + 3.6 * k), y, z, LAMP.AMBER, 3.4, 4, { district: d });
     }
 
@@ -154,11 +154,16 @@ export function buildGap(G, o = {}) {
     const road = solidBox([0, up * ARCH(width).road, z], [width / 2 + 40, 8, 26], 'coupler');
     boxes.push(road);
     const pos = new THREE.Vector3(0, crown, z);
-    for (let j = 0; j < 24; j++) {
-      const x = ((j + 0.5) / 24 - 0.5) * (width + 60);
-      L(x, up * (ARCH(width).road + 7), z + 27, LAMP.AMBER, 5, 2.4);
+    // its own lamps go out with it: white and green along the road, a ring of white round the drum to find it by, and the red one
+    const own = new Lamps();
+    for (let j = 0; j < 24; j++) own.add([((j + 0.5) / 24 - 0.5) * (width + 60), up * (ARCH(width).road + 7), 27], j % 4 ? LAMP.WHITE : LAMP.GREEN, 5, 2.4 / U);
+    for (let j = 0; j < 28; j++) {
+      const a = (j / 28) * TAU;
+      own.add([Math.cos(a) * 64, crown + Math.sin(a) * 64, 30], LAMP.WHITE, 11, 5 / U);
     }
-    L(0, crown + up * 62, z, LAMP.RED, 30, 11, { blink: 0.5, phase: i * 0.2 });
+    own.add([0, crown + up * 74, 0], LAMP.RED, 30, 11 / U, { blink: 0.5, phase: i * 0.2 });
+    const ownMesh = own.build(u);
+    root.add(ownMesh);
     return {
       z,
       up,
@@ -172,6 +177,7 @@ export function buildGap(G, o = {}) {
       part(t) {
         this.broken = t > 0;
         head.visible = t < 0.02;
+        ownMesh.visible = t < 0.1;
         const a = smooth(clamp(t));
         arms.forEach((p, n2) => (p.rotation.z = (n2 ? 1 : -1) * up * -a * 0.62));
         for (const b of boxes) b.on = t < 0.1;
@@ -313,7 +319,10 @@ export function buildGap(G, o = {}) {
     },
     dispose() {
       group.removeFromParent();
-      group.traverse((m) => m.geometry?.dispose());
+      group.traverse((m) => {
+        m.geometry?.dispose();
+        if (m.isPoints) m.material.dispose();
+      });
       mat.dispose();
       matB.dispose();
       lampMesh.material.dispose();

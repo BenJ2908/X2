@@ -36,10 +36,11 @@ export async function tour(S, L) {
   await S.until(() => false);
 }
 
+/** Raiders brought down. */
 const MEDALS = [
-  ['Gold', 30000],
-  ['Silver', 15000],
-  ['Bronze', 6000],
+  ['Gold', 100],
+  ['Silver', 55],
+  ['Bronze', 20],
 ];
 const PAY = { Gold: 60, Silver: 35, Bronze: 15 };
 
@@ -67,16 +68,17 @@ export const jobs = {
     });
     S.music('calm');
     const was = S.G.save?.data.best?.battery;
-    if (was !== undefined && r.score > was) await S.talk(T.again_best);
-    const medal = MEDALS.find(([, k]) => r.score >= k)?.[0];
+    if (was !== undefined && r.kills > was) await S.talk(T.again_best);
+    const medal = MEDALS.find(([, k]) => r.kills >= k)?.[0];
     S.jobDone({
       key: 'battery',
       title: 'Battery Six, again',
-      score: r.score,
-      unit: 'points',
-      pay: Math.round(r.score / 400) + (PAY[medal] || 0),
+      score: r.kills,
+      unit: r.kills === 1 ? 'raider' : 'raiders',
+      pay: Math.round(r.kills * 0.6) + (PAY[medal] || 0),
       medal,
       lines: [
+        ['Points', r.score],
         ['Waves', r.wave],
         ['Of shots that hit', `${Math.round(r.accuracy * 100)}%`],
         ['The longest run', r.streak],

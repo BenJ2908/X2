@@ -124,6 +124,7 @@ export function musicDesk(b, o = {}) {
 /**
  * o: at, ry, bench (true), live (leave the bench lid and flat pipe's slider out), step (true: stands on a low platform)
  * Returns frames: manuals (centre of the lowest keyboard), stops[2], music, bench (hinge), seat, stand.
+ * playable: leave out the keys of the two lower manuals and return their frames as decks[2] ({ n, kw, d, curve }: see levels/w5/manuals.js).
  * About 17000 triangles at high detail, 11000 on low.
  */
 export function organConsole(b, o = {}) {
@@ -195,7 +196,9 @@ export function organConsole(b, o = {}) {
         const y = K.y + i * K.dy;
         const z = K.z - i * K.dz;
         b.at({ y, z, rx: i * 0.035 }, () => {
-          keys(b, { n: K.n, kw: K.kw, d: K.d, curve: K.curve, fine: !!b.detail });
+          // o.playable: the level hangs the keys of the two lower manuals itself, because they go down
+          if (o.playable && i < 2) (F.decks ||= []).push(frameOf(b, [0, 0, 0], { ...K }));
+          else keys(b, { n: K.n, kw: K.kw, d: K.d, curve: K.curve, fine: !!b.detail });
           // cheeks, and the slip below with its row of ivory pistons
           for (const s of [-1, 1]) b.at({ x: s * (wide / 2 + 0.045), z: 0.045, ry: s * -0.23 }, () => b.box('walnut', {
             at: [0, -0.035, -K.d / 2 - 0.02], size: [0.075, 0.052, K.d + 0.05], bevel: 0.009,

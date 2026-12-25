@@ -61,11 +61,11 @@ export class Suit {
   }
   _warn() {
     this.G.audio?.play?.('oxygen_low');
-    this.low();
+    if (this.W.voice()) this.low();
     const again = () => {
       if (this.air > LOW || this.G.player.dead) return;
       this.G.audio?.play?.('oxygen_low');
-      this.low();
+      if (this.W.voice()) this.low();
       if (this.air > 2) this.S.wait(this.air > 14 ? 12 : 8).then(again);
     };
     this.S.wait(13).then(again);

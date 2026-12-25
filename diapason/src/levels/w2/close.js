@@ -14,9 +14,10 @@ export const close = {
     S.G.weapons.stow(false);
     S.alert('red');
     S.music('fight');
-    W.her.warp({ x: 40, y: 0, z: 0 }, 0);
+    W.slip();
     let off = 0;
-    const siege = (W.siege = new Siege(S, L, W));
+    const siege = (W.siege ||= new Siege(S, L, W));
+    siege.on = true;
     const said = [T.close_one, T.close_two, T.close_three];
     hers.board();
     const talk = S.talk(T.close.slice(0, 2));
@@ -68,6 +69,7 @@ async function shove(S, L, W) {
   S.shake(0.5);
   W.coats.rock(1);
   S.G.fx?.burst?.('dust', { x: 0, y: 1, z: LIP }, { r: 5 });
+  spill(S, W);
   shutters[1].glide(1, 1, 0.8);
   whale.shove(11);
   S.talk(T.close_push);
@@ -98,8 +100,26 @@ async function shove(S, L, W) {
   await quiet(S, L, W);
 }
 
+/** One of those who were waiting falls out of it, on to the ramp marks. Its lamp stays on. */
+function spill(S, W) {
+  const e = one(S, 'last', 'hush', { x: 1.4, y: 1.1, z: -31, yaw: 0.4 }, { keep: true, silent: true, asleep: true, drops: false });
+  e.hurt({ dmg: 9999, kind: 'blast', dir: { x: 0.25, y: 0.35, z: 0.9 }, push: 7, from: { x: 0, y: 1, z: -36 }, part: 'body' });
+  W.last = { e, on: 1 };
+  let t = 0;
+  S.until(() => {
+    const u = e.body?.u?.uGlow;
+    if (!u || (t += 1 / 60) < 1) return !u;
+    // like a wireless with a loose valve
+    const k = W.last.on;
+    u.value = k * (0.75 + 0.2 * Math.sin(t * 7) + (Math.sin(t * 31) > 0.93 ? -0.5 : 0));
+    return k <= 0;
+  });
+}
+
 /** Nothing. Then one spanner makes up its mind. */
 async function quiet(S, L, W) {
+  W.wicks.getUp?.();
+  W.wicks.goTo({ x: 6.2, y: 0, z: -23.6 }, { near: 0.8 });
   await S.wait(3.4);
   const m = new Mover(L, {
     at: [4.9, 0.95, -20.1],
@@ -118,16 +138,23 @@ async function quiet(S, L, W) {
 
 /** One of them is still talking. */
 async function plug(S, L, W) {
-  const { wicks } = W;
-  wicks.getUp?.();
-  const e = one(S, 'last', 'hush', { x: 2.2, y: 0, z: -29, yaw: 2 }, { keep: true, silent: true, asleep: true, drops: false });
-  e.hurt({ dmg: 9999, kind: 'blast' });
-  wicks.goToMark('spot', { run: false });
-  S.objective('See who is still talking.', { x: 2.2, y: 0.3, z: -29 }, { up: 1.2 });
-  await S.until(() => Math.hypot(S.G.player.pos.x - 2.2, S.G.player.pos.z + 29) < 6);
+  const { wicks, last } = W;
+  const at = last.e.pos;
+  const P = S.G.player.pos;
+  S.sound('radio_on', at, { vol: 0.5, range: 60 });
+  S.objective('See who is still talking.', at, { up: 0.9 });
+  const beside = wicks.goTo({ x: at.x + 0.9, y: 0, z: at.z + 0.5 }, { near: 0.5 });
+  await S.until(() => Math.hypot(P.x - at.x, P.z - at.z) < 6.5);
   S.done();
-  const talk = S.talk(T.close_empty);
-  await talk;
+  // it says its piece; he listens to that much of it, and then sees to it
+  await S.talk(T.close_empty.slice(0, 1));
+  await Promise.race([beside, S.wait(3)]);
+  wicks.face?.(at);
+  wicks.emote?.('kneel');
+  await S.wait(0.5);
+  last.on = 0;
+  S.sound('radio_off', at, { vol: 0.9, range: 50 });
+  await S.talk(T.close_empty.slice(1));
 }
 
 // ---- the paperwork ---------------------------------------------------------------------------------------------------------------------

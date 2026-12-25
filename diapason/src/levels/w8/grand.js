@@ -12,6 +12,8 @@ const WAY = [[-8.6, 18.6], [-6.6, 9.4], [-4.6, -1], [-6.6, -8], [-6.4, -15.5], [
 const STRIDE = 4.4; // metres a second, over everything
 const BEAT = 0.4; // seconds a beat of the tune lasts when he plays it at you
 const GAP = 4.2; // seconds of silence at the end of a line
+const FLANK = [-1.38, 0, 1.38]; // which way each of its lungs looks: right side, belly, left side
+const SHOULDER = 0.88; // how far it turns aside to breathe with a lung that is on its side
 
 export class Console extends Grand {
   constructor(G, m, o) {
@@ -20,6 +22,7 @@ export class Console extends Grand {
     this.immortal = true;
     this.ghost = true; // it is an organ. Nobody shoots at an organ
     this.phrase = 0;
+    this.shoulder = -1;
     this.answered = 0;
     this.solid = true;
     this.body.setPose('organ');
@@ -32,6 +35,27 @@ export class Console extends Grand {
   _steer(dt) {
     if (this.marching) return this._advance(dt);
     super._steer(dt);
+  }
+  /** With its belly gone it has to turn a shoulder to whoever it is playing at, or it has nothing to breathe with. */
+  face(p) {
+    super.face(p);
+    if (this.shoulder >= 0) this.wantYaw -= Math.sign(FLANK[this.shoulder]) * SHOULDER;
+  }
+  /** Which side it turns: the lung that needs the least turning. -1 while the belly still works. */
+  sideways() {
+    this.shoulder = this.chest[1] > 0 ? -1 : this._nearest(this.G.player.pos);
+  }
+  weakPoint(out) {
+    if (this.open) this.mark = this._nearest(this.G.player.pos);
+    return super.weakPoint(out);
+  }
+  *breathe() {
+    this.sideways();
+    try {
+      yield* super.breathe();
+    } finally {
+      this.shoulder = -1;
+    }
   }
   *sit() {
     while (!this.called) yield 0;
@@ -143,6 +167,7 @@ export class Console extends Grand {
     const beat = BEAT / Math.sqrt(this.mind.skill.speed ?? 1);
     this.tell('line', { phrase: this.phrase % TUNE.length });
     this.watch = true;
+    this.sideways(); // it plays this movement in profile: the lung it has left is on your side of it, shut, until the gap
     yield* this.cue([4, 5, 3, 6], 0.7);
     const t0 = this.t;
     for (const n of notes) {

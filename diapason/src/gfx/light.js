@@ -48,15 +48,17 @@ export function gist({ meshes, lights, occ, bounds, ambient, sky, cell, probeSte
     rest: flat([bounds, ambient, sky, cell, probeStep]),
   };
 }
+// How far each may be out: in all, and for every point. Facing and paint are kept as whole numbers, and where one lies exactly
+// half way another browser may round it to the other side.
+const ROOM = { pos: [0.02, 0], nor: [0.02, 6e-5], col: [0.05, 1e-4], lamps: [0.004, 0], walls: [0.05, 0], rest: [1e-4, 0] };
 /** How a room differs from the one a light was made for, in a word, or '' if it does not. */
 export function misfit(a, b) {
   if (a.n.length !== b.n.length) return `${a.n.length} surfaces, now ${b.n.length}`;
   const k = a.n.findIndex((n, i) => n !== b.n[i]);
   if (k >= 0) return `surface ${k} has ${a.n[k]} points, now ${b.n[k]}`;
-  for (const [what, room] of [['pos', 0.02], ['nor', 0.02], ['col', 0.05], ['lamps', 0.004], ['walls', 0.05], ['rest', 1e-4]]) {
+  for (const [what, [room, each]] of Object.entries(ROOM)) {
     if (a[what].length !== b[what].length) return `${what}: another number of them`;
-    // a hundred thousand points may each be a hair out
-    const j = a[what].findIndex((v, i) => !(Math.abs(v - b[what][i]) <= room + Math.abs(v) * 1e-7));
+    const j = a[what].findIndex((v, i) => !(Math.abs(v - b[what][i]) <= room + each * (a.n[i] || 0) + Math.abs(v) * 1e-7));
     if (j >= 0) return `${what} ${j}: ${a[what][j].toFixed(4)}, now ${b[what][j].toFixed(4)}`;
   }
   return '';

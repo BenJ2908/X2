@@ -62,7 +62,17 @@ const vec3 AMBER = vec3(1.0,.56,.20), CREAM = vec3(1.0,.80,.52), MINT = vec3(.55
 float stripe(float x, float c, float w, float px){ return clamp((min(x + px*.5, c + w) - max(x - px*.5, c - w))/px, 0.0, 1.0); }
 float seam(float x, float every, float w, float px){ float f = abs(fract(x/every + .5) - .5)*every; float k = max(px, w);
   return (1.0 - smoothstep(w*.5, w*.5 + k, f))*min(1.0, w/px*1.6)*smoothstep(.5, .16, px/every); }
-vec3 lampColour(float r, float warm){ vec3 c = mix(CREAM, AMBER, smoothstep(.15, .75, fract(r*7.31) + warm)); c = mix(c, MINT, step(.945, r));
+#ifdef PAINT
+// what the people who live here have done about all that oxide: one in four left it, the rest had some enamel over
+const vec3 TEAL = vec3(.30,.93,.88), COOL = vec3(.10,.33,.37);
+vec3 coat(float r, vec3 was){ r = fract(r); return r < .26 ? was : r < .55 ? vec3(.25,.42,.34) : r < .74 ? vec3(.60,.55,.43) : r < .90 ? vec3(.030,.115,.085)
+  : vec3(.19,.020,.020); }
+#endif
+vec3 lampColour(float r, float warm){ vec3 c = mix(CREAM, AMBER, smoothstep(.15, .75, fract(r*7.31) + warm));
+  #ifdef PAINT
+    c = mix(c, TEAL, step(.80, r));
+  #endif
+  c = mix(c, MINT, step(.945, r));
   return mix(c, CORAL, step(.978, r)); }
 
 /** m: metres on the wall. px: metres per pixel. dens: share of windows lit. */
@@ -119,6 +129,12 @@ void main(){
     float mid = smoothstep(60.0, 12.0, px.x), close = smoothstep(5.0, .8, far);
     alb = OXIDE*mix(1.0, .75 + .8*a.x, smoothstep(260.0, 60.0, px.x))*mix(1.0, .70 + .62*b.x, mid);
       alb = mix(alb, BONE*.26, step(.955, b.y)*mid*.8); alb = mix(alb, IRON*1.3, step(.93, b.z)*mid*.7);
+    #ifdef PAINT
+      // in courses, each from its own pot, with a line along the top of it
+      vec4 pot = h4(ivec3(int(floor(m.y/80.0)), sd, 71));
+      alb = mix(alb, coat(pot.x, alb*2.2)*(.40 + .24*b.x), step(.18, a.x)*step(b.y, .95));
+      alb = mix(alb, coat(pot.y*.72 + .28, alb)*.6, stripe(fract(m.y/80.0)*80.0, 71.0, 3.4, px.y)*step(.35, pot.z));
+    #endif
     float fine = seam(m.x, 12.0, .22, px.x)*.5 + seam(m.y, 5.33, .2, px.y)*.5; vec2 rv = abs(fract(vec2(m.x/1.5, m.y/5.33*2.0)) - .5)*vec2(1.5,2.66);
     fine += (1.0 - smoothstep(.07, .07 + far, length(rv - vec2(0.0, 1.1))))*.6*smoothstep(.4, .08, far);
     vec4 g = texture2D(tNoise, m*.021 + seed); alb *= mix(1.15, .55, streak)*(.75 + .5*n0.g)*mix(1.0, .72 + .56*g.r, close);
@@ -134,6 +150,9 @@ void main(){
     front = mix(1.0 - .75*smoothstep(H*.2, H*.95, y), front, near); rear = mix(.5, rear, near)*(1.0 - front);
     vec3 wall = OXIDE*(.55 + .85*b.y); wall = mix(wall, BONE*.12, step(.86, b.z)); wall = mix(wall, BOTTLE*.7, step(.93, a.z)*step(b.z, .86));
       wall = mix(OXIDE*.95, wall, near);
+    #ifdef PAINT
+      wall = mix(wall, coat(b.z*7.7, wall*3.0)*(.22 + .30*b.y), smoothstep(90.0, 30.0, px.x));
+    #endif
     wall *= mix(1.1, .62, streak)*(.72 + .5*n1.g)*(1.0 - .22*seam(x - x0, 15.0, 3.0, px.x));
     alb = IRON*.35 + wall*front + OXIDE*.32*rear; alb += BONE*.20*stripe(y, top - 1.4, 1.4, px.y)*near*step(.35, b.w);
     ao = mix(.35, 1.0, front)*mix(.45, 1.0, smoothstep(0.0, 34.0, y))*mix(.35, 1.0, smoothstep(0.0, H*.4, H - y));
@@ -144,7 +163,7 @@ void main(){
     float lively = .2 + wake; vec3 shop = mix(AMBER, CREAM, a.y*.6);
     glow += shop*2.0*stripe(y, 3.0, 2.0, px.y)*lively*mix(.62, .2 + .8*step(.3, h4(ivec3(int(floor(m.x/11.0)), sd, 41)).x),
       smoothstep(12.0, 4.0, px.x));
-    glow += (wall + .01)*AMBER*(3.4*exp(-y/11.0) + .9*exp(-y/40.0))*lively*(.3 + .7*front)*2.2;
+    glow += (min(wall, vec3(.09)) + .01)*AMBER*(3.4*exp(-y/11.0) + .9*exp(-y/40.0))*lively*(.3 + .7*front)*2.2;
   } else if (kind == 2.0){ // a street or a quay, lamplit, with traffic
     alb = mix(IRON*1.4, BONE*.24, .4 + .4*n1.b); float lane = stripe(m.y, H*.5, H*.16, px.y);
     float lamp = exp(-pow(abs(fract(m.x/38.0) - .5)*4.2, 2.0)); lamp = mix(lamp, .42, smoothstep(8.0, 22.0, px.x));
@@ -170,12 +189,19 @@ void main(){
     glow += alb*AMBER*1.1*exp(-m.y/120.0); }
   else if (kind == 7.0){ glow += mix(CREAM, AMBER, seed)*H; alb = vec3(.02); }
   else if (kind == 9.0){ // one house: walls to be lived in, a parapet, light at the door
-    vec3 wall = mix(OXIDE*(.9 + 1.1*fract(seed*17.0)), BONE*.42, step(.72, fract(seed*7.0))); alb = wall*mix(1.1, .7, streak)*(.75 + .4*n1.g);
+    vec3 wall = mix(OXIDE*(.9 + 1.1*fract(seed*17.0)), BONE*.42, step(.72, fract(seed*7.0)));
+    #ifdef PAINT
+      wall = coat(seed*7.0, wall*2.0)*.5;
+    #endif
+    alb = wall*mix(1.1, .7, streak)*(.75 + .4*n1.g);
     ao = mix(.35, 1.0, smoothstep(0.0, 26.0, m.y));
       glow += windows(m, px, vec2(3.7,4.1), .05 + .5*fract(seed*31.0)*fract(seed*31.0), sd, fract(seed*3.0)*.8);
-    glow += wall*AMBER*3.4*exp(-m.y/10.0);
+    glow += min(wall, vec3(.25))*AMBER*3.4*exp(-m.y/10.0);
   } else if (kind == 10.0){ // painted ironwork: bone over oxide, worn through on the edges, a lamp here and there
     float worn = smoothstep(.52, .60, n1.r*.6 + n0.g*.5); alb = mix(BONE*.52, OXIDE*1.3, worn)*mix(1.05, .75, streak); gloss = .5;
+    #ifdef PAINT
+      alb = mix(fract(seed*13.0) < .5 ? BONE*.66 : vec3(.23,.39,.32), OXIDE*1.3, worn*.5)*mix(1.05, .8, streak);
+    #endif
       ao = 1.0 - seams*.45;
     glow += windows(m, px, vec2(7.0,9.0), .02, sd, .4);
   }
@@ -186,6 +212,10 @@ void main(){
     glow += windows(m, px, vec2(6.0,7.0), .022*step(.4, a.z) + .003, sd, .5);
   }
   else { alb = mix(vec3(.60,.50,.39), vec3(.27,.050,.040), step(.5, seed))*(.72 + .4*n1.g + .25*n0.r); gloss = .0;
+    #ifdef PAINT
+      if (H > .5) { float s = fract(seed*5.0); // somebody's washing
+        alb = s < .3 ? vec3(.62,.58,.50) : s < .48 ? vec3(.10,.14,.33) : s < .66 ? vec3(.20,.40,.34) : s < .82 ? vec3(.50,.33,.07) : vec3(.34,.05,.05); }
+    #endif
     glow += alb*vec3(1.0,.74,.44)*(.16 + 1.1*exp(-max(m.y, 0.0)/85.0)); } // felt, cream over red, with work lamps under it
   float nl = dot(N, uSun), sun = nl > 0.0 ? nl*sunlight(vP, N) : 0.0;
   // the cloud lets the sun down in pools, and they drift
@@ -193,6 +223,9 @@ void main(){
   vec3 R = reflect(ray, N); float fres = pow(1.0 - max(dot(-ray, N), 0.0), 4.0);
   vec3 amb = skyAt(N, 6.0), env = skyAt(R, mix(6.0, 2.0, gloss));
   vec3 c = alb*(1.0 - metal)*(uSunC*sun + amb*uAmb*ao);
+  #ifdef PAINT
+    c += alb*(1.0 - metal)*COOL*(.60 - .40*nl)*ao; // whatever is turned from the sun is turned to the other city, and that is green
+  #endif
   vec3 F = mix(vec3(.035), alb, metal); F += (1.0 - F)*fres*gloss*.75;
   float sp = pow(max(dot(R, uSun), 0.0), exp2(3.0 + gloss*6.0))*(.4 + gloss*3.0);
   c += F*(env*ao + uSunC*sun*sp*2.0);
@@ -244,5 +277,6 @@ export function cityMaterial(u, o = {}) {
     side: o.side ?? THREE.FrontSide });
   if (o.blocks) m.defines.BLOCKS = 1;
   if (o.ghost) m.defines.GHOST = 1;
+  if (o.paint) m.defines.PAINT = 1; // seen from close by: people's own colours
   return m;
 }

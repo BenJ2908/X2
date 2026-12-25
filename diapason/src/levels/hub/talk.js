@@ -224,19 +224,20 @@ function fipple(S, L, C) {
 /** A kettle in a bread bin: nothing to be seen of it until the lid goes up. */
 function inside(L, fipple) {
   const lid = still(L, L.F.bin, breadLid);
+  const { root: body } = fipple.body;
   const thing = L.add({
     shut: true,
     up: 0,
     update(dt) {
-      if (this.shut && fipple.root) fipple.root.visible = false;
+      if (this.shut) body.visible = false;
       this.up = Math.min(1, this.up + (this.shut ? 0 : dt * 2.4));
-      lid.rotation.z = -1.9 * this.up;
+      lid.rotation.z = 1.9 * this.up;
     },
   });
   return {
     out() {
       thing.shut = false;
-      if (fipple.root) fipple.root.visible = true;
+      body.visible = true;
       L.G.audio.play('cup', { at: L.F.bin });
     },
   };

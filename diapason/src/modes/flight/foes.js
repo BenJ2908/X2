@@ -5,8 +5,10 @@
 //   bomber   goes in a straight line toward something that matters and drops four soft weights on it
 import * as THREE from 'three';
 import { clamp, damp, lerp } from '../../core/util.js';
-import { makeFlock } from '../../gfx/ships.js';
+import { makeFlock, openAir } from '../../gfx/ships.js';
 
+// nobody else out here is this colour, so that is how you find them
+const QUIET = [1.8, 2.5, 6.2];
 const KINDS = {
   verger: {
     ship: 'vcutter',
@@ -29,12 +31,13 @@ const KINDS = {
     s: 2.3,
     w: 2.5,
     pull: 230,
-    shot: { speed: 380, c: [0.7, 5.2, 4.4], dmg: 0.028 },
+    shot: { speed: 380, c: [1.7, 2.7, 7.4], dmg: 0.028 },
     burst: 3,
-    lamp: [0.7, 4.6, 4],
+    lamp: QUIET,
+    rim: [0.34, 0.42, 1.05],
     tail: 5,
   },
-  bomber: { ship: 'bomber', max: 6, hp: 15, r: 9.5, s: 1.7, w: 1, pull: 60, lamp: [0.7, 4.2, 3.8], tail: 8 },
+  bomber: { ship: 'bomber', max: 6, hp: 15, r: 9.5, s: 1.7, w: 1, pull: 60, lamp: QUIET, rim: [0.34, 0.42, 1.05], tail: 8 },
 };
 const W = new THREE.Vector3();
 const A = new THREE.Vector3();
@@ -57,6 +60,8 @@ export class Foes {
       const k = KINDS[kind];
       f = makeFlock(this.F.G, k.ship, k.max, { outside: true, bd: this.F.stage.bd });
       f.haze(5200);
+      openAir(f.u, this.F.stage.sun, 1, 1, 1);
+      if (k.rim) f.u.uRim.value.setRGB(...k.rim);
       f.free = Array.from({ length: k.max }, (_, i) => k.max - 1 - i);
       f.group.visible = false;
       this.F.stage.scene.add(f.group);
@@ -385,6 +390,14 @@ export class Foes {
           .add(f.pos);
         fx._glow(P, 0, 0, 0, (x ? 1.5 : 1.8) * s * e, c[0] * e, c[1] * e, c[2] * e, 1, 0.0042);
       }
+      // far off: a soft light of their own colour, and where they have just been
+      const far = Math.min(1, f.pos.distanceTo(fx.eye) / 700);
+      fx._glow(f.pos, 0, 0, 0, f.r * s * 0.9, c[0] * 0.2 * far, c[1] * 0.2 * far, c[2] * 0.2 * far, 0, 0.015);
+      const v = Math.max(1, f.vel.length());
+      const long = f.kind === 'bomber' ? 120 : 70;
+      W.copy(f.vel).multiplyScalar(long / v);
+      P.copy(f.pos).addScaledVector(W, -0.5);
+      fx._glow(P, W.x, W.y, W.z, 1.1 * s, c[0] * 0.16, c[1] * 0.16, c[2] * 0.16, 0, 0.0026);
     }
   }
   draw(dt) {

@@ -2,8 +2,10 @@
 //   node tools/flightshot.mjs --o '{"from":"squeeze","to":"squeeze"}' --at '3 through#1+0.2 through#4+1.6 in' --out /tmp/x.png
 //   --at     seconds on the flight's clock, or event+seconds, event#2+seconds for the second time it is said
 //   --o      options for the flight (JSON). --beat loyal|dissent|tour|picket. --size 844x390 [--touch]. --tier medium. --diff 0|1|2
+//   --keep   a folder for every picture on its own as well
 //   --eval   js run before the level loads, with G and bot. Prints speed, place, draw calls and triangles for each picture
 import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { serve } from './serve.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -60,7 +62,10 @@ for (const word of get('at', '3').split(' ')) {
     return `${w}: ${F.time.toFixed(1)} s, ${Math.round(F.boat.vel.length())} m/s at ${F.boat.pos.toArray().map(Math.round)}, ${i.calls} calls, ${Math.round(i.triangles / 1000)}k`;
   }, word);
   console.log(line);
-  cells.push([line, (await p.screenshot({ type: 'jpeg', quality: 86, timeout: 180000 })).toString('base64')]);
+  const pic = await p.screenshot({ type: 'jpeg', quality: 86, timeout: 180000 });
+  if (get('keep')) mkdirSync(get('keep'), { recursive: true });
+  if (get('keep')) writeFileSync(`${get('keep')}/${word.replace(/[^a-z0-9.]+/g, '_')}.jpg`, pic);
+  cells.push([line, pic.toString('base64')]);
 }
 const cols = +get('cols', width > height ? (cells.length > 4 ? 3 : 2) : Math.min(6, cells.length));
 const w = Math.min(width, Math.floor(1920 / cols));

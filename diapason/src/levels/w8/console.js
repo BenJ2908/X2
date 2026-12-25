@@ -1,4 +1,5 @@
 // EIGHT BELLS, the Console: the antechamber, the last thing Ambry has to say, and what stands between the player and the desk.
+import * as THREE from 'three';
 import { spawnPickup } from '../../actors/pickups.js';
 import { placeDesk } from '../../modes/strike.js';
 import { Console } from './grand.js';
@@ -87,8 +88,14 @@ function grand(S, L, n) {
   return g;
 }
 const burst = (S, L, n) => S.until(() => L.organ.movement >= n || L.organ.down);
-const aim = (L) => () => ({ x: L.organ.pos.x, y: L.organ.pos.y + 2.4, z: L.organ.pos.z });
-const goal = (S, L) => S.objective(GO.dissent, aim(L), { kind: 'fight', up: 1.2, note: 'Its lungs open when it breathes' });
+/** The marker is on the lung that is open and nearest to you. While they are shut it is on the whole of it. */
+const aim = (L) => () => {
+  const g = L.organ;
+  return g.weakPoint(LUNG_AT) || LUNG_AT.set(g.pos.x, g.pos.y + 4.4, g.pos.z);
+};
+const LUNG_AT = new THREE.Vector3();
+const NOTES = ['Its lungs open when it breathes', 'The other two are on its sides. It turns to breathe', 'One left. It opens when he stops playing'];
+const goal = (S, L, n) => S.objective(GO.dissent, aim(L), { kind: 'fight', up: 0, note: NOTES[n], sound: !n });
 
 // ---- the Rest --------------------------------------------------------------------------------------------------------------------------
 function rest(S, L, n) {
@@ -148,7 +155,7 @@ export const consoleBeats = [
       L.obuya?.goToMark({ x: -1.6, y: 1.35, z: 2.4, yaw: 0 }, { run: true, do: 'hide' });
       await S.until(() => !g.folded);
       grand(S, L, 0);
-      goal(S, L);
+      goal(S, L, 0);
       restock(S);
       await burst(S, L, 1);
     },
@@ -167,7 +174,7 @@ export const consoleBeats = [
         return void (await seals(S, L, 1));
       }
       grand(S, L, 1);
-      goal(S, L);
+      goal(S, L, 1);
       restock(S);
       await burst(S, L, 2);
     },
@@ -192,7 +199,7 @@ export const consoleBeats = [
       }
       grand(S, L, 2);
       S.music('silence'); // from here on he is playing the tune, and nothing else is
-      goal(S, L);
+      goal(S, L, 2);
       restock(S);
       await S.until(() => L.organ.down);
       S.done();
