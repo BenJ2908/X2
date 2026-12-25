@@ -108,6 +108,18 @@ const MOMENTS = {
     G.hud.el.append(b);
     return () => speak(T);
   },
+  /** The same with nothing to measure, such as the chart table: papers and voices only. */
+  async table(T) {
+    await room('dark');
+    gun('key');
+    G.mode = { name: 'table', lock: false, plain: true, update() {}, dispose() {} };
+    G.events.emit('mode', 'table');
+    G.weapons.holster(true);
+    hands(1);
+    G.hud.hint(T.notice, 99);
+    G.hud.toast(T.toast, { icon: 'card', sec: 99 });
+    return () => speak(T, { bark: true });
+  },
   async question(T) {
     await room('hall');
     gun('carbine');

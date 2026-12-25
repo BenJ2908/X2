@@ -137,6 +137,8 @@ export const AIR = [
   [44.5, -42, 0.5],
   [17, 48, 0.2],
 ];
+/** One more on the platform of the mast, where the stairs come out, with hose enough for all of it. In the mast's own frame: x, z, ry */
+export const DECK_AIR = [-2.72, 2.72, Math.PI * 0.75];
 /** Lamp posts in three lines down the hull. */
 export const LAMPS = [];
 for (const [x0, bend, from, to] of [

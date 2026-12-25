@@ -72,14 +72,13 @@ async function remarks(S, she) {
   await staged(S, T.cell_talk, {
     2: go('h_lamp'),
     3: () => she.play('shrug'),
-    5: go('h_near'),
-    7: () => she.play('talk'),
+    4: go('h_near'),
+    8: () => she.play('look'),
     9: go('h_bed'),
-    13: go('h_lamp'),
-    16: go('h_near'),
-    18: go('h_wall'),
-    20: go('h_lamp'),
-    21: () => she.play('nod'),
+    12: go('h_lamp'),
+    14: go('h_near'),
+    17: go('h_wall'),
+    18: go('h_near'), // "Give me your A": she comes and stands in front of you for it
   });
 }
 /** Hold Use, and that is your A. The second time it lasts as long as you like. */
@@ -93,6 +92,7 @@ async function hum(S, L, she, again) {
     at.z = P.eye.z + P.dir.z * 0.6;
     return at;
   };
+  void she.goToMark('h_near');
   S.goal = { text: 'Hum the A.', at: here, kind: 'use' };
   let own = null;
   let third = null;
@@ -176,6 +176,7 @@ export const choice = {
     });
     D.choosing(false);
     for (const id of ['door', 'bell']) S.G.hud.marker(id, null);
+    S.G.hud.hint('', 0);
     S.done();
     hushHud(S, false);
     data.path = path;

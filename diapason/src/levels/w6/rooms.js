@@ -275,7 +275,7 @@ export function deepCell(b, L, F) {
     sign(b, text, { at: [px, 1.84, 0.975], ry: S, h: 0.2, w: 0.98, style: 'plate', px: 300 });
     box(b, 'enamel', [px, 2.2, 0.9], [1, 0.03, 0.18], { tint: 'soot' });
     b.glow('box', { at: [px, 2.17, 0.88], size: [0.9, 0.03, 0.05], tint: WHITE, power: 4 });
-    b.light({ at: [px, 2.1, 0.55], color: WHITE, power: 2.2, range: 4, size: 0.5, noShadow: true });
+    b.light({ at: [px, 2.05, 0.05], color: WHITE, power: 1.6, range: 4, size: 0.5, noShadow: true });
   }
   // a rod along the floor from the wheel to the door, so that nobody can say they were not told
   b.cyl('brass', { at: [-0.85, 0.05, 0.95], rot: [Math.PI / 2, 0, 0], r: 0.018, h: 2, seg: 8 });

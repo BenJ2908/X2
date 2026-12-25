@@ -8,6 +8,7 @@ import {
   AIR,
   CHAMBER,
   DECK,
+  DECK_AIR,
   FINS,
   HUT,
   LAMPS,
@@ -142,7 +143,10 @@ function roof(b) {
   on(b, HUT.x, HUT.z, HUT.ry, () => W.hullHut(b, { at: [0, 0.02, 0] }));
   // plumb, whatever the hull is doing: they had a spirit level and nowhere to put it
   b.at({ x: MAST_AT.x, y: ground(MAST_AT.x, MAST_AT.z), z: MAST_AT.z }, () => W.signalMast(b, {}));
-  b.at({ x: MAST_AT.x, y: DECK, z: MAST_AT.z }, () => windScreen(b));
+  b.at({ x: MAST_AT.x, y: DECK, z: MAST_AT.z }, () => {
+    windScreen(b);
+    W.airPost(b, { at: [DECK_AIR[0], 0, DECK_AIR[1]], ry: DECK_AIR[2] });
+  });
   for (const [x, z] of AERIALS) on(b, x, z, 0, () => aerial(b));
   const lines = [
     [[-2.3, 70], [-2.6, 58], [-9, 45], [-19, 37], [-28, 36]],

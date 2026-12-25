@@ -7,7 +7,6 @@ import { dawdle } from './slow.js';
 
 const SNIPERS = ['fin1b', 'fin2a', 'fin4a', 'fin5b'];
 const [FIRST, EACH] = [8, 5]; // seconds until the first of them takes aim, and between one and the next
-const FAR = { dmg: 28, ready: 2.2 }; // it is a long shot, there is nothing to hide behind on the way, and there are four of them
 
 export const mast = {
   id: 'mast',
@@ -21,13 +20,12 @@ export const mast = {
     const four = S.spawn('radiators', SNIPERS.map((m) => ['stopper', m, { alert: false }])); // prettier-ignore
     for (const [i, e] of four.entries()) {
       perch(e);
-      e.gun = { ...e.gun, ...FAR };
       S.wait(FIRST + EACH * i).then(() => e.down || e.state === 'fighting' || e.setTarget(P));
     }
     S.talk(T.mast_go);
     const { at, direct } = way(P, L);
     S.objective('Climb the signal mast.', at, { direct, pass: true });
-    dawdle(S, [T.mast_idle[0], T.mast_slow[0]], 22);
+    dawdle(S, [T.mast_idle[0], T.mast_slow[0]], 12); // soon: this is no place to stand about
     await S.until(up);
     S.done();
     const rack = { at: W.reed.point, reach: 2.4, cone: 0.6, sound: 'pickup' };

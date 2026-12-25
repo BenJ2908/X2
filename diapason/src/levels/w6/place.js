@@ -27,7 +27,7 @@ export function build(b, L) {
     label: 'Service hatch',
   });
   // the front of the house: half of it is a respectable office
-  room('lobby', { deck: 'lino', dado: 1.35, dadoTint: 'deepgreen', plain: 's', lamps: [[-4.6, 21.6], [4.6, 21.6], [-4.6, 28], [4.6, 28], [0, 24.6]], lamp: 12, spill: 1.5, ...LOOK.lobby, reverb: 'room', ambience: 'offices', label: 'The Echo' }); // prettier-ignore
+  room('lobby', { deck: 'lino', dado: 1.35, dadoTint: 'deepgreen', plain: 's', lamps: [[-4.6, 21.6], [4.6, 21.6], [-4.6, 28], [4.6, 28], [0, 24.6]], lamp: 9, spill: 1.8, ...LOOK.lobby, reverb: 'room', ambience: 'offices', label: 'The Echo' }); // prettier-ignore
   room('stairs', {
     deck: 'lino',
     dado: 1.35,
@@ -72,7 +72,7 @@ export function build(b, L) {
     tile: 0.95,
     depth: 0.55,
     plain: 'e',
-    lamps: [[-0.1, -2.9]],
+    lamps: [[-2.3, -4.5]],
     lamp: 13,
     spill: 1.3,
     lampY: 3.9,
@@ -81,9 +81,9 @@ export function build(b, L) {
     label: 'C 11',
   });
 
-  const office = { deck: 'lino', dado: 1.25, spill: 1.3, ...LOOK.B };
-  room('guard', { ...office, plain: 'nws', lamps: [[19.4, -2.2], [20.8, -5.2]], lamp: 13, label: 'Guard room' }); // prettier-ignore
-  room('scullery', { ...office, plain: 'nesw', lamps: [[19.5, 4.4]], lamp: 11, label: 'Kettle' });
+  const office = { deck: 'lino', dado: 1.25, spill: 1.8, ...LOOK.B };
+  room('guard', { ...office, plain: 'nws', lamps: [[19.4, -2.2], [20.8, -5.2]], lamp: 8, label: 'Guard room' }); // prettier-ignore
+  room('scullery', { ...office, plain: 'nesw', lamps: [[19.5, 4.4]], lamp: 6, label: 'Kettle' });
   room('records', {
     ...office,
     plain: 'nesw',
@@ -91,7 +91,7 @@ export function build(b, L) {
       [-19.5, -4.6],
       [-19.5, 1.4],
     ],
-    lamp: 14,
+    lamp: 9,
     label: 'Records',
   });
   for (const [k, c] of Object.entries(CELLS))
@@ -246,7 +246,7 @@ function marks(L) {
   m('sp_w2', -7.2, 12.2, N);
   // hers. She has rehearsed where to stand
   m('h_in', 1.5, -2.4, S);
-  m('h_near', 1.9, -3.2, 1.85);
+  m('h_near', 0.9, -2.9, 1.8);
   m('h_lamp', 0.8, -4.4, 2.4);
   m('h_bed', 3.3, -5.7, 2.3);
   m('h_cot', 3.75, -6.83, S);

@@ -13,6 +13,7 @@ async function coach(S, L) {
   const P = S.G.player;
   if (D.coached) return;
   D.coached = true;
+  const had = (L.F.advised ||= new Set()); // kept over a restart: nobody is told twice
   const far = (e) => e.pos.distanceTo(P.pos);
   const any = (test) => L.actors.some((e) => e.team === 'verger' && !e.down && !e.dead && test(e));
   const back = (e) => (P.pos.x - e.pos.x) * -Math.sin(e.yaw) + (P.pos.z - e.pos.z) * -Math.cos(e.yaw) < -0.6;
@@ -35,6 +36,7 @@ async function coach(S, L) {
       'They see what is in the light. Keep to the dark, let the lamp go by, and follow it.',
     ],
   ];
+  for (let i = told.length - 1; i >= 0; i--) if (had.has(told[i][1])) told.splice(i, 1);
   let rest = 0;
   while (told.length && ['down', 'rings', 'find'].includes(S.beat)) {
     await S.wait(0.3);
@@ -42,7 +44,9 @@ async function coach(S, L) {
     if (rest > 0 || !P.active || L.custody?.on) continue;
     const i = told.findIndex(([test]) => test());
     if (i < 0) continue;
-    S.hint(told.splice(i, 1)[0][1], 7);
+    const [[, text]] = told.splice(i, 1);
+    had.add(text);
+    S.hint(text, 7);
     rest = 9;
   }
 }

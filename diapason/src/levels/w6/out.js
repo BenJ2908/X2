@@ -281,7 +281,7 @@ export const lobby = {
       ['carbine', 6.9, 24.4],
     ])
       spawnPickup(G, { x, y: 0.02, z }, kind);
-    await windUp(S, D);
+    await windUp(S, L);
     S.objective(WALK, { x: 0, y: 0, z: 19.4 });
     await S.until(() => P.pos.z > 18.2);
     S.done();
@@ -308,9 +308,10 @@ export const lobby = {
   },
 };
 /** The shutter has been let down. It goes up as slowly as you turn it, boots first. */
-async function windUp(S, D) {
-  if (D.wound) return;
-  D.wound = true;
+async function windUp(S, L) {
+  const D = L.w6;
+  if (L.F.wound) return; // a restart keeps the building, and it has been wound up once
+  L.F.wound = true;
   D.shutter(true);
   S.sound('door_heavy', { x: 0, y: 1, z: 18.7 });
   S.objective(WALK, D.wind.use.pos, { kind: 'use' });

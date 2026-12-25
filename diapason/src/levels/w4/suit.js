@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import T from '../../story/lines/w4.js';
 import { teller } from '../../story/say.js';
-import { AIR, EDGE, LOCK, RAIL, ground, out } from './map.js';
+import { AIR, DECK, EDGE, LOCK, MAST_AT, RAIL, ground, out } from './map.js';
 
 /** Seconds of air. The posts are never more than half that apart. */
 export const FULL = 120;
@@ -10,6 +10,7 @@ const LOW = 30;
 const LIGHT = 0.35;
 const SLOW = 11.5;
 const REACH = 2.1; // how near a post you have to stand
+const PLATFORM = 3.4; // half the platform of the mast: there the hose reaches everywhere, for nobody up there has time to go for air
 
 export class Suit {
   constructor(S, L, W) {
@@ -43,7 +44,7 @@ export class Suit {
   }
   _breathe(dt, P, spend) {
     const was = this.air;
-    const post = AIR.find((a) => Math.hypot(P.pos.x - a[0], P.pos.z - a[1]) < REACH);
+    const post = this._post(P.pos);
     if (post || !spend) this.air = Math.min(FULL, this.air + dt * (post ? 60 : 24));
     else this.air = Math.max(0, this.air - dt);
     if (post && !this.line) this._rewind();
@@ -58,6 +59,10 @@ export class Suit {
     if (v === this.shown) return;
     this.shown = v;
     this.G.hud.gauge('air', { label: 'AIR', value: v / 100, warn: v < 26 });
+  }
+  _post({ x, y, z }) {
+    if (y > DECK - 0.5) return Math.max(Math.abs(x - MAST_AT.x), Math.abs(z - MAST_AT.z)) < PLATFORM;
+    return AIR.some((a) => Math.hypot(x - a[0], z - a[1]) < REACH);
   }
   _warn() {
     this.G.audio?.play?.('oxygen_low');

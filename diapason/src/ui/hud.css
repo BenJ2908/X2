@@ -1607,7 +1607,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   height: calc(5.85em + var(--gr, 0) * 3.07em);
 }
 .hud.hands[data-lay='tall'] .h-cols {
-  top: calc(3.6em + var(--gr, 0) * 3.07em + var(--st)); /* no dial to clear */
+  top: calc(max(3.6em, 62px) + var(--gr, 0) * 3.07em + var(--st)); /* no dial to clear, only the break button */
 }
 .hud.hands[data-lay='tall'] .h-cols::before {
   height: 0;
