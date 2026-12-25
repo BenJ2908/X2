@@ -20,9 +20,9 @@ const TX = 0.27; // middle of a tine
 /** Five batteries, in station space (metres from PIVOT, before she turns). dir and half are the arc; reach its length. */
 export const BATTERIES = [
   { n: 1, word: 'One', side: LEFT, x: -TX - 0.115, y: -0.03, dir: 88 * deg, half: 43 * deg, reach: 0.64 },
-  { n: 2, word: 'Two', side: LEFT, x: -TX - 0.115, y: 0.42, dir: 31 * deg, half: 45 * deg, reach: 0.72 },
+  { n: 2, word: 'Two', side: LEFT, x: -TX - 0.115, y: 0.42, dir: 30 * deg, half: 49 * deg, reach: 0.76 },
   { n: 3, word: 'Three', side: 0, x: 0, y: 0.36, dir: 0, half: 38 * deg, reach: 0.84 },
-  { n: 4, word: 'Four', side: RIGHT, x: TX + 0.115, y: 0.42, dir: -31 * deg, half: 45 * deg, reach: 0.72 },
+  { n: 4, word: 'Four', side: RIGHT, x: TX + 0.115, y: 0.42, dir: -30 * deg, half: 49 * deg, reach: 0.76 },
   { n: 5, word: 'Five', side: RIGHT, x: TX + 0.115, y: -0.03, dir: -88 * deg, half: 43 * deg, reach: 0.64 },
 ];
 
@@ -75,8 +75,22 @@ export const PHASES = {
     title: 'First of them',
     waves: [
       { at: 1.5, from: 'ahead', ships: [[0, 'moths', 34, 'b2', 0.1]] },
-      { at: 17, from: 'left', ships: [[0, 'bombers', 74, 'd2', 0.1], [6, 'moths', -30, 'b4', -0.1]] },
-      { at: 35, from: 'right', ships: [[0, 'tender', -136, 'd4', -0.05], [5, 'bombers', -66, 'd6', -0.08]] },
+      {
+        at: 17,
+        from: 'left',
+        ships: [
+          [0, 'bombers', 74, 'd2', 0.1],
+          [6, 'moths', -30, 'b4', -0.1],
+        ],
+      },
+      {
+        at: 35,
+        from: 'right',
+        ships: [
+          [0, 'tender', -136, 'd4', -0.05],
+          [5, 'bombers', -66, 'd6', -0.08],
+        ],
+      },
     ],
   },
   // both sides at once: what you shut on one side you cannot see from
@@ -84,9 +98,39 @@ export const PHASES = {
     name: 'two',
     title: 'Both sides',
     waves: [
-      { at: 1.5, from: 'underneath', ships: [[0, 'tender', 134, 'd0', -0.12], [1.5, 'bombers', -70, 'd5', -0.08], [4, 'moths', 28, 'b2', 0.1], [8, 'bombers', 92, 'd1', 0.06], [11, 'tender', -128, 'd4', 0.12]] },
-      { at: 22, from: 'ahead', ships: [[0, 'moths', -24, 'b4', -0.1], [2, 'bombers', 60, 'd1', 0.08], [5, 'bombers', -62, 'd5', -0.08], [8, 'moths', 8, 'b3', 0.12], [9, 'bombers', 100, 'd0', 0.05]] },
-      { at: 43, from: 'both sides', ships: [[0, 'tender', 108, 'd1', 0.1], [2, 'tender', -108, 'd5', -0.1], [5, 'bombers', 82, 'd1', 0.06], [7, 'bombers', -82, 'd4', -0.06], [9, 'moths', 96, 'b1', -0.08]] },
+      {
+        at: 1.5,
+        from: 'underneath',
+        ships: [
+          [0, 'tender', 134, 'd0', -0.12],
+          [1.5, 'bombers', -70, 'd5', -0.08],
+          [4, 'moths', 28, 'b2', 0.1],
+          [8, 'bombers', 92, 'd1', 0.06],
+          [11, 'tender', -128, 'd4', 0.12],
+        ],
+      },
+      {
+        at: 22,
+        from: 'ahead',
+        ships: [
+          [0, 'moths', -24, 'b4', -0.1],
+          [2, 'bombers', 60, 'd1', 0.08],
+          [5, 'bombers', -62, 'd5', -0.08],
+          [8, 'moths', 8, 'b3', 0.12],
+          [9, 'bombers', 100, 'd0', 0.05],
+        ],
+      },
+      {
+        at: 43,
+        from: 'both sides',
+        ships: [
+          [0, 'tender', 108, 'd1', 0.1],
+          [2, 'tender', -108, 'd5', -0.1],
+          [5, 'bombers', 82, 'd1', 0.06],
+          [7, 'bombers', -82, 'd4', -0.06],
+          [9, 'moths', 96, 'b1', -0.08],
+        ],
+      },
     ],
   },
   // the big one: there is not wind enough for everybody, and one name goes on the rail
@@ -94,9 +138,39 @@ export const PHASES = {
     name: 'let',
     title: 'Something big',
     waves: [
-      { at: 1.5, from: 'high', big: true, ships: [[0, 'bombers', 64, 'd2', 0.08], [2, 'tender', -120, 'd5', 0.1], [4, 'big', 0, 'stand', 0], [5, 'moths', -40, 'b4', -0.08], [9, 'tender', 118, 'd1', -0.1]] },
-      { at: 20, from: 'both sides', ships: [[0, 'bombers', -70, 'd6', -0.06], [2, 'moths', 40, 'b2', 0.08], [5, 'bombers', 78, 'd1', 0.06], [7, 'bombers', -90, 'd5', 0.06]] },
-      { at: 48, last: true, from: 'ahead', ships: [[0, 'bombers', 50, 'let', 0.08], [2, 'bombers', -50, 'let', -0.08], [4, 'moths', 86, 'b1', -0.08], [5, 'moths', -86, 'b5', 0.08]] },
+      {
+        at: 1.5,
+        from: 'high',
+        big: true,
+        ships: [
+          [0, 'bombers', 64, 'd2', 0.08],
+          [2, 'tender', -120, 'd5', 0.1],
+          [4, 'big', 0, 'stand', 0],
+          [5, 'moths', -40, 'b4', -0.08],
+          [9, 'tender', 118, 'd1', -0.1],
+        ],
+      },
+      {
+        at: 20,
+        from: 'both sides',
+        ships: [
+          [0, 'bombers', -70, 'd6', -0.06],
+          [2, 'moths', 40, 'b2', 0.08],
+          [5, 'bombers', 78, 'd1', 0.06],
+          [7, 'bombers', -90, 'd5', 0.06],
+        ],
+      },
+      {
+        at: 48,
+        last: true,
+        from: 'ahead',
+        ships: [
+          [0, 'bombers', 50, 'let', 0.08],
+          [2, 'bombers', -50, 'let', -0.08],
+          [4, 'moths', 86, 'b1', -0.08],
+          [5, 'moths', -86, 'b5', 0.08],
+        ],
+      },
     ],
     // where it stops, and how long it sits there
     stand: { y: 0.76, sec: 26 },

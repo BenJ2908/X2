@@ -58,7 +58,10 @@ export class Line {
       if (!hi || k > hi.k) hi = { s, k };
     }
     if (!lo) return void (this.stale = true);
-    const ends = [[lo.s, -APART], [hi.s, APART]].sort((p, q) => e.distTo(p[0]) - e.distTo(q[0]));
+    const ends = [
+      [lo.s, -APART],
+      [hi.s, APART],
+    ].sort((p, q) => e.distTo(p[0]) - e.distTo(q[0]));
     for (const [s, k] of ends) {
       const n = nav.node(s.x + sx * k, s.y, s.z + sz * k, 0.7);
       if (n && nav.straight(nav.node(s.x, s.y, s.z, 0.7), n)) return void this.slots.set(e, { x: n.x, y: n.y, z: n.z, low: !s.low });

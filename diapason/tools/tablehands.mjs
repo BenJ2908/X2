@@ -64,7 +64,15 @@ async function open(kind) {
     };
     window.tell = () => {
       const g = M();
-      return { wind: g.b.wind.join(), orders: g.b.batteries.filter((q) => q.order).map((q) => q.n).join(), picked: g.picked?.n, over: g.cur.over?.id };
+      return {
+        wind: g.b.wind.join(),
+        orders: g.b.batteries
+          .filter((q) => q.order)
+          .map((q) => q.n)
+          .join(),
+        picked: g.picked?.n,
+        over: g.cur.over?.id,
+      };
     };
   });
   for (let i = 0; i < 60 && !(await p.evaluate("M()?.state === 'play' && M().b.contacts.length > 0")); i++) await p.evaluate('step(0.2)');
@@ -160,7 +168,9 @@ for (const kind of kinds) {
     const tries = [];
     for (let i = 0; i < 2; i++) {
       await lose();
-      const t = await p.evaluate(`(async () => { let t = 0; await step(0.1); while (M().state !== 'play' && t < 6) { await step(0.1); t += 0.1; } return t; })()`);
+      const t = await p.evaluate(
+        `(async () => { let t = 0; await step(0.1); while (M().state !== 'play' && t < 6) { await step(0.1); t += 0.1; } return t; })()`,
+      );
       tries.push(t.toFixed(1));
       await step(1);
     }
@@ -224,10 +234,22 @@ for (const kind of kinds) {
         const G = diapason;
         const m = G.engine.renderer.info.memory;
         const L = G.level;
-        return { geometries: m.geometries, textures: m.textures, scene: L.scene.children.length, things: L.things.length, rings: document.querySelectorAll('.cursor').length };
+        return {
+          geometries: m.geometries,
+          textures: m.textures,
+          scene: L.scene.children.length,
+          things: L.things.length,
+          rings: document.querySelectorAll('.cursor').length,
+        };
       });
     const before = [];
-    for (const [sec, setup] of [[4, ''], [9, 'M().desk.pull = { k: 0, v: 6, off: 0 }'], [6, "M().b.yoke.lamps = 1, M().b._yoke(1)"], [5, '']]) { // prettier-ignore
+    for (const [sec, setup] of [
+      [4, ''],
+      [9, 'M().desk.pull = { k: 0, v: 6, off: 0 }'],
+      [6, 'M().b.yoke.lamps = 1, M().b._yoke(1)'],
+      [5, ''],
+    ]) {
+      // prettier-ignore
       await step(sec);
       await p.evaluate('diapason.draw()');
       if (setup) await p.evaluate(setup);
@@ -238,7 +260,10 @@ for (const kind of kinds) {
       before.push(await count());
     }
     const [a, z] = [before[1], before.at(-1)];
-    ok('same after every restart', ['geometries', 'textures', 'scene', 'things', 'rings'].every((k) => z[k] <= a[k]));
+    ok(
+      'same after every restart',
+      ['geometries', 'textures', 'scene', 'things', 'rings'].every((k) => z[k] <= a[k]),
+    );
     note.count = JSON.stringify(z);
     if (JSON.stringify(a) !== JSON.stringify(z)) note.was = JSON.stringify(a);
   }

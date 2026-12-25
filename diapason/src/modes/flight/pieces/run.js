@@ -32,7 +32,7 @@ export class Run extends Piece {
     const h = p.hints?.[this.told];
     if (h && s > (h.at || 0)) {
       this.told++;
-      if (F.o.lesson !== false) F.hint(h.text, h.sec);
+      if (F.o.lesson) F.hint(h.text, h.sec);
     }
   }
 }

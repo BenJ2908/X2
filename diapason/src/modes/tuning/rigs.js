@@ -199,8 +199,9 @@ export class PipeRig {
   get level() {
     return 999;
   }
+  /** It clears its throat. Small: the camera is a metre away and there is a disc to look at. */
   song() {
-    this.breath = this.L.G.fx?.emitter?.('dust', this.at(0, 0.24, 0), { x: 0, y: 1, z: 0 }, { rate: 26, sec: 2.4, size: 0.7, reach: 1.4 });
+    this.L.G.fx?.smoke?.(this.at(0, 0.27, 0), { n: 4, size: 0.06, life: 1.1, rise: 0.55, soft: true, alpha: 0.24, color: 0xf0dfb8 });
   }
   move(dt, s) {
     // the collar only goes where it is knocked
@@ -214,7 +215,6 @@ export class PipeRig {
   end(rest) {
     this.grip.leave();
     this.strobe.idle(rest !== undefined);
-    this.breath?.stop?.();
   }
   height(p) {
     return v.fromArray(p).y - this.f.y;

@@ -2,9 +2,9 @@
 // One unit is a hundred metres. Tines run from z = 0 (the root) to z = -600 (the tips), either side of x = 0.
 import * as THREE from 'three';
 import { makeRng } from '../../core/util.js';
-import { Geo, K, M } from './geo.js';
+import { Geo, K, M, seenFirst } from './geo.js';
 import { DISTRICTS, cityMaterial } from './citymat.js';
-import { bracketGeometry, couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework } from './works.js';
+import { bracketGeometry, couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework, sortBlocks } from './works.js';
 import { LAMP, Lamps, Wires, sag, traffic } from './lights.js';
 import { furniture, softPath, tramline } from './rides.js';
 
@@ -155,21 +155,24 @@ export function sweep(g, sec, s0, s1, steps, district, rng, grow = () => 1, line
   }
 }
 
-/** One rib: a moulded ring clasped round the bar, with an arch left for the avenue. */
-export function rib(g, s, w, out, district, rng, line = along) {
+/**
+ * One rib: a moulded ring clasped round the bar, with an arch left for the avenue.
+ * arch, back: in how many steps the arch and the side away from the Gap are drawn; back: 0 leaves that side flat.
+ */
+export function rib(g, s, w, out, district, rng, line = along, { arch = 12, back = 6 } = {}) {
   const ring = (o, y) => {
     const p = [];
     const a0 = -H - o;
     p.push([a0 + 0.8, -H - y, K.bone], [H - 1.4, -H - y, K.plate]);
-    for (let i = 0; i <= 6; i++) {
-      const t = -H + 0.4 + ((TINE - 0.8) * i) / 6;
+    for (let i = 0; back && i <= back; i++) {
+      const t = -H + 0.4 + ((TINE - 0.8) * i) / back;
       p.push([bulge(t) + o * 0.9, t * (1 + (y / H) * 0.8), K.plate]);
     }
     p.push([H - 1.4, H + y, K.bone], [a0 + 0.8, H + y, K.bone], [a0, H + y - 0.9, K.facade, 800]);
     // the arch over the avenue, drawn like the waist of a violin
-    for (let i = 0; i <= 12; i++) {
-      const t = (i / 12) * Math.PI;
-      p.push([a0 + 4.9 * Math.pow(Math.sin(t), 0.72), 3.15 * Math.cos(t), i === 12 ? K.facade : K.brass, 800]);
+    for (let i = 0; i <= arch; i++) {
+      const t = (i / arch) * Math.PI;
+      p.push([a0 + 4.9 * Math.pow(Math.max(0, Math.sin(t)), 0.72), 3.15 * Math.cos(t), i === arch ? K.facade : K.brass, 800]);
     }
     p.push([a0, -H - y + 0.9, K.bone]);
     return p;
@@ -189,9 +192,11 @@ const districtOf = (side, z) => (side < 0 ? 0 : DISTRICTS / 2) + Math.min(DISTRI
 /**
  * Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs.
  * near: 1 when only the right-hand tine's back can be seen, so the other one goes without its keywork. inside: whether the
- * Gap can be seen into at all.
+ * Gap can be seen into at all. off(z): on a slow machine, how far from there the nearest eye will ever be: what is far off gets
+ * less made of it.
  */
-export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, inside = true } = {}) {
+export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, inside = true, off } = {}) {
+  const lean = !!off;
   const g = new Geo();
   const rng = makeRng('hull');
   const order = ['fine', 'terraces', 'case', 'broad', 'case', 'terraces', 'fine', 'case', 'terraces', 'broad'];
@@ -210,11 +215,13 @@ export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, ins
       const s = (z) => (side < 0 ? LEN + z : PATH_LEN - LEN - z);
       const kind = i === 0 ? 'fine' : order[(i + (side > 0 ? 3 : 0)) % order.length];
       const [a, b] = [Math.min(s(z0), s(z1)), Math.max(s(z0), s(z1))];
-      sweep(g, secs[kind], a, b, 2, d, rng);
+      sweep(g, secs[kind], a, b, 1, d, rng);
       bay(kind, a, b, d, i / RIBS.length, side);
       const t = 1 - (0.5 * i) / RIBS.length;
-      rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng);
-      if (kind === 'case' && inside) pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 8 ? 1 : 0);
+      const far = lean ? off(z0) : 0;
+      const plain = { arch: !inside ? 3 : far > 40 ? 6 : 12, back: !outside ? 0 : far > 40 ? 3 : 6 };
+      rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng, along, lean ? plain : undefined);
+      if (kind === 'case' && inside) pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 8 ? 1 : 0, far > 130 ? 2 : far > 30 ? 1 : 0);
       const cleared = bare && side > 0 && z0 > bare && z1 < bare; // the battery's own stretch of roof is the level's to furnish
       if (outside && i && i < 20 && side >= near && !cleared) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 6 ? 1 : 0);
     }
@@ -331,7 +338,7 @@ function hangLamps(lamps, q) {
 }
 
 /** Trams on wires, wall to wall. */
-function hangWires(wires, lamps, q) {
+function hangWires(wires, lamps, q, lean) {
   const rng = makeRng('wires');
   const n = q ? 13 : 8;
   for (let i = 0; i < n; i++) {
@@ -339,7 +346,7 @@ function hangWires(wires, lamps, q) {
     const [y0, y1] = [rng.range(-6, 6.5), rng.range(-6, 6.5)];
     const a = [-HALF_GAP - 1.5, y0, z];
     const b = [HALF_GAP + 1.5, y1, z + rng.range(-5, 5)];
-    for (const o of [-0.09, 0.09]) wires.add(sag([a[0], a[1], a[2] + o], [b[0], b[1], b[2] + o], 0.9, 18), 0.012);
+    for (const o of [-0.09, 0.09]) wires.add(sag([a[0], a[1], a[2] + o], [b[0], b[1], b[2] + o], 0.9, lean ? 9 : 18), 0.012);
     const back = rng() < 0.5;
     const [s, e] = back ? [b, a] : [a, b];
     const go = [e[0] - s[0], e[1] - s[1], e[2] - s[2]];
@@ -351,60 +358,95 @@ function hangWires(wires, lamps, q) {
   }
 }
 
+/**
+ * A box round everywhere this view will be looked at from: along the tram's way, or within a few hundred metres of where the level
+ * stands. What shows its back to all of it is never drawn. roam: true is for a camera that goes anywhere, and draws everything.
+ */
+function eyesOf(o, path) {
+  if (o.roam) return null;
+  const [k0, k1] = o.stretch || [0, 1];
+  const pts = path ? Array.from({ length: 33 }, (_, i) => path.at(k0 + ((k1 - k0) * i) / 32)) : [];
+  if (!o.stretch) pts.push(o.at);
+  const room = o.room ?? 4;
+  const [lo, hi] = [-1, 1].map((s) => [0, 1, 2].map((c) => s * (Math.max(...pts.map((p) => s * p[c])) + room)));
+  return { lo, hi, corners: Array.from({ length: 8 }, (_, i) => [0, 1, 2].map((c) => ((i >> c) & 1 ? hi : lo)[c])) };
+}
+
 export function makeStation(G, u, o = {}) {
   setLength(o.len || 600);
   u.uLen.value = LEN;
   const q = o.detail ?? G.engine.tier.detail;
+  const lean = o.lean ?? G.engine.tier.name === 'low';
   const group = new THREE.Group();
   const mat = cityMaterial(u);
   const inside = o.houses !== 0;
+  const path = o.ride && softPath(o.ride);
+  const eyes = eyesOf(o, path);
+  const off = lean && eyes ? (z) => Math.max(0, eyes.lo[2] - z, z - eyes.hi[2]) : undefined;
   const { g, bays } = hullGeometry(q, {
-    inside, outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1 });
-  const add = (geo, name) => {
+    inside, outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1, off });
+  const facing = []; // [geometry, how much of its index shows itself to those eyes]
+  const add = (geo, name, from = eyes?.corners) => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
     m.frustumCulled = false;
     group.add(m);
+    if (from) facing.push([geo, seenFirst(geo, from)]);
     return m;
   };
   const hull = add(g.build(), 'hull');
   // o.houses: -1 when only the far wall of the Gap can be seen from here, 0 when neither can
   const homes = o.houses === undefined ? bays : bays.filter((b) => o.houses && b.side === o.houses);
-  const blocks = homes.length ? makeBlocks(homes, cityMaterial(u, { blocks: true }), q) : null;
-  if (blocks) group.add(blocks);
+  const all = homes.length ? makeBlocks(homes, cityMaterial(u, { blocks: true }), q, undefined, lean) : null;
+  const blocks = [];
+  for (const [m, n] of !all ? [] : eyes ? sortBlocks(all, eyes.corners) : [[all, Infinity]]) {
+    blocks.push(m);
+    group.add(m);
+    facing.push([m.geometry, n]);
+  }
 
   // four couplers, standing where ribs already do
   const cg = new Geo();
   const at = [3, 6, 10, 15].map((i) => RIBS[Math.min(i, RIBS.length - 2)]);
-  const one = couplerGeometry(q);
-  const far = q ? couplerGeometry(0) : one;
-  if (inside) at.forEach((z, i) => cg.copy(i < 2 ? one : far, (x, y, w) => [x, y, w + z], false));
+  const one = inside && couplerGeometry(q, { lean });
+  const far = inside && (q || lean) ? couplerGeometry(0, { lean, n: lean ? 12 : 16 }) : one;
+  if (inside) at.forEach((z, i) => cg.copy((off ? off(z) < 60 : i < 2) ? one : far, (x, y, w) => [x, y, w + z], false));
   const couplers = inside ? add(cg.build(), 'couplers') : null;
 
   // two hammers stand on brackets at the root and lean in, noses to the walls
   const PIVOT = [13.4, -9, -5];
-  const hg = hammerGeometry(q).build();
+  const swing = (k) => 0.13 - k * 0.335;
+  const hg = hammerGeometry(q, lean).build();
   const bg = bracketGeometry(HALF_GAP, PIVOT, [HALF_GAP, 4.2, 2.1], q).build();
+  if (inside && eyes) {
+    // both sides share one shape and one mirrors the other, so look at it from both; and at the hammer in all its positions
+    const both = eyes.corners.flatMap(([x, y, z]) => [1, -1].map((s) => [x * s, y, z - PIVOT[2]]));
+    const turned = [-0.6, 0, 0.5, 1.05].flatMap((k) => both.map(([x, y, z]) => {
+      const [c, s, dx, dy] = [Math.cos(swing(k)), Math.sin(swing(k)), x - PIVOT[0], y - PIVOT[1]];
+      return [c * dx + s * dy, c * dy - s * dx, z];
+    }));
+    facing.push([hg, seenFirst(hg, turned)], [bg, seenFirst(bg, both)]);
+  }
   const hammers = [];
   const brackets = [];
   for (const side of inside ? [-1, 1] : []) {
-    const m = add(hg, 'hammer');
+    const m = add(hg, 'hammer', null);
     m.position.set(side * PIVOT[0], PIVOT[1], PIVOT[2]);
     m.scale.x = side;
     hammers.push(m);
-    const k = add(bg, 'bracket');
+    const k = add(bg, 'bracket', null);
     k.position.z = PIVOT[2];
     k.scale.x = side;
     brackets.push(k);
   }
   /** 0 is at rest, 1 is felt on brass. */
-  const setHammer = (k) => hammers.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * (0.13 - k * 0.335)));
+  const setHammer = (k) => hammers.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * swing(k)));
   setHammer(0);
 
   const lamps = new Lamps();
   const wires = new Wires();
   hangLamps(lamps, q);
-  hangWires(wires, lamps, q);
+  hangWires(wires, lamps, q, lean);
   traffic(lamps, LEN, q ? 110 : 60);
   for (const z of at)
     for (const s of [1, -1]) {
@@ -412,11 +454,10 @@ export function makeStation(G, u, o = {}) {
       lamps.add([0, s * 16.2, z], LAMP.RED, 22, 0.2, { blink: 0.5, phase: z * 0.01 });
     }
   // whatever is close to the window this view looks out of
-  const solid = [hull, blocks, couplers, ...hammers, ...brackets].filter(Boolean);
+  const solid = [hull, ...blocks, couplers, ...hammers, ...brackets].filter(Boolean);
   let ride = null;
-  if (o.ride) {
-    const path = softPath(o.ride);
-    const line = tramline(path, lamps, wires, { q });
+  if (path) {
+    const line = tramline(path, lamps, wires, { q, lean });
     add(line.g.build(), 'tramline');
     ride = { at: path.at, total: path.total, hoops: line.hoops };
   }
@@ -448,10 +489,10 @@ export function makeStation(G, u, o = {}) {
       const [plain, inst] = [cityMaterial(own, { ghost: true }), cityMaterial(own, { ghost: true, blocks: true })];
       const g = new THREE.Group();
       for (const m of [hull, couplers].filter(Boolean)) g.add(new THREE.Mesh(m.geometry, plain));
-      if (blocks) {
-        const b = new THREE.InstancedMesh(blocks.geometry, inst, 1);
-        b.instanceMatrix = blocks.instanceMatrix;
-        b.count = blocks.count;
+      for (const m of blocks) {
+        const b = new THREE.InstancedMesh(m.geometry, inst, 1);
+        b.instanceMatrix = m.instanceMatrix;
+        b.count = m.count;
         g.add(b);
       }
       g.traverse((m) => (m.frustumCulled = false));
@@ -463,5 +504,7 @@ export function makeStation(G, u, o = {}) {
     return out;
   };
   for (const m of [...hammers, ...brackets]) m.userData.stiff = true;
-  return { group, mat, hull, blocks, couplers, hammers, expose, ride, setHammer, couplersAt: at, solid, shining };
+  /** Call when the sun has taken its picture, which needs every side of everything. From then on only what can be seen is drawn. */
+  const settle = () => facing.forEach(([geo, n]) => geo.setDrawRange(0, n));
+  return { group, mat, hull, blocks, couplers, hammers, expose, settle, ride, setHammer, couplersAt: at, solid, shining };
 }

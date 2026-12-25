@@ -3,6 +3,115 @@
 Written by the people who built them. Read the parts your level leans on; the header comment of each file says the rest.
 Rooms and props are in `KIT-FRONT.md` and `KIT-WORKS.md`. The rules everybody shares are in `ARCHITECTURE.md`.
 
+## Bodies, poses and faces
+
+### People (src/actors/body.js, src/actors/looks.js)
+
+Levels normally use `S.npc(...)` and `S.spawn(...)`. This is what those are built on, and what `look`, `seed`, `held` and clip names mean.
+
+`makeBody(G, look, { seed, team, shadow })` (src/actors/bodies.js) returns a body.
+- `seed` picks who it is. Left out, people take turns, so a crowd is not cloned.
+- `shadow: false` leaves out the patch on the floor.
+- `scale` is ignored by people.
+
+    const b = makeBody(G, 'clerk', { seed: 3 });
+    L.scene.add(b.root);
+
+#### Looks
+- Named: `dunnock pell achterberg stroud ambry obuya caesura`
+- Crew (number of different people): `tuner 4, gunner 4, clerk 4, rigger 4, cook 3, pilot 4, medic 4`
+- Vergers: `verger 3, officer 2, timpanist 2`
+- The Quiet: `hush stopper muffler`
+- `'crew'` gives the next job in turn. An unknown name does the same and warns.
+- Names from story/cast.js that wear a crew look:
+  - tuner: mabbutt 3, teale 1, binns 2
+  - clerk: wicks 3, signals 2, wind 1, hone 0
+  - gunner: threlkeld 0, merriweather 1, bao 2
+  - pilot: helm 1. medic: averill 2
+  - verger: cobb 1, lightowler 2. officer: pruett 1
+  - hush: nine, quiet, linnet
+- To give another name a face, add a line to `ALSO` in src/actors/looks.js: `kettering: ['cook', 2]`. It then works in `S.npc`, `makeBody` and the portraits.
+
+#### What a body reads from its actor, every frame
+- `pos vel speed yaw`: feet are planted on the floor. Walking, running, backwards and sideways follow from these.
+- `crouch` 0 to 1
+- `aiming` true: raises the gun. Point it with `body.aim(yaw, pitch)` (yaw in the world, pitch up).
+- `look`: a point { x, y, z } for eyes and head, or null
+- `talking` true: lips move, and hands help if they are free
+- `strafe`, `grounded`, `stunned`
+- `guard === false` (muffler): holds its door aside
+- `softly` true before a fall: goes down gently
+
+#### Clips: `body.play(clip, { loop, speed, hold })` returns seconds (0 if there is nothing to play)
+Until told otherwise (stop with `body.play('idle')`):
+- `sit`: finds a walkable surface 0.25 to 0.9 m high under the person; otherwise sits at 0.47 m
+- `lean`: back to a wall
+- `sleep`: slumped, on the floor or on a seat
+- `type`: `height` = height of the hands in metres; default 1.05 standing, seat + 0.37 seated
+- `carry`: both arms in front; `wide` = half the width of the load, default 0.2
+- `talk`: gestures; starts by itself while `actor.talking`
+
+Timed, in seconds:
+- `kneel 1.7, drink 3.4, wave 2.1, salute 1.7, point 1.5, shrug 1.25, nod 0.95, look 2.6, alert 0.75`
+- `stagger 0.85, throw 0.8, melee 0.95, reload 1.7, getup 1.15, land 0.5, stamp 1.5`
+- `crank 1.2`: one pull on a lever. With `loop: true` it keeps winding a wheel.
+- `'fire'`: the kick of the gun in hand
+
+`loop` repeats, `hold` stays in the last pose, `speed` 2 is twice as fast. Upper-body clips go on top of `sit`:
+
+    body.play('sit');
+    body.play('type', { height: 0.84 });
+    body.setHeld('mug'); body.play('drink');
+
+Walking off ends `sit`, `lean` and `sleep`.
+
+#### Hands: `body.setHeld(kind | null)`
+- Guns: `key carbine shutter bell reed chorus clapper hush stopper muffler verger officer mortar`
+- Props: `mug flask lamp clipboard notebook pencil wrench book pie tray`. Drinks and plates are kept level, also when seated.
+
+#### Being hit
+- `flinch(hit, dmg)`: a knock by direction and body part
+- `fall(hit, actor)`: knocked out. Hat, gun and door come loose and roll. It stops updating once still (2 to 7 s, 9 at most).
+- The hit decides the fall: head, arm, leg, hard push, blast, key take-down. `hit.fall` forces one:
+  - people: `sit fold spin tree thrown trip slump`
+  - empties: `drop crumple kneel fling`
+- `play('getup')` brings somebody round again.
+
+    actor.fall({ dir: { x: 0, y: 0, z: 1 }, push: 1.5, part: 'body', fall: 'sit' });
+
+- `rayHit(actor, o, d, max)` returns `{ t, part }` or null; parts: `head body arm leg shield tank`
+- `muzzle(out, i)`: end of the barrel; `i` 0 or 1 for the timpanist's drums
+- `head(out)`: middle of the head
+- `hitShield(hit, left)`: the door is knocked back; `left` = share remaining, 0 to 1
+- `breakShield(hit)`: the door falls and stays on the floor
+- `dispose()`
+
+#### Cost
+- One draw call per person, one for what they hold, one for a door, one per level for all floor shadows.
+- Past 15 m the plainer model is used. Past 25 m, or behind the camera, they update less often.
+
+### Portraits (src/ui/portraits.js)
+
+`portrait(G, who)` returns a 192 x 192 canvas, the same one every time.
+- It photographs whoever goes by that name in the level right now, otherwise whoever the cast list means. Machines work too (`'fipple'`).
+- `forty` is an enamel badge, `mum` and `post` are a letter.
+- `tannoy` and `crew` return null, and the card draws its own sign.
+
+    g.drawImage(portrait(G, 'pell'), 0, 0, 168, 168);
+
+Voices on the wireless: list them in the level definition so they are photographed while the loading card is up. Otherwise the first line of somebody not in the level makes the game sculpt them on the spot. The level's `crew` list is included automatically.
+
+    export default { id: 'w4', speakers: ['stroud', 'helm', 'signals'], crew: ['achterberg'], ... }
+
+### Trying people out
+- `node tools/play.mjs --level cast --mod ../../tools/castroom.js`: everybody in a row, a short conversation, then a fight with Vergers and the Quiet.
+- In tools/lab.html with `?mod=../tools/castroom.js`:
+  - `cast.put('cook', x, z, yaw, { held, pose, crouch, aiming, body: { seed } })`
+  - `cast.line(names)`
+  - `cast.walk('stroud', 7, { v: 1.5 })`
+  - `cast.fall('verger', 'sit', [0.4, 0.8, 4])`
+  - `cast.clear()`
+
 ## Crew, friends, Fipple and machine bodies
 
 ### Crew, friends and Fipple (`src/actors/npc.js`)
@@ -156,6 +265,151 @@ What has the say, first to last: getting up, your orders (`goToMark lead leave`)
 ### Trying it
 - `node tools/play.mjs --mod ../../tools/machineroom.js` plays a small mission with eleven crew and Fipple.
 - Add `--job check` for a self-test of the crew's habits, or `--tour` for everybody at work with no fighting.
+
+## Enemies
+
+### Enemies
+
+#### Bringing them in (`src/actors/enemies.js`)
+
+```js
+// in the level's definition: every kind that can turn up, including those a breach or a boss brings.
+// They are compiled while the level loads. An unknown name stops the load and says so.
+enemies: ['hush', 'muffler', 'tick'],
+
+// in a beat
+S.spawn('dock', [
+  ['hush', 'dock1'],
+  ['hush', 'dock2', { from: 'dockdoor' }],
+  ['muffler', 'dock3', { hold: 6 }],
+]);
+await S.clear('dock', { text: 'Clear the dock' });
+```
+
+- `S.spawn(group, [[kind, mark, options], …])` returns everyone in that group so far, so take names from it (`const [a, b] = …`) only the first time you use a group.
+- `S.alive(group)` says how many are standing. `S.clear(group or [groups], { text, left, markAt, mark })` waits until no more than `left` (0) stand. The marker points at the nearest one once `markAt` (3) or fewer are left; `mark: false` hides it.
+- `G.spawnEnemy(kind, mark, options)` makes one that `S.alive` and `S.clear` do not count.
+- A mark is a name or `{ x, y, z, yaw }`.
+- A breach takes the same list: `await br.send('dock', ['hush', ['stopper', { hold: true }]])`.
+
+| Kind | Side | Health | What it does | What beats it |
+|---|---|---|---|---|
+| `hush` | quiet | 60 | Works in pairs: one shoots while the other moves. One felt charge each, for people who stay put | Anything. A blue glint means it is about to fire |
+| `muffler` | quiet | 230, shield 260 | Walks at you behind a shield and shoves | Three or four Rings break the shield, or get behind it. Bullets hardly mark it |
+| `stopper` | quiet | 55 | A thin line finds you for 1.75 s, then one heavy shot, then it moves | Break the line, or hit it: one bullet spoils its aim |
+| `tick` | quiet | 18 | Scuttles, coils, leaps, holds on and drains you | A key stroke |
+| `damper` | quiet | 150 | A walking dome 9 m across: no Ring inside it, and hardly any sound | Its eye, when open. The rest takes less than half |
+| `verger` | verger | 90 | Same group = a line that fires by numbers. Rushes with a baton while you reload | Break the line, get to its side |
+| `officer` | verger | 115 | Gives the orders, throws three flash charges | First of all |
+| `timpanist` | verger | 270 | Three mortar rings on the floor, stamps if you come close | The tank on its back takes double |
+| `metronome` | verger | 210 | Fires in patterns, on the beat | The weight on its arm and the drum behind |
+| `grand`, `rest` | verger, quiet | see below | Bosses | |
+
+#### Options
+
+| Option | Meaning |
+|---|---|
+| `drop: 6` | Falls in from that height in metres |
+| `from: 'mark'` | Comes in from there and runs to its place (`pace: 'walk'` to walk). Calm ones stroll |
+| `from: 'breach'` | Climbs out of a boring head. `br.send` does this for you |
+| `alert: true / false` | Fights at once (normal), or stands about until it notices something |
+| `patrol: ['p1', { at: 'p2', wait: 4, clip: 'lean' }]` | Walks these rounds. `patrolBack: true` goes there and back again |
+| `asleep: true` or `'sit'` | Asleep on the floor, or in that pose |
+| `chat: 'key'` | Those with the same key stand together and talk. `lines: [[0, 'text'], [1, 'text']]` on the first one spawned (0 is that one, 1 the next). Without lines they use the script's own |
+| `clip: 'lean'` | A pose for one who only stands there |
+| `hold: true / 6 / 'mark'` | Stays within 2.5 m, that many metres, or that mark's `r` (4) |
+| `cover: 'mark'` | The first thing it hides behind is there (soldiers: hush, verger, officer) |
+| `arrest: true` | Tells you to stand still before anything else (vergers) |
+| `lamp: true / false` | Carries a lamp. Vergers on patrol do anyway |
+| `hp`, `shield`, `name`, `look`, `who` | Other health, shield, name, body, speaker |
+| `silent: true`, `drops: false`, `keep: true` | Says nothing, leaves nothing behind, is not tidied away once it is down |
+| `rush: true` | An officer who also charges with the baton |
+| `field: 6` | Radius of a damper's dome |
+| `onDown(e, hit)` | Called when it goes down |
+
+`e.setTarget(actorOrPlayer)` makes it fight that one (`null` lets it choose), `e.retire()` takes it out of the fight but leaves it standing there for a scene, `e.state` is `arriving`, `unaware`, `curious`, `searching` or `fighting`, `e.aware` is 0 to 1, and `e.spot()` tells it where its foe is.
+
+#### Who fights whom
+
+The Quiet fight the player, the crew and the Vergers without being told. Vergers leave the player alone until you say otherwise, and every restart forgets it, so say it at the start of **each** beat where they are hostile:
+
+```js
+G.combat.setHostile('verger', 'player');
+```
+
+Crew who are not fighting cannot be hit and are ignored. Crew who are (`npc.fight()`) are treated like anyone else.
+
+#### Guards (Watch 6 and the late hub)
+
+Anyone with `patrol`, `asleep`, `chat` or `alert: false` is a guard: it can be crept past, taken down, and it calms down again.
+
+```js
+G.combat.setHostile('verger', 'player');
+S.spawn('watch', [
+  ['verger', 'p1', { patrol: ['p1', { at: 'p2', wait: 4 }, 'p3'], arrest: true }],
+  ['verger', 'desk', { asleep: 'sit' }],
+  ['verger', 'hatchA', { chat: 'hatch', lines: [[0, 'Is it supposed to do that?'], [1, 'It never has before.']] }],
+  ['verger', 'hatchB', { chat: 'hatch' }],
+]);
+```
+
+- **Seeing.** On Swing, straight ahead in good light: noticed in 0.3 s at 2 m and 3.4 s at 28 m. Crouching nearly halves the rate, standing still takes a third off, running adds half. Darkness can cut it to about a quarter, lamplight adds a quarter. Day is slower, Graveyard quicker.
+- **Hearing.** Footsteps make them look. A shot or a shout makes them search. Several shots, or steps close by, wake a sleeper.
+- **From behind, unaware or asleep:** one key stroke puts down a hush, verger, officer, muffler or stopper at once and quietly (event `takedown`).
+- **A colleague on the floor** in view within 13 m is walked up to and then reported.
+- **The alarm.** One guard who has seen you from more than 5 m runs to the nearest mark whose name begins with `call` (within 45 m) and pulls it. Give each call point a mark with a `yaw`. The lamps go red, colleagues within 70 m search, sleepers within 45 m wake. Stop the runner and there is no alarm. With no `call` mark there is never one. `L.mind.raiseAlarm(enemy)` does it from a script.
+- **Calm again.** When nobody fights or searches any more (20 to 40 s after losing you) they go back to their places and the lamps go back to what they were (event `alarm-over`).
+- **Arrest.** The guard shouts and holds you at gunpoint for about 2.6 s on Swing (event `arrest`). If you are still more than 3 m away it runs for the bell; nearer, or if you hurt it, it fights. Nobody is taken away by itself: if standing still should mean being caught, wait for `arrest` in your beat and play that scene.
+- **Conversations** start when the player is within 15 m and stop when somebody notices something.
+
+#### Events (`G.events`)
+
+`noticed { actor, level }` (0 to 1), `spotted { actor, target }`, `calmed { actor }`, `takedown { actor }`, `arrest { actor }`, `alarm { actor, at }`, `alarm-over`, `clamped { actor }` (a tick has hold of you), `shield-broken { actor }`, `silence` (true or false: inside a dome), `boss { … }`.
+
+#### The Grand
+
+```js
+S.event('boss', (e) => {
+  if (e.what === 'burst') S.say('ambry', T.burst[e.phase - 1]);
+  return e.what === 'down';
+});
+S.spawn('boss', [['grand', 'stage', { hold: 8, helpers: ['wingA', 'wingB'] }]]);
+await S.clear('boss', { text: 'Stop the Grand' });
+```
+
+It plays two or three patterns, then has to breathe. While it breathes (8, 6.6 or 5.4 s by shift) three wind chests stand open and nothing else can hurt it. It cannot turn meanwhile: the belly chest faces the front, the other two are on its sides. Each chest that bursts ends a movement: it kneels, drops tea and ammunition, sends for Metronomes and plays harder.
+
+- Event `boss { actor, name: 'grand', what, phase, chest }`. In order: `start`, then `inhale`, `open`, `shut` again and again, then `burst`, `kneel`, `call`, `rise`. After the second chest it is `last` instead of `rise`. The third chest is `down` and nothing else.
+- Options: `hold` (it strays 7 m otherwise), `helpers: [marks]` for the Metronomes, `calls: false` for none, `helperHp` (130), `chestHp` (380 each).
+- Give it 7 m of height, open floor about 9 m to each side, and something to hide behind. List `'grand'` and `'metronome'` under `enemies`.
+
+#### The Rest
+
+It walks at you and does not stop. Only its five wax seals matter: 0 chest, 1 right shoulder, 2 left shoulder, 3 belly, 4 back. It slams, sweeps at those who go round it, throws felt, and every 15 to 20 s lets go of a silence that hurts everyone who is not behind something. With only the back seal left it turns away before each silence, and that is the chance.
+
+- Event `boss { actor, name: 'rest', what, seals, seal }`, `what` being `start`, `seal`, `kneel`, `hush` (get behind something), `sheltered` (you did), `last` (one seal left), `down`. `seals` is how many are left.
+- Options: `sealHp` (240 each), `hold`, `calls: true` with `helpers: [marks]` for three ticks after the second and the fourth seal.
+- Needs 5 m of height and several solid things taller than the player. List `'rest'`, and `'tick'` if it calls them.
+
+Both show and clear their own bar (`G.hud.boss`), their helpers run down when they fall, and `S.event` as above takes itself off after a restart.
+
+#### What the shift changes
+
+| | Day | Swing | Graveyard |
+|---|---|---|---|
+| May shoot at the same time | 2 | 3 | 4 |
+| Reaction time | × 1.6 | 1 | × 0.7 |
+| Length of every warning | × 1.35 | 1 | × 0.8 |
+| Best aim | 46 % | 68 % | 85 % |
+| Seconds before anybody aims true | 2.4 | 1.3 | 0.6 |
+
+#### Trying it
+
+```
+node tools/play.mjs --mod ../../tools/arena.js --sec 300 --mortal --aim 0.6 --eval "window.ARENA={mix:'hush*5,muffler',runs:6,pilot:'person'}"
+```
+
+`mix` is `kind*count@mark`, comma separated. `scene` is `fight`, `war`, `guards` or `idle`; `diff` is 0 to 2; `pilot: 'person'` plays like somebody who only knows what is on the screen. The head of `tools/arena.js` has the rest.
 
 ## Weapons, ammunition, upgrades
 
@@ -573,17 +827,262 @@ G.fx.impact({ x: 1, y: 1.2, z: -5, nx: 0, ny: 0, nz: 1, surf: 'wood' }, 'verger'
 - `G.audio.musicBus` and `G.audio.ctx` are null until the first click or key. The event `sound-on` then carries the context.
 - All volume settings are unity at their defaults. Music drops about 7 dB under voices and up to about 9 dB under big blasts.
 
+## Music
+
+### Music (`src/audio/music.js`, `src/audio/score.js`)
+
+`G.music` always exists. Before the player's first click it is silent but keeps counting beats, so nothing needs to check for audio.
+
+#### Choosing the music
+
+`G.music.set(name, { now, bar })`, or `S.music(name)` in a script (name only).
+
+- Asking for the piece already playing does nothing. An unknown name warns and plays `calm`.
+- The change happens by itself at a musical moment. `now: true` does not wait. `bar: 25` starts at that bar, counted from 0.
+- A level's first piece comes from `music: 'tense'` in its definition, otherwise `calm`. The game sets `title` and `dead` itself.
+
+```js
+S.music('tense');                      // something is wrong
+G.music.set('fight', { now: true });   // an ambush
+```
+
+| State | Use it for | Tempo |
+|---|---|---|
+| `title` | the title screen (set by the game) | 58 |
+| `calm` | walking, talking, looking about, after a fight | 63 |
+| `hub` | the canteen and the hub; the band thins as `save.data.chapter` rises (from 4, 5, 6 and 7) | 138, in 3 |
+| `work` | tuning, valves, crane, any job done by hand; never clashes with a pipe tuned to A | 96 |
+| `tense` | before a fight, searches; more joins at heat 0.3 and 0.6 | 80 |
+| `fight` | any gunfight; three layers that follow the heat | 140 |
+| `boss` | the Grand; three movements | 132 |
+| `stealth` | hiding and sneaking; almost nothing | 50 |
+| `suit` | outside, in the suit | 42 |
+| `bridge` | Ambry's evening voluntary, and the loyal Rest fight while Ambry plays | 69 |
+| `flight` | flying and turret work | 216, in 7/8, three beats a bar (1+1+1.5) |
+| `strike` | the strike desk; one A gathers by itself over about 48 s | 60 |
+| `dead` | the player is down (set by the game) | 40 |
+| `sad` | a loss, bad news | 54 |
+| `silence` | nothing at all; the beat keeps running | 96 |
+| `end_strike` | first ending: only the hum | |
+| `end_mute` | second ending: thousands singing, glad and out of tune | 92 |
+| `end_listen` | third ending: the answer comes in | |
+
+`title` and `calm` leave about two seconds empty after each phrase. That is the answer's place, so do not fill it.
+
+| Going to | Changes on | What happens |
+|---|---|---|
+| `fight`, `boss`, `flight` | the next beat, within 0.9 s | a ratchet winds up into the first hit |
+| anything else, from a fight | the next bar, within 2.4 s | a closing chord, then a gap of 2.6 s (1.2 s to `tense`) |
+| `dead`, or away from it | at once | the wind sags out of the pipes |
+| `silence` | the next beat | a fade of 2.6 s |
+| an ending | the next bar, within 1.6 s | 3 s out, then 1 s of quiet |
+| anything else | the next bar, within 2.8 s | 2 s out, 1.6 s in |
+
+#### Stings: `G.music.sting(name)`
+
+They play over the music, which makes room for them.
+
+| Sting | Use it when |
+|---|---|
+| `goal` | a goal is done |
+| `secret` | the player finds somewhere they were not meant to look; it ends on C#, a hint of the answer |
+| `promote` | the player goes up a rank |
+| `reveal` | something large comes into view |
+| `down` | something big dies or loses its wind |
+| `win` | the Watch is won |
+| `card` | a brass card goes into a slot |
+
+```js
+S.G.music.sting('reveal');
+```
+
+#### Cards: `G.music.card(i, { now })`
+
+Plays phrase `i` (0 to 7) of the answer, thin and distant. `'w3'` also works and means 2. The phrase waits until nobody has spoken for 1.7 s. `now: true` skips the wait. `src/world/card.js` and `src/modes/strike.js` already call it, so placing a card needs no music call.
+
+```js
+G.music.card(1);                 // after the log has been heard
+G.music.card(7, { now: true });  // a card put into the desk
+```
+
+#### Tying something to the beat
+
+`G.music.beat` is `{ bpm, phase, n, bar, step }`. `phase` runs from 0 to 1 through the beat, `n` counts up for ever, and `step` is the beat within the bar, from 0. It runs with or without sound.
+
+```js
+const off = G.events.on('beat-tick', (n) => { if (n % 4 === 0) lamp.flash(); });
+off();                                 // when finished
+await S.wait(G.music.ahead('bar'));    // then slam the door on the bar line
+```
+
+- `G.music.ahead('beat' | 'bar')` gives the seconds until the next one, for anything that needs a run-up.
+- `'beat-tick'` arrives on the nearest frame. Beats missed in a long freeze are counted in `n` but not sent, so compare `n` and do not count events.
+- Enemy brains can use `onBeat(G, div)` from `src/actors/brains/job.js`.
+- `'music-cue'` sends `{ name, bar }`. `hole` marks the start of each gap in `fight`, `boss` and `flight`, which is a good moment for a shout or a blow. `end_listen` sends `answer`, `together` and `coda`.
+- `'music-note'` sends `{ t, midi, vel, dur, stop, part }` for every note of `bridge`, for Ambry's hands and the keys.
+
+```js
+G.events.on('music-note', (e) => ambry.press(e.midi, e.dur));
+```
+
+#### How hot the fight is
+
+`G.music.heat` (0 to 1) works itself out from nearby enemies, shots and hurts. The second layer of `fight` joins at 0.34, the third (with the tune) at 0.68.
+
+`G.music.intensity = 0.8` takes over. Always hand it back with `G.music.intensity = null`, or the next fight stays pinned.
+
+The Grand steers `boss` through `G.events.emit('boss', { name: 'grand', what, phase })`. `phase` 1 to 3 thickens the music. `inhale`, `kneel` and `down` stop the organ; `shut`, `rise` and `last` bring it back.
+
+#### Making room and getting ready
+
+- `G.music.duck(amount, sec)` lowers the music by `amount` (0 to 1). Voices and explosions already do this through the mixer.
+- `G.music.prepare('boss', 'sting/win', 'stop/flute')` makes instruments early. The usual pieces for each level are listed in `LIKELY` in `score.js`.
+- `G.music.name` is the current state.
+
+#### The hub's organ
+
+- `G.music.noteOn(midi, stop = 'principal', vel = 0.8, cents = 0)` returns true if the key will sound. `cents` plays it out of tune.
+- `G.music.noteOff(midi, stop)` needs the same stop. `G.music.allOff()` is called for you when a level loads or the title opens. A pause silences held keys. A key goes quiet after 40 s.
+
+```js
+import { plays, ORGAN } from '../audio/score.js';   // path from your own file
+G.music.prepare('stop/flute');                      // when the player sits down
+G.music.noteOn(73, 'flute');  keys.push(73);        // key down
+G.music.noteOff(73, 'flute');                       // key up
+if (plays(keys)) organAnswers();                    // the four notes, in any octave
+```
+
+#### The tune and its answer, as data
+
+All from `src/audio/score.js`:
+
+- `TUNE[0..7]` and `ANSWER[0..7]` are phrases of `{ midi, name, at, beats, step, sharp }`. `at` is in beats from the phrase's own first note. A tune phrase lasts 8 beats, and its answer starts on beat 6, counting from 0. `step` is the place on a treble stave: E4 is 0 and even numbers sit on lines.
+- `FOUR` is `[73, 74, 78, 76]` (C#5 D5 F#5 E5), the notes on the wall of Caesura's cell.
+- `plays(keys, what = FOUR)` is true when the last keys pressed spell it. `what` can also be a phrase number, 0 to 7.
+- `ORGAN` is `[{ stop, label, lo, hi }]`: flute, principal, octave, mixture, celeste, vox, reed, pedal.
+
+```js
+const note = ANSWER[0][0].name;                         // 'G#5', usable as the tuning mode's `note`
+ANSWER[1].forEach((n) => drawNote(n.at, n.step, n.sharp));   // the cell wall
+```
+
+#### The strike desk
+
+```js
+G.music.set('strike');
+G.music.intensity = placed / 8;   // voices .2, ratchet .3, plenum .4, faster heart .5, bombarde .6, posaune .7, tutti .8
+G.music.intensity = null;         // when it is over
+```
+
+#### The endings
+
+`S.end({ ending: 'strike' | 'mute' | 'turn' })` saves the ending and the credits choose the music. To start it earlier, inside Watch 8, set `end_strike`, `end_mute` or `end_listen` directly. The credits then carry on without restarting it.
+
+Never use `set('end')` for "the fight is over". It means the end of the story.
+
+`end_listen` runs like this: the tune alone from about 9 s, cue `answer` at 33 s (the voice by itself), cue `together` at 113 s (both voices, the whole station), cue `coda` at 181 s (dying away to one voice holding C#), then a quiet loop from 226 s.
+
+#### Tools
+
+```
+node tools/score.mjs --state fight --heat 1 --sec 20 --out dir     picture, WAV and loudness
+node tools/score.mjs --play "0 calm; 8 fight; 10 heat 1; 22 calm"  any sequence
+node tools/score.mjs --read                                        voice leading, range, cadences
+node tools/score-live.mjs w1 [--quick | --freeze]                  the real game with live sound
+```
+
+## Modes: valves and crane
+
+### Valves: `S.mode('valves', o)`
+
+A wind-chest with its cover open. Turn the pipes a quarter at a time to lead the wind from the main to the gauges. Hang the chest in `setup()`, so that it is there before and after:
+
+```js
+import { Chest } from '../modes/valves.js';
+const chest = new Chest(L, { at: [31.6, 0, -30], ry: -Math.PI / 2, size: [5, 4], seed: 'jam', outlets: 2, leaks: 2,
+  labels: ['SHUTTER\nTHREE', 'GALLERY'], others: ['LAVATORIES', 'TEA URN'], title: 'WIND CHEST 3' });
+await S.use({ at: chest.front, label: 'Open the wind-chest', text: 'Find out what ails Shutter Three' });
+const r = await S.mode('valves', { cabinet: chest, lesson: true, onDone: () => shutter.to(0, 6) });
+```
+
+**Room.** `at` is on the floor at the foot of the wall, under the middle of the chest; `ry` 0 faces +z. A mark works too: put it at the foot of the wall with the yaw of somebody looking at the chest. The chest is about 1.4 m wide for four fittings and 1.6 m for five, 2.3 m high with pipes up to 0.8 m above that, and 0.32 m deep. Keep 2 m clear in front and 0.5 m either side. It is solid by itself.
+
+**Options for the puzzle** (give them to the `Chest`, or to the mode if it hangs its own):
+- `at`, `ry`: where it hangs. Left out: on the wall ahead of the player.
+- `size` [4, 3]: a lesson. [5, 4] is a job, [6, 4] the most anybody wants.
+- `seed`: number or string. The same seed gives the same board, and every board can be solved.
+- `outlets` 1 (1 to 3, 4 on a wide board), `labels`: their names, `\n` breaks a line.
+- `leaks` 0, `others`: pipes that belong to somebody else and must stay dry, and their names.
+- `rust` 0: fittings that will not turn. `oneway` 0: valves that pass wind only along the arrow. `cracked` 0: split fittings that leak. `blanks` 0.2: share of spare places left empty.
+- `clock`: seconds allowed, on a real clock on the board. None if left out. More on Day shift, less on Graveyard.
+- `title`: the plate. `note`: the handwritten tag, '' for none. `open` true: the cover stands open from the start. `selfLit` false: its lamp fails with the lights of the room.
+
+**Options for the mode:**
+- `cabinet`: a `Chest` that is there already.
+- `lesson` true: explain it once, and nudge a little sooner.
+- `onDone()`: as the needles go up, a good second before the mode lets go. Start the machine here. `show` [x, y, z]: glance at that before going back.
+- `onWrong(label, n)`, `onTurn(n)`, `onLate(n)`.
+- `helper` 'Fipple': who offers to finish it after a few failures; null for nobody.
+- `leave` true: the player may step back with {crouch} and take it up again later.
+- `keep` false: take away a chest the mode hung itself.
+
+**Resolves** `{ time, turns, perfect, helped, late, left }`. `left` true means nothing was solved.
+
+**Chest:** `.front` (for `S.use`), `.cover(open)`, `.main(on)`, `.solved`, `.names`, `.others`, `.dispose()`.
+
+### Crane: `S.mode('crane', o)`
+
+The overhead crane, worked from a glazed booth. Hang it in `setup()`:
+
+```js
+import { Crane } from '../modes/crane.js';
+// build
+gantryCrane(b, { at: [0, 0, -14], span: 34, h: 15, rails: 0 });
+controlBooth(b, { at: [0, 6, 45.6], ry: Math.PI, w: 9, d: 4, under: 6, desk: false });
+L.mark('booth', 0, 6, 45, 0);
+// setup
+S.crane = new Crane(L, { rail: [[-11, 15.6, -14], [11, 15.6, -14]], load: 'cutter' });
+// beat
+const r = await S.mode('crane', { crane: S.crane, booth: 'booth', lesson: true,
+  onMiss: () => S.say('hook_miss'), onIdle: () => S.say('hook_idle'), onHit: () => S.say('hook_drop') });
+```
+
+**Room.**
+- `rail` is the two ends of the trolley's travel at the top of the rails. For a `gantryCrane` at [x, 0, z] that is `[[x - span/2 + 6, h + 0.6, z], [x + span/2 - 6, h + 0.6, z]]`: six metres short of the legs, because the cutter sticks out that far.
+- Best across the view, 20 to 45 m from the booth and 13 to 18 m up. The load hangs about 7 m below the rail and wants as much again to fall.
+- A rail running away from the booth works too; the lever then goes away and back.
+- `booth` faces the glass and is not more than 2.5 m from it. The mode steps up to the window and brings the desk, so build the booth with `desk: false`.
+- The load is 11 m long and 6 m wide. Nothing is checked on its way along the rail.
+
+**Options for the `Crane`** (or give them to the mode, which then hangs it):
+- `rail`; `load` 'cutter' | 'crate' (a piano) | Object3D | `(modelBuilder) => build it`, long side along x, origin in the middle.
+- `start` 0.1: where along the rail it waits, 0 to 1. `rope` 1.7: metres above the hook. `pool`: radius of the pool of light. `lamp` 1: its brightness.
+
+**Options for the mode:**
+- `crane`: one that hangs there already. If its load is down, it is winched up first.
+- `booth`: mark, its name or [x, y, z, yaw]. Left out: where the player stands.
+- `zone`: a box or [boxes]. A drop that lands in one counts, whoever is there.
+- `targets` () => actors. Left out: every enemy still standing within 9 m of the line of the rail.
+- `posts` true: those who ran drift back to where they stood. False: they go where they like.
+- `drops` 1: how many good ones it takes. `reload` 2: sets how long after a drop the winch starts (about half this many seconds; the winching itself takes nearly two). `blast` 8: how far off people are knocked down, in metres.
+- `lesson` true. `free` true: for visitors, anything may be dropped, step back with {use}. `leave` true: may step back unfinished with {use}.
+- `helper` 'Achterberg': offers to do it after four misses; null for nobody.
+- `onDrop(at, { hit, down, n })`, `onHit(down)`, `onMiss(n)`, `onLet()`, `onNotice(actor)`, `onIdle(n)` (first after 14 s without a drop).
+- `hold` 2.6: time to enjoy it before the view goes back.
+
+**Resolves** `{ drops, hits, down, time, helped, left }`. If somebody else puts all the targets down first, it ends by itself, so test `r.hits` if that matters. On an empty deck without a zone, any drop counts.
+
+**Controls:** A and D, arrows or stick for the lever (W and S when the rail runs away), mouse wheel or right-drag for a lever that stays put. Fire or Enter lets go, also A or RT on a pad. Space, crouch or B is the brake.
+
+**Afterwards** trolley and wreck stay, and the wreck is solid enough to hide behind. `crane.dispose()` takes them away. The player cannot be hurt or aimed at during the mode.
+
 ## Still being finished
 
 Their builders are at work right now. Until their section appears here, read the header comment of the file.
 
-- Bodies, poses and faces: `src/actors/body.js, src/actors/looks.js, src/ui/portraits.js`
-- Enemies: `src/actors/enemies.js`
 - Head-up display, menus, touch: `src/ui/hud.js, src/ui/menus.js, src/ui/touch.js`
-- Music: `src/audio/music.js`
 - The view outside, ships, cockpit: `src/gfx/backdrop.js, src/gfx/ships.js`
 - Mode: tuning: `src/modes/tuning.js`
-- Modes: valves and crane: `src/modes/valves.js, src/modes/crane.js`
 - Mode: turret: `src/modes/turret.js`
 - Mode: flight: `src/modes/flight.js`
 - Mode: command: `src/modes/command.js`

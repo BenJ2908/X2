@@ -248,6 +248,7 @@ class Turret {
     this._dry();
   }
   _dry() {
+    if (this.leaving) return;
     this.dry++;
     if (this.dry === 7 || (this.dry > 7 && this.dry % 14 === 0)) {
       this.event('miss', { n: this.dry });
@@ -790,12 +791,12 @@ class Turret {
     let text = null;
     let p = -1;
     if (jam && !this.helper) {
-      text = 'Free the ring';
+      text = 'to free the ring';
       p = Math.round((1 - jam.left) * 25) / 25;
     } else if (this.offer > 0 && this.run.state === 'run') {
       this.offer -= dt;
       this.held = G.input.down('use') ? (this.held || 0) + dt : 0;
-      text = 'Let Bao finish this one';
+      text = 'to let Bao finish this one';
       p = Math.round(clamp(this.held / 0.7) * 20) / 20;
       if (this.held > 0.7) {
         this.offer = this.held = 0;

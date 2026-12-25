@@ -59,7 +59,7 @@ export class Bot {
     const far = !this.goal || Math.hypot(this.goal.x - p.x, this.goal.z - p.z) > 0.8;
     if (far || this.repath <= 0 || !this.path) {
       this.goal = { x: p.x, y: p.y, z: p.z };
-      this.path = G.level.nav?.path(P.pos, p) || [p];
+      this.path = G.level.nav?.path(P.pos, p) || this.stepOff(p) || [p];
       if (this.path.length > 1) this.path.shift();
       this.repath = 1.5;
     }
@@ -79,6 +79,19 @@ export class Bot {
     G.input.vmove.x = wx * c - wz * s;
     G.input.vmove.y = -wx * s - wz * c;
     if (this.path.length === 1 && d < 0.3) G.input.vmove.x = G.input.vmove.y = 0;
+  }
+  /** Standing on a crate, or anywhere else the floor does not lead to: the way from the nearest bit of floor that does. */
+  stepOff(p) {
+    const N = this.G.level.nav;
+    const at = this.G.player.pos;
+    const g = N?.node(p.x, p.y, p.z);
+    let from = null;
+    let near = 5;
+    for (const n of g ? N.nodes : []) {
+      const d = n.c === g.c ? Math.hypot(n.x - at.x, n.y - at.y, n.z - at.z) : 99;
+      if (d < near) [near, from] = [d, n];
+    }
+    return from && N.path(from, p);
   }
   foe() {
     const { G } = this;

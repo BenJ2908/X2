@@ -48,7 +48,19 @@ export class Battle {
     this.wind = [...START];
     this.touched = [0, 0, 0, 0];
     this.clock = 1;
-    this.batteries = BATTERIES.map((b, i) => ({ ...b, i, type: 'battery', lamps: LAMPS, order: null, target: null, aim: b.dir, cool: 1, at: { x: 0, y: 0 }, faced: false, look: 0 }));
+    this.batteries = BATTERIES.map((b, i) => ({
+      ...b,
+      i,
+      type: 'battery',
+      lamps: LAMPS,
+      order: null,
+      target: null,
+      aim: b.dir,
+      cool: 1,
+      at: { x: 0, y: 0 },
+      faced: false,
+      look: 0,
+    }));
     this.districts = DISTRICTS.map((d) => ({ ...d, type: 'district', lamps: LAMPS, tender: null, gone: false, at: { x: 0, y: 0 } }));
     this.yoke = { type: 'yoke', name: 'the Yoke', side: 0, ...YOKE, lamps: this.shift.yoke, max: this.shift.yoke, at: { x: 0, y: 0 } };
     this.shutters = { left: 0, right: 0, first: 0, auto: LEFT };
@@ -186,7 +198,8 @@ export class Battle {
       if (b.order === c || !b.lamps) continue;
       const off = this.off(b, c.x, c.y);
       const blind = this.closed(b.side) > 0.6 || b.faced;
-      const s = Math.max(0, off.turn) * 3 + Math.max(0, off.far) * 4 + off.dist * 0.4 + (b.order ? 1.2 : 0) + (blind ? 2 : 0) + (b.target === c ? -0.6 : 0);
+      const s =
+        Math.max(0, off.turn) * 3 + Math.max(0, off.far) * 4 + off.dist * 0.4 + (b.order ? 1.2 : 0) + (blind ? 2 : 0) + (b.target === c ? -0.6 : 0);
       if (s < bs) {
         bs = s;
         best = b;
@@ -301,7 +314,14 @@ export class Battle {
       if (w.last && this.phase.stand && this.big && !this.let) break; // the last of them wait for it to feed
       w.sent = true;
       const kinds = w.ships.map((s) => s[1]);
-      this.emit('wave', { count: kinds.reduce((n, k) => n + (k === 'big' ? 0 : SHIPS[k].n), 0), from: w.from, kinds, big: kinds.includes('big'), last: !!w.last, phase: this.phase.name });
+      this.emit('wave', {
+        count: kinds.reduce((n, k) => n + (k === 'big' ? 0 : SHIPS[k].n), 0),
+        from: w.from,
+        kinds,
+        big: kinds.includes('big'),
+        last: !!w.last,
+        phase: this.phase.name,
+      });
       for (const s of w.ships) this.queue.push({ in: s[0], s });
       break;
     }
@@ -555,7 +575,8 @@ export class Battle {
       const c = s.c;
       if (c.state === 'gone' || !this.exposed(c)) continue;
       const cross = this.guns(c) > 1;
-      if (cross && !c.cross) this.emit('cross', { id: c.id, kind: c.kind, words: this.batteries.filter((b) => b.target === c && b.rate > 0.02).map((b) => b.word) });
+      if (cross && !c.cross)
+        this.emit('cross', { id: c.id, kind: c.kind, words: this.batteries.filter((b) => b.target === c && b.rate > 0.02).map((b) => b.word) });
       if (cross) c.cross++;
       c.hurt = 0.3;
       c.hp -= cross ? 2 : 1;

@@ -208,7 +208,7 @@ class Proving extends Work {
     this.cursor = new Cursor(G);
     this.cursor._hop = this._hop.bind(this, this.cursor._hop.bind(this.cursor));
     for (const h of [this.all.key, this.all.glass, this.all.stop, this.all.lever]) this.cursor.targets.push(Object.assign(h, { off: true }));
-    this.c = { n: 0, t: 0, pace: 1, drops: 0, lean: 0, give: false };
+    this.c = { n: 0, t: 0, pace: 1, drops: 0, lean: 0, give: o.partner === null }; // give: the other key has been turned, or is about to be
     this.score = 1;
     this.idles = 0;
     if (o.partner !== null) this._partner();

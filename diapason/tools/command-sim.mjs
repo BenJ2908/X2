@@ -22,10 +22,25 @@ export function play(make, { hard = 1, seed = 0, phases, tries = 6, log } = {}) 
     if (a) {
       acts++;
       p.apply(a);
-      if (log) console.log('   ', b.t.toFixed(1), a.do, a.do === 'give' ? `${['guns', 'shutters', 'repair', 'trim'][a.use]} ${a.n} -> ${b.wind}` : a.do === 'order' ? `${a.b.word} on ${a.c.kind} ${a.c.id}` : a.d?.name || '');
+      if (log)
+        console.log(
+          '   ',
+          b.t.toFixed(1),
+          a.do,
+          a.do === 'give'
+            ? `${['guns', 'shutters', 'repair', 'trim'][a.use]} ${a.n} -> ${b.wind}`
+            : a.do === 'order'
+              ? `${a.b.word} on ${a.c.kind} ${a.c.id}`
+              : a.d?.name || '',
+        );
     }
     for (const e of b.take()) {
-      if (log && !['shot', 'hit', 'contact', 'lamp', 'ship', 'aim', 'free'].includes(e.what)) console.log(b.t.toFixed(1), e.what, JSON.stringify(e, (k, v) => (k === 'c' || k === 'b' || k === 'thing' || k === 'what' ? undefined : v)));
+      if (log && !['shot', 'hit', 'contact', 'lamp', 'ship', 'aim', 'free'].includes(e.what))
+        console.log(
+          b.t.toFixed(1),
+          e.what,
+          JSON.stringify(e, (k, v) => (k === 'c' || k === 'b' || k === 'thing' || k === 'what' ? undefined : v)),
+        );
       if (e.what === 'phase_won') first[e.index] = b.ease === 0;
     }
     if (b.over === 'won') break;
@@ -35,7 +50,17 @@ export function play(make, { hard = 1, seed = 0, phases, tries = 6, log } = {}) 
       b.retry();
     } else if (b.done) b.next();
   }
-  return { won: b.over === 'won', first, fails, lost: b.lost.length, stars: b.over === 'won' ? b.stars : 0, time: b.time, acts, index: b.index, clean: b.over === 'won' && !fails };
+  return {
+    won: b.over === 'won',
+    first,
+    fails,
+    lost: b.lost.length,
+    stars: b.over === 'won' ? b.stars : 0,
+    time: b.time,
+    acts,
+    index: b.index,
+    clean: b.over === 'won' && !fails,
+  };
 }
 export function many(name, make, o = {}) {
   const N = o.games || GAMES;
@@ -44,7 +69,15 @@ export function many(name, make, o = {}) {
   const avg = (f) => R.reduce((n, r) => n + f(r), 0) / N;
   const ph = [0, 1, 2].map((i) => pct((r) => r.first[i])).join('');
   const s = [1, 2, 3].map((k) => pct((r) => r.stars === k)).join('');
-  console.log(`${name.padEnd(26)} clean ${pct((r) => r.clean)}  in six ${pct((r) => r.won)}  phases${ph}  lost ${avg((r) => r.lost).toFixed(1)}  stars${s}  fails ${avg((r) => r.fails).toFixed(2)}  ${avg((r) => r.time).toFixed(0)} s  ${(avg((r) => r.time) / Math.max(1, avg((r) => r.acts))).toFixed(1)} s/act`);
+  console.log(
+    `${name.padEnd(26)} clean ${pct((r) => r.clean)}  in six ${pct((r) => r.won)}  phases${ph}  lost ${avg((r) => r.lost).toFixed(1)}  stars${s}  fails ${avg((r) => r.fails).toFixed(2)}  ${avg((r) => r.time).toFixed(0)} s  ${(
+      avg((r) => r.time) /
+      Math.max(
+        1,
+        avg((r) => r.acts),
+      )
+    ).toFixed(1)} s/act`,
+  );
   return R;
 }
 const fixed = (w, marks) => (b, seed) => new Pilot(b, { seed, fixed: w, marks, skill: 0.7 });
@@ -68,7 +101,7 @@ else if (args.includes('--static')) {
     console.log(`  median of ${T.length} splits: ${Math.round(T[T.length >> 1].clean * 100)}%`);
   }
 } else if (import.meta.url === `file://${process.argv[1]}`) {
-  for (const hard of args.includes("--all") ? [1, 0, 2] : [1]) {
+  for (const hard of args.includes('--all') ? [1, 0, 2] : [1]) {
     console.log(['DAY', 'EVENING', 'GRAVEYARD'][hard]);
     many('idle', null, { hard });
     many('guns 12', fixed([12, 0, 0, 0], false), { hard });

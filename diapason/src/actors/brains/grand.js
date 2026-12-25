@@ -12,6 +12,8 @@ import { rnd, until, onBeat } from './job.js';
 import { clamp, lerp, angleDelta } from '../../core/util.js';
 import { HIT } from '../../world/physics.js';
 import { BRASS } from './tells.js';
+import { spill } from './loot.js';
+import { disband } from './squad.js';
 import { shockwave, strike, floorAt, each } from './hazards.js';
 
 const _m = new THREE.Vector3();
@@ -22,7 +24,11 @@ const NOTE = { speed: 14, dmg: 13, r: 0.2 };
 const OPEN = [8, 6.6, 5.4]; // seconds the chests stay open, by difficulty
 const SIDE = [-1.38, 0, 1.38]; // which way each chest looks: its right flank, straight ahead, its left flank
 const HOT = [1, 0.5, 0.16];
-const CALLS = [[1, 1], [1, 2], [2, 2]]; // Metronomes sent for after the first and the second chest, by difficulty
+const CALLS = [
+  [1, 1],
+  [1, 1],
+  [1, 2],
+]; // Metronomes sent for after the first and the second chest, by difficulty
 const PIECES = [2, 2, 3]; // how many it plays between two breaths, by movement; one more on the Graveyard shift
 
 /** What it may play in each movement. */
@@ -39,6 +45,7 @@ export class Grand extends Enemy {
     this.chest = [this.chestHp, this.chestHp, this.chestHp];
     this.maxHp = this.hp = this.chestHp * 3;
     this.open = false;
+    this.band = []; // the Metronomes it sent for
     this.movement = 0;
     this.lastPiece = '';
   }
@@ -99,6 +106,7 @@ export class Grand extends Enemy {
     this.G.freeze?.(0.09);
     this.G.player.shake(0.6);
     this.tell('burst', { chest: i });
+    spill(this.G, this, ['tea', 'ammo']);
     this.job.start('kneel', this.kneel());
   }
 
@@ -167,7 +175,19 @@ export class Grand extends Enemy {
     const p = this.mouth(i);
     const y = this.floorY + (o.y ?? 1.1);
     const dir = new THREE.Vector3(-Math.sin(yaw) * d, y - p.y, -Math.cos(yaw) * d).normalize();
-    this.G.combat.fire({ from: p, dir, speed: o.speed ?? NOTE.speed, dmg: o.dmg ?? NOTE.dmg, r: NOTE.r, team: this.team, by: this, kind: 'grand', look: i, push: 2.5, life: 6 });
+    this.G.combat.fire({
+      from: p,
+      dir,
+      speed: o.speed ?? NOTE.speed,
+      dmg: o.dmg ?? NOTE.dmg,
+      r: NOTE.r,
+      team: this.team,
+      by: this,
+      kind: 'grand',
+      look: i,
+      push: 2.5,
+      life: 6,
+    });
     this.body.fire?.(i);
     this.sound('grand_note', { range: 90, vol: 0.8, rate: Math.pow(2, ((i * 2) % 12) / 12) * 0.8 });
     this.shots = (this.shots || 0) + 1;
@@ -269,7 +289,19 @@ export class Grand extends Enemy {
         for (const y of [0.55, 1.35]) {
           _b.set(_a.x + rx * i * gap, this.floorY + y, _a.z + rz * i * gap);
           if (!this.mind.shotLine(_a.x, this.floorY + 2, _a.z, _b.x, _b.y, _b.z)) continue;
-          this.G.combat.fire({ from: _b, dir, speed: 8.2, dmg: 17, r: 0.24, team: this.team, by: this, kind: 'grand', look: 'stave', push: 4, life: 7 });
+          this.G.combat.fire({
+            from: _b,
+            dir,
+            speed: 8.2,
+            dmg: 17,
+            r: 0.24,
+            team: this.team,
+            by: this,
+            kind: 'grand',
+            look: 'stave',
+            push: 4,
+            life: 7,
+          });
           this.mind.note?.('shot', this, true);
         }
       }
@@ -365,7 +397,20 @@ export class Grand extends Enemy {
     each(this.G, this.team, this, (f) => {
       if (Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 2.4) strike(this.G, f, { at, dmg: 34, push: 9, up: 4, by: this, team: this.team });
     });
-    shockwave(M, { at, r0: 2.4, speed: 11.5, max: 19, dmg: 24, push: 7, up: 3.2, high: 0.85, color: this.color, by: this, team: this.team, kind: 'grand' });
+    shockwave(M, {
+      at,
+      r0: 2.4,
+      speed: 11.5,
+      max: 19,
+      dmg: 24,
+      push: 7,
+      up: 3.2,
+      high: 0.85,
+      color: this.color,
+      by: this,
+      team: this.team,
+      kind: 'grand',
+    });
     yield 0.75;
   }
   _foot(i) {
@@ -462,7 +507,7 @@ export class Grand extends Enemy {
     this.sound('metronome_wind', { range: 90 });
     for (let i = 0; i < n; i++) {
       const m = marks[(i + this.movement * 2 - 2) % (marks.length || 1)] || this._wing(i);
-      if (m) G.spawnEnemy('metronome', m, { group: this.group, hp: this.o.helperHp ?? 130 });
+      if (m) this.band.push(G.spawnEnemy('metronome', m, { group: this.group, hp: this.o.helperHp ?? 130 }));
     }
   }
   _wing(i) {
@@ -478,6 +523,7 @@ export class Grand extends Enemy {
     super.onDown(hit);
     this.body.setPose?.('ruin');
     this.G.hud?.boss?.(null);
+    disband(this.band);
     this.tell('down');
   }
 }

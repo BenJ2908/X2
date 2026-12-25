@@ -84,7 +84,14 @@ export class Muffler extends Enemy {
       }
       // straight at them, shield first; quicker once it has nothing left to hide behind
       this.pace = 'walk';
-      yield* this.go(b.pos, { near: 3.2, gun: this.see || this.shield > 0, run: !this.shield || !this.see, cost: wide, sec: 1.1, until: () => this.see && this.dist < 4 });
+      yield* this.go(b.pos, {
+        near: 3.2,
+        gun: this.see || this.shield > 0,
+        run: !this.shield || !this.see,
+        cost: wide,
+        sec: 1.1,
+        until: () => this.see && this.dist < 4,
+      });
     }
   }
   *thump() {

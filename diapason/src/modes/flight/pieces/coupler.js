@@ -477,7 +477,7 @@ const TINY = new THREE.Vector3();
 const BELL = [[0, 26], [14, 28], [30, 33], [46, 42], [60, 55], [70, 67], [76, 74]]; // prettier-ignore
 const FELT = [0.42, 0.4, 0.6];
 const LESSON = {
-  clamps: 'Knock off the four clamps, then the red cap. {fire}',
+  clamps: 'Knock off the four clamps with {fire}, then the red cap.',
   tunnel: 'In through the fans. Shoot the red cap before you reach it.',
   hammer: 'The red cap is above the slot. Mind the hammers.',
   shutters: 'The shutters open on the beat. Hold {aim}, let go when they do.',

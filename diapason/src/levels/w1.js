@@ -1,44 +1,96 @@
-// STAND-IN level: proves the loop end to end.
-import test from '../../tools/testroom.js';
+// WATCH ONE: CLOCK IN. The first ten minutes: a tram, a desk, twelve strings, a hole in the wall, and one of the strings lets go.
+//
+// THE PLACE (one character a metre across, two metres down; north, where they come in, is at the top)
+//
+//      ##############(O)##############   z -36   (O) the outside wall, and what comes through it
+//      #.............................#
+//      #.............................#           G  the far gantry, 10 m up: a door in the wall (<) and no way on to it
+//      #.......::...........::.......#
+//      <GGGGGGGGGGGGGGGGGGGGGGGGGG...#
+//      #.......::           ::.......#           the hall is 30 m by 70 and 24 high; the pit down the middle is 21 deep
+//      #.......::           ::.......#           1 to 9: the strings (Ten to Twelve are too thin to draw)
+//      #.......::           ::.......#           :: walkways at 5 and at 10 m, both sides
+//      #.......::===========::.......#   z -20   = bridges on the floor, 5 at five metres, T at ten
+//      #.......::           ::.......#           ^ stairs
+//      #...^...::         9 ::.......#
+//      #...^...::           ::.......#
+//      #...^...::           ::.......#
+//      #.......::55555555555::.......#
+//      #...^...:: 7         ::.......#           Seven is tuned from a pulpit on the west walkway, one level up
+//      #...^...::        8  ::.......#
+//      #...^...::           ::.......#
+//      #...^...::TTTTTTTTTTT::.......#
+//      #.....~~~~~~~~~~~~~~~~~~~.^...#   z 0     ~ the duct, 1.5 m under a strip of deck; in the middle of the strip,
+//      #.......::...........::...^...#             behind four cable drums, the tone card
+//      #.......::           ::...^...#
+//      #.......::55555555555::...^...#
+//      #.......::           ::...^...#
+//      #.......::       6   ::...^...#
+//      #.......::  5        ::...^...#
+//      #.......::           ::...^...#
+//      #.......::   3     4 ::.......#
+//      #.......::           ::.......#
+//      #.......::===========::.......#   z 20
+//      #.......::        2  ::.......#
+//      #.......::  1        ::.......>           > a door on to the top walk, 10 m up
+//      #.......::           ::.......#
+//      #.......::...........::.......#
+//      #.......::^.........^::.......#
+//      #........LLLLLLLLLLLLL........#           L the landing, 2.4 m up. Everything south of here is at that height
+//      #.............................#
+//    ----------------+++---------#####   z 36
+//    |           ||       ||   c|                c the crib and the carbine; b the bell-plate that opens it
+//    |           ||       ++    |
+//    |           ||      b|------
+//    |ttt        ++     d |                      d Dunnock; k locker 40; p the punch clock
+//    |ttt        ||       |
+//    |ttt       p||  k    |                      t the tram, at its platform in the Yoke; s where the player stands
+//    |ttt        |---------
+//    |ttt        |
+//    |tts        |
+//    |ttt        |
+//    |           |
+//    -------------   z 62
+//
+// THE WATCH
+//   tram     s, up the car to the long bench on the left, down on the floor, oil it; doors on the right.
+//   punch    p, the door, d, k, b.
+//   strings  out on the landing; down to Four; the east stairs, the bridge at five, the west walkway to Seven; the west stairs
+//            down, the duct (or the long way round by the bridge at the north end), Nine.
+//   breach   from Nine back up the hall to the crib, through three of them, with nothing but a key.
+//   shift    the hall from the south end: out of the hole and down both sides; along the top walk; up out of the duct; the roof.
+//   snap     two on the far gantry. Nine.
+//   tea      d.
+//
+// WHERE IT IS: w1/map.js numbers, place.js still things and marks, hall.js and arrival.js the building; things.js all that moves;
+// ride.js the tram, whip.js the string; people.js, fipple.js; the beats in wayin.js, work.js, fight.js, snap.js, tea.js; visit.js
+// the tour and the String round.
+import { makeBackdrop } from '../gfx/backdrop.js';
+import { build } from './w1/place.js';
+import { hang } from './w1/things.js';
+import { punch, tram } from './w1/wayin.js';
+import { strings } from './w1/work.js';
+import { breach, shift } from './w1/fight.js';
+import { hangSnap, snap } from './w1/snap.js';
+import { tea } from './w1/tea.js';
+import { jobs, tour } from './w1/visit.js';
+
 export default {
-  ...test,
+  id: 'w1',
   title: 'Clock In',
+  start: 'start',
+  ambient: [0.02, 0.019, 0.018],
+  fog: { color: [0.075, 0.052, 0.032], density: 0.0085 },
+  enemies: ['hush', 'tick', 'muffler', 'stopper'],
+  crew: ['dunnock', 'mabbutt', 'binns', 'fipple'],
   build(b, L) {
-    test.build(b, L);
-    L.mark('start', 0, 0, 20, 0);
-    L.mark('desk', 0.3, 0, 15.4, 0);
-    L.mark('a', -3, 0, -26, Math.PI);
-    L.mark('b', 3, 0, -28, Math.PI);
-    L.zone('hall', [-7, 0, -34, 7, 5, -4]);
+    build(b, L);
+    L.backdrop = makeBackdrop(L.G, L, { view: 'gap', yaw: Math.PI });
   },
-  beats: [
-    {
-      id: 'arrive',
-      at: 'start',
-      async run(S) {
-        await S.say('dunnock', 'You are late, Forty. The strings do not wait.');
-        await S.use({ at: [1.0, 1.0, 15], label: 'Punch in', text: 'Punch in at the desk' });
-        const c = await S.choose('Dunnock is waiting.', [
-          { id: 'sorry', text: 'Sorry.' },
-          { id: 'tram', text: 'The tram was late.' },
-        ]);
-        await S.say('dunnock', c === 'tram' ? 'The tram is never late.' : 'Do not be sorry. Be early.');
-      },
-    },
-    {
-      id: 'fight',
-      at: 'desk',
-      async run(S) {
-        await S.reach('hall', { text: 'Go into the hall' });
-        S.alert('red');
-        S.spawn('g', [
-          ['hush', 'a'],
-          ['hush', 'b'],
-        ]);
-        await S.clear('g', { text: 'Put them down' });
-        S.alert('green');
-        S.end({ next: 'w1' });
-      },
-    },
-  ],
+  async setup(S, L) {
+    hangSnap(L, hang(S, L));
+  },
+  beats: [tram, punch, strings, breach, shift, snap, tea],
+  tour,
+  jobs,
 };

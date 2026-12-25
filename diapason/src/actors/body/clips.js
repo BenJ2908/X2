@@ -43,6 +43,7 @@ export const CLIPS = {
       b.lap = 1;
       if (b.armed) return;
       for (const s of [-1, 1]) {
+        if (s === b.steady) continue;
         b.hand(P, s, s * 0.14, y, f + s * 0.02, { abs: true, twist: 0.9, bend: -0.1, swing: 0.25 });
         grip(P, s, 'easy');
       }
@@ -131,7 +132,7 @@ export const CLIPS = {
     dur: 0,
     in: 0.45,
     fn(P, b, t) {
-      const y = b.o.height ?? (b.seatOn ? 1.0 : 1.05);
+      const y = b.o.height ?? lerp(1.05, b.seat + 0.37, b.seatW || 0);
       for (const s of [-1, 1]) {
         const burst = soft(0.25, 0.6, 0.5 + 0.5 * wob(t, 0.9, 1.7, s));
         const tap = max(0, sin(t * (17 + s * 2) + s)) * burst;

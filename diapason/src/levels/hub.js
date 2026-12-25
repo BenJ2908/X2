@@ -1,1 +1,58 @@
-export { default } from './w1.js';
+// THE GREAT. Home, between Watches: a bunk, a canteen, a lift to work. Built fresh every time the player comes back to it.
+//
+//   one character is about two metres along the hall and one across; north, the promenade window, is at the bottom
+//
+//      port (-x)            z                 starboard (+x)
+//      #########[ L  L* L ]######   0         L the lifts; L* is the next Watch.  D duty board (x 7.6)  N notices (x -7.6)
+//      #N        ^^^^^^^^      D#
+//      #=stairs                 #
+//      #=up         s  |workben-|  -12        the workbench alcove, and beside it
+//      #boots                   |------------------
+//      #            h     range :  the range      |   -20.5
+//      #HONE                    |------------------
+//      #                  post  #  -28
+//      #buns     [board]        #  -36        the departure board hangs across the middle
+//      #o                 bunk  :  you wake here  -35.4
+//      #PELL'S  t               #
+//      #  "     t   (O)  stores #  -48        (O) the medallion;  t Pell's tables
+//      #  "     t          kiosk#
+//      #hats             tickets#  -56
+//      #                        #
+//      #umbr.       h      TRAMS#  -68
+//      #dry :                   #  -72        behind the door: Pell's dry store
+//      #prac:       h           #  -76        and the practice room
+//      #=stairs         h  lost #  -80
+//      #=up              tele-  #
+//      ##########window##########  -96        the Gap
+//
+// The way through is thirty five metres: out of the bunk, right, and up the hall to the lift with its doors open. Everything else is
+// there for whoever wants it. A gallery runs the whole length of the port side, over the shops.
+//
+// WHERE IT IS: hub/tonight.js which morning it is; place.js, rooms.js, tables.js the building; lifts.js, moving.js what moves;
+// people.js who is about; talk.js what they say; doing.js everything you can press; range.js, organ.js the two toys; home.js the beat.
+// src/ui/shop.js and src/ui/board.js are Pell's counter and the duty board.
+import { makeBackdrop } from '../gfx/backdrop.js';
+import { place } from './hub/place.js';
+import { hang } from './hub/moving.js';
+import { home, tour } from './hub/home.js';
+
+export default {
+  id: 'hub',
+  title: 'The Great',
+  start: 'start',
+  music: 'hub',
+  fadeIn: false, // the evening before is heard in the dark
+  ambient: [0.03, 0.03, 0.032],
+  sky: [0.6, 0.45, 0.4],
+  crew: ['fipple'],
+  build(b, L) {
+    place(b, L);
+    // nobody stands near enough to the far side of the Gap to need more than the plain version of it
+    if (L.window) L.backdrop = makeBackdrop(L.G, L, { view: 'gap', detail: 0 });
+  },
+  async setup(S, L) {
+    hang(S, L);
+  },
+  beats: [home],
+  tour,
+};

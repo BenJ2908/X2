@@ -32,6 +32,9 @@ export class Hand {
   }
   update(dt) {
     const { M } = this;
+    // whatever it was doing can wait
+    if (M.b.choice && !this.asked) this.todo.length = 0;
+    this.asked = !!M.b.choice;
     const step = this.todo[0];
     if (step) {
       step[0](this.to);

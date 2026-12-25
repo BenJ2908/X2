@@ -50,27 +50,114 @@ async function open(kind, beat) {
   return p;
 }
 
-/** How far the aim is from the mark, to the right and down, in radians; and whether it is worth firing. */
-const look = () => {
-  const T = window.diapason.mode?.T;
-  if (!T || T.leaving) return { over: true };
-  const f = T.foes.find((x) => x.alive && !x.minor);
-  if (!f) return { none: true, heat: T.heat, down: T.kills };
-  const v = f.pos.clone();
-  const far = T.lead(f, v);
-  const yaw = Math.atan2(-v.x, -v.z);
-  const pitch = Math.atan2(v.y, Math.hypot(v.x, v.z));
-  let d = yaw - T.aim.yaw;
-  d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
-  return { x: -d, y: T.aim.pitch - pitch, far, heat: T.heat, down: T.kills, shots: T.shots, zoom: T.zoom };
+/** Put the eyes in the page: how far the aim is from the mark, to the right and down, in radians. */
+const eyes = () => {
+  window.look = () => {
+    const T = window.diapason.mode?.T;
+    if (!T || T.leaving) return { over: true };
+    const f = T.foes.find((x) => x.alive && !x.minor);
+    if (!f) return { none: true, x: 0, y: 0, far: 0, heat: T.heat, down: T.kills, shots: T.shots };
+    const v = f.pos.clone();
+    const far = T.lead(f, v);
+    let d = Math.atan2(-v.x, -v.z) - T.aim.yaw;
+    d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    return { x: -d, y: T.aim.pitch - Math.atan2(v.y, Math.hypot(v.x, v.z)), far, heat: T.heat, down: T.kills, shots: T.shots };
+  };
+  window.cap = (v, k) => Math.max(-k, Math.min(k, v));
 };
+/** One hand, one loop, in the page, through the events a browser would send. Runs `n` steps of a twentieth of a second. */
+const work = async ([kind, n]) => {
+  const DEG = Math.PI / 180;
+  const view = document.getElementById('view');
+  const held = (window.held ||= new Set());
+  const press = (what, on) => {
+    if (on === held.has(what)) return;
+    on ? held.add(what) : held.delete(what);
+    if (kind === 'mouse') view.dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', { bubbles: true, button: what === 'aim' ? 2 : 0 }));
+    else if (kind === 'keys') window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { bubbles: true, code: what }));
+    else Object.assign(pad.buttons[7], { pressed: on, value: +on });
+  };
+  let r = window.look();
+  for (let i = 0; i < n && !r.over && r.down < 2; i++) {
+    const want = !r.none && Math.hypot(r.x, r.y) < 1.7 * DEG && r.far < 900 && r.heat < 0.8;
+    if (kind === 'mouse') {
+      const [movementX, movementY] = [cap((r.x / 0.0022 / 0.85) * 0.5, 90), cap((r.y / 0.0022 / 0.85) * 0.5, 60)];
+      view.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, movementX, movementY }));
+      press('left', want);
+    } else if (kind === 'keys') {
+      const k = 0.7 * DEG;
+      press('ArrowRight', r.x > k);
+      press('ArrowLeft', r.x < -k);
+      press('ArrowDown', r.y > k);
+      press('ArrowUp', r.y < -k);
+      press('Space', want);
+    } else {
+      const g = (v) => (Math.abs(v) < 0.2 * DEG ? 0 : Math.sign(v) * Math.min(1, 0.28 + Math.abs(v) * 2.4));
+      pad.axes[2] = g(r.x);
+      pad.axes[3] = g(r.y);
+      pad.timestamp++;
+      press('trigger', want);
+    }
+    await window.step(0.05);
+    r = window.look();
+  }
+  if (r.down >= 2 || r.over) {
+    for (const k of [...held]) press(k, false);
+    pad.axes[2] = pad.axes[3] = 0;
+  }
+  return r;
+};
+
+/** Two thumbs: one looks, on the glass, and the other fires, on its button. */
+async function thumbs(p, fingers, spot, step, photo, { width, height }) {
+  const cap = (v, k) => Math.max(-k, Math.min(k, v));
+  const home = { x: width * 0.42, y: height * 0.42 };
+  const at = { ...home, on: false };
+  const fire = await spot('fire');
+  if (!fire) return { down: 0, why: 'no fire button' };
+  let firing = false;
+  let shot = false;
+  const send = (type) => {
+    const l = [];
+    if (at.on) l.push([at.x, at.y, 1]);
+    if (firing) l.push([fire[0], fire[1], 2]);
+    return fingers(type, l);
+  };
+  let r = await p.evaluate('look()');
+  for (let i = 0; i < 420 && !r.over && r.down < 2; i++) {
+    const want = !r.none && Math.hypot(r.x, r.y) < 2 * DEG && r.far < 900 && r.heat < 0.8;
+    if (!at.on) {
+      at.on = true;
+      Object.assign(at, home);
+      await send('touchStart');
+    }
+    at.x += cap((r.x / 0.0052) * 0.4, 40);
+    at.y += cap((r.y / 0.0052) * 0.4, 30);
+    await send('touchMove');
+    if (at.x < 30 || at.x > width * 0.72 || at.y < 30 || at.y > height - 30) {
+      // run out of glass: lift it and start again in the middle
+      at.on = false;
+      await send('touchEnd');
+    }
+    if (want !== firing) {
+      firing = want;
+      await send(firing ? 'touchStart' : 'touchEnd');
+    }
+    await step(0.05);
+    r = await p.evaluate('look()');
+    if (firing && !shot && r.shots > 2) {
+      shot = true;
+      await photo();
+    }
+  }
+  return r;
+}
 
 async function hands(kind) {
   const p = await open(kind, 'drill');
   const cdp = await p.context().newCDPSession(p);
   const step = (t = 0.05) => p.evaluate((x) => window.step(x), t);
   const { width, height } = p.viewportSize();
-  const at = { x: width / 2, y: height / 2 };
   const fingers = (type, list) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: list.map(([x, y, id]) => ({ x, y, id })) });
   const spot = (name) =>
     p.evaluate((n) => {
@@ -80,83 +167,23 @@ async function hands(kind) {
   if (kind === 'pad') await p.evaluate('pad.connected = true');
   if (kind === 'mouse') {
     // the first press takes hold of the pointer
-    await p.mouse.move(at.x, at.y);
-    await p.mouse.down();
-    await p.mouse.up();
+    await p.mouse.click(width / 2, height / 2);
+    await p.waitForTimeout(400);
     await step();
   }
-  const held = new Set();
-  const down = async (what, on) => {
-    if (on === held.has(what)) return;
-    on ? held.add(what) : held.delete(what);
-    if (kind === 'mouse') await p.mouse[on ? 'down' : 'up']({ button: what === 'aim' ? 'right' : 'left' });
-    else if (kind === 'keys') await p.keyboard[on ? 'down' : 'up'](what === 'fire' ? 'Space' : what);
-    else if (kind === 'pad') await p.evaluate(([n, v]) => ((pad.buttons[n].pressed = v), (pad.buttons[n].value = +v)), [what === 'fire' ? 7 : 6, on]);
-  };
-  // on a phone one thumb looks, on the glass, and the other fires, on its button
-  const thumb = { x: width * 0.42, y: height * 0.4, on: false };
-  const fire = kind === 'touch' ? await spot('fire') : null;
-  let firing = false;
-  const press = async (type) => {
-    const l = [];
-    if (thumb.on) l.push([thumb.x, thumb.y, 1]);
-    if (firing) l.push([fire[0], fire[1], 2]);
-    await fingers(type, l);
+  await p.evaluate(eyes);
+  const photo = async () => {
+    if (!out) return;
+    await p.evaluate('diapason.draw()');
+    await p.screenshot({ path: `${out}/${kind}.png` });
   };
   let r = {};
-  let shot = false;
-  for (let i = 0; i < 900; i++) {
-    r = await p.evaluate(look);
-    if (r.over || r.down >= 2) break;
-    const off = r.none ? 9 : Math.hypot(r.x, r.y);
-    const want = off < 1.6 * DEG && r.far < 900 && r.heat < 0.8;
-    const cap = (v, k) => Math.max(-k, Math.min(k, v));
-    if (kind === 'mouse') {
-      if (!r.none) {
-        at.x += cap((r.x / 0.0022 / 0.85) * 0.5, 90);
-        at.y += cap((r.y / 0.0022 / 0.85) * 0.5, 60);
-        await p.mouse.move(at.x, at.y);
-      }
-      await down('fire', want);
-    } else if (kind === 'keys') {
-      const k = r.none ? 0 : 0.7 * DEG;
-      await down('ArrowRight', !!k && r.x > k);
-      await down('ArrowLeft', !!k && r.x < -k);
-      await down('ArrowDown', !!k && r.y > k);
-      await down('ArrowUp', !!k && r.y < -k);
-      await down('fire', want);
-    } else if (kind === 'pad') {
-      const g = (v) => (r.none || Math.abs(v) < 0.2 * DEG ? 0 : Math.sign(v) * Math.min(1, 0.28 + Math.abs(v) * 2.4));
-      await p.evaluate(([x, y]) => ((pad.axes[2] = x), (pad.axes[3] = y), (pad.timestamp += 1)), [g(r.x), g(r.y)]);
-      await down('fire', want);
-    } else {
-      const was = firing;
-      if (!r.none) {
-        if (!thumb.on) {
-          thumb.on = true;
-          await press('touchStart');
-        }
-        thumb.x += cap((r.x / 0.0052) * 0.35, 40);
-        thumb.y += cap((r.y / 0.0052) * 0.35, 30);
-        if (thumb.x < 40 || thumb.x > width * 0.72 || thumb.y < 30 || thumb.y > height - 40) {
-          // run out of glass: lift it and start again in the middle
-          thumb.on = false;
-          await press(firing ? 'touchMove' : 'touchEnd');
-          thumb.x = width * 0.42;
-          thumb.y = height * 0.4;
-        } else await press('touchMove');
-      }
-      firing = want;
-      if (firing !== was) await press(firing ? 'touchStart' : thumb.on ? 'touchMove' : 'touchEnd');
+  if (kind !== 'touch') {
+    for (let k = 0; k < 14 && !r.over && !(r.down >= 2); k++) {
+      r = await p.evaluate(work, [kind, 60]);
+      if (k === 1) await photo();
     }
-    await step();
-    if (!shot && want && out && r.shots > 2) {
-      shot = true;
-      await p.evaluate('diapason.draw()');
-      await p.screenshot({ path: `${out}/${kind}.png` });
-    }
-  }
-  for (const k of [...held]) await down(k, false);
+  } else r = await thumbs(p, fingers, spot, step, photo, { width, height });
   if (kind === 'touch') await fingers('touchEnd', []);
   await p.evaluate('pad.axes[2] = pad.axes[3] = 0');
   await step(0.2);

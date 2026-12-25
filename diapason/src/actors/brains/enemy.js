@@ -440,7 +440,11 @@ export class Enemy extends Actor {
   _lamp(dt) {
     const l = (this.lampAt ||= { p: new THREE.Vector3(), yaw: this.yaw, pitch: -0.12, d: LAMP.len, n: [0, 1, 0], r: 0, in: 0 });
     const right = this.yaw - Math.PI / 2;
-    l.p.set(this.pos.x - Math.sin(right) * 0.22 - Math.sin(this.yaw) * 0.26, this.pos.y + 1.22, this.pos.z - Math.cos(right) * 0.22 - Math.cos(this.yaw) * 0.26);
+    l.p.set(
+      this.pos.x - Math.sin(right) * 0.22 - Math.sin(this.yaw) * 0.26,
+      this.pos.y + 1.22,
+      this.pos.z - Math.cos(right) * 0.22 - Math.cos(this.yaw) * 0.26,
+    );
     let yaw = this.yaw + this.gaze;
     let pitch = -0.13 + Math.sin(this.t * 5.4) * 0.012 * clamp(this.speed);
     if (this.watch && this.look) {
@@ -458,7 +462,8 @@ export class Enemy extends Actor {
     const T = this.tells;
     const len = l.hit ? Math.min(LAMP.len, l.hit.t + 0.1) : LAMP.len;
     T.lamp(l.p, l.yaw, l.pitch, len, LAMP.half, LAMP.beam, 0.22);
-    if (l.hit) T.pool(l.hit.x, l.hit.y, l.hit.z, l.hit.nx, l.hit.ny, l.hit.nz, 0.35 + l.hit.t * Math.tan(LAMP.half), LAMP.pool, remap(l.hit.t, 1, 16, 9, 1.5));
+    if (l.hit)
+      T.pool(l.hit.x, l.hit.y, l.hit.z, l.hit.nx, l.hit.ny, l.hit.nz, 0.35 + l.hit.t * Math.tan(LAMP.half), LAMP.pool, remap(l.hit.t, 1, 16, 9, 1.5));
     // looking into the beam dazzles
     const P = this.G.player;
     _g.set(P.eye.x - l.p.x, P.eye.y - l.p.y, P.eye.z - l.p.z);
@@ -511,7 +516,10 @@ export class Enemy extends Actor {
     this.entering = true;
     const a = this.yaw + rnd(-0.3, 0.3);
     const d = rnd(3.6, 5);
-    yield* this.go({ x: this.pos.x - Math.sin(a) * d, y: this.pos.y - 0.6, z: this.pos.z - Math.cos(a) * d }, { direct: true, run: true, near: 0.4, sec: 3 });
+    yield* this.go(
+      { x: this.pos.x - Math.sin(a) * d, y: this.pos.y - 0.6, z: this.pos.z - Math.cos(a) * d },
+      { direct: true, run: true, near: 0.4, sec: 3 },
+    );
     this.entering = false;
     const n = this.L.nav?.node(this.pos.x, this.pos.y, this.pos.z, 3);
     if (n) this.post = { x: n.x, y: n.y, z: n.z, yaw: this.yaw };

@@ -30,6 +30,8 @@ export class Voice {
 
   /** What e would say about it: a kind with words of its own (officers) uses those, everybody else speaks for their side. */
   linesFor(e, event) {
+    // somebody with a name says what the level wrote for them (option barks), and nothing else
+    if (e.o?.barks) return e.o.barks[event]?.length ? e.o.barks[event] : null;
     const b = BARKS[e.kind] || BARKS[e.team];
     if (!b) return null;
     if (b[event]?.length) return b[event];
@@ -68,7 +70,8 @@ export class Voice {
     if (this.M.G.talk?.now || e.down) return false;
     return this._speak(e, text);
   }
-  _speak(e, text) {
+  _speak(e, line) {
+    const text = Array.isArray(line) ? line[1] : line; // [who, text], as in the story's own files, or only the text
     // subtitles and the voice find their speaker by name, so wear the name for the length of the call
     const was = e.who;
     e.who = was || e.team;

@@ -230,3 +230,10 @@ export function key(b) {
 /** Milk-glass lamp for the end of a tine. */
 export const globe = (b) => b.sphere('glowing', { r: 0.027, at: [0, 0, 0], seg: 20, rings: 14, power: 1, tint: 0xffe2b0, sy: 1.08 });
 export { C, block, rod, spindle, turn };
+
+/** Ivory and white gloves burn out under a strong lamp. Keep the colour and the direction of the light, but no more than this of it. */
+export function shade(u, most) {
+  const s = u.uSH.value;
+  const k = most / Math.max(s[0].x, s[0].y, s[0].z, 1e-3);
+  if (k < 1) for (const c of s) c.multiplyScalar(k);
+}

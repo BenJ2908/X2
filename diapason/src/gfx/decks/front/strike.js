@@ -47,12 +47,13 @@ export function strikeLever(b) {
     }
     // the scroll at the tip rolls outward
     const e = P[n];
-    for (let i = 1; i <= 9; i++) {
-      const a = (i / 9) * 4.6;
-      const r = 0.052 * (1 - i / 15);
+    const c = lod(b, 24, 9); // finely: at the end of the game the moon is seen between these two, through a long lens
+    for (let i = 1; i <= c; i++) {
+      const a = (i / c) * 4.6;
+      const r = 0.052 * (1 - (0.6 * i) / c);
       P.push([e[0] + s * (r - Math.cos(a) * r) + s * 0.0, e[1] + Math.sin(a) * r, 0]);
     }
-    b.tube('brass', { path: P, r: 0.0175, radial: lod(b, 9, 6), bend: 0, taper: (t) => 0.75 + 0.6 * Math.sin(Math.PI * Math.min(1, t * 1.25)) * 0.8, caps: true });
+    b.tube('brass', { path: P, r: 0.0175, radial: lod(b, 14, 6), bend: 0, taper: (t) => 0.75 + 0.6 * Math.sin(Math.PI * Math.min(1, t * 1.25)) * 0.8, caps: true });
   }
   b.lathe('brass', { profile: [[0.02, -0.06], [0.03, -0.02], [0.03, 0.02], [0.052, 0.05], [0.058, 0.085], [0.03, 0.115], [0, 0.12]], seg: lod(b, 12, 8), crease: 1 });
   // yoke: the ivory bar you take hold of, on brass ferrules

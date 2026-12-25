@@ -526,6 +526,7 @@ export class Level {
     }
     this._env?.forEach((e) => e.dispose());
     this.signTex?.dispose();
+    this.backdrop?.dispose?.();
     this.scene.traverse((o) => {
       if (o.isMesh) {
         o.geometry?.dispose?.();

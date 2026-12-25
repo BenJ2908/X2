@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { gunMaterial } from '../../gfx/guns/rig.js';
 import { clamp, damp, TAU } from '../../core/util.js';
-import { EYE, LEAVES, PARK, PEG, R, bridge, column, drum, fork, globe, leaf, part } from './shapes.js';
+import { EYE, LEAVES, PARK, PEG, R, bridge, column, drum, fork, globe, leaf, part, shade } from './shapes.js';
 import { SLOTS, discMaterial, plate, printed, printFace } from './face.js';
 
 const SWEEP = TAU - PARK;
@@ -184,6 +184,7 @@ export class Strobe {
     const { L } = this;
     this.point(this.swing.position.x - 0.1, this.swing.position.y, 0.35, v);
     L.light?.(this.u, v.x, v.y, v.z);
+    shade(this.u, 0.42);
     if (first) {
       const env = L.cellAt?.(v.x, v.y, v.z)?.env;
       if (env) for (const m of this.mats) if (m.envMap !== undefined) m.envMap = env;

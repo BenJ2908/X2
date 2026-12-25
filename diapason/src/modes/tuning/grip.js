@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { gunMaterial } from '../../gfx/guns/rig.js';
 import { makeArms } from '../../gfx/hands.js';
 import { damp } from '../../core/util.js';
-import { KEY, key, part } from './shapes.js';
+import { KEY, key, part, shade } from './shapes.js';
 
 const ON_BAR = Float32Array.from([1, 60, 84, 46, 0, 64, 86, 48, -1, 67, 84, 48, -3, 68, 80, 46, -16, 22, 26, 34]);
 const ON_SHAFT = Float32Array.from([2, 56, 82, 53, 0, 58, 85, 49, -2, 55, 82, 45, -4, 51, 73, 41, -6, 24, 34, 30]);
@@ -143,6 +143,7 @@ export class Grip {
       this.wait = 0.2;
       this.root.getWorldPosition(p);
       this.L.light?.(this.u, p.x, p.y + 0.15, p.z + 0.001);
+      shade(this.u, 0.5);
       for (let i = 0; i < 4; i++) this.base[i].copy(this.u.uSH.value[i]);
     }
     const S = this.u.uSH.value;

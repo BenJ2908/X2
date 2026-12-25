@@ -102,6 +102,8 @@ const WORDS = {
     tight: 'Too far: the collar slipped. Start again.',
   },
 };
+/** Old dust in lamplight. It is lit by the room, and up under the roof there is not much of that, so it is paler than pale. */
+const DUST = [2.2, 1.8, 1.2];
 /** Worth saying even to somebody who has had the lesson. */
 const ALWAYS = new Set(['turn', 'slipclock', 'sliptight', 'clamp']);
 const v = new THREE.Vector3();
@@ -514,15 +516,18 @@ class Tuning {
     for (const r of this.rails || []) {
       if (r.done || h < 1 + r.d * 0.7) continue;
       r.done = true;
-      this.G.fx?.smoke?.(r, { n: 2, size: 0.2 + 0.1 * this.rng(), life: 1.9, rise: -0.16, soft: true, alpha: 0.42, color: 0xd8c49a });
+      this.G.fx?.smoke?.(r, { n: 2, size: 0.12 + 0.06 * this.rng(), life: 1.6, rise: -0.16, soft: true, alpha: 0.3, color: DUST });
     }
     // and off the string itself, where the wave goes by and where it meets the roof
     const c = this.rig.cable;
     const up = c?.up || 0;
     const next = [2.6, 5, 8, up - 0.4][this.puffs];
-    if (c?.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
+    if (up < 4) {
+      // a practice string: one small puff will do
+      if (c?.point && !this.puffs++) this.G.fx?.smoke?.(c.point(up - 0.2, v), { n: 3, size: 0.07, life: 1, rise: -0.3, soft: true, alpha: 0.3, color: DUST });
+    } else if (c.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
       const top = ++this.puffs > 3;
-      const o = { n: top ? 7 : 3, size: top ? 1.1 : 0.42, life: top ? 3.2 : 2, rise: top ? -0.7 : -0.3, soft: true, alpha: 0.5, color: 0xe6d2a8 };
+      const o = { n: top ? 7 : 3, size: top ? 0.9 : 0.36, life: top ? 3.2 : 2, rise: top ? -0.7 : -0.3, soft: true, alpha: 0.4, color: DUST };
       this.G.fx?.smoke?.(c.point(Math.min(next, up - 0.4), v), o);
     }
     if (this.o.quick) return;
@@ -751,11 +756,12 @@ export async function create(G, L, opts = {}) {
   const T = new Tuning(G, L, o, finish);
   const rig = o.kind === 'pipe' ? new PipeRig(L, o.frame || frameAt(m), o) : new StringRig(L, m, o);
   T.others = (L.cables || []).filter((c) => c !== rig.cable);
-  T.rails = railings(L, m);
+  T.rails = o.kind === 'pipe' ? [] : railings(L, m);
   T.begin(rig);
   return {
     done,
     lock: true,
+    plain: true, // no compass: the instrument is what there is to look at
     hideHands: true,
     tune: T,
     update: (dt) => T.update(dt),

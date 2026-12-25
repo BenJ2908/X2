@@ -98,6 +98,7 @@ export class Soldier extends Enemy {
   /** They would rather you came quietly: guns up, a chance to run, then the bell. */
   *arrest() {
     const M = this.mind;
+    this.G.events.emit('arrest', { actor: this });
     try {
       this.aiming = true;
       yield until(() => this.dist < 3 || this.hurtAgo < 0.5, 2.6 * M.skill.react);
@@ -370,7 +371,7 @@ export class Soldier extends Enemy {
     this.leaveSpot();
     this.crouch = 0;
     this.watch = false;
-    if (this.pose('point')) yield 0.25;
+    if (!this.alone && this.pose('point')) yield 0.25;
     const ok = yield* this.go(o, { run: true, near: 0.6, sec: 15, cost: sneaking(this.belief), until: () => this.see && this.dist < 5 });
     this.watch = true;
     if (!ok) return;

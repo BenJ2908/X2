@@ -59,7 +59,7 @@ class Net {
       this.last = this.safe;
       this.safe = P.pos.clone();
     }
-    if (P.pos.y > -7 || !this.safe) return;
+    if (P.pos.y > (P.grounded ? -2 : -6) || !this.safe) return;
     const back = this.last || this.safe;
     P.pos.copy(back);
     P.vel.set(0, 0, 0);

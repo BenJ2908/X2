@@ -28,8 +28,20 @@ class Duel extends Piece {
     s.haze(5200);
     s.burn(0.7);
     s.root.visible = false;
+    s.root.scale.setScalar(1.5); // a little larger than life, to be worth looking at
     F.stage.scene.add(s.root);
+    F.fx.beams.push((this.fires = (fx) => this._fires(fx)));
     return s;
+  }
+  /** Two engines, bright enough to follow through a city. */
+  _fires(fx) {
+    if (!this.ship.root.visible) return;
+    const k = 0.35 + 0.65 * (this.ship._burnTo ?? 1);
+    for (const n of ['exhaustL', 'exhaustR']) {
+      if (n === 'exhaustL' && this.loose) continue;
+      this.ship.hard[n].getWorldPosition(V);
+      fx._glow(V, 0, 0, 0, 2.1 * k, 4.2 * k, 1.9 * k, 0.7 * k, 1.1, 0.004);
+    }
   }
   get done() {
     return this.over;
@@ -39,6 +51,8 @@ class Duel extends Piece {
     return this.over ? 1e9 : this.p.z1;
   }
   dispose() {
+    const { beams } = this.F.fx;
+    if (beams.includes(this.fires)) beams.splice(beams.indexOf(this.fires), 1);
     this.ship?.dispose();
     this.loose?.removeFromParent();
   }
@@ -107,15 +121,15 @@ export class Chase extends Duel {
         F.hint('She stays sixty metres behind you. Stand on {crouch}.', 6);
       }
     } else if (this.st === 'past') {
-      [a, rate] = [150, 230];
+      [a, rate] = [54, 190];
       this.x = damp(this.x, bx * 0.4 + 5, 2, dt);
       this.y = damp(this.y, by * 0.4 + 11, 2, dt);
-      if (f.a > 100) this._go('front');
+      if (f.a > 36) this._go('front');
     } else if (this.st === 'front') {
       // correct, even now: long level curves, a signal before each
-      a = 150;
-      this.x = damp(this.x, Math.sin(this.st_t * 0.75) * 17, 2.2, dt);
-      this.y = damp(this.y, Math.cos(this.st_t * 0.6) * 9, 2.2, dt);
+      a = 54;
+      this.x = damp(this.x, Math.sin(this.st_t * 0.75) * 11, 2.2, dt);
+      this.y = damp(this.y, Math.cos(this.st_t * 0.6) * 7, 2.2, dt);
       f.st = 'lead';
       if (this.st_t > 7.5 + F.mercy * 4) this._go('back');
     } else if (this.st === 'back') {
@@ -229,7 +243,7 @@ export class Chase extends Duel {
     const go = this.saved ? this.x : THREE.MathUtils.lerp(this.x0 - V.x, wall, clamp(k / time) ** 1.6);
     this.x = this.saved ? damp(this.x, bxOf(F, V) + side * 16, 1.6, dt) : go;
     this.y = damp(this.y, this.saved ? boat.pos.y - V.y - 2 : 4, 1.2, dt);
-    f.a = damp(f.a, this.saved ? 34 : this.saved === false ? -300 : 74, this.saved === false ? 0.6 : 0.9, dt);
+    f.a = damp(f.a, this.saved ? 34 : this.saved === false ? -300 : 48, this.saved === false ? 0.6 : 0.9, dt);
     F.foes.fly(f, slot(F, f.a, this.x, this.y, W), dt);
     f.roll = Math.sin(k * 2.1) * 0.7 * drift + side * -0.5 * drift;
     this.line = this.saved && k - this.t0 < 5 ? f.pos : null;
@@ -301,7 +315,7 @@ export class Quarry extends Duel {
     this.hurt = 0;
     this.x = this.y = 0;
     this.ship.root.visible = true;
-    this.f = F.foes.spawn('verger', { body: this.ship, a: 460, hp: 99, name: 'Obuya', brain: (f, dt) => this._fly(f, dt), k: { w: 1.7, pull: 170, r: 5, s: 1 } });
+    this.f = F.foes.spawn('verger', { body: this.ship, a: 300, hp: 99, name: 'Obuya', brain: (f, dt) => this._fly(f, dt), k: { w: 1.7, pull: 170, r: 5, s: 1 } });
     this.f.nolock = true;
     this.f.hit = (dmg, p) => this._hit(dmg, p);
     if (first) F.event('quarry', {});
@@ -310,7 +324,7 @@ export class Quarry extends Duel {
     const { F } = this;
     this.t += dt;
     const t = this.t;
-    let a = 190 + 30 * Math.sin(t * 0.4);
+    let a = 92 + 20 * Math.sin(t * 0.4);
     let rate = 26 + 40 * F.boat.boost;
     f.st = 'lead';
     if (this.st === 'flee') {
@@ -318,9 +332,9 @@ export class Quarry extends Duel {
       const w = 1 + 0.4 * Math.sin(t * 0.31);
       this.x = (Math.sin(t * 1.15) * 22 + Math.sin(t * 2.7) * 9) * w;
       this.y = (Math.sin(t * 0.93 + 1) * 15 + Math.sin(t * 3.1) * 6) * w;
-      if (t > 15 && f.a < 260) this._line_up();
+      if (t > 15 && f.a < 130) this._line_up();
     } else if (this.st === 'lined') {
-      a = 170;
+      a = 34;
       this.x = damp(this.x, Math.sin(t * 2) * 1.5, 2, dt);
       this.y = damp(this.y, Math.sin(t * 1.7) * 1.2, 2, dt);
       this.wait -= dt;
@@ -393,7 +407,7 @@ export class Quarry extends Duel {
     if (!f || this.over) return;
     if (this.st === 'flee') {
       P.to.copy(f.pos).lerp(slot(F, 160, 0, 0, V), 0.6);
-      P.c.boost = f.a > 240;
+      P.c.boost = f.a > 115;
     } else if (this.st === 'lined') {
       P.to.copy(f.pos);
       if (F.o.shoot) P.shootAt(f, F.shots.best === f ? F.shots.leadPos : f.pos, { nolock: true });
@@ -402,5 +416,5 @@ export class Quarry extends Duel {
   }
 }
 const SOOT = [0.3, 0.22, 0.18];
-const DUST = [1.0, 0.68, 0.46];
+const DUST = [1.25, 0.66, 0.38];
 const ROPE = [2.4, 1.7, 0.9];

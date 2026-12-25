@@ -26,7 +26,7 @@ export class Stage {
     const P = this.G.player;
     this.was = {
       scene: E.scene, vmScene: E.vmScene, vmCamera: E.vmCamera, backdrop: E.backdrop, near: c.near, far: c.far, fov: c.fov, yaw: P?.yaw ?? 0, pitch: P?.pitch ?? 0,
-      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible,
+      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible, fadeC: E.post.u.fadeC.value.clone(),
     }; // prettier-ignore
     E.scene = this.scene;
     E.vmScene = this.inner;
@@ -57,7 +57,9 @@ export class Stage {
       P.yaw = w.yaw;
       P.pitch = w.pitch;
     }
-    if (this.mine) E.post.u.fade.value = 0;
+    // hold: whoever comes next opens the picture
+    if (this.mine) E.post.u.fade.value = this.hold ? 1 : 0;
+    if (!this.hold) E.post.u.fadeC.value.copy(w.fadeC);
   }
   /** Fields of view: the world's may stretch with speed, the cockpit's does not. */
   lens(world, inner) {

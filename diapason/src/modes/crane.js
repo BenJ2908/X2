@@ -32,7 +32,7 @@
 //             go wherever their own heads take them
 //   drops     1: how many good ones it takes        reload   2: seconds before the next one is fetched after a drop
 //   lesson    true: say once what the levers do     blast    8: how far off people are knocked down (m)
-//   free      true: for visitors. Nothing counts, everything may be dropped, step back whenever you like with {use} held or {crouch}
+//   free      true: for visitors. Nothing counts, everything may be dropped, step back whenever you like with {use}
 //   leave     true: the player may step back from it unfinished
 //   helper    'Achterberg': who offers to do it after four misses (null: nobody)
 //   onDrop    (at, { hit, down, n }) when it has landed; onMiss(n), onHit(down) the same, sorted;  onLet() as it is let go
@@ -259,17 +259,15 @@ class Drop {
   _in() {
     if (this.t < 0.9) return;
     this.state = 'work';
-    if (!this.o.lesson && !this.o.free) return;
+    if (!this.o.lesson && !this._mayLeave()) return;
     const touch = this.G.input.device === 'touch';
     const run = this.across ? 'runs it along the rail' : 'runs it out and back';
     const pad = this.G.input.device === 'pad';
     const keys = pad ? '{move}' : this.across ? '{sl} {sr}' : '{fwd} {back}';
-    this.G.hud?.hint?.(
-      touch
-        ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.`
-        : `${keys} ${run}. {fire} lets go. {${pad ? 'crouch' : 'jump'}} is the brake.`,
-      9,
-    );
+    const back = this._mayLeave() ? ' {use} steps back.' : '';
+    const stop = pad ? '{crouch}' : '{jump}';
+    const say = touch ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.` : `${keys} ${run}. {fire} lets go. ${stop} is the brake.`;
+    this.G.hud?.hint?.(say + back, 9);
   }
   _work(dt) {
     this._opening(dt);

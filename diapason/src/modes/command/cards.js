@@ -94,14 +94,18 @@ export class Cards {
       a.set(Math.cos(roll) * k, Math.sin(roll) * k, 0).applyQuaternion(qi);
       const t = Math.cos(fall * 1.3);
       b.set(-Math.sin(roll) * k * 0.645 * t, Math.cos(roll) * k * 0.645 * t, 0).applyQuaternion(qi);
-      e.set(k * 0.02, -k * 0.03, -0.001).applyQuaternion(qi).add(c);
+      e.set(k * 0.02, -k * 0.03, -0.001)
+        .applyQuaternion(qi)
+        .add(c);
       Q.set(i, e, a, b, EDGE, 0.3);
       const f = (0.72 + this.warm[i] * 0.2) * (1 - g * 0.6);
       Q.set(2 + i, c, a, b, FACE[i], f, f * 0.98, f * 0.93);
     }
     // how long there is to think
     const L = clamp(this.left) * gap * 1.6;
-    c.set(0, h * (upright ? 0.16 : 0.1) - half * 0.645 - h * 0.075 - (1 - this.up) * h * 1.7, -d).applyQuaternion(cam.quaternion).add(cam.position);
+    c.set(0, h * (upright ? 0.16 : 0.1) - half * 0.645 - h * 0.075 - (1 - this.up) * h * 1.7, -d)
+      .applyQuaternion(cam.quaternion)
+      .add(cam.position);
     root.worldToLocal(c);
     a.set(L, 0, 0).applyQuaternion(qi);
     b.set(0, h * 0.007, 0).applyQuaternion(qi);

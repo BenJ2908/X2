@@ -129,7 +129,7 @@ function pickFlanker(M, free, b) {
 }
 
 /** A place to shoot from, well round to one side of the way the player is being kept busy. */
-function flankSpot(M, e, b) {
+export function flankSpot(M, e, b) {
   const nav = M.L.nav;
   if (!nav) return null;
   const mine = angleDelta(e.front, Math.atan2(e.pos.x - b.pos.x, e.pos.z - b.pos.z));
@@ -169,3 +169,13 @@ export function sneaking(b) {
 }
 /** Path cost for something wide: keep off the walls. */
 export const wide = (n) => (n.n.length < 8 ? 1.8 : 0);
+
+/** The one who sent for them has fallen: they run down, one after another. */
+export function disband(list) {
+  let sec = 0.5;
+  for (const e of list) {
+    if (e.down || e.dead) continue;
+    e.later(sec, () => e.down || e.hurt({ dmg: 1e4, kind: 'end', from: e.pos, at: e.center(), dir: { x: 0, y: 0, z: 0 } }));
+    sec += 0.45;
+  }
+}

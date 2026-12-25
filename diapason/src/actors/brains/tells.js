@@ -126,7 +126,8 @@ function openCone(seg = 26, rings = 7) {
     }
   }
   const w = seg + 1;
-  for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) idx.push(j * w + i, j * w + i + 1, j * w + w + i, j * w + i + 1, j * w + w + i + 1, j * w + w + i);
+  for (let j = 0; j < rings; j++)
+    for (let i = 0; i < seg; i++) idx.push(j * w + i, j * w + i + 1, j * w + w + i, j * w + i + 1, j * w + w + i + 1, j * w + w + i);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);

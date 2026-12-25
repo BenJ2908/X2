@@ -1,7 +1,10 @@
 // The tuning mode, looked at and touched. Uses tools/tuneroom.js.
 //   node tools/tunehands.mjs hands [mouse|loose|touch|keys|pad|stick ...]   tunes a string through the browser's own events
-//   node tools/tunehands.mjs look --size 1280x720 --out f.png [--tier low] [--only string,clamped,pipe,round]   chosen moments
+//   node tools/tunehands.mjs look --size 1280x720 --out f.png [--tier low] [--touch] [--cols 4] [--only string,clamped,pipe,round]
 //   node tools/tunehands.mjs leave      restarts half way through every kind and counts what is left behind
+//   node tools/tunehands.mjs rest       help for somebody who cannot do it, and pausing
+//   node tools/tunehands.mjs medals     what the test pilot scores in a String round
+//   node tools/tunehands.mjs try beat[,beat] "until" "expression"      ask G and T (the mode) anything at any moment
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 
@@ -31,8 +34,9 @@ async function open({ size = '960x540', touch = false, tier = 'low', pad = false
   );
   await p.goto(`http://127.0.0.1:${s.port}/index.html`);
   await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
-  await p.evaluate(async () => {
+  await p.evaluate(async (on) => {
     const G = window.diapason;
+    window.touchy = on;
     G.manual = true;
     G.engine.adaptive = false;
     const { LEVELS } = await import('/src/levels/index.js');
@@ -43,14 +47,15 @@ async function open({ size = '960x540', touch = false, tier = 'low', pad = false
       const f = until && new Function('G', 'T', `return ${until}`);
       return G.sim(sec, 1 / 30, (dt) => {
         if (auto) window.bot.step(dt);
+        if (window.touchy) G.input.device = 'touch'; // the bot says 'mouse'
         return f && f(G, G.mode?.tune);
       });
     };
     window.at = async (beat) => {
       await G.goto('dev', beat);
-      await window.step(3, false, 'T');
+      await window.step(4, false, 'T');
     };
-  });
+  }, touch);
   return p;
 }
 
@@ -127,7 +132,7 @@ const MOMENTS = {
 };
 async function look() {
   const size = get('size', '1280x720');
-  const p = await open({ size, tier: get('tier', 'low') });
+  const p = await open({ size, tier: get('tier', 'low'), touch: a.includes('--touch') });
   const cells = [];
   for (const k of get('only', Object.keys(MOMENTS).join(',')).split(',')) {
     const [beat, list] = MOMENTS[k];
@@ -184,6 +189,22 @@ async function leave() {
   }
 }
 
+// ---- medals ---------------------------------------------------------------------------------------------------------
+/** What does the test pilot score in a String round, clumsy and good? A person takes about two and a half times as long a string. */
+async function medals() {
+  const p = await open({ size: '480x270' });
+  for (const aim of [0.2, 0.8]) {
+    await p.evaluate((q) => ((window.bot.o.aim = q), window.at('round')), aim);
+    const r = await p.evaluate(async () => {
+      const c = window.diapason.level.carousel;
+      c.sec = c.left = 90;
+      await window.step(240, true, "T?.state==='boiled'");
+      return { score: c.score, clean: c.clean, seconds: Math.round(c.used), each: +(c.used / c.score).toFixed(1) };
+    });
+    console.log('round at skill', aim, JSON.stringify(r));
+  }
+}
+
 // ---- small things ---------------------------------------------------------------------------------------------------
 /** Somebody who cannot do it at all is offered help and gets it. Pausing silences it, and nothing moves meanwhile. */
 async function rest() {
@@ -219,12 +240,16 @@ async function rest() {
 try {
   if (what === 'leave') await leave();
   else if (what === 'rest') await rest();
+  else if (what === 'medals') await medals();
   else if (what === 'try') {
-    // node tools/tunehands.mjs try beat "until" "expression"
+    // node tools/tunehands.mjs try beat[,beat] "until" "expression"
     const p = await open({ size: get('size', '960x540') });
-    await p.evaluate((q) => window.at(q), a[1]);
-    await p.evaluate((u) => window.step(60, true, u), a[2]);
-    console.log(JSON.stringify(await p.evaluate((x) => new Function('G', 'T', `return ${x}`)(window.diapason, window.diapason.mode?.tune), a[3])));
+    for (const beat of a[1].split(',')) {
+      await p.evaluate((q) => window.at(q), beat);
+      await p.evaluate((u) => window.step(60, true, u), a[2]);
+      const r = await p.evaluate((x) => new Function('G', 'T', `return ${x}`)(window.diapason, window.diapason.mode?.tune), a[3]);
+      console.log(beat, JSON.stringify(r));
+    }
   } else if (what === 'look') await look();
   else if (what === 'hands') for (const k of a.slice(1).length ? a.slice(1) : ['mouse', 'loose', 'touch', 'keys', 'pad', 'stick']) await byHand(k);
 } catch (e) {

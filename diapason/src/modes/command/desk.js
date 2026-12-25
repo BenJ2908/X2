@@ -28,9 +28,16 @@ const col = new THREE.Color();
 /** The board, the rails, the pipes. Faces +z. */
 function board(b) {
   b.box('walnut', { at: [0, -0.32, -0.02], size: [WIDE, 0.64, 0.036], bevel: 0.012, tint: 0xb98a62 });
-  for (const [x, y, w, h] of [[0, 0.312, WIDE + 0.008, 0.014], [0, -0.326, WIDE + 0.008, 0.014], [-WIDE / 2, -0.32, 0.014, 0.64], [WIDE / 2, -0.32, 0.014, 0.64]]) // prettier-ignore
+  for (const [x, y, w, h] of [
+    [0, 0.312, WIDE + 0.008, 0.014],
+    [0, -0.326, WIDE + 0.008, 0.014],
+    [-WIDE / 2, -0.32, 0.014, 0.64],
+    [WIDE / 2, -0.32, 0.014, 0.64],
+  ])
+    // prettier-ignore
     b.box('brass', { at: [x, y, -0.018], size: [w, h, 0.044], bevel: 0.004, gloss: 2, tint: 0xa8854c });
-  for (const sx of [-1, 1]) for (const sy of [-0.302, 0.292]) b.sphere('brass', { at: [sx * 0.302, sy - 0.006, -0.002], r: 0.006, seg: 8, rings: 4, sz: 0.5 });
+  for (const sx of [-1, 1])
+    for (const sy of [-0.302, 0.292]) b.sphere('brass', { at: [sx * 0.302, sy - 0.006, -0.002], r: 0.006, seg: 8, rings: 4, sz: 0.5 });
   for (let k = 0; k < 4; k++) {
     const x = cx(k);
     const top = LOW + MEASURES * STEP;
@@ -39,20 +46,75 @@ function board(b) {
       b.box('brass', { at: [x + s * 0.0345, LOW - 0.026, 0.001], size: [0.006, top - LOW + 0.052, 0.013], bevel: 0.002, gloss: 2, tint: 0x8a6a3a });
       for (let i = 0; i <= MEASURES; i++) {
         const l = i % 3 ? 0.007 : 0.013;
-        b.box('enamel', { at: [x + s * (0.041 + l / 2), LOW + i * STEP - 0.001, -0.0005], size: [l, i % 3 ? 0.0018 : 0.003, 0.002], tint: 0xf1e8d2, bevel: 0 });
+        b.box('enamel', {
+          at: [x + s * (0.041 + l / 2), LOW + i * STEP - 0.001, -0.0005],
+          size: [l, i % 3 ? 0.0018 : 0.003, 0.002],
+          tint: 0xf1e8d2,
+          bevel: 0,
+        });
       }
     }
     // each has its pipe, and the pipes are all one pipe
     b.cyl('brass', { at: [x, -0.296, 0.012], r: 0.0095, h: 0.03, seg: 10, gloss: 0.7 });
-    b.lathe('brass', { at: [x, -0.27, 0.012], profile: [[0.0095, 0], [0.0135, 0.002], [0.0135, 0.008], [0.0095, 0.01]], seg: 12 });
+    b.lathe('brass', {
+      at: [x, -0.27, 0.012],
+      profile: [
+        [0.0095, 0],
+        [0.0135, 0.002],
+        [0.0135, 0.008],
+        [0.0095, 0.01],
+      ],
+      seg: 12,
+    });
     // enamel button with a picture on it
-    b.lathe('enamel', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], tint: CAP[k], gloss: 0.7, profile: [[0.0315, 0], [0.0305, 0.004], [0.027, 0.0066], [0, 0.0068]], seg: 22 });
-    b.lathe('brass', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], profile: [[0.035, 0], [0.0345, 0.0035], [0.031, 0.0045]], seg: 22 });
+    b.lathe('enamel', {
+      at: [x, 0.258, -0.001],
+      rot: [HALF, 0, 0],
+      tint: CAP[k],
+      gloss: 0.7,
+      profile: [
+        [0.0315, 0],
+        [0.0305, 0.004],
+        [0.027, 0.0066],
+        [0, 0.0068],
+      ],
+      seg: 22,
+    });
+    b.lathe('brass', {
+      at: [x, 0.258, -0.001],
+      rot: [HALF, 0, 0],
+      profile: [
+        [0.035, 0],
+        [0.0345, 0.0035],
+        [0.031, 0.0045],
+      ],
+      seg: 22,
+    });
   }
-  b.tube('brass', { path: [[-0.27, -0.298, 0.012], [0.27, -0.298, 0.012]], r: 0.011, radial: 9, caps: true, gloss: 0.7 });
+  b.tube('brass', {
+    path: [
+      [-0.27, -0.298, 0.012],
+      [0.27, -0.298, 0.012],
+    ],
+    r: 0.011,
+    radial: 9,
+    caps: true,
+    gloss: 0.7,
+  });
   for (const s of [-1, 1]) b.sphere('brass', { at: [s * 0.27, -0.312, 0.012], r: 0.0145, seg: 10, rings: 6 });
   // the stand goes down behind and takes hold of the table
-  b.tube('brass', { path: [[0, -0.1, -0.03], [0, -0.24, -0.075], [0.05, -0.62, -0.13], [0.09, -0.9, -0.2]], r: 0.017, radial: 10, bend: 0.1, seg: 0.05 });
+  b.tube('brass', {
+    path: [
+      [0, -0.1, -0.03],
+      [0, -0.24, -0.075],
+      [0.05, -0.62, -0.13],
+      [0.09, -0.9, -0.2],
+    ],
+    r: 0.017,
+    radial: 10,
+    bend: 0.1,
+    seg: 0.05,
+  });
   b.box('brass', { at: [0, -0.16, -0.036], size: [0.12, 0.12, 0.02], bevel: 0.005 });
 }
 const saddle = (b) => {
@@ -105,7 +167,8 @@ export class Desk {
     this.over = -1;
     this.t = 0;
     for (let k = 0; k < 4; k++)
-      for (let i = 0; i < MEASURES; i++) this.pips.setMatrixAt(k * 12 + i, m4.makeScale(0.05, 0.0225, 0.005).setPosition(cx(k), LOW + (i + 0.5) * STEP, 0.0055));
+      for (let i = 0; i < MEASURES; i++)
+        this.pips.setMatrixAt(k * 12 + i, m4.makeScale(0.05, 0.0225, 0.005).setPosition(cx(k), LOW + (i + 0.5) * STEP, 0.0055));
     for (let i = 0; i < 48; i++) this.pips.setColorAt(i, col.setRGB(0, 0, 0));
     table.root.add(this.root);
   }
@@ -115,7 +178,10 @@ export class Desk {
     this.home.s = place.s;
     this.root.quaternion.copy(place.q);
     this.root.scale.setScalar(place.s);
-    this.home.down.set(0, -1, 0).applyQuaternion(place.q).multiplyScalar(place.s * 1.05);
+    this.home.down
+      .set(0, -1, 0)
+      .applyQuaternion(place.q)
+      .multiplyScalar(place.s * 1.05);
     v3.copy(place.p);
     this.table.root.localToWorld(v3);
     this.L.light(this.u, v3.x, v3.y, v3.z);
@@ -178,9 +244,25 @@ export class Desk {
       const c = col.set(CAP[k]);
       const f = 0.86 + this.warm[k] * 0.5;
       this.caps.setColorAt(k, c.multiplyScalar(f));
-      this.digits.set(k, _p.set(cx(k), y, (mine ? -0.002 : 0) + 0.0346), _a.set(0.0262 * s, 0, 0), _b.set(0, 0.0162 * s, 0), this.table.sheet.at[`n${wind[k]}`], 0.8);
+      this.digits.set(
+        k,
+        _p.set(cx(k), y, (mine ? -0.002 : 0) + 0.0346),
+        _a.set(0.0262 * s, 0, 0),
+        _b.set(0, 0.0162 * s, 0),
+        this.table.sheet.at[`n${wind[k]}`],
+        0.8,
+      );
       const lit = this.hint === k ? 0.85 + 0.35 * Math.sin(this.t * 7) : 0.62 + this.warm[k] * 0.25;
-      this.digits.set(4 + k, _p.set(cx(k), -0.237, 0.0014), _a.set(0.07, 0, 0), _b.set(0, 0.0192, 0), this.table.sheet.at[WORDS[k]], lit, lit * 0.96, lit * 0.85);
+      this.digits.set(
+        4 + k,
+        _p.set(cx(k), -0.237, 0.0014),
+        _a.set(0.07, 0, 0),
+        _b.set(0, 0.0192, 0),
+        this.table.sheet.at[WORDS[k]],
+        lit,
+        lit * 0.96,
+        lit * 0.85,
+      );
       this.digits.set(8 + k, _p.set(cx(k), 0.258, 0.0076), _a.set(0.0205, 0, 0), _b.set(0, 0.0205, 0), this.table.sheet.at[`icon${k}`], 0.72);
       this._column(k, dt);
       this.root.localToWorld(this.knob[k].set(cx(k), y, 0.03));
@@ -212,7 +294,6 @@ export class Desk {
 const _p = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
-export { USES };
 
 // ---- where everything goes on this shape of window ----------------------------------------------------------------------------------
 /**
@@ -230,14 +311,20 @@ export function frame(W, H) {
   const pos = new THREE.Vector3(...P0);
   const look = new THREE.Vector3(...T0);
   const f = look.clone().sub(pos).normalize();
-  const r = f.clone().cross(_p.set(0, 1, 0)).normalize();
+  const r = f
+    .clone()
+    .cross(_p.set(0, 1, 0))
+    .normalize();
   const u = r.clone().cross(f);
   const k = H / 2 / tan; // pixels to a metre, one metre off
   const w = upright ? Math.min(W * 0.9, H * 0.36) : Math.min(W * 0.272, H * 0.54);
   const mx = upright ? W / 2 : w / 2 + Math.max(18, W * 0.026);
   const my = upright ? H - w / 2 - H * 0.018 : H - w / 2 - Math.max(14, H * 0.045);
   const d = upright ? 1.7 : 1.2;
-  const dir = f.clone().addScaledVector(r, (mx - W / 2) / k).addScaledVector(u, (H / 2 - my) / k);
+  const dir = f
+    .clone()
+    .addScaledVector(r, (mx - W / 2) / k)
+    .addScaledVector(u, (H / 2 - my) / k);
   const p = pos.clone().addScaledVector(dir, d);
   // it faces you, and leans back a little like anything on a desk
   const z = f.clone().multiplyScalar(-0.75).addScaledVector(dir, -0.25).addScaledVector(u, 0.16).normalize();
@@ -246,5 +333,13 @@ export function frame(W, H) {
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
   const deg = (Math.atan(tan) * 360) / Math.PI;
   const mid = k / pos.length();
-  return { pos, look, fov: a < 1 ? deg / (1.25 - 0.25 * a) : deg, desk: { p, q, s: (w * d) / k / WIDE }, scale: clamp(330 / mid, 1.3, 1.9), upright, px: mid };
+  return {
+    pos,
+    look,
+    fov: a < 1 ? deg / (1.25 - 0.25 * a) : deg,
+    desk: { p, q, s: (w * d) / k / WIDE },
+    scale: clamp(330 / mid, 1.3, 1.9),
+    upright,
+    px: mid,
+  };
 }

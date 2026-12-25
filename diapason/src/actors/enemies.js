@@ -10,14 +10,25 @@
 //     alert       true: fights at once (the default, unless it has rounds, a nap or a chat). false: stands about at first
 //     hold        true, metres, or a mark (r on it): stays near there      cover   mark: the first thing it hides behind is there
 //     hp shield silent look who name team lamp clip         keep: true keeps the body if it is knocked out
-//     arrest      vergers tell you to stand still before they do anything else
+//     arrest      vergers tell you to stand still before they do anything else (event arrest { actor })
 //     drops       false: leaves nothing behind               onDown(e, hit)
+//     barks       { event: [lines] }: what this one says instead of the usual shouts, for people with a name. An event that is not
+//                 in it stays unsaid. Lines are texts or [who, text]
+//     duel        an officer who fights alone and yields (Captain Stroud in Watch 8):
+//                   S.spawn('duel', [['officer', 'stroud', { duel: true, look: 'stroud', who: 'stroud', name: 'Captain Stroud',
+//                     barks: { idle: T.stroud_hard_idle } }]]);
+//                   await S.clear('duel');              // or await S.event('yield')
+//                 She salutes first, uses cover, comes round your side every ten seconds or so, throws two flashes. idle is said now
+//                 and then, in order, each line once. She has 480 health (hp) and is never knocked out: at a quarter of it she lowers
+//                 the gun, says a yield line if there is one, stays standing where she is (S.clear and S.alive count her as done, nothing
+//                 can hurt her) and G.events emits yield { actor }. Pose her after that with actor.pose('sit', { loop: true })
 //   e.setTarget(actorOrPlayer | null)   fight that one     e.spot()  has seen the foe     e.retire()  leaves the fight
 //   e.state     arriving | unaware | curious | searching | fighting        e.aware 0..1
 //   G.events    noticed { actor, level }   spotted { actor, target }   calmed { actor }   takedown { actor }   alarm { actor, at }
-//               alarm-over   boss { actor, name, what, … }   silence on   clamped { actor }   shield-broken { actor }
+//               yield { actor }   arrest { actor }   alarm-over   boss { actor, name, what, … }   silence on   clamped { actor }   shield-broken { actor }
 import { Hush } from './brains/hush.js';
 import { Verger, Officer } from './brains/verger.js';
+import { DUEL, Duel } from './brains/duel.js';
 import { Muffler } from './brains/muffler.js';
 import { Stopper } from './brains/stopper.js';
 import { Tick } from './brains/tick.js';
@@ -230,6 +241,7 @@ export function spawnEnemy(G, kind, mark, o = {}) {
   if (!spec) throw new Error(`spawnEnemy: no kind "${kind}"`);
   const m = markOf(G, mark);
   if (!m) throw new Error(`spawnEnemy: ${kind} needs somewhere to stand`);
+  if (o.duel) return G.level.addActor(new Duel(G, kind, m, o, { ...spec, ...DUEL }));
   return G.level.addActor(new spec.brain(G, kind, m, o, spec));
 }
 

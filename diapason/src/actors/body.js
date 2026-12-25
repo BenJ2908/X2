@@ -237,6 +237,7 @@ export class Body {
     const armed = (this.armed = !!this.held.gun);
     const prop = this.held.prop && this.held.mesh ? this.held.def : null;
     this.propHand = prop ? (prop.left ? -1 : 1) : 0;
+    this.steady = prop?.level ? this.propHand : 0; // this hand must not tip what is in it
     this.free = armed ? -1 : this.propHand ? -this.propHand : 1;
     this._aimState(dt, a);
     const aim = this.aimW;
@@ -315,9 +316,8 @@ export class Body {
   _level(P, s) {
     const sway = this.gait.walk * 0.01 * Math.sin(this.gait.phase * 12.6);
     this.arms(P, s, 1, () => {
-      if (this.held.def.flat) this.hand(P, s, s * 0.13, 1.1 + sway, 0.3, { twist: -1.45, bend: -0.05, swing: 0.1 });
-      else this.hand(P, s, s * 0.19, 1.08 + sway, 0.27, { twist: 0.05, swing: 0.2 });
-      grip(P, s, this.held.def.flat ? 'open' : 'cup');
+      this.hand(P, s, s * 0.19, 1.08 + sway, 0.27, { twist: 0.05, swing: 0.2 });
+      grip(P, s, 'cup');
     });
   }
   /** Hands help the words along unless they have something better to do. */
@@ -351,6 +351,7 @@ export class Body {
   /**
    * Put a wrist at (x right, y up, f forward) in the body's space, metres for somebody 1.76 m tall
    * (scaled or abs: metres as they are). o: { twist, bend, tilt, swing, force }
+   * Heights are those of somebody standing, and sink with the body on a seat; abs ones stay where they are, like a desk.
    */
   hand(P, s, x, y, f, o = NONE) {
     if (s > 0 && this.armed && !o.force) return;
@@ -363,7 +364,8 @@ export class Body {
     const a = S.arm * 3;
     const c = I.chest * 9;
     const dx = x * k - J[a];
-    const dy = y * k - J[a + 1];
+    const sunk = o.abs ? 0 : (this.hipH - J[I.hips * 3 + 1]) * (this.seatW || 0);
+    const dy = y * k - sunk - J[a + 1];
     const dz = -f * k - J[a + 2];
     const n = this.limbs.len;
     P[C.outL + q] = ((R[c] * dx + R[c + 3] * dy + R[c + 6] * dz) * s) / n;

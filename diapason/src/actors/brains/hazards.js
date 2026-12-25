@@ -23,7 +23,17 @@ export function strike(G, t, o) {
   const z = t.pos.z - o.at.z;
   const d = Math.hypot(x, z) || 1;
   const dir = new THREE.Vector3(x / d, 0.15, z / d);
-  t.hurt({ dmg: o.dmg, dir, from: { x: o.at.x, y: o.at.y + 1, z: o.at.z }, at: t.center?.() || t.eye.clone(), kind: o.kind || 'blast', by: o.by, team: o.team, push: o.push || 0, part: 'body' });
+  t.hurt({
+    dmg: o.dmg,
+    dir,
+    from: { x: o.at.x, y: o.at.y + 1, z: o.at.z },
+    at: t.center?.() || t.eye.clone(),
+    kind: o.kind || 'blast',
+    by: o.by,
+    team: o.team,
+    push: o.push || 0,
+    part: 'body',
+  });
   if (!t.isPlayer) return;
   t.vel.x += (x / d) * (o.push || 0);
   t.vel.z += (z / d) * (o.push || 0);

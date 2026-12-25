@@ -1,6 +1,7 @@
 // Test level for src/modes/strike.js: the strike desk on its dais, a stage to stand it on and the real view down the Gap.
 //   node tools/play.mjs --mod ../../tools/strikeroom.js --sec 260 [--beat proving|alone|final|pipe|few|show|away] [--pick mute]
 //   node tools/shot.mjs --mod ../tools/strikeroom.js --out /tmp/x --cam front:0,2.1,-12.3,0,-0.3
+//   the beat 'empty' is the room with nothing going on: what every way of leaving the mode is compared with
 //   the beat 'show' stages one ending by itself: globalThis.kind = 'strike' | 'mute' | 'turn', globalThis.from = 0..1 to begin half way
 //   ?room=bridge on the module path builds the whole bridge instead of the small stage.
 import { buildBridge } from '../src/gfx/decks/front/bridge.js';
@@ -64,6 +65,7 @@ export default {
     { id: 'few', at: 'start', run: (S) => work(S, { final: true, cards: 2 }) },
     { id: 'show', at: 'start', run: (S) => show(S, globalThis.kind || where.get('kind') || 'strike') },
     { id: 'away', at: 'start', run: away },
+    { id: 'empty', at: 'start', run: (S) => S.wait(600) },
   ],
   /** The desk by itself, for photographs: window.at(key 0..1, glass, stop, lever, door, cards, jam, turn). */
   async lab(G, L) {

@@ -140,8 +140,9 @@ STYLES.choir = {
 
 // ---- one horn ---------------------------------------------------------------------------------------------------------------------
 const FLARE = (t) => 0.13 + 0.87 * t ** 2.7;
-/** How finely a horn of mouth radius r is cut: segments round, then where along its length the rings are, outside and inside. */
-function cut(b, r, full) {
+/** How finely a horn of mouth radius r is cut: segments round, then where along its length the rings are, outside and inside. half: which half of
+ * its outside to build, or undefined for all of it (the big ones always have all of it). */
+function cut(b, r, half) {
   const k = b.detail ? 1 : 0.75;
   const [seg, out, ins] =
     r < 0.07
@@ -153,14 +154,15 @@ function cut(b, r, full) {
           : r < 1.2
             ? [19, [0, 0.45, 0.7, 0.87, 1], [1, 0.9, 0.74, 0.5, 0]]
             : [28, [0, 0.35, 0.6, 0.76, 0.89, 1], [1, 0.92, 0.8, 0.64, 0.42, 0]];
-  return { seg: Math.max(6, Math.round(seg * k)), out, ins, arc: full || r > 1.2 ? undefined : [Math.PI / 2, Math.PI * 1.5] };
+  return { seg: Math.max(6, Math.round(seg * k)), out, ins, arc: half === undefined || r > 1.2 ? undefined : [half, half + Math.PI] };
 }
-/** Both. One resonator, its mouth at the origin facing +z. o: r (0.5: radius of the mouth), len (1.35 r), kind ('cream' | 'brass'), full (true: the
- * underside is there too), neck (true: a pipe that bends down behind it; how far, in metres) */
+/** Both. One resonator, its mouth at the origin facing +z. o: r (0.5: radius of the mouth), len (1.35 r), kind ('cream' | 'brass'), half (build only
+ * one half of the outside, which saves a third: the angle in the plane of the mouth of the side people can see, 0 = +x, 1.57 = up; default all of
+ * it), neck (true: a pipe that bends down behind it; how far, in metres) */
 export function horn(b, o = {}) {
   const r = o.r || 0.5;
   const D = o.len || r * 1.35;
-  const c = cut(b, r, o.full !== false);
+  const c = cut(b, r, o.half);
   const brass = o.kind === 'brass';
   const t = r < 0.2 ? 0.006 : 0.02 * Math.sqrt(r);
   const rot = [Math.PI / 2, 0, 0];
@@ -245,7 +247,8 @@ export const ranksSize = (rows = RANKS) => ({ depth: rows.reduce((s, q) => s + q
  * A stand of horns: walnut steps going up and back, eight rows from finger size to 2.9 m across. at = floor in the middle of its front edge,
  * facing +z.
  * o: len (8.4), rows (RANKS, or a few of them: RANKS.slice(0, 5) is 3.3 m deep and 2 m high), turn (0.4: radians they all look aside, toward
- * whoever comes in), lamps (3.2 between footlights; 0 none), power (7), brass (0.16: share of brass ones), seed, hush (0: share left out)
+ * whoever comes in; under 0.15 their outsides are built all round, which costs more), lamps (3.2 between footlights; 0 none), power (7), brass
+ * (0.16: share of brass ones), seed, hush (0: share left out)
  * Returns the throats [x, y, z, nx, ny, nz, r] in the world: keep them for ChoirTone.
  */
 export function choirTiers(b, o = {}) {
@@ -285,19 +288,24 @@ export function choirTiers(b, o = {}) {
         const yy = y + r * (q.r < 0.2 ? 1.02 : 1.12);
         const tilt = Math.atan2(yy - 1.7, -zz + 2.9); // each one looks at your face
         const yaw = turn + (v - 0.5) * 0.22;
+        // whoever comes in sees only mouths; the outside is seen from the other end, looking back, so that half of it is built
+        const half = Math.abs(turn) < 0.15 ? undefined : Math.atan2(1.7 - yy, turn > 0 ? -5 : 5);
         b.at({ x, y: yy, z: zz, ry: yaw, rx: tilt }, () =>
-          horn(b, { r, kind: (u * 7.1) % 1 < (o.brass ?? 0.16) ? 'brass' : 'cream', full: false, neck: q.r >= 0.3 ? yy - y + 0.1 : 0 }),
+          horn(b, { r, kind: (u * 7.1) % 1 < (o.brass ?? 0.16) ? 'brass' : 'cream', half, neck: q.r >= 0.3 ? yy - y + 0.1 : 0 }),
         );
-        if (q.r >= 0.3)
+        if (q.r >= 0.3) {
+          // its stand is upright and the horn is not: it holds the narrow part, and ends just under it whatever the tilt
+          const top = r * (0.765 + 0.55 * tilt);
           b.at({ x, y, z: zz, ry: yaw }, () =>
             b.lathe('iron', {
-              at: [0, 0, -D * 0.45],
+              at: [0, 0, -D * 0.6],
               tint: 'ink',
               seg: q.r > 0.5 ? 8 : 6,
               crease: 0.5,
-              profile: pairs([r * 0.4, 0, r * 0.1, r * 0.18, r * 0.08, r * 0.62, r * 0.2, r * 0.78]),
+              profile: pairs([r * 0.4, 0, r * 0.1, r * 0.18, r * 0.08, top - r * 0.14, r * 0.14, top]),
             }),
           );
+        }
         // the throat, for the light that runs through them
         const c = Math.cos(tilt);
         const n3 = [Math.sin(yaw) * c, -Math.sin(tilt), Math.cos(yaw) * c];

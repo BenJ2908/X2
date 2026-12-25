@@ -110,13 +110,22 @@ function strings(b, L, s) {
     cones.push({ at: [x, H - 0.4, z], r: r * 1.3 + 0.1, r2: 1.5 + r, h: 15, k: 0.13, color: 0xffe0b0 });
   }
   W.haze(b, L, cones);
-  if (s > 0) stand(b, { at: [6, 0, 15.8], ry: Math.PI / 2 });
-  else {
+  if (s > 0) {
+    stand(b, { at: [6, 0, 15.8], ry: Math.PI / 2 });
+    lowBar(b, [5.3, 0, 15.8], 2.1);
+  } else {
     stand(b, { at: [6, 0, -16], ry: Math.PI / 2 });
+    lowBar(b, [5.3, 0, -16], 2.1);
     // Seven is tuned from a pulpit on the five
     W.platform(b, { at: [-4.95, 5, -7], size: [0.6, 2.4], rails: 'ns' });
     stand(b, { at: [-5.5, 5, -7], ry: -Math.PI / 2 });
+    lowBar(b, [-4.68, 5, -7], 2.4);
   }
+}
+/** Where the rail is left open so that a string can be got at: a bar at the knee, and nobody walks over it by accident. */
+function lowBar(b, [x, y, z], w) {
+  W.guard(b, [[x, z - w / 2], [x, z + w / 2]], y, { infill: 'none', h: 0.56, pitch: w, balls: false }); // prettier-ignore
+  b.wall({ at: [x, y, z], size: [0.08, 1.15, w], see: true, shot: false, noNav: true });
 }
 
 /** The light ones, Eight and Ten to Twelve: nobody can see the lay of a cable as thin as that from the rail. */

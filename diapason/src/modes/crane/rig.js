@@ -342,7 +342,7 @@ export class Crane {
     const { fx, audio } = this.G;
     const big = this.load.kind === 'crate' ? 0.6 : 1;
     for (const s of [-1, 1]) fx?.sparks?.({ x: at.x + s * 2 * big, y: at.y + 0.4, z: at.z }, { x: s * 0.6, y: 0.8, z: 0.3 }, 14);
-    fx?.ring?.({ x: at.x, y: at.y + 0.08, z: at.z }, { r: 9 * big, life: 0.7, color: 0xffd9a0 });
+    fx?.ring?.({ x: at.x, y: at.y + 0.08, z: at.z }, { r: 9 * big, life: 0.7, color: 0xffd9a0, normal: UP }); // with a normal: flat, no glass ball round it
     fx?.quake?.(big);
     fx?.decal?.('crack', at, { x: 0, y: 1, z: 0 }, 7 * big);
     fx?.debris?.({ x: at.x, y: at.y + 0.8, z: at.z }, { n: 14, mat: 'enamel', size: 0.22, speed: 9, spread: 1.2 });

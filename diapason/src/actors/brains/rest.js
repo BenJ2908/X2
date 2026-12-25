@@ -2,15 +2,17 @@
 // only the five wax seals matter (chest, both shoulders, belly, back). Every so often it opens its arms and lets go of a
 // silence that fills the room: be behind something when that arrives.
 //
-// Level authors: G.events 'boss' { actor, name:'rest', what, seals } with what = start | seal | hush | kneel | last | down
+// Level authors: G.events 'boss' { actor, name:'rest', what, seals } with what =
+//   start | seal | hush | sheltered | kneel | last | down
 // opts: sealHp, hold (keep it near a place), helpers:[marks] + calls:true for ticks after the second and fourth seal
 import * as THREE from 'three';
 import { Enemy } from './enemy.js';
 import { rnd, until } from './job.js';
 import { clamp, angleDelta } from '../../core/util.js';
 import { COLD } from './tells.js';
+import { spill } from './loot.js';
 import { shell, shockwave, strike, floorAt, each } from './hazards.js';
-import { wide } from './squad.js';
+import { disband, wide } from './squad.js';
 
 const _q = new THREE.Vector3();
 const _p = new THREE.Vector3();
@@ -21,6 +23,7 @@ export class Rest extends Enemy {
     this.sealHp = this.o.sealHp ?? this.spec.sealHp;
     this.seals = [1, 1, 1, 1, 1].map(() => this.sealHp);
     this.maxHp = this.hp = this.sealHp * 5;
+    this.band = []; // the ticks it let go
     this.hushAt = rnd(9, 12);
     this.throwAt = rnd(3, 5);
     this.sweepAt = 0;
@@ -69,6 +72,7 @@ export class Rest extends Enemy {
     this.G.freeze?.(0.07);
     this.G.fx?.burst?.('wax', hit.at || this.center(), { r: 1.2, dir: hit.dir });
     this.tell('seal', { seal: i });
+    if (this.left === 3 || this.left === 1) spill(this.G, this, ['tea', 'ammo']);
     if (this.hp > 0) this.job.start('kneel', this.kneel());
   }
 
@@ -138,7 +142,8 @@ export class Rest extends Enemy {
     this.G.fx?.burst?.('stamp', at, { r: 3.4 });
     this.G.player.shake(clamp(1.1 - this.dist / 24));
     each(this.G, this.team, this, (f) => {
-      if (Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 2.8 + (f.radius || 0.3)) strike(this.G, f, { at: this.pos, dmg: 46, push: 9, up: 3.5, by: this, team: this.team });
+      if (Math.hypot(f.pos.x - at.x, f.pos.z - at.z) < 2.8 + (f.radius || 0.3))
+        strike(this.G, f, { at: this.pos, dmg: 46, push: 9, up: 3.5, by: this, team: this.team });
     });
     shockwave(M, { at, r0: 2.8, speed: 10, max: 14, dmg: 20, push: 6, up: 3, high: 0.8, color: this.color, by: this, team: this.team, kind: 'rest' });
     M.note?.('slam', this);
@@ -166,7 +171,8 @@ export class Rest extends Enemy {
       const d = this.distTo(f.pos);
       const off = Math.abs(angleDelta(this.yaw, Math.atan2(this.pos.x - f.pos.x, this.pos.z - f.pos.z)));
       // it goes over anyone lying low
-      if (d < 4.7 && off < 1.7 && f.pos.y + (f.height || 1.7) > this.pos.y + 1.25) strike(this.G, f, { at: this.pos, dmg: 30, push: 10, up: 2, by: this, team: this.team });
+      if (d < 4.7 && off < 1.7 && f.pos.y + (f.height || 1.7) > this.pos.y + 1.25)
+        strike(this.G, f, { at: this.pos, dmg: 30, push: 10, up: 2, by: this, team: this.team });
     });
     M.note?.('sweep', this);
     yield 0.95;
@@ -261,13 +267,14 @@ export class Rest extends Enemy {
     const marks = this.o.helpers || [];
     for (let i = 0; i < 3; i++) {
       const n = marks.length ? marks[i % marks.length] : this.L.nav?.random(this.pos, 9);
-      if (n) this.G.spawnEnemy('tick', typeof n === 'string' ? n : { x: n.x, y: n.y, z: n.z, yaw: 0 }, { group: this.group });
+      if (n) this.band.push(this.G.spawnEnemy('tick', typeof n === 'string' ? n : { x: n.x, y: n.y, z: n.z, yaw: 0 }, { group: this.group }));
     }
   }
   onDown(hit) {
     super.onDown(hit);
     this.body.setPose?.('collapse');
     this.G.hud?.boss?.(null);
+    disband(this.band);
     this.tell('down');
   }
 }

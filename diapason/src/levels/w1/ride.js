@@ -10,43 +10,55 @@ const FAR = -34; // how far up the line the Yoke waits before it comes in
 const CRUISE = 0.0125; // of the whole way, each second
 const IN = 13; // seconds from the last hoop to the doors
 
-/** Light of a lamp going by outside, thrown through the windows onto the floor of the car: the glass is drawn a second time, pressed flat. */
+/**
+ * Light of a lamp going by outside, thrown through the windows: patches that run over the floor, the seats and their backs. Laid
+ * over what is there already (it makes it so many times brighter), so carpet stays carpet and leather stays leather.
+ */
 class Thrown {
   constructor(L) {
-    const [hw, hl] = [TRAM.w / 2 - 0.05, TRAM.len / 2];
+    const x = TRAM.w / 2 - 0.1;
+    const [seat, l] = [x - 0.57, TRAM.len / 2 - 0.35];
     const p = [];
-    const pane = (x, a, c) => p.push(x, TRAM.sill, a, x, TRAM.sill, c, x, TRAM.head, c, x, TRAM.sill, a, x, TRAM.head, c, x, TRAM.head, a);
-    const post = 0.09;
-    const n = 7;
-    for (const x of [-hw, hw])
-      for (let i = 0; i < n; i++) pane(x, -hl + 0.8 + ((hl * 2 - 1.6) * i) / n + post, -hl + 0.8 + ((hl * 2 - 1.6) * (i + 1)) / n - post);
+    const n = [];
+    const quad = (a, b, c, d, m) => [a, b, c, a, c, d].forEach((v) => (p.push(...v), n.push(...m)));
+    quad([-seat, 0.024, l], [seat, 0.024, l], [seat, 0.024, -l], [-seat, 0.024, -l], [0, 1, 0]);
+    for (const e of [-1, 1])
+      for (const [z0, z1] of e < 0 ? [[-l + 0.4, l - 0.4]] : [[-l + 0.4, -0.95], [0.95, l - 0.4]]) { // prettier-ignore
+        quad([e * seat, 0.51, z0], [e * seat, 0.51, z1], [e * x, 0.51, z1], [e * x, 0.51, z0], [0, 1, 0]);
+        quad([e * (x - 0.09), 0.5, z0], [e * (x - 0.09), 0.5, z1], [e * (x - 0.05), 0.92, z1], [e * (x - 0.05), 0.92, z0], [-e, 0, 0]);
+      }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    this.u = { uFrom: { value: new THREE.Vector3() }, uCol: { value: new THREE.Color() }, uBox: { value: new THREE.Vector2(hw - 0.09, hl - 0.12) }, uSide: { value: 1 } };
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+    this.u = { uFrom: { value: new THREE.Vector3(4, 3, 0) }, uCol: { value: new THREE.Color() } };
     const m = new THREE.ShaderMaterial({
       name: 'thrown light',
       uniforms: this.u,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.DstColorFactor,
+      blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
       vertexShader: `
-        uniform vec3 uFrom; uniform float uSide; varying vec2 vAt; varying float vK;
-        void main() {
-          // from the lamp, through this corner of the glass, to the floor
-          vec3 p = position;
-          float t = (uFrom.y - 0.022) / max(0.05, uFrom.y - p.y);
-          vec3 q = uFrom + (p - uFrom) * t;
-          vAt = q.xz;
-          vK = step(0.0, p.x * uSide);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(q.x, 0.022, q.z, 1.0);
-        }`,
+        varying vec3 vP; varying vec3 vN;
+        void main() { vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
-        uniform vec3 uFrom; uniform vec3 uCol; uniform vec2 uBox; varying vec2 vAt; varying float vK;
+        uniform vec3 uFrom; uniform vec3 uCol; varying vec3 vP; varying vec3 vN;
         void main() {
-          vec2 e = smoothstep(vec2(0.0), vec2(0.05), uBox - abs(vAt));
-          float d = length(vAt - uFrom.xz);
-          gl_FragColor = vec4(uCol * vK * e.x * e.y / (1.0 + d * d * 0.05), 1.0);
+          vec3 d = uFrom - vP;
+          float t = (sign(uFrom.x) * ${(x + 0.05).toFixed(3)} - vP.x) / d.x;
+          vec3 q = vP + d * t; // where the light came through the side of the car
+          float soft = 0.02 + 0.07 * length(q - vP);
+          float y = smoothstep(${TRAM.sill.toFixed(2)}, ${TRAM.sill.toFixed(2)} + soft, q.y) * (1.0 - smoothstep(${TRAM.head.toFixed(2)} - soft, ${TRAM.head.toFixed(2)}, q.y));
+          float w = ${((TRAM.len - 1.6) / 7).toFixed(4)};
+          float k = abs(fract((q.z + ${(TRAM.len / 2 - 0.8).toFixed(2)}) / w) - 0.5) * w; // from the middle of the pane
+          float z = 1.0 - smoothstep(w * 0.5 - 0.09 - soft, w * 0.5 - 0.05 + soft * 0.4, k);
+          z *= 1.0 - smoothstep(${(TRAM.len / 2 - 1).toFixed(2)}, ${(TRAM.len / 2 - 0.7).toFixed(2)}, abs(q.z));
+          float face = max(0.0, dot(normalize(d), vN));
+          gl_FragColor = vec4(uCol * y * z * face / (1.0 + dot(d, d) * 0.035), 1.0);
         }`,
     });
     this.root = new THREE.Mesh(g, m);
@@ -55,12 +67,11 @@ class Thrown {
     this.root.renderOrder = 3;
     L.add(this);
   }
-  /** k: how strong. x, z: where the lamp is, from the middle of the car. */
+  /** k: how strong. x, y, z: where the lamp is, from the middle of the car's floor. */
   put(x, y, z, k) {
     this.root.visible = k > 0.004;
     this.u.uFrom.value.set(x, y, z);
-    this.u.uSide.value = Math.sign(x);
-    this.u.uCol.value.setRGB(1.0 * k, 0.72 * k, 0.4 * k);
+    this.u.uCol.value.setRGB(1.0 * k, 0.7 * k, 0.4 * k);
   }
   dispose() {
     this.root.geometry.dispose();
@@ -182,7 +193,7 @@ export class Ride {
       this.pass = null;
       return this.thrown.put(1, 3, 0, 0);
     }
-    this.thrown.put(s.x, 3.6, z, 2.2 * k);
+    this.thrown.put(s.x, 3.3, z, 7 * k);
     if (!s.lamp || s.lamp.life <= 0) s.lamp = this.L.flash(TX + s.x, F + 2.1, TZ + z, 0xffcf90, 0, 11, 0.12);
     s.lamp.l.position.set(TX + s.x * 0.72, F + 1.9, TZ + z);
     s.lamp.power = 26 * k;

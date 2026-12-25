@@ -64,7 +64,18 @@ export const drum = () =>
       b.at({ x: Math.sin(a) * 1.147, y: 0.0126, z: Math.cos(a) * 1.147, ry: a }, () => b.quad('enamel', { tint: 'ink', p: [[-0.0021, 0, l / 2], [0.0021, 0, l / 2], [0.0021, 0, -l / 2], [-0.0021, 0, -l / 2]], nu: 1, nv: 1 })); // prettier-ignore
     }
     // somebody has let a ring into it for the tea, just where the tea always is
-    b.lathe('brass', { at: [0.775, 0.008, 0.85], profile: [[0.066, 0], [0.066, 0.012], [0.06, 0.017], [0.05, 0.016], [0.047, 0.006]], seg: 24, gloss: 0.7 });
+    b.lathe('brass', {
+      at: [0.775, 0.008, 0.85],
+      profile: [
+        [0.066, 0],
+        [0.066, 0.012],
+        [0.06, 0.017],
+        [0.05, 0.016],
+        [0.047, 0.006],
+      ],
+      seg: 24,
+      gloss: 0.7,
+    });
     for (let i = 0; i < 12; i++) {
       const a = ((i + 0.5) / 12) * TAU;
       b.sphere('brass', { at: [Math.sin(a) * 1.147, 0.008, Math.cos(a) * 1.147], r: 0.0085, seg: 8, rings: 4, sy: 0.6, gloss: 0.6 });
@@ -145,25 +156,69 @@ export const station = () =>
         const roof = rng.pick(ROOFS);
         b.box('enamel', { at: [x, TOP - 0.001, -y], size: [w, h + 0.001, l], tint, gloss: 1.5, bevel: 0.0012, skip: 'y-' });
         if (kind === 3) {
-          b.lathe('brass', { at: [x, TOP + h - 0.001, -y], profile: [[0.0125, 0], [0.0105, 0.006], [0.004, 0.013], [0.0015, 0.024], [0, 0.026]], seg: 8 });
-        } else if (kind === 2) b.box('enamel', { at: [x, TOP + h - 0.001, -y], size: [w * 0.8, 0.004, l * 0.8], tint: roof, bevel: 0.001, skip: 'y-' });
+          b.lathe('brass', {
+            at: [x, TOP + h - 0.001, -y],
+            profile: [
+              [0.0125, 0],
+              [0.0105, 0.006],
+              [0.004, 0.013],
+              [0.0015, 0.024],
+              [0, 0.026],
+            ],
+            seg: 8,
+          });
+        } else if (kind === 2)
+          b.box('enamel', { at: [x, TOP + h - 0.001, -y], size: [w * 0.8, 0.004, l * 0.8], tint: roof, bevel: 0.001, skip: 'y-' });
         else {
           // a pitched roof
           const [a, c, z] = [w / 2 + 0.001, l / 2 + 0.001, TOP + h - 0.0005];
           const r = 0.008;
-          b.quad('enamel', { tint: roof, gloss: 1.4, p: [[x - a, z, -y + c], [x + a, z, -y + c], [x + a, z + r, -y], [x - a, z + r, -y]], nu: 1, nv: 1 });
-          b.quad('enamel', { tint: roof, gloss: 1.4, p: [[x + a, z, -y - c], [x - a, z, -y - c], [x - a, z + r, -y], [x + a, z + r, -y]], nu: 1, nv: 1 });
+          b.quad('enamel', {
+            tint: roof,
+            gloss: 1.4,
+            p: [
+              [x - a, z, -y + c],
+              [x + a, z, -y + c],
+              [x + a, z + r, -y],
+              [x - a, z + r, -y],
+            ],
+            nu: 1,
+            nv: 1,
+          });
+          b.quad('enamel', {
+            tint: roof,
+            gloss: 1.4,
+            p: [
+              [x + a, z, -y - c],
+              [x - a, z, -y - c],
+              [x - a, z + r, -y],
+              [x + a, z + r, -y],
+            ],
+            nu: 1,
+            nv: 1,
+          });
         }
       }
     });
     // rows of lamp collars, one street of them to each district
     for (const d of DISTRICTS) {
       b.box('brass', { at: [d.x + d.side * OUT, TOP - 0.001, -d.y], size: [0.02, 0.0035, 0.168], bevel: 0.0012, skip: 'y-', gloss: 0.8 });
-      for (let i = 0; i < 3; i++) b.cyl('brass', { at: [d.x + d.side * OUT, TOP, -(d.y + (i - 1) * 0.055)], r: 0.0165, h: 0.006, seg: 12, bevel: 0.0015 });
+      for (let i = 0; i < 3; i++)
+        b.cyl('brass', { at: [d.x + d.side * OUT, TOP, -(d.y + (i - 1) * 0.055)], r: 0.0165, h: 0.006, seg: 12, bevel: 0.0015 });
     }
     // sockets for the guns
     for (const g of BATTERIES) {
-      b.lathe('brass', { at: [g.x, 0, -g.y], profile: [[0.061, 0], [0.058, 0.01], [0.044, 0.015], [0.03, 0.016]], seg: 22, gloss: 0.8 });
+      b.lathe('brass', {
+        at: [g.x, 0, -g.y],
+        profile: [
+          [0.061, 0],
+          [0.058, 0.01],
+          [0.044, 0.015],
+          [0.03, 0.016],
+        ],
+        seg: 22,
+        gloss: 0.8,
+      });
       if (g.side) b.box('brass', { at: [g.x - g.side * 0.05, 0.001, -g.y], size: [0.06, 0.011, 0.034], bevel: 0.002, skip: 'y-' });
       for (let i = 0; i < 3; i++) {
         const [x, y] = gunLamp(g, i);
@@ -172,11 +227,42 @@ export const station = () =>
     }
     // Three rides on a bridge between the tines
     b.box('walnut', { at: [0, 0.002, -BATTERIES[2].y], size: [TX * 2 - W * 2 + 0.02, 0.012, 0.05], bevel: 0.003, skip: 'y-' });
-    for (const s of [-1, 1]) b.box('brass', { at: [0, 0.004, -BATTERIES[2].y + s * 0.027], size: [TX * 2 - W * 2 + 0.02, 0.013, 0.006], bevel: 0.0015, skip: 'y-' });
+    for (const s of [-1, 1])
+      b.box('brass', { at: [0, 0.004, -BATTERIES[2].y + s * 0.027], size: [TX * 2 - W * 2 + 0.02, 0.013, 0.006], bevel: 0.0015, skip: 'y-' });
     // the Yoke: everybody you know
-    b.lathe('enamel', { at: [YOKE.x, TOP - 0.002, -YOKE.y], tint: 'cream', gloss: 0.8, profile: [[0.052, 0], [0.05, 0.012], [0.04, 0.03], [0.022, 0.041], [0, 0.044]], seg: 26, crease: 1.2 });
-    b.lathe('brass', { at: [YOKE.x, TOP - 0.002, -YOKE.y], profile: [[0.058, 0], [0.057, 0.007], [0.05, 0.009]], seg: 26 });
-    b.lathe('brass', { at: [YOKE.x, TOP + 0.04, -YOKE.y], profile: [[0.012, 0], [0.007, 0.006], [0.004, 0.02], [0, 0.024]], seg: 10 });
+    b.lathe('enamel', {
+      at: [YOKE.x, TOP - 0.002, -YOKE.y],
+      tint: 'cream',
+      gloss: 0.8,
+      profile: [
+        [0.052, 0],
+        [0.05, 0.012],
+        [0.04, 0.03],
+        [0.022, 0.041],
+        [0, 0.044],
+      ],
+      seg: 26,
+      crease: 1.2,
+    });
+    b.lathe('brass', {
+      at: [YOKE.x, TOP - 0.002, -YOKE.y],
+      profile: [
+        [0.058, 0],
+        [0.057, 0.007],
+        [0.05, 0.009],
+      ],
+      seg: 26,
+    });
+    b.lathe('brass', {
+      at: [YOKE.x, TOP + 0.04, -YOKE.y],
+      profile: [
+        [0.012, 0],
+        [0.007, 0.006],
+        [0.004, 0.02],
+        [0, 0.024],
+      ],
+      seg: 10,
+    });
   });
 /** Where lamp i of a gun stands: behind it, on the side away from its arc. */
 export function gunLamp(g, i) {
@@ -191,10 +277,42 @@ export function yokeLamp(i, n) {
 
 export const gun = () =>
   model((b) => {
-    b.lathe('enamel', { tint: 0xa8432f, gloss: 0.8, profile: [[0.041, 0.012], [0.041, 0.02], [0.036, 0.034], [0.026, 0.041], [0, 0.042]], seg: 22, crease: 1.2 });
-    b.lathe('brass', { profile: [[0.044, 0.012], [0.044, 0.018], [0.041, 0.021]], seg: 22 });
+    b.lathe('enamel', {
+      tint: 0xa8432f,
+      gloss: 0.8,
+      profile: [
+        [0.041, 0.012],
+        [0.041, 0.02],
+        [0.036, 0.034],
+        [0.026, 0.041],
+        [0, 0.042],
+      ],
+      seg: 22,
+      crease: 1.2,
+    });
+    b.lathe('brass', {
+      profile: [
+        [0.044, 0.012],
+        [0.044, 0.018],
+        [0.041, 0.021],
+      ],
+      seg: 22,
+    });
     for (const s of [-1, 1]) {
-      b.lathe('brass', { at: [s * 0.0125, 0.027, -0.026], rot: [-HALF, 0, 0], profile: [[0.0085, 0], [0.0072, 0.02], [0.0062, 0.058], [0.0088, 0.06], [0.0088, 0.07], [0.0045, 0.071]], seg: 10, gloss: 0.7 });
+      b.lathe('brass', {
+        at: [s * 0.0125, 0.027, -0.026],
+        rot: [-HALF, 0, 0],
+        profile: [
+          [0.0085, 0],
+          [0.0072, 0.02],
+          [0.0062, 0.058],
+          [0.0088, 0.06],
+          [0.0088, 0.07],
+          [0.0045, 0.071],
+        ],
+        seg: 10,
+        gloss: 0.7,
+      });
     }
     b.box('brass', { at: [0, 0.018, -0.042], size: [0.036, 0.018, 0.012], bevel: 0.002 });
   });
@@ -206,13 +324,22 @@ export const slat = () =>
     b.cyl('brass', { at: [0, -0.002, 0], r: 0.0045, h: 0.006, seg: 7 });
   });
 /** A lit thing of any size: a unit dome and a unit box. Colour and brightness come with each copy. */
-export const dome = () => model((b) => b.sphere('glowing', { at: [0, -1, 0], r: 1, from: 0, to: HALF, sy: 0.85, seg: 12, rings: 5, tint: 0xffffff, power: 4 }));
+export const dome = () =>
+  model((b) => b.sphere('glowing', { at: [0, -1, 0], r: 1, from: 0, to: HALF, sy: 0.85, seg: 12, rings: 5, tint: 0xffffff, power: 4 }));
 export const pane = () => model((b) => b.box('glowing', { at: [0, -0.5, 0], size: [1, 1, 1], tint: 0xffffff, power: 4, bevel: 0 }));
 
 // ---- ships --------------------------------------------------------------------------------------------------
 const FELT = 0x3a3f78;
 const pin = (b, h, r = 0.012) => {
-  b.lathe('brass', { profile: [[r, 0], [r * 0.92, 0.003], [r * 0.24, 0.006], [r * 0.2, h]], seg: 10 });
+  b.lathe('brass', {
+    profile: [
+      [r, 0],
+      [r * 0.92, 0.003],
+      [r * 0.24, 0.006],
+      [r * 0.2, h],
+    ],
+    seg: 10,
+  });
 };
 /** Each is one enamel counter on a pin, nose along -z. */
 export const SHIP_MODELS = {
@@ -221,8 +348,16 @@ export const SHIP_MODELS = {
     pin(b, 0.03, 0.0105);
     b.at({ y: 0.032 }, () => {
       for (const s of [-1, 1]) {
-        const w = [[0.003 * s, -0.017], [0.034 * s, 0.008], [0.03 * s, 0.021], [0.013 * s, 0.012], [0.003 * s, 0.016]];
-        b.at({ rz: s * 0.22, rx: HALF }, () => b.extrude('enamel', { shape: s > 0 ? w : w.reverse(), d: 0.0045, center: true, bevel: 0.0012, tint: 0xcfe0ff, gloss: 0.7 }));
+        const w = [
+          [0.003 * s, -0.017],
+          [0.034 * s, 0.008],
+          [0.03 * s, 0.021],
+          [0.013 * s, 0.012],
+          [0.003 * s, 0.016],
+        ];
+        b.at({ rz: s * 0.22, rx: HALF }, () =>
+          b.extrude('enamel', { shape: s > 0 ? w : w.reverse(), d: 0.0045, center: true, bevel: 0.0012, tint: 0xcfe0ff, gloss: 0.7 }),
+        );
       }
       b.sphere('felt', { at: [0, -0.007, 0], r: 0.007, sy: 1, seg: 8, rings: 5, tint: FELT });
       b.sphere('glowing', { at: [0, -0.005, -0.012], r: 0.005, seg: 7, rings: 4, tint: 0x7ff0e0, power: 5 });
@@ -232,9 +367,36 @@ export const SHIP_MODELS = {
   bombers: (b) => {
     pin(b, 0.03, 0.014);
     b.at({ y: 0.04 }, () => {
-      b.lathe('enamel', { rot: [-HALF, 0, 0], at: [0, 0, 0.034], tint: 0xd84f38, gloss: 0.7, profile: [[0.0, 0], [0.009, 0.002], [0.016, 0.02], [0.0205, 0.042], [0.0185, 0.058], [0.009, 0.068], [0, 0.07]], seg: 14, crease: 1.4 });
-      b.lathe('brass', { rot: [-HALF, 0, 0], at: [0, 0, 0.004], profile: [[0.0195, 0], [0.0215, 0.002], [0.0215, 0.007], [0.0205, 0.009]], seg: 14 });
-      for (const s of [-1, 1]) b.box('enamel', { at: [s * 0.019, -0.002, 0.026], rot: [0, s * 0.35, 0], size: [0.022, 0.004, 0.016], tint: 0x7a2418, bevel: 0.001 });
+      b.lathe('enamel', {
+        rot: [-HALF, 0, 0],
+        at: [0, 0, 0.034],
+        tint: 0xd84f38,
+        gloss: 0.7,
+        profile: [
+          [0.0, 0],
+          [0.009, 0.002],
+          [0.016, 0.02],
+          [0.0205, 0.042],
+          [0.0185, 0.058],
+          [0.009, 0.068],
+          [0, 0.07],
+        ],
+        seg: 14,
+        crease: 1.4,
+      });
+      b.lathe('brass', {
+        rot: [-HALF, 0, 0],
+        at: [0, 0, 0.004],
+        profile: [
+          [0.0195, 0],
+          [0.0215, 0.002],
+          [0.0215, 0.007],
+          [0.0205, 0.009],
+        ],
+        seg: 14,
+      });
+      for (const s of [-1, 1])
+        b.box('enamel', { at: [s * 0.019, -0.002, 0.026], rot: [0, s * 0.35, 0], size: [0.022, 0.004, 0.016], tint: 0x7a2418, bevel: 0.001 });
       b.box('enamel', { at: [0, 0.006, 0.027], size: [0.004, 0.018, 0.016], tint: 0x7a2418, bevel: 0.001 });
     });
   },
@@ -247,24 +409,89 @@ export const SHIP_MODELS = {
       b.cyl('brass', { at: [0, 0.05, 0.03], r: 0.009, h: 0.018, seg: 10, bevel: 0.002 });
       b.box('enamel', { at: [0, 0.006, 0.008], size: [0.07, 0.007, 0.102], tint: 0xe0a83c, gloss: 0.7, bevel: 0.002 });
       for (const s of [-1, 1]) {
-        b.tube('brass', { path: [[s * 0.026, 0.008, -0.036], [s * 0.046, 0.008, -0.062], [s * 0.026, 0.008, -0.086]], r: 0.0055, radial: 7, bend: 0.016, caps: true });
+        b.tube('brass', {
+          path: [
+            [s * 0.026, 0.008, -0.036],
+            [s * 0.046, 0.008, -0.062],
+            [s * 0.026, 0.008, -0.086],
+          ],
+          r: 0.0055,
+          radial: 7,
+          bend: 0.016,
+          caps: true,
+        });
         b.sphere('glowing', { at: [s * 0.018, 0.026, -0.036], r: 0.0065, seg: 8, rings: 5, tint: 0x7ff0e0, power: 5 });
       }
     });
   },
   // the big one: a drum of felt with a mouth
   big: (b) => {
-    b.lathe('felt', { tint: 0x2a2c5e, profile: [[0.12, 0.002], [0.136, 0.016], [0.138, 0.05], [0.118, 0.084], [0.07, 0.105], [0, 0.112]], seg: 34, crease: 1.3 });
-    b.lathe('enamel', { tint: 0x17152c, gloss: 0.6, profile: [[0.142, 0.026], [0.146, 0.03], [0.146, 0.042], [0.142, 0.046]], seg: 34 });
+    b.lathe('felt', {
+      tint: 0x2a2c5e,
+      profile: [
+        [0.12, 0.002],
+        [0.136, 0.016],
+        [0.138, 0.05],
+        [0.118, 0.084],
+        [0.07, 0.105],
+        [0, 0.112],
+      ],
+      seg: 34,
+      crease: 1.3,
+    });
+    b.lathe('enamel', {
+      tint: 0x17152c,
+      gloss: 0.6,
+      profile: [
+        [0.142, 0.026],
+        [0.146, 0.03],
+        [0.146, 0.042],
+        [0.142, 0.046],
+      ],
+      seg: 34,
+    });
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * TAU + 0.314;
       if (Math.cos(a) < -0.85) continue;
       b.sphere('glowing', { at: [Math.sin(a) * 0.144, 0.03, Math.cos(a) * 0.144], r: 0.0075, seg: 8, rings: 5, tint: 0xa890ff, power: 6 });
     }
     // the mouth, toward -z
-    b.lathe('brass', { at: [0, 0.052, -0.112], rot: [-HALF, 0, 0], profile: [[0.03, 0], [0.034, 0.03], [0.056, 0.062], [0.074, 0.074], [0.076, 0.079], [0.068, 0.078]], seg: 24, crease: 1 });
-    b.lathe('enamel', { at: [0, 0.052, -0.184], rot: [HALF, 0, 0], tint: 0x07060d, profile: [[0.066, 0], [0.046, 0.016], [0.026, 0.05], [0, 0.052]], seg: 24 });
-    for (let i = 0; i < 3; i++) b.lathe('brass', { at: [0, 0.098 + i * 0.006, 0.0], profile: [[0.05 - i * 0.017, 0], [0.047 - i * 0.017, 0.006], [0.036 - i * 0.017, 0.007]], seg: 20 });
+    b.lathe('brass', {
+      at: [0, 0.052, -0.112],
+      rot: [-HALF, 0, 0],
+      profile: [
+        [0.03, 0],
+        [0.034, 0.03],
+        [0.056, 0.062],
+        [0.074, 0.074],
+        [0.076, 0.079],
+        [0.068, 0.078],
+      ],
+      seg: 24,
+      crease: 1,
+    });
+    b.lathe('enamel', {
+      at: [0, 0.052, -0.184],
+      rot: [HALF, 0, 0],
+      tint: 0x07060d,
+      profile: [
+        [0.066, 0],
+        [0.046, 0.016],
+        [0.026, 0.05],
+        [0, 0.052],
+      ],
+      seg: 24,
+    });
+    for (let i = 0; i < 3; i++)
+      b.lathe('brass', {
+        at: [0, 0.098 + i * 0.006, 0.0],
+        profile: [
+          [0.05 - i * 0.017, 0],
+          [0.047 - i * 0.017, 0.006],
+          [0.036 - i * 0.017, 0.007],
+        ],
+        seg: 20,
+      });
   },
 };
 export const ship = (kind) => model(SHIP_MODELS[kind]);
@@ -275,8 +502,24 @@ export const rake = () =>
   model((b) => {
     b.box('brass', { at: [0, 0.003, 0], size: [0.15, 0.022, 0.006], bevel: 0.002, gloss: 0.8 });
     for (const s of [-1, 1]) b.box('brass', { at: [s * 0.073, 0.003, -0.012], size: [0.006, 0.022, 0.026], bevel: 0.002, gloss: 0.8 });
-    b.tube('brass', { path: [[0, 0.018, 0.002], [0, 0.03, 0.05]], r: 0.0062, radial: 7, caps: true });
-    b.tube('walnut', { path: [[0, 0.03, 0.05], [0, 0.2, 1.75]], r: 0.0066, radial: 7, tint: 0x9a6a3c });
+    b.tube('brass', {
+      path: [
+        [0, 0.018, 0.002],
+        [0, 0.03, 0.05],
+      ],
+      r: 0.0062,
+      radial: 7,
+      caps: true,
+    });
+    b.tube('walnut', {
+      path: [
+        [0, 0.03, 0.05],
+        [0, 0.2, 1.75],
+      ],
+      r: 0.0066,
+      radial: 7,
+      tint: 0x9a6a3c,
+    });
   });
 /** Somebody's hand and sleeve round the stick. The hand is at the origin, the arm goes back along +z. */
 export const sleeve = () =>
@@ -284,11 +527,55 @@ export const sleeve = () =>
     const skin = 0xb98a68;
     b.sphere('skin', { at: [0, -0.03, 0.03], r: 0.031, sy: 0.86, seg: 12, rings: 8, tint: skin });
     for (let i = 0; i < 4; i++) b.tube('skin', { path: [[-0.021 + i * 0.014, 0.018, 0.034], [-0.023 + i * 0.015, 0.021, 0.004], [-0.021 + i * 0.014, -0.004, -0.012], [-0.017 + i * 0.012, -0.019, 0.006]], r: 0.0082, radial: 7, bend: 0.01, caps: true, tint: skin }); // prettier-ignore
-    b.tube('skin', { path: [[-0.03, 0.006, 0.036], [-0.034, 0.013, 0.008], [-0.02, 0.012, -0.014]], r: 0.0092, radial: 7, bend: 0.012, caps: true, tint: skin });
+    b.tube('skin', {
+      path: [
+        [-0.03, 0.006, 0.036],
+        [-0.034, 0.013, 0.008],
+        [-0.02, 0.012, -0.014],
+      ],
+      r: 0.0092,
+      radial: 7,
+      bend: 0.012,
+      caps: true,
+      tint: skin,
+    });
     // the arm comes up over the edge of the table from somebody sitting low, so a cuff and a sleeve are all you get
-    b.tube('cloth', { path: [[0, -0.004, 0.05], [0, -0.012, 0.09]], r: 0.0335, radial: 14, tint: 0xf1e8d2, caps: true });
-    b.tube('cloth', { path: [[0, -0.01, 0.08], [0, -0.03, 0.14], [0.01, -0.34, 0.33], [0.01, -0.6, 0.44]], r: 0.045, radial: 14, bend: 0.1, seg: 0.04, tint: 0x27443c, caps: true });
-    b.lathe('cloth', { at: [0, -0.009, 0.076], rot: [HALF + 0.24, 0, 0], tint: 0x1d342e, profile: [[0.037, -0.002], [0.048, 0], [0.05, 0.03], [0.046, 0.034]], seg: 16 });
+    b.tube('cloth', {
+      path: [
+        [0, -0.004, 0.05],
+        [0, -0.012, 0.09],
+      ],
+      r: 0.0335,
+      radial: 14,
+      tint: 0xf1e8d2,
+      caps: true,
+    });
+    b.tube('cloth', {
+      path: [
+        [0, -0.01, 0.08],
+        [0, -0.03, 0.14],
+        [0.01, -0.34, 0.33],
+        [0.01, -0.6, 0.44],
+      ],
+      r: 0.045,
+      radial: 14,
+      bend: 0.1,
+      seg: 0.04,
+      tint: 0x27443c,
+      caps: true,
+    });
+    b.lathe('cloth', {
+      at: [0, -0.009, 0.076],
+      rot: [HALF + 0.24, 0, 0],
+      tint: 0x1d342e,
+      profile: [
+        [0.037, -0.002],
+        [0.048, 0],
+        [0.05, 0.03],
+        [0.046, 0.034],
+      ],
+      seg: 16,
+    });
     for (let i = 0; i < 2; i++) b.sphere('brass', { at: [0.034, 0.024 - i * 0.008, 0.096 + i * 0.024], r: 0.0062, seg: 7, rings: 4 });
   });
 

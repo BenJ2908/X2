@@ -37,13 +37,16 @@ export function softPath(pts) {
   return { at, total };
 }
 
-/** Lit iron hoops hung across the Gap every half kilometre or so, with the tram wire through the middle of them. */
-export function tramline(path, lamps, wires, { every = 5.2, r = 0.2, q = 1 } = {}) {
+/**
+ * Lit iron hoops hung across the Gap every half kilometre or so, with the tram wire through the middle of them.
+ * lean: the bar is three-cornered, with its edge outward, and there is less rope in the ropes.
+ */
+export function tramline(path, lamps, wires, { every = 5.2, r = 0.2, q = 1, lean = false } = {}) {
   const g = new Geo();
   const rng = makeRng('hoops');
   const n = Math.round(path.total / every);
   const hoops = [];
-  const seg = q ? 40 : 30;
+  const seg = q ? 40 : lean ? 26 : 30;
   for (let i = 1; i < n; i++) {
     const k = i / n;
     const c = path.at(k);
@@ -65,17 +68,20 @@ export function tramline(path, lamps, wires, { every = 5.2, r = 0.2, q = 1 } = {
         if (back) g.quad(at(b, R0, o0), at(a, R0, o0), at(a, R1, o1), at(b, R1, o1));
         else g.quad(at(a, R0, o0), at(b, R0, o0), at(b, R1, o1), at(a, R1, o1));
       };
-      ring(r, r + w, -w, -w, K.trim);
-      ring(r, r + w, w, w, K.trim, true);
+      const [far, edge] = lean ? [r + w * 1.3, 0] : [r + w, w];
+      ring(r, far, -w, -edge, K.trim);
+      ring(r, far, w, edge, K.trim, true);
       ring(r, r, -w, w, K.brass, true);
-      ring(r + w, r + w, -w, w, K.trim);
+      if (!lean) ring(far, far, -w, w, K.trim);
     }
     for (let j = 0; j < 12; j++) {
       const a = (j / 12) * TAU;
       lamps.add(at(a, r - 0.006, 0), j % 6 ? LAMP.CREAM : LAMP.RED, j % 6 ? 2.6 : 5, 0.008);
     }
     // stays to the walls, and the hanger that holds the wire
-    for (const s of [-1, 1]) for (const e of [-3, 4]) wires.add(sag(at(s * 1.35, r + w, 0), [s * 20.6, c[1] + e + rng() * 2, c[2]], 0.5, 10), 0.0022);
+    for (const s of [-1, 1])
+      for (const e of [-3, 4])
+        wires.add(sag(at(s * 1.35, r + w, 0), [s * 20.6, c[1] + e + rng() * 2, c[2]], 0.5, lean ? 5 : 10), 0.0022);
     hoops.push(k);
   }
   const line = [];

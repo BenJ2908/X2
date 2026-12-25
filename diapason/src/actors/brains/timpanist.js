@@ -56,7 +56,12 @@ export class Timpanist extends Enemy {
       return;
     }
     yield until(() => M.think(), 0.4);
-    const n = M.cover.ground(this, b.eye, { r: rnd(2.5, 5), min: 12, max: 24, score: (q) => Math.abs(Math.hypot(q.x - b.pos.x, q.z - b.pos.z) - 16) * 0.4 });
+    const n = M.cover.ground(this, b.eye, {
+      r: rnd(2.5, 5),
+      min: 12,
+      max: 24,
+      score: (q) => Math.abs(Math.hypot(q.x - b.pos.x, q.z - b.pos.z) - 16) * 0.4,
+    });
     if (n) yield* this.go(n, { gun: true, near: 0.6, sec: 2.6, cost: wide, until: () => this.t > this.volleyAt });
     else yield 0.5;
   }
@@ -147,7 +152,19 @@ export class Timpanist extends Enemy {
     this.G.fx?.burst?.('stamp', this.pos, { r: 2 });
     this.G.player.shake(clamp(0.8 - this.dist / 16));
     M.note?.('stamp', this);
-    shockwave(M, { at: this.pos, speed: 10, max: 6.5, dmg: 24, push: 8, up: 3.4, high: 0.7, color: this.color, by: this, team: this.team, kind: 'stamp' });
+    shockwave(M, {
+      at: this.pos,
+      speed: 10,
+      max: 6.5,
+      dmg: 24,
+      push: 8,
+      up: 3.4,
+      high: 0.7,
+      color: this.color,
+      by: this,
+      team: this.team,
+      kind: 'stamp',
+    });
     this.stampAt = this.t + rnd(3, 4.5) * M.skill.rest;
     yield 0.8;
   }

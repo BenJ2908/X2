@@ -145,9 +145,9 @@ export class Foes {
     let [x, y] = [f.ox, f.oy];
     let rate = 120;
     if (f.st === 'pass') {
-      f.aTo = 175 + 30 * Math.sin(f.seed);
+      f.aTo = 78 + 18 * Math.sin(f.seed);
       rate = 165;
-      if (f.a > 130) this._go(f, 'lead');
+      if (f.a > f.aTo - 14) this._go(f, 'lead');
     } else if (f.st === 'swoop') {
       // straight at you, then round behind
       f.aTo = -110;
@@ -160,7 +160,7 @@ export class Foes {
       const amp = w * (0.5 + 0.12 * hard);
       x = Math.sin(t * 0.8 * wave) * amp + Math.sin(t * 1.9 * wave) * amp * 0.3;
       y = Math.cos(t * 0.63 * wave) * amp * 0.62 + Math.sin(t * 1.4) * 5;
-      f.aTo = 150 + 45 * Math.sin(t * 0.37);
+      f.aTo = 70 + 22 * Math.sin(t * 0.37);
       D.subVectors(f.pos, boat.pos).normalize();
       const on = D.dot(boat.fwd) > 0.992;
       f.tail = clamp(f.tail + (on ? dt : -dt * 0.6), 0, 4);

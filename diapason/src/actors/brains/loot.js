@@ -26,3 +26,14 @@ export function drop(G, e) {
   const kind = (r -= odds[0]) < 0 ? 'ammo' : r - odds[1] < 0 ? 'tea' : 'clapper';
   dropPickup(G, e.pos, kind);
 }
+
+/** What falls out of something big when a part of it breaks: on the floor before it, toward the player. */
+export function spill(G, e, kinds) {
+  const p = G.player.pos;
+  const out = Math.min(Math.hypot(p.x - e.pos.x, p.z - e.pos.z) * 0.6, (e.radius || 1) + 3);
+  const yaw = Math.atan2(e.pos.x - p.x, e.pos.z - p.z);
+  kinds.forEach((kind, i) => {
+    const a = yaw + (i - (kinds.length - 1) / 2) * 0.5;
+    dropPickup(G, { x: e.pos.x - Math.sin(a) * out, y: e.pos.y, z: e.pos.z - Math.cos(a) * out }, kind);
+  });
+}

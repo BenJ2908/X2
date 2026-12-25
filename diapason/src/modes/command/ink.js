@@ -152,7 +152,15 @@ void main(){
 }`;
 /** The lit glass itself. Returns { mesh, u, dispose }. */
 export function chartGlass(mats, r = 1.09) {
-  const u = { uTime: { value: 0 }, uWake: { value: 0 }, uSweep: { value: 0 }, uAlarm: { value: 0 }, uTurn: { value: 0 }, uYoke: { value: new THREE.Vector2(0, -0.35) }, uNoise: mats.noise };
+  const u = {
+    uTime: { value: 0 },
+    uWake: { value: 0 },
+    uSweep: { value: 0 },
+    uAlarm: { value: 0 },
+    uTurn: { value: 0 },
+    uYoke: { value: new THREE.Vector2(0, -0.35) },
+    uNoise: mats.noise,
+  };
   const geo = new THREE.CircleGeometry(r, 72).rotateX(-Math.PI / 2);
   const mat = new THREE.ShaderMaterial({ name: 'chart', uniforms: u, vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG });
   const mesh = new THREE.Mesh(geo, mat);

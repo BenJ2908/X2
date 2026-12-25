@@ -38,7 +38,10 @@ export const COURSES = {
     { id: 'coupler2', piece: 'coupler', how: 'tunnel' },
     LEG_IN(true),
     { id: 'door', piece: 'door', dress: ['bollards', { washing: 80 }] },
-    narrows({ foes: [{ at: 150, kind: 'verger', n: 3, every: 1.1 }, { at: 1400, kind: 'verger', n: 1 }] }), // prettier-ignore
+    narrows({
+      foes: [{ at: 150, kind: 'verger', n: 3, every: 1.1 }, { at: 1400, kind: 'verger', n: 1 }],
+      hints: [{ at: 420, text: 'Hold {aim} on one until the rings close, then let go.', sec: 6 }],
+    }), // prettier-ignore
     { id: 'coupler3', piece: 'coupler', how: 'hammer', foes: 1 },
     { id: 'coupler4', piece: 'coupler', how: 'shutters', foes: 2 },
     LEG_CHASE(true),
@@ -68,7 +71,7 @@ export const COURSES = {
   tour: [
     LEG_OUT,
     { id: 'drop', piece: 'drop' },
-    out({ len: 4200, dress: ['bollards', { frames: 720 }, { washing: 105 }, { hoops: 420 }] }),
+    out({ len: 4200, dress: ['bollards', { frames: 720 }, { washing: 105 }, { hoops: 420 }], hints: [...LEARN, { at: 3000, text: '{melee} for a look at her from outside.', sec: 5 }] }), // prettier-ignore
     LEG_CHASE(false),
     { ...TRAM, len: 2200 },
     narrows({ id: 'streets', len: 3600, path: [[0, 20, 0.05], [100, -30, 0.2], [30, -130, 0.36], [-110, -70, 0.55], [-60, 70, 0.76], [0, 60, 1]], dress: ['bollards', { washing: 70 }, { hoops: 420 }] }), // prettier-ignore

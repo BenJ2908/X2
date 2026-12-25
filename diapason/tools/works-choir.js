@@ -53,7 +53,7 @@ export default {
 };
 
 export const samples = [
-  ['horn r 0.055 (static)', (b) => W.horn(b, { r: 0.055, full: false })],
+  ['horn r 0.055 (static)', (b) => W.horn(b, { r: 0.055, half: 1.57 })],
   ['horn r 0.36', (b) => W.horn(b, { r: 0.36, neck: true }), { az: 0.5 }],
   ['horn r 1.45', (b) => W.horn(b, { r: 1.45, neck: true }), { az: 0.6 }],
   ['choirTiers 8.4 m, 8 rows', (b) => W.choirTiers(b, {}), { az: 0.3, el: 0.25 }],

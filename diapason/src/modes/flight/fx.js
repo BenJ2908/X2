@@ -55,7 +55,7 @@ const PUFF_F = /* glsl */ `
 varying vec2 vP; varying vec4 vC; varying vec4 vD; uniform sampler2D uNoise; uniform vec3 uSunV;
 void main(){
   float r2 = dot(vP, vP); if (r2 > 1.0) discard;
-  float n = texture2D(uNoise, vP*.28 + vD.y).r*.65 + texture2D(uNoise, vP*.7 - vD.y).g*.35, a = smoothstep(1.0, .1, r2 + (n - .5)*1.5);
+  float n = texture2D(uNoise, vP*.28 + vD.y).r*.65 + texture2D(uNoise, vP*.7 - vD.y).g*.35, a = smoothstep(1.0, .1, r2 + (n - .5)*1.5)*smoothstep(1.0, .45, r2);
   float s = sin(vD.x), k = cos(vD.x); vec3 nn = vec3(mat2(k, s, -s, k)*vP, sqrt(1.0 - r2)); float l = .42 + .58*clamp(dot(nn, uSunV)*.6 + .45, 0.0, 1.0);
   gl_FragColor = vec4(vC.rgb*l*(.75 + .5*n), a*vC.a*vD.w);
 }`;

@@ -17,7 +17,8 @@ const TOP = 1.84;
 const THICK = [0.118, 0.104, 0.092, 0.081, 0.071, 0.062, 0.054, 0.047];
 const KETTLE = 90; // seconds to boil
 const CLEAN = 4; // seconds given back for a clean string; less each time
-const MEDALS = [['Gold', 11], ['Silver', 8], ['Bronze', 5]]; // prettier-ignore
+// The test pilot tunes 15 to 17 in one kettle; a person who has done it a few times, seven or eight.
+const MEDALS = [['Gold', 10], ['Silver', 7], ['Bronze', 4]]; // prettier-ignore
 
 /** The two wheels, the post between them and what the strings are made fast to. Turns. */
 function wheels(b) {
@@ -276,7 +277,7 @@ export class Carousel {
       this.left -= dt;
       this.used += dt;
       G.hud.timer?.('Kettle', Math.max(0, this.left));
-      G.hud.gauge?.('strings', { label: 'True', text: String(this.score), value: clamp(this.score / 11), icon: 'ring' });
+      G.hud.gauge?.('strings', { label: 'True', text: String(this.score), value: clamp(this.score / MEDALS[0][1]), icon: 'ring' });
       if (this.left <= 0) {
         this.over = true;
         G.audio.at?.('kettle', this.spout(v), { vol: 1.2, range: 50 });

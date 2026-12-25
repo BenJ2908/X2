@@ -8,6 +8,9 @@ import { prepare } from '../src/modes/flight.js';
 const said = (globalThis.FLIGHT_SAID = []);
 const listen = (S) => (name, info) => {
   said.push([name, S.G.mode?.time || 0]);
+  // { ask: 'shoot' } or { ask: 'spare' }: the question is put out loud, and answered after three seconds
+  const ask = S.G.flight?.ask;
+  if (name === 'lined' && ask) return S.wait(3).then(() => ask);
   if (globalThis.FLIGHT_LOG !== false && !['near', 'hit', 'good', 'idle', 'clamp', 'bomber'].includes(name)) console.log(`[flight] ${Math.round(S.G.mode?.time || 0)} s ${name} ${JSON.stringify(info, (k, v) => (k === 'pos' ? undefined : v))}`);
 };
 const report = (name, r) => console.log(`[flight] ${name}: ${JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v))}`);

@@ -120,9 +120,16 @@ export class Geo {
     const pr = o.caps === false ? [[r, 0], [r, l]] : [[0, 0], [r, 0], [r, l], [0, l]];
     return this.lathe(a, d, pr, { seg: o.seg || 8, ...o });
   }
-  /** Closed outline [[x,y],…] (counter-clockwise seen from +z) pushed from z0 to z1. */
+  /** A small rectangle at c facing n: a lamp that nobody will ever stand beside, a mouth in a pipe. */
+  patch(c, n, w, h = w) {
+    const r = norm(cross(Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], n));
+    const u = cross(n, r);
+    const P = (i, j) => [0, 1, 2].map((q) => c[q] + (r[q] * i * w + u[q] * j * h) / 2);
+    return this.quad(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1));
+  }
+  /** Closed outline [[x,y],…] (counter-clockwise seen from +z) pushed from z0 to z1. sides: false for only its two ends. */
   prism(outline, z0, z1, o = {}) {
-    const n = outline.length;
+    const n = o.sides === false ? 0 : outline.length;
     for (let i = 0; i < n; i++) {
       const a = outline[i];
       const b = outline[(i + 1) % n];
@@ -181,4 +188,33 @@ export class Geo {
     g.computeBoundingSphere();
     return g;
   }
+}
+
+/**
+ * Puts the triangles that can be seen from somewhere in front of those that cannot, and says how far into the index they go.
+ * eyes: corners of a box round every place it will be looked at from, in the geometry's own axes. A triangle with its back to all
+ * the corners has its back to everything between them. slack: how far past edge-on still counts, for things that sway.
+ */
+export function seenFirst(geo, eyes, slack = 0.03) {
+  const p = geo.attributes.position.array;
+  const ix = geo.index.array;
+  const seen = [];
+  const rest = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3];
+    const [x, y, z] = [p[a], p[a + 1], p[a + 2]];
+    const [ux, uy, uz] = [p[b] - x, p[b + 1] - y, p[b + 2] - z];
+    const [vx, vy, vz] = [p[c] - x, p[c + 1] - y, p[c + 2] - z];
+    const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const l = Math.hypot(nx, ny, nz);
+    let shows = false;
+    for (let j = 0; j < eyes.length && !shows && l > 1e-9; j++) {
+      const [dx, dy, dz] = [eyes[j][0] - x, eyes[j][1] - y, eyes[j][2] - z];
+      shows = nx * dx + ny * dy + nz * dz > -slack * l * Math.hypot(dx, dy, dz);
+    }
+    (shows ? seen : rest).push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  ix.set(seen);
+  ix.set(rest, seen.length);
+  return seen.length;
 }

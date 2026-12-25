@@ -1,5 +1,9 @@
 // What people on the bridge say when the level has nothing better, and what the first minute teaches.
-const SMALL = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']; // prettier-ignore
+// prettier-ignore
+const SMALL = [
+  'none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+  'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 /** 344 -> 'three hundred and forty-four' */
 export function words(n) {
@@ -13,11 +17,20 @@ const eyes = (side) => (side < 0 ? 'One and Two' : 'Four and Five');
 const KIND = { moths: 'Moths, for the batteries', bombers: 'Bombers, for the lamps', tender: 'A tender' };
 
 /**
- * event -> [who, weight, one or more ways to say it]. Weight 3 is said next whatever happens, 1 only if nobody else is talking.
+ * event -> [who, weight, one or more ways to say it]. Weight 4 cuts in, 3 is said next, 1 only if nobody else has anything to say.
  * A line is text or a function of the event.
  */
 export const LINES = {
-  wave: ['obuya', 3, (e) => (e.big ? `${cap(words(e.count))}, ${e.from}. And something big behind them, going slowly.` : e.last ? `${cap(words(e.count))} more, ${e.from}. That's the last of them.` : `${cap(words(e.count))} of them, ${e.from}. ${KIND[e.kinds[0]]}.`)], // prettier-ignore
+  wave: [
+    'obuya',
+    3,
+    (e) => {
+      const some = `${cap(words(e.count))}`;
+      if (e.big) return `${some}, ${e.from}. And something big behind them, going slowly.`;
+      if (e.last) return `${some} more, ${e.from}. That's the last of them.`;
+      return `${some} of them, ${e.from}. ${KIND[e.kinds[0]]}.`;
+    },
+  ],
   latched: ['obuya', 3, (e) => `A tender has hold of ${e.name}. Repair will get it off.`, (e) => `There's one drinking at ${e.name}.`],
   pried: ['helm', 1, (e) => `That's it off ${e.name}. They waved.`, (e) => `${e.name}'s shaken it loose.`],
   shrugged: ['helm', 2, (e) => (e.again ? `Shutters held at ${e.name}. They'll go round and try again.` : `They've given up on ${e.name}.`)],
@@ -27,18 +40,34 @@ export const LINES = {
   district_lost: ['obuya', 3, (e) => `That's ${e.name} gone dark. ${cap(words(e.doors))} front doors.`, (e) => `${e.name}'s out. ${e.note}`],
   district_back: ['signals', 2, (e) => `Lights on in ${e.name}. I can hear them from here.`],
   through: ['obuya', 2, (e) => (e.yoke ? `They're through ${on(e.side)}. There's nothing between them and us.` : null)],
-  yoke_hit: ['wind', 3, (e) => (e.lamps > 1 ? `That was us. ${cap(words(e.lamps))} lamps left in here.` : e.lamps ? 'One lamp left in here. One.' : null)],
+  yoke_hit: [
+    'wind',
+    3,
+    (e) => (e.lamps > 1 ? `That was us. ${cap(words(e.lamps))} lamps left in here.` : e.lamps ? 'One lamp left in here. One.' : null),
+  ],
   empty: ['wind', 1, (e) => `Nothing left for ${cap(e.use)}. You did that.`, "That's her empty. You can't hurry a lung."],
   cross: ['helm', 1, (e) => `${e.words.slice(0, 2).join(' and ')}, both on it. That's twice the good.`],
   choice: ['obuya', 3, (e) => `It'll have one of them. ${e.names[0]} or ${e.names[1]}. Don't ask me.`],
-  let_go: ['obuya', 3, (e) => `${e.name}, then. ${cap(words(e.doors))} front doors. ${e.note}`],
+  let_go: ['obuya', 4, (e) => `${e.name}, then. ${cap(words(e.doors))} front doors. ${e.note}`],
   open: ['obuya', 3, "It's feeding. It can't shut its mouth while it feeds. Everything we've got."],
+  reach: [
+    'helm',
+    3,
+    (e) =>
+      e.word ? `Only ${e.word} can reach it. Put some into Trim and I'll bring you another.` : 'Nobody can reach it. Put some into Trim, would you?',
+  ],
   big_moves: ['obuya', 3, "It's finished. It's coming here."],
   big_down: ['obuya', 3, 'You made a hole in my chart. I mean that as praise.'],
   last: ['obuya', 2, (e) => ['', 'One.', 'Two.', 'Three.', 'Nobody say anything. Four.', 'Five.', 'Six left.'][e.left]],
   phase_won: ['helm', 2, (e) => (e.index + 1 < e.of ? "She's holding level. I haven't touched it. I'm just resting my hand here." : null)],
-  won: ['obuya', 3, "They're turning round. All of them. That's none."],
-  again: ['ambry', 3, 'Never mind. From the top.', 'Again, I think. A little less from the brass.', 'Once more. Everybody breathe. That includes the Bellows.'],
+  won: ['obuya', 4, "They're turning round. All of them. That's none."],
+  again: [
+    'ambry',
+    4,
+    'Never mind. From the top.',
+    'Again, I think. A little less from the brass.',
+    'Once more. Everybody breathe. That includes the Bellows.',
+  ],
   shut_mouth: ['obuya', 2, "It just swallows them. Wait till it's feeding."],
   helped: ['obuya', 3, "Budge up, then. I've been watching you do it."],
 };
@@ -60,6 +89,11 @@ export class Voice {
     const text = typeof say === 'function' ? say(info) : say;
     if (!text) return;
     if (L[1] === 1 && n > 4) return; // small talk wears off
+    if (L[1] > 3) {
+      // people stop talking when they hear this, but only the people we started
+      this.queue.length = this.gap = 0;
+      if (this.G.talk.now?.text === this.saying) this.G.talk.skip?.();
+    }
     this.queue.push({ who: L[0], w: L[1], text, t: this.t });
   }
   update(dt) {
@@ -70,6 +104,7 @@ export class Voice {
     for (const q of this.queue) if (!best || q.w > best.w || (q.w === best.w && q.t > best.t)) best = q;
     if (!best) return;
     this.queue = this.queue.filter((q) => q !== best && q.w > best.w - 1 && q.t >= best.t - 1);
+    this.saying = best.text;
     this.G.talk.bark(best.who, best.text);
     this.gap = 1.6 + best.text.length * 0.045;
   }
@@ -108,7 +143,16 @@ export const STEPS = [
     id: 'trim',
     slider: 3,
     to: 4,
-    when: (b) => b.contacts.find((c) => c.state === 'lane' && c.age > 2.5 && c.kind !== 'big' && eta(c) > 4 && !b.batteries.some((q) => q.lamps && b.bears(q, c)) && ((b.focus = c), true)),
+    when: (b) =>
+      b.contacts.find(
+        (c) =>
+          c.state === 'lane' &&
+          c.age > 2.5 &&
+          c.kind !== 'big' &&
+          eta(c) > 4 &&
+          !b.batteries.some((q) => q.lamps && b.bears(q, c)) &&
+          ((b.focus = c), true),
+      ),
     text: (b, c, drag) => `No battery can reach that one. ${drag('TRIM')}: it turns the whole station, guns and all.`,
     done: (b) => b.wind[3] >= 4,
   },
@@ -116,8 +160,11 @@ export const STEPS = [
     id: 'repair',
     slider: 2,
     to: 5,
-    when: (b) => b.districts.find((d) => d.tender) || (b.contacts.every((c) => eta(c) > 9) && [...b.districts, ...b.batteries].find((d) => d.lamps < 3 && !d.gone)),
-    text: (b, d, drag) => (d.tender ? `A tender has hold of ${d.name}. ${drag('REPAIR')} to get it off.` : `Lamps are out. ${drag('REPAIR')} and they come back.`),
+    when: (b) =>
+      b.districts.find((d) => d.tender) ||
+      (b.contacts.every((c) => eta(c) > 9) && [...b.districts, ...b.batteries].find((d) => d.lamps < 3 && !d.gone)),
+    text: (b, d, drag) =>
+      d.tender ? `A tender has hold of ${d.name}. ${drag('REPAIR')} to get it off.` : `Lamps are out. ${drag('REPAIR')} and they come back.`,
     done: (b) => b.wind[2] >= 5,
   },
 ];

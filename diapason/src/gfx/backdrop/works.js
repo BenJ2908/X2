@@ -9,9 +9,9 @@ const H = 12;
 
 /**
  * A strike hammer, made like a piano's: a walnut moulding, red under-felt, a thick pear of cream felt, a long shank.
- * The pivot is at the origin, the shank stands up along +y and the nose points to +x. About 1.4 km tall.
+ * The pivot is at the origin, the shank stands up along +y and the nose points to +x. About 1.4 km tall. lean: see station.js.
  */
-export function hammerGeometry(q = 1) {
+export function hammerGeometry(q = 1, lean = false) {
   const g = new Geo();
   const rng = makeRng('hammer');
   const L = 13;
@@ -60,7 +60,7 @@ export function hammerGeometry(q = 1) {
         if (s > 0) g.quad([...o0, z0], [...o1, z0], [...i1, z1], [...i0, z1]);
         else g.quad([...o1, z0], [...o0, z0], [...i0, z1], [...i1, z1]);
       }
-    g.prism(inner, -h / 2, h / 2, { capKind: kind });
+    g.prism(inner, -h / 2, h / 2, { capKind: kind, sides: false });
   };
   slab(drop(2.9, -1.7, 1.55, 0.86, 0.62), 2.3, K.felt, 0.2, 0.22);
   slab(drop(1.35, -2.05, 0.92, 0.66, 0.7), 2.44, K.felt, 0.9, 0.1);
@@ -75,9 +75,16 @@ export function hammerGeometry(q = 1) {
     const a = i * 0.9;
     const y = 0.7 + i * 0.27;
     const r = 0.47 - 0.16 * (y / L);
-    g.box([Math.cos(a) * r, y, Math.sin(a) * r], [0.045, 0.045, 0.045]);
+    const out = [Math.cos(a), 0, Math.sin(a)];
+    if (lean) g.patch([out[0] * (r + 0.02), y, out[2] * (r + 0.02)], out, 0.055);
+    else g.box([out[0] * r, y, out[2] * r], [0.045, 0.045, 0.045]);
   }
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) g.box([-2.9 + i * 0.32, L - 0.72 + Math.min(0, i - 4) * -0.01, s * 1.34], [0.05, 0.05, 0.05]);
+  for (const s of [-1, 1])
+    for (let i = 0; i < 9; i++) {
+      const at = [-2.9 + i * 0.32, L - 0.72 + Math.min(0, i - 4) * -0.01, s * 1.34];
+      if (lean) g.patch(at, [0, 0, s], 0.06);
+      else g.box(at, [0.05, 0.05, 0.05]);
+    }
   return g;
 }
 
@@ -105,13 +112,13 @@ export function bracketGeometry(wall, pivot, strike, q = 1) {
   return g;
 }
 
-/** A coupler: arches over and under the Gap that meet at a clamp in the middle, each with a lit road along it. */
+/** A coupler: arches over and under the Gap that meet at a clamp in the middle, each with a lit road along it. o: district, n, lean */
 export function couplerGeometry(q = 1, o = {}) {
   const g = new Geo();
   const rng = makeRng('coupler');
   const W = HALF_GAP + 1.5; // reaches a little way into each tine
   const d = 0.85; // half its depth along the Gap
-  const n = q ? 26 : 16;
+  const n = o.n || (q ? 26 : 16);
   const D = o.district || 0;
   const arch = (y0, rise, t) => (x) => y0 + rise * (1 - Math.pow(Math.abs(x) / W, 2.1)) - t;
   const beam = (fn, thick, z, dz, kind) => {
@@ -169,7 +176,7 @@ export function couplerGeometry(q = 1, o = {}) {
       if (Math.abs(x) > W - 2.5) continue;
       for (const z of [-d * 0.62, d * 0.62]) g.rod([x, yr, z], [x, low(x) - 0.2, z * 1.4], 0.035, { seg: 3, caps: false });
     }
-    couplerHead(g, [0, top(0) - 0.9, 0], D, rng, q);
+    couplerHead(g, [0, top(0) - 0.9, 0], D, rng, q, o.lean);
     if (s < 0) {
       // the lower arch is the upper one turned over
       for (let i = start; i < g.nv; i++) {
@@ -184,35 +191,70 @@ export function couplerGeometry(q = 1, o = {}) {
 }
 
 /** The clamp where two half-arches meet: a brass drum in jaws. This is what Watch Seven is about. */
-export function couplerHead(g, c, D, rng, q = 1) {
-  const seg = q ? 18 : 12;
+export function couplerHead(g, c, D, rng, q = 1, lean = false) {
+  const seg = q ? 18 : lean ? 10 : 12;
   const [x, y, z] = c;
   g.paint(K.brass, D, rng(), 0);
-  g.lathe([x - 2.2, y, z], [1, 0, 0], [[0, 0], [1.0, 0, K.brass], [1.15, 0.16], [1.15, 0.5], [0.95, 0.6, K.plate], [0.95, 1.5, K.brass],
-    [1.5, 1.6], [1.62, 1.8, K.bone], [1.62, 2.6, K.brass], [1.5, 2.8], [0.95, 2.9, K.plate], [0.95, 3.8, K.brass], [1.15, 3.9], [1.15, 4.24],
-    [1.0, 4.4], [0, 4.4]], { seg });
+  const drum = lean
+    ? [[1.15, 0.1, K.brass], [1.15, 0.5], [0.95, 0.6, K.plate], [0.95, 1.5, K.brass], [1.62, 1.75, K.bone], [1.62, 2.65, K.brass],
+      [0.95, 2.9, K.plate], [0.95, 3.8, K.brass], [1.15, 3.9], [1.15, 4.3]]
+    : [[0, 0], [1.0, 0, K.brass], [1.15, 0.16], [1.15, 0.5], [0.95, 0.6, K.plate], [0.95, 1.5, K.brass], [1.5, 1.6], [1.62, 1.8, K.bone],
+      [1.62, 2.6, K.brass], [1.5, 2.8], [0.95, 2.9, K.plate], [0.95, 3.8, K.brass], [1.15, 3.9], [1.15, 4.24], [1.0, 4.4], [0, 4.4]];
+  g.lathe([x - 2.2, y, z], [1, 0, 0], drum, { seg });
   g.paint(K.lamp, D, 1, 9);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
-    g.box([x, y + Math.cos(a) * 1.66, z + Math.sin(a) * 1.66], [0.1, 0.09, 0.09]);
+    const out = [0, Math.cos(a), Math.sin(a)];
+    if (lean) g.patch([x, y + out[1] * 1.69, z + out[2] * 1.69], out, 0.11);
+    else g.box([x, y + out[1] * 1.66, z + out[2] * 1.66], [0.1, 0.09, 0.09]);
   }
 }
 
-/** Ranks of pipes standing in the organ-case bays. s0..s1 along the bar; put(a, y, q) maps to S. */
-export function pipework(g, zone, put, district, rng, q = 1) {
+/**
+ * Ranks of pipes standing in the organ-case bays. s0..s1 along the bar; put(a, y, q) maps to S.
+ * far: 1 when they are never seen from close by, and only their front halves are made; 2 when a whole rank is a few pixels.
+ */
+export function pipework(g, zone, put, district, rng, q = 1, far = 0) {
   const len = zone[1] - zone[0];
   const f = new Geo();
   const n = Math.max(7, Math.round(len / (q ? 1.35 : 2)) | 1);
   const r = (len * 0.47) / n;
+  const a = -H + 2.6 - r * 0.9;
+  const foot = (half) => (half > 0 ? 1.9 : -10.3);
+  const top = (half, i) => {
+    const t = (i / (n - 1)) * 2 - 1;
+    return Math.min(foot(half) + 4.6 + 3.7 * Math.abs(Math.sin(t * Math.PI * 0.9 + (half > 0 ? 0 : 0.4))), half > 0 ? 10.3 : -1.9);
+  };
+  if (far > 1) {
+    // four boards to a rank, cut to the line of the pipe tops
+    const seed = rng();
+    for (let i = 1; i < n * 4; i++) rng(); // whatever is built next keeps the lights it had
+    for (const half of [1, -1])
+      for (let j = 0; j < 4; j++) {
+        const [i0, i1] = [Math.round((j * n) / 4), Math.round(((j + 1) * n) / 4)];
+        let y1 = 0;
+        for (let i = i0; i < i1; i++) y1 += top(half, i) / (i1 - i0);
+        const [z0, z1, y0, x] = [zone[0] + (len * i0) / n, zone[0] + (len * i1) / n, foot(half), a - r * 0.6];
+        f.paint(K.pipe, district, seed, 0).quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]);
+        f.paint(K.lamp, district, 0.8, 0.5).patch([x - 0.02, y0 + 1.1, (z0 + z1) / 2], [-1, 0, 0], z1 - z0, 0.05);
+      }
+    g.copy(f, put, true);
+    return;
+  }
   for (const half of [1, -1])
     for (let i = 0; i < n; i++) {
-      const t = (i / (n - 1)) * 2 - 1;
       const z = zone[0] + (len * (i + 0.5)) / n;
-      const hgt = 4.6 + 3.7 * Math.abs(Math.sin(t * Math.PI * 0.9 + (half > 0 ? 0 : 0.4)));
-      const a = -H + 2.6 - r * 0.9;
-      const y0 = half > 0 ? 1.9 : -10.3;
+      const y0 = foot(half);
+      const y1 = top(half, i);
       f.paint(K.pipe, district, rng(), 0);
-      const y1 = Math.min(y0 + hgt, half > 0 ? 10.3 : -1.9);
+      if (far) {
+        const l = y1 - y0;
+        f.lathe([a, y0, z], [0, 1, 0], [[r * 0.92, 0.3, K.pipe], [r * 0.92, l, K.brass], [r, l + 0.02], [r, l + 0.14], [0, l + 0.14]],
+          { seg: 3, from: Math.PI, to: TAU });
+        f.paint(K.dark, district, rng(), 0).patch([a - r * 0.97, y0 + 1.35, z], [-1, 0, 0], r * 0.9, 0.42);
+        f.paint(K.lamp, district, 0.8, 2.2).patch([a - r * 1.02, y0 + 1.1, z], [-1, 0, 0], r * 0.8, 0.05);
+        continue;
+      }
       const seg = q ? 9 : 6;
       f.lathe([a, y0, z], [0, 1, 0], [[r * 0.3, 0, K.brass], [r * 0.92, 0.9, K.pipe], [r * 0.92, y1 - y0, K.brass], [r, y1 - y0 + 0.02],
         [r, y1 - y0 + 0.14], [0, y1 - y0 + 0.14]], { seg });
@@ -265,8 +307,8 @@ export function keywork(g, s0, s1, put, district, rng, q = 1) {
   g.copy(f, put, true);
 }
 
-/** Houses on the ledges. Returns an InstancedMesh; upper galleries have theirs hanging. */
-export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
+/** Houses on the ledges. Returns an InstancedMesh; upper galleries have theirs hanging. flat: plain roofs, for when a house is a few pixels. */
+export function makeBlocks(bays, mat, q, rng = makeRng('houses'), flat = false) {
   const list = [];
   for (const b of bays) {
     if (b.kind === 'case' || b.far > 0.38) continue; // beyond that a house is smaller than a pixel
@@ -295,10 +337,11 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   }
   const geo = new THREE.InstancedBufferGeometry();
   const box = new Geo();
-  box.paint(K.house).box([0, -0.09, 0], [1, 0.82, 1], { skip: 'y-y+' });
+  if (flat) box.paint(K.house).box([0, -0.05, 0], [1, 0.9, 1], { skip: 'y-' });
+  else box.paint(K.house).box([0, -0.09, 0], [1, 0.82, 1], { skip: 'y-y+' });
   // a hipped roof; the shader reads its faces as plating because they do not stand upright
   const [e, r] = [0.5, 0.32];
-  for (const [c, d] of [
+  for (const [c, d] of flat ? [] : [
     [[-e, r, e], [e, r, e]],
     [[e, r, e], [e, r, -e]],
     [[e, r, -e], [-e, r, -e]],
@@ -338,4 +381,47 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   mesh.frustumCulled = false;
   mesh.name = 'houses';
   return mesh;
+}
+
+/**
+ * The same houses in up to three lots, by which of their ends can be seen from where the windows are. Each lot has the faces that
+ * show at the front of its index. Returns [[InstancedMesh, how far into the index to draw], …].
+ */
+export function sortBlocks(all, eyes) {
+  const { position, index } = { position: all.geometry.attributes.position, index: all.geometry.index };
+  const tris = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index.getX(i + k)));
+    const n = b.sub(a).cross(c.sub(a)).normalize();
+    tris.push({ n, d: n.dot(a), end: n.x > 0.9 ? 1 : n.x < -0.9 ? 2 : 0 });
+  }
+  const lots = [0, 1, 2, 3].map(() => ({ ids: [], shows: new Set() }));
+  const m = new THREE.Matrix4();
+  const e = eyes.map(() => new THREE.Vector3());
+  for (let i = 0; i < all.count; i++) {
+    all.getMatrixAt(i, m);
+    m.invert();
+    eyes.forEach((q, j) => e[j].fromArray(q).applyMatrix4(m)); // the windows, as this house sees them
+    const shows = tris.map((t) => e.some((q) => t.n.dot(q) > t.d));
+    const lot = lots[tris.reduce((k, t, j) => k | (shows[j] ? t.end : 0), 0)];
+    lot.ids.push(i);
+    shows.forEach((v, j) => v && lot.shows.add(j));
+  }
+  const aB = all.geometry.attributes.aB;
+  return lots.filter((l) => l.ids.length).map(({ ids, shows }) => {
+    const g = new THREE.InstancedBufferGeometry();
+    for (const k of ['position', 'normal', 'uv', 'aK']) g.setAttribute(k, all.geometry.attributes[k]);
+    const order = [...shows, ...tris.keys()].filter((j, i, l) => l.indexOf(j) === i);
+    g.setIndex(order.flatMap((j) => [0, 1, 2].map((k) => index.getX(j * 3 + k))));
+    g.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(ids.length * 4), 4));
+    const mesh = new THREE.InstancedMesh(g, all.material, ids.length);
+    ids.forEach((id, i) => {
+      all.getMatrixAt(id, m);
+      mesh.setMatrixAt(i, m);
+      for (let k = 0; k < 4; k++) g.attributes.aB.array[i * 4 + k] = aB.array[id * 4 + k];
+    });
+    mesh.frustumCulled = false;
+    mesh.name = all.name;
+    return [mesh, shows.size * 3];
+  });
 }

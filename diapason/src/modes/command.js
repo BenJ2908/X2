@@ -29,7 +29,8 @@
 //
 // EVENTS (see the table in docs/SYSTEMS.md): phase wave latched pried shrugged blind battery_hit battery_out battery_back district_hit
 //   district_lost district_back through yoke_hit empty cross choice kept let_go open big_moves big_down down last phase_won won failed
-//   again helped, and glance { sec }: nobody can do anything for that long, so it is a good moment to talk
+//   again helped, reach { word } (only that battery can hit the big one while it feeds), and glance { sec }: everybody looks up at
+//   the window for that long and nothing can be done, so it is a good moment to talk
 //
 // ROOM. A plotTable of radius 1.25 and nothing taller than the table within 1.4 m of it on the near side. The window should be beyond it.
 import * as THREE from 'three';
@@ -94,7 +95,6 @@ class Command {
     this.o = o;
     this.finish = finish;
     const T = L.plot && !L.plot.gone ? L.plot : placeTable(L, { frame: o.frame });
-    this.mine = !o.frame || T !== L.plot ? false : !o.placed;
     this.T = T;
     this.desk = T.desk;
     this.cards = T.cards;
@@ -126,7 +126,11 @@ class Command {
     this.place(1.5);
     this.desk.rise = 0; // it comes up once you are leaning over
     G.hud.prompt?.(null);
-    G.audio.need?.(['stop', 'stop_push', 'tick', 'lock_on', 'switch', 'turret_fire', 'explosion_far', 'shutter_big', 'power_down', 'power_up', 'latch', 'clamp_release', 'bell_plate', 'goal_done', 'denied', 'glass_note', 'paper', 'card_chime', 'notice']); // prettier-ignore
+    // prettier-ignore
+    G.audio.need?.([
+      'stop', 'stop_push', 'tick', 'lock_on', 'switch', 'turret_fire', 'explosion_far', 'shutter_big', 'power_down', 'power_up',
+      'latch', 'clamp_release', 'bell_plate', 'goal', 'goal_done', 'denied', 'glass_note', 'paper', 'card_chime', 'pick', 'quiet_chime',
+    ]);
     this.play('switch', 0.5);
     T.use(this.b, { scale: this.F.scale });
     T.quiet = true;
@@ -260,6 +264,7 @@ class Command {
   }
   on_choice(e) {
     this.cards.show([this.b.choice.a, this.b.choice.b]);
+    this.carded = 0;
     this.play('card_chime', 0.7);
     this._hint(null);
     const how = this.G.input.device === 'touch' ? 'Tap' : 'Pick';
@@ -334,8 +339,11 @@ class Command {
     }
     T.picked = this.picked;
     T.hover = this.state === 'play' && !desk.pull ? cur.over?.thing || null : null;
-    this.cards.over = b.choice && cur.over?.card !== undefined ? cur.over.card : -1;
-    if (b.choice) this.cards.left = b.choice.left / BREATH;
+    this.cards.over = b.choice && this.carded > 0.9 && cur.over?.card !== undefined ? cur.over.card : -1;
+    if (b.choice) {
+      this.cards.left = b.choice.left / BREATH;
+      this.carded += dt;
+    }
     this.cards.update(dt);
     T.update(dt);
     this.out.update(dt, b, this.H);
@@ -371,6 +379,12 @@ class Command {
       if (a) this.pilot.apply(a);
     }
     if (b.choice) this.asked = [b.choice.a.name, b.choice.b.name];
+    // it is feeding, and only one battery can see it: say what to do about that, once
+    const big = b.big;
+    if (big?.state === 'open' && !this.advised && big.opened > 4.5 && b.guns(big) < 2 && b.wind[3] < 3) {
+      this.advised = true;
+      this.emit('reach', { word: b.batteries.find((q) => q.lamps && b.bears(q, big))?.word || null });
+    }
     const slow = this.lesson?.step && this.lesson.wait < 16 ? 0.1 : 1;
     this.rate = damp(this.rate, slow * (this.pilot && !b.choice ? 1.5 : 1), 7, dt);
     b.step(dt * this.rate);
@@ -438,7 +452,16 @@ class Command {
   }
   _finish() {
     const { b } = this;
-    this.finish({ win: true, lost: b.lost, let: b.let?.name || null, stars: this.helped ? 1 : b.stars, time: b.time, tries: b.tries, helped: this.helped, score: 8 - b.lost.length }); // prettier-ignore
+    this.finish({
+      win: true,
+      lost: b.lost,
+      let: b.let?.name || null,
+      stars: this.helped ? 1 : b.stars,
+      time: b.time,
+      tries: b.tries,
+      helped: this.helped,
+      score: 8 - b.lost.length,
+    });
   }
 
   // ---- hands ------------------------------------------------------------------------------------------------------------------
@@ -543,7 +566,7 @@ class Command {
   _tap(t) {
     const { b } = this;
     if (t.card !== undefined) {
-      if (!b.choice) return;
+      if (!b.choice || this.carded < 0.9) return; // that press was meant for something under the card
       b.keep(t.card ? b.choice.b : b.choice.a);
       this.play('paper', 0.8);
       return;
@@ -623,7 +646,12 @@ class Command {
     const L = this.lesson;
     L.said = L.wait;
     const dev = this.G.input.device;
-    const drag = (name) => (dev === 'pad' ? `Hold {jump} on ${name} and push up` : this.cur.steered && dev !== 'touch' ? `Hold {use} on ${name} and press up` : `Drag ${name} up`);
+    const drag = (name) =>
+      dev === 'pad'
+        ? `Hold {jump} on ${name} and push up`
+        : this.cur.steered && dev !== 'touch'
+          ? `Hold {use} on ${name} and press up`
+          : `Drag ${name} up`;
     this.G.hud.hint?.(s.text(this.b, L.thing, drag), 10);
   }
   _hint() {

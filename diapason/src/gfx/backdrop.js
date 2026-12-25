@@ -20,7 +20,8 @@ const Y = [0, 1, 0];
 const v3 = (a) => new THREE.Vector3(...a);
 
 // at: level origin in S. up, forward: level +y and -z in S. len: how long the tines are drawn (60 km is 600;
-// views down the Gap foreshorten them so the tips frame the moon). near: nearest thing drawn, in units.
+// views down the Gap foreshorten them so the tips frame the moon). near: nearest thing drawn, in units. A view only draws what can
+// be seen from within `room` units of its origin, or of the tram's way: say roam: true if a camera is to go anywhere else.
 const BELOW = { dir: skyDir(0, -52), size: 0.52, pole: [0.16, 0.8, 0.58] };
 const VIEWS = {
   sky: { at: [0, 0, 0], station: false },
@@ -42,6 +43,8 @@ const VIEWS = {
     near: 0.06,
     ottava: BELOW,
     tacet: { size: 0.044 },
+    stretch: [0.17, 0.33], // the part of the line that titlescene.js keeps beside
+    room: 1,
     ride: [[-9, 4.2, 34], [-5.5, 5.8, 8], [-1.2, 6.6, -8], [2.4, 6.8, -26], [3.4, 5.6, -52], [0.5, 3, -100], [-4, 0, -170]],
   },
 };
@@ -81,6 +84,7 @@ export function makeBackdrop(G, L, o = {}) {
     const box = new THREE.Box3(new THREE.Vector3(-56, -16, -(V.len || 600) - 12), new THREE.Vector3(56, 16, 235));
     shadow = new SunShadow(G.engine.renderer, box, G.engine.tier.name === 'low' ? 1536 : 3072);
     shadow.take(station.solid, u);
+    station.settle();
   }
 
   // Watch Five has an audience: { rock: true }, or { rock: { at, r } }

@@ -18,6 +18,9 @@
 //   lesson    true: short hints, once each, at the moment they are wanted
 //   card      false: the tone card in the dead tram has been taken already
 //   help      false: never offer to let Achterberg fly a bit (she offers after three mishaps in one place)
+//   hold      true: leave the screen covered at the end (dust between stretches, black inside the intake) for the level to open
+//             with S.fade(0, sec). Give this to a flight that is followed by another one: a course cut up with from and to, a
+//             beat for each part, then looks like one flight and can be saved in the middle
 //   outside   true: begin with the outside view (the player can change it: {melee}, or Y on a pad)
 //   onEvent   (name, info) => …       said once for everything worth a line. The mode says nothing itself. Names:
 //     drop {}  out {}  fly {}         let go of the rail; clear of the hull; the engine has caught and the stick is yours
@@ -75,9 +78,9 @@ import { Pilot } from './flight/pilot.js';
 export { COURSES, PIECES };
 
 export const MEDALS = [
-  ['gold', 1800],
-  ['silver', 800],
-  ['bronze', 300],
+  ['gold', 1500],
+  ['silver', 600],
+  ['bronze', 200],
 ];
 const TICK = [0.6, 1, 1.5]; // how much everything hurts, by difficulty
 const DUST = [0.62, 0.37, 0.235];
@@ -211,8 +214,10 @@ class Flight {
     G.hud?.marker?.('flight', null);
     G.music?.set?.('flight');
     this.snd.start();
+    // out of whatever the screen was covered with, or out of dust
+    const { fade, fadeC } = G.engine.post.u;
     this.stage.veil = 1;
-    this.stage.dust(0, 0.7, DUST);
+    this.stage.dust(0, 0.7, fade.value > 0.9 ? fadeC.value.toArray() : DUST);
     this._next();
     this.eye.update(1 / 60);
     this.cockpit.light(this.stage.sun, 1);
@@ -235,7 +240,7 @@ class Flight {
       this.tries = 0;
       this.mercy *= 0.4;
       this.stats.checkpoints++;
-      this.boat.paint = Math.min(1, this.boat.paint + (this.endless ? 0.05 : 0.35));
+      this.boat.paint = Math.min(1, this.boat.paint + (this.endless ? 0.3 / this.toll : 0.35));
       to.q.inst.enter(true);
       this.event('piece', { id: to.q.id });
     };
@@ -766,6 +771,7 @@ class Flight {
     this.hull.dispose();
     this.cockpit.dispose();
     this.fx.dispose();
+    this.stage.hold = !!this.o.hold && !!this.over;
     this.stage.dispose();
     this.finish({ win: false, gone: true });
   }

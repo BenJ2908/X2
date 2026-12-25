@@ -11,10 +11,11 @@ const PIT = [-5, -16, 5, -1];
 /** n, x, z, radius: strings that only stand there. */
 const OTHERS = [
   [1, -3.2, -5.2, 0.5],
-  [2, 2.9, -7.4, 0.42],
+  [2, 1.4, -6.6, 0.42],
   [3, -2.4, -10.6, 0.3],
   [5, 2.2, -13.2, 0.24],
   [6, -3.4, -14.2, 0.16],
+  [7, 4.3, -8, 0.34],
 ];
 
 const level = {
@@ -49,7 +50,7 @@ const level = {
     });
     L.mark('start', 0, 0, 5, 0);
     L.mark('string4', 0, 0, 0, 0);
-    L.mark('string7', 7.4, 0, -8, Math.PI / 2);
+    L.mark('string7', 6.2, 0, -8, Math.PI / 2);
     L.mark('round', -4.6, 0, 6.6, Math.PI / 2);
     L.mark('pipe', 1.4, 0, 18.2, -0.6);
   },
@@ -66,7 +67,7 @@ const level = {
     { id: 'lesson', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', lesson: true }) },
     { id: 'plain', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4' }) },
     { id: 'quick', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', partials: 1, quick: true }) },
-    { id: 'clamped', at: 'string7', run: (S, L) => tune(S, L, { string: 7, at: 'string7', clamped: [5.5, 9, -8] }) },
+    { id: 'clamped', at: 'string7', run: (S, L) => tune(S, L, { string: 7, at: 'string7', clamped: [4.3, 9, -8] }) },
     { id: 'clock', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', clock: 5 }) },
     { id: 'pipe', at: 'pipe', run: (S, L) => tune(S, L, { kind: 'pipe', string: 'F SHARP', frame: level.pipe }) },
     { id: 'end', run: (S, L) => S.end({ next: null, slip: false, notes: [['Tuned', L.log?.length || 0]] }) },

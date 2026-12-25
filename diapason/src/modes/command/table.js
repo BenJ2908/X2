@@ -24,7 +24,11 @@ const SIZE = { moths: 0.062, bombers: 0.07, tender: 0.072, big: 0.16 };
 /** Where the ships of one counter stand: x across, y ahead. */
 const PACK = {
   moths: [[-0.027, 0.02], [0.027, 0.02], [-0.027, -0.028], [0.027, -0.028]], // prettier-ignore
-  bombers: [[0, 0.03], [-0.036, -0.026], [0.036, -0.026]],
+  bombers: [
+    [0, 0.03],
+    [-0.036, -0.026],
+    [0.036, -0.026],
+  ],
   tender: [[0, 0]],
   big: [[0, 0]],
 };
@@ -226,7 +230,11 @@ export class Table {
         this._fall(e.c);
         break;
       case 'district_hit':
-        this._wave(b.districts.find((d) => d.name === e.name), 1.6, 0);
+        this._wave(
+          b.districts.find((d) => d.name === e.name),
+          1.6,
+          0,
+        );
         break;
       case 'district_lost':
       case 'let_go':
@@ -238,10 +246,18 @@ export class Table {
         this.flag[e.i].hold = 2.2;
         break;
       case 'latched':
-        this._wave(b.districts.find((d) => d.name === e.name), 3, 0);
+        this._wave(
+          b.districts.find((d) => d.name === e.name),
+          3,
+          0,
+        );
         break;
       case 'shrugged':
-        this._wave(b.districts.find((d) => d.name === e.name), 1.4, 0);
+        this._wave(
+          b.districts.find((d) => d.name === e.name),
+          1.4,
+          0,
+        );
         break;
       case 'battery_hit':
       case 'battery_out':
@@ -472,7 +488,7 @@ export class Table {
       p.lift = damp(p.lift, clamp(far * 0.9, 0, 0.12) + (c ? 0 : 0.03), 9, dt);
       const yaw = Math.atan2(p.sx - p.x, -(p.sy - p.y)); // the stick runs back along +z
       q4.setFromEuler(e3.set(0, yaw, 0));
-            // the hand is where the stick crosses the edge of the table
+      // the hand is where the stick crosses the edge of the table
       const ux = Math.sin(yaw);
       const uy = -Math.cos(yaw);
       const along = p.x * ux + p.y * uy;
@@ -507,7 +523,7 @@ export class Table {
           I.ring(c.x, c.y, r, 0.006, VIOLET, 0.5 * clamp(r * 3) * clamp((FACE.reach - r) * 5), FACE.half, c.face);
         }
       }
-      this._tally(I, b.left);
+      this._tally(I, b.left || 0);
       for (const c of b.contacts) this._lane(I, b, c);
       this._work(I, b);
       this._aims(I, b);
@@ -653,7 +669,7 @@ export class Table {
   // ---- flags: they face you, so they are set just before the picture ----------------------------------------------------------
   draw(cam) {
     const px = innerHeight / (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.distanceTo(this.root.position));
-    const w = clamp(clamp(innerWidth * 0.088, 84, 132) / px, 0.2, 0.62) * 0.5;
+    const w = clamp(clamp(innerWidth * 0.072, 66, 110) / px, 0.2, 0.5) * 0.5;
     // the camera's right and up, in the table's own frame
     q4.copy(this.root.quaternion).invert().multiply(cam.quaternion);
     _a.set(1, 0, 0).applyQuaternion(q4);
@@ -677,7 +693,9 @@ export class Table {
         return;
       }
       any++;
-      const x = at.x;
+      // two in one row make room for each other
+      const pair = clamp((this.flag[(i + 4) % 8].up - 0.2) * 2) * Math.max(0, w * 2 - 0.235);
+      const x = at.x + d.side * pair;
       this.poles.setMatrixAt(i, m4.makeScale(1, up + 0.02, 1).setPosition(x, 0, -at.y));
       _c.set(x, up + 0.03, -at.y).addScaledVector(_a, -d.side * w * f.up);
       _d.copy(_a).multiplyScalar(w * f.up);

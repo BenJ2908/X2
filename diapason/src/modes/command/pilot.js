@@ -112,7 +112,10 @@ export class Pilot {
     // wind is worth more all in one place, so it goes where the trouble is and comes back
     w[1] = left + right;
     let free = 12 - w[1];
-    w[2] = Math.min(free, held ? Math.round(lerp(4, feeding ? 5 : 8, skill)) : !sick ? 0 : soon > 13 && !feeding ? Math.round(lerp(3, 8, skill)) : sick > 5 ? 3 : 0);
+    w[2] = Math.min(
+      free,
+      held ? Math.round(lerp(4, feeding ? 5 : 8, skill)) : !sick ? 0 : soon > 13 && !feeding ? Math.round(lerp(3, 8, skill)) : sick > 5 ? 3 : 0,
+    );
     free -= w[2];
     w[3] = turn && Math.abs(b.turn.want - b.turn.now) > 0.02 ? Math.min(free, held ? 2 : 5) : 0;
     w[0] = free - w[3];

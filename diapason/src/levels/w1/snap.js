@@ -267,7 +267,7 @@ async function quiet(S, L, W) {
   else W.bolt.roll({ x: 6.6, z: -17.5 });
   await S.wait(4.6);
   G.audio.mix?.('play');
-  S.music('end');
+  S.music('calm');
   await S.talk(T.snap_after);
   S.alert('green');
   S.power('hall', 1);

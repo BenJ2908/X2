@@ -71,10 +71,39 @@ function dressHall(b) {
   deck(-14, -5.75, 4, 19.5);
   stairs(b, { at: [11, 0, -10.46], w: 2.4, rise: UP, run: 5.04 });
   stairs(b, { at: [-14, 0, 9.04], w: 2.4, rise: UP, run: 5.04 });
-  railing(b, [[-12, 4], [-12, -15.5], [9.7, -15.5]], UP);
-  railing(b, [[12.3, -15.5], [16, -15.5]], UP);
-  railing(b, [[-16, 4], [-15.3, 4]], UP);
-  for (const [x, z] of [[-12.2, -3], [-12.2, 3.6], [-12.2, -10], [-6, -15.7], [0, -15.7], [6, -15.7]])
+  railing(
+    b,
+    [
+      [-12, 4],
+      [-12, -15.5],
+      [9.7, -15.5],
+    ],
+    UP,
+  );
+  railing(
+    b,
+    [
+      [12.3, -15.5],
+      [16, -15.5],
+    ],
+    UP,
+  );
+  railing(
+    b,
+    [
+      [-16, 4],
+      [-15.3, 4],
+    ],
+    UP,
+  );
+  for (const [x, z] of [
+    [-12.2, -3],
+    [-12.2, 3.6],
+    [-12.2, -10],
+    [-6, -15.7],
+    [0, -15.7],
+    [6, -15.7],
+  ])
     b.cyl('enamel', { at: [x, 0, z], r: 0.16, h: UP - 0.3, tint: 'oxide', solid: true });
   // breast-high plates to kneel behind up there
   for (const x of [-7, -1.5, 5]) b.box('enamel', { at: [x, UP, -15.85], size: [2.4, 1.05, 0.12], tint: 'bottle', solid: true });
@@ -85,7 +114,12 @@ function dressHall(b) {
   b.cyl('enamel', { at: [0, 0.35, -1], r: 1.65, h: 2.5, tint: 'oxblood', solid: true, seg: 28 });
   for (const y of [0.7, 1.6, 2.5]) b.torus('brass', { at: [0, y, -1], r: 1.68, tube: 0.05, seg: 28 });
   valve(b, { at: [0, 1.5, 0.68], r: 0.3 });
-  for (const [x, z] of [[-7, 5], [7, 5], [-6.5, -8], [6.5, -8]]) {
+  for (const [x, z] of [
+    [-7, 5],
+    [7, 5],
+    [-6.5, -8],
+    [6.5, -8],
+  ]) {
     b.box('panel', { at: [x, 0, z], size: [0.95, 8, 0.95], tint: 'cream', solid: true });
     b.box('brass', { at: [x, 0, z], size: [1.05, 0.25, 1.05] });
   }
@@ -112,11 +146,28 @@ function dressHall(b) {
     [8.8, 14.6, 1.1, 0.9, 0],
   ])
     crate(b, { at: [x, y, z], size: [s, s * 0.9, s], ry, label: y ? null : 'FELT' });
-  for (const [x, z, t] of [[4.2, 3.6, 'oxide'], [4.8, 3.9, 'celadon'], [-6.4, -2.2, 'mustard'], [-13.6, 13, 'oxide'], [1.6, 14.2, 'celadon']])
+  for (const [x, z, t] of [
+    [4.2, 3.6, 'oxide'],
+    [4.8, 3.9, 'celadon'],
+    [-6.4, -2.2, 'mustard'],
+    [-13.6, 13, 'oxide'],
+    [1.6, 14.2, 'celadon'],
+  ])
     drum(b, { at: [x, 0, z], tint: t });
   sign(b, 'DRILL HALL', { at: [0, 5.4, 19.98], ry: Math.PI, h: 0.7 });
   floorSign(b, 'STAND HERE', { at: [0, 0, 15], h: 0.5, w: 2.4 });
-  for (const [x, z] of [[-9, 12], [9, 12], [-9, -3], [9, -3], [0, 5], [0, -9], [-9, -16], [9, -16], [-14.6, 0], [0, 17.5]]) {
+  for (const [x, z] of [
+    [-9, 12],
+    [9, 12],
+    [-9, -3],
+    [9, -3],
+    [0, 5],
+    [0, -9],
+    [-9, -16],
+    [9, -16],
+    [-14.6, 0],
+    [0, 17.5],
+  ]) {
     globe(b, { at: [x, 6.6, z], r: 0.24, stem: 0.9 });
     b.light({ at: [x, 6.1, z], color: 0xffe2b8, power: 60, r: 0.24 });
   }
@@ -182,7 +233,8 @@ class Tally {
       this.n.shots++;
       if (x) this.n.true++;
     }
-    if (cfg().say && !['shot', 'cover', 'warned'].includes(what)) console.log(`[squad] ${(this.G.time - this.t0).toFixed(1)} ${e?.kind} ${e?.id} ${what}${what === 'stuck' ? where(e, x) : ''}`);
+    if (cfg().say && !['shot', 'cover', 'warned'].includes(what))
+      console.log(`[squad] ${(this.G.time - this.t0).toFixed(1)} ${e?.kind} ${e?.id} ${what}${what === 'stuck' ? where(e, x) : ''}`);
   }
   frame(dt) {
     const { n } = this;
@@ -248,11 +300,17 @@ class Tally {
     r.notes = this.notes;
     results.push(r);
     console.log(`[arena] ${JSON.stringify(r)}`);
-    if (cfg().acts) console.log(`[acts] ${Object.entries(this.acts).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')} | put down while ${JSON.stringify(this.ends)}`);
+    if (cfg().acts)
+      console.log(
+        `[acts] ${Object.entries(this.acts)
+          .map(([k, v]) => `${k} ${v.toFixed(1)}`)
+          .join(', ')} | put down while ${JSON.stringify(this.ends)}`,
+      );
     return r;
   }
 }
-const where = (e, p) => ` at ${e.pos.x.toFixed(1)},${e.pos.y.toFixed(1)},${e.pos.z.toFixed(1)} for ${p ? [p.x, p.y, p.z].map((v) => v.toFixed(1)) : '?'} doing ${e.job.name} ${e.errand?.type || ''}`;
+const where = (e, p) =>
+  ` at ${e.pos.x.toFixed(1)},${e.pos.y.toFixed(1)},${e.pos.z.toFixed(1)} for ${p ? [p.x, p.y, p.z].map((v) => v.toFixed(1)) : '?'} doing ${e.job.name} ${e.errand?.type || ''}`;
 /** Milliseconds spent thinking this frame. */
 const clock = { sum: 0 };
 function meter(proto, name) {
@@ -274,13 +332,26 @@ function report(c) {
     `[arena] ${c.mix} diff ${c.diff}: won ${results.filter((r) => r.won).length}/${results.length}, ` +
       `clear ${avg((r) => r.sec)} s, taken ${avg((r) => r.dpm)}/min (lowest ${avg((r) => r.low)} of 150), shots ${avg((r) => r.shots)}, aimed ${avg((r) => r.aimed)}, hit rate ${avg((r) => r.rate)}, ` +
       `in sight ${avg((r) => r.seen)}, open ${avg((r) => r.open)}% (max ${Math.max(...results.map((r) => r.openMax))} s), stuck ${avg((r) => r.stuck)}, ` +
-      `${[...new Set(results.flatMap((r) => Object.keys(r.notes)))].filter((n) => n !== 'stuck').map((n) => `${n} ${avg((r) => r.notes[n])}`).join(' ')}, ` +
+      `${[...new Set(results.flatMap((r) => Object.keys(r.notes)))]
+        .filter((n) => n !== 'stuck')
+        .map((n) => `${n} ${avg((r) => r.notes[n])}`)
+        .join(' ')}, ` +
       `think ${avg((r) => r.think)} ms (worst ${Math.max(...results.map((r) => r.worst))})`,
   );
 }
 
 // ---- the plan -----------------------------------------------------------------------------------------------
-const INK = { hush: '#8fa0ff', muffler: '#5f6fe0', stopper: '#49e0c4', tick: '#e8a0ff', damper: '#6fb8ff', verger: '#ff7a55', officer: '#ffc04d', timpanist: '#ff4d4d', metronome: '#ffd9a0' };
+const INK = {
+  hush: '#8fa0ff',
+  muffler: '#5f6fe0',
+  stopper: '#49e0c4',
+  tick: '#e8a0ff',
+  damper: '#6fb8ff',
+  verger: '#ff7a55',
+  officer: '#ffc04d',
+  timpanist: '#ff4d4d',
+  metronome: '#ffd9a0',
+};
 /** Draw everybody, seen from above with north to the left, into a box of a 2D canvas. */
 function drawPlan(g, x0, y0, w, h) {
   const { G, L } = window.arena;
@@ -322,7 +393,11 @@ function drawPlan(g, x0, y0, w, h) {
   const man = (e, color, text) => {
     const l = trails.get(e) || [];
     g.globalAlpha = 0.45;
-    if (l.length > 2) line(l.reduce((q, v, i) => (i % 2 ? (q[q.length - 1].z = v) : q.push({ x: v }), q), []), color);
+    if (l.length > 2)
+      line(
+        l.reduce((q, v, i) => (i % 2 ? (q[q.length - 1].z = v) : q.push({ x: v }), q), []),
+        color,
+      );
     g.globalAlpha = 1;
     line([e.pos, { x: e.pos.x - Math.sin(e.yaw) * 1.4, z: e.pos.z - Math.cos(e.yaw) * 1.4 }], color);
     dot(e.pos, e.crouch > 0.5 || e.crouched ? 0.32 : 0.5, color);
@@ -334,7 +409,11 @@ function drawPlan(g, x0, y0, w, h) {
     if (e.path) line([e.pos, ...e.path.slice(e.pathI)], '#777', [2, 3]);
     if (e.nest) line([e.pos, e.nest], color, [1, 3]);
     if (e.aiming && e.belief) line([e.pos, e.belief.pos], '#ffffff66');
-    man(e, color, `${e.id % 100}${e.token ? '*' : ''}${e.pos.y > 1.5 ? '^' : ''} ${e.errand?.type || ''} ${e.act}${e.clear ? '' : e.see ? ' ~' : ' ?'}`);
+    man(
+      e,
+      color,
+      `${e.id % 100}${e.token ? '*' : ''}${e.pos.y > 1.5 ? '^' : ''} ${e.errand?.type || ''} ${e.act}${e.clear ? '' : e.see ? ' ~' : ' ?'}`,
+    );
   }
   for (const e of L.mind?.fallen || []) dot(e.pos, 0.3, '#555');
   man(P, '#fff', `${Math.round(P.hp)}`);
@@ -368,6 +447,7 @@ function person(G, L) {
   let since = 0;
   let hide = null;
   const at = P.eye.clone();
+  let tea = null;
   let storm = 0; // it says "Get behind something"
   G.events.on('boss', (e) => e.what === 'hush' && (storm = G.time + 1));
   bot.heard = heard;
@@ -407,6 +487,8 @@ function person(G, L) {
       this.walkTo(hide, dt, !on);
       I.press('sprint', !on, 'bot');
       if (Math.hypot(hide.x - P.pos.x, hide.z - P.pos.z) < 0.5) I.vmove.x = I.vmove.y = 0;
+    } else if (P.hp < 65 && (tea = teaNear(G))) {
+      this.walkTo(tea.pos, dt, false);
     } else if (on?.open && on.mark >= 0) {
       this.walkTo(on.body.spot(at, `lung${on.mark}`, 0, 0, -9), dt, false); // round to the side that is still whole
     } else if (on) {
@@ -414,6 +496,11 @@ function person(G, L) {
       if (on.spec?.boss && on.distTo(P.pos) < 8) I.vmove.y = -1; // nobody stands still in front of that
     }
   };
+}
+/** A cup of tea on the floor that is worth going for. */
+function teaNear(G) {
+  const l = (G.pickups?.all || []).filter((p) => p.kind === 'tea' && p.pos.distanceTo(G.player.pos) < 16);
+  return l.sort((a, b) => a.pos.distanceTo(G.player.pos) - b.pos.distanceTo(G.player.pos))[0];
 }
 /** The nearest thing to get behind, from those who can see you now. */
 function refuge(G, L) {
@@ -449,8 +536,14 @@ const SCENES = {
     const list = parse(c.mix);
     const quiet = list.filter(([k]) => KINDS[k].team === 'quiet');
     const police = list.filter(([k]) => KINDS[k].team !== 'quiet');
-    S.spawn('q', quiet.map(([k], i) => [k, { x: -8 + i * 2.4, y: 0, z: -12.4, yaw: Math.PI }]));
-    S.spawn('v', police.map(([k], i) => [k, { x: -6 + i * 2, y: 0, z: 13, yaw: 0 }]));
+    S.spawn(
+      'q',
+      quiet.map(([k], i) => [k, { x: -8 + i * 2.4, y: 0, z: -12.4, yaw: Math.PI }]),
+    );
+    S.spawn(
+      'v',
+      police.map(([k], i) => [k, { x: -6 + i * 2, y: 0, z: 13, yaw: 0 }]),
+    );
     await S.until(() => !S.alive('q') || !S.alive('v'));
     console.log(`[war] quiet left ${S.alive('q')}, vergers left ${S.alive('v')}`);
   },
@@ -467,7 +560,12 @@ const SCENES = {
       ['officer', 'e1', { ...o, asleep: true }],
     ]);
     for (const n of ['noticed', 'spotted', 'calmed', 'alarm', 'alarm-over', 'takedown'])
-      G.events.on(n, (e) => (n !== 'noticed' || e.level > 0.9 || !e.level) && console.log(`[guard] ${G.time.toFixed(1)} ${n} ${e?.actor?.id ?? ''} ${e?.level?.toFixed?.(2) ?? ''}`));
+      G.events.on(
+        n,
+        (e) =>
+          (n !== 'noticed' || e.level > 0.9 || !e.level) &&
+          console.log(`[guard] ${G.time.toFixed(1)} ${n} ${e?.actor?.id ?? ''} ${e?.level?.toFixed?.(2) ?? ''}`),
+      );
     await S.clear('foe', { text: 'Get past them' });
   },
   async idle(S) {
@@ -485,7 +583,15 @@ export default {
   enemies: ['hush'],
   build,
   async setup(S, L) {
-    window.arena = { G: S.G, S, L, map: showPlan, drawPlan, spawn: (kind, mark, o) => S.G.spawnEnemy(kind, mark, { group: 'foe', ...o }), clear: () => [...L.actors].forEach((a) => a.remove()) };
+    window.arena = {
+      G: S.G,
+      S,
+      L,
+      map: showPlan,
+      drawPlan,
+      spawn: (kind, mark, o) => S.G.spawnEnemy(kind, mark, { group: 'foe', ...o }),
+      clear: () => [...L.actors].forEach((a) => a.remove()),
+    };
   },
   beats: [
     {
