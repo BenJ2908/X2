@@ -142,7 +142,7 @@ void main(){
   float fine = ln((fract(t*72.0/6.2832) - .5)*r*6.2832/72.0, .0006, px)*step(1.015, r)*step(r, 1.06);
   c += mint*(ring*.40 + spoke*.24 + fine*.7)*(.55 + .45*d2);
   // the plot lamp goes round
-  float sw = fract((t + uSweep)/6.2832); c += mint*(pow(sw, 9.0)*.34 + smoothstep(.994, 1.0, sw)*.75)*smoothstep(1.06, .9, r)*smoothstep(.0, .25, r);
+  float sw = fract((t + uSweep)/6.2832); c += mint*(pow(sw, 26.0)*.16 + smoothstep(.996, 1.0, sw)*.4)*smoothstep(1.06, .9, r)*smoothstep(.0, .25, r);
   // she stands in her own light
   float home = exp(-dot(vC - uYoke, vC - uYoke)*5.0); c += vec3(.20,.13,.06)*home*.5;
   c = mix(c, c*vec3(2.2,.5,.4) + vec3(.05,.004,.0), uAlarm*.75); c *= uWake;

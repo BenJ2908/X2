@@ -31,6 +31,43 @@ const MAKE = {
     turn(b, 'brass', [0, 0, 5], [[4.4, 0], [4.4, 1.2], [3.4, 1.7]], { tint: C.gilt, seg: 14 });
     b.at({ rx: Math.PI }, () => turn(b, 'glowing', [0, 0, -5.2], [[3.4, 0], [2.6, 1.6], [0, 2.4]], { tint: 0xff4a24, power: 7, seg: 14 }));
   },
+  /** The round plate on the front of a coupler's drum, with the works on it. */
+  collar(b) {
+    b.at({ rx: Math.PI }, () => {
+      turn(b, 'plate', [0, 0, -30], [[33, 0], [33, 22], [29, 27], [29, 30], [0, 30]], { tint: 0x4a4238, wear: 0.7, seg: 28 });
+      turn(b, 'brass', [0, 0, -8], [[34.4, 0], [36, 3], [33, 6], [29, 7]], { tint: C.brass, wear: 0.5, seg: 28 });
+    });
+    around(12, 32.4, (a, x, y) => ball(b, 'glowing', [x, y, 1.4], 1.1, { tint: 0xffc070, power: 8, seg: 7, rings: 5 }));
+    around(8, 20, (a, x, y) => ball(b, 'brass', [x, y, 0], 1.6, { tint: C.bronze, seg: 7, rings: 5 }), 0.4);
+  },
+  /** The box the swell shutters hang in. */
+  louvres(b) {
+    for (const s of [-1, 1]) {
+      block(b, 'walnut', [s * 27.5, 0, -8], [7, 62, 26], { tint: 0x5e3822, unit: 30 });
+      block(b, 'walnut', [0, s * 28.5, -8], [48, 7, 26], { tint: 0x5e3822, unit: 30 });
+      block(b, 'brass', [s * 27.5, 0, 5.6], [8, 64, 1.4], { tint: C.brass, unit: 30 });
+      block(b, 'brass', [0, s * 28.5, 5.6], [48, 8, 1.4], { tint: C.brass, unit: 30 });
+    }
+    for (const x of [-1, 1]) for (const y of [-1, 1]) ball(b, 'glowing', [x * 27.5, y * 28.5, 6.4], 1.8, { tint: 0xffc070, power: 8, seg: 8, rings: 5 });
+  },
+  /** Pieces of station. */
+  beam(b) {
+    block(b, 'iron', [0, 0, 0], [3, 3.4, 22], { tint: 0x5a4636, unit: 20 });
+    for (const y of [-1, 1]) block(b, 'plate', [0, y * 2, 0], [5, 0.8, 22], { tint: 0x7a5236, unit: 20 });
+  },
+  sheet(b) {
+    block(b, 'plate', [0, 0, 0], [12, 0.7, 15], { tint: 0x8a5a38, wear: 0.8, unit: 20 });
+    rod(b, 'brass', [-6, 0.6, -5], [7, 0.8, 6], 0.7, { tint: C.brass, seg: 6 });
+  },
+  /** What the four clamps hold on. */
+  lid(b) {
+    b.at({ rx: Math.PI }, () => {
+      turn(b, 'plate', [0, 0, 3], [[22, 0], [22, 3], [19, 6], [8, 8.5], [0, 9]], { tint: 0x54584a, wear: 0.7, seg: 26 });
+      turn(b, 'brass', [0, 0, 3], [[23.4, 0], [23.4, 2.2], [22, 2.6]], { tint: C.brass, seg: 26 });
+      turn(b, 'enamel', [0, 0, 9.6], [[6.4, 0], [6.4, 1.8], [5.4, 2.6], [0, 2.6]], { tint: C.cream, seg: 18 });
+    });
+    for (let i = 0; i < 4; i++) b.at({ rz: (i * Math.PI) / 2 }, () => block(b, 'iron', [0, 14, -9], [2.6, 14, 2.4], { rx: 0.18, tint: 0x3c332e }));
+  },
   /** The red cap. About the size of a piano, if you own a large piano. */
   cap(b) {
     b.at({ rx: Math.PI }, () => {
@@ -102,6 +139,45 @@ const geometry = (name) => {
 
 const [M, Q, P, S, E] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Euler(0, 0, 0, 'YXZ')];
 const MAX = 44;
+
+const T = new THREE.Vector3();
+/** Bits: thrown about when something large comes apart. */
+export class Debris {
+  constructor(F) {
+    this.F = F;
+    this.bits = Array.from({ length: 22 }, (_, i) => ({ it: F.herds.add(i % 2 ? 'beam' : 'sheet', { on: false, far: 3000 }), v: new THREE.Vector3(), w: new THREE.Vector3(), t: 0 }));
+    this.i = 0;
+  }
+  /** n pieces from p, thrown about at `speed`, all of them also going at v. */
+  burst(p, n, speed, size = 1, v = null) {
+    for (let k = 0; k < n; k++) {
+      const b = this.bits[(this.i = (this.i + 1) % this.bits.length)];
+      T.set(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.3).normalize();
+      b.v.copy(T).multiplyScalar(speed * (0.4 + Math.random()));
+      if (v) b.v.add(v);
+      b.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(5);
+      b.t = 6;
+      Object.assign(b.it, { on: true, x: p.x + T.x * 20 * size, y: p.y + T.y * 20 * size, z: p.z + T.z * 20 * size, s: size * (0.5 + Math.random() * 0.8), flash: 0 });
+    }
+  }
+  update(dt) {
+    for (const b of this.bits) {
+      if (!b.it.on) continue;
+      b.t -= dt;
+      b.v.y -= 24 * dt;
+      b.it.x += b.v.x * dt;
+      b.it.y += b.v.y * dt;
+      b.it.z += b.v.z * dt;
+      b.it.yaw += b.w.x * dt;
+      b.it.pitch += b.w.y * dt;
+      b.it.roll += b.w.z * dt;
+      if (b.t < 0) b.it.on = false;
+    }
+  }
+  clear() {
+    for (const b of this.bits) b.it.on = false;
+  }
+}
 
 /** Every loose thing on the course. Pieces keep the items they add and move them by writing to them. */
 export class Herds {

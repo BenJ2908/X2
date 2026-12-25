@@ -24,7 +24,7 @@ export default {
       louvreFrame(b, { at: [0, 0, -34], w: 16, h: 16, n: 3 });
       b.light({ type: 'rect', at: [0, 8, -34.4], dir: [0, -0.12, 1], u: [1, 0, 0], w: 15, h: 14, color: 0xffb488, power: 420, range: 80, clear: 2 });
       gantryCrane(b, { at: [0, 0, Z], span: 34, h: H, rails: 30 });
-      controlBooth(b, { at: [0, 6, 31], ry: Math.PI, w: 8, d: 4, under: 6, desk: false });
+      controlBooth(b, { at: [0, 6, 31], ry: Math.PI, w: 9, d: 4, under: 6, desk: false });
       for (const s of [-1, 1]) {
         overheadRail(b, [[s * 18.5, 17, 32], [s * 18.5, 17, -30]], { hang: 5, step: 10 }); // prettier-ignore
         cutterHanger(b, { at: [s * 18.5, 16.7, 12], span: 3 });

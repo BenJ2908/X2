@@ -48,6 +48,10 @@ export class Rest extends Enemy {
     this.struck = i;
     return Math.min(d * (hit.blast ? 0.55 : 1), this.seals[i]);
   }
+  weakPoint(out) {
+    const i = this._facing(this.G.player.pos);
+    return i < 0 ? null : this.body.spot?.(out, `seal${i}`, 0, 0.05, 0) || null;
+  }
   /** Which seal a blast from there reaches. */
   _facing(p) {
     const behind = p && Math.abs(angleDelta(this.yaw, Math.atan2(this.pos.x - p.x, this.pos.z - p.z))) > 1.9;
@@ -187,7 +191,10 @@ export class Rest extends Enemy {
     this.throwAt = this.t + rnd(6, 9) * M.skill.rest;
   }
 
-  /** The silence. It fills everything that is not behind something. */
+  /**
+   * The silence. It fills everything that is not behind something. When only the seal on its back is left it turns away
+   * from you while it gathers itself, and that is your chance.
+   */
   *hush() {
     const M = this.mind;
     this.stop();
@@ -196,8 +203,10 @@ export class Rest extends Enemy {
     this.sound('rest_draw', { range: 140 });
     this.G.hud?.hint?.('Get behind something', 2.4);
     let t = 0;
-    const draw = 1.5 * M.skill.windup;
+    const shy = this.left === 1 && this.seals[4] > 0;
+    const draw = 1.5 * M.skill.windup + (shy ? 1.9 : 0);
     const at = HUSH(this.body);
+    if (shy && this.belief) this.face(Math.atan2(this.belief.pos.x - this.pos.x, this.belief.pos.z - this.pos.z));
     yield (dt) => {
       t += dt;
       const k = clamp(t / (draw + at));
@@ -232,7 +241,7 @@ export class Rest extends Enemy {
       onBlocked: (f) => f.isPlayer && this.tell('sheltered'),
     });
     yield 1.6;
-    this.hushAt = this.t + rnd(15, 20) * (this.left < 3 ? 0.75 : 1);
+    this.hushAt = this.t + rnd(15, 20) * (this.left < 2 ? 0.5 : this.left < 3 ? 0.75 : 1);
   }
   *kneel() {
     const M = this.mind;

@@ -93,7 +93,12 @@ export class Mixer {
   }
   /** Browsers add make-up gain to a compressor and do not say how much. Measure it on something quiet and take it off again. */
   async _fit() {
-    for (const [c, trim] of [[this.limit, this.limitTrim], [this.glue, this.glueTrim], [this.back, this.backTrim]]) { // prettier-ignore
+    for (const [c, trim] of [
+      [this.limit, this.limitTrim],
+      [this.glue, this.glueTrim],
+      [this.back, this.backTrim],
+    ]) {
+      // prettier-ignore
       try {
         trim.gain.value = 1 / (await makeup(c.settings, this.ctx.sampleRate));
       } catch {

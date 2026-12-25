@@ -37,7 +37,8 @@ export class SunShadow {
     dt.compareFunction = THREE.LessEqualCompare;
     dt.minFilter = dt.magFilter = THREE.LinearFilter;
     this.rt = new THREE.WebGLRenderTarget(w, h, { depthTexture: dt, generateMipmaps: false });
-    this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 });
+    this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5,
+      polygonOffsetUnits: 4 });
     this.matrix = new THREE.Matrix4().multiplyMatrices(BIAS, this.cam.projectionMatrix).multiply(this.cam.matrixWorldInverse);
   }
   /** Draw `objects` from the sun and hand the picture to the uniforms. */

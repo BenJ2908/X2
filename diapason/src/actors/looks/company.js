@@ -137,13 +137,14 @@ export function verger(seed = 0) {
     bulk: 1.12,
     step: 'step_boot',
     manner: { ...p.manner, stoop: 0.05, sway: 1.0, width: 1.0, elbows: 0.24, bounce: 0.8, heavy: 1, hip: undefined, clasp: undefined, tilt: 0.03 },
+    thrift: 0.6, // they come by the dozen
     build(K, rig, W) {
       const { B } = greatcoat(K, rig, W);
       // cross belt and a pouch
       strap(K, W.trunk, B, [[-0.95, 5.9], [-0.55, 4.9], [-0.05, 3.7], [0.55, 2.4], [1.2, 1.5]], 0.034, 'leather', LEATHER, { off: 0.018 });
       strap(K, W.trunk, B, [[-0.95, 5.9], [-1.5, 6.4], [-2.2, 5.6], [-2.8, 4.0], [2.9, 2.6], [2.1, 1.7], [1.2, 1.5]], 0.034, 'leather', LEATHER, { off: 0.016 });
       patch(K, W.trunk, B, 1.3, 1.05, 0.1, 0.085, 0.05, 'leather', HIDE, { off: 0.02 });
-      legs(K, rig, W, { tint: '@trousers', ease: 0.01, from: 0.72 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.01 });
       boots(K, rig, W, { tint: 0x1d1917, shaft: 0.26, gloss: 0.5, fat: 1.1, size: 1.05, heel: 0.022, r: 1.06 });
       sleeves(K, rig, W, { tint: '@coat', ease: 0.018, r: 1.06, cuff: { tint: '@lining', h: 0.095, off: 0.009, flare: 1.14 } });
       hands(K, rig, W, { mat: 'leather', tint: 0x2a2421, fat: 1.12, gloss: 0.9 });
@@ -164,13 +165,15 @@ export function officer(seed = 0) {
     bulk: 1.1,
     step: 'step_boot',
     manner: { ...p.manner, stoop: -0.02, sway: 0.7, elbows: 0.2, bounce: 0.7, behind: true, hip: undefined, fold: undefined, clasp: undefined },
+    tail: { drag: 3 },
+    thrift: 0.6,
     build(K, rig, W) {
       const t = rig.t;
       const { B } = greatcoat(K, rig, W, { hem: 0.3 });
       // sash across the chest, end hanging at the hip
       strap(K, W.trunk, B, [[1.0, 6.0], [0.6, 5.0], [0.1, 3.9], [-0.5, 2.5], [-1.15, 1.5]], 0.062, 'cloth', 0xd2a046, { off: 0.018, thick: 0.004 });
       hang(K, W.trunk, B, -1.2, 1.4, 0.03, () => tress(K, [[0, 0.02, 0, 0.032, 0.012], [0.004, -0.1, 0.012, 0.036, 0.008], [-0.01, -0.21, 0.02, 0.044, 0.007], [-0.01, -0.235, 0.02, 0.05, 0.012]], { mat: 'cloth', tint: 0xd2a046, weave: 1, gloss: 1, front: [0, 0, 1] }));
-      legs(K, rig, W, { tint: '@trousers', ease: 0.008, from: 0.72 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.008 });
       boots(K, rig, W, { tint: 0x1d1917, shaft: 0.3, gloss: 0.42, heel: 0.026, size: 1.02 });
       sleeves(K, rig, W, { tint: '@coat', ease: 0.014, cuff: { tint: '@lining', h: 0.1, off: 0.008, flare: 1.16 } });
       hands(K, rig, W, { mat: 'leather', tint: 0xe6dac0, fat: 1.06, gloss: 1 });
@@ -204,10 +207,11 @@ export function timpanist(seed = 0) {
     cloth: { stiff: 1.4 },
     manner: { stoop: 0.2, sway: 1.9, width: 1.5, toes: 0.3, elbows: 0.5, bounce: 1.2, heavy: 1.6, tempo: 0.8 },
     spots: drumSpots,
+    thrift: 0.6,
     build(K, rig, W, F) {
       const t = rig.t;
       const { B } = greatcoat(K, rig, W, { hem: 0.36, trunk: { chest: 0.075, belly: 0.05, deep: 1.32, wide: 1.2, waist: 1.04 }, skirt: { gap: 0.32 } });
-      legs(K, rig, W, { tint: '@trousers', ease: 0.02, r: 1.32, from: 0.75 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.02, r: 1.32 });
       boots(K, rig, W, { tint: 0x1d1917, shaft: 0.22, gloss: 0.6, fat: 1.25, size: 1.22, heel: 0.03, r: 1.4, toe: 0x3a3029 });
       sleeves(K, rig, W, { tint: '@coat', ease: 0.02, r: 1.5, to: -0.02, roll: true, rollTint: '@lining' });
       sleeves(K, rig, W, { mat: 'skin', tint: '@skin', r: 1.55, from: rig.L1 - 0.1, wrinkle: 0, lip: 0.001 });

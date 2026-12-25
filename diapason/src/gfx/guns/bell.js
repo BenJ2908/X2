@@ -63,19 +63,24 @@ function frame_(b) {
   for (const s of [-1, 1]) lining(b, inset(FRAME, 0.0125), s * 0.0233, 0.0013, { tint: C.gilt });
   trigger(b, 0.03);
   // recoil shield behind the drum: a ring you can see the chambers through
-  turn(b, 'brass', [[0.0195, 0.047], [0.0195, 0.0535], [0.0215, 0.0555], [0.0275, 0.0555], [0.0275, 0.047]], { at: [0, Y, 0], tint: C.brass, n: 16, lo: 8 }); // prettier-ignore
+  turn(b, 'brass', [[0.0195, 0.047], [0.0195, 0.0535], [0.0215, 0.0555], [0.0275, 0.0555], [0.0275, 0.047]],
+    { at: [0, Y, 0], tint: C.brass, n: 16, lo: 8 }); // prettier-ignore
   // yoke round the front of the drum
-  turn(b, 'brass', [[0.012, 0.154], [0.031, 0.154], [0.034, 0.158], [0.034, 0.167], [0.029, 0.172], [0.012, 0.172]], { at: [0, Y, 0], tint: C.brass, n: 18, lo: 9 }); // prettier-ignore
-  for (const [y, w] of [[Y + 0.0655, 0.013], [Y - 0.0655, 0.015]]) block(b, 'steel', [0, y, -0.108], [w, 0.0075, 0.126], { bevel: 0.002, tint: C.nickel }); // prettier-ignore
+  turn(b, 'brass', [[0.012, 0.154], [0.031, 0.154], [0.034, 0.158], [0.034, 0.167], [0.029, 0.172], [0.012, 0.172]],
+    { at: [0, Y, 0], tint: C.brass, n: 18, lo: 9 }); // prettier-ignore
+  for (const [y, w] of [[Y + 0.0655, 0.013], [Y - 0.0655, 0.015]]) block(b, 'steel', [0, y, -0.108], [w, 0.0075, 0.126],
+    { bevel: 0.002, tint: C.nickel }); // prettier-ignore
   for (const s of [-1, 1]) block(b, 'steel', [0, Y + s * 0.0475, -0.163], [0.013, 0.0435, 0.0105], { bevel: 0.002, tint: C.nickel });
-  if (b.fine) for (const s of [-1, 1]) for (const [f, y] of [[-0.056, 0.08], [0.03, 0.126], [0.03, 0.042]]) screw(b, [s * 0.0232, y, -f], [s, 0, 0], 0.0033); // prettier-ignore
+  if (b.fine) for (const s of [-1, 1]) for (const [f, y] of [[-0.056, 0.08], [0.03, 0.126], [0.03, 0.042]]) screw(b, [s * 0.0232, y, -f],
+    [s, 0, 0], 0.0033); // prettier-ignore
 }
 
 /** Turned walnut fore-grip for the left hand, and the slide of a trombone for a stock. */
 function handles(b) {
   pistolGrip(b, { tint: C.walnut });
   escutcheons(b);
-  spindle(b, 'brass', [0, Y - 0.066, -0.142], [0, Y - 0.082, -0.146], [[0.0125, 0], [0.0125, 0.6], [0.0165, 0.7], [0.0165, 1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
+  spindle(b, 'brass', [0, Y - 0.066, -0.142], [0, Y - 0.082, -0.146], [[0.0125, 0], [0.0125, 0.6], [0.0165, 0.7], [0.0165, 1]],
+    { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
   spindle(
     b,
     'walnut',
@@ -95,10 +100,12 @@ function handles(b) {
   );
   for (const s of [-1, 1]) {
     rod(b, 'brass', [s * 0.0155, 0.082, 0.062], [s * 0.0155, 0.072, 0.262], 0.0058, { tint: C.brass, n: 9, lo: 5 });
-    spindle(b, 'steel', [s * 0.0155, 0.0815, 0.07], [s * 0.0155, 0.0775, 0.15], [[0.0072, 0], [0.0072, 1]], { tint: C.nickel, n: 9, lo: 5 }); // prettier-ignore
+    spindle(b, 'steel', [s * 0.0155, 0.0815, 0.07], [s * 0.0155, 0.0775, 0.15], [[0.0072, 0], [0.0072, 1]],
+      { tint: C.nickel, n: 9, lo: 5 }); // prettier-ignore
   }
   block(b, 'brass', [0, 0.0745, 0.212], [0.042, 0.0085, 0.0085], { bevel: 0.0024, tint: C.brass });
-  loft(b, 'walnut', [[0, 0.118, 0.256, 0.0175, 0.013, 2.4], [0, 0.075, 0.262, 0.0205, 0.0155, 2.4], [0, 0.03, 0.256, 0.0175, 0.013, 2.4]], { tint: C.walnut, n: 12, lo: 6, round0: 0.008, round1: 0.008 }); // prettier-ignore
+  loft(b, 'walnut', [[0, 0.118, 0.256, 0.0175, 0.013, 2.4], [0, 0.075, 0.262, 0.0205, 0.0155, 2.4], [0, 0.03, 0.256, 0.0175, 0.013, 2.4]],
+    { tint: C.walnut, n: 12, lo: 6, round0: 0.008, round1: 0.008 }); // prettier-ignore
   pad(b, [[0, 0.075, 0.273, 0.0195, 0.044, 2.3], [0, 0.0745, 0.283, 0.0185, 0.043, 2.3]]); // prettier-ignore
 }
 
@@ -141,11 +148,13 @@ function drum(b) {
     ],
     { tint: C.green, n: 24, lo: 12, crease: 0.5 },
   );
-  spindle(b, 'brass', [0, h, 0], [0, h + 0.0085, 0], [[0.0125, 0], [0.0125, 0.6], [0.0085, 1], [0, 1.1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
+  spindle(b, 'brass', [0, h, 0], [0, h + 0.0085, 0], [[0.0125, 0], [0.0125, 0.6], [0.0085, 1], [0, 1.1]],
+    { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
   for (let i = 0; i < 4; i++) {
     const [x, z] = spot(i);
     b.at({ x, z }, () => {
-      spindle(b, 'brass', [0, h - 0.0008, 0], [0, h + 0.0022, 0], [[0.0195, 0], [0.0195, 1], [0.0162, 1], [0.0158, 0.2]], { tint: C.brass, n: 14, lo: 7, crease: 0.4 }); // prettier-ignore
+      spindle(b, 'brass', [0, h - 0.0008, 0], [0, h + 0.0022, 0], [[0.0195, 0], [0.0195, 1], [0.0162, 1], [0.0158, 0.2]],
+        { tint: C.brass, n: 14, lo: 7, crease: 0.4 }); // prettier-ignore
       spindle(
         b,
         'iron',

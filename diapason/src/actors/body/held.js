@@ -226,6 +226,11 @@ export class Held {
     if (this.prop) this._inHand();
     writeMatrix(m.matrix, this.P, this.R);
   }
+  /** On the floor: it goes where a loose piece says. */
+  lie(piece, off) {
+    for (let k = 0; k < 3; k++) this.P[k] = piece.x[k] - off[k];
+    writeMatrix(this.mesh.matrix, this.P, piece.R);
+  }
   /** Props simply sit in the hand: y is up along the thumb, -z the way the fingers point. */
   _inHand() {
     const { b, P, R, def } = this;

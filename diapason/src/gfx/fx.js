@@ -299,6 +299,7 @@ export class FX {
   ring(pos, o = NONE) {
     if (!this.L) return;
     const r = o.r ?? 1;
+    if (r > 5 && !o.normal && !o.color && !o.waves) return this.burst('ring', pos, o); // the player's Ring: the whole show
     const n = unit(o.normal) || UP;
     const life = o.life ?? 0.3 + r * 0.06;
     const c = glow(rgb(o.color) || C.brass, 3);

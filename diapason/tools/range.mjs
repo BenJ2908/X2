@@ -214,6 +214,22 @@ async function rules() {
       W.last = null;
       await run(1);
     };
+    const aimAt = (e) => {
+      const c = e.center();
+      P.yaw = Math.atan2(P.eye.x - c.x, P.eye.z - c.z);
+      P.pitch = Math.atan2(c.y - P.eye.y, Math.hypot(c.x - P.eye.x, c.z - P.eye.z));
+    };
+    /** Point at somebody and pull the trigger once. The long reed goes off when it is let go. */
+    const shoot = async (e, gun) => {
+      if (gun === 'reed') {
+        G.input.press('fire', true, 'x');
+        await run(0.75);
+      }
+      aimAt(e);
+      if (gun !== 'reed') await run(1 / 60, 'fire');
+      G.input.press('fire', false, 'x');
+      await run(0.8);
+    };
     /** Seconds until fn() is true. */
     const until = async (fn, most = 6) => {
       const t = G.time;
@@ -395,13 +411,10 @@ async function rules() {
     const st = G.save.data.stats;
     for (const gun of ['carbine', 'shutter', 'bell', 'reed']) {
       await fresh(gun);
-      const e = G.spawnEnemy('hush', { x: 0, y: 0, z: -9, yaw: Math.PI }, { alert: false, asleep: true });
-      await run(0.3);
-      const c = e.center();
-      P.pitch = Math.atan2(c.y - P.eye.y, P.eye.z - c.z);
+      const e = G.spawnEnemy('hush', { x: 0, y: 0, z: -9, yaw: Math.PI }, { alert: false });
+      await run(0.1);
       const [s0, h0, l0, hp0] = [st.shots, st.hits, W.landed, e.hp];
-      await run(gun === 'reed' ? 0.8 : 1 / 60, 'fire');
-      await run(0.8);
+      await shoot(e, gun);
       const note = `${(hp0 - e.hp).toFixed(0)} damage, ${W.landed - l0} on the crosshair`;
       ok(`${gun}: one pull is one shot and one hit in the tally`, st.shots - s0 === 1 && st.hits - h0 === 1 && e.hp < hp0, note);
       e.remove();
@@ -475,6 +488,70 @@ async function rules() {
     const tb = await until(() => !G.combat.shots.length && W.grenades === 2 && !W.doing, 5);
     ok('clapper: thrown, and it goes off', W.grenades === 2, `${tb.toFixed(1)} s, sleeper at 14 m ${near2.down ? 'down' : near2.hp + ' left'}`);
     near2.remove();
+
+    // what the Ring does to particular people
+    await fresh('carbine');
+    let rung = null;
+    G.events.on('ring', (e) => (rung = e));
+    const m2 = G.spawnEnemy('muffler', { x: -2, y: 0, z: -4, yaw: Math.PI }, { alert: true });
+    const t3 = G.spawnEnemy('tick', { x: 2, y: 0, z: -4, yaw: Math.PI }, { alert: false, asleep: true });
+    await run(0.5);
+    const [sh, th, mh] = [m2.shield, t3.hp, m2.hp];
+    await run(1 / 60, 'ring');
+    await run(0.8);
+    // (one that has swung its shield aside to fire takes it in person)
+    const told = `shield ${sh} to ${m2.shield.toFixed(0)}, muffler ${mh} to ${m2.hp.toFixed(0)}, tick ${th} to ${t3.hp.toFixed(0)}`;
+    ok('the Ring cracks a shield and shakes a Tick', (m2.shield < sh || m2.hp < mh) && t3.hp < th, told);
+    ok("... and tells everybody: 'ring' { by, pos, r }", rung?.by === P && rung.r === 9 && Math.abs(rung.pos.z - P.pos.z) < 1);
+    m2.remove();
+    t3.remove();
+
+    // a knock-out is heard and felt
+    await fresh('reed');
+    const heardOf = [];
+    G.audio.play = function (n, o) {
+      heardOf.push(n);
+      return play.call(this, n, o);
+    };
+    const e5 = G.spawnEnemy('hush', { x: 0, y: 0, z: -9, yaw: Math.PI }, { alert: false });
+    await run(0.1);
+    await shoot(e5, 'reed');
+    delete G.audio.play;
+    ok('a knock-out has a sound of its own', e5.down && heardOf.filter((n) => n === 'knockout').length === 1, heardOf.join(' '));
+
+    // thumbs
+    for (const [device, helped] of [
+      ['mouse', false],
+      ['touch', true],
+      ['pad', true],
+    ]) {
+      // prettier-ignore
+      await fresh('carbine');
+      G.input.setDevice(device);
+      G.settings.assist = true;
+      G.settings.autofire = false;
+      const e = G.spawnEnemy('hush', { x: 0, y: 0, z: -9, yaw: Math.PI }, { alert: false, asleep: true });
+      await run(0.3);
+      P.pitch = Math.atan2(e.center().y - P.eye.y, P.eye.z - e.center().z);
+      P.yaw = 0.035;
+      await run(0.1);
+      const bent = Math.atan2(-W.dir.x, -W.dir.z);
+      ok(
+        `${device}: ${helped ? 'shots lean towards the target' : 'no help at all'}`,
+        helped ? Math.abs(bent) < 0.03 : near(bent, 0.035, 0.002),
+        `2 degrees off, fired at ${((bent * 180) / Math.PI).toFixed(1)}`,
+      );
+      if (device === 'touch' && G.hud.touch?.on) {
+        G.settings.autofire = true;
+        P.yaw = 0;
+        const n = W.shots;
+        await run(0.8);
+        ok('touch: automatic fire does the shooting when it is on', W.shots > n, `${W.shots - n} shots`);
+        G.settings.autofire = false;
+      }
+      e.remove();
+    }
+    G.input.setDevice('mouse');
 
     // upgrades
     const { UPGRADES } = await import('/src/actors/weapons.js');

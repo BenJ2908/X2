@@ -135,8 +135,8 @@ export class Boat {
     const head = sin > 0.4 && v > 60;
     // which way is along the wall? If we came straight at it, whichever way the course goes
     V.copy(this.vel);
-    if (V.length() < v * 0.35) {
-      this.F.ahead(160, V).sub(this.pos);
+    if (V.length() < v * 0.35 || (head && V.z > V.length() * -0.25)) {
+      this.F.ahead(220, V).sub(this.pos);
       V.addScaledVector(n, -V.dot(n));
     }
     if (V.lengthSq() < 1) V.set(0, 0, -1).addScaledVector(n, n.z);

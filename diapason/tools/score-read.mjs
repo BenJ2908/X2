@@ -17,7 +17,12 @@ export function read(name, piece, o = {}) {
   const from = (piece.loop?.[0] || 0) + 1;
   const rate = (s.ev.length / secs).toFixed(1);
   say.push(`${piece.bars} bars of ${piece.meter}, ${secs.toFixed(1)} s, ${s.ev.length} events (${rate}/s), repeats from bar ${from}`);
-  keys(piece, s.ev.filter((e) => !isDrum(piece.tracks[e.k])), say, faults);
+  keys(
+    piece,
+    s.ev.filter((e) => !isDrum(piece.tracks[e.k])),
+    say,
+    faults,
+  );
   const passes = Math.max(1, ...piece.tracks.map((tr) => tr.pass?.length || 1));
   for (let p = 0; p < passes; p++) {
     const plays = (tr) => !tr.pass || tr.pass[p % tr.pass.length] === 'x';
@@ -102,7 +107,8 @@ function parallels(piece, ev, say, faults) {
         const gap = Math.abs(x.m - y.m) % 12;
         if (last && last.end < b - 0.3) last = null; // a rest between them: nobody hears those as parallel
         const same = last && Math.sign(x.m - last.x) === Math.sign(y.m - last.y) && x.m !== last.x && y.m !== last.y;
-        if (same && gap === last.gap && (gap === 0 || gap === 7)) bad.push(`${where(b, piece.meter)} ${names[i]}/${names[j]} ${gap ? 'fifths' : 'octaves'}`);
+        if (same && gap === last.gap && (gap === 0 || gap === 7))
+          bad.push(`${where(b, piece.meter)} ${names[i]}/${names[j]} ${gap ? 'fifths' : 'octaves'}`);
         last = { x: x.m, y: y.m, gap, end: Math.min(x.b + x.q, y.b + y.q) };
       }
     }
@@ -119,7 +125,9 @@ export function readTune(phrases) {
   const lo = Math.min(...ms);
   const hi = Math.max(...ms);
   const tops = ev.filter((e) => e.m === hi);
-  say.push(`range ${nameOf(lo)} to ${nameOf(hi)}, ${hi - lo} semitones; top note sung ${tops.length} time(s), in bar ${tops.map((e) => Math.floor(e.b / 4) + 1)}`);
+  say.push(
+    `range ${nameOf(lo)} to ${nameOf(hi)}, ${hi - lo} semitones; top note sung ${tops.length} time(s), in bar ${tops.map((e) => Math.floor(e.b / 4) + 1)}`,
+  );
   const leaps = [];
   for (let i = 1; i < ev.length; i++) if (Math.abs(ms[i] - ms[i - 1]) > 4) leaps.push(`${nameOf(ms[i - 1])}-${nameOf(ms[i])}`);
   const steps = ev.slice(1).filter((e, i) => Math.abs(e.m - ms[i]) <= 4).length;

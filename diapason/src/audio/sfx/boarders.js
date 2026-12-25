@@ -23,7 +23,14 @@ export default {
       p.lfo(bite.gain, 1.25, 0.18);
       p.noise({ a: 0.001, hold: n, d: 0.1, bp: 2700, q: 1.6, g: 0.5, to: bite });
       p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: 830, q: 2.4, g: 1.4, to: bite });
-      for (const [f, g] of [[103.75, 0.4], [207.5, 0.36], [415, 0.24], [831.25, 0.16], [1246.25, 0.08]]) p.tone(f, { type: 'reed', det: 4, a: 0.001, hold: n, d: 0.1, g: g * 0.7, to: bite }); // prettier-ignore
+      for (const [f, g] of [
+        [103.75, 0.4],
+        [207.5, 0.36],
+        [415, 0.24],
+        [831.25, 0.16],
+        [1246.25, 0.08],
+      ])
+        p.tone(f, { type: 'reed', det: 4, a: 0.001, hold: n, d: 0.1, g: g * 0.7, to: bite });
       p.grains({ dur: n, n: 260, f: [2400, 9500], d: [0.003, 0.018], g: 0.5, dirt: 0.5 });
       p.squeak({ at: 0.3, dur: 1.2, rate: [180, 260], modes: [[1660, 1, 0.01], [3140, 0.6, 0.007]], g: 0.16, rough: 0.4 }); // prettier-ignore
     },
@@ -48,7 +55,18 @@ export default {
     loud: -17,
     dur: 1.1,
     make(p) {
-      p.squeak({ dur: 0.75, rate: [34, 74], modes: [[190, 1, 0.05], [370, 0.8, 0.03], [810, 0.5, 0.015]], g: 0.9, rough: 0.5, swell: 0.2 }); // prettier-ignore
+      p.squeak({
+        dur: 0.75,
+        rate: [34, 74],
+        modes: [
+          [190, 1, 0.05],
+          [370, 0.8, 0.03],
+          [810, 0.5, 0.015],
+        ],
+        g: 0.9,
+        rough: 0.5,
+        swell: 0.2,
+      });
       const s = p.shape([[0, 0], [0.3, 0.15], [0.86, 1], [0.93, 0]]); // prettier-ignore
       p.noise({ color: 'pink', a: 0.01, hold: 0.9, d: 0.03, bp: [240, 1100], glide: 0.86, q: 0.9, g: 2.2, to: s });
     },
@@ -69,7 +87,16 @@ export default {
       p.noise({ a: 0.0005, d: 0.5, lp: [12000, 600], g: 1.1, to: bus });
       p.hit(185, 'plate', { d: 1.7, soft: 0.0001, g: 1, to: bus });
       p.hit(311, 'tin', { at: 0.01, d: 1, soft: 0.0001, g: 0.6, to: bus });
-      p.rattle(bounces(7, 0.15, 0.72, 0.13), [[210, 1, 0.3], [392, 0.8, 0.2], [760, 0.6, 0.12], [1580, 0.4, 0.06]], { g: 0.5, wander: 0.5, to: bus }); // prettier-ignore
+      p.rattle(
+        bounces(7, 0.15, 0.72, 0.13),
+        [
+          [210, 1, 0.3],
+          [392, 0.8, 0.2],
+          [760, 0.6, 0.12],
+          [1580, 0.4, 0.06],
+        ],
+        { g: 0.5, wander: 0.5, to: bus },
+      );
       debris(p, { at: 0.05, dur: 2, n: 110, f: [700, 7000], g: 0.4, heavy: 0.2, to: all });
       puff(p, { at: 0.02, a: 0.02, d: 0.9, bp: [900, 260], g: 1.2, to: all });
     },
@@ -85,7 +112,18 @@ export default {
       p.tone([155.6, 116.5, 103.8], { type: 'reed', a: 0.05, hold: 1.5, d: 0.1, glide: 1.4, g: 0.6, trem: [17, 0.4], to: bus });
       p.tone([311, 233, 207.6], { type: 'reed', a: 0.05, hold: 1.5, d: 0.1, glide: 1.4, g: 0.36, trem: [17, 0.4], to: bus });
       p.noise({ color: 'pink', a: 0.02, hold: 1.5, d: 0.1, bp: [900, 420], q: 1.1, g: 1.8, to: bus });
-      p.squeak({ dur: 1.4, rate: [62, 24], modes: [[290, 1, 0.03], [610, 0.8, 0.02], [1330, 0.5, 0.01]], g: 0.8, rough: 0.5, swell: 0.1 }); // prettier-ignore
+      p.squeak({
+        dur: 1.4,
+        rate: [62, 24],
+        modes: [
+          [290, 1, 0.03],
+          [610, 0.8, 0.02],
+          [1330, 0.5, 0.01],
+        ],
+        g: 0.8,
+        rough: 0.5,
+        swell: 0.1,
+      });
       clunk(p, { at: 1.5, f: 82, g: 1.2, d: 0.3, bright: 0.8 });
     },
   },
@@ -99,10 +137,25 @@ export default {
       p.noise({ a: 0.02, hold: 0.25, d: 0.9, hp: 700, lp: [9000, 1800], g: 0.5 });
       for (let i = 0; i < 7; i++) {
         const t = 0.1 + i * 0.075;
-        p.squeak({ at: t, dur: 0.2, rate: [60, 130], modes: [[420 + i * 60, 1, 0.012], [980 + i * 90, 0.6, 0.008]], g: 0.18, rough: 0.4 }); // prettier-ignore
+        p.squeak({
+          at: t,
+          dur: 0.2,
+          rate: [60, 130],
+          modes: [
+            [420 + i * 60, 1, 0.012],
+            [980 + i * 90, 0.6, 0.008],
+          ],
+          g: 0.18,
+          rough: 0.4,
+        });
         clack(p, { at: 0.62 + i * 0.055, f: 520 + i * 70, d: 0.09, g: 0.6, low: 130 });
       }
-      [[0.1, 207.65], [0.24, 311.13], [0.38, 415.3], [0.52, 466.16]].forEach(([t, f]) => p.tone([f * 0.97, f], { type: 'vox', at: t, a: 0.3, hold: 0.5, d: 1.1, glide: 0.4, g: 0.17, vib: [4.4, 8] })); // prettier-ignore
+      [
+        [0.1, 207.65],
+        [0.24, 311.13],
+        [0.38, 415.3],
+        [0.52, 466.16],
+      ].forEach(([t, f]) => p.tone([f * 0.97, f], { type: 'vox', at: t, a: 0.3, hold: 0.5, d: 1.1, glide: 0.4, g: 0.17, vib: [4.4, 8] }));
     },
   },
   breach_drag: {
@@ -117,11 +170,38 @@ export default {
       for (const t of [0, 0.24]) {
         clunk(p, { at: t, f: 78, g: 1.1, d: 0.25, bright: 1, to: bus });
         p.hit(196, 'plate', { at: t, d: 0.5, soft: 0.0002, g: 0.7, to: bus });
-        p.squeak({ at: t, dur: 0.2, rate: [90, 50], modes: [[310, 1, 0.03], [720, 0.9, 0.02], [1610, 0.6, 0.01]], g: 0.8, rough: 0.6, swell: 0.1, to: bus }); // prettier-ignore
+        p.squeak({
+          at: t,
+          dur: 0.2,
+          rate: [90, 50],
+          modes: [
+            [310, 1, 0.03],
+            [720, 0.9, 0.02],
+            [1610, 0.6, 0.01],
+          ],
+          g: 0.8,
+          rough: 0.6,
+          swell: 0.1,
+          to: bus,
+        });
       }
       const run = p.shape([[0.46, 0], [0.7, 0.7], [1.3, 1], [1.85, 0.3], [2.4, 0]]); // prettier-ignore
       const far = p.filter('lowpass', [9000, 5000, 700], 0.7, run, { at: 0.5, sec: 1.8 });
-      p.squeak({ at: 0.48, dur: 1.6, rate: [44, 210], modes: [[270, 1, 0.03], [590, 1, 0.02], [1240, 0.7, 0.012], [2650, 0.5, 0.007]], g: 1.3, rough: 0.5, swell: 0.3, to: far }); // prettier-ignore
+      p.squeak({
+        at: 0.48,
+        dur: 1.6,
+        rate: [44, 210],
+        modes: [
+          [270, 1, 0.03],
+          [590, 1, 0.02],
+          [1240, 0.7, 0.012],
+          [2650, 0.5, 0.007],
+        ],
+        g: 1.3,
+        rough: 0.5,
+        swell: 0.3,
+        to: far,
+      });
       p.noise({ color: 'pink', at: 0.48, a: 0.05, hold: 1.5, d: 0.3, bp: [420, 1700], glide: 1.4, q: 0.8, g: 1.6, to: far });
       p.tone([207.6, 311, 415], { type: 'reed', at: 0.48, a: 0.1, hold: 1.2, d: 0.5, glide: 1.5, g: 0.34, trem: [23, 0.5], to: far });
       p.thump(41, { at: 1.75, d: 1.1, g: 0.9, from: 3 });
@@ -157,7 +237,11 @@ export default {
     dur: 1.2,
     n: 1,
     make(p) {
-      for (const [t, f] of [[0, 830.6], [0.13, 622.25]]) { // prettier-ignore
+      for (const [t, f] of [
+        [0, 830.6],
+        [0.13, 622.25],
+      ]) {
+        // prettier-ignore
         p.hit(f, 'bar', { at: t, d: 0.7, soft: 0.0005, g: 0.5, jitter: 0.1 });
         p.tone(f, { at: t, a: 0.004, d: 0.5, g: 0.2 });
       }
@@ -170,7 +254,11 @@ export default {
     dur: 0.8,
     n: 3,
     make(p) {
-      for (const [t, h] of [[0, 0.03], [0.12, 0.16]]) { // prettier-ignore
+      for (const [t, h] of [
+        [0, 0.03],
+        [0.12, 0.16],
+      ]) {
+        // prettier-ignore
         p.tone([1890, 1975], { type: 'whistle', at: t, a: 0.008, hold: h, d: 0.06, glide: 0.03, g: 0.4, trem: [38, 0.7], vib: [38, 60] });
         p.noise({ at: t, a: 0.006, hold: h, d: 0.05, bp: 2300, q: 2.5, g: 0.5 });
       }
@@ -236,7 +324,8 @@ export default {
     n: 1,
     range: 80,
     make(p) {
-      [0, 0.28, 0.5, 0.67, 0.8, 0.9].forEach((t, i) => { // prettier-ignore
+      [0, 0.28, 0.5, 0.67, 0.8, 0.9].forEach((t, i) => {
+        // prettier-ignore
         p.hit(i % 2 ? 880 : 740, 'wood', { at: t, d: 0.06, soft: 0.0002, g: 0.7 + i * 0.06 });
         clack(p, { at: t, f: 1900, d: 0.02, g: 0.4 });
       });

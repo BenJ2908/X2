@@ -16,7 +16,14 @@ export { drape, windowWall } from './front/window.js';
 
 // the Great
 export * from './front/hall.js';
+export { concourse, GREAT_FREE } from './front/great.js';
+export { awning, barberChair, coneLamp, counter, grille, rollShutter, SHOP, shopfront, workbench } from './front/shops.js'; // prettier-ignore
+export * from './front/station.js';
+export { FLAPS, FlapBoard } from './front/flaps.js';
 
+// the crew's rooms
+import './front/crew.js';
+export * from './front/crewprops.js';
 // small things, for anywhere
 export * from './front/goods.js';
 export {

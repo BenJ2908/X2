@@ -35,6 +35,8 @@ const DRAWINGS = {
   cross: '<path d="M5.4 5.4l13.2 13.2M18.6 5.4 5.4 18.6" stroke-width="2.6"/>',
   warn: '<path d="M12 3.4 22 20.6H2z"/><path d="M12 9.4v5.4" stroke-width="2.4"/><circle class="f" cx="12" cy="17.6" r="1.3"/>',
   note: '<path d="M14.8 17V4.2l4.6 2.4"/><ellipse class="f" cx="10.8" cy="17.4" rx="4.4" ry="3.1" transform="rotate(-20 10.8 17.4)"/>',
+  // a riveted plate, for whatever keeps the outside out
+  shield: '<path d="M5 4.6h14v8.2c0 3.6-3 5.9-7 7.6-4-1.7-7-4-7-7.6z"/><path d="M12 8.2v8M8.6 11h6.8"/>',
   medal: '<circle cx="12" cy="15" r="5.8"/><path d="M8.4 10.4 6 2.6h12l-2.4 7.8M12 2.6v6.6"/><circle class="f" cx="12" cy="15" r="2"/>',
   // what the gauges measure
   air: '<path d="M2.6 8.4h11a2.8 2.8 0 1 0-2.8-2.8M2.6 12.4h15.8a3 3 0 1 1-3 3M2.6 16.4h7.2a2.6 2.6 0 1 1-2.6 2.6"/>',

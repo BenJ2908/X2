@@ -747,6 +747,11 @@ export class Enemy extends Actor {
     at.y += rnd(-0.35, 0.55);
   }
 
+  /** The place worth hitting right now, written to `out` and returned, or null when anywhere will do (or nothing will). */
+  weakPoint() {
+    return null;
+  }
+
   // ---- being hurt --------------------------------------------------------------------------------------------
   /** Struck from behind by somebody it did not know was there. */
   _unseen(hit) {

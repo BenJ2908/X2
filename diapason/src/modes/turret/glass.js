@@ -33,13 +33,13 @@ void main(){
   // frost: from the ribs inward, and out from wherever the cold came in
   float rib = min(abs(abs(vG.x) - ${RIBS[0].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[1].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[2].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[3].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[4].toFixed(3)}), abs(abs(vG.x) - 3.1416))))));
   rib = min(rib*cos(vG.y), abs(vG.y + .03)); rib = min(rib, abs(abs(vP.x) - ${SLOT.toFixed(2)})*.2)*${R.toFixed(2)};
-  float creep = uFrost*1.5 - rib*1.15 + (n1.r - .5)*1.1 + (n2.g - .5)*.5, crack = 0.0, white = 0.0;
+  float creep = uFrost*1.7 - .12 - rib*1.15 + ((n1.r - .5)*1.1 + (n2.g - .5)*.5)*smoothstep(0.0, .25, uFrost), crack = 0.0, white = 0.0;
   for (int i = 0; i < ${HITS}; i++){
-    vec4 h = uCold[i]; if (h.z > 0.0){ float d = distance(s, h.xy*vec2(cos(h.y), 1.0)*${R.toFixed(2)}); creep = max(creep, h.z*1.5 - d*1.1 + (n1.g - .5)*.9 + (n2.r - .5)*.7); }
+    vec4 h = uCold[i]; if (h.z > 0.0){ float d = distance(s, h.xy*vec2(cos(h.y), 1.0)*${R.toFixed(2)}); creep = max(creep, h.z*1.5 - d*1.1 + ((n1.g - .5)*.9 + (n2.r - .5)*.7)*min(1.0, h.z*2.0)); }
     h = uHit[i]; if (h.z <= 0.0) continue;
     vec2 q = s - h.xy*vec2(cos(h.y), 1.0)*${R.toFixed(2)}; float d = length(q), px = max(fwidth(d), .0015), an = atan(q.y, q.x)/6.2832, m = 13.0 + floor(h.w*6.0);
-    float j = texture2D(uNoise, vec2(d*.6 + h.w, an*2.0)).r - .5, k = an*m + j*1.6*d, id = floor(k), e = abs(fract(k) - .5), long = h.z*(.35 + 1.1*fract(sin(id*12.99 + h.w*78.2)*4375.5));
-    float line = (1.0 - smoothstep(0.0, px*1.6, (.5 - e)*6.2832/m*max(d, .02)))*step(d, long);
+    float j = texture2D(uNoise, vec2(d*.6 + h.w, an*2.0)).r - .5, k = an*m + j*1.6*d, id = floor(k), e = abs(fract(k) - .5), far = h.z*(.35 + 1.1*fract(sin(id*12.99 + h.w*78.2)*4375.5));
+    float line = (1.0 - smoothstep(0.0, px*1.6, (.5 - e)*6.2832/m*max(d, .02)))*step(d, far);
     float hoop = 0.0; for (int g = 1; g < 4; g++){ float rr = .13*float(g*g)*.7*h.z + j*.05; hoop = max(hoop, (1.0 - smoothstep(0.0, px*1.4, abs(d - rr)))*step(.42, fract(sin(id*3.7 + float(g)*9.1)*91.7))); }
     crack = max(crack, max(line, hoop*.8)*smoothstep(1.5, .1, d)); white = max(white, smoothstep(.09*h.z + .02, 0.0, d + j*.05));
   }

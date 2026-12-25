@@ -9,7 +9,20 @@ import { TAU } from '../../../core/util.js';
 export { TAU };
 export const isModel = (b) => b instanceof ModelBuilder;
 /** Pick a count by quality tier. */
-export const lod = (b, hi, lo) => (b.detail ? hi : lo);
+export const lod = (b, hi, lo) => {
+  if (!b.coarse) return b.detail ? hi : lo;
+  return Number.isInteger(lo) && lo > 6 ? Math.max(5, Math.round(lo * 0.7)) : lo;
+};
+/** Everything built inside fn is only ever seen from across a counter: rounder things get fewer sides. */
+export function coarse(b, fn) {
+  const was = b.coarse;
+  b.coarse = true;
+  try {
+    return fn();
+  } finally {
+    b.coarse = was;
+  }
+}
 
 // Moving models only know the plain materials, so parts that can be either swap the fancy ones here.
 const PLAIN = {

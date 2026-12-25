@@ -188,10 +188,13 @@ export class Bot {
     const f = this.foe();
     const urgent = f && f.see && f.d < 45;
     if (urgent) {
-      const lead = f.a.eye.clone().lerp(f.c, 0.6);
+      const weak = f.a.weakPoint?.(f.a.eye.clone());
+      const shut = !weak && f.a.spec?.boss; // nothing on it can be hurt just now: keep the rounds, and load
+      const lead = weak || f.a.eye.clone().lerp(f.c, 0.6);
       const off = this.aimAt(lead, dt, 6 + 10 * this.o.aim);
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
-      if (off < 0.12 && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
+      if (off < 0.12 && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
+      if (shut && this.useT++ % 40 === 0) I.tap('reload');
       if (f.d < 2 && !key && this.useT++ % 20 === 0) I.tap('melee');
       if (key && f.d < 8 && G.weapons.ringReady >= 1 && this.useT++ % 20 === 0) I.tap('ring');
       if (!(at && goal.kind === 'use')) {

@@ -1,7 +1,7 @@
 // Shopfronts for the Great. Each is a box built against a wall, with a lit room behind the glass that nobody walks into.
 // Frame: x along the wall, the wall at z = 0, the front at z = d, y = 0 on the hall floor. They fit under mezzanine().
 import { sign } from '../../kit.js';
-import { frameOf, label, lod, polished, prop } from './util.js';
+import { coarse, frameOf, label, lod, polished, prop } from './util.js';
 import { stool } from './desks.js';
 import {
   basket, bookRow, boots, bottle, counterBell, cup, hat, hungCoat, jar, kettle, parcel, pie, plates, scales, till, urn,
@@ -83,8 +83,8 @@ function shelving(b, o) {
   const { x0, x1, ys, d = 0.3, z = 0.05, tint } = o;
   for (const y of ys) {
     b.box('walnut', { at: [(x0 + x1) / 2, y - 0.03, z + d / 2], size: [x1 - x0, 0.03, d], bevel: 0.006, skip: 'z-', tint, seg: 1.6 });
-    for (let x = x0 + 0.15; x <= x1 - 0.14; x += Math.max(1, (x1 - x0 - 0.3) / Math.max(1, Math.round((x1 - x0) / 1.3))))
-      b.extrude('brass', { at: [x, y - 0.03, z], rot: [0, -HALF, 0], shape: [[0, -0.2], [0.02, -0.2], [d * 0.85, -0.02], [d * 0.85, 0], [0, 0]], d: 0.014, center: true, bevel: 0 });
+    for (let x = x0 + 0.15; x <= x1 - 0.14; x += Math.max(1, (x1 - x0 - 0.3) / Math.max(1, Math.round((x1 - x0) / 1.7))))
+      b.box('brass', { at: [x, y - 0.17, z + 0.02], rot: [0.95, 0, 0], size: [0.014, 0.02, d * 0.95], bevel: 0, skip: 'z- z+' });
   }
   if (!o.item) return;
   const n = Math.max(1, Math.floor((x1 - x0) / (o.every || 0.3)));
@@ -149,13 +149,13 @@ const GOODS = {
     sign(b, S.o.menu || "TODAY|Soup .. 1|Pie .. 2|Pie, from yesterday .. 1|Pudding .. 1|Second pudding .. ask", { style: 'menu', at: [w * 0.115, 1.42, 0.075], w: 1.5, h: 1.55, px: 200 });
     b.box('walnut', { at: [w * 0.115, 1.36, 0.045], size: [1.62, 1.67, 0.05], bevel: 0.012, skip: 'z-' });
     F.menu = frameOf(b, [w * 0.115, 1.42, 0.08], { w: 1.5, h: 1.55 });
-    shelving(b, { x0: w * 0.2, x1: w / 2 - 0.2, ys: [1.35, 1.8, 2.25], every: 0.44, item: (r, i, x, y, z) => {
+    shelving(b, { x0: w * 0.2, x1: w / 2 - 0.2, ys: [1.35, 1.8, 2.25], every: 0.56, item: (r, i, x, y, z) => {
       if (r === 0) plates(b, { at: [x, y, z], n: 3 });
       else if (r === 1) jar(b, { at: [x, y, z], r: 0.06, h: 0.18, tint: ['ochre', 0x8b3f22, 'cream', 'bottle', 0xd9a441][i % 5] });
       else if (i % 2) cup(b, { at: [x, y, z], ry: i, tea: false });
       else bottle(b, { at: [x, y, z], tint: ['deepgreen', 0x5a2d17][i % 2] });
     } });
-    shelving(b, { x0: -w / 2 + 0.2, x1: -w * 0.16 - 1.5, ys: [1.35, 1.8], every: 0.42, item: (r, i, x, y, z) => (r ? jar(b, { at: [x, y, z], r: 0.075, h: 0.24, tint: ['cream', 'rust', 'ochre'][i % 3] }) : plates(b, { at: [x, y, z], r: 0.13, n: 4 })) });
+    shelving(b, { x0: -w / 2 + 0.2, x1: -w * 0.16 - 1.5, ys: [1.35, 1.8], every: 0.56, item: (r, i, x, y, z) => (r ? jar(b, { at: [x, y, z], r: 0.075, h: 0.24, tint: ['cream', 'rust', 'ochre'][i % 3] }) : plates(b, { at: [x, y, z], r: 0.13, n: 4 })) });
     counter(b, { x0: -w / 2 + 0.14, x1: w / 2 - 0.14, z: S.z, d: 0.62, mat: 'tile', tint: 'cream', top: 'terrazzo', topTint: 'bottle' });
     const y = 1.02;
     const zc = S.z - 0.3;
@@ -174,7 +174,7 @@ const GOODS = {
       const x = -w / 2 + (w * (i + 0.5)) / n;
       if (Math.abs(x - w * 0.07) > 0.6) stool(b, { at: [x, 0, S.z + 0.46], h: 0.72 });
     });
-    each(Math.round(w / 2.6), (i, t) => coneLamp(b, { at: [(t - 0.5) * (w - 2.4), S.h, S.z - 0.25], drop: 1.05, tint: 'oxblood', power: 11 }));
+    each(Math.round(w / 3.7), (i, t) => coneLamp(b, { at: [(t - 0.5) * (w - 2.4), S.h, S.z - 0.25], drop: 1.05, tint: 'oxblood', power: 11 }));
     F.counter = frameOf(b, [w * 0.07, 1.02, S.z + 0.1]);
     F.keeper = frameOf(b, [w * 0.07, 0, S.z - 1.05]);
   },
@@ -330,7 +330,7 @@ const GOODS = {
   /** Quartermaster's stores: a counter, a cage, and shelves of things you may sign for. */
   stores(b, S, F) {
     const { w } = S;
-    shelving(b, { x0: -w / 2 + 0.25, x1: w / 2 - 0.25, ys: [0.4, 0.95, 1.5, 2.05], d: 0.45, every: 0.5, item: (r, i, x, y, z) => {
+    shelving(b, { x0: -w / 2 + 0.25, x1: w / 2 - 0.25, ys: [0.45, 1.05, 1.65, 2.2], d: 0.45, every: 0.62, item: (r, i, x, y, z) => {
       const k = (i * 5 + r * 3) % 7;
       if (k < 2) b.box('enamel', { at: [x, y, z], size: [0.38, 0.26, 0.32], tint: ['bottle', 'ochre', 'slate'][k + (r % 2)], bevel: 0.014, skip: 'y-' });
       else if (k === 2) b.torus('rubber', { at: [x, y + 0.05, z], R: 0.14, r: 0.05, seg: 12, tubeSeg: 6, tint: 'ink' });
@@ -377,7 +377,7 @@ export function barberChair(b, o) {
 export function grille(b, x0, x1, y0, y1, z, holes = []) {
   const rail = (y, r = 0.02) => b.cyl('brass', { at: [x0, y, z], rot: [0, 0, -HALF], r, h: x1 - x0, seg: 6 });
   rail(y1, 0.024);
-  const n = Math.round((x1 - x0) / 0.115);
+  const n = Math.round((x1 - x0) / lod(b, 0.115, 0.145));
   for (let i = 0; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n;
     const h = holes.find(([c, w]) => Math.abs(x - c) < w / 2);
@@ -407,7 +407,7 @@ export function workbench(b, o = {}) {
       b.box('enamel', { at: [x, 0.05, d / 2], size: [0.72, y - 0.12, d - 0.08], tint: 'bottle', bevel: 0.012, skip: 'y- z-' });
       each(k, (i) => {
         const h = (y - 0.2) / k;
-        b.box('enamel', { at: [x, 0.09 + i * h, d - 0.032], size: [0.66, h - 0.02, 0.02], tint: 'bottle', bevel: 0.006, skip: 'z-' });
+        b.box('enamel', { at: [x, 0.09 + i * h, d - 0.032], size: [0.66, h - 0.02, 0.02], tint: 'bottle', bevel: lod(b, 0.006, 0), skip: 'z-' });
         b.box('brass', { at: [x, 0.09 + i * h + h * 0.42, d - 0.01], size: [0.16, 0.02, 0.022], bevel: 0.004, skip: 'z-' });
       });
     }
@@ -443,8 +443,10 @@ function toolRow(b, w) {
     if (Math.abs(x) > w / 2 - 0.25 || kind === 'gone') continue;
     b.at({ x, y: 1.16 + y, z: 0.05 }, () => {
       if (kind === 'fork') {
-        b.tube('steel', { path: [[-0.03 * s, 0.34 * s, 0], [-0.03 * s, 0.1 * s, 0], [0.03 * s, 0.1 * s, 0], [0.03 * s, 0.34 * s, 0]], r: 0.009, radial: 5, bend: 0.025, caps: true });
-        b.cyl('steel', { r: 0.009, h: 0.1 * s, seg: 5 });
+        const bar = (X, Y, W, H) => b.box('steel', { at: [X, Y, 0], size: [W, H, 0.018], bevel: lod(b, 0.005, 0), skip: 'z-' });
+        for (const q of [-1, 1]) bar(q * 0.035 * s, 0.1 * s, 0.018, 0.25 * s);
+        bar(0, 0.09 * s, 0.07 * s + 0.018, 0.02);
+        bar(0, 0, 0.018, 0.09 * s);
       } else if (kind === 'spanner') {
         b.box('steel', { size: [0.026, 0.3 * s, 0.012], bevel: 0.004 });
         for (const q of [0, 0.3 * s]) b.lathe('steel', { at: [0, q, -0.006], rot: [HALF, 0, 0], profile: [[0.036, 0], [0.036, 0.018], [0.018, 0.02]], seg: 6 });
@@ -502,7 +504,8 @@ export function shopfront(b, o) {
       if (o.roof) roof(b, S, K);
       if (o.closed) b.wall({ at: [0, 0, d - 0.16], size: [w, h, 0.3] });
       else {
-        GOODS[o.kind](b, S, F);
+        if (K.walkIn) GOODS[o.kind](b, S, F);
+        else coarse(b, () => GOODS[o.kind](b, S, F));
         if (o.kind !== 'canteen') b.light({ at: [0, h - 0.75, d * 0.48], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group });
         else for (const s of [-1, 1]) b.light({ at: [s * w * 0.26, h - 0.6, 1.0], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group });
         if (!K.walkIn) b.wall({ at: [0, K.open ? 1.02 : 0, d - 0.1], size: [w, h - (K.open ? 1.02 : 0), 0.12], see: true, noNav: true, shot: !K.open });

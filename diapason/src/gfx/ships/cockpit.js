@@ -41,9 +41,11 @@ function room(b) {
   arch(-2.05, 0.024);
   arch(-1.0, 0.028);
   arch(0.1, 0.03);
-  for (const a of [-1.02, -0.44, 0.44, 1.02]) pipe(b, 'brass', [-2.7, -2.38, -2.05, -1.5, -1.0, -0.4, 0.1].map((z) => pane(z, a)), Math.abs(a) < 0.6 ? 0.02 : 0.016, bar);
+  for (const a of [-1.02, -0.44, 0.44, 1.02]) pipe(b, 'brass', [-2.7, -2.38, -2.05, -1.5, -1.0, -0.4, 0.1].map((z) => pane(z, a)),
+    Math.abs(a) < 0.6 ? 0.02 : 0.016, bar);
   // where bars cross somebody has put a bolt, and where that went missing, wire
-  for (const z of [-2.05, -1.0]) for (const a of [-1.02, -0.44, 0.44, 1.02]) ball(b, 'brass', pane(z, a), z < -2 ? 0.034 : 0.038, { tint: C.gilt, seg: 7, rings: 5, wear: 0.3 });
+  for (const z of [-2.05, -1.0]) for (const a of [-1.02, -0.44, 0.44, 1.02]) ball(b, 'brass', pane(z, a), z < -2 ? 0.034 : 0.038,
+    { tint: C.gilt, seg: 7, rings: 5, wear: 0.3 });
   both((s) => {
     const sill = [-2.7, -2.05, -1.0, 0.1].map((z) => pane(z, (s * Math.PI) / 2));
     pipe(b, 'leather', curve(sill, 9), 0.062, { bend: 0, tint: C.leather, radial: 8 });
@@ -54,7 +56,9 @@ function room(b) {
     b.quad('walnut', { p: f([[x, -0.6, 0.2], [w, -0.62, 0.2], [w, -0.64, -1.3], [x, -0.62, -1.3]]), tint: 0x5a4030 });
   });
   // the front rail, padded, and what she has to look at
-  pipe(b, 'leather', curve([-1.5, -1.1, -0.5, 0, 0.5, 1.1, 1.5].map((a) => { const p = pane(-2.66, a); return [p[0], p[1] - 0.03, p[2]]; }), 12), 0.05, { bend: 0, tint: C.leather, radial: 7 }); // prettier-ignore
+  // prettier-ignore
+  pipe(b, 'leather', curve([-1.5, -1.1, -0.5, 0, 0.5, 1.1, 1.5].map((a) => { const p = pane(-2.66, a); return [p[0], p[1] - 0.03, p[2]]; }), 12),
+    0.05, { bend: 0, tint: C.leather, radial: 7 });
   block(b, 'walnut', [0, -0.78, -2.4], [1.24, 0.34, 0.1], { rx: -0.3, bevel: 0.03 });
   for (const x of [-0.5, 0.02, 0.2, 0.38]) {
     b.at({ x, y: -0.7, z: -2.34, rx: -0.3 }, () => {
@@ -71,9 +75,11 @@ function room(b) {
   const y = FRONT[1];
   b.sphere('leather', { at: [FRONT[0], y - 0.36, -1.5], r: 0.27, sy: 0.72, seg: 18, rings: 10, tint: 0x6b4630 });
   both((s) => ball(b, 'leather', [FRONT[0] + s * 0.215, y - 0.13, -1.5], 0.12, { tint: 0x6b4630, seg: 14, rings: 9 }));
-  pipe(b, 'leather', curve([[FRONT[0] - 0.09, y + 0.0, -1.44], [FRONT[0], y - 0.02, -1.39], [FRONT[0] + 0.09, y + 0.0, -1.44]], 6), 0.03, { bend: 0, tint: 0x4f3323, radial: 6 });
+  pipe(b, 'leather', curve([[FRONT[0] - 0.09, y + 0.0, -1.44], [FRONT[0], y - 0.02, -1.39], [FRONT[0] + 0.09, y + 0.0, -1.44]], 6), 0.03,
+    { bend: 0, tint: 0x4f3323, radial: 6 });
   b.torus('cloth', { at: [FRONT[0], y + 0.022, -1.505], rot: [0.12, 0, 0.06], R: 0.078, r: 0.043, seg: 18, tubeSeg: 8, tint: C.mustard });
-  pipe(b, 'cloth', curve([[FRONT[0] + 0.05, y + 0.02, -1.42], [FRONT[0] + 0.1, y - 0.04, -1.37], [FRONT[0] + 0.12, y - 0.22, -1.35]], 6), 0.032, { bend: 0, tint: C.mustard, radial: 6 });
+  pipe(b, 'cloth', curve([[FRONT[0] + 0.05, y + 0.02, -1.42], [FRONT[0] + 0.1, y - 0.04, -1.37], [FRONT[0] + 0.12, y - 0.22, -1.35]], 6), 0.032,
+    { bend: 0, tint: C.mustard, radial: 6 });
 
   // ---- your side: the dash
   b.at(DASH, () => {
@@ -84,15 +90,18 @@ function room(b) {
       around(3, 0.063, (a, px, py) => ball(b, 'steel', [x + px, py, 0.034], 0.005, { seg: 5, rings: 3 }), 0.4);
     }
     // the long scale, in a frame that was a picture frame
-    for (const [x, y, w, h] of [[0, 0.092, 0.33, 0.012], [0, 0.022, 0.33, 0.012], [-0.16, 0.057, 0.012, 0.08], [0.16, 0.057, 0.012, 0.08]]) block(b, 'brass', [x, y, 0.036], [w, h, 0.014], { tint: C.gilt, wear: 0.4 });
-    for (const [x, y] of Object.values(LAMPS)) turnAft(b, 'brass', [x, y, 0.028], [[0.014, 0], [0.015, 0.008], [0.01, 0.01]], { tint: C.brass, seg: 10 });
+    for (const [x, y, w, h] of [[0, 0.092, 0.33, 0.012], [0, 0.022, 0.33, 0.012], [-0.16, 0.057, 0.012, 0.08],
+      [0.16, 0.057, 0.012, 0.08]]) block(b, 'brass', [x, y, 0.036], [w, h, 0.014], { tint: C.gilt, wear: 0.4 });
+    for (const [x, y] of Object.values(LAMPS)) turnAft(b, 'brass', [x, y, 0.028], [[0.014, 0], [0.015, 0.008], [0.01, 0.01]],
+      { tint: C.brass, seg: 10 });
     // how far this boat has been, in something
     block(b, 'brass', [0.535, -0.0015, 0.03], [0.118, 0.063, 0.008], { tint: C.brass, wear: 0.5 });
     // the slot that did not care for her badge
     block(b, 'brass', [-0.665, -0.012, 0.034], [0.125, 0.09, 0.012], { tint: C.brass, wear: 0.6 });
     block(b, 'iron', [-0.665, 0.005, 0.041], [0.092, 0.01, 0.004], { tint: C.black, wear: 0 });
     // a row of switches, labelled by nobody
-    for (let i = 0; i < 4; i++) rod(b, 'steel', [-0.06 + i * 0.04, -0.045, 0.03], [-0.06 + i * 0.04, -0.045 + (i % 3 ? 0.012 : -0.012), 0.058], 0.004, { r2: 0.0065, seg: 6, caps: true });
+    for (let i = 0; i < 4; i++) rod(b, 'steel', [-0.06 + i * 0.04, -0.045, 0.03], [-0.06 + i * 0.04, -0.045 + (i % 3 ? 0.012 : -0.012), 0.058],
+      0.004, { r2: 0.0065, seg: 6, caps: true });
     // string, holding on the end that came off in the spring
     rope(b, [[0.63, 0.12, 0.0], [0.64, 0.03, 0.036], [0.625, -0.06, 0.036], [0.63, -0.12, 0.0]], 0.006);
     rope(b, [[0.66, 0.12, 0.0], [0.645, 0.03, 0.038], [0.655, -0.06, 0.036], [0.65, -0.12, 0.0]], 0.006);
@@ -110,7 +119,10 @@ function room(b) {
   rod(b, 'iron', [0.43, -0.54, -1.88], [0.5, -0.86, -2.0], 0.02);
 
   // the front edge of the bell, with the lamps that sit on it
-  turn(b, 'brass', [0, -1.42, -2.95], [[0.86, 0.0], [0.93, -0.02], [1.01, -0.05], [1.05, 0], [1.03, 0.06], [0.93, 0.16], [0.81, 0.32], [0.72, 0.52], [0.68, 0.72], [0.71, 0.76], [0.71, 0.82], [0.67, 0.86], [0.6, 1.3], [0.4, 1.66], [0, 1.78]], { tint: C.bronze, wear: 0.62, seg: 40, crease: 0.45 }); // prettier-ignore
+  // prettier-ignore
+  turn(b, 'brass', [0, -1.42, -2.95], [[0.86, 0.0], [0.93, -0.02], [1.01, -0.05], [1.05, 0], [1.03, 0.06], [0.93, 0.16], [0.81, 0.32],
+    [0.72, 0.52], [0.68, 0.72], [0.71, 0.76], [0.71, 0.82], [0.67, 0.86], [0.6, 1.3], [0.4, 1.66], [0, 1.78]],
+    { tint: C.bronze, wear: 0.62, seg: 40, crease: 0.45 });
   around(16, 0.97, (a, x, y) => ball(b, 'brass', [x, y - 1.42, -2.92], 0.022, { tint: C.gilt, seg: 6, rings: 4 }), 0.1);
   headlamp(b, [0.46, -0.42, -3.1], 0.1, { power: 4 });
   headlamp(b, [-0.5, -0.45, -3.1], 0.07, { power: 2.5 });
@@ -122,13 +134,16 @@ function junk(b) {
   // the pie. Half of it is hers
   b.at({ x: 0.53, y: -0.232, z: -0.75, rx: 0.95, ry: -0.35 }, () => {
     const eaten = [-0.7, 3.55];
-    b.lathe('skin', { at: [0, 0, 0], arc: eaten, profile: [[0, 0], [0.05, 0], [0.062, 0.028], [0.071, 0.031], [0.069, 0.038], [0.055, 0.041], [0, 0.05]], seg: 26, vseg: 99, crease: 0.9, tint: 0xc98a45, gloss: 1.2 });
+    b.lathe('skin', { at: [0, 0, 0], arc: eaten, profile: [[0, 0], [0.05, 0], [0.062, 0.028], [0.071, 0.031], [0.069, 0.038], [0.055, 0.041],
+      [0, 0.05]], seg: 26, vseg: 99, crease: 0.9, tint: 0xc98a45, gloss: 1.2 });
     for (let i = 0; i < 17; i++) {
       const a = eaten[0] + 0.08 + (i / 16) * (eaten[1] - eaten[0] - 0.16);
       ball(b, 'skin', [Math.sin(a) * 0.066, 0.036, Math.cos(a) * 0.066], 0.0095, { tint: 0xd79a52, seg: 6, rings: 4, gloss: 1.1 });
     }
     // the inside, and the marks of teeth
-    for (const a of eaten) for (let i = 0; i < 4; i++) ball(b, 'enamel', [Math.sin(a) * (0.008 + i * 0.015), 0.021, Math.cos(a) * (0.008 + i * 0.015)], 0.0135, { sy: 1.15, tint: i % 2 ? 0x7a2a1c : 0x9a4a22, wear: 0, seg: 7, rings: 5, gloss: 0.7 });
+    for (const a of eaten) for (let i = 0; i < 4; i++) ball(b, 'enamel',
+      [Math.sin(a) * (0.008 + i * 0.015), 0.021, Math.cos(a) * (0.008 + i * 0.015)], 0.0135,
+      { sy: 1.15, tint: i % 2 ? 0x7a2a1c : 0x9a4a22, wear: 0, seg: 7, rings: 5, gloss: 0.7 });
     block(b, 'brass', [0.052, 0.018, 0.052], [0.05, 0.075, 0.014], { ry: 0.78, tint: C.brass, wear: 0.5 });
   });
   pipe(b, 'steel', curve([[0.56, -0.35, -0.8], [0.575, -0.29, -0.76], [0.565, -0.262, -0.72]], 6), 0.007, { bend: 0, radial: 5 });
@@ -149,32 +164,41 @@ function papers(b) {
     stick(b, 'tally', (u, v) => [0.485 + u * 0.1, -0.024 + v * 0.045, 0.034], { grid: [1, 1], lift: 0 });
     stick(b, 'balance', (u, v) => [(u - 0.5) * 0.31, 0.027 + v * 0.06, 0.034], { grid: [1, 1], lift: 0 });
   });
-  const card = (name, x, y, z, w, h, o = {}) => b.at({ x, y, z, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0 }, () => stick(b, name, (u, v) => [(u - 0.5) * w, v * h, 0], { grid: [1, 1], lift: 0, tint: 0xcfc4ae }));
+  const card = (name, x, y, z, w, h, o = {}) => b.at({ x, y, z, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0 },
+    () => stick(b, name, (u, v) => [(u - 0.5) * w, v * h, 0], { grid: [1, 1], lift: 0, tint: 0xcfc4ae }));
   card('photo', -0.45, -0.322, -0.83, 0.105, 0.105, { rx: -0.2, ry: 0.35, rz: 0.06 });
   card('postcard', -0.3, -0.325, -0.9, 0.17, 0.127, { rx: -0.16, ry: 0.12, rz: -0.05 });
   card('chart', 0.32, -0.328, -0.8, 0.34, 0.2, { rx: -1.5, ry: -0.3 });
   card('form', 0.79, -0.6, -0.72, 0.16, 0.21, { rx: -1.45, ry: -0.5 });
-  b.at({ x: 0.43, y: -0.47, z: -1.86, rx: -0.25, ry: -0.2 }, () => stick(b, 'heater', (u, v) => [(u - 0.5) * 0.16, 0.022 + v * 0.045, 0.032], { grid: [1, 1], lift: 0 }));
+  b.at({ x: 0.43, y: -0.47, z: -1.86, rx: -0.25, ry: -0.2 },
+    () => stick(b, 'heater', (u, v) => [(u - 0.5) * 0.16, 0.022 + v * 0.045, 0.032], { grid: [1, 1], lift: 0 }));
 }
 
 const HEAD = (b) => {
   // seen from behind: ginger, pinned up with a pencil, goggles pushed back, no two pins the same
-  const hair = [0xb8602c, 0xc87336, 0xa85226];
+  const hair = [0xa4552a, 0xae5e2e, 0x994c25];
   ball(b, 'skin', [0, 0.125, -0.02], 0.085, { sy: 1.25, seg: 14, rings: 9 });
   b.cyl('skin', { at: [0, 0.0, 0.0], r: 0.046, r2: 0.044, h: 0.09, seg: 12, bevel: 0 });
   ball(b, 'skin', [0, 0.16, 0.004], 0.098, { sy: 1.02, tint: hair[0], seg: 16, rings: 10, gloss: 0.8 });
   // locks gathered up from the nape to the knot
-  for (let i = 0; i < 11; i++) {
-    const a = -1.5 + (i / 10) * 3.0;
+  for (let i = 0; i < 17; i++) {
+    const a = -1.6 + (i / 16) * 3.2;
     const [x, z] = [Math.sin(a), Math.cos(a)];
-    pipe(b, 'skin', curve([[x * 0.066, 0.055 + 0.03 * Math.abs(a), z * 0.062 + 0.005], [x * 0.099, 0.12, z * 0.092 + 0.004], [x * 0.09, 0.19, z * 0.09 + 0.006], [x * 0.036, 0.246, z * 0.045 + 0.02]], 7), 0.02, { bend: 0, tint: hair[i % 3], radial: 6, gloss: 0.8 });
+    pipe(b, 'skin', curve([[x * 0.066, 0.055 + 0.03 * Math.abs(a), z * 0.062 + 0.005], [x * 0.099, 0.12, z * 0.092 + 0.004],
+      [x * 0.09, 0.19, z * 0.09 + 0.006], [x * 0.036, 0.246, z * 0.045 + 0.02]], 7), 0.0095 + 0.003 * (i % 3),
+      { bend: 0, tint: hair[i % 3], radial: 6, gloss: 0.8 });
   }
   ball(b, 'skin', [0.012, 0.268, 0.03], 0.046, { sy: 0.9, tint: hair[1], seg: 12, rings: 8, gloss: 0.8 });
-  for (const [a, r] of [[0, 0.046], [1.1, 0.044], [2.2, 0.045]]) b.torus('skin', { at: [0.012, 0.268, 0.03], rot: [a, a * 0.7, 0.3], R: r * 0.82, r: 0.015, seg: 14, tubeSeg: 6, tint: hair[2 - Math.round(a / 1.1)], gloss: 0.8 });
+  for (const [a, r] of [[0, 0.046], [1.1, 0.044], [2.2, 0.045]]) b.torus('skin',
+    { at: [0.012, 0.268, 0.03], rot: [a, a * 0.7, 0.3], R: r * 0.82, r: 0.015, seg: 14, tubeSeg: 6, tint: hair[2 - Math.round(a / 1.1)],
+    gloss: 0.8 });
   // the ones that got away
-  for (const [x, y, z, d] of [[-0.05, 0.05, 0.066, -0.03], [0.045, 0.045, 0.07, 0.022], [0.09, 0.08, 0.02, 0.03], [-0.092, 0.09, 0.01, -0.02]]) pipe(b, 'skin', curve([[x * 0.9, y + 0.03, z], [x * 1.08, y - 0.01, z + 0.012], [x + d, y - 0.045, z + 0.008]], 5), 0.0055, { bend: 0, tint: hair[1], radial: 4 });
+  for (const [x, y, z, d] of [[-0.05, 0.05, 0.066, -0.03], [0.045, 0.045, 0.07, 0.022], [0.09, 0.08, 0.02, 0.03],
+    [-0.092, 0.09, 0.01, -0.02]]) pipe(b, 'skin',
+    curve([[x * 0.9, y + 0.03, z], [x * 1.08, y - 0.01, z + 0.012], [x + d, y - 0.045, z + 0.008]], 5), 0.0055,
+    { bend: 0, tint: hair[1], radial: 4 });
   rod(b, 'walnut', [-0.065, 0.236, 0.052], [0.098, 0.306, 0.026], 0.0052, { tint: C.mustard, seg: 6, caps: true });
-  b.torus('leather', { at: [0, 0.172, 0.0], rot: [0.2, 0, 0], R: 0.106, r: 0.008, seg: 26, tubeSeg: 5, tint: 0x33241c });
+  b.torus('leather', { at: [0, 0.172, 0.0], rot: [0.2, 0, 0], R: 0.108, r: 0.0085, seg: 26, tubeSeg: 5, tint: 0x33241c });
   block(b, 'brass', [0.0, 0.151, 0.107], [0.026, 0.02, 0.008], { rx: 0.2, tint: C.brass });
   both((s) => {
     ball(b, 'skin', [s * 0.09, 0.118, -0.016], 0.021, { sy: 1.45, seg: 8, rings: 6 });
@@ -183,11 +207,14 @@ const HEAD = (b) => {
 };
 const STICK = (b) => {
   rod(b, 'steel', [0, 0, 0], [0, 0.42, 0], 0.013, { seg: 8 });
-  b.lathe('rubber', { at: [0, 0.3, 0], profile: [[0.014, 0.1], [0.03, 0.06], [0.026, 0.03], [0.03, 0.0], [0.014, -0.03]].reverse(), seg: 12, vseg: 99 });
-  b.lathe('leather', { at: [0, 0.41, 0], profile: [[0.012, 0], [0.024, 0.012], [0.021, 0.04], [0.025, 0.07], [0.022, 0.1], [0.029, 0.122], [0.025, 0.138], [0, 0.14]], seg: 14, vseg: 99, tint: 0x3a2a22 });
+  b.lathe('rubber', { at: [0, 0.3, 0], profile: [[0.014, 0.1], [0.03, 0.06], [0.026, 0.03], [0.03, 0.0], [0.014, -0.03]].reverse(), seg: 12,
+    vseg: 99 });
+  b.lathe('leather', { at: [0, 0.41, 0], profile: [[0.012, 0], [0.024, 0.012], [0.021, 0.04], [0.025, 0.07], [0.022, 0.1], [0.029, 0.122],
+    [0.025, 0.138], [0, 0.14]], seg: 14, vseg: 99, tint: 0x3a2a22 });
   b.lathe('brass', { at: [0, 0.548, 0], profile: [[0.02, 0], [0.021, 0.006], [0.015, 0.009]], seg: 14, vseg: 99 });
   // the red one
-  b.lathe('enamel', { at: [0, 0.55, 0], profile: [[0.014, 0], [0.014, 0.008], [0.009, 0.014], [0, 0.015]], seg: 14, vseg: 99, crease: 1, tint: 0xd02414, wear: 0, gloss: 0.6 });
+  b.lathe('enamel', { at: [0, 0.55, 0], profile: [[0.014, 0], [0.014, 0.008], [0.009, 0.014], [0, 0.015]], seg: 14, vseg: 99, crease: 1,
+    tint: 0xd02414, wear: 0, gloss: 0.6 });
 };
 const LEVER = (b) => {
   rod(b, 'steel', [0, 0, 0], [0, 0.2, 0], 0.009, { seg: 7 });
@@ -195,7 +222,8 @@ const LEVER = (b) => {
 };
 const BELL = (b) => {
   rod(b, 'cloth', [0, 0, 0], [0, -0.06, 0], 0.003, { tint: C.rope, seg: 4 });
-  b.lathe('brass', { at: [0, -0.12, 0], profile: [[0.024, 0.004], [0.034, 0], [0.035, 0.004], [0.024, 0.026], [0.02, 0.044], [0.012, 0.056], [0, 0.06]], seg: 16, vseg: 99, crease: 0.8, tint: C.gilt, wear: 0.2 });
+  b.lathe('brass', { at: [0, -0.12, 0], profile: [[0.024, 0.004], [0.034, 0], [0.035, 0.004], [0.024, 0.026], [0.02, 0.044], [0.012, 0.056],
+    [0, 0.06]], seg: 16, vseg: 99, crease: 0.8, tint: C.gilt, wear: 0.2 });
   ball(b, 'iron', [0, -0.118, 0], 0.008, { seg: 7, rings: 5 });
   rope(b, [[0, -0.12, 0], [0.004, -0.15, 0.002], [-0.002, -0.175, 0]], 0.004, { tint: C.red });
 };
@@ -211,7 +239,8 @@ const geometry = () => {
     fn(b);
     return b.geometry();
   };
-  made = Object.fromEntries(Object.entries({ room, papers, head: HEAD, stick: STICK, lever: LEVER, bell: BELL, toggle: SWITCH }).map(([k, f]) => [k, of(f)]));
+  made = Object.fromEntries(Object.entries({ room, papers, head: HEAD, stick: STICK, lever: LEVER, bell: BELL,
+    toggle: SWITCH }).map(([k, f]) => [k, of(f)]));
   // the badge, the needles and a chart for holding up
   made.card = of((b) => block(b, 'enamel', [0, 0, 0], [0.085, 0.13, 0.004], { tint: C.bone, wear: 0.2 }));
   made.needle = of((b) => {
@@ -219,7 +248,8 @@ const geometry = () => {
     b.cyl('brass', { at: [0, 0, 0], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.006, seg: 9, bevel: 0.002, tint: C.brass });
   });
   made.chart = of((b) => {
-    for (const s of [0, 1]) b.at({ x: (s - 0.5) * 0.21, y: 0, z: s ? 0.012 : 0, ry: s ? -0.16 : 0.12 }, () => stick(b, 'chart', (u, v) => [(u - 0.5) * 0.22, (v - 0.5) * 0.3, 0], { grid: [1, 1], lift: 0, tint: 0xd8cdb8 }));
+    for (const s of [0, 1]) b.at({ x: (s - 0.5) * 0.21, y: 0, z: s ? 0.012 : 0, ry: s ? -0.16 : 0.12 },
+      () => stick(b, 'chart', (u, v) => [(u - 0.5) * 0.22, (v - 0.5) * 0.3, 0], { grid: [1, 1], lift: 0, tint: 0xd8cdb8 }));
   });
   return made;
 };
@@ -266,13 +296,15 @@ export function makeCockpit(G, o = {}) {
     m.frustumCulled = false;
     dash.add(m);
   }
-  const [M, E, P, Q, S, col] = [new THREE.Matrix4(), new THREE.Euler(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1), new THREE.Color()];
+  const [M, E, P, Q, S, col] = [new THREE.Matrix4(), new THREE.Euler(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1),
+    new THREE.Color()];
   const now = { x: 0, y: 0, fire: 0, power: 0.3, yaw: 0, pitch: 0, chart: 0, card: 0, heat: 0, bal: 0, sx: 0, sz: 0, vx: 0, vz: 0 };
   const to = { ...now };
   const dial = Object.fromEntries(NAMES.map((n) => [n, [0.2, 0.2]]));
   const lamp = Object.fromEntries(Object.keys(LAMPS).map((n) => [n, [0, 0]]));
   const hard = {};
-  for (const [n, p] of Object.entries({ muzzleL: [-1, -1.7, -4.9], muzzleR: [1, -1.7, -4.9], achterberg: FRONT, heater: [0.43, -0.44, -1.82], badge: [-0.665, -0.35, -0.72], pie: [0.53, -0.21, -0.74], stick: [0, -0.3, -0.42], bell: [0.4, 0.5, -1] })) {
+  for (const [n, p] of Object.entries({ muzzleL: [-1, -1.7, -4.9], muzzleR: [1, -1.7, -4.9], achterberg: FRONT, heater: [0.43, -0.44, -1.82],
+    badge: [-0.665, -0.35, -0.72], pie: [0.53, -0.21, -0.74], stick: [0, -0.3, -0.42], bell: [0.4, 0.5, -1] })) {
     hard[n] = new THREE.Object3D();
     hard[n].position.set(...p);
     root.add(hard[n]);

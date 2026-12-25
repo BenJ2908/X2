@@ -9,9 +9,6 @@ export const SHIFTS = [
   { name: 'Graveyard', pitch: '16', line: 'Knocks do half as much again, and nobody stops to help.' },
 ];
 
-/** What the loading ticket says while you wait. `for` limits a notice to certain decks. */
-
-
 /** How the incident form describes what put you on the floor. Keyed by hit.kind. */
 export const INCIDENTS = {
   fall: ['You left the deck without using the stairs.', 'The railings on this deck are not ornamental.', 'Gravity on this station is supplied free of charge.'],

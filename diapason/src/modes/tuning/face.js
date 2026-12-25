@@ -16,16 +16,23 @@ const W = 1024;
 const H = 512;
 const PX = 1240; // texels to a metre on the ring
 
-export function printFace(plate, number) {
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+/** was: a face printed before, to print over. */
+export function printFace(plate, number, was) {
+  const c = was?.image || document.createElement('canvas');
+  if (!was) {
+    c.width = W;
+    c.height = H;
+  }
   const g = c.getContext('2d');
   g.fillStyle = PAPER;
   g.fillRect(0, 0, W, H);
   ring(g);
   sign(g, plate);
   hub(g, number);
+  if (was) {
+    was.needsUpdate = true;
+    return was;
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

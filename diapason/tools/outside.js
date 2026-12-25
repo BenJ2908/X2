@@ -48,7 +48,7 @@ async function drive() {
       if (a[i] === '--view') console.log('view', v, JSON.stringify(await p.evaluate((x) => lab.view(x), v)));
       else if (a[i] === '--ships') {
         console.log('ships', v, JSON.stringify(await p.evaluate((x) => lab.ships(x.split(',')), v)));
-        await shot('ships-' + v.split(',')[0]);
+        await shot('ships-' + v.split(',')[0].replace(/[^\w-]+/g, '-'));
       } else if (a[i] === '--title') console.log('title', JSON.stringify(await p.evaluate(() => lab.title())));
       else if (a[i] === '--shot') {
         await p.evaluate(() => lab.draw());
@@ -214,6 +214,7 @@ async function page() {
       this.title_ = new TitleScene(G);
       while (!this.title_.ready) {
         const a = performance.now();
+        this.title_.draw();
         this.title_.update(1 / 60);
         longest = Math.max(longest, performance.now() - a);
         frames++;
@@ -227,8 +228,13 @@ async function page() {
     /** Let the title finish itself, then run it on by so many seconds. */
     async titleOn(sec) {
       const T = this.title_;
+      const slow = [];
       while (T.steps) {
+        const a = performance.now();
+        T.turn = true;
         T.update(1 / 60);
+        finish();
+        if (performance.now() - a > 60) slow.push(Math.round(performance.now() - a));
         await new Promise((r) => setTimeout(r, 0));
       }
       for (let t = 0; t < sec; t += 0.1) {
@@ -236,7 +242,7 @@ async function page() {
         T.update(0.1);
       }
       T.drawn = 0;
-      return { t: T.t, tram: T.tram.root.visible, boat: T.boat.root.visible };
+      return { t: +T.t.toFixed(1), slow, boat: T.boat.root.visible };
     },
     async ships(kinds) {
       const { shipSheet } = await import('../src/gfx/ships/sheet.js');

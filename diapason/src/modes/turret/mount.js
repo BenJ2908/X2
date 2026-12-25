@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { angleDelta, clamp, damp, Spring } from '../../core/util.js';
 import { ModelBuilder } from '../../gfx/builder.js';
-import { ShipBuilder } from '../../gfx/ships/kit.js';
+import { ShipBuilder, shipMaterial } from '../../gfx/ships/kit.js';
 import { makeArms } from '../../gfx/hands.js';
 import { hold } from '../../actors/view/tracks.js';
 import { Glass } from './glass.js';
@@ -65,7 +65,7 @@ export class Mount {
     this.shadows = tier.shadow > 0;
     this.u = mats.actorUniforms();
     this.uHeat = { value: 0 };
-    this.mat = mats.actor(this.u, { weave: true });
+    this.mat = shipMaterial(G, this.u, { plate: [1.1, 0.62] }); // the castings are made with the ships' own kit
     this.hot = barrelMaterial(mats, this.u, this.uHeat);
     this.own = [this.mat, this.hot];
     this.root = new THREE.Group();
@@ -167,8 +167,8 @@ export class Mount {
     const plate = (w, h, u0 = 0, u1 = 1) => (b) =>
       b.quad('enamel', { tint: 'white', p: [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], uv01: [u0, 0, u1, 1], nu: 1, nv: 1 }); // prettier-ignore
     const box = new THREE.Group();
-    box.position.set(0, -0.06, 0.02);
-    box.rotation.x = 0.62;
+    box.position.set(0, 0.215, -0.02);
+    box.rotation.x = -0.3;
     this.cradle.add(box);
     const faces = this._mesh(box, 'faces', plate(0.312, 0.156), mk(t), ModelBuilder);
     faces.position.z = 0.002;
@@ -183,8 +183,8 @@ export class Mount {
     this.tex.push(st);
     this.chalk = sx;
     this.slate = this._mesh(this.ring, 'slate', plate(0.66, 0.47), mk(st), ModelBuilder);
-    this.slate.position.set(-1.44, 3.4, -1.72);
-    this.slate.rotation.set(-0.2, 0.72, 0, 'YXZ');
+    this.slate.position.set(-1.5, 3.66, -1.72);
+    this.slate.rotation.set(-0.12, 0.72, 0, 'YXZ');
     this.slate.translateZ(0.002);
     this.slate.castShadow = false;
     this.write('');
@@ -270,8 +270,9 @@ export class Mount {
   eye(out, yaw = this.yaw, pitch = this.pitch) {
     return out.fromArray(GEO.eye).applyAxisAngle(X, pitch * GEO.tip).add(v2.fromArray(GEO.trunnion)).applyAxisAngle(Y, yaw);
   }
-  muzzle(i, out) {
-    return out.set(SIDES[i] * GEO.bore, 0, -GEO.muzzle).applyAxisAngle(X, this.pitch).add(v2.fromArray(GEO.trunnion)).applyAxisAngle(Y, this.yaw);
+  /** The end of barrel i, or a place z metres along it. */
+  muzzle(i, out, z = GEO.muzzle) {
+    return out.set(SIDES[i] * GEO.bore, 0, -z).applyAxisAngle(X, this.pitch).add(v2.fromArray(GEO.trunnion)).applyAxisAngle(Y, this.yaw);
   }
   toLevel(v, out = v) {
     return out.copy(v).applyAxisAngle(Y, this.home).add(this.at);

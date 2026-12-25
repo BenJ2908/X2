@@ -69,6 +69,7 @@ export class Sculpt extends ModelBuilder {
     super(o);
     this.startSkin();
     this.fine = o.detail ? 1 : 0;
+    this.thrift = o.thrift ?? 0; // 0..1: how far the finer model leans toward the plainer one
     this.pots = [];
     this.potOf = new Map();
     this.pot = 0;
@@ -84,7 +85,7 @@ export class Sculpt extends ModelBuilder {
   }
   /** Pick a count for the current detail: full, or thinned for small machines. */
   n(high, low = Math.max(3, Math.round(high * 0.62))) {
-    return this.fine ? high : low;
+    return this.fine ? Math.round(high + (low - high) * this.thrift) : low;
   }
   _paint(mat, tint) {
     const key = tint ?? mat;

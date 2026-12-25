@@ -3,7 +3,7 @@
 // Empties have nobody in them. The cork goes, the air goes, and the suit follows it down into a heap.
 // Everything here lives in the frame the body had when it was hit: forward is -z, right +x, the floor somewhere near y = 0.
 import { clamp, damp, lerp } from '../../core/util.js';
-import { Loose } from './loose.js';
+import { Frame, Loose } from './loose.js';
 import * as limb from './limbs.js';
 import { C, bell, soft } from './pose.js';
 import { I, NB, UP as UPOF } from './rig.js';
@@ -13,7 +13,7 @@ const H = 1 / 90; // seconds per step
 const [HL, HR, W, SL, SR, HD, EL, ER, NL, NR, KL, KR, FL, FR] = Array.from({ length: 14 }, (_, i) => i);
 const N = 14;
 const BONE = [I.thighL, I.thighR, I.chest, I.armL, I.armR, -1, I.foreL, I.foreR, I.handL, I.handR, I.shinL, I.shinR, I.footL, I.footR];
-const EASE = [0.6, 0.6, 0.6, 0.9, 0.9, 1.1, 1.8, 1.8, 2.4, 2.4, 1.3, 1.3, 1.6, 1.6]; // how easily each point is pushed around
+const EASE = [0.6, 0.6, 0.65, 0.9, 0.9, 1.1, 1.8, 1.8, 2.4, 2.4, 0.9, 0.9, 0.95, 0.95]; // how easily each point is pushed around
 const FAT = [0.1, 0.1, 0.1, 0.088, 0.088, 0.115, 0.045, 0.045, 0.036, 0.036, 0.058, 0.058, 0.045, 0.045]; // metres to the floor
 const RODS = [HL, HR, HL, W, HR, W, W, SL, W, SR, SL, SR, SL, HD, SR, HD, SL, EL, EL, NL, SR, ER, ER, NR, HL, KL, KL, FL, HR, KR, KR, FR];
 /** [a, b, nearest, farthest]: times the distance at rest, or metres when negative. */
@@ -33,8 +33,9 @@ const TONE = {
 const TOP = [W, SL, SR, HD, EL, ER, NL, NR];
 const ALL = Array.from({ length: N }, (_, i) => i);
 const TRUNK = [I.hips, I.spine, I.chest];
-const PANELS = [I.skFL, I.thighL, I.skFR, I.thighR, I.skBL, I.thighL, I.skBR, I.thighR];
-const HOLLOW = [...TRUNK, I.head, I.armL, I.elbL, I.foreL, I.wristL, I.armR, I.elbR, I.foreR, I.wristR, I.thighL, I.shinL, I.thighR, I.shinR];
+const PANELS = [I.skFL, I.skFR, I.skBL, I.skBR];
+const HEMS = [0, 1, 0, 2, 1, 3, 2, 3]; // which hems are neighbours
+const HOLLOW = [...TRUNK, ...PANELS, I.head, I.armL, I.elbL, I.foreL, I.wristL, I.armR, I.elbR, I.foreR, I.wristR, I.thighL, I.shinL, I.thighR, I.shinR];
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const side = () => (Math.random() < 0.5 ? -1 : 1);
@@ -49,46 +50,47 @@ const KINDS = {
   // legs give way at once, a bump, a moment to think about it, and over
   sit: {
     legs: [0.3, 0, 0.28],
-    back: [0.8, 0.75, 1.35],
-    neck: [0.7, 0.35, 0.8],
-    up: [30, 0.72, 1.0],
-    feet: [1, 0.25, 0.45],
+    back: [0.9, 1.2, 1.7],
+    neck: [0.7, 0.5, 1.0],
+    up: [130, 1.2, 1.5],
+    feet: [1, 0.3, 0.5],
     start(f, x, z, k) {
-      f.kick([HL, HR, W], 0, -0.6, 1.5 * k);
-      f.kick([SL, SR, HD], x * 0.5, 0, z * 0.9 * k);
+      f.kick([HL, HR, W, SL, SR, HD], x * 0.4, -0.5, 1.35 * k);
+      f.kick([HL, HR], 0, 0, 0.3);
       f.kick([NL, NR], 0, 2.4, -1.6);
       f.kick([NL, EL], -1.4, 0.6, 0);
       f.kick([NR, ER], 1.4, 0.6, 0);
-      f.later(0.95, () => f.kick([SL, SR, HD], rnd(-0.7, 0.7), 0, 0.9));
+      f.later(1.3, () => f.kick([SL, SR, HD], rnd(-0.8, 0.8), 0, 0.8));
     },
   },
   // hands to the middle, knees, then the rest
   fold: {
-    legs: [0.75, 0.1, 0.6],
+    legs: [0.6, 0.05, 0.45],
+    back: [0.35, 0.05, 0.4],
     neck: [0.3, 0, 0.4],
-    feet: [1, 0.5, 0.8],
+    feet: [1, 0.7, 1.0],
     clutch: [70, 0.45, 0.9],
     start(f, x, z, k) {
       const s = side();
-      f.kick([HL, HR], 0, 0, 1.2 * k);
-      f.kick([SL, SR], x * 0.4, -0.7, -1.7 * k);
-      f.kick([HD], 0, -0.6, -2.3 * k);
-      f.later(0.55, () => f.kick([W, SL, SR, HD], s * 0.8, 0, -0.5));
+      f.kick([HL, HR], 0, -0.4, 0.9 * k);
+      f.kick([SL, SR], x * 0.3, -0.3, -0.9 * k);
+      f.kick([HD], 0, -0.3, -1.3 * k);
+      f.later(0.65, () => f.kick([HL, HR, W, SL, SR], s * 1.5, 0, -0.2));
     },
   },
   // half a turn on one heel
   spin: {
-    legs: [0.95, 0.4, 0.8],
+    legs: [0.8, 0.35, 0.75],
     back: [0.9, 0.45, 1.0],
     neck: [0.7, 0.3, 0.8],
-    up: [14, 0.3, 0.6],
-    feet: [0.55, 0.35, 0.6],
+    up: [90, 0.4, 0.7],
+    feet: [0.03, 0.35, 0.5],
     start(f, x, z, k, hit) {
       const s = hit?.part === 'arm' ? Math.sign(x * f.away[2] - z * f.away[0]) || side() : side();
-      f.whirl(TOP, 0, s * 7 * k, 0);
+      f.whirl(ALL, 0, s * 5.5 * k, 0);
       f.kick(TOP, x * 0.9 * k, 0.2, z * 0.9 * k);
       f.kick([NL, NR, EL, ER], 0, 1.2, 0);
-      f.later(0.3, () => f.kick([W, SL, SR, HD], x * 0.6, 0, z * 0.6));
+      f.later(0.45, () => f.kick([W, SL, SR, HD], x * 0.8, 0, z * 0.8));
     },
   },
   // timber
@@ -148,12 +150,13 @@ const KINDS = {
   // ---- nobody in there ----
   // straight down, like a coat off a hook
   drop: {
-    legs: [0.85, 0.1, 0.45],
-    back: [0.6, 0.12, 0.55],
-    up: [22, 0.35, 0.7],
-    feet: [1, 0.7, 1.0],
+    legs: [0.7, 0.05, 0.32],
+    back: [0.7, 0.3, 0.7],
+    up: [70, 0.75, 1.15],
+    feet: [1, 0.9, 1.2],
     start(f, x, z, k) {
-      f.whirl(TOP, 0, side() * rnd(1.6, 3.2), 0);
+      f.whirl(TOP, 0, side() * rnd(1.2, 2.4), 0);
+      f.later(0.85, () => f.kick([SL, SR, HD], rnd(-0.6, 0.6), 0, rnd(-0.7, 0.4)));
       f.kick([SL, SR, HD], x * 0.7 * k, 0, z * 0.7 * k);
     },
   },
@@ -171,8 +174,8 @@ const KINDS = {
   // a doll let go of at the shoulders
   kneel: {
     legs: [0.5, 0, 0.35],
-    back: [0.7, 0.35, 0.95],
-    up: [18, 0.5, 0.85],
+    back: [0.7, 0.45, 0.95],
+    up: [50, 0.6, 1.0],
     feet: [1, 0.9, 1.2],
     start(f, x, z, k) {
       f.kick([KL, KR, HL, HR], 0, 0, -0.9);
@@ -217,9 +220,9 @@ function some(list) {
   return (last = k);
 }
 
-export class Fall {
+export class Fall extends Frame {
   constructor(b, hit, a) {
-    this.b = b;
+    super(b, a);
     this.hit = hit;
     this.t = 0;
     this.over = false; // lying still for good
@@ -228,14 +231,6 @@ export class Fall {
     this.thin = 1; // and of its thickness
     this.n = 0;
     this.jobs = [];
-    const r = b.root.position;
-    this.phys = a?.L?.phys || b.G.level?.phys;
-    this.ox = r.x;
-    this.oy = r.y;
-    this.oz = r.z;
-    this.c = Math.cos(b.yaw);
-    this.s = Math.sin(b.yaw);
-    this.off = [0, 0, 0];
     this._points();
     this._rods();
     this.R0 = b.sk.R.slice();
@@ -259,12 +254,6 @@ export class Fall {
   }
 
   // ---- setting up ----------------------------------------------------------------------------------------------
-  /** World to this frame. */
-  local(x, y, z) {
-    const u = x - this.ox;
-    const w = z - this.oz;
-    return [this.c * u - this.s * w, y - this.oy, this.s * u + this.c * w];
-  }
   _points() {
     const { b } = this;
     const { sk, rig } = b;
@@ -275,6 +264,7 @@ export class Fall {
     this.fat = Float64Array.from(FAT, (r, i) => (i === HD ? rig.c * 10 : r * t * (i < SL ? (b.def.bulk ?? 1) ** 0.6 : i > HD ? (b.def.limbs ?? 1) : 1)));
     this.fy = new Float64Array(N).fill(0);
     this.touch = new Uint8Array(N);
+    this.front = [0, 0, -1];
     this.wall = new Float64Array(N * 3); // [nx, nz, distance] of a wall near each point
     const e = I.eyeL * 3;
     this.eye = [0, rig.B[e + 1], rig.B[e + 2] * 0.3];
@@ -287,6 +277,15 @@ export class Fall {
       }
       this.fy[i] = this.floorAt(this.x[i * 3], this.x[i * 3 + 1], this.x[i * 3 + 2], 0.1);
     }
+    // where the coat ends, on its own four bones
+    const hang = rig.B[I.skFL * 3 + 1] - (b.look.hem ?? 9);
+    this.hemL = hang > 0.1 ? hang : 0;
+    this.hem = new Float64Array(12);
+    PANELS.forEach((n, i) => {
+      sk.point(n, rig.B[n * 3] * 1.5, rig.B[n * 3 + 1] - hang, rig.B[n * 3 + 2] * 2, q);
+      this.hem.set(q, i * 3);
+    });
+    this.hemP = this.hem.slice();
     const R = this.rest;
     const mid = (i, j, k) => (R[i * 3 + k] + R[j * 3 + k]) / 2;
     const v = (f) => [0, 1, 2].map(f);
@@ -303,9 +302,11 @@ export class Fall {
     const t = this.b.t;
     for (let i = 0; i < LIMITS.length; i += 4) {
       const d = far(this.rest, LIMITS[i], LIMITS[i + 1]);
-      this.lim[i + 2] = LIMITS[i + 2] < 0 ? -LIMITS[i + 2] * t : LIMITS[i + 2] * d;
+      const soft = this.b.empty ? 0.45 : 1; // cloth folds up a good deal smaller than people
+      this.lim[i + 2] = (LIMITS[i + 2] < 0 ? -LIMITS[i + 2] * t : LIMITS[i + 2] * d) * soft;
       this.lim[i + 3] = LIMITS[i + 3] * d;
     }
+    this.lazy = [0.93 * far(this.rest, HL, FL), 0.9 * far(this.rest, HR, FR)];
     this.tone = Object.entries(TONE).map(([name, list]) => ({ name, list, len: Float64Array.from({ length: list.length / 2 }, (_, i) => far(this.x, list[i * 2], list[i * 2 + 1])), s: 0 }));
   }
   /** Give points a speed on top of what they have, metres a second. */
@@ -371,34 +372,7 @@ export class Fall {
     b.dropShield?.(this);
   }
 
-  // ---- the world ---------------------------------------------------------------------------------------------------
-  /** Height of the floor under a point, looking from `up` above it. */
-  floorAt(x, y, z, up) {
-    if (!this.phys) return 0;
-    const f = this.phys.floor(this.ox + this.c * x + this.s * z, this.oz - this.s * x + this.c * z, this.oy + y + up, 9);
-    return f === null || f === undefined ? -50 : f - this.oy;
-  }
-  /** Ray in this frame: returns the hit with its normal turned into the frame, or null. */
-  _ray(x, y, z, dx, dz, max) {
-    const { c, s } = this;
-    const h = this.phys?.ray?.(this.ox + c * x + s * z, this.oy + y, this.oz - s * x + c * z, c * dx + s * dz, 0, -s * dx + c * dz, max);
-    if (!h || Math.abs(h.ny) > 0.7) return null;
-    _hit.t = h.t;
-    _hit.x = c * h.nx - s * h.nz;
-    _hit.z = s * h.nx + c * h.nz;
-    return _hit;
-  }
-  /** Turn a loose thing back from a wall. */
-  bounce(x, v, r) {
-    const l = Math.hypot(v[0], v[2]);
-    if (l < 0.4) return;
-    const h = this._ray(x[0], x[1], x[2], v[0] / l, v[2] / l, r + l * 0.04);
-    if (!h) return;
-    const k = v[0] * h.x + v[2] * h.z;
-    if (k > 0) return;
-    v[0] -= 1.4 * k * h.x;
-    v[2] -= 1.4 * k * h.z;
-  }
+  // ---- one step at a time: what is around it -----------------------------------------------------------------------------
   /** A few looks round per frame: the floor under some points, a wall beside one. */
   _feel() {
     const { x, fy } = this;
@@ -424,23 +398,128 @@ export class Fall {
   // ---- one step ----------------------------------------------------------------------------------------------------------
   _step() {
     const { x, p, K, t, b } = this;
-    const g = 9.8 * (K.heavy ?? (b.empty ? 0.86 : 1)) * H * H;
+    const g = 9.8 * (K.heavy ?? (b.empty ? 0.93 : 1)) * H * H;
     const keep = b.empty ? 0.986 : 0.9975;
     for (let i = 0; i < N * 3; i++) {
-      const v = (x[i] - p[i]) * keep;
+      const v = clamp((x[i] - p[i]) * keep, -0.075, 0.075);
       p[i] = x[i];
       x[i] += v;
     }
     for (let i = 0; i < N; i++) x[i * 3 + 1] -= g;
     const up = left(K.up, t) * H * H;
-    if (up) for (const i of [SL, SR, HD]) for (const k of [0, 2]) x[i * 3 + k] -= (x[i * 3 + k] - x[W * 3 + k]) * up * (i === HD ? 1.4 : 1);
+    if (up) this._upright(up);
     const cl = left(K.clutch, t) * H * H;
     if (cl) for (const i of [NL, NR]) for (let k = 0; k < 3; k++) x[i * 3 + k] += (x[W * 3 + k] + (k === 2 ? -0.16 : k ? 0 : i === NL ? -0.05 : 0.05) - x[i * 3 + k]) * cl;
     for (const q of this.tone) q.s = left(K[q.name], t);
+    this._heavy();
     for (let j = 0; j < 5; j++) {
       this._pull();
-      this._bend();
+      if (j === 1 || j === 3) this._bend();
       this._touch(j === 4);
+    }
+    this._hems(g);
+  }
+  /** What keeps a back over a pair of hips while it can: a spring with its own brake. */
+  _upright(k) {
+    const { x, p } = this;
+    const brake = Math.sqrt(k) * 1.1;
+    for (const i of [SL, SR, HD])
+      for (const j of [0, 2]) {
+        const a = i * 3 + j;
+        const w = W * 3 + j;
+        x[a] -= (x[a] - x[w]) * k + (x[a] - p[a] - x[w] + p[w]) * brake;
+      }
+  }
+  /** Legs weigh something: they do not fly up behind a head, and lying down they stretch out. */
+  _heavy() {
+    const { x, p, K, t, b } = this;
+    if (K.feet)
+      for (const i of [KL, KR, FL, FR]) {
+        const v = x[i * 3 + 1] - p[i * 3 + 1];
+        if (v > 0) p[i * 3 + 1] += v * 0.35;
+      }
+    if (b.empty || t < 0.9) return;
+    for (let i = 0; i < 2; i++) {
+      const a = (HL + i) * 3;
+      const f = (FL + i) * 3;
+      if (Math.hypot(x[a] - x[f], x[a + 1] - x[f + 1], x[a + 2] - x[f + 2]) < this.lazy[i]) this._pair(HL + i, FL + i, this.lazy[i], 0.012);
+    }
+  }
+  /** Four points on the edge of a coat, tied to the hips, with a floor under them and legs in the way. */
+  _hems(g) {
+    const { b, hem, hemP, k, hemL: long, thin } = this;
+    if (!long) return;
+    const r = 0.075 * b.t * (b.def.limbs ?? 1) * thin;
+    for (let i = 0; i < 4; i++) {
+      const o = i * 3;
+      for (let j = 0; j < 3; j++) {
+        const v = clamp((hem[o + j] - hemP[o + j]) * 0.955, -0.06, 0.06);
+        hemP[o + j] = hem[o + j];
+        hem[o + j] += v;
+      }
+      hem[o + 1] -= g * 0.85;
+      this._offLeg(o, i & 1, r);
+      const low = Math.max(this.fy[HL + (i & 1)], -40) + 0.018;
+      if (hem[o + 1] < low) {
+        hem[o + 1] = low;
+        hemP[o] += (hem[o] - hemP[o]) * 0.4;
+        hemP[o + 2] += (hem[o + 2] - hemP[o + 2]) * 0.4;
+      }
+    }
+    for (let q = 0; q < 8; q += 2) {
+      const a = HEMS[q] * 3;
+      const c = HEMS[q + 1] * 3;
+      const d = Math.hypot(hem[c] - hem[a], hem[c + 1] - hem[a + 1], hem[c + 2] - hem[a + 2]) || 1e-4;
+      const most = long * k * 0.62;
+      const least = long * k * 0.16;
+      const s = d > most ? (d - most) / d / 2 : d < least ? (d - least) / d / 2 : 0;
+      if (s) for (let j = 0; j < 3; j++) {
+        const m = (hem[c + j] - hem[a + j]) * s;
+        hem[a + j] += m;
+        hem[c + j] -= m;
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      this._pivot(i, _v3);
+      const o = i * 3;
+      const dx = hem[o] - _v3[0];
+      const dy = hem[o + 1] - _v3[1];
+      const dz = hem[o + 2] - _v3[2];
+      const l = Math.hypot(dx, dy, dz) || 1e-4;
+      const s = (long * k) / l;
+      hem[o] = _v3[0] + dx * s;
+      hem[o + 1] = _v3[1] + dy * s;
+      hem[o + 2] = _v3[2] + dz * s;
+    }
+  }
+  /** Where panel i is sewn on: front or back of its hip. */
+  _pivot(i, out) {
+    const h = (HL + (i & 1)) * 3;
+    const d = (i < 2 ? 0.06 : -0.06) * this.b.t;
+    for (let j = 0; j < 3; j++) out[j] = this.x[h + j] + this.front[j] * d;
+  }
+  /** Out of the thigh and the shin. */
+  _offLeg(o, s, r) {
+    const { x, hem } = this;
+    for (let n = 0; n < 2; n++) {
+      const a = (n ? KL + s : HL + s) * 3;
+      const c = (n ? FL + s : KL + s) * 3;
+      const bx = x[c] - x[a];
+      const by = x[c + 1] - x[a + 1];
+      const bz = x[c + 2] - x[a + 2];
+      const px = hem[o] - x[a];
+      const py = hem[o + 1] - x[a + 1];
+      const pz = hem[o + 2] - x[a + 2];
+      const u = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz || 1));
+      const dx = px - bx * u;
+      const dy = py - by * u;
+      const dz = pz - bz * u;
+      const l = Math.hypot(dx, dy, dz) || 1e-4;
+      if (l >= r) continue;
+      const q = (r - l) / l;
+      hem[o] += dx * q;
+      hem[o + 1] += dy * q;
+      hem[o + 2] += dz * q;
     }
   }
   _pair(a, b, d, s) {
@@ -498,11 +577,14 @@ export class Fall {
     fx /= fl;
     fy /= fl;
     fz /= fl;
+    this.front[0] = fx;
+    this.front[1] = fy;
+    this.front[2] = fz;
     // the back leans back only so far
     let e = 0;
     for (const s of [SL, SR]) e += ((x[s * 3] - x[W * 3]) * fx + (x[s * 3 + 1] - x[W * 3 + 1]) * fy + (x[s * 3 + 2] - x[W * 3 + 2]) * fz) / 2;
     if (e < -0.1) {
-      const q = (-0.1 - e) * 0.4;
+      const q = (-0.1 - e) * 0.25;
       this._shift(SL, fx, fy, fz, q);
       this._shift(SR, fx, fy, fz, q);
       this._shift(W, fx, fy, fz, -q * 0.7);
@@ -515,7 +597,7 @@ export class Fall {
       const dy = x[k + 1] - x[h + 1];
       const dz = x[k + 2] - x[h + 2];
       const back = dx * fx + dy * fy + dz * fz;
-      if (back < -0.2) this._shift(KL + i, fx, fy, fz, (-0.2 - back) * 0.5);
+      if (back < -0.2) this._shift(KL + i, fx, fy, fz, (-0.2 - back) * 0.3);
       // front of the thigh = right x thigh
       let nx = ry * dz - rz * dy;
       let ny = rz * dx - rx * dz;
@@ -527,15 +609,21 @@ export class Fall {
       nz /= nl;
       const q = (x[f] - x[k]) * nx + (x[f + 1] - x[k + 1]) * ny + (x[f + 2] - x[k + 2]) * nz - 0.01;
       if (q <= 0) continue;
-      this._shift(FL + i, nx, ny, nz, -q * 0.6);
-      this._shift(KL + i, nx, ny, nz, q * 0.4);
+      this._shift(FL + i, nx, ny, nz, -q * 0.3);
+      this._shift(KL + i, nx, ny, nz, q * 0.1);
     }
     this._clear();
   }
+  /** Move a point without making it faster: joints that correct themselves must not throw anybody across the room. */
   _shift(i, x, y, z, k) {
-    this.x[i * 3] += x * k;
-    this.x[i * 3 + 1] += y * k;
-    this.x[i * 3 + 2] += z * k;
+    const { x: q, p } = this;
+    i *= 3;
+    q[i] += x * k;
+    q[i + 1] += y * k;
+    q[i + 2] += z * k;
+    p[i] += x * k;
+    p[i + 1] += y * k;
+    p[i + 2] += z * k;
   }
   /** Elbows and hands stay outside the ribs. */
   _clear() {
@@ -557,9 +645,7 @@ export class Fall {
       const l = Math.hypot(dx, dy, dz) || 1e-4;
       if (l >= r) continue;
       const q = ((r - l) / l) * 0.5;
-      x[o] += dx * q;
-      x[o + 1] += dy * q;
-      x[o + 2] += dz * q;
+      this._shift(i, dx, dy, dz, q);
     }
   }
   /** Floor and walls. */
@@ -597,7 +683,7 @@ export class Fall {
         this._bump(i, -vy / H);
       } else p[o + 1] = Math.max(p[o + 1], x[o + 1] - 0.0005);
       this.touch[i] = 1;
-      const stick = i >= FL && grip > 0 ? grip : clamp(0.1 + pen * 60, 0, b.empty ? 0.75 : 0.5);
+      const stick = i >= FL && grip > 0.02 ? grip : clamp(0.1 + pen * 60, 0, b.empty ? 0.75 : 0.5);
       p[o] += (x[o] - p[o]) * stick;
       p[o + 2] += (x[o + 2] - p[o + 2]) * stick;
     }
@@ -606,11 +692,10 @@ export class Fall {
   _bump(i, v) {
     if (this.bumped || v < 1.4 || i === HD) return;
     this.bumped = this.t;
-    const q = this.b.root.position;
     _v.x = this.ox + this.c * this.x[i * 3] + this.s * this.x[i * 3 + 2];
     _v.y = this.oy + this.fy[i] + 0.03;
     _v.z = this.oz - this.s * this.x[i * 3] + this.c * this.x[i * 3 + 2];
-    if (q) this.b.G.fx?.burst?.('dust', _v, DUST);
+    this.b.G.fx?.burst?.('dust', _v, DUST);
     this.b.onLand?.(v);
   }
 
@@ -653,7 +738,7 @@ export class Fall {
     const v = m / H;
     // stiffening treacle: the last creeping movements die out instead of going on for ever
     if (this.t > 1.2 && v < 0.6) {
-      const k = 0.06 + 0.2 * soft(1.5, 4, this.t);
+      const k = 0.06 + 0.2 * soft(1.5, 4, this.t) + 0.4 * soft(4, 6, this.t);
       for (let i = 0; i < N * 3; i++) p[i] += (x[i] - p[i]) * k;
     }
     this.calm = v < 0.03 && this.t > 1.2 ? this.calm + 1 : this.calm >= 30 ? 30 : 0;
@@ -682,10 +767,10 @@ export class Fall {
     const slow = b.def.solid ? 1.3 : 1;
     const u = t / slow;
     const swell = bell(u, 0, 0.05, 0.07, 0.2);
-    this.k = 1 + 0.03 * swell - 0.24 * soft(0.16, 0.85, u);
-    this.wide = 1 + 0.1 * swell + 0.12 * soft(0.3, 1.0, u);
-    this.thin = 1 - 0.55 * soft(0.45, 1.5, u);
-    this.flat = 1 - 0.3 * soft(0.45, 1.35, u) + 0.07 * bell(u, 1.45, 1.75, 1.8, 2.5) - 0.16 * soft(1.7, 2.7, u);
+    this.k = 1 + 0.03 * swell - 0.42 * soft(0.12, 0.8, u);
+    this.wide = 1 + 0.1 * swell + 0.2 * soft(0.3, 1.0, u);
+    this.thin = 1 - 0.4 * soft(0.45, 1.4, u);
+    this.flat = 1 - 0.22 * soft(0.6, 1.4, u) + 0.08 * bell(u, 1.5, 1.8, 1.85, 2.6) - 0.16 * soft(1.8, 2.8, u);
     const spark = u < 0.5 ? (Math.sin(u * 90) > -0.2 ? 1 : 0.25) : 1;
     if (b.u.uGlow) b.u.uGlow.value = Math.max(0.03, (1 - soft(0.12, 0.8, u)) * spark + 0.8 * swell);
   }
@@ -737,15 +822,6 @@ export class Fall {
     if (b.empty) this._sag();
     b.skin.boundingSphere.center.set(P[0], P[1] + 0.2, P[2]);
     sk.write();
-  }
-  /** Where the root has got to since. */
-  _frame() {
-    const r = this.b.root.position;
-    const u = r.x - this.ox;
-    const w = r.z - this.oz;
-    this.off[0] = this.c * u - this.s * w;
-    this.off[1] = r.y - this.oy;
-    this.off[2] = this.s * u + this.c * w;
   }
   /** A bone where its parent carries it, however short things have become. */
   _put(i) {
@@ -810,12 +886,21 @@ export class Fall {
   _drape() {
     const { b } = this;
     const { sk } = b;
-    for (let i = 0; i < 8; i += 2) {
+    const h = I.hips * 9;
+    for (let i = 0; i < 4; i++) {
       const o = PANELS[i];
-      sk.copy(o, I.hips);
-      for (let j = 0; j < 9; j++) _T[j] = sk.R[PANELS[i + 1] * 9 + j];
-      limb.mixTurn(sk.R, o * 9, _T, i < 4 ? 0.8 : 0.55);
       this._put(o);
+      sk.copy(o, I.hips);
+      if (!this.hemL) continue;
+      this._pivot(i, _v3);
+      const d = _u;
+      for (let j = 0; j < 3; j++) d[j] = this.hem[i * 3 + j] - _v3[j];
+      // the outside of the cloth = right x the way it hangs
+      const { R } = sk;
+      _r[0] = R[h + 3] * d[2] - R[h + 6] * d[1] + this.front[0] * 0.05;
+      _r[1] = R[h + 6] * d[0] - R[h] * d[2] + this.front[1] * 0.05;
+      _r[2] = R[h] * d[1] - R[h + 3] * d[0] + this.front[2] * 0.05;
+      axes(R, o, HANG);
     }
     if (b.def.tail) {
       b.cloth.ground = this.fy[W] + this.oy + 0.03;
@@ -933,8 +1018,9 @@ function axes(R, i, rest) {
   const n = Math.hypot(_r[0], _r[1], _r[2]) || 1;
   turnTo(R, i, _u[0], _u[1], _u[2], _r[0] / n, _r[1] / n, _r[2] / n, rest);
 }
+const HANG = restAxes([0, -1, 0], [0, 0, -1]);
 const DUST = { r: 0.55 };
-const _hit = { t: 0, x: 0, z: 0 };
+const _v3 = [0, 0, 0];
 const _v = { x: 0, y: 0, z: 0 };
 const _u = [0, 0, 0];
 const _r = [0, 0, 0];

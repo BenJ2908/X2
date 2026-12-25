@@ -1,5 +1,6 @@
 // THE GRAND. An organ that has stood up. It plays at you in shapes you can read, then it has to breathe; while it breathes
-// its three wind-chests stand open, and that is the only time anything you do to it matters. Each chest you burst ends a
+// its three wind-chests stand open, and that is the only time anything you do to it matters. It cannot turn while it holds its
+// breath, so the belly is for those who stand in front and the flanks are for those who run. Each chest you burst ends a
 // movement: it goes down on one knee, sends for Metronomes, and gets up angrier.
 //
 // Level authors: G.events 'boss' { actor, name:'grand', what, phase, chest } with what =
@@ -18,8 +19,10 @@ const _q = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 const NOTE = { speed: 14, dmg: 13, r: 0.2 };
-const OPEN = [7, 5.6, 4.6]; // seconds the chests stay open, by difficulty
+const OPEN = [8, 6.6, 5.4]; // seconds the chests stay open, by difficulty
+const SIDE = [-1.38, 0, 1.38]; // which way each chest looks: its right flank, straight ahead, its left flank
 const HOT = [1, 0.5, 0.16];
+const PIECES = [2, 2, 3]; // how many it plays between two breaths, by movement; one more on the Graveyard shift
 
 /** What it may play in each movement. */
 const MOVEMENTS = [
@@ -61,11 +64,23 @@ export class Grand extends Enemy {
     // a chest cannot lose more than it has: what is left over does not count
     return Math.min(d * (hit.blast ? 0.6 : 1), this.chest[i]);
   }
+  weakPoint(out) {
+    let i = this.open ? this.mark : -1;
+    if (this.open && !(this.chest[i] > 0)) i = this.mark = this._nearest(this.G.player.pos); // stay on one until it bursts
+    return i < 0 ? null : this.body.spot?.(out, `lung${i}`, 0, 0, -0.3) || null;
+  }
+  /** Of the chests that are left, the one that looks most toward p. */
   _nearest(p) {
-    const right = this.yaw - Math.PI / 2;
-    const side = p ? (p.x - this.pos.x) * -Math.sin(right) + (p.z - this.pos.z) * -Math.cos(right) : 0;
-    const order = side > 1 ? [0, 1, 2] : side < -1 ? [2, 1, 0] : [1, 0, 2];
-    return order.find((i) => this.chest[i] > 0) ?? -1;
+    const yaw = p ? Math.atan2(this.pos.x - p.x, this.pos.z - p.z) : this.yaw;
+    let best = -1;
+    let least = 9;
+    for (let i = 0; i < 3; i++) {
+      const off = Math.abs(angleDelta(this.yaw + SIDE[i], yaw));
+      if (this.chest[i] <= 0 || off >= least) continue;
+      least = off;
+      best = i;
+    }
+    return best;
   }
   onHurt(hit, d) {
     this.hurtAgo = 0;
@@ -102,7 +117,7 @@ export class Grand extends Enemy {
         yield 0.5;
         continue;
       }
-      const n = 2 + Math.min(2, this.movement) + (this.G.save?.data?.difficulty === 2 ? 1 : 0);
+      const n = PIECES[this.movement] + (this.G.save?.data?.difficulty === 2 ? 1 : 0);
       for (let i = 0; i < n; i++) {
         yield* this.approach();
         yield* this[this.choose()]();
@@ -387,7 +402,9 @@ export class Grand extends Enemy {
       };
       P.wind.set(0, 0, 0);
       this.open = true;
+      this.watch = this.aiming = false; // planted: go round the side of it
       this.tell('open');
+      this._teach();
       this.body.setPose?.('stand');
       // it holds its breath and plays quietly, one slow note at a time
       const till = M.time + (OPEN[hard] ?? 5.6);
@@ -406,6 +423,15 @@ export class Grand extends Enemy {
     this.sound('grand_shut', { range: 80 });
     this.tell('shut');
     yield 0.5;
+  }
+  /** For somebody who has not seen what the opening is for. */
+  _teach() {
+    this.breaths = (this.breaths || 0) + 1;
+    if (this.breaths === 2 && this.hp >= this.maxHp) this.G.hud?.hint?.('Shoot its lungs while they are open', 3);
+    else if (this.movement && !this.taught) {
+      this.taught = true;
+      this.G.hud?.hint?.('The other lungs are on its sides', 3);
+    }
   }
   /** A chest has burst. */
   *kneel() {

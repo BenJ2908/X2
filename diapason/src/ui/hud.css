@@ -1346,6 +1346,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
     margin: 0;
     transform: translateX(-50%);
   }
+  .hud:has(.h-hint:not([hidden])) .c-place {
+    opacity: 0; /* one piece of paper at a time */
+  }
 }
 
 /* ---- touch: instruments go to the top, thumbs have the bottom ---- */
@@ -1384,9 +1387,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
     display: none;
   }
   .hud[data-device='touch'] .ga-l {
-    overflow: hidden;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
+    letter-spacing: 0.02em; /* a long label takes a second line */
   }
 }
 .hud[data-device='touch'] .h-rack {
@@ -1444,12 +1445,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
   .hud[data-device='touch'] .c-place {
     position: absolute;
     left: calc(50% + 24px);
-    top: 34vh;
+    top: 38vh;
     margin: 0;
     transform: translateX(-50%);
-  }
-  .hud[data-device='touch']:has(.h-hint:not([hidden]), .h-toasts > *) .c-place {
-    opacity: 0; /* one piece of paper at a time */
   }
   .hud[data-device='touch'] .h-status {
     top: calc(4em + var(--st));
@@ -1466,6 +1464,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
     display: flex;
     flex-direction: column;
     gap: 0.6em;
+  }
+  .hud.hands[data-device='touch'] .h-cols {
+    top: calc(4.6em + var(--ga, 0) * 2.75em + var(--st)); /* no dial to clear */
   }
   .hud.bossed[data-device='touch'] .h-cols {
     padding-top: 4.6em;

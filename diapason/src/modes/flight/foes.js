@@ -373,6 +373,10 @@ export class Foes {
       f.body.update(dt);
     }
   }
+  /** Everybody has somewhere else to be: up, out and away. */
+  dismiss() {
+    for (const f of this.list) if (f.st !== 'down' && !f.body) f.brain = leave;
+  }
   clear() {
     for (const f of this.list) this._free(f);
     this.list.length = 0;
@@ -384,3 +388,13 @@ export class Foes {
   }
 }
 const SOOT = [0.3, 0.22, 0.18];
+function leave(f, dt, all) {
+  f.quiet = true;
+  f.st = 'away';
+  A.set((f.x > 0 ? 1 : -1) * 90, 150, -120).sub(f.vel);
+  f.vel.addScaledVector(A, 1 - Math.exp(-1.3 * dt));
+  f.pos.addScaledVector(f.vel, dt);
+  all.face(f, A, dt);
+  f.leaving = (f.leaving || 0) + dt;
+  if (f.leaving > 5) f.st = 'gone';
+}

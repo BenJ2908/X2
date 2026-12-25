@@ -522,7 +522,7 @@ export const posterFrame = bright((b, o) => {
   return frameOf(b, [0, 0, 0.012], { w, h });
 });
 /** Cork board in a walnut frame. items: [{ style, text, art, fg, bg, x, y, w, h, tilt }] with x, y from its bottom-left corner. */
-export const noticeBoard = bright((b, o) => {
+export const corkBoard = bright((b, o) => {
   const w = o.w || 2.4;
   const h = o.h || 1.3;
   b.box('cloth', { size: [w, h, 0.04], at: [0, 0, 0.02], tint: 0x9a6a3a, bevel: 0, skip: 'z- x- x+ y- y+', seg: 0.8, tile: 0.4 });

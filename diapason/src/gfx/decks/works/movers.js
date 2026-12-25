@@ -5,7 +5,7 @@ import { addUse } from '../../../world/script.js';
 import { ModelBuilder } from '../../builder.js';
 import { clamp, smooth, Spring } from '../../../core/util.js';
 import { sign } from '../../kit.js';
-import { cShape, chain, pairs, rivets, section, spaced, strut } from './common.js';
+import { cShape, chain, pairs, rivets, section, spaced, strut, tone } from './common.js';
 import { place } from './ironwork.js';
 import { TRAM, strapRow, tramDoor } from './tram.js';
 
@@ -16,21 +16,22 @@ export function shutterLeaf(b, o) {
   const { w, h } = o;
   const blast = o.look === 'blast';
   const t = 0.045;
-  b.box(blast ? 'steel' : 'enamel', { size: [w, h, t], tint: blast ? 'slate' : 'bottle', bevel: 0.006, seg: 1.2 });
+  const main = tone(b, blast ? 0x9aa29e : 'bottle');
+  b.box(blast ? 'steel' : 'enamel', { size: [w, h, t], tint: main, bevel: 0.006, seg: 1.2 });
   const n = Math.max(2, Math.round(w / (blast ? 0.5 : 0.34)));
   for (const s of [-1, 1]) {
     const z = s * (t / 2);
     for (let i = 0; i < n; i++) {
       const x = w * (-0.5 + (i + 0.5) / n);
-      if (blast) strut(b, 'steel', [x - 0.16, 0.12, z], [x + 0.16, h - 0.1, z], { w: 0.07, t: 0.02, up: [0, 0, s], tint: 'soot', skip: [s > 0 ? 0 : 2] });
-      else strut(b, 'enamel', [x, 0.1, z], [x, h - 0.07, z], { w: (w / n) * 0.62, t: 0.014, up: [0, 0, s], tint: 'bottle', skip: [s > 0 ? 0 : 2], caps: true });
+      if (blast) strut(b, 'steel', [x - 0.16, 0.12, z], [x + 0.16, h - 0.1, z], { w: 0.07, t: 0.02, up: [0, 0, s], tint: tone(b, 0x5c6461), skip: [s > 0 ? 0 : 2] });
+      else strut(b, 'enamel', [x, 0.1, z], [x, h - 0.07, z], { w: (w / n) * 0.62, t: 0.014, up: [0, 0, s], tint: main, skip: [s > 0 ? 0 : 2], caps: true });
     }
     strut(b, blast ? 'steel' : 'brass', [-w / 2, h - 0.035, z], [w / 2, h - 0.035, z], { w: 0.05, t: 0.018, up: [0, 0, s] });
   }
   if (o.i) return strut(b, blast ? 'steel' : 'brass', [-w / 2, 0.03, t / 2], [w / 2, 0.03, t / 2], { w: 0.05, t: 0.018, up: [0, 0, 1] });
   // the bottom rail takes the knocks
-  b.box(blast ? 'enamel' : 'brass', { at: [0, 0, 0], size: [w, 0.085, t + 0.05], tint: blast ? 'mustard' : undefined, bevel: 0.012 });
-  if (blast) for (const s of [-1, 1]) for (let i = 0; i < n * 2; i++) strut(b, 'enamel', [w * (-0.5 + (i + 0.3) / (n * 2)), 0.004, s * (t / 2 + 0.025)], [w * (-0.5 + (i + 0.7) / (n * 2)), 0.081, s * (t / 2 + 0.025)], { w: 0.07, t: 0.004, up: [0, 0, s], tint: 'ink', skip: [s > 0 ? 0 : 2] }); // prettier-ignore
+  b.box(blast ? 'enamel' : 'brass', { at: [0, 0, 0], size: [w, 0.085, t + 0.05], tint: blast ? tone(b, 'mustard') : undefined, bevel: 0.012 });
+  if (blast) for (const s of [-1, 1]) for (let i = 0; i < n * 2; i++) strut(b, 'enamel', [w * (-0.5 + (i + 0.3) / (n * 2)), 0.018, s * (t / 2 + 0.025)], [w * (-0.5 + (i + 0.7) / (n * 2)), 0.067, s * (t / 2 + 0.025)], { w: 0.055, t: 0.004, up: [0, 0, s], tint: 'ink', skip: [s > 0 ? 0 : 2] }); // prettier-ignore
   b.box('rubber', { at: [0, -0.012, 0], size: [w, 0.016, t], tint: 'ink', bevel: 0 });
 }
 /** Channels, housing and sill for a Shutter; stands against a wall opening, all of it on the +z side of `at` (middle of the sill). Same at, ry, w, h, n and look as the Shutter.
@@ -42,7 +43,7 @@ export function shutterFrame(b, o) {
   const blast = o.look === 'blast';
   const D = n * GAP + 0.1;
   const H = h / n + 0.24;
-  const tint = blast ? 'slate' : 'bottle';
+  const tint = blast ? 0x9aa29e : 'bottle';
   b.at(place(o), () => {
     for (const s of [-1, 1]) {
       section(b, blast ? 'steel' : 'enamel', [s * (w / 2 + 0.05), 0, D / 2], [s * (w / 2 + 0.05), h, D / 2], cShape(D, 0.12, 0.024), { up: [-s, 0, 0], tint, seg: 1 });
@@ -234,7 +235,7 @@ export class TramStraps {
       root.position.fromArray(o.at);
       root.rotation.y = o.ry || 0;
       root.add(g);
-      L.scene.add(root);
+      (L.cellAt(o.at[0], o.at[1] + 1, o.at[2])?.group || L.scene).add(root);
       L.light(u, o.at[0], o.at[1] + 1.9, o.at[2]);
       return { g, root, spring: new Spring(38 + k * 3, 1.5, 0) };
     });

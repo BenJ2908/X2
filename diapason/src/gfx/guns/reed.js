@@ -21,7 +21,8 @@ function stock(b) {
     { tint: C.ebony, n: 12, lo: 7 },
   );
   // cheek rest
-  loft(b, 'leather', [[0, 0.093, 0.13, 0.013, 0.007, 2.2], [0, 0.0955, 0.175, 0.017, 0.0105, 2.2], [0, 0.0945, 0.23, 0.0155, 0.009, 2.2]], { tint: C.hide, n: 10, lo: 6, round0: 0.004, round1: 0.004 }); // prettier-ignore
+  loft(b, 'leather', [[0, 0.093, 0.13, 0.013, 0.007, 2.2], [0, 0.0955, 0.175, 0.017, 0.0105, 2.2], [0, 0.0945, 0.23, 0.0155, 0.009, 2.2]],
+    { tint: C.hide, n: 10, lo: 6, round0: 0.004, round1: 0.004 }); // prettier-ignore
   band(b, 0.272, 0.04, 0.0205, 0.0485, 0.006, { p: 2.6, tint: C.nickel, mat: 'steel' });
   pad(b, [
     [0, 0.04, 0.272, 0.0198, 0.048, 2.7],
@@ -43,7 +44,8 @@ function tube(b) {
     { tint: C.ebony, n: 14, lo: 8, sub: 1 },
   );
   trigger(b, 0.035, { mat: 'steel', tint: C.nickel, blade: C.nickel });
-  turn(b, 'walnut', [[0.0165, 0.18], [0.0165, 0.5], [0.0148, 0.52], [0.0142, 0.72], [0.0128, 0.74], [0.0118, 0.93]], { at: [0, Y, 0], tint: C.ebony, n: 14, lo: 7, crease: 0.9 }); // prettier-ignore
+  turn(b, 'walnut', [[0.0165, 0.18], [0.0165, 0.5], [0.0148, 0.52], [0.0142, 0.72], [0.0128, 0.74], [0.0118, 0.93]],
+    { at: [0, Y, 0], tint: C.ebony, n: 14, lo: 7, crease: 0.9 }); // prettier-ignore
   for (const [f, r, l] of [
     [0.176, 0.0208, 0.012],
     [0.494, 0.0186, 0.009],
@@ -165,7 +167,9 @@ function scope(b) {
     { tint: 0x31464a, n: 12, lo: 6 },
   );
   // range drum on the left, and two feet
-  spindle(b, 'steel', [-0.013, SCOPE_Y, -0.06], [-0.0295, SCOPE_Y, -0.06], [[0.0075, 0], [0.0075, 0.4], [0.0098, 0.45], [0.0098, 0.95], [0, 1]], { tint: C.nickel, n: 12, lo: 6, crease: 0.4 }); // prettier-ignore
+  spindle(b, 'steel', [-0.013, SCOPE_Y, -0.06], [-0.0295, SCOPE_Y, -0.06],
+    [[0.0075, 0], [0.0075, 0.4], [0.0098, 0.45], [0.0098, 0.95], [0, 1]],
+    { tint: C.nickel, n: 12, lo: 6, crease: 0.4 }); // prettier-ignore
   for (const z of [0.004, -0.128]) {
     band(b, z, SCOPE_Y, 0.0166, 0.0166, 0.008, { mat: 'steel', tint: C.nickel });
     block(b, 'steel', [0, 0.107, z - 0.004], [0.009, 0.02, 0.007], { tint: C.nickel });
@@ -183,8 +187,10 @@ function keywork(b) {
 }
 /** Key cup on its arm. Turns about z at the hinge; at rest it stands open. */
 const keyCup = (b) => {
-  loft(b, 'steel', [[0, 0, 0, 0.0022, 0.0016, 2.4], [0.007, 0.0105, 0, 0.0026, 0.0014, 2.4], [0.0165, 0.0135, 0, 0.003, 0.0013, 2.4]], { tint: C.nickel, n: 6, lo: 5, round0: 0, round1: 0, ref: [0, 0, 1] }); // prettier-ignore
-  spindle(b, 'steel', [0.0195, 0.0108, 0], [0.0195, 0.015, 0], [[0.0076, 0], [0.0084, 0.3], [0.0074, 0.9], [0, 1.1]], { tint: C.nickel, n: 11, lo: 6 }); // prettier-ignore
+  loft(b, 'steel', [[0, 0, 0, 0.0022, 0.0016, 2.4], [0.007, 0.0105, 0, 0.0026, 0.0014, 2.4], [0.0165, 0.0135, 0, 0.003, 0.0013, 2.4]],
+    { tint: C.nickel, n: 6, lo: 5, round0: 0, round1: 0, ref: [0, 0, 1] }); // prettier-ignore
+  spindle(b, 'steel', [0.0195, 0.0108, 0], [0.0195, 0.015, 0], [[0.0076, 0], [0.0084, 0.3], [0.0074, 0.9], [0, 1.1]],
+    { tint: C.nickel, n: 11, lo: 6 }); // prettier-ignore
   spindle(
     b,
     'leather',

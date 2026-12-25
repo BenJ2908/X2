@@ -72,7 +72,7 @@ void main(){
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0); if (fly <= 0.0 || since > uKeep) return;
   float u = position.x, d = L - back*(1.0 - u);
   vec4 v = modelViewMatrix*vec4(iFrom + iDir*d, 1.0); vec3 t = normalize((modelViewMatrix*vec4(iDir, 0.0)).xyz);
-  float px = max(-v.z, .001)/(projectionMatrix[1][1]*uPx), w = max(min(.010, -v.z*.028), px*3.2);
+  float px = max(-v.z, .001)/(projectionMatrix[1][1]*uPx), w = max(min(.012, -v.z*.028), px*mix(2.6, 6.5, step(.999, u)));
   vec3 s = cross(t, normalize(v.xyz)); float l = length(s); s = l > 1e-4 ? s/l : vec3(1.0, 0.0, 0.0);
   v.xyz += s*position.y*w + t*w*.6*(u*2.0 - 1.0)*step(since, 0.0);
   vQ = vec4(position.y, (L - d)/iT.z, since, w/px); vSeed = iT.w;
@@ -81,13 +81,14 @@ void main(){
 export const BOLT_FRAG = /* glsl */ `
 uniform float uKeep; varying vec4 vQ; varying float vSeed;
 void main(){
-  float r = abs(vQ.x), age = vQ.y + vQ.z, head = vQ.z > 0.0 ? 0.0 : smoothstep(.052, .002, vQ.y);
+  float r = abs(vQ.x), age = vQ.y + vQ.z, head = vQ.z > 0.0 ? 0.0 : smoothstep(.060, .004, vQ.y);
   float core = exp(-r*r*26.0), glow = exp(-r*r*5.0)*(1.0 - r);
-  vec3 c = vec3(1.0,.94,.80)*head*core*20.0 + vec3(1.0,.60,.24)*head*glow*5.0;
-  // where it has been, the dust stays lit a while, with the beat of the note in it
-  float left = max(0.0, 1.0 - age/uKeep), beat = .72 + .28*sin(vQ.y*260.0 + vSeed*6.3);
-  c += vec3(1.0,.70,.40)*left*left*left*beat*(core*.85 + glow*.25)*min(1.0, vQ.w*.22);
-  gl_FragColor = vec4(c, 0.0);
+  vec3 c = vec3(1.0,.94,.80)*head*core*22.0 + vec3(1.0,.56,.20)*head*glow*6.0;
+  // where it has been, the dust burns orange and then smokes: it has to show against a bright sky
+  float left = max(0.0, 1.0 - age/uKeep), beat = .80 + .20*sin(vQ.y*260.0 + vSeed*6.3);
+  float a = left*sqrt(left)*beat*(core*.62 + glow*.22)*min(1.0, vQ.w*.3);
+  c += mix(vec3(.50,.17,.10), vec3(2.6,1.0,.34), left*left*left)*a; a = max(a, head*glow*.6);
+  gl_FragColor = vec4(c, a);
 }`;
 
 // ---- puffs ---------------------------------------------------------------------------------------------------------

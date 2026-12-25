@@ -9,7 +9,19 @@ const LIGHT = new Set(
 );
 const ASKING = /^(who|what|when|where|why|how|which|whose|who's|what's|where's|how's)$/;
 /** Words that are said shorter than they are spelled. */
-const SHORT = [[/every/, 'evry'], [/several/, 'sevral'], [/general/, 'genral'], [/evening/, 'eevning'], [/business/, 'bizness'], [/interest/, 'intrest'], [/different/, 'diffrent'], [/favourite/, 'favrit'], [/camera/, 'camra'], [/listen/, 'lissen'], [/eople/, 'eeple']]; // prettier-ignore
+const SHORT = [
+  [/every/, 'evry'],
+  [/several/, 'sevral'],
+  [/general/, 'genral'],
+  [/evening/, 'eevning'],
+  [/business/, 'bizness'],
+  [/interest/, 'intrest'],
+  [/different/, 'diffrent'],
+  [/favourite/, 'favrit'],
+  [/camera/, 'camra'],
+  [/listen/, 'lissen'],
+  [/eople/, 'eeple'],
+];
 /** Endings that pull the weight onto the syllable before them. */
 const PULL = /(tion|sion|cian|ic|ical|ity|ify|ial|ian|ious|eous|ogy|graphy)s?$/;
 
@@ -48,7 +60,8 @@ function onset(c) {
 }
 
 const TENS = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-const ONES = `zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen`.split(' ');
+const ONES =
+  `zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen`.split(' ');
 function spell(n) {
   n = +n;
   if (n < 20) return ONES[n];
@@ -64,7 +77,10 @@ export function syllables(word) {
   let s = w.replace(/'(s|t|d|m|re|ve|ll)$/, (m, x) => (x === 're' || x === 've' || x === 'll' ? 'x' + x[0] : x)).replace(/'/g, '');
   for (const [from, to] of SHORT) s = s.replace(from, to);
   s = s.replace(/([aeiouy])ing/g, '$1wing'); // go-ing, say-ing
-  s = s.replace(/^y/, 'j').replace(/qu/g, 'kw').replace(/x([rvl])$/, '$1'); // the j here is only a place holder for a glide
+  s = s
+    .replace(/^y/, 'j')
+    .replace(/qu/g, 'kw')
+    .replace(/x([rvl])$/, '$1'); // the j here is only a place holder for a glide
   if (s.length > 3) s = s.replace(/([^aeiouyl])e(s?)$/, (m, a, z) => (z && /[sxzcgh]/.test(a) ? m : a + z)).replace(/([^aeiouytd])ed$/, '$1d');
   const parts = [...s.matchAll(/([^aeiouy]*)([aeiouy]+)/g)];
   if (!parts.length) return [{ v: 'm', c: 'hum', s: 1 }];
@@ -73,10 +89,20 @@ export function syllables(word) {
     const rest = s.slice(m.index + m[0].length);
     const pair = m[2];
     out.push({ v: vowel(pair, rest), c: onset(out.length === 0 && /^y/.test(w) ? 'l' : m[1].slice(-2) || ''), s: 0 });
-    if (/^(ia|io|eo|ua|iu)/.test(pair) && !/^t?i?on/.test(pair + rest) && !/(ti|si|ci|gi)$/.test(s.slice(0, m.index + m[1].length + 1))) out.push({ v: 'u', c: 'open', s: 0 });
+    if (/^(ia|io|eo|ua|iu)/.test(pair) && !/^t?i?on/.test(pair + rest) && !/(ti|si|ci|gi)$/.test(s.slice(0, m.index + m[1].length + 1)))
+      out.push({ v: 'u', c: 'open', s: 0 });
   }
   const n = out.length;
-  const at = n === 1 ? 0 : PULL.test(w) ? Math.max(0, n - 2 - (/(ity|ify|ical|ogy|graphy)s?$/.test(w) ? 1 : 0)) : /^(a|be|de|re|ex|en|un|for|to|pre|com|con)/.test(w) && n === 2 && w.length > 5 ? 1 : n > 3 ? 1 : 0;
+  const at =
+    n === 1
+      ? 0
+      : PULL.test(w)
+        ? Math.max(0, n - 2 - (/(ity|ify|ical|ogy|graphy)s?$/.test(w) ? 1 : 0))
+        : /^(a|be|de|re|ex|en|un|for|to|pre|com|con)/.test(w) && n === 2 && w.length > 5
+          ? 1
+          : n > 3
+            ? 1
+            : 0;
   out[at].s = LIGHT.has(w) ? 0 : 1;
   if (n > 3 && at !== n - 2) out[n - 2].s = Math.max(out[n - 2].s, 0.4);
   return out;
@@ -95,7 +121,19 @@ export function clauses(text) {
   for (const m of t.matchAll(/([^,;:.!?…]+)([,;:.!?…"')\]]*)/g)) {
     const words = m[1].split(/[\s\-–—/]+/).filter((w) => /[a-z]/i.test(w));
     const marks = m[2];
-    const end = marks.includes('?') ? '?' : marks.includes('!') ? '!' : marks.includes('…') ? '…' : marks.includes('.') ? '.' : /[;:]/.test(marks) ? ':' : marks.includes(',') ? ',' : '.';
+    const end = marks.includes('?')
+      ? '?'
+      : marks.includes('!')
+        ? '!'
+        : marks.includes('…')
+          ? '…'
+          : marks.includes('.')
+            ? '.'
+            : /[;:]/.test(marks)
+              ? ':'
+              : marks.includes(',')
+                ? ','
+                : '.';
     if (!words.length) {
       if (out.length && end === '?') out[out.length - 1].end = '?';
       continue;
@@ -157,7 +195,8 @@ export function phrase(text, p, rng, o = {}) {
         for (let q = 0; q < 2; q++, u += 0.42) notes.push({ t: u, d: 0.3, a: a * span, b: a * span, g: g * 0.7, v: s.v, c: s.c });
       }
       if (p.turn && i === nucleus && c.last && n > 3 && rng() < p.turn) {
-        for (const q of [2, -1]) (notes.push({ t: u, d: 0.3, a: (a + q) * span, b: (a + q) * span, g: g * 0.8, v: s.v, c: q === 2 ? 'tap' : 'slur' }), (u += 0.3));
+        for (const q of [2, -1])
+          (notes.push({ t: u, d: 0.3, a: (a + q) * span, b: (a + q) * span, g: g * 0.8, v: s.v, c: q === 2 ? 'tap' : 'slur' }), (u += 0.3));
       }
       notes.push({
         t: u,
@@ -175,7 +214,8 @@ export function phrase(text, p, rng, o = {}) {
       u += d + (s.finish && !p.legato ? 0.1 : 0);
     });
     const rest = REST[c.end] * (ci === list.length - 1 ? 0.3 : 1) * (p.breathe ?? 1);
-    if (p.hums && ci < list.length - 1 && rest > 0.6 && rng() < p.hums) notes.push({ t: u + 0.1, d: rest - 0.15, a: -7, b: -7, g: 0.36, v: 'm', c: 'hum', hum: true });
+    if (p.hums && ci < list.length - 1 && rest > 0.6 && rng() < p.hums)
+      notes.push({ t: u + 0.1, d: rest - 0.15, a: -7, b: -7, g: 0.36, v: 'm', c: 'hum', hum: true });
     if (p.gasp && c.last && ci < list.length - 1) notes.push({ t: u + rest * 0.5, d: 0.5, a: 0, b: 0, g: 0, v: 'u', c: 'air', gasp: true });
     u += rest;
   });
@@ -196,7 +236,8 @@ function ending(c, i, nucleus, n, a, p, rng) {
   const lift = p.lift ?? 0;
   switch (c.end) {
     case '?':
-      if (c.ask === 'word') return alone ? [3, -1.5 + 4 * (p.asks ?? 1)] : i === nucleus ? [2, 0.5] : [-3 + 5 * k, i === n - 1 ? 4 * (p.asks ?? 1) : -2 + 5 * k];
+      if (c.ask === 'word')
+        return alone ? [3, -1.5 + 4 * (p.asks ?? 1)] : i === nucleus ? [2, 0.5] : [-3 + 5 * k, i === n - 1 ? 4 * (p.asks ?? 1) : -2 + 5 * k];
       if (alone) return [-3.5, 7.5 * (p.asks ?? 1)];
       return i === nucleus ? [-4, -4] : [-3 + 9 * k * (p.asks ?? 1), i === n - 1 ? 9 * (p.asks ?? 1) : -3 + 9 * k];
     case '!':

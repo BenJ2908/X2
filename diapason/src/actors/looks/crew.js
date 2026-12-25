@@ -175,7 +175,7 @@ export function clerk(seed = 0) {
       if (SKIRTS.includes(who)) {
         const y = rig.J.hips[1] + 0.02 * t;
         skirt(K, rig, W, { ...fit(V, y, -0.004), hem: 0.3 * t, wHem: 0.22 * t, fHem: 0.18 * t, kHem: 0.2 * t, tint: '@trousers', lining: '@trousers', fold: 0.012, n: 6, bell: 0.7 });
-        legs(K, rig, W, { tint: 0x3c3532, ease: 0.003, from: 0.6 });
+        legs(K, rig, W, { tint: 0x3c3532, ease: 0.003 });
       } else legs(K, rig, W, { tint: '@trousers', ease: 0.012 });
       boots(K, rig, W, { tint: 0x33241d, gloss: 0.55, size: 0.98 });
       sleeves(K, rig, W, { tint: '@shirt', ease: 0.014, puff: 0.6, cuff: { tint: '@shirt', h: 0.045, off: -0.002, flare: 1 } });
@@ -282,8 +282,8 @@ export function cook(seed = 0) {
       hang(K, W.trunk, B, 0.05, 6.3, 0.02, () => [-1, 1].forEach((s) => tress(K, [[0, 0, 0, 0.012], [s * 0.02, -0.03, 0.006, 0.016, 0.008], [s * 0.032, -0.07, 0.002, 0.012, 0.005]], { tint: '@scarf', weave: 1, gloss: 1 })));
       // the ladle
       hang(K, W.trunk, B, 1.25, 1.7, 0.03, () => {
-        tress(K, [[0, 0.06, 0, 0.005], [0, -0.2, 0.01, 0.005]], { mat: 'steel', tint: null, cols: 5 });
-        K.sphere('steel', { at: [0, -0.235, 0.012], r: 0.034, sy: 0.75, seg: K.n(10, 7), rings: 5 });
+        tress(K, [[0, 0.06, 0, 0.005], [0, -0.2, 0.01, 0.005]], { mat: 'brass', tint: null, cols: 5 });
+        K.sphere('brass', { at: [0, -0.235, 0.012], r: 0.034, sy: 0.75, seg: K.n(10, 7), rings: 5 });
       });
     },
   });
@@ -378,13 +378,13 @@ export function medic(seed = 0) {
       const B = trunk(K, rig, W, { tint: '@tunic', ease: 0.016, from: 'belly', seams: SIDES, ...p.cut });
       trunk(K, rig, W, { tint: '@trousers', ease: 0, to: 'hips', cols: K.n(12, 8), sub: 1 });
       const y = rig.J.spine[1] + 0.045 * t;
-      skirt(K, rig, W, { ...fit(B, y, 0.005), hem: 0.55 * t, wHem: 0.225 * t, fHem: 0.18 * t, kHem: 0.2 * t, tint: '@tunic', lining: '@tunic', gap: 0.06, fold: 0.014, n: 6, bell: 0.7 });
+      skirt(K, rig, W, { ...fit(B, y, 0.005), hem: 0.55 * t, wHem: 0.245 * t, fHem: 0.215 * t, kHem: 0.22 * t, tint: '@tunic', lining: '@tunic', gap: 0.05, fold: 0.012, n: 6, bell: 0.6 });
       belt(K, W.trunk, B, B.tAt(y), 0.045, 'cloth', '@trim', { off: 0.012 });
       // buttoned down one side
       panel(K, W.trunk, B, { a: () => [-0.62, 0.35], t: [B.tAt(y), 6.2], tint: '@tunic', off: 0.007, rows: K.n(5, 3) });
       for (const q of [2.4, 3.3, 4.2, 5.1, 5.9]) button(K, W.trunk, B, -0.52, q, 0.0095, 'brass', null, { off: 0.009 });
       collar(K, rig, W, { tint: '@trim', h: 0.036, r: 0.068, flare: 1.05, lean: 0.12 });
-      legs(K, rig, W, { tint: '@trousers', ease: 0.012, from: 0.9 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.012 });
       boots(K, rig, W, { tint: 0xd9ccb0, sole: 0x6b4a34, gloss: 1.2 });
       sleeves(K, rig, W, { tint: '@tunic', ease: 0.014, cuff: { tint: '@trim', h: 0.04, off: 0.005 } });
       armBand(K, rig, W, rig.L1 * 0.6, 0.075, 0.071 * t, 'cloth', '@trim', 1);

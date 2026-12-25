@@ -65,17 +65,20 @@ function pipes(b) {
 /** Hot end of each pipe, lit from inside by the heat. */
 const tips = (b) => {
   for (const { x, r, len } of PIPES)
-    turn(b, 'glowing', [[r * 0.8, -Z1 - 0.004 + len - 0.004], [r * 0.79, -Z1 - 0.004 + len - 0.0295], [0, -Z1 - 0.004 + len - 0.0292]], { at: [x, Y, 0], tint: 0xff7a2c, power: 6, n: 8, lo: 6 }); // prettier-ignore
+    turn(b, 'glowing', [[r * 0.8, -Z1 - 0.004 + len - 0.004], [r * 0.79, -Z1 - 0.004 + len - 0.0295], [0, -Z1 - 0.004 + len - 0.0292]],
+      { at: [x, Y, 0], tint: 0xff7a2c, power: 6, n: 8, lo: 6 }); // prettier-ignore
 };
 
 export const KEYZ = row(-0.066, 0.03, 5);
 const key = (b) => {
-  loft(b, 'enamel', [[-0.001, 0, 0, 0.0088, 0.0038, 5], [-0.046, 0, 0, 0.0088, 0.0038, 5]], { tint: C.ivory, gloss: 0.5, n: 10, lo: 6, sub: 1, round0: 0, round1: 0.0015, ref: [0, 0, 1] }); // prettier-ignore
+  loft(b, 'enamel', [[-0.001, 0, 0, 0.0088, 0.0038, 5], [-0.046, 0, 0, 0.0088, 0.0038, 5]],
+    { tint: C.ivory, gloss: 0.5, n: 10, lo: 6, sub: 1, round0: 0, round1: 0.0015, ref: [0, 0, 1] }); // prettier-ignore
 };
 function keyboard(b) {
   block(b, 'walnut', [-HW - 0.0245, 0.0605, -0.018], [0.052, 0.007, 0.128], { bevel: 0.002, tint: C.walnut });
   for (const z of [0.049, -0.085]) block(b, 'walnut', [-HW - 0.0245, 0.0695, z], [0.052, 0.024, 0.0075], { bevel: 0.0022, tint: C.walnut });
-  for (const z of KEYZ.slice(0, 4)) if (z !== KEYZ[2]) block(b, 'enamel', [-HW - 0.0135, 0.0775, z + 0.012], [0.026, 0.0075, 0.0075], { bevel: 0.0012, tint: C.lacquer, gloss: 0.5 }); // prettier-ignore
+  for (const z of KEYZ.slice(0, 4)) if (z !== KEYZ[2]) block(b, 'enamel', [-HW - 0.0135, 0.0775, z + 0.012], [0.026, 0.0075, 0.0075],
+    { bevel: 0.0012, tint: C.lacquer, gloss: 0.5 }); // prettier-ignore
 }
 
 /** Five folds of leather and the board that squeezes them. */
@@ -108,9 +111,11 @@ const flap = (b) => block(b, 'brass', [0, 0.0014, -0.0108], [0.106, 0.0026, 0.02
 /** Glass thermometer along the back edge of the lid; the red creeps from left to right. */
 const TUBE = [-0.052, 0.1212, 0.0295];
 function thermometer(b) {
-  for (const s of [0, 1]) spindle(b, 'brass', [TUBE[0] + s * 0.104, 0.113, TUBE[2]], [TUBE[0] + s * 0.104, 0.1255, TUBE[2]], [[0.0062, 0], [0.0062, 1], [0, 1.1]], { tint: C.brass, n: 9, lo: 5 }); // prettier-ignore
+  for (const s of [0, 1]) spindle(b, 'brass', [TUBE[0] + s * 0.104, 0.113, TUBE[2]], [TUBE[0] + s * 0.104, 0.1255, TUBE[2]],
+    [[0.0062, 0], [0.0062, 1], [0, 1.1]], { tint: C.brass, n: 9, lo: 5 }); // prettier-ignore
   block(b, 'enamel', [0, 0.1152, TUBE[2] + 0.004], [0.094, 0.0016, 0.017], { bevel: 0.0005, tint: C.ivory });
-  if (b.fine) for (let i = 0; i <= 8; i++) block(b, 'enamel', [-0.042 + i * 0.0105, 0.1162, TUBE[2] + 0.0085], [i > 5 ? 0.0024 : 0.0011, 0.0006, i % 2 ? 0.004 : 0.0065], { bevel: 0, tint: i > 5 ? C.wax : C.lacquer }); // prettier-ignore
+  if (b.fine) for (let i = 0; i <= 8; i++) block(b, 'enamel', [-0.042 + i * 0.0105, 0.1162, TUBE[2] + 0.0085],
+    [i > 5 ? 0.0024 : 0.0011, 0.0006, i % 2 ? 0.004 : 0.0065], { bevel: 0, tint: i > 5 ? C.wax : C.lacquer }); // prettier-ignore
 }
 const mercury = (b) => rod(b, 'glowing', [0, 0, 0], [0.1, 0, 0], 0.0031, { tint: 0xff5a34, power: 2.2, n: 8, lo: 5 });
 

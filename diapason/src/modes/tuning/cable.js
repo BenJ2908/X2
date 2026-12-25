@@ -88,7 +88,8 @@ export class Cable {
    * at: the middle, at floor height. ry: which way its number faces (0: toward +z). r: radius. up: ceiling height.
    * down: how far it goes below the floor (9). n: number on the band. node: height of the lowest still point (0).
    * waves: how many bellies between the floor and the roof (by length). sheath: true when it goes over a string that is
-   * already there (thin, no bands). mark: colour of the painted strand
+   * already there (thin, no bands). bare: no bands. parent: what it is fixed to, if that is not the level itself.
+   * wire: a colour, for new bright wire instead of old cable. mark: colour of the painted strand
    */
   constructor(L, o) {
     this.L = L;
@@ -108,15 +109,16 @@ export class Cable {
     this.root.name = 'cable';
     this.root.position.fromArray(o.at);
     this.root.rotation.y = o.ry || 0;
+    o.parent?.add(this.root);
+    this.root.updateWorldMatrix(true, false);
+    this.foot = this.root.getWorldPosition(new THREE.Vector3());
     this._build(o);
-    this.root.updateMatrixWorld(true);
-    this.u.uDir.value.set(1, 0, 0).transformDirection(this.root.matrixWorld);
-    this._light(true);
+    this._light();
     (L.cables ||= []).push(this);
   }
   /** The middle of it at a height above the floor, in the world. */
   point(y, out = new THREE.Vector3()) {
-    return out.copy(this.root.position).setY(this.root.position.y + y);
+    return out.copy(this.foot).setY(this.foot.y + y);
   }
   _build(o) {
     const { r, up } = this;
@@ -156,18 +158,21 @@ export class Cable {
     const down = o.down ?? 9;
     const t = mats.gen.get('strand');
     add(
-      (b) => rope(b, [0, -down, 0], [0, up + 0.3, 0], { r, strands: S, pitch, mark: o.mark ?? 'oxide', seg: r < 0.13 ? 0.62 : 0.46 }),
+      (b) => rope(b, [0, -down, 0], [0, up + (o.bare ? 0 : 0.3), 0], { r, strands: S, pitch, mark: o.wire ? null : (o.mark ?? 'oxide'), tint: o.wire, seg: r < 0.13 ? 0.62 : 0.46 }),
       RECIPES.strand?.tile || 0.5,
-      (m) => ((m.map = t.map), (m.normalMap = t.normalMap)),
+      (m) => ((m.map = o.wire ? null : t.map), (m.normalMap = t.normalMap)),
     );
-    if (!o.sheath) add((b) => this._bands(b), 0.5);
-    if (o.n !== undefined && !o.sheath) this._plate(add, o.n);
+    const bare = o.sheath || o.bare;
+    if (!bare) add((b) => this._bands(b), 0.5);
+    if (o.n !== undefined && !bare) this._plate(add, o.n);
     // the haze it makes when it is going too fast to see
     const n = Math.ceil(up / 0.25);
     const pos = [];
     const idx = [];
+    const y0 = Math.max(0, -down);
     for (let i = 0; i <= n; i++) {
-      pos.push(-1, (up * i) / n, 0, 1, (up * i) / n, 0);
+      const y = y0 + ((up - y0) * i) / n;
+      pos.push(-1, y, 0, 1, y, 0);
       if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
     }
     const g = new THREE.BufferGeometry();
@@ -203,7 +208,7 @@ export class Cable {
     const z = r * 1.06 + 0.0565;
     this.art = numberPlate(String(n));
     add(
-      (b) => b.quad('enamel', { p: [[-w / 2, y, z], [w / 2, y, z], [w / 2, y + s, z], [-w / 2, y + s, z]], uv01: true, tint: 0xffffff }), // prettier-ignore
+      (b) => b.mesh('enamel', { tint: 0xffffff, rawUV: true, pos: [-w / 2, y, z, w / 2, y, z, w / 2, y + s, z, -w / 2, y + s, z], uv: [0, 0, 1, 0, 1, 1, 0, 1], nor: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], idx: [0, 1, 2, 0, 2, 3] }), // prettier-ignore
       1,
       (m) => (m.map = this.art),
     );
@@ -224,7 +229,7 @@ export class Cable {
         .replace('#include <lights_physical_fragment>', `${FRAG_MAIN}\n#include <lights_physical_fragment>`);
     };
     m.customProgramCacheKey = () => `cable|${key}`;
-    const p = this.root.position;
+    const p = this.foot;
     const env = this.L.cellAt?.(p.x, p.y + 1.5, p.z)?.env;
     if (env) m.envMap = env;
     this.mats.push(m);
@@ -232,13 +237,14 @@ export class Cable {
   }
   _light() {
     const { L, u } = this;
-    const p = this.root.position;
+    const p = this.root.getWorldPosition(this.foot);
+    u.uDir.value.set(1, 0, 0).transformDirection(this.root.matrixWorld);
     const all = u.uTall.value;
     const probe = (this.probe ||= { uSH: { value: [0, 1, 2, 3].map(() => v.clone()) } });
     for (let i = 0; i < STOPS; i++) {
       // beside it, where the person who is looking stands: the middle of a string is dark
       const y = p.y + Math.max(0.9, (this.up * i) / (STOPS - 1) - 0.6);
-      v.set(0, 0, this.r + 0.7).transformDirection(this.root.matrixWorld);
+      v.set(0, 0, 1).transformDirection(this.root.matrixWorld);
       L.light?.(probe, p.x + v.x * (this.r + 0.7), y, p.z + v.z * (this.r + 0.7));
       for (let j = 0; j < 4; j++) all[i * 4 + j].copy(probe.uSH.value[j]);
     }

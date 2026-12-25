@@ -12,7 +12,7 @@ varying vec2 vP;
 void main(){
   float r = length(vP)/uR;
   float edge = smoothstep(.80,.86,r)*(1.0-smoothstep(.9,.97,r));
-  float pool = (1.0-smoothstep(.55,.92,r))*uLit + edge*uLit*.5;
+  float pool = (1.0-smoothstep(.5,.92,r))*uLit*(1.25-.5*r) + edge*uLit*.35;
   float s = texture2D(uMap, vP/(uSize*uGrow)+.5, uSoft).r;
   s = max(s, texture2D(uMap, vP/(uSize*uGrow)+.5, uSoft+1.2).r*.7);
   gl_FragColor = vec4(vec3(1.0,.84,.58)*pool*(1.0-s), s*uDark);
@@ -58,7 +58,7 @@ export class Pool {
     this.mesh.position.set(x, y + 0.03, z);
     this.mesh.rotation.y = yaw;
     this.u.uSoft.value = 0.2 + 3.1 * high;
-    this.u.uDark.value = 0.92 - 0.24 * high;
+    this.u.uDark.value = 0.94 - 0.14 * high;
     this.u.uGrow.value = 1 + 0.22 * high;
     this.u.uLit.value = lit;
   }

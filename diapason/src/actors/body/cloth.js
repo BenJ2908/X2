@@ -1,6 +1,7 @@
 // Things that hang: coat tails and aprons on four panel bones, a braid or cape on three, the hat on its head.
-import { clamp, damp } from '../../core/util.js';
-import { I } from './rig.js';
+import { clamp } from '../../core/util.js';
+import { soft } from './pose.js';
+import { I, NB } from './rig.js';
 import { turnFrom } from './skeleton.js';
 
 const PANELS = [
@@ -21,6 +22,7 @@ export class Cloth {
     this.tail = new Float32Array(9); // three points in the world
     this.was = new Float32Array(9);
     this.live = false;
+    this.ground = undefined; // height of the floor in the world, once somebody is lying on it
     this.lx = this.lz = 0;
   }
 
@@ -34,7 +36,7 @@ export class Cloth {
     const { R } = sk;
     const step = Math.min(dt, 0.05);
     const h = I.hips * 9;
-    const lean = -Math.asin(clamp(-R[h + 5], -1, 1)); // hips bowed forward swing the cloth back to plumb
+    const lean = Math.asin(clamp(R[h + 5], -1, 1)); // how far the hips bow: cloth stays plumb while they do
     const k = 130 * this.stiff;
     const drag = 13;
     PANELS.forEach(([bone, s, front, thigh], i) => {
@@ -42,11 +44,12 @@ export class Cloth {
       // how far the thigh points forward and sideways of straight down
       const f = Math.atan2(R[o + 7], R[o + 4]);
       const out = Math.asin(clamp(-R[o + 1] * s, -1, 1));
-      // cloth is pushed by the leg on its own side, trails when walking, and lies on the lap when sitting
-      let want = -lean - vf * 0.035;
-      const leg = -f - lean;
-      if (front > 0) want = Math.max(want, leg * 0.92 - 0.1);
+      // cloth is pushed by the leg on its own side, trails when walking, and lies on the lap when sitting (+ = hem forward)
+      let want = lean - vf * 0.035;
+      const leg = f + lean;
+      if (front > 0) want = Math.max(want, leg * 0.94 + 0.02);
       else want = Math.min(want, leg * 0.92 + 0.12) * (1 - seat) + (leg * 0.75) * seat;
+      this._gather(sk, bone, front > 0 ? soft(0.7, 1.35, f) : seat);
       const side = Math.max(0, out - 0.05) * 0.8 - vx * s * 0.03;
       const n = Math.max(1, Math.ceil(step / 0.02));
       const e = step / n;
@@ -62,6 +65,16 @@ export class Cloth {
     });
   }
 
+  /** A long coat does not stick out past the knees of somebody sitting: it bunches up on the way. */
+  _gather(sk, bone, k) {
+    if (k < 0.001 && !sk.S) return;
+    if (!sk.S) sk.S = new Float32Array(NB * 3).fill(1);
+    const { rig } = this;
+    const long = rig.B[bone * 3 + 1] - (this.hem ?? 1);
+    const fit = clamp((rig.T1 + 0.08 * rig.t) / Math.max(long, 0.01), 0.4, 1);
+    sk.S[bone * 3 + 1] = 1 + (fit - 1) * k;
+  }
+
   /** Three points that follow the chest, for braids and capes. to = [px, pz, yaw] of the body in the world. */
   tails(dt, sk, pos, yaw, o) {
     const { rig, tail, was } = this;
@@ -70,10 +83,8 @@ export class Cloth {
     const s = Math.sin(yaw);
     const b = I.tail1 * 3;
     sk.place(I.tail1);
-    const j = [I.tail1, I.tail2, I.tail3];
     const L1 = Math.hypot(B[b + 3] - B[b], B[b + 4] - B[b + 1], B[b + 5] - B[b + 2]);
     const L2 = Math.hypot(B[b + 6] - B[b + 3], B[b + 7] - B[b + 4], B[b + 8] - B[b + 5]);
-    const len = [0, L1, L2, L2 * 0.9];
     // root of the tail in the world
     let ax = pos.x + c * P[b] + s * P[b + 2];
     let ay = pos.y + P[b + 1];
@@ -92,7 +103,6 @@ export class Cloth {
       this.live = true;
     }
     const keep = Math.exp(-(o.drag ?? 3.2) * step);
-    const root = [ax, ay, az];
     for (let i = 0; i < 3; i++) {
       const q = i * 3;
       const x = tail[q];
@@ -115,30 +125,29 @@ export class Cloth {
         dz += bz * (least - deep);
       }
       const l = Math.hypot(dx, dy, dz) || 1e-5;
-      const k = len[i + 1] / l;
+      const n = i === 0 ? L1 : i === 1 ? L2 : L2 * 0.9;
+      const k = n / l;
       dx *= k;
       dy *= k;
       dz *= k;
+      if (this.ground !== undefined && ay + dy < this.ground) dy = Math.min(0, this.ground - ay); // it lies where it lands
       tail[q] = ax + dx;
       tail[q + 1] = ay + dy;
       tail[q + 2] = az + dz;
       // turn the bone to point down this piece
       const lx = c * dx - s * dz;
       const lz = s * dx + c * dz;
-      const n = len[i + 1];
       const bow = -Math.atan2(-lz, -dy) + this.rest(rig, i);
       const roll = Math.asin(clamp(-lx / n, -1, 1));
-      const t = j[i] * 3;
+      const t = (I.tail1 + i) * 3;
       P[t] = c * (ax - pos.x) - s * (az - pos.z);
       P[t + 1] = ay - pos.y;
       P[t + 2] = s * (ax - pos.x) + c * (az - pos.z);
-      turnFrom(R, j[i], -1, -bow, o.twist ? Math.atan2(R[h + 2], R[h + 8]) : 0, roll);
+      turnFrom(R, I.tail1 + i, -1, -bow, o.twist ? Math.atan2(R[h + 2], R[h + 8]) : 0, roll);
       ax += dx;
       ay += dy;
       az += dz;
     }
-    void root;
-    void damp;
   }
   /** Lean of each piece in the sculpture itself. */
   rest(rig, i) {

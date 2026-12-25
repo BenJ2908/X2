@@ -21,7 +21,7 @@ export async function perform(o) {
   bus.connect(ctx.destination);
   const G = {
     events: new Emitter(),
-    audio: { ctx, musicBus: bus, offline: true },
+    audio: { ctx, musicBus: bus, live: true },
     save: { data: { chapter: o.chapter ?? 1, ending: null, stats: {} } },
     state: 'play',
   };
@@ -111,7 +111,11 @@ function listen(M, notes, solo) {
 }
 function byStop(notes) {
   const o = {};
-  for (const n of notes) (o[n.stop] ||= { n: 0, lo: 200, hi: 0 }), o[n.stop].n++, (o[n.stop].lo = Math.min(o[n.stop].lo, n.m)), (o[n.stop].hi = Math.max(o[n.stop].hi, n.m));
+  for (const n of notes)
+    ((o[n.stop] ||= { n: 0, lo: 200, hi: 0 }),
+      o[n.stop].n++,
+      (o[n.stop].lo = Math.min(o[n.stop].lo, n.m)),
+      (o[n.stop].hi = Math.max(o[n.stop].hi, n.m)));
   for (const k in o) o[k] = `${o[k].n}× ${nameOf(o[k].lo)}-${nameOf(o[k].hi)}`;
   return o;
 }
@@ -154,7 +158,13 @@ export function measure(ch, rate) {
   const curve = [];
   for (let i = 0; i + 10 <= n; i += 10) curve.push(+lufs(win(i, 10)).toFixed(1));
   const db = (x) => +(20 * Math.log10(x || 1e-9)).toFixed(1);
-  return { loudness: +lufs(mean(kept)).toFixed(1), most: +Math.max(-120, ...m.map(lufs)).toFixed(1), short: +short.toFixed(1), peak: db(peak), curve };
+  return {
+    loudness: +lufs(mean(kept)).toFixed(1),
+    most: +Math.max(-120, ...m.map(lufs)).toFixed(1),
+    short: +short.toFixed(1),
+    peak: db(peak),
+    curve,
+  };
 }
 
 // ---- drawing -----------------------------------------------------------------------------------------------------------------------
@@ -235,7 +245,7 @@ function curve(g, list, x, y0, h) {
   list.forEach((v, i) => (i ? g.lineTo(x(i + 0.5), y(v)) : g.moveTo(x(0.5), y(v))));
   g.stroke();
   g.fillStyle = '#a89a80';
-  for (const v of [-40, -30, -20]) g.fillText(v, 14, y(v) + 4), g.fillRect(x(0), y(v), 6, 1);
+  for (const v of [-40, -30, -20]) (g.fillText(v, 14, y(v) + 4), g.fillRect(x(0), y(v), 6, 1));
 }
 /** Log frequency from 30 Hz to 14 kHz. */
 function spectrogram(g, ch, rate, x0, y0, w, h, sec) {

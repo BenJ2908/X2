@@ -39,7 +39,7 @@ export const DISTRICTS = [
 ].map((d, i) => ({ ...d, i, k: i % 4, x: d.side * TX, y: -0.16 + (i % 4) * 0.21 }));
 
 /** Where the bridge is, in station space, and how far out from a tine a ship lets go. */
-export const YOKE = { x: 0, y: -0.33 };
+export const YOKE = { x: 0, y: -0.43 };
 export const EDGE = 0.1;
 
 /**

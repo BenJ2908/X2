@@ -3,7 +3,7 @@
 //
 //   node tools/score.mjs --state calm --sec 40 [--heat 0.8] [--out dir]
 //   node tools/score.mjs --sting goal          node tools/score.mjs --card 2
-//   node tools/score.mjs --play "0 calm; 12 fight; 20 heat 1; 30 sting win; 32 calm" --sec 45
+//   node tools/score.mjs --play "0 calm; 12 fight; 20 heat 1; 30 sting win; 32 calm" --sec 45      ("0 end_listen 41": from bar 41)
 //   node tools/score.mjs --all [--sec 30]      loudness of everything, one line each
 //   node tools/score.mjs --read [calm,fight]   only read the notes (no browser): key, chords, parallels, the tune
 //        --chords     also list what sounds on every strong beat          --solo open,pedal   only these instruments
@@ -30,7 +30,8 @@ function readAll(which) {
   const names = !which || which.startsWith('--') ? null : which.split(',');
   if (!names) report('the tune', readTune(PHRASES));
   const groups = [STATES, prefix('sting/', STINGS), prefix('card/', CARDS)];
-  for (const [n, piece] of Object.entries(Object.assign({}, ...groups))) if (!names || names.includes(n)) report(n, read(n, piece, { chords: has('chords') }));
+  for (const [n, piece] of Object.entries(Object.assign({}, ...groups)))
+    if (!names || names.includes(n)) report(n, read(n, piece, { chords: has('chords') }));
 }
 const prefix = (p, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [p + k, v]));
 
@@ -49,7 +50,7 @@ function acts(text) {
       if (what === 'resume') return { ...at, pause: false };
       if (what === 'duck') return { ...at, duck: [+x, +y] };
       if (what === 'on' || what === 'off') return { ...at, [what]: { midi: +x, stop: y || 'principal' } };
-      return { ...at, set: what, now: x === 'now' };
+      return { ...at, set: what, now: x === 'now' || +x >= 0, bar: +x >= 0 ? +x : undefined };
     });
 }
 const line = (n, r) =>
@@ -85,7 +86,12 @@ async function one(perform, name, o) {
   console.log(`  ${file}.png`);
 }
 
-const base = { sec: +get('sec', 30), heat: has('heat') ? +get('heat') : undefined, solo: get('solo')?.split(','), chapter: has('chapter') ? +get('chapter') : undefined };
+const base = {
+  sec: +get('sec', 30),
+  heat: has('heat') ? +get('heat') : undefined,
+  solo: get('solo')?.split(','),
+  chapter: has('chapter') ? +get('chapter') : undefined,
+};
 if (has('read')) readAll(get('read'));
 else
   await browser(async (perform) => {

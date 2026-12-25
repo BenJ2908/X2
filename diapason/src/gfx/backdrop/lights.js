@@ -27,13 +27,14 @@ void main(){
   if (dot(aGo, aGo) == 0.0 && aM.y > 0.0) k *= smoothstep(.80, .84, fract(uTime*aM.y + ph))*smoothstep(1.0, .93, fract(uTime*aM.y + ph)) + .03;
   if (aM.y < 0.0) k *= .25 + .75*pow(.5 + .5*sin(uTime*-aM.y*6.2832 + ph*6.2832), 6.0);
   float f = exp(-pow(d*uFog*.8, 1.15));
-  k *= uGain + uRun.z*7.0*exp(-pow((p.z - uRun.x)/uRun.y, 2.0));
+  k *= max(0.0, uGain + uRun.z*7.0*exp(-pow((p.z - uRun.x)/uRun.y, 2.0)));
   vC = vec4(aL.rgb*aL.a*k*f*uDistrict[int(aM.w + .5)], size);
   gl_Position = projectionMatrix*v; gl_PointSize = size;
 }`;
 const FRAG = /* glsl */ `
 varying vec4 vC;
-void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; float r = dot(q, q), a = exp(-r*3.2)*step(r, 1.0) + .8*exp(-r*18.0)*smoothstep(3.0, 9.0, vC.a); gl_FragColor = vec4(vC.rgb*a, 1.0); }`;
+void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; float r = dot(q, q), a = exp(-r*3.2)*step(r, 1.0) + .8*exp(-r*18.0)*smoothstep(3.0, 9.0, vC.a);
+  gl_FragColor = vec4(vC.rgb*a, 1.0); }`;
 
 /** Collects lamps, then becomes one draw call. */
 export class Lamps {
@@ -57,7 +58,8 @@ export class Lamps {
     g.setAttribute('aL', new THREE.BufferAttribute(new Float32Array(this.l), 4));
     g.setAttribute('aM', new THREE.BufferAttribute(new Float32Array(this.m), 4));
     g.setAttribute('aGo', new THREE.BufferAttribute(new Float32Array(this.g), 3));
-    const m = new THREE.ShaderMaterial({ name: 'lamps', uniforms: u, vertexShader: VERT, fragmentShader: FRAG, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+    const m = new THREE.ShaderMaterial({ name: 'lamps', uniforms: u, vertexShader: VERT, fragmentShader: FRAG, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false });
     const o = new THREE.Points(g, m);
     o.frustumCulled = false;
     o.renderOrder = 20;
@@ -71,13 +73,15 @@ ${BEND}
 void main(){
   // a ribbon that turns to face the eye and never gets thinner than a pixel, only fainter
   vec3 p = bend((modelMatrix*vec4(position, 1.0)).xyz*uUnit); vec3 e = p - cameraPosition*uUnit; float d = length(e);
-  vec3 s = normalize(cross(aT, e)); float px = d/(projectionMatrix[1][1]*uPx), w = max(aW.y, px*.55); vA = min(1.0, aW.y/w*1.25); p += s*aW.x*w; vP = p;
+  vec3 s = normalize(cross(aT, e)); float px = d/(projectionMatrix[1][1]*uPx), w = max(aW.y, px*.55); vA = min(1.0, aW.y/w*1.25); p += s*aW.x*w;
+    vP = p;
   gl_Position = projectionMatrix*viewMatrix*vec4(p/uUnit, 1.0);
 }`;
 const WIRE_FRAG = /* glsl */ `
 varying float vA; varying vec3 vP; uniform vec3 uCol; uniform float uUnit;
 ${AIR}
-void main(){ vec3 e = vP - cameraPosition*uUnit; float d = length(e); gl_FragColor = vec4(throughDust(uCol + skyAt(vec3(0.0,1.0,0.0), 6.0)*.25, e/d, d), vA); }`;
+void main(){ vec3 e = vP - cameraPosition*uUnit; float d = length(e);
+  gl_FragColor = vec4(throughDust(uCol + skyAt(vec3(0.0,1.0,0.0), 6.0)*.25, e/d, d), vA); }`;
 
 /** Ropes and rails. add(points, radius) then build(). */
 export class Wires {
@@ -111,7 +115,8 @@ export class Wires {
     g.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(this.t), 3));
     g.setAttribute('aW', new THREE.BufferAttribute(new Float32Array(this.w), 2));
     g.setIndex(this.i);
-    const m = new THREE.ShaderMaterial({ name: 'wire', uniforms: { ...u, uCol: { value: new THREE.Color(0.02, 0.011, 0.008) } }, vertexShader: WIRE_VERT, fragmentShader: WIRE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.ShaderMaterial({ name: 'wire', uniforms: { ...u, uCol: { value: new THREE.Color(0.02, 0.011, 0.008) } },
+      vertexShader: WIRE_VERT, fragmentShader: WIRE_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     const o = new THREE.Mesh(g, m);
     o.frustumCulled = false;
     o.renderOrder = 10;
@@ -142,7 +147,8 @@ export function traffic(lamps, len, n, rng = makeRng('traffic')) {
     const go = [rng.range(-3, 3), rng.range(-0.6, 0.6), dz];
     const at = [x, y, z0 - dz / 2];
     lamps.add(at, WHITE, 7, 0.07, { go, speed, phase: ph });
-    if (rng() < 0.6) lamps.add([at[0] + 0.1, at[1] + 0.05, at[2] - Math.sign(dz) * 0.3], rng() < 0.5 ? RED : GREEN, 5, 0.05, { go, speed, phase: ph });
+    if (rng() < 0.6) lamps.add([at[0] + 0.1, at[1] + 0.05, at[2] - Math.sign(dz) * 0.3], rng() < 0.5 ? RED : GREEN, 5, 0.05,
+      { go, speed, phase: ph });
   }
 }
 export { TAU };

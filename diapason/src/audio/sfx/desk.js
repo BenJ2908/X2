@@ -94,7 +94,15 @@ export default {
     pr: 5,
     make(p) {
       const f = p.rand(2500, 2900);
-      p.rattle([...bounces(5, 0.13, 0.66), ...bounces(9, 0.045, 0.93, 0.4).map(([t, v]) => [t, v * 0.22])], [[f, 1, 0.24], [f * 1.51, 0.7, 0.17], [f * 2.32, 0.5, 0.1]], { g: 0.35, wander: 0.25 }); // prettier-ignore
+      p.rattle(
+        [...bounces(5, 0.13, 0.66), ...bounces(9, 0.045, 0.93, 0.4).map(([t, v]) => [t, v * 0.22])],
+        [
+          [f, 1, 0.24],
+          [f * 1.51, 0.7, 0.17],
+          [f * 2.32, 0.5, 0.1],
+        ],
+        { g: 0.35, wander: 0.25 },
+      );
       p.hit(300, 'wood', { d: 0.04, g: 0.5 });
     },
   },
@@ -119,7 +127,18 @@ export default {
     make(p) {
       clack(p, { f: 980, d: 0.07, g: 0.8, low: 190 });
       clack(p, { at: 0.13, f: 1060, d: 0.07, g: 0.9, low: 200 });
-      p.squeak({ at: 0.26, dur: 0.46, rate: [46, 96], modes: [[520, 1, 0.02], [930, 0.8, 0.014], [1720, 0.4, 0.008]], g: 0.4, rough: 0.4 }); // prettier-ignore
+      p.squeak({
+        at: 0.26,
+        dur: 0.46,
+        rate: [46, 96],
+        modes: [
+          [520, 1, 0.02],
+          [930, 0.8, 0.014],
+          [1720, 0.4, 0.008],
+        ],
+        g: 0.4,
+        rough: 0.4,
+      });
       p.hit(140, 'wood', { at: 0.76, d: 0.2, soft: 0.0008, g: 1 });
       p.hit(410, 'tin', { at: 0.765, d: 0.16, g: 0.24 });
       rustle(p, { at: 0.8, dur: 0.3, bp: 1100, g: 0.6 });
@@ -196,7 +215,13 @@ export default {
       const horn = p.chain([['highpass', 380, 0.8], ['peaking', 1500, 1, 7], ['lowpass', 3300, 0.8]], p.drive(1.8)); // prettier-ignore
       clack(p, { f: 900, d: 0.03, g: 0.5, to: horn });
       p.noise({ color: 'pink', a: 0.02, hold: 2.6, d: 0.3, bp: 1200, g: 0.05, to: horn });
-      [[0.12, 440], [0.5, 659.26], [0.88, 880], [1.3, 739.99]].forEach(([t, f], i) => { // prettier-ignore
+      [
+        [0.12, 440],
+        [0.5, 659.26],
+        [0.88, 880],
+        [1.3, 739.99],
+      ].forEach(([t, f], i) => {
+        // prettier-ignore
         pipe(p, f, { at: t, a: 0.012, hold: i === 3 ? 0.5 : 0.2, d: i === 3 ? 1.2 : 0.6, g: 0.4, chiff: 0.5, air: 0.03, to: horn });
         p.hit(f * 2, 'bell', { at: t, d: 0.7, g: 0.1, to: horn });
       });
@@ -315,7 +340,19 @@ export default {
     ref: 3,
     make(p) {
       const s = p.shape([[0, 0], [0.5, 0.8], [0.95, 1], [1.1, 0]]); // prettier-ignore
-      p.squeak({ dur: 1.1, rate: [27, 38], modes: [[230, 1, 0.03], [470, 0.8, 0.02], [890, 0.4, 0.01]], g: 1, rough: 0.5, swell: 0.6, to: s }); // prettier-ignore
+      p.squeak({
+        dur: 1.1,
+        rate: [27, 38],
+        modes: [
+          [230, 1, 0.03],
+          [470, 0.8, 0.02],
+          [890, 0.4, 0.01],
+        ],
+        g: 1,
+        rough: 0.5,
+        swell: 0.6,
+        to: s,
+      });
       p.noise({ color: 'pink', a: 0.2, hold: 0.7, d: 0.15, bp: [420, 700], q: 1, g: 0.5, to: s });
       const o = p.shape([[1.35, 0], [1.6, 1], [2.5, 0]]); // prettier-ignore
       p.noise({ color: 'pink', at: 1.35, a: 0.05, hold: 0.4, d: 0.7, bp: [900, 420], q: 1.2, g: 0.6, to: o });
@@ -382,7 +419,18 @@ export default {
     ch: 2,
     pr: 6,
     make(p) {
-      for (const side of [-0.7, 0.1, 0.7]) p.grains({ dur: 4, n: 420, f: [700, 2600], d: [0.006, 0.02], g: 0.6, dirt: 0.75, when: (u) => u, size: (u) => Math.min(1, u * 6) * (1 - u) ** 0.6, to: p.pan(side) }); // prettier-ignore
+      for (const side of [-0.7, 0.1, 0.7])
+        p.grains({
+          dur: 4,
+          n: 420,
+          f: [700, 2600],
+          d: [0.006, 0.02],
+          g: 0.6,
+          dirt: 0.75,
+          when: (u) => u,
+          size: (u) => Math.min(1, u * 6) * (1 - u) ** 0.6,
+          to: p.pan(side),
+        });
     },
   },
 };

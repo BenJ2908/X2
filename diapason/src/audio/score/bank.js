@@ -13,6 +13,7 @@ export class Tones {
     this.clock = 0;
     this.worker = null;
     this.rooms = new Map();
+    this.keep = null; // what is being played now: never thrown away
     this.failed = false;
   }
   _hire() {
@@ -31,7 +32,7 @@ export class Tones {
     this.failed = true;
     this.worker = null;
     this.out = 0;
-    for (const [key, t] of this.map) if (!t.ch && !t.buffer) this.map.delete(key), this.queue.unshift(key);
+    for (const [key, t] of this.map) if (!t.ch && !t.buffer) (this.map.delete(key), this.queue.unshift(key));
     this._pump();
   }
   /** Ask for tones: a set or list of 'stop/zone'. `now` puts them at the front. */
@@ -94,7 +95,8 @@ export class Tones {
   _forget() {
     const old = [...this.map].filter(([, t]) => t.bytes).sort((a, b) => a[1].used - b[1].used);
     for (const [k, t] of old) {
-      if (this.bytes < LIMIT * 0.86 || t.used > this.clock - 60) return;
+      if (this.bytes < LIMIT * 0.86) return;
+      if (this.keep?.has(k)) continue;
       this.map.delete(k);
       this.bytes -= t.bytes;
     }
@@ -114,6 +116,7 @@ export class Tones {
       t.ch = null;
     }
     t.zone = zone;
+    t.used = ++this.clock;
     return t;
   }
   /** Impulse response for a reverb; fn(buffer) is called when it is done. */

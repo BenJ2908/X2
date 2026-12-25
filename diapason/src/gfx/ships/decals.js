@@ -58,12 +58,12 @@ export function decalSheet() {
   const BONE = '#efe4ca';
   const BRASS = '#d9a441';
   const RED = '#a83a28';
-  const text = (s, x, y, size, col = INK, font = 'Federo, Georgia, serif', align = 'center') => {
+  const text = (s, x, y, size, col = INK, font = 'Federo, Georgia, serif', align = 'center', wide = 9999) => {
     g.fillStyle = col;
     g.font = `${size}px ${font}`;
     g.textAlign = align;
     g.textBaseline = 'middle';
-    g.fillText(s, x, y);
+    g.fillText(s, x, y, wide);
   };
   const SANS = '"Sofia Sans Semi Condensed", "Arial Narrow", sans-serif';
   for (let i = 1; i <= 6; i++)
@@ -215,9 +215,9 @@ export function decalSheet() {
       g.lineTo(x, h * (k % 5 ? 0.21 : 0.26));
       g.stroke();
     }
-    text('LEFT', w * 0.565, h * 0.36, 26, INK, SANS);
+    text('LEFT', w * 0.572, h * 0.36, 25, INK, SANS, 'center', w * 0.07);
     text('MIDDLE', w * 0.75, h * 0.36, 26, RED, SANS);
-    text('RIGHT', w * 0.935, h * 0.36, 26, INK, SANS);
+    text('RIGHT', w * 0.926, h * 0.36, 25, INK, SANS, 'center', w * 0.075);
     g.fillStyle = '#efe3c4';
     g.fillRect(w * 0.53, h * 0.56, w * 0.2, h * 0.36);
     text('0 0 4 1 7', w * 0.63, h * 0.75, 44, INK, SANS);
@@ -323,7 +323,7 @@ export function decalSheet() {
     g.beginPath();
     g.arc(w * 0.5, h * 0.62, h * 0.25, 0, 7);
     g.fill();
-    text('WISH YOU WERE LOUDER', w / 2, h * 0.17, 24, INK, SANS);
+    text('WISH YOU WERE LOUDER', w / 2, h * 0.17, 24, INK, SANS, 'center', w * 0.84);
   });
   sheet = new THREE.CanvasTexture(c);
   sheet.colorSpace = THREE.SRGBColorSpace;

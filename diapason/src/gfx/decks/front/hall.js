@@ -103,7 +103,7 @@ export function trumpetPier(b, x, h, o = {}) {
   const flare = Math.min(1.15, (h - y0) * 0.17);
   b.at({ x }, () => {
     if (o.strip !== false) {
-      b.box('enamel', { at: [0, y0, 0.01], size: [0.84, h - y0 - 0.46, 0.07], tint: 'oxide', bevel: 0.014, skip: 'z- y- y+', seg: 1.5 });
+      b.box('enamel', { at: [0, y0, 0.01], size: [0.84, h - y0 - 0.46, 0.07], tint: 'oxide', bevel: lod(b, 0.014, 0), skip: 'z- y- y+', seg: lod(b, 1.5, 2.4) });
       for (const s of [-1, 1])
         b.lathe('brass', { at: [s * 0.31, y0 + (y0 ? 0 : 0.36), 0.075], arc: [-1.7, 1.7], profile: [[0.045, 0], [0.045, top - y0 - 0.75]], seg: 5, vseg: 2.6 });
     }
@@ -116,11 +116,11 @@ export function trumpetPier(b, x, h, o = {}) {
       b.lathe('brass', { at: [0, 0, zc], arc: A, profile: [[r * 0.42, 0.34], [r * 0.5, 0.5], [r * 0.99, m - 0.06], [r, m]], seg, vseg: 0.9, crease: 0.7 });
     }
     const body = y0 ? y0 : m;
-    b.lathe('enamel', { at: [0, 0, zc], arc: A, tint: o.tint || 'cream', profile: [[r, body], [r, top - flare]], seg, vseg: 1.4 });
+    b.lathe('enamel', { at: [0, 0, zc], arc: A, tint: o.tint || 'cream', profile: [[r, body], [r, top - flare]], seg, vseg: lod(b, 1.4, 2) });
     // the bell
     const F = (t) => r + (0.44 - r) * Math.pow(t, 2.4);
-    b.lathe('brass', { at: [0, top - flare, zc], arc: A, profile: [...spread(6, (i) => [F(i / 5), (flare * i) / 5]), [0.455, flare + 0.012], [0.44, flare + 0.03]], seg, crease: 0.9, gloss: 0.8 });
-    const collar = [[r, 0], [r + 0.022, 0.016], [r + 0.022, 0.07], [r, 0.086]];
+    b.lathe('brass', { at: [0, top - flare, zc], arc: A, profile: [...(b.detail ? spread(6, (i) => i / 5) : [0, 0.4, 0.7, 1]).map((t) => [F(t), flare * t]), [0.455, flare + 0.012], [0.44, flare + 0.03]], seg, crease: 0.9, gloss: 0.8 });
+    const collar = lod(b, [[r, 0], [r + 0.022, 0.016], [r + 0.022, 0.07], [r, 0.086]], [[r + 0.012, 0], [r + 0.03, 0.04], [r + 0.012, 0.08]]);
     for (const y of [y0 ? y0 + 0.3 : m + 0.62, (body + top) / 2 + 0.3, top - flare - 0.09]) b.lathe('brass', { at: [0, y, zc], arc: A, profile: collar, seg });
     if (!y0) {
       // the mouth is a lamp: a bright slot, a brass lip leaning over it
@@ -150,7 +150,7 @@ export function trumpetPier(b, x, h, o = {}) {
 export function lunette(b, o) {
   const w = o.w / 2;
   const s = Math.max(o.y0 + 0.02, o.y1 - w); // springing
-  const n = lod(b, 14, 10);
+  const n = lod(b, 14, 8);
   const [c1, c2, c3] = o.colors || [0xffd49a, 0xf6b877, 0xffe6c4];
   b.at({ x: o.x }, () => {
     const P = spread(n + 1, (i) => [Math.cos((Math.PI * i) / n) * w, s + Math.sin((Math.PI * i) / n) * w * ((o.y1 - s) / w)]);
@@ -175,9 +175,9 @@ export function lunette(b, o) {
     const N = archNormals(path);
     N[0] = [-1, 0];
     N[N.length - 1] = [1, 0];
-    archSweep(b, 'enamel', { path, normals: N, profile: [[0.02, 0.0], [0.02, 0.09], [-0.05, 0.13], [-0.13, 0.1], [-0.13, 0]], tint: 'cream', crease: 0.5 });
+    archSweep(b, 'enamel', { path, normals: N, profile: lod(b, [[0.02, 0.0], [0.02, 0.09], [-0.05, 0.13], [-0.13, 0.1], [-0.13, 0]], [[0.02, 0.0], [0.02, 0.1], [-0.13, 0.11], [-0.13, 0]]), tint: 'cream', crease: 0.5 });
     archSweep(b, 'brass', { path, normals: N, profile: [[0.045, 0.02], [0.045, 0.05], [0.02, 0.055]], gloss: 0.8 });
-    b.box('enamel', { at: [0, o.y0 - 0.12, 0.09], size: [o.w + 0.42, 0.12, 0.2], tint: 'cream', bevel: 0.02, skip: 'z-' });
+    b.box('enamel', { at: [0, o.y0 - 0.12, 0.09], size: [o.w + 0.42, 0.12, 0.2], tint: 'cream', bevel: lod(b, 0.02, 0), skip: 'z-' });
     const bar = (x, y, ww, h, rz = 0) => b.box('brass', { at: [x, y, 0.035], rot: [0, 0, rz], size: [ww, h, 0.026], bevel: 0, skip: 'z- y- y+' });
     if (s - o.y0 > 0.4) for (const x of [-w / 3, w / 3]) bar(x, o.y0, 0.03, s - o.y0);
     b.box('brass', { at: [0, s - 0.02, 0.035], size: [o.w - 0.04, 0.04, 0.03], bevel: 0, skip: 'z- x- x+' });
@@ -718,6 +718,15 @@ function cheek(b, { x, rise, run, L, a, light }) {
   const h = 0.86;
   const shape = [[-0.14, 0], [0.14 + run * 0.08, 0], [run - 0.02, rise - 0.36], [run - 0.02, rise + h - 0.012], [-0.14, h]];
   b.at({ x, ry: HALF }, () => b.extrude('enamel', { shape, d: 0.12, center: true, tint: 'cream', bevel: 0.01, seg: 1.5 }));
+  for (const s of [-1, 1]) {
+    // along the slope: [distance below the top edge, height, material, tint]
+    for (const [lo, up, mat, tint, out] of [[0.2, 0.42, 'enamel', 'bottle', 0.004], [0.16, 0.025, 'brass', null, 0.012], [0.635, 0.025, 'brass', null, 0.012]]) {
+      const X = x + s * (0.06 + out);
+      const y = (z) => h + (rise * z) / (run - 0.02);
+      const P = [[X, y(0) - lo - up, 0.1], [X, y(run) - lo - up, -run + 0.02], [X, y(run) - lo, -run + 0.02], [X, y(0) - lo, 0.1]];
+      b.quad(mat, { tint, p: s > 0 ? P : [P[1], P[0], P[3], P[2]], seg: mat === 'brass' ? 3 : 1.4 });
+    }
+  }
   b.tube('walnut', { path: [[x, h + 0.01, 0.14], [x, rise + h + 0.01, -run + 0.02]], r: 0.07, radial: 6, seg: 1.8, caps: true });
   b.tube('brass', { path: [[x, h + 0.2, 0.05], [x, rise + h + 0.2, -run + 0.02]], r: 0.022, radial: 6, seg: 2.4, caps: true });
   const k = Math.round(L / 1.6);

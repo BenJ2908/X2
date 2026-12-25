@@ -160,7 +160,7 @@ export function pell() {
       sleeves(K, rig, W, { tint: '@dress', ease: 0.022, r: 1.16, to: -0.03, roll: true, cap: 1.12 });
       sleeves(K, rig, W, { mat: 'skin', tint: '@skin', r: 1.36, from: rig.L1 - 0.1, wrinkle: 0, lip: 0.001 });
       hands(K, rig, W, { fat: 1.22 });
-      legs(K, rig, W, { tint: '@stockings', ease: 0.004, r: 1.15, from: 0.62 });
+      legs(K, rig, W, { tint: '@stockings', ease: 0.004, r: 1.15 });
       boots(K, rig, W, { tint: 0x33241d, fat: 1.12, shaft: 0.05, size: 0.98 });
       // a tea towel over the shoulder
       strap(K, W.trunk, B, [[0.55, 4.6], [0.62, 5.6], [1.05, 7.0], [2.0, 7.05], [2.7, 5.6], [2.75, 4.4]], 0.09, 'cloth', '@apron', { off: 0.014, thick: 0.007, paint: (r, c) => ((r + (c > 3 ? 1 : 0)) % 5 === 1 ? 0.55 : 1) });
@@ -295,6 +295,7 @@ export function stroud() {
       '@glove': 0x2a2521,
     },
     manner: { stoop: -0.035, sway: 0.55, width: 0.75, toes: 0.12, bounce: 0.6, elbows: 0.08, tempo: 1.04, stride: 1.04, still: 0.4, behind: true },
+    tail: { drag: 3.4 },
     build(K, rig, W) {
       const t = rig.t;
       const B = trunk(K, rig, W, { tint: '@coat', ease: 0.014, chest: 0.018, waist: 0.92, from: 'belly', seams: [1.35, -1.35, 2.5, -2.5], seamW: 0.04 });
@@ -305,7 +306,7 @@ export function stroud() {
       // two columns of buttons on a lapped front
       panel(K, W.trunk, B, { a: () => [-0.5, 0.42], t: [B.tAt(y), 5.6], tint: '@coat', off: 0.006, rows: K.n(5, 3) });
       for (const a of [-0.38, 0.3]) for (const q of [2.35, 3.25, 4.15, 5.1]) button(K, W.trunk, B, a * (1 + (q - 3) * 0.05), q, 0.0115, 'brass', null, { off: 0.008, dome: 0.004 });
-      legs(K, rig, W, { tint: '@trousers', ease: 0.008, from: 0.7 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.008 });
       boots(K, rig, W, { tint: 0x241d1a, shaft: 0.27, gloss: 0.5, heel: 0.024 });
       sleeves(K, rig, W, { tint: '@coat', ease: 0.012, cuff: { tint: '@lining', h: 0.085, off: 0.007, flare: 1.1 } });
       hands(K, rig, W, { mat: 'leather', tint: '@glove', fat: 1.08, gloss: 0.8 });
@@ -558,13 +559,14 @@ export function caesura() {
       '@slippers': 0x7a5a4a,
     },
     manner: { stoop: 0.1, sway: 0.5, width: 0.75, toes: 0.08, bounce: 0.35, elbows: 0.1, tempo: 0.8, stride: 0.72, still: 0.2, clasp: true, soft: true },
+    tail: { drag: 2.6 },
     build(K, rig, W, F) {
       const t = rig.t;
       const quilt = (a, q) => 0.007 * Math.abs(Math.sin(q * 3.1)) ** 0.6 - 0.004;
       const B = trunk(K, rig, W, { tint: '@smock', ease: 0.02, from: 'hips', push: quilt, sub: 3, paint: (a, q) => 0.62 + 0.38 * Math.abs(Math.sin(q * 3.1)) ** 0.5 });
       const y = rig.J.spine[1];
       skirt(K, rig, W, { ...fit(B, y, 0.004), hem: 0.5 * t, wHem: 0.225 * t, fHem: 0.2 * t, kHem: 0.215 * t, tint: '@smock', lining: '@smock', fold: 0.012, n: 6 });
-      legs(K, rig, W, { tint: '@trousers', ease: 0.018, from: 0.72, bag: 0.4 });
+      legs(K, rig, W, { tint: '@trousers', ease: 0.018, bag: 0.4 });
       boots(K, rig, W, { mat: 'felt', tint: '@slippers', fat: 1.05, heel: 0.008, sole: 0x3a3230, size: 0.98 });
       sleeves(K, rig, W, { tint: '@smock', ease: 0.018, cuff: { tint: '@smock', h: 0.03, off: 0.004 } });
       hands(K, rig, W, { fat: 0.9 });

@@ -301,8 +301,7 @@ export class SignAtlas {
     this.c.width = this.c.height = size;
     this.g = this.c.getContext('2d');
     this.map = new Map();
-    this.y = 0;
-    this.rows = []; // open shelves { x, y, h }; a sign goes on the tightest one that still has room
+    this.free = [[0, 0, size, size]]; // empty rectangles, largest possible, overlapping each other
     this.full = false;
   }
   /** UV rectangle [u0,v0,u1,v1] for this sign, drawing it on first use. w,h in metres. */
@@ -313,15 +312,13 @@ export class SignAtlas {
     let px = Math.min(o.px || 150, 900 / Math.max(w, h)) * (this.size / 2048);
     if (h * px < 26) px = 26 / h;
     if (w * px > this.size * 0.9) px = (this.size * 0.9) / w;
-    const W = Math.max(4, Math.round(w * px)),
+    let W, H, row;
+    // when it gets crowded, small print is better than the wrong sign
+    for (let i = 0; i < 4 && !row; i++, px *= 0.7) {
+      W = Math.max(4, Math.round(w * px));
       H = Math.max(4, Math.round(h * px));
-    const best = (most) => this.rows.reduce((m, q) => (q.h >= H && q.h <= most && q.x + W <= this.size && (!m || q.h < m.h) ? q : m), null);
-    let row = best(H * 1.3 + 4);
-    if (!row && this.y + H <= this.size) {
-      this.rows.push((row = { x: 0, y: this.y, h: H }));
-      this.y += H + 4;
+      row = this._place(W + 4, H + 4);
     }
-    row ||= best(this.size);
     if (!row) {
       if (!this.full) console.warn('Sign atlas is full; reusing the last sign.');
       this.full = true;
@@ -339,8 +336,32 @@ export class SignAtlas {
       s = this.size;
     r = [(row.x + e) / s, 1 - (row.y + H - e) / s, (row.x + W - e) / s, 1 - (row.y + e) / s];
     this.map.set(key, r);
-    row.x += W + 4;
     return r;
+  }
+  /** Room for w x h pixels in the tightest empty rectangle, or null. */
+  _place(w, h) {
+    let m = null;
+    for (const [x, y, fw, fh] of this.free) {
+      const k = Math.min(fw - w, fh - h);
+      if (fw >= w && fh >= h && (!m || k < m.k)) m = { k, x, y };
+    }
+    if (!m) return null;
+    const { x, y } = m;
+    const out = [];
+    for (const f of this.free) {
+      const [a, c, fw, fh] = f;
+      if (x >= a + fw || x + w <= a || y >= c + fh || y + h <= c) {
+        out.push(f);
+        continue;
+      }
+      if (x > a) out.push([a, c, x - a, fh]);
+      if (x + w < a + fw) out.push([x + w, c, a + fw - x - w, fh]);
+      if (y > c) out.push([a, c, fw, y - c]);
+      if (y + h < c + fh) out.push([a, y + h, fw, c + fh - y - h]);
+    }
+    const inside = (p, q) => q[0] <= p[0] && q[1] <= p[1] && q[0] + q[2] >= p[0] + p[2] && q[1] + q[3] >= p[1] + p[3];
+    this.free = out.filter((p, i) => p[2] > 8 && p[3] > 8 && !out.some((q, j) => i !== j && inside(p, q) && (j < i || !inside(q, p))));
+    return m;
   }
   texture(aniso = 4) {
     const t = new THREE.CanvasTexture(this.c);

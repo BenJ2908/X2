@@ -26,6 +26,19 @@ function check(b) {
   return bad;
 }
 
+/** Width x height x depth of everything built, in metres. */
+function size(b) {
+  const lo = [1e9, 1e9, 1e9];
+  const hi = [-1e9, -1e9, -1e9];
+  for (const c of b.cells.values())
+    for (const k of c.values())
+      for (let i = 0; i < k.nv * 3; i++) {
+        lo[i % 3] = Math.min(lo[i % 3], k.pos[i]);
+        hi[i % 3] = Math.max(hi[i % 3], k.pos[i]);
+      }
+  return hi.map((v, i) => (v - lo[i]).toFixed(1)).join(' x ');
+}
+
 /** Triangles that face the other way from their own normals. */
 function wind(b) {
   let total = 0;
@@ -143,7 +156,7 @@ if (has('props')) {
     const s = B.stats();
     bad += check(B);
     if (has('wind') && wind(B)) console.log(`  ^ in ${name}`);
-    console.log(`${name.padEnd(34)} ${String(s.tris).padStart(7)} tris ${String(s.verts).padStart(7)} verts ${s.colliders} col ${s.lights} lamps`);
+    console.log(`${name.padEnd(34)} ${String(s.tris).padStart(7)} tris ${String(s.verts).padStart(7)} verts ${s.colliders} col ${s.lights} lamps  ${size(B)}`);
   }
 } else {
   const { b, L } = bench(tierName);

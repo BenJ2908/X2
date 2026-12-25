@@ -465,12 +465,16 @@ function seated(P, b, y, slump = 0) {
   foot(P, 1, 0.125 * k, b.ankle, reach + 0.1, 0, 0.18, 0.12);
 }
 /** Arms crossed on the chest. */
+const FOLD_R = { scaled: true, twist: 0.15, bend: 0.75, swing: 0.3 };
+const FOLD_L = { scaled: true, twist: 0.1, bend: 0.45, swing: 0.25 };
 export function folded(P, b, t) {
-  const y = b.shoulderH - 0.27;
-  b.hand(P, 1, -0.135, y + 0.005, 0.2, { scaled: true, twist: 0.35, bend: 0.25, swing: 0.42 });
-  b.hand(P, -1, 0.14, y - 0.045 + 0.003 * sin(t), 0.185, { scaled: true, twist: 0.35, bend: 0.25, swing: 0.42 });
-  grip(P, 1, 'easy');
-  grip(P, -1, 'easy');
+  const y = b.shoulderH - 0.25 * b.t;
+  const f = max(0.15 * b.t, b.front + 0.05 * b.t);
+  // right over left, each hand round the other arm
+  b.hand(P, 1, -0.035, y + 0.012, f + 0.035, FOLD_R);
+  b.hand(P, -1, 0.03, y - 0.05 + 0.003 * sin(t), f, FOLD_L);
+  grip(P, 1, 'cup');
+  grip(P, -1, 'cup');
 }
 
 /** Hands that help the words along: a new small gesture every second or two. */
@@ -525,7 +529,7 @@ export function habit(P, b, t, k) {
   } else if (m.clasp) {
     for (const s of [-1, 1])
       b.arms(P, s, k, () => {
-        b.hand(P, s, s * 0.055, b.hipH + 0.13 + s * 0.012, 0.225, { scaled: true, twist: 0.7, bend: 0.35, swing: 0.25 });
+        b.hand(P, s, s * 0.055, b.hipH + 0.13 + s * 0.012, max(0.2 * b.t, b.front + 0.045 * b.t), { scaled: true, twist: 0.7, bend: 0.35, swing: 0.25 });
         grip(P, s, 'cup');
       });
   } else if (m.hip) {

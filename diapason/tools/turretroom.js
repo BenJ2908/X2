@@ -6,22 +6,35 @@ import { makeBackdrop, sunIn } from '../src/gfx/backdrop.js';
 import { Battery } from '../src/modes/turret/battery.js';
 import { gunHouse } from '../src/modes/turret/house.js';
 
-const said = [];
-/** What the loaders would have to say about it, for reading in the log. */
-const hear = (name, info) => {
-  said.push(name);
-  if (globalThis.gunlog) globalThis.gunlog.push([name, info]);
-  if (['hit', 'peel', 'lid', 'glint'].includes(name)) return;
-  console.log('gun', name, JSON.stringify(info || {}, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v?.isVector3 ? undefined : v)));
+/**
+ * What there is to talk about, for reading in the log. `window.snapOn = { peel: 1.2 }` (through --eval) takes a picture for
+ * the contact sheet 1.2 seconds after each event of that name; a list takes several.
+ */
+const hear = (name, info = {}) => {
+  const G = globalThis.diapason;
+  (globalThis.gunlog ||= []).push([G?.time || 0, name, info]);
+  for (const s of [globalThis.snapOn?.[name] ?? []].flat()) (globalThis.snaps ||= []).push((G?.time || 0) + s);
+  if (['hit', 'peel', 'glint', 'enter', 'swallow'].includes(name)) return;
+  const text = JSON.stringify(info, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v?.isVector3 ? undefined : v));
+  console.log(`[gun ${(G?.time || 0).toFixed(1)}] ${name} ${text}`);
+};
+/** The play tool takes a picture when the clock passes window.snapAt: hand it our list one at a time. */
+const snaps = {
+  update() {
+    const q = globalThis.snaps;
+    if (!q?.length || globalThis.snapAt) return;
+    q.sort((a, c) => a - c);
+    globalThis.snapAt = q.shift();
+  },
+  dispose() {},
 };
 const beat = (id, o) => ({
   id,
   at: 'foot',
   async run(S, L) {
-    L.seen = null;
     const before = L.scene.children.length;
     const r = await S.mode('turret', { house: L.six, onEvent: hear, ...o });
-    console.log('gun result', id, JSON.stringify(r));
+    console.log('[gun] result', id, JSON.stringify(r));
     globalThis.result = r;
     if (L.scene.children.length !== before) console.warn('LEFT BEHIND in the scene:', L.scene.children.length - before);
     await S.wait(0.5);
@@ -44,6 +57,7 @@ export default {
   },
   async setup(S, L) {
     L.six = window.six = new Battery(L, { rest: true });
+    L.add(snaps);
   },
   beats: [
     beat('drill', { waves: 'drill', lesson: true }),
@@ -72,7 +86,7 @@ export default {
   jobs: {
     async survival(S, L) {
       const r = await S.mode('turret', { house: L.six, survival: true, onEvent: hear });
-      console.log('gun result survival', JSON.stringify(r));
+      console.log('[gun] result survival', JSON.stringify(r));
       S.jobDone({ score: r.score, note: `${r.wave} waves`, won: true });
     },
   },

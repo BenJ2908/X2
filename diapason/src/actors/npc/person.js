@@ -346,9 +346,14 @@ export class NPC extends Actor {
       this.strafe = false;
       if (this.asideT > 0) return;
     }
-    if (!this.job.on) this.job.start(this.chore, this.route ? patrol(this) : this.range && this.chore !== 'sweep' ? stroll(this) : doAt(this, this.place, this.chore));
+    if (!this.job.on) this.job.start(this.chore, this._work());
     if (this.settled && !this.moving && !this.fixed) this._mind(dt);
     this.job.step(dt);
+  }
+  _work() {
+    if (this.route) return patrol(this);
+    if (this.range && this.chore !== 'sweep') return stroll(this);
+    return doAt(this, this.place, this.chore);
   }
   /** Standing at a job: go back if somebody pushed, turn to whoever has stopped to look. */
   _mind(dt) {
@@ -402,16 +407,23 @@ export class NPC extends Actor {
       return;
     }
     const to = e.do && this._isSeat(e) ? this.footOf(e.p) : e.p;
-    if (this.distTo(to) < e.near + 0.35 && Math.abs(this.pos.y - to.y) < 1.2) {
+    // if the player is standing on the spot, a polite distance from them will do
+    const P = this.G.player;
+    const near = P.active && !e.do && !this.fly && Math.hypot(P.pos.x - to.x, P.pos.z - to.z) < 1.1 ? 1.35 : e.near;
+    if (this.distTo(to) < near + 0.35 && Math.abs(this.pos.y - to.y) < 1.2) {
       if (e.p.yaw !== undefined) this.turnTo(e.p.yaw);
-      if (e.lead && !this._together(e)) return;
+      if (!this._there(e) || (e.lead && !this._together(e))) return;
       return this._finish(true);
     }
     if ((e.retry -= dt) > 0) return;
     e.retry = 0.7;
-    if (this.walkTo(to, e)) {
+    if (this.walkTo(to, near === e.near ? e : { ...e, near })) {
       if (!e.limit) e.limit = e.t + (this._length() / (e.run ? this.run : this.walk)) * 1.6 + 5;
     } else if (++e.fails > 5 && (unseen(this.G, this.pos) || e.fails > 16)) this._put(e);
+  }
+  /** (Fipple also has a height to reach.) */
+  _there() {
+    return true;
   }
   _isSeat(e) {
     return ['sit', 'sleep', 'lean'].includes(e.do) || (e.do === 'type' && this.seatAt(e.p) > 0);
@@ -435,6 +447,7 @@ export class NPC extends Actor {
     if (!e) return;
     this.errand = null;
     this.stop();
+    if (e.lead) this.slow = 1;
     if (ok) {
       this.place = { ...e.p, yaw: e.p.yaw ?? this.wantYaw };
       this.chore = e.do || 'idle';
@@ -454,6 +467,8 @@ export class NPC extends Actor {
       l.waved = rnd(0.6, 1.4);
       this.stop();
     } else if (l.holding && (d < l.back || !ahead)) l.holding = false;
+    // no use leading from behind
+    this.slow = !e.run && d < 4 && P.speed > this.walk ? Math.min(2.6, (P.speed * 1.12) / this.walk) : 1;
     if (!l.holding) return false;
     e.t -= dt; // waiting does not count
     this.turnTo(P.pos);

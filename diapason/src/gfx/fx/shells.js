@@ -27,16 +27,18 @@ void main() {
   float k = vHow.x, dark = vHow.y;
   vec3 n = normalize( vN );
   float f = 1.0 - abs( dot( n, normalize( vV ) ) );
-  float rim = pow( f, 5.0 ), veil = pow( f, 1.6 ) * 0.10;
+  // it lets go just before the outline, so nobody can count the corners of the ball
+  float edge = smoothstep( 0.0, 0.15, 1.0 - f );
+  float rim = pow( f, 5.0 ) * edge, veil = pow( f, 1.6 ) * 0.10 * edge;
   float a = atan( n.z, n.x );
   float figure = cos( 6.0 * a ) * n.y * 2.2 * ( 1.0 - n.y * n.y ) + 0.6 * cos( n.y * 9.0 );
   float ln = smoothstep( 0.10, 0.0, abs( figure ) ) * ( 0.10 + f * 0.35 );
   float left = ( 1.0 - k ) * ( 1.0 - k );
   float body = ( rim * 1.5 + veil + ln * ( 1.0 - smoothstep( 0.0, 0.6, k ) ) ) * left * vCol.a;
   // a wave of silence darkens what it passes instead: nearly black at first, and thickest where you look through most of it
-  float shade = dark * ( 0.6 + 0.4 * sqrt( 1.0 - f ) ) * ( 1.0 - k * k ) * ( 1.0 - k * 0.6 ) * vCol.a;
+  float shade = dark * ( 0.6 + 0.4 * sqrt( 1.0 - f ) ) * ( 1.0 - k * k ) * ( 1.0 - k * 0.6 ) * vCol.a * edge;
   // squeezed air bends light: bright at the very edge, dark just inside it. One of the two shows against any wall.
-  float ink = pow( f, 2.2 ) * ( 1.0 - rim ) * 0.55 * left * vCol.a;
+  float ink = pow( f, 2.2 ) * ( 1.0 - rim ) * 0.55 * left * vCol.a * edge;
   vec3 c = vCol.rgb * mix( body, rim * left * vCol.a * 2.2, dark );
   gl_FragColor = vec4( c, clamp( max( body * 0.7 + ink, shade ), 0.0, 0.96 ) );
 }`;

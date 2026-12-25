@@ -367,6 +367,9 @@ function person(G, L) {
   let on = null;
   let since = 0;
   let hide = null;
+  const at = P.eye.clone();
+  let storm = 0; // it says "Get behind something"
+  G.events.on('boss', (e) => e.what === 'hush' && (storm = G.time + 1));
   bot.heard = heard;
   bot.foe = () => {
     let best = null;
@@ -397,13 +400,19 @@ function person(G, L) {
     const I = G.input;
     if (on && G.time - since < 0.32) I.press('fire', false, 'bot');
     const weak = P.shield <= 0 && P.hp < 72;
-    if (weak && !hide) hide = refuge(G, L);
+    if ((weak || G.time < storm) && !hide) hide = refuge(G, L);
+    storm = 0;
     if (hide && (P.shield >= P.maxShield * 0.9 || G.time > hide.till)) hide = null;
     if (hide) {
       this.walkTo(hide, dt, !on);
       I.press('sprint', !on, 'bot');
       if (Math.hypot(hide.x - P.pos.x, hide.z - P.pos.z) < 0.5) I.vmove.x = I.vmove.y = 0;
-    } else if (on) I.vmove.x = Math.sin(G.time * 1.15) > 0 ? 0.75 : -0.75;
+    } else if (on?.open && on.mark >= 0) {
+      this.walkTo(on.body.spot(at, `lung${on.mark}`, 0, 0, -9), dt, false); // round to the side that is still whole
+    } else if (on) {
+      I.vmove.x = Math.sin(G.time * 1.15) > 0 ? 0.75 : -0.75;
+      if (on.spec?.boss && on.distTo(P.pos) < 8) I.vmove.y = -1; // nobody stands still in front of that
+    }
   };
 }
 /** The nearest thing to get behind, from those who can see you now. */
@@ -420,37 +429,6 @@ function refuge(G, L) {
     best = c;
   }
   return best && { x: best.x, y: best.y, z: best.z, till: G.time + 8 };
-}
-
-// ---- the gun ------------------------------------------------------------------------------------------------
-/** While src/actors/weapons.js is a stand-in: a carbine that hurts about as much as the real one and has to be wound. */
-function standIn(G) {
-  const W = G.weapons;
-  if (W.ammo || W.standIn) return;
-  W.standIn = true;
-  const { update } = W;
-  const { shoot } = G.combat;
-  let mag = 30;
-  let wind = 0;
-  W.update = (dt) => {
-    wind -= dt;
-    if (wind > 0) return;
-    if (W.reloading) mag = 30;
-    W.reloading = false;
-    update.call(W, dt);
-  };
-  G.combat.shoot = function (o) {
-    if (o.team === 'player') {
-      o.dmg = 14;
-      o.spread = 0.036; // people miss more than the bot does
-      G.save.data.stats.shots++;
-      if (--mag <= 0) {
-        wind = 1.7;
-        W.reloading = true;
-      }
-    }
-    return shoot.call(this, o);
-  };
 }
 
 // ---- the fight -------------------------------------------------------------------------------------------------
@@ -525,7 +503,6 @@ export default {
           G.player.spawn(m);
         }
         S.give?.('carbine', Infinity);
-        standIn(G);
         trails.clear();
         S.alert('red');
         if (c.pilot === 'person') person(G, L);

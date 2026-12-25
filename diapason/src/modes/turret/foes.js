@@ -237,8 +237,8 @@ export class Moth extends Foe {
     this.phase = (i / n) * TAU;
     this.pace = 0.42 + T.rng() * 0.2;
     this.wide = 80 + T.rng() * 70;
-    this.scale = 2.15;
-    this.r = 8;
+    this.scale = 2.7;
+    this.r = 9.5;
     this.state = 'come';
     this.lag = i * 0.34;
     this.pos.copy(from).addScaledVector(flock.r, (T.rng() - 0.5) * 320).addScaledVector(UP, (T.rng() - 0.5) * 200);

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { I } from '../body/rig.js';
 import { TAU } from '../../core/util.js';
 import { blob, egg, smin, tress } from './hair.js';
+import { ease } from './shape.js';
 import { cape, facing, hang, neckRoll, turned } from './gear.js';
 import { belt, boots, button, fit, folds, hands, legs, patch, skirt, sleeves, strap, trunk } from './parts.js';
 
@@ -73,6 +74,24 @@ const hollow = (K, rig, W, r = 0.052) => {
   const at = (y, k) => ({ at: [0, y, -0.018], w: r * t * k, f: r * t * k, sub: 1 });
   K.hangOn(W.trunk, () => K.loft('felt', [at(J.neck[1] - 0.05 * t, 1.2), at(J.head[1] + 0.05 * t, 0.9)], { flat: true, tint: VOID, cols: K.n(9, 6), gloss: 1.3, weave: 0 }));
 };
+/** The lower half of a hood: hangs from the head and lies on the shoulders. */
+function cowl(K, rig) {
+  const { J, t } = rig;
+  const top = J.head[1] + 0.075 * t;
+  const low = J.neck[1] + 0.005 * t;
+  const weigh = (x, y, z, out) => {
+    const k = ease(low - 0.02 * t, top - 0.02 * t, y);
+    const h = k > 0.5;
+    out[0] = h ? I.head : I.chest;
+    out[1] = h ? (k - 0.5) * 2 : 1 - k * 2;
+    out[2] = I.neck;
+    out[3] = 1 - out[1];
+  };
+  const at = (y, w, f, z) => ({ at: [0, y, z], w: w * t, f: f * t, k: f * 1.05 * t, sub: 2 });
+  const keys = [at(top, 0.066, 0.066, -0.008), at((top + low) / 2, 0.07, 0.068, -0.018), at(low, 0.098, 0.088, -0.022), at(low - 0.07 * t, 0.168, 0.128, -0.022)];
+  const fold = (a, q) => (0.002 + 0.0065 * ease(0.6, 3, q)) * t * (Math.sin(a * 6 + q) + 0.6 * Math.sin(a * 9 - q * 2));
+  K.hangOn(weigh, () => K.loft('felt', keys, { flat: true, tint: '@felt', cols: K.n(22, 13), push: fold, lip: [0.008, 0], paint: (a, q) => 0.86 + (fold(a, q) / t) * 16 }));
+}
 /** Rings of padding with tight stitching between them. */
 const quilt = (n, deep, seed = 0) => ({
   push: (a, q) => deep * (Math.abs(Math.sin(q * n + 0.5)) ** 0.55 - 0.55) + folds(a, 5, seed) * deep * 0.45,
@@ -83,12 +102,13 @@ const quilt = (n, deep, seed = 0) => ({
 export function hush() {
   return {
     empty: true,
-    rig: { tall: 1.04, leg: 0.95, arm: 1.1, shoulder: 1.1, hip: 1.14, hand: 1.36, head: 1.12, neck: 1.25 },
+    rig: { tall: 1.04, leg: 0.95, arm: 1.1, shoulder: 1.1, hip: 1.14, hand: 1.36, head: 1.2, neck: 0.8 },
     paints: PAINTS,
     bulk: 1.15,
     limbs: 1.2,
     step: 'step_felt',
     manner: { stoop: 0.08, sway: 1.3, width: 1.1, toes: -0.1, elbows: 0.3, bounce: 0.55, tempo: 0.92, arms: 0.55, shrug: 0.16, chin: 0.1, tilt: 0.09, still: 0.5 },
+    thrift: 0,
     build(K, rig, W) {
       const t = rig.t;
       const Q = quilt(3.1, 0.013, 2);
@@ -99,7 +119,7 @@ export function hush() {
       sleeves(K, rig, W, { mat: 'felt', tint: '@felt', ease: 0.034, puff: 0.35, wrinkle: 2.2, push: (a, s) => P.push(a, s * 1.35), paint: (a, q) => 0.72 + 0.28 * Math.abs(Math.sin(q * 2.9)) ** 0.5, cuff: { mat: 'felt', tint: '@dark', h: 0.045, off: 0.004, flare: 1.05 } });
       hands(K, rig, W, { mat: 'felt', tint: '@mitt', mitt: true, fat: 1.45 });
       hollow(K, rig, W);
-      neckRoll(K, rig, W, { mat: 'felt', tint: '@dark', r: 0.098, fat: 0.038, sag: 0.03, lump: 0.1, y: -0.03, cols: K.n(18, 11) });
+      neckRoll(K, rig, W, { mat: 'felt', tint: '@dark', r: 0.096, fat: 0.043, sag: 0.03, lump: 0.1, y: -0.012, cols: K.n(18, 11) });
       // front seam, corks to hold it, and the seal nobody is meant to break
       strap(K, W.trunk, B, [[0.05, 0.4], [0.02, 2.2], [-0.03, 4.4], [0, 7.2]], 0.02, 'felt', '@dark', { off: 0.001, thick: 0.006, sub: 4 });
       for (const s of [-1, 1]) tacking(K, W.trunk, B, [[0.05 + s * 0.13, 0.6], [0.02 + s * 0.12, 2.2], [-0.03 + s * 0.12, 4.4], [s * 0.14, 6.6]]);
@@ -167,7 +187,7 @@ function hushHead(K) {
 export function stopper() {
   return {
     empty: true,
-    rig: { tall: 1.16, leg: 1.2, arm: 1.2, shoulder: 0.86, hip: 0.84, hand: 1.22, head: 1.0, neck: 1.7, chest: 1.04 },
+    rig: { tall: 1.16, leg: 1.2, arm: 1.2, shoulder: 0.86, hip: 0.84, hand: 1.22, head: 1.08, neck: 1.35, chest: 1.04 },
     paints: { ...PAINTS, '@felt': 0x3f4270, '@dark': 0x252640, '@mitt': 0x4d4e7d },
     bulk: 0.95,
     limbs: 0.9,
@@ -180,13 +200,12 @@ export function stopper() {
       const y = rig.J.spine[1];
       // a coat like a closed umbrella
       skirt(K, rig, W, { ...fit(B, y, 0.004), hem: 0.36 * t, wHem: 0.19 * t, fHem: 0.17 * t, kHem: 0.2 * t, mat: 'felt', tint: '@felt', lining: '@dark', gap: 0.05, fold: 0.026, n: 7, bell: 0.55 });
-      legs(K, rig, W, { mat: 'felt', tint: '@dark', ease: 0.012, r: 0.84, from: 0.8, wrinkle: 2 });
+      legs(K, rig, W, { mat: 'felt', tint: '@dark', ease: 0.012, r: 0.84, wrinkle: 2 });
       boots(K, rig, W, { mat: 'felt', tint: '@dark', sole: CORK, size: 1.12, fat: 0.95, heel: 0.01 });
       sleeves(K, rig, W, { mat: 'felt', tint: '@felt', ease: 0.018, r: 0.86, wrinkle: 2.4, cuff: { mat: 'felt', tint: '@dark', h: 0.12, off: 0.004, flare: 1.18 } });
       hands(K, rig, W, { mat: 'felt', tint: '@mitt', fat: 1.15 });
-      hollow(K, rig, W, 0.042);
-      neckRoll(K, rig, W, { mat: 'felt', tint: '@dark', r: 0.078, fat: 0.032, sag: 0.02, lump: 0.24, y: 0.0, seed: 4 });
-      neckRoll(K, rig, W, { mat: 'felt', tint: '@pale', r: 0.084, fat: 0.028, sag: 0.04, lump: 0.2, y: -0.045, seed: 1 });
+      cowl(K, rig);
+      neckRoll(K, rig, W, { mat: 'felt', tint: '@pale', r: 0.112, fat: 0.028, sag: 0.045, lump: 0.22, y: -0.03, seed: 1 });
       belt(K, W.trunk, B, B.tAt(y) + 0.1, 0.03, 'cloth', '@thread', { off: 0.008 });
       // corks on a cord across the chest, spare ones
       const cord = strap(K, W.trunk, B, [[-0.95, 5.2], [-0.5, 4.2], [0.05, 3.1], [0.7, 2.0], [1.3, 1.4]], 0.02, 'cloth', '@dark', { off: 0.008 });
@@ -250,7 +269,7 @@ export function muffler() {
       tier(y - 0.03 * t, 0.2, 0.37, '@quilt2', 0);
       tier(y + 0.03 * t, 0.46, 0.355, '@felt', 1);
       cape(K, rig, W, { mat: 'felt', arc: [-Math.PI, Math.PI], hem: rig.J.spine[1] + 0.1 * t, over: 0.27, tint: '@quilt', lining: '@dark', cols: K.n(24, 14), n: 7, fold: 0.024, weights: W.shawl, y: 0.01, flare: 0.07 });
-      legs(K, rig, W, { mat: 'felt', tint: '@dark', ease: 0.05, r: 1.3, from: 0.55, wrinkle: 2 });
+      legs(K, rig, W, { mat: 'felt', tint: '@dark', ease: 0.05, r: 1.3, wrinkle: 2 });
       boots(K, rig, W, { mat: 'felt', tint: '@dark', sole: CORK, size: 1.32, fat: 1.5, heel: 0.014 });
       sleeves(K, rig, W, { mat: 'felt', tint: '@felt', ease: 0.05, r: 1.35, wrinkle: 3, push: (a, s) => quilt(26, 0.012).push(a, s), cuff: { mat: 'felt', tint: '@quilt2', h: 0.09, off: 0.008, flare: 1.1 } });
       hands(K, rig, W, { mat: 'felt', tint: '@mitt', mitt: true, fat: 1.5 });

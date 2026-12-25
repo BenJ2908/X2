@@ -186,8 +186,11 @@ export function rib(g, s, w, out, district, rng, line = along) {
 
 const districtOf = (side, z) => (side < 0 ? 0 : DISTRICTS / 2) + Math.min(DISTRICTS / 2 - 1, Math.floor((-z / LEN) * (DISTRICTS / 2)));
 
-/** Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs. */
-export function hullGeometry(q = 1, outside = true, bare = null) {
+/**
+ * Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs.
+ * near: 1 when only the right-hand tine's back can be seen, so the other one goes without its keywork.
+ */
+export function hullGeometry(q = 1, { outside = true, bare = null, near = 0 } = {}) {
   const g = new Geo();
   const rng = makeRng('hull');
   const order = ['fine', 'terraces', 'case', 'broad', 'case', 'terraces', 'fine', 'case', 'terraces', 'broad'];
@@ -211,7 +214,8 @@ export function hullGeometry(q = 1, outside = true, bare = null) {
       const t = 1 - (0.5 * i) / RIBS.length;
       rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng);
       if (kind === 'case') pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 14 ? 1 : 0);
-      if (outside && i && i < 20 && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 10 ? 1 : 0);
+      if (outside && i && i < 20 && side >= near && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng,
+        q && i < 10 ? 1 : 0);
     }
   }
   // the bend: swells outward like the shoulder of a real fork
@@ -224,19 +228,18 @@ export function hullGeometry(q = 1, outside = true, bare = null) {
     sweep(g, secs.fine, a, b, 3, d, rng, round);
     bay('fine', a, b, d, 0, 0);
   }
-  tips(g, rng, secs.fine);
+  tips(g, rng);
   handle(g, rng, q);
   return { g, bays };
 }
 
-function tips(g, rng, sec) {
+function tips(g, rng) {
   for (const side of [-1, 1]) {
     const s = side < 0 ? 0 : PATH_LEN;
     const out = side < 0 ? -1 : 1; // which way along the path is off the end
     const f = new Geo();
     const d = side < 0 ? 7 : 15;
     const cap = (k, l0, l1, kind, capKind) => {
-      const o = sec.filter((_, i) => i % 1 === 0).map((p) => [p[0] * k, p[1] * k]);
       // simplified outline: the four corners rounded, following the hull curve
       const r = [];
       r.push([-H * k, -H * k + 1.4], [-H * k + 1.4, -H * k]);
@@ -246,7 +249,6 @@ function tips(g, rng, sec) {
         r.push([bulge(y) * k, y * k]);
       }
       r.push([H * k - 1.4, H * k], [-H * k + 1.4, H * k], [-H * k, H * k - 1.4]);
-      void o;
       f.paint(kind, d, rng(), 900);
       f.prism(r, Math.min(l0, l1) * 1, Math.max(l0, l1) * 1, { capKind });
     };
@@ -299,7 +301,6 @@ function handle(g, rng, q) {
 
 /** Lamps along every edge that needs one, so the lines run true to the vanishing point. */
 function hangLamps(lamps, q) {
-  const rng = makeRng('lamps');
   const step = q ? 0.9 : 1.5;
   for (const side of [-1, 1]) {
     for (let z = -1; z > -LEN; z -= step * (1 + (-z / LEN) * 1.5)) {
@@ -315,7 +316,8 @@ function hangLamps(lamps, q) {
         lamps.add([side * (HALF_GAP - 1.5 * t - 0.6), y, z], LAMP.RED, 14, 0.13, { blink: 0.42, phase: (i * 0.09) % 1, district: d });
         lamps.add([side * (MID + H + 1.6), y * 0.9, z], LAMP.RED, 10, 0.12, { blink: 0.42, phase: (i * 0.09) % 1, district: d });
       }
-      for (let k = -4; k <= 4; k++) if (k) lamps.add([side * (HALF_GAP - 1.5 * t - 0.1), k * 2.3 + Math.sign(k) * 1.4, z + 1.4 * t], LAMP.CREAM, 5, 0.075, { district: d });
+      for (let k = -4; k <= 4; k++) if (k) lamps.add([side * (HALF_GAP - 1.5 * t - 0.1), k * 2.3 + Math.sign(k) * 1.4, z + 1.4 * t], LAMP.CREAM,
+        5, 0.075, { district: d });
     });
     // the tips: a steady crown of white and one slow gold beacon
     const d = districtOf(side, -LEN + 1);
@@ -325,7 +327,6 @@ function hangLamps(lamps, q) {
     }
     lamps.add([side * MID, 0, -LEN - 10], LAMP.WHITE, 40, 0.5, { sweep: 0.13, phase: 0, district: d });
   }
-  void rng;
 }
 
 /** Trams on wires, wall to wall. */
@@ -355,7 +356,7 @@ export function makeStation(G, u, o = {}) {
   const q = o.detail ?? G.engine.tier.detail;
   const group = new THREE.Group();
   const mat = cityMaterial(u);
-  const { g, bays } = hullGeometry(q, o.outside !== false, o.bare);
+  const { g, bays } = hullGeometry(q, { outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1 });
   const add = (geo, name) => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
@@ -364,8 +365,10 @@ export function makeStation(G, u, o = {}) {
     return m;
   };
   const hull = add(g.build(), 'hull');
-  const blocks = makeBlocks(bays, cityMaterial(u, { blocks: true }), q);
-  group.add(blocks);
+  // o.houses: -1 when only the far wall of the Gap can be seen from here, 0 when neither can
+  const homes = o.houses === undefined ? bays : bays.filter((b) => o.houses && b.side === o.houses);
+  const blocks = homes.length ? makeBlocks(homes, cityMaterial(u, { blocks: true }), q) : null;
+  if (blocks) group.add(blocks);
 
   // four couplers, standing where ribs already do
   const cg = new Geo();
@@ -405,13 +408,13 @@ export function makeStation(G, u, o = {}) {
       lamps.add([0, s * 16.2, z], LAMP.RED, 22, 0.2, { blink: 0.5, phase: z * 0.01 });
     }
   // whatever is close to the window this view looks out of
-  const solid = [hull, blocks, couplers, ...hammers, ...brackets];
+  const solid = [hull, blocks, couplers, ...hammers, ...brackets].filter(Boolean);
   let ride = null;
   if (o.ride) {
     const path = softPath(o.ride);
     const line = tramline(path, lamps, wires, { q });
     add(line.g.build(), 'tramline');
-    ride = { at: path.at, hoops: line.hoops };
+    ride = { at: path.at, total: path.total, hoops: line.hoops };
   }
   if (o.roof) {
     const f = new Geo();
@@ -428,7 +431,8 @@ export function makeStation(G, u, o = {}) {
     const [x, y, z] = o.at;
     const f = o.forward;
     for (let i = 1; i < 16; i++)
-      for (const s of [-1, 1]) lamps.add([x + f[0] * i * 0.9 - f[2] * s * 0.62, y - 0.32, z + f[2] * i * 0.9 + f[0] * s * 0.62], i % 5 ? LAMP.AMBER : LAMP.MINT, 9, 0.02, { blink: 0.55, phase: 1 - i * 0.055 });
+      for (const s of [-1, 1]) lamps.add([x + f[0] * i * 0.9 - f[2] * s * 0.62, y - 0.32, z + f[2] * i * 0.9 + f[0] * s * 0.62],
+        i % 5 ? LAMP.AMBER : LAMP.MINT, 9, 0.02, { blink: 0.55, phase: 1 - i * 0.055 });
   }
   const shining = [lamps.build(u), wires.build(u)];
   group.add(...shining);
@@ -440,10 +444,12 @@ export function makeStation(G, u, o = {}) {
       const [plain, inst] = [cityMaterial(own, { ghost: true }), cityMaterial(own, { ghost: true, blocks: true })];
       const g = new THREE.Group();
       for (const m of [hull, couplers]) g.add(new THREE.Mesh(m.geometry, plain));
-      const b = new THREE.InstancedMesh(blocks.geometry, inst, 1);
-      b.instanceMatrix = blocks.instanceMatrix;
-      b.count = blocks.count;
-      g.add(b);
+      if (blocks) {
+        const b = new THREE.InstancedMesh(blocks.geometry, inst, 1);
+        b.instanceMatrix = blocks.instanceMatrix;
+        b.count = blocks.count;
+        g.add(b);
+      }
       g.traverse((m) => (m.frustumCulled = false));
       g.userData.swing = own.uSwing;
       g.material = { dispose: () => [plain, inst].forEach((m) => m.dispose()) };

@@ -67,7 +67,7 @@ export function shell(K, F, o) {
   K.hangOn(o.bone ?? I.head, () =>
     K.grid(o.mat || 'cloth', P, {
       wrap: !open,
-      tint: o.tint || '@hair',
+      tint: o.tint === undefined ? '@hair' : o.tint,
       flip: true,
       gloss: o.gloss ?? 0.7,
       weave: o.weave ?? 0,
@@ -140,7 +140,7 @@ export function blob(K, o) {
     K.grid(o.mat || 'cloth', P, {
       wrap: true,
       flip: true,
-      tint: o.tint || '@hair',
+      tint: o.tint === undefined ? '@hair' : o.tint,
       gloss: o.gloss ?? 0.75,
       weave: o.weave ?? 0,
       normal: (r, i, p) => slope(f, p, 0.25),
@@ -156,7 +156,7 @@ export function tress(K, pts, o = {}) {
   const go = () =>
     K.loft(o.mat || 'cloth', keys, {
       cols: o.cols ?? K.n(7, 5),
-      tint: o.tint || '@hair',
+      tint: o.tint === undefined ? '@hair' : o.tint,
       gloss: o.gloss ?? 0.7,
       weave: o.weave ?? 0,
       caps: o.caps ?? [true, true],
@@ -201,7 +201,7 @@ export function whiskers(K, F, o) {
   }
   K.hangOn(o.bone ?? I.head, () =>
     K.grid(o.mat || 'cloth', P, {
-      tint: o.tint || '@hair',
+      tint: o.tint === undefined ? '@hair' : o.tint,
       flip: true,
       gloss: 0.75,
       weave: 0,

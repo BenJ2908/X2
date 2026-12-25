@@ -1,7 +1,7 @@
 // Joinery shared by the working decks: straight sections, struts, rivets, girders, columns, stains and painted lanes.
 // Everything takes (b, …) and works in the current frame. Functions marked "both" also accept a ModelBuilder.
 import * as THREE from 'three';
-import { ModelBuilder } from '../../builder.js';
+import { ModelBuilder, PALETTE } from '../../builder.js';
 import { SIGN_STYLES, FONTS } from '../../signs.js';
 import { RECIPES } from '../../texgen.js';
 import { makeRng, smooth, TAU } from '../../../core/util.js';
@@ -65,6 +65,13 @@ export const isModel = (b) => b instanceof ModelBuilder;
 const SWAP = { panel: 'enamel', tread: 'steel', strand: 'steel', corrugated: 'enamel', foam: 'felt', tile: 'enamel', brick: 'enamel', mosaic: 'enamel', grate: 'steel' };
 /** Material name that this builder can take: moving things have a shorter list. */
 export const mat = (b, m) => (isModel(b) ? SWAP[m] || m : m);
+/** A tint that looks the same on moving things as on the walls: static surfaces carry a texture that darkens them, models do not. */
+export const tone = (b, tint, k = 0.62) => {
+  if (!isModel(b)) return tint;
+  const c = typeof tint === 'number' ? tint : (PALETTE[tint] ?? 0x808080);
+  const f = (v) => Math.round((((v / 255) ** 2.2 * k) ** (1 / 2.2)) * 255);
+  return (f(c >> 16) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
+};
 
 /** Flat list of numbers to [[x, y], …]. Keeps long profiles on one line. */
 export const pairs = (a) => {
@@ -246,6 +253,24 @@ export const arc = (x, y, r, a, c, n, z = 0) =>
     return [x + Math.cos(t) * r, y + Math.sin(t) * r, z];
   });
 
+/** Typed card: every line fits, first line a little heavier. For notices, labels and jokes of more than one line. */
+SIGN_STYLES.note = (g, w, h, t, o) => {
+  g.fillStyle = o.bg || '#ece3cb';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(60,45,30,.35)';
+  g.lineWidth = Math.max(1, h * 0.012);
+  g.strokeRect(h * 0.03, h * 0.03, w - h * 0.06, h - h * 0.06);
+  const lines = String(t).split('\n');
+  const font = (px) => `600 ${px}px ${FONTS.ui}`;
+  g.font = font(100);
+  const wide = Math.max(...lines.map((l) => g.measureText(l).width));
+  const px = Math.min((h * 0.84) / (lines.length * 1.22), (w * 0.86 * 100) / wide);
+  g.fillStyle = o.fg || '#26211b';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = font(px);
+  lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.22));
+};
 /** Both. Soft body through elliptical rings [[y, rx, rz, cx, cz], …] from bottom to top: coats, sacks, cushions. o: seg (8), tint, gloss, at */
 export function loft(b, m, rings, o = {}) {
   const n = o.seg || 8;
@@ -740,8 +765,8 @@ export const slab = (b, m, x0, x1, z0, z1, y, o = {}) =>
     ],
     ...o,
   });
-/** Floor with rectangular holes [[x0, z0, x1, z1], …]; also adds the colliders unless solid:false. */
-export function floorWithHoles(b, m, r, holes, y, o = {}) {
+/** What is left of rectangle [x0, z0, x1, z1] once the holes are cut out of it: a list of rectangles. */
+export function cutRects(r, holes = []) {
   let list = [r];
   for (const h of holes) {
     const next = [];
@@ -761,8 +786,12 @@ export function floorWithHoles(b, m, r, holes, y, o = {}) {
     }
     list = next;
   }
+  return list.filter((q) => q[2] - q[0] >= 0.01 && q[3] - q[1] >= 0.01);
+}
+/** Floor with rectangular holes [[x0, z0, x1, z1], …]; also adds the colliders unless solid:false. */
+export function floorWithHoles(b, m, r, holes, y, o = {}) {
+  const list = cutRects(r, holes);
   for (const q of list) {
-    if (q[2] - q[0] < 0.01 || q[3] - q[1] < 0.01) continue;
     slab(b, m, q[0], q[2], q[1], q[3], y, o);
     if (o.solid !== false) b.wall({ at: [(q[0] + q[2]) / 2, y - 0.4, (q[1] + q[3]) / 2], size: [q[2] - q[0], 0.4, q[3] - q[1]], surf: o.surf || 'metal' });
   }

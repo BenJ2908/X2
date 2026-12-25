@@ -144,17 +144,18 @@ export class Fx {
     s.w = (Math.random() - 0.5) * 1.2;
     s.k = o.k ?? 0.6;
     s.seed = Math.random();
+    s.hot = o.hot ?? 0; // how brightly it begins
     [s.r, s.g, s.b] = o.c || SMOKE;
     return s;
   }
   /** Something large goes. size: metres. */
   boom(p, size, v = ZERO) {
-    this.flash(p, size * 2.6, [9, 5.4, 2.6], 0.22);
-    this.flash(p, size * 1.4, [16, 12, 8], 0.12);
+    this.flash(p, size * 2.1, [2.6, 1.3, 0.5], 0.26);
+    this.flash(p, size * 0.8, [7, 4.6, 2.4], 0.14);
     this.burst(p, null, Math.round(12 + size * 0.7), { speed: size * 3.2, size: 0.5 + size * 0.012, life: 0.9, tail: 0.05, fall: 26, with: v });
-    for (let i = 0; i < 6 + size * 0.12; i++) {
+    for (let i = 0; i < 7 + size * 0.14; i++) {
       T.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(size * 0.9);
-      this.puff(B.copy(p).add(T), T.multiplyScalar(0.8).add(v), { size: size * 0.34, grow: size * 0.5, life: 1.5, k: 0.75, c: i % 3 ? SMOKE : EMBER });
+      this.puff(B.copy(p).add(T), T.multiplyScalar(0.9).add(v), { size: size * 0.32, grow: size * 0.55, life: 1.7, k: 0.8, hot: 2.4 + Math.random() * 3 });
     }
   }
   update(dt) {
@@ -218,7 +219,8 @@ export class Fx {
       if (!s.on) continue;
       const f = s.t / s.life;
       aP.setXYZW(j, s.p.x, s.p.y, s.p.z, s.size);
-      aC.setXYZW(j, s.r, s.g, s.b, s.k * Math.min(1, f * 12) * (1 - f) * (1 - f * 0.3));
+      const h = s.hot ? s.hot * Math.max(0, 1 - f * 2.6) ** 2 : 0;
+      aC.setXYZW(j, s.r + h, s.g + h * 0.46, s.b + h * 0.14, s.k * Math.min(1, f * 14) * (1 - f) * (1 - f * 0.3));
       aD.setXYZW(j, s.a, s.seed, 0, 1);
       j++;
     }
@@ -243,6 +245,5 @@ export class Fx {
 }
 const HOT = [7, 3.6, 1.2];
 const SMOKE = [0.5, 0.36, 0.28];
-const EMBER = [2.2, 0.9, 0.35];
 const ZERO = new THREE.Vector3();
 const B = new THREE.Vector3();

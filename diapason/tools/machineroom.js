@@ -32,23 +32,59 @@ class Sitter {
   }
 }
 
+/** Who is in the crew room, and what they are up to. */
+function shift(S) {
+  const all = {};
+  const put = (who, at, o) => (all[who] = S.npc(who, at, o));
+  put('dunnock', 'desk', {
+    do: 'type',
+    talk: [
+      [
+        ['dunnock', 'You are standing in my light.'],
+        ['forty', 'Sorry.'],
+        ['dunnock', 'It is not much of a light. Stay if you like.'],
+      ],
+      ['Still here, are you?'],
+    ],
+  });
+  put('pell', 'bench', { do: 'sit', held: 'mug', chat: ['Tea is in the pot, love.'] });
+  put('obuya', 'wall', { do: 'lean' });
+  put('mabbutt', 'floor', { do: 'sweep' });
+  put('binns', 'stores', { do: 'carry', route: ['stores', { at: 'shelf', wait: 3 }], look: 'rigger' });
+  put('bao', 'bunk', { do: 'sleep', alert: 'stay' });
+  put('fitter', 'panel', { do: 'work', look: 'tuner', name: 'Fitter', height: 1.05 });
+  put('lookout', 'post', { do: 'watch', look: 'gunner', name: 'Lookout', held: 'lamp' });
+  put('cook', 'corner', { do: 'drink', look: 'cook', name: 'Cook' });
+  put('clerk', 'round', { look: 'clerk', name: 'Clerk', wander: 5, held: 'clipboard' });
+  put('fipple', 'nook', { do: 'idle' });
+  return all;
+}
+const must = (ok, what) => {
+  if (!ok) throw new Error(`MACHINE ROOM: ${what}`);
+};
+const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
 export default {
   id: 'machineroom',
   title: 'Machine room',
   seed: 7,
   start: 'start',
   ambient: [0.03, 0.028, 0.026],
+  enemies: ['hush', 'tick', 'metronome', 'rest', 'grand', 'damper'],
+  crew: ['fipple'],
   build(b, L) {
     const p = new Plan(b, L);
     p.room('hall', { x: [-15, 15], z: [-46, 0], h: 9, style: 'great', ceil: 'vault', rise: 3 });
-    p.room('crew', { x: [-6, 6], z: [0.7, 20], h: 3.4, style: 'service' });
+    p.room('crew', { x: [-6, 6], z: [0.4, 20], h: 3.4, style: 'service' });
     p.link('hall', 'crew', { w: 2.4, h: 2.6, door: { type: 'louvre' } });
     p.build();
     b.inCell('crew', () => {
       bench(b, { at: [-5.2, 0, 8], ry: Math.PI / 2 });
+      bench(b, { at: [-5.2, 0, 13], ry: Math.PI / 2 });
       desk(b, { at: [4.9, 0, 12], ry: -Math.PI / 2, w: 2 });
+      desk(b, { at: [4.9, 0, 5], ry: -Math.PI / 2, w: 1.6 });
       chair(b, { at: [4.0, 0, 12], ry: Math.PI / 2 });
-      crate(b, { at: [-4.6, 0, 16], label: 'ROSIN' });
+      crate(b, { at: [-4.6, 0, 17], label: 'ROSIN' });
     });
     b.inCell('hall', () => {
       for (const [x, z] of [
@@ -61,11 +97,103 @@ export default {
       ])
         crate(b, { at: [x, 0, z], size: [1.5, 1.15, 1], label: 'FELT' });
     });
+    const right = -Math.PI / 2;
     L.mark('start', 0, 0, 18, 0);
-    L.mark('bench', -5.0, 0, 8, -Math.PI / 2);
-    L.mark('desk', 4.0, 0, 12, -Math.PI / 2);
+    L.mark('bench', -5.0, 0, 8, right);
+    L.mark('bunk', -5.0, 0, 13, right);
+    L.mark('desk', 4.0, 0, 12, right);
+    L.mark('panel', 4.15, 0, 5, right);
+    L.mark('wall', 5.62, 0, 8.4, Math.PI / 2);
+    L.mark('floor', -1.5, 0, 6, 1);
+    L.mark('stores', -4.4, 0, 3, Math.PI / 2);
+    L.mark('shelf', 3.6, 0, 2.6, right);
+    L.mark('post', -4.2, 0, -2, 0);
+    L.mark('corner', 3.2, 0, 17.4, 0.9);
+    L.mark('round', 0.6, 0, 9.5, 0);
+    L.mark('nook', -1.2, 0, 16.4, 2.6);
+    L.mark('middle', 0, 0, -8, 0);
+    L.mark('line', -2, 0, -9, 0);
+    L.mark('far', 0, 0, -40, Math.PI);
+    L.mark('ledge', 3, 3.1, -22, 0);
+    for (const [i, x] of [-9, 0, 8, -4, 5].entries()) L.mark(`foe${i}`, x, 0, -38 - (i % 2) * 3, Math.PI);
   },
-  beats: [],
+  async setup(S, L) {
+    L.crew = shift(S);
+  },
+  beats: [
+    {
+      id: 'work',
+      at: 'start',
+      async run(S, L) {
+        const { fipple, dunnock, mabbutt } = L.crew;
+        fipple.follow(true);
+        await S.wait(3);
+        await S.reach('round', { text: 'Walk through the room' });
+        dunnock._converse(); // what the prompt does
+        await S.wait(1);
+        must(dunnock.chatting, 'Dunnock is not listening');
+        await S.until(() => !dunnock.chatting);
+        must(dunnock.fixed, 'Dunnock got up');
+        const there = await mabbutt.goToMark('corner', { run: true });
+        must(there && near(mabbutt.pos, L.marks.get('corner')) < 1.2, 'Mabbutt did not get there');
+        await fipple.sendTo({ x: 3, y: 2.4, z: 6 });
+        must(Math.abs(fipple.pos.y + fipple.lift - 2.4) < 0.3, 'Fipple is at the wrong height');
+      },
+      skip(S, L) {
+        L.crew.fipple.follow(true);
+      },
+    },
+    {
+      id: 'walk',
+      at: 'round',
+      async run(S, L) {
+        const { mabbutt, binns, obuya } = L.crew;
+        for (const n of [mabbutt, binns]) n.follow(true);
+        obuya.follow(true, { near: 3 });
+        await S.wait(0.5);
+        const led = L.crew.cook.lead('middle');
+        await S.reach('middle', { text: 'Bring them into the hall' });
+        must(await Promise.race([led, S.wait(20).then(() => false)]), 'the cook never got there');
+        await S.wait(3);
+        for (const n of [mabbutt, binns, obuya]) must(near(n.pos, S.G.player.pos) < 9, `${n.who} was left behind`);
+        obuya.follow(false);
+        const gone = L.crew.cook.leave('stores');
+        await S.wait(1);
+        must(await Promise.race([gone, S.wait(40).then(() => false)]), 'the cook never left');
+      },
+    },
+    {
+      id: 'fight',
+      at: 'middle',
+      async run(S, L) {
+        const { mabbutt, binns, fipple } = L.crew;
+        for (const [n, at] of [[mabbutt, 'line'], [binns, 'middle']]) {
+          if (!n.follower) n.warp(L.marks.get(at));
+          n.follow(true).fight(true);
+        }
+        if (near(fipple.pos, S.G.player.pos) > 9) fipple.warp(L.marks.get('line'));
+        S.alert('red');
+        S.spawn('a', ['foe0', 'foe1', 'foe2', 'foe3', 'foe4'].map((m) => ['hush', m, { alert: true }]));
+        await S.wait(6);
+        mabbutt.hurt({ dmg: 999, dir: { x: 0, y: 0, z: 1 }, kind: 'hush' });
+        must(mabbutt.down, 'Mabbutt did not fall');
+        await S.clear('a', { text: 'Hold the hall' });
+        S.alert('green');
+        await S.until(() => !mabbutt.down);
+        await S.wait(5);
+        must(!mabbutt.ghost && mabbutt.hp > 0, 'Mabbutt is not himself');
+        L.crew.dunnock.set('idle', { at: 'round' });
+        await S.wait(8);
+        must(near(L.crew.dunnock.pos, L.marks.get('round')) < 0.8, 'Dunnock did not come');
+        S.end();
+      },
+    },
+  ],
+  /** Everybody at work, nobody to fight. */
+  async tour(S, L) {
+    L.crew.fipple.follow(true);
+    await S.later;
+  },
 };
 
 /** Photo studio used from the lab page. */

@@ -11,10 +11,53 @@ import { makeRng } from '../core/util.js';
  */
 export const REVERBS = {
   room: { rt: 0.42, pre: 3, lp: 4200, dull: 0.5, early: 24, wet: -15 },
-  hall: { rt: 1.9, pre: 20, lp: 4600, dull: 0.36, early: 70, build: 0.03, wet: -12, notes: [[110, 2, 2.2], [220, 1.6, 2], [329.6, 1.2, 1.7]] }, // prettier-ignore
+  hall: {
+    rt: 1.9,
+    pre: 20,
+    lp: 4600,
+    dull: 0.36,
+    early: 70,
+    build: 0.03,
+    wet: -12,
+    notes: [
+      [110, 2, 2.2],
+      [220, 1.6, 2],
+      [329.6, 1.2, 1.7],
+    ],
+  },
   corridor: { rt: 0.85, pre: 5, lp: 4800, dull: 0.4, early: 34, flutter: [13.1, 0.5], wet: -13 },
-  hangar: { rt: 3.3, pre: 42, lp: 3000, dull: 0.3, early: 120, build: 0.09, slaps: [[94, 0.5], [171, 0.36], [262, 0.2]], wet: -11.5 }, // prettier-ignore
-  vast: { rt: 5.6, pre: 66, lp: 2300, dull: 0.3, early: 200, build: 0.24, slaps: [[210, 0.22], [430, 0.16]], wet: -11, notes: [[55, 2.4, 6], [110, 2, 5], [164.8, 1.2, 4]] }, // prettier-ignore
+  hangar: {
+    rt: 3.3,
+    pre: 42,
+    lp: 3000,
+    dull: 0.3,
+    early: 120,
+    build: 0.09,
+    slaps: [
+      [94, 0.5],
+      [171, 0.36],
+      [262, 0.2],
+    ],
+    wet: -11.5,
+  },
+  vast: {
+    rt: 5.6,
+    pre: 66,
+    lp: 2300,
+    dull: 0.3,
+    early: 200,
+    build: 0.24,
+    slaps: [
+      [210, 0.22],
+      [430, 0.16],
+    ],
+    wet: -11,
+    notes: [
+      [55, 2.4, 6],
+      [110, 2, 5],
+      [164.8, 1.2, 4],
+    ],
+  },
   booth: { rt: 0.16, pre: 1.5, lp: 3000, dull: 0.7, early: 12, wet: -15 },
   cabin: { rt: 0.26, pre: 2, lp: 3400, dull: 0.6, early: 16, wet: -14, notes: [[180, 2, 0.2], [310, 1.6, 0.15]] }, // prettier-ignore
   hull: { rt: 0.75, pre: 0, lp: 420, dull: 0.7, early: 30, wet: -9, notes: [[73.4, 4, 0.9], [116, 3.2, 0.7], [187, 2.6, 0.5]] }, // prettier-ignore

@@ -3,17 +3,19 @@
 // the poster stays up until then. If somebody starts a shift before that, whatever has been made is kept for the shift.
 import * as THREE from 'three';
 import { makeBackdrop } from '../gfx/backdrop.js';
-import { quickSky, refineSky } from '../gfx/backdrop/sky.js';
+import { quickSky, refineSky, skyEnv } from '../gfx/backdrop/sky.js';
 import { dustVolume } from '../gfx/backdrop/noise.js';
 import { makeShip } from '../gfx/ships.js';
+import { decalSheet } from '../gfx/ships/decals.js';
 import { smooth } from '../core/util.js';
 
 // where the lines of the picture meet: fractions of the window across and down, and how wide the lens is
 const WIDE = { x: 0.652, y: 0.24, f: 0.66 };
-const TALL = { x: 0.5, y: 0.17, f: 0.5 };
+const TALL = { x: 0.5, y: 0.25, f: 0.5 };
 const LAP = 260; // seconds for the camera to come round again
-const TRAM = { from: 0.13, to: 0.6, sec: 170 }; // shares of the line, and how long the whole of it takes
-const BOAT = { every: 67, first: 9, sec: 24 };
+const WIRE = { mid: 0.247, reach: 0.062 }; // the stretch of the tram line the camera keeps beside
+const TRAM = { every: 58, behind: 0.9 }; // seconds, and hundreds of metres
+const BOAT = { every: 71, first: 26, sec: 26 };
 
 export class TitleScene {
   constructor(G) {
@@ -22,7 +24,6 @@ export class TitleScene {
     this.was = { scene: e.scene, backdrop: e.backdrop };
     this.stage = new THREE.Scene();
     this.t = 0;
-    this.frame = 0;
     this.drawn = 0;
     this.ready = false;
     this.steps = this._build();
@@ -47,6 +48,10 @@ export class TitleScene {
     // the rest arrives while people are reading the menu
     for (let i = 0; i < 20; i++) yield;
     while (!refineSky(renderer, tier)) for (let i = 0; i < 5; i++) yield;
+    skyEnv(G);
+    yield;
+    decalSheet();
+    yield;
     const o = { outside: true, fine: false };
     this.tram = this._hang('tram', o);
     yield this._warm(this.tram.root, renderer, post);
@@ -73,7 +78,9 @@ export class TitleScene {
   }
 
   update(dt) {
-    if (this.steps && !this.waiting) {
+    // one piece for each picture, however many steps the game had to take to get there
+    if (this.steps && this.turn && !this.waiting) {
+      this.turn = false;
       const s = this.steps.next();
       if (s.done) this.steps = null;
       else if (s.value) {
@@ -92,7 +99,10 @@ export class TitleScene {
   _look() {
     const c = this.bd.camera;
     const a = this.G.settings.reduce ? 0 : (this.t / LAP) * Math.PI * 2;
-    c.position.set(4.6 * Math.sin(a), 6.9 + 1.1 * Math.sin(a * 2), -15.5 + 13.5 * Math.cos(a + 0.8));
+    this.s = WIRE.mid + WIRE.reach * Math.cos(a - 2.6); // sets out from near the poster's spot, forward
+    c.position.fromArray(this.bd.station.ride.at(this.s));
+    c.position.x -= 0.36 - 0.09 * Math.sin(a * 2);
+    c.position.y += 0.27 + 0.06 * Math.sin(a * 3);
     c.rotation.set(0.008 * Math.sin(a * 3), 0.022 * Math.sin(a * 2), 0);
     const { cssW: w, cssH: h } = this.G.engine;
     if (this.w === w && this.h === h) return;
@@ -110,24 +120,31 @@ export class TitleScene {
     const t = this.t - this.sail;
     const { tram, boat, bd, p, q } = this;
     const along = (s, out) => out.fromArray(bd.station.ride.at(s));
-    const s = TRAM.from + (t % ((TRAM.to - TRAM.from) * TRAM.sec)) / TRAM.sec;
+    const v = t % TRAM.every;
+    const total = bd.station.ride.total;
+    if (v < this.v || this.v === undefined) this.at = this.s - TRAM.behind / total; // sets off from just behind you
+    this.v = v;
+    // overtakes at a walking pace, whichever way the camera happens to be drifting, and never goes backwards
+    const drift = dt > 0 && this.wasS !== undefined ? ((this.s - this.wasS) * total) / dt : 0;
+    this.wasS = this.s;
+    this.at += (Math.max(0.2, drift + 0.13 + 0.013 * v) * dt) / total;
+    const s = this.at;
     tram.root.visible = true;
-    if (tram.root.visible) {
-      along(s, p);
-      along(s + 0.003, q);
-      tram.root.position.copy(p);
-      tram.root.lookAt(p.multiplyScalar(2).sub(q)); // lookAt turns +z that way, and a tram goes the other
-      tram.root.rotateZ(0.02 * Math.sin(this.t * 1.7));
-      tram.update(dt);
-    }
+    along(s, p);
+    along(s + 0.003, q);
+    tram.root.position.copy(p);
+    tram.root.lookAt(p.multiplyScalar(2).sub(q)); // lookAt turns +z that way, and a tram goes the other
+    tram.root.rotateZ(0.02 * Math.sin(this.t * 1.7));
+    tram.update(dt);
     const u = (t - BOAT.first) % BOAT.every;
     boat.root.visible = u > 0 && u < BOAT.sec;
     if (!boat.root.visible) this.start = null;
     else {
       const c = bd.camera.position;
       this.start ||= { x: c.x + 0.62, y: c.y - 0.24, z: c.z + 0.35 }; // comes past your right shoulder
+      this.start.z -= Math.max(0, drift) * dt;
       const at = (w, out) => {
-        const d = 0.62 * w + 0.1 * w * w;
+        const d = 0.17 * w + 0.035 * w * w;
         const { x, y, z } = this.start;
         return out.set(x - 0.5 * smooth(Math.min(1, w / 5)) + 0.05 * w * Math.sin(w * 0.9), y - 0.1 * w + 0.035 * w * Math.sin(w * 1.3), z - d);
       };
@@ -142,6 +159,7 @@ export class TitleScene {
   }
 
   draw() {
+    this.turn = true;
     if (!this.ready) return;
     const e = this.G.engine;
     // half the frames are enough for something this slow, and a phone would like the rest of them back

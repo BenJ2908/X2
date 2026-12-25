@@ -98,7 +98,7 @@ export const DEFS = {
     aimIn: 0.28,
     zoom: 14,
     reload: 1,
-    spread: { hip: 0.02, aim: 0.0002, bloom: 0, most: 0, move: 0.012, back: 4 },
+    spread: { hip: 0.012, aim: 0.0002, bloom: 0, most: 0, move: 0.012, back: 4 },
     kick: { z: 3.6, p: 1.9, y: 0.4, r: 1.5, cam: 1.25, side: 0.2, climb: 0.006 },
   },
   chorus: {

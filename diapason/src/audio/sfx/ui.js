@@ -74,7 +74,11 @@ export default {
     dur: 2,
     n: 1,
     make(p) {
-      [[0, 659.26], [0.11, 880], [0.24, 1318.5]].forEach(([t, f]) => p.hit(f, 'bell', { at: t, d: 1.2, soft: 0.0002, g: 0.26, jitter: 0.1 })); // prettier-ignore
+      [
+        [0, 659.26],
+        [0.11, 880],
+        [0.24, 1318.5],
+      ].forEach(([t, f]) => p.hit(f, 'bell', { at: t, d: 1.2, soft: 0.0002, g: 0.26, jitter: 0.1 }));
       for (const f of [220, 329.63, 440]) pipe(p, f, { at: 0.02, a: 0.04, hold: 0.45, d: 0.9, g: 0.11, chiff: 0.3 });
     },
   },
@@ -115,7 +119,11 @@ export default {
     dur: 0.5,
     n: 1,
     make(p) {
-      for (const [t, f] of [[0, 164.81], [0.13, 146.83]]) { // prettier-ignore
+      for (const [t, f] of [
+        [0, 164.81],
+        [0.13, 146.83],
+      ]) {
+        // prettier-ignore
         pipe(p, f, { at: t, type: 'reed', a: 0.006, hold: 0.04, d: 0.13, g: 0.4, chiff: 0.3, to: p.filter('lowpass', 1500) });
         p.hit(f * 2, 'wood', { at: t, d: 0.07, g: 0.6 });
       }
@@ -153,7 +161,11 @@ export default {
     n: 2,
     make(p) {
       const bus = p.drive(2.4, p.filter('lowpass', 900));
-      for (const [t, f, g] of [[0, 62, 1], [0.24, 74, 0.7]]) { // prettier-ignore
+      for (const [t, f, g] of [
+        [0, 62, 1],
+        [0.24, 74, 0.7],
+      ]) {
+        // prettier-ignore
         p.tone([f * 2.4, f], { at: t, a: 0.006, d: 0.16, glide: 0.05, g, to: bus });
         p.tone([f * 5, f * 3], { at: t, a: 0.004, d: 0.08, glide: 0.04, g: g * 0.34, to: bus });
         p.hit(f * 5.3, 'wood', { at: t, d: 0.07, soft: 0.0016, g: g * 1.5 }); // the part a laptop can play
@@ -173,7 +185,13 @@ export default {
     loop: true,
     make(p) {
       const bus = p.drive(2.4, p.filter('lowpass', 900));
-      for (const [t, f, g] of [[0.02, 62, 1], [0.27, 74, 0.7], [0.89, 62, 0.96], [1.14, 74, 0.66]]) { // prettier-ignore
+      for (const [t, f, g] of [
+        [0.02, 62, 1],
+        [0.27, 74, 0.7],
+        [0.89, 62, 0.96],
+        [1.14, 74, 0.66],
+      ]) {
+        // prettier-ignore
         p.tone([f * 2.4, f], { at: t, a: 0.006, d: 0.16, glide: 0.05, g, to: bus });
         p.tone([f * 5, f * 3], { at: t, a: 0.004, d: 0.08, glide: 0.04, g: g * 0.34, to: bus });
         p.hit(f * 5.3, 'wood', { at: t, d: 0.07, soft: 0.0016, g: g * 1.4 });
@@ -189,7 +207,12 @@ export default {
     dur: 1.6,
     n: 1,
     make(p) {
-      [[0, 220], [0.09, 329.63], [0.18, 440], [0.27, 659.26]].forEach(([t, f]) => pipe(p, f, { at: t, a: 0.05, hold: 0.3, d: 0.8, g: 0.2, chiff: 0.25, vib: [5, 8, 0.4] })); // prettier-ignore
+      [
+        [0, 220],
+        [0.09, 329.63],
+        [0.18, 440],
+        [0.27, 659.26],
+      ].forEach(([t, f]) => pipe(p, f, { at: t, a: 0.05, hold: 0.3, d: 0.8, g: 0.2, chiff: 0.25, vib: [5, 8, 0.4] }));
       p.noise({ color: 'pink', a: 0.2, d: 0.4, bp: [700, 1900], q: 1.4, g: 0.35 });
     },
   },
@@ -215,7 +238,14 @@ export default {
     make(p) {
       p.rattle(clicks(5, 0.052), [[1150, 1, 0.03], [2100, 0.7, 0.02]], { g: 0.4 }); // prettier-ignore
       clunk(p, { at: 0.3, f: 146.83, g: 0.9, d: 0.2, bright: 1 });
-      [[0.32, 220], [0.42, 293.66], [0.52, 440], [0.64, 659.26], [0.78, 880]].forEach(([t, f], i) => { // prettier-ignore
+      [
+        [0.32, 220],
+        [0.42, 293.66],
+        [0.52, 440],
+        [0.64, 659.26],
+        [0.78, 880],
+      ].forEach(([t, f], i) => {
+        // prettier-ignore
         pipe(p, f, { at: t, type: i % 2 ? 'flue' : 'reed', a: 0.012, hold: 0.34 - i * 0.04, d: 0.9, g: 0.17, chiff: 0.4 });
         p.hit(f * 2, 'bell', { at: t, d: 0.6, g: 0.07 });
       });
@@ -277,11 +307,26 @@ export default {
       all.connect(hall);
       p.tone([240, 92], { a: 0.001, d: 0.14, glide: 0.03, g: 0.9, to: all });
       p.hit(175, 'wood', { d: 0.18, soft: 0.0004, g: 0.9, to: all });
-      const bars = [[0.28, [220, 329.63, 440], 0.12], [0.5, [220, 329.63, 440], 0.1], [0.66, [293.66, 440, 587.33], 0.16], [0.94, [220, 329.63, 440, 659.26, 880], 1.1]]; // prettier-ignore
+      const bars = [
+        [0.28, [220, 329.63, 440], 0.12],
+        [0.5, [220, 329.63, 440], 0.1],
+        [0.66, [293.66, 440, 587.33], 0.16],
+        [0.94, [220, 329.63, 440, 659.26, 880], 1.1],
+      ];
       for (const [t, chord, hold] of bars)
         chord.forEach((f, i) => {
           const to = p.pan(-0.5 + (i / Math.max(1, chord.length - 1)) * 1, all);
-          pipe(p, f, { at: t, type: 'brass', a: 0.018, hold, d: hold > 1 ? 1.3 : 0.16, g: 0.22, chiff: 0.25, vib: hold > 1 ? [5.4, 12, 0.5] : undefined, to });
+          pipe(p, f, {
+            at: t,
+            type: 'brass',
+            a: 0.018,
+            hold,
+            d: hold > 1 ? 1.3 : 0.16,
+            g: 0.22,
+            chiff: 0.25,
+            vib: hold > 1 ? [5.4, 12, 0.5] : undefined,
+            to,
+          });
           pipe(p, f / 2, { at: t, type: 'flue', a: 0.02, hold, d: hold > 1 ? 1.3 : 0.16, g: 0.13, chiff: 0.2, to });
         });
       p.hit(880, 'bell', { at: 0.94, d: 1.8, g: 0.24, to: all });
@@ -302,7 +347,13 @@ export default {
       const all = p.gain(1);
       all.connect(air);
       p.rattle(clicks(9, 0.036), [[2300, 1, 0.012], [3900, 0.6, 0.008]], { g: 0.14, to: all }); // prettier-ignore
-      [[0.34, 440, -0.5], [0.52, 659.26, 0.4], [0.7, 880, -0.2], [1.02, 1108.73, 0.2]].forEach(([t, f, side], i) => { // prettier-ignore
+      [
+        [0.34, 440, -0.5],
+        [0.52, 659.26, 0.4],
+        [0.7, 880, -0.2],
+        [1.02, 1108.73, 0.2],
+      ].forEach(([t, f, side], i) => {
+        // prettier-ignore
         const to = p.pan(side, all);
         const last = i === 3;
         p.hit(f, 'glass', { at: t, d: last ? 2.6 : 1.3, soft: 0.0003, g: last ? 0.5 : 0.34, jitter: 0.1, to });
@@ -335,7 +386,12 @@ export default {
     dur: 2.4,
     n: 1,
     make(p) {
-      [[0, 440], [0.1, 493.88], [0.2, 659.26], [0.34, 987.77]].forEach(([t, f]) => p.hit(f, 'glass', { at: t, d: 1.6, soft: 0.0004, g: 0.34, jitter: 0.1 })); // prettier-ignore
+      [
+        [0, 440],
+        [0.1, 493.88],
+        [0.2, 659.26],
+        [0.34, 987.77],
+      ].forEach(([t, f]) => p.hit(f, 'glass', { at: t, d: 1.6, soft: 0.0004, g: 0.34, jitter: 0.1 }));
     },
   },
   /** Written down. You could stop here. */
@@ -368,7 +424,8 @@ export default {
     dur: 1.1,
     n: 1,
     make(p) {
-      for (const f of [293.66, 311.13, 440, 466.16]) p.tone([f * 0.97, f], { type: 'bowed', a: 0.008, hold: 0.07, d: 0.7, glide: 0.05, g: 0.24, trem: [17, 0.4] });
+      for (const f of [293.66, 311.13, 440, 466.16])
+        p.tone([f * 0.97, f], { type: 'bowed', a: 0.008, hold: 0.07, d: 0.7, glide: 0.05, g: 0.24, trem: [17, 0.4] });
       p.hit(146.83, 'drum', { d: 0.4, g: 0.6 });
       p.noise({ a: 0.0005, d: 0.03, hp: 1800, g: 0.3 });
     },

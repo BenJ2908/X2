@@ -1,4 +1,35 @@
-// Every effect in the game, by name. The recipes live in sfx/*.js.
+// Every effect in the game, by name. The recipes live in sfx/*.js and are played with G.audio.play('bell') or G.audio.at('bell', pos).
+//
+// HOW TO ADD A SOUND
+// 1. Write it in sfx/levels.js, whose three recipes are there to be copied. The key is the name. If somebody already asks for a name
+//    and gets a stand-in, G.audio.missing says which. A second name for a sound you have goes in NEAREST, further down.
+//
+//      bell: {
+//        loud: -15,            // how loud its loudest eighth of a second is, in LUFS. The bank turns it up or down to fit, so the
+//                              // gains inside a recipe only matter against each other. Guide: tiny -25, handling -21, steps -27,
+//                              // warnings -18, blows -14, shots -12, blasts and bosses -9.
+//        dur: 2.6,             // seconds to render. Silence at the end is cut off, a tail that is still going is faded.
+//        n: 2,                 // how many different takes. Vary them with p.rand(a, b), or with the take number i.
+//        pr: 6,                // who wins when there is too much at once: 2 scenery, 5 furniture, 7 shots, 8 warnings, 10 the story
+//        max: 3,               // and at most this many of it together
+//        ref: 5, range: 60,    // metres: full loudness this near, nothing beyond that. Not needed for things in your own hands.
+//        vary: 0,              // random detuning, normally 0.03. Zero for anything with a tune in it.
+//        make(p, i) {          // p is a Patch: see synth.js for all it can do, and sfx/parts.js for clack, clunk, puff, whoosh, pipe...
+//          p.hit(440, 'bell', { d: 2, g: 0.6 });                            // something struck: a pitch and what it is made of
+//          p.tone([220, 440], { type: 'reed', a: 0.02, hold: 0.1, d: 0.3 }); // something blown or bowed, here sliding up
+//          p.noise({ color: 'pink', a: 0.003, d: 0.2, bp: [1400, 500] });    // air, grit, cloth
+//        },
+//      }
+//
+//    Also: ch: 2 (stereo, for things with no place), loop: true (goes on, played with G.audio.loop; make it a second or more and the
+//    ends are blended), take: 'cycle' (in turn) or 'climb' (one step further with every shot of a burst), gap (seconds before it may
+//    sound again), duck: 0.5 (pushes the music down), bus: 'ui' (never muffled, never slowed), send: 0 (no echo), walls: 0 (through walls).
+// 2. Tuning. The station is an A: 55, 110, 220, 440. Notes come from A B D E F# (110 123.47 146.83 164.81 185). Keep C and C# for the
+//    answer (tone cards, Caesura, the strike). The Quiet are a semitone flat, on G# (103.83 207.65 415.3) with D# (155.56 311.13).
+// 3. Look at it, since nobody here can hear it:   node tools/listen.mjs bell --out /tmp/x   (add --takes for every take)
+//    It prints and draws. "small" worse than -6 means a laptop loses most of it: add something between 200 Hz and 4 kHz.
+//    "<<<" marks what is wrong: clip, dc, end (a click), level (it cannot be made as loud as asked, so it is all spike: soften it).
+// It is then found by levels on its own: every name a level's script mentions is made ready while the level loads.
 import guns from './sfx/guns.js';
 import enemies from './sfx/enemies.js';
 import foes from './sfx/foes.js';
@@ -10,6 +41,7 @@ import machines from './sfx/machines.js';
 import moments from './sfx/moments.js';
 import desk from './sfx/desk.js';
 import ui from './sfx/ui.js';
+import levels from './sfx/levels.js';
 
 export const SFX = {
   ...guns,
@@ -23,6 +55,7 @@ export const SFX = {
   ...moments,
   ...desk,
   ...ui,
+  ...levels,
 };
 
 // Not every sound needs every sample. These have next to nothing above 10 kHz (first list) or 14 kHz (second), so they are made at
@@ -91,7 +124,19 @@ const NEAREST = {
   explosion: 'blast',
   death: 'suit_down',
 };
-const FAMILY = { impact: 'impact_metal', step: 'step_metal', shot: 'shot_hush', ready: 'ready_hush', reload: 'reload_carbine_in', door: 'door', lift: 'lift_run', turret: 'turret_turn', engine: 'engine_cutter', ring: 'ring', bell: 'bell_plate' }; // prettier-ignore
+const FAMILY = {
+  impact: 'impact_metal',
+  step: 'step_metal',
+  shot: 'shot_hush',
+  ready: 'ready_hush',
+  reload: 'reload_carbine_in',
+  door: 'door',
+  lift: 'lift_run',
+  turret: 'turret_turn',
+  engine: 'engine_cutter',
+  ring: 'ring',
+  bell: 'bell',
+};
 
 /** The closest thing we have to a sound we do not have: [name or null, is it a proper second name for it?] */
 export function stand(name) {

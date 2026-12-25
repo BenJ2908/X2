@@ -15,7 +15,8 @@ uniform float uK, uT, uSoft; uniform vec3 uHot, uCool; uniform sampler2D uNoise;
 void main(){
   float t = vUv.y; vec2 q = vec2( vUv.x * 2.0, t * 1.1 - uT * ( 2.6 - 1.8 * uSoft ) );
   float n = texture2D( uNoise, q ).r * .6 + texture2D( uNoise, q * vec2( 2.0, 1.7 ) + .37 ).g * .4;
-  float body = pow( vF, 1.0 + uSoft ) * smoothstep( 0.0, .04, t + .03 ), edge = smoothstep( t * 1.15 - .22, t * 1.15 + .25, n * ( 1.2 - .3 * t ) + .06 );
+  float body = pow( vF, 1.0 + uSoft ) * smoothstep( 0.0, .04, t + .03 ),
+    edge = smoothstep( t * 1.15 - .22, t * 1.15 + .25, n * ( 1.2 - .3 * t ) + .06 );
   float a = body * edge * pow( 1.0 - t, 1.3 );
   vec3 c = mix( uCool, uHot, clamp( pow( 1.0 - t, 3.0 ) * vF * 1.5, 0.0, 1.0 ) );
   gl_FragColor = vec4( c * a * ( .15 + uK ), 1.0 );

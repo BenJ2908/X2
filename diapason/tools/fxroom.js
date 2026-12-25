@@ -190,7 +190,7 @@ Object.assign(SCENES, {
   'burst glass': burst('glass', [0.02, 0.08, 0.2, 0.4, 0.7, 1.2], 1.5, { dir: V(0.2, 0, 1) }, MID, -0.8),
   'burst confetti': burst('confetti', [0.08, 0.25, 0.6, 1.1, 1.8, 2.8], 1, {}, MID, -0.6),
   'burst key_hit': burst('key_hit', [0.015, 0.05, 0.1, 0.18, 0.3, 0.5], 1.4, { normal: V(0.3, 0.1, 1) }, MID, 0),
-  'burst spawn_cut': { cam: [0, 1.6, -3.4, 0, 0, 74], at: [0.3, 0.8, 1.35, 1.72, 1.95, 2.5], go: (k) => k.fx.burst('spawn_cut', k.p(panelX(1), 1.7, -8.79), { r: 1, normal: V(0, 0, 1) }) },
+  'burst spawn_cut': { cam: [panelX(1), 1.7, -5.6, 0, 0, 74], at: [0.3, 0.8, 1.35, 1.72, 1.95, 2.5], go: (k) => k.fx.burst('spawn_cut', k.p(panelX(1), 1.7, -8.79), { r: 1, normal: V(0, 0, 1) }) },
   'burst string_snap': burst('string_snap', [0.015, 0.05, 0.12, 0.22, 0.4, 0.8], 2, { r: 5, dir: V(1, 0.15, 0) }),
   'burst stamp': burst('stamp', [0.03, 0.1, 0.22, 0.4, 0.8, 1.5], 0, { r: 3 }),
   'burst wax': burst('wax', [0.03, 0.1, 0.25, 0.5, 1, 2], 1.5, { dir: V(0.3, 0.1, 1) }, MID, -0.8),
@@ -209,7 +209,8 @@ Object.assign(SCENES, {
     cam: MID,
     at: [0.03, 0.1, 0.2, 0.35, 0.6, 1],
     go(k) {
-      const { fx, p } = k;
+      const { fx } = k;
+      const p = (x, y, z) => k.p(x, y, z);
       fx.sparks(p(-1.6, 1.4, -0.5), V(0.3, 1, 0.3), 12);
       fx.sparks(p(-0.9, 1.4, -0.5), V(0, 1, 0.3), 12, 0x3ff0d0);
       fx.smoke(p(0, 1, -0.5), { r: 0.3, n: 3 });
@@ -237,6 +238,10 @@ class Stage {
   }
   names() {
     return Object.keys(SCENES);
+  }
+  /** The moments of a scene worth photographing. */
+  moments(name) {
+    return SCENES[name].at;
   }
   p(x, y, z) {
     return V(x, y, z + this.z);

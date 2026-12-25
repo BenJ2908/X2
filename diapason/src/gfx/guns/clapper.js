@@ -28,9 +28,11 @@ export const clapper = {
       ],
       { tint: C.bronze, n: 18, lo: 9, crease: 0.7 },
     );
-    spindle(b, 'brass', [0, -0.0305, 0], [0, -0.021, 0], [[0.0372, 0], [0.0402, 0.1], [0.0402, 0.9], [0.038, 1]], { tint: C.brass, n: 18, lo: 9 }); // prettier-ignore
+    spindle(b, 'brass', [0, -0.0305, 0], [0, -0.021, 0], [[0.0372, 0], [0.0402, 0.1], [0.0402, 0.9], [0.038, 1]],
+      { tint: C.brass, n: 18, lo: 9 }); // prettier-ignore
     // wax over the pin
-    spindle(b, 'rubber', [0.0125, 0.024, 0], [0.024, 0.029, 0], [[0.0085, 0], [0.0095, 0.4], [0.006, 1], [0, 1.05]], { tint: C.wax, n: 10, lo: 6, gloss: 0.5 }); // prettier-ignore
+    spindle(b, 'rubber', [0.0125, 0.024, 0], [0.024, 0.029, 0], [[0.0085, 0], [0.0095, 0.4], [0.006, 1], [0, 1.05]],
+      { tint: C.wax, n: 10, lo: 6, gloss: 0.5 }); // prettier-ignore
   },
   parts: {
     ring: {

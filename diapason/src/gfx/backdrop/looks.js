@@ -40,13 +40,15 @@ void main(){
  * strike(k, amp): how far the Note has got. 0 silence · .06 felt meets brass · .08 to .7 the wave marches out between
  * the tines · .7 to 1 it is past the tips and the light bends round whatever it was meant for. Go back to 0 to be quiet.
  * listen(k): 1 is perfectly still, with the dust standing in figures.
+ * jam(k): the hammers swing in and stop short. .36 they stop · .3 to .9 the dark runs out along the tines and the lights come
+ * back lower behind it · 1 is how things will be from now on.
  */
 export function makeLooks(G, bd) {
   const { u, station, scene } = bd;
   const sheets = station && dustSheets(G, u);
   if (sheets) scene.add(sheets.mesh);
   let ghosts = null;
-  let [ring, still, note, amp, phase] = [0, 0, 0, 1, 0];
+  let [ring, still, note, amp, phase, stuck] = [0, 0, 0, 1, 0, 0];
   const warp = u.uWarp.value;
 
   /** Two exposures of the same tines, one at each end of the swing, sharing the pixels between them. */
@@ -60,7 +62,9 @@ export function makeLooks(G, bd) {
     const hit = 0.06;
     // felt meets brass, bounces, hangs back
     const swing = note < hit ? smooth(clamp(note / hit)) ** 2 : 1 - 0.72 * smooth(clamp((note - hit) / 0.1));
-    if (station) station.setHammer(on ? swing * lerp(0.35, 1, amp) : 0);
+    const late = Math.max(0, stuck - 0.36);
+    const halt = 0.6 * smooth(clamp(stuck / 0.36)) ** 2 + 0.05 * Math.sin(late * 95) * Math.exp(-late * 15);
+    if (station) station.setHammer(on ? swing * lerp(0.35, 1, amp) : halt);
     ring = on ? smooth(clamp((note - hit) / 0.03)) * (1 - 0.65 * clamp((note - 0.7) / 0.3)) * amp : 0;
     if (on) exposures();
     if (ghosts) {
@@ -84,9 +88,12 @@ export function makeLooks(G, bd) {
     const out = clamp((note - 0.5) / 0.5);
     const calm = G.settings?.reduce ? 0.35 : 1;
     warp.set(ring * 0.0105 * smooth(clamp((note - 0.1) / 0.2)) * calm, lerp(0.34, 0.035, smooth(out)), phase, lerp(0.3, 0.075, out));
-    u.uGain.value = lerp(1, 0.62, still) + ring * 0.25;
+    const dark = clamp((stuck - 0.3) / 0.6);
+    u.uGain.value = lerp(1, 0.62, still) * lerp(1, 0.66, smooth(dark)) + ring * 0.25;
     // the city's lights jump as the front goes by
-    u.uRun.value.set(-lerp(-20, u.uLen.value * 1.35, clamp((note - hit) / 0.66)), 26, ring);
+    if (dark && !on) u.uRun.value.set(-lerp(-40, u.uLen.value * 1.2, dark), 42,
+      -0.5 * smooth(clamp(dark * 6)) * (1 - smooth(clamp((dark - 0.85) / 0.15))));
+    else u.uRun.value.set(-lerp(-20, u.uLen.value * 1.35, clamp((note - hit) / 0.66)), 26, ring);
   }
   return {
     strike(k, a = 1) {
@@ -96,6 +103,10 @@ export function makeLooks(G, bd) {
     },
     listen(k) {
       still = clamp(k);
+      apply();
+    },
+    jam(k) {
+      stuck = clamp(k);
       apply();
     },
     exposures,
@@ -137,7 +148,8 @@ function dustSheets(G, cu) {
     uAmp: { value: 0 },
     uListen: { value: 0 },
   };
-  const m = new THREE.ShaderMaterial({ name: 'dust sheets', uniforms: u, vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const m = new THREE.ShaderMaterial({ name: 'dust sheets', uniforms: u, vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(g, m);
   mesh.name = 'dust sheets';
   mesh.frustumCulled = false;

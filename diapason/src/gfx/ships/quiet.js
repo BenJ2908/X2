@@ -30,17 +30,25 @@ function seam(b, pts, r = 0.03, o = {}) {
 /** The eye. Glass, teal, half asleep. Looks along -z. */
 export function eye(b, at, r, o = {}) {
   b.at({ x: at[0], y: at[1], z: at[2], rx: o.rx || 0, ry: o.ry || 0 }, () => {
-    turn(b, 'leather', [0, 0, r * 0.35], [[r * 1.02, 0], [r * 1.34, r * 0.05], [r * 1.38, r * 0.3], [r * 1.22, r * 0.52], [r * 1.0, r * 0.5]], { tint: C.cork, gloss: 1.7, seg: segs(b, 22, 12) });
+    turn(b, 'leather', [0, 0, r * 0.35], [[r * 1.02, 0], [r * 1.34, r * 0.05], [r * 1.38, r * 0.3], [r * 1.22, r * 0.52], [r * 1.0, r * 0.5]],
+      { tint: C.cork, gloss: 1.7, seg: segs(b, 22, 12) });
     // a ball of green glass with a lamp behind it and a dark iris
     b.sphere('glowing', { at: [0, -r, r * 0.35], r, tint: 0x49b9a6, power: o.power ?? 0.9, seg: segs(b, 18, 10), rings: segs(b, 10, 6) });
-    turn(b, 'glowing', [0, 0, r * 0.35], [[r * 0.62, r * 0.8], [r * 0.56, r * 0.86], [r * 0.24, r * 1.0], [r * 0.22, r * 0.99]], { tint: 0xc9fff0, power: (o.power ?? 0.9) * 1.9, seg: segs(b, 18, 10) });
+    turn(b, 'glowing', [0, 0, r * 0.35], [[r * 0.62, r * 0.8], [r * 0.56, r * 0.86], [r * 0.24, r * 1.0], [r * 0.22, r * 0.99]],
+      { tint: 0xc9fff0, power: (o.power ?? 0.9) * 1.9, seg: segs(b, 18, 10) });
     turn(b, 'glass', [0, 0, r * 0.35], [[r * 0.26, r * 0.98], [r * 0.2, r * 1.03], [0, r * 1.05]], { tint: 0x03100e, seg: segs(b, 12, 7) });
     // lids: a heavy one above, a thin one below
-    b.lathe('felt', { at: [0, 0, r * 0.35], rot: [-Math.PI / 2 - (o.lid ?? 0.5), 0, 0], profile: [[r * 1.12, 0], [r * 1.08, r * 0.4], [r * 0.84, r * 0.8], [r * 0.46, r * 1.05], [0, r * 1.13]], arc: [Math.PI / 2, Math.PI * 1.5], seg: segs(b, 14, 8), vseg: 99, crease: 1.2, ...DARK });
-    b.lathe('felt', { at: [0, 0, r * 0.35], rot: [-Math.PI / 2 + 0.72, 0, 0], profile: [[r * 1.12, 0], [r * 1.08, r * 0.4], [r * 0.84, r * 0.8], [r * 0.46, r * 1.05], [0, r * 1.13]], arc: [-Math.PI / 2, Math.PI / 2], seg: segs(b, 14, 8), vseg: 99, crease: 1.2, ...DARK });
+    b.lathe('felt', { at: [0, 0, r * 0.35], rot: [-Math.PI / 2 - (o.lid ?? 0.5), 0, 0],
+      profile: [[r * 1.12, 0], [r * 1.08, r * 0.4], [r * 0.84, r * 0.8], [r * 0.46, r * 1.05], [0, r * 1.13]], arc: [Math.PI / 2, Math.PI * 1.5],
+      seg: segs(b, 14, 8), vseg: 99, crease: 1.2, ...DARK });
+    b.lathe('felt', { at: [0, 0, r * 0.35], rot: [-Math.PI / 2 + 0.72, 0, 0],
+      profile: [[r * 1.12, 0], [r * 1.08, r * 0.4], [r * 0.84, r * 0.8], [r * 0.46, r * 1.05], [0, r * 1.13]], arc: [-Math.PI / 2, Math.PI / 2],
+      seg: segs(b, 14, 8), vseg: 99, crease: 1.2, ...DARK });
   });
 }
-const wax = (b, p, r = 0.09) => b.lathe('enamel', { at: p, profile: [[0, -r * 0.2], [r * 0.9, -r * 0.2], [r, 0.02], [r * 0.7, r * 0.35], [0, r * 0.3]], seg: 9, vseg: 99, tint: C.wax, wear: 0, gloss: 0.8 });
+const wax = (b, p, r = 0.09) => b.lathe('enamel',
+  { at: p, profile: [[0, -r * 0.2], [r * 0.9, -r * 0.2], [r, 0.02], [r * 0.7, r * 0.35], [0, r * 0.3]], seg: 9, vseg: 99, tint: C.wax, wear: 0,
+  gloss: 0.8 });
 
 // ---- moth --------------------------------------------------------------------------------------------------
 const MOTH = [
@@ -63,7 +71,8 @@ export function moth(b) {
   skin(b, 'felt', MOTH, { ...FELT, quilt: 0.62, warp: pinch, sub: 3, subLo: 1, n: segs(b, 20, 10) });
   // a ruff
   for (const [z, r, t] of [[-1.28, 0.78, C.indigoHi], [-1.12, 0.86, C.indigo]]) {
-    b.lathe('cloth', { at: [0, 0.07, z], rot: [-Math.PI / 2, 0, 0], profile: [[r * 0.7, 0.2], [r * 1.12, 0.12], [r * 1.18, 0], [r * 0.8, -0.1]], seg: segs(b, 24, 14), vseg: 99, tint: t, crease: 1.2 });
+    b.lathe('cloth', { at: [0, 0.07, z], rot: [-Math.PI / 2, 0, 0], profile: [[r * 0.7, 0.2], [r * 1.12, 0.12], [r * 1.18, 0], [r * 0.8, -0.1]],
+      seg: segs(b, 24, 14), vseg: 99, tint: t, crease: 1.2 });
   }
   eye(b, [0, 0.02, -2.2], 0.44, { lid: 0.55 });
   // combs for listening with
@@ -73,21 +82,27 @@ export function moth(b) {
     for (let i = 2; i < spine.length; i++) {
       const p = spine[i];
       const l = 0.46 * Math.sin((i / spine.length) * Math.PI * 0.86 + 0.3);
-      for (const d of [-1, 1]) rod(b, 'cloth', p, [p[0] + s * 0.05, p[1] + d * l * 0.45 - 0.1, p[2] + d * l], 0.016, { tint: 0x8f86a8, seg: 3, r2: 0.004 });
+      for (const d of [-1, 1]) rod(b, 'cloth', p, [p[0] + s * 0.05, p[1] + d * l * 0.45 - 0.1, p[2] + d * l], 0.016,
+        { tint: 0x8f86a8, seg: 3, r2: 0.004 });
     }
   });
-  seam(b, [-1.5, -0.8, 0, 0.8, 1.7, 2.5].map((z) => [0, (z < 1 ? 0.78 : 0.42) - Math.abs(z + 0.4) * 0.1 - (z > 1.6 ? 0.14 : 0), z]), 0.028, { out: () => [0, 1, 0], n: 13 });
+  seam(b, [-1.5, -0.8, 0, 0.8, 1.7, 2.5].map((z) => [0, (z < 1 ? 0.78 : 0.42) - Math.abs(z + 0.4) * 0.1 - (z > 1.6 ? 0.14 : 0), z]), 0.028,
+    { out: () => [0, 1, 0], n: 13 });
   // three little cork feet and the clapper-gun under the chin
-  for (const [x, z] of [[-0.4, -0.7], [0.4, -0.7], [0, 0.7]]) b.cyl('leather', { at: [x, -0.95, z], r: 0.09, r2: 0.13, h: 0.34, tint: C.cork, gloss: 1.7, seg: 9 });
-  turn(b, 'iron', [0, -0.52, -1.3], [[0, 0], [0.13, 0.02], [0.13, 0.5], [0.08, 0.56], [0.07, 1.0], [0.14, 1.14], [0.11, 1.14], [0, 0.9]], { tint: 0x3a3844, wear: 0.4 });
+  for (const [x, z] of [[-0.4, -0.7], [0.4, -0.7], [0, 0.7]]) b.cyl('leather',
+    { at: [x, -0.95, z], r: 0.09, r2: 0.13, h: 0.34, tint: C.cork, gloss: 1.7, seg: 9 });
+  turn(b, 'iron', [0, -0.52, -1.3], [[0, 0], [0.13, 0.02], [0.13, 0.5], [0.08, 0.56], [0.07, 1.0], [0.14, 1.14], [0.11, 1.14], [0, 0.9]],
+    { tint: 0x3a3844, wear: 0.4 });
   turnAft(b, 'leather', [0, -0.1, 2.3], [[0.3, 0], [0.34, 0.18], [0.26, 0.4], [0.2, 0.4], [0.16, 0.2]], { tint: C.cork, gloss: 1.6 });
   wax(b, [0.34, 0.74, -0.3], 0.1);
 }
 /** One pair of wings, port or starboard, hinged at the shoulder. Two layers of felt over bone battens. */
 export function mothWing(b, s) {
   // outline along the wing: how far out, leading edge z, trailing edge z, droop
-  const fore = [[0.1, -0.75, 0.75, 0], [0.9, -1.35, 0.95, 0.14], [2.1, -1.85, 1.15, 0.24], [3.4, -1.95, 1.0, 0.2], [4.6, -1.55, 0.72, 0.04], [5.5, -0.7, 0.42, -0.2], [5.95, 0.02, 0.2, -0.34]];
-  const hind = [[0.1, 0.35, 1.35, -0.1], [0.9, 0.5, 2.35, -0.06], [1.9, 0.7, 3.0, -0.02], [2.9, 0.85, 2.9, -0.06], [3.6, 1.05, 2.25, -0.16], [3.95, 1.4, 1.75, -0.24]];
+  const fore = [[0.1, -0.75, 0.75, 0], [0.9, -1.35, 0.95, 0.14], [2.1, -1.85, 1.15, 0.24], [3.4, -1.95, 1.0, 0.2], [4.6, -1.55, 0.72, 0.04],
+    [5.5, -0.7, 0.42, -0.2], [5.95, 0.02, 0.2, -0.34]];
+  const hind = [[0.1, 0.35, 1.35, -0.1], [0.9, 0.5, 2.35, -0.06], [1.9, 0.7, 3.0, -0.02], [2.9, 0.85, 2.9, -0.06], [3.6, 1.05, 2.25, -0.16],
+    [3.95, 1.4, 1.75, -0.24]];
   const sub = b.fine ? 2 : 1;
   const sheet = (rows, tint, lift, nv) => {
     const [pos, nor, uv, idx] = [[], [], [], []];
@@ -96,7 +111,8 @@ export function mothWing(b, s) {
     const P = S.map((r, i) =>
       Array.from({ length: nv + 1 }, (_, k) => {
         const t = k / nv;
-        const billow = Math.sin(t * Math.PI) * 0.16 * Math.sin((Math.min(1, i / S.length + 0.1)) * Math.PI) - 0.05 * Math.pow(Math.abs(Math.sin((i / sub) * Math.PI)), 2) * Math.sin(t * Math.PI);
+        const billow = Math.sin(t * Math.PI) * 0.16 * Math.sin((Math.min(1,
+          i / S.length + 0.1)) * Math.PI) - 0.05 * Math.pow(Math.abs(Math.sin((i / sub) * Math.PI)), 2) * Math.sin(t * Math.PI);
         // a scalloped trailing edge, drawn up between the battens
         const scallop = t > 0.5 ? (t - 0.5) * 0.36 * Math.abs(Math.sin((i / sub) * Math.PI)) : 0;
         return [s * r[0], D[i][0] + billow + lift, r[1] + (r[2] - r[1]) * t - scallop];
@@ -132,7 +148,8 @@ export function mothWing(b, s) {
   const F = sheet(fore, C.indigo, 0.05, segs(b, 6, 4));
   const H = sheet(hind, 0x3b3960, -0.1, segs(b, 5, 3));
   for (const [P, every] of [[F, sub], [H, sub]]) {
-    for (let i = every; i < P.length - 1; i += every) pipe(b, 'walnut', P[i].map((p) => [p[0], p[1], p[2]]), 0.034, { bend: 0, radial: 4, tint: 0xb7a67f });
+    for (let i = every; i < P.length - 1; i += every) pipe(b, 'walnut', P[i].map((p) => [p[0], p[1], p[2]]), 0.034,
+      { bend: 0, radial: 4, tint: 0xb7a67f });
     pipe(b, 'cloth', P.map((r) => r[0]), 0.055, { bend: 0, radial: 5, tint: C.indigoHi });
     pipe(b, 'cloth', P.map((r) => r[r.length - 1]), 0.028, { bend: 0, radial: 3, tint: 0xa58c5c });
   }
@@ -152,7 +169,8 @@ export function mothWing(b, s) {
   const spot = (P, x, z, r, lit) => {
     const n = segs(b, 18, 10);
     for (const up of [1, -1]) {
-      for (const [mat, r0, r1, tint, lift] of [['cloth', 0.7, 1, 0xb9a87e, 0.034], ['cloth', 0.28, 0.72, 0x43243a, 0.03], ['glowing', 0, 0.3, C.teal, 0.04]]) {
+      for (const [mat, r0, r1, tint, lift] of [['cloth', 0.7, 1, 0xb9a87e, 0.034], ['cloth', 0.28, 0.72, 0x43243a, 0.03],
+        ['glowing', 0, 0.3, C.teal, 0.04]]) {
         const [pos, nor, idx] = [[], [], []];
         for (let i = 0; i <= n; i++)
           for (const q of [r0, r1]) {
@@ -204,10 +222,12 @@ export function tender(b) {
   const back = [0.9, 0.22, 2.4, 2.25, 1.9, 2.4];
   skin(b, 'cloth', [...inner, back], { tint: 0x57557f, arc: [JAW, 1 - JAW], inside: true, quilt: 0.8, n: segs(b, 18, 10), sub: 2, subLo: 1 });
   b.quad('leather', { p: [[-1.9, -1.32, 0.9], [1.9, -1.32, 0.9], [1.9, -1.32, HINGE[2]], [-1.9, -1.32, HINGE[2]]], tint: 0x6a5238 });
-  b.lathe('cloth', { at: [0, 0.2, 0.88], rot: [-Math.PI / 2, 0, 0], profile: [[2.4, 0], [1.4, -0.12], [0.1, 0], [0, 0.02]], seg: segs(b, 22, 12), vseg: 99, tint: 0x3a3960 });
+  b.lathe('cloth', { at: [0, 0.2, 0.88], rot: [-Math.PI / 2, 0, 0], profile: [[2.4, 0], [1.4, -0.12], [0.1, 0], [0, 0.02]], seg: segs(b, 22, 12),
+    vseg: 99, tint: 0x3a3960 });
   both((s) => {
     block(b, 'leather', [s * 1.72, -0.88, -1.6], [0.5, 0.16, 4.4], { tint: C.cork, gloss: 1.6, bevel: 0.05 });
-    for (let i = 0; i < 4; i++) rod(b, 'cloth', [s * 1.72, -0.95, -3.4 + i * 1.2], [s * 1.72, -1.34, -3.4 + i * 1.2], 0.05, { tint: 0x3a3960, seg: 5 });
+    for (let i = 0; i < 4; i++) rod(b, 'cloth', [s * 1.72, -0.95, -3.4 + i * 1.2], [s * 1.72, -1.34, -3.4 + i * 1.2], 0.05,
+      { tint: 0x3a3960, seg: 5 });
     for (let i = 0; i < 3; i++) {
       const z = -5.6 + i * 2;
       ball(b, 'glowing', [s * 0.8, 1.95, z], 0.13, { tint: C.teal, power: 7, seg: 9, rings: 6 });
@@ -224,13 +244,16 @@ export function tender(b) {
   both((s) => {
     const [pos, P] = [[], []];
     void pos;
-    for (const [x, z0, z1, y] of [[0.1, 8.3, 9.6, 1.05], [1.0, 8.35, 10.0, 1.14], [2.0, 8.75, 10.6, 1.3], [2.9, 9.7, 11.0, 1.46], [3.3, 10.8, 11.2, 1.5]]) P.push([x * s, z0, z1, y]);
+    for (const [x, z0, z1, y] of [[0.1, 8.3, 9.6, 1.05], [1.0, 8.35, 10.0, 1.14], [2.0, 8.75, 10.6, 1.3], [2.9, 9.7, 11.0, 1.46],
+      [3.3, 10.8, 11.2, 1.5]]) P.push([x * s, z0, z1, y]);
     paddle(b, P, s, 0.13);
-    paddle(b, [[2.3, -3.6, -2.0, -0.7], [3.2, -3.3, -1.5, -1.05], [4.2, -2.6, -0.9, -1.5], [4.9, -1.6, -0.5, -1.82]].map((q) => [q[0] * s, q[1], q[2], q[3]]), s, 0.15);
+    paddle(b, [[2.3, -3.6, -2.0, -0.7], [3.2, -3.3, -1.5, -1.05], [4.2, -2.6, -0.9, -1.5],
+      [4.9, -1.6, -0.5, -1.82]].map((q) => [q[0] * s, q[1], q[2], q[3]]), s, 0.15);
   });
   // seams: five long ones, and rings where the pieces meet
   for (const t of [0.3, 0.4, 0.5, 0.6, 0.7]) seam(b, along(WHALE, t, -7.4, 8.6, segs(b, 11, 7)), 0.05, { n: 24, stitch: 0.17 });
-  for (const z of [-4.6, -0.6, 3.1, 6.1]) seam(b, about(WHALE, z, z < -3 ? JAW + 0.01 : 0.02, z < -3 ? 0.99 - JAW : 0.98, segs(b, 14, 9)), 0.045, { n: 18, stitch: 0.15, out: (m) => [m[0], m[1] - 0.25, 0] });
+  for (const z of [-4.6, -0.6, 3.1, 6.1]) seam(b, about(WHALE, z, z < -3 ? JAW + 0.01 : 0.02, z < -3 ? 0.99 - JAW : 0.98, segs(b, 14, 9)), 0.045,
+    { n: 18, stitch: 0.15, out: (m) => [m[0], m[1] - 0.25, 0] });
   // portholes the size of dinner plates, and patches
   both((s) => {
     for (const z of [-3.4, -1.9, -0.4, 1.1]) {
@@ -244,8 +267,10 @@ export function tender(b) {
   wax(b, [1.1, 2.53, 0.4], 0.2);
   // two soft breaths of engine, low at the back
   both((s) => {
-    turnAft(b, 'cloth', [s * 1.5, 0.0, 3.6], [[0.5, 0], [0.62, 0.35], [0.5, 0.6], [0.6, 0.95], [0.48, 1.2], [0.57, 1.55], [0.44, 1.8]], { tint: C.indigoLo, seg: segs(b, 18, 10), crease: 1.2 });
-    turnAft(b, 'leather', [s * 1.5, 0.0, 5.4], [[0.44, -0.05], [0.52, 0.1], [0.46, 0.4], [0.34, 0.4], [0.3, 0.2]], { tint: C.cork, gloss: 1.6, seg: segs(b, 18, 10) });
+    turnAft(b, 'cloth', [s * 1.5, 0.0, 3.6], [[0.5, 0], [0.62, 0.35], [0.5, 0.6], [0.6, 0.95], [0.48, 1.2], [0.57, 1.55], [0.44, 1.8]],
+      { tint: C.indigoLo, seg: segs(b, 18, 10), crease: 1.2 });
+    turnAft(b, 'leather', [s * 1.5, 0.0, 5.4], [[0.44, -0.05], [0.52, 0.1], [0.46, 0.4], [0.34, 0.4], [0.3, 0.2]],
+      { tint: C.cork, gloss: 1.6, seg: segs(b, 18, 10) });
     turnAft(b, 'glowing', [s * 1.5, 0.0, 5.5], [[0.32, 0.12], [0, 0.1]], { tint: C.teal, power: 2.2, seg: 12 });
   });
 }
@@ -268,9 +293,11 @@ export const TENDER = { hinge: HINGE, open: 0.42 };
 
 /** A segment of a very large cork, end grain showing. arc is measured from the keel. */
 function cork(b, at3, r, arc) {
-  const prof = [[r * 1.02, 0], [r * 1.06, 0.18], [r * 1.0, 0.55], [r * 0.9, 0.78], [r * 0.62, 0.92], [r * 0.6, 0.88], [r * 0.36, 0.98], [r * 0.34, 0.94], [0, 1.0]];
+  const prof = [[r * 1.02, 0], [r * 1.06, 0.18], [r * 1.0, 0.55], [r * 0.9, 0.78], [r * 0.62, 0.92], [r * 0.6, 0.88], [r * 0.36, 0.98],
+    [r * 0.34, 0.94], [0, 1.0]];
   // laid along -z, a lathe counts its angle from straight up; the keel is half way round
-  b.lathe('leather', { at: at3, rot: [-Math.PI / 2, 0, 0], profile: prof, arc: [arc[0] + Math.PI, arc[1] + Math.PI], seg: segs(b, 34, 18), vseg: 99, tint: C.cork, gloss: 1.75, crease: 0.5 });
+  b.lathe('leather', { at: at3, rot: [-Math.PI / 2, 0, 0], profile: prof, arc: [arc[0] + Math.PI, arc[1] + Math.PI], seg: segs(b, 34, 18),
+    vseg: 99, tint: C.cork, gloss: 1.75, crease: 0.5 });
 }
 const rowAt = (S, z) => {
   let i = 0;
@@ -287,7 +314,8 @@ function at(S, z, t, out = 0) {
   const r = rowAt(S, z);
   const [cs, sn] = [-Math.cos(t * TAU), Math.sin(t * TAU)];
   const e = 2 / r[5];
-  return [Math.sign(sn) * Math.pow(Math.abs(sn), e) * (r[2] + out), r[1] + Math.sign(cs) * Math.pow(Math.abs(cs), e) * ((cs > 0 ? r[3] : r[4]) + out), z];
+  return [Math.sign(sn) * Math.pow(Math.abs(sn), e) * (r[2] + out),
+    r[1] + Math.sign(cs) * Math.pow(Math.abs(cs), e) * ((cs > 0 ? r[3] : r[4]) + out), z];
 }
 const along = (S, t, z0, z1, n) => Array.from({ length: n + 1 }, (_, i) => at(S, z0 + ((z1 - z0) * i) / n, t, 0.012));
 const about = (S, z, t0, t1, n) => Array.from({ length: n + 1 }, (_, i) => at(S, z, t0 + ((t1 - t0) * i) / n, 0.012));
@@ -328,9 +356,13 @@ function paddle(b, rows, s, thick) {
 export function bomber(b) {
   // three bolsters and a mattress
   const roll = (x, y, z0, z1, r, tint) => {
-    const s = [[z0, y, r * 0.5, r * 0.5, r * 0.5, 2], [z0 + 0.4, y, r * 0.92, r * 0.92, r * 0.92, 2], [z0 + 1.2, y, r, r, r, 2], [z1 - 1.2, y, r, r, r, 2], [z1 - 0.4, y, r * 0.9, r * 0.9, r * 0.9, 2], [z1, y, r * 0.3, r * 0.3, r * 0.3, 2]];
-    skin(b, 'felt', s, { tint, quilt: 0.9, n: segs(b, 22, 12), ends: [0, 1], warp: (p, i, t) => [p[0] * (1 - 0.05 * Math.pow(Math.abs(Math.cos(i * 14)), 8)) + x, y + (p[1] - y) * (1 - 0.05 * Math.pow(Math.abs(Math.cos(i * 14)), 8)), p[2]], sub: 3 });
-    for (const f of [0.12, 0.5, 0.88]) b.torus('cloth', { at: [x, y, z0 + (z1 - z0) * f], rot: [Math.PI / 2, 0, 0], R: r * 1.0, r: 0.07, seg: segs(b, 24, 14), tubeSeg: 5, tint: C.rope });
+    const s = [[z0, y, r * 0.5, r * 0.5, r * 0.5, 2], [z0 + 0.4, y, r * 0.92, r * 0.92, r * 0.92, 2], [z0 + 1.2, y, r, r, r, 2],
+      [z1 - 1.2, y, r, r, r, 2], [z1 - 0.4, y, r * 0.9, r * 0.9, r * 0.9, 2], [z1, y, r * 0.3, r * 0.3, r * 0.3, 2]];
+    skin(b, 'felt', s, { tint, quilt: 0.9, n: segs(b, 22, 12), ends: [0, 1],
+      warp: (p, i, t) => [p[0] * (1 - 0.05 * Math.pow(Math.abs(Math.cos(i * 14)), 8)) + x,
+      y + (p[1] - y) * (1 - 0.05 * Math.pow(Math.abs(Math.cos(i * 14)), 8)), p[2]], sub: 3 });
+    for (const f of [0.12, 0.5, 0.88]) b.torus('cloth',
+      { at: [x, y, z0 + (z1 - z0) * f], rot: [Math.PI / 2, 0, 0], R: r * 1.0, r: 0.07, seg: segs(b, 24, 14), tubeSeg: 5, tint: C.rope });
   };
   // the big one is where the eye is
   roll(0, 0.3, -5.6, 5.4, 1.5, C.indigo);
@@ -366,10 +398,12 @@ export function bomber(b) {
       b.mesh('felt', { pos, nor, uv, idx, tint: 0x4a4878, quilt: 1.05 });
     }
     for (const v of [-2.7, 3.5]) pipe(b, 'cloth', [[s * x0, 0.16, v], [s * x1, 0.06, v + 0.4]], 0.26, { bend: 0, radial: 8, tint: C.indigoHi });
-    for (let i = 1; i < 3; i++) for (let j = 1; j < 5; j++) ball(b, 'enamel', [s * (x0 + ((x1 - x0) * i) / 3), 0.37 - 0.033 * i, -2.7 + (6.2 * j) / 5 + i * 0.13], 0.085, { tint: C.wax, wear: 0, seg: 7, rings: 4 });
+    for (let i = 1; i < 3; i++) for (let j = 1; j < 5; j++) ball(b, 'enamel',
+      [s * (x0 + ((x1 - x0) * i) / 3), 0.37 - 0.033 * i, -2.7 + (6.2 * j) / 5 + i * 0.13], 0.085, { tint: C.wax, wear: 0, seg: 7, rings: 4 });
     // tassels
     for (const [x, y, z] of [[s * 4.7, 0, 4.6], [s * 0.7, 0.2, 5.6]])
-      for (let i = 0; i < 4; i++) rope(b, [[x, y, z - 0.1], [x + (i - 1.5) * 0.09, y - 0.1, z + 0.6], [x + (i - 1.5) * 0.16, y - 0.24 + i * 0.05, z + 1.3]], 0.03);
+      for (let i = 0; i < 4; i++) rope(b, [[x, y, z - 0.1], [x + (i - 1.5) * 0.09, y - 0.1, z + 0.6],
+        [x + (i - 1.5) * 0.16, y - 0.24 + i * 0.05, z + 1.3]], 0.03);
     turnAft(b, 'leather', [s * 4.7, 0, 4.1], [[0.4, 0], [0.5, 0.2], [0.42, 0.5], [0.3, 0.5]], { tint: C.cork, gloss: 1.6 });
     turnAft(b, 'glowing', [s * 4.7, 0, 4.4], [[0.32, 0.1], [0, 0.08]], { tint: C.teal, power: 2.4, seg: 12 });
     // racks for the load
@@ -455,7 +489,8 @@ export function petal(b) {
     const p = P((i / 8) * 0.96, n * 0.5);
     return [p[0], p[1], p[2] - 0.07];
   });
-  for (let i = 0; i < 8; i++) rod(b, 'enamel', spine[i], spine[i + 1], 0.075 * (1 - i * 0.07), { r2: 0.075 * (1 - (i + 1) * 0.07), tint: C.bone, wear: 0.25, seg: 5 });
+  for (let i = 0; i < 8; i++) rod(b, 'enamel', spine[i], spine[i + 1], 0.075 * (1 - i * 0.07),
+    { r2: 0.075 * (1 - (i + 1) * 0.07), tint: C.bone, wear: 0.25, seg: 5 });
   for (let i = 1; i < 8; i++) {
     const p = spine[i];
     rod(b, 'enamel', p, [p[0] + 0.12, p[1] + 0.02, p[2] - 0.2 + i * 0.012], 0.055, { r2: 0.01, tint: C.bone, wear: 0.2, seg: 5 });
@@ -463,6 +498,8 @@ export function petal(b) {
   ball(b, 'enamel', [0, -0.06, -0.06], 0.1, { tint: C.wax, wear: 0, seg: 9, rings: 5 });
 }
 export function quietPaint(b, kind) {
-  if (kind === 'tender') both((s) => stick(b, 'rest', (u, v) => at(WHALE, 3.0 - (s > 0 ? u : 1 - u) * 1.3, (s > 0 ? 0.24 : 0.76) + (s > 0 ? 1 : -1) * v * 0.1, 0.02), { lift: 0.012 }));
-  if (kind === 'bomber') both((s) => stick(b, 'rest', (u, v) => [s * 4.7 + (u - 0.5) * 1.1, 1.06 - 0.25 * (u - 0.5) ** 2, 1.4 - v * 1.6], { lift: 0.03 }));
+  if (kind === 'tender') both((s) => stick(b, 'rest',
+    (u, v) => at(WHALE, 3.0 - (s > 0 ? u : 1 - u) * 1.3, (s > 0 ? 0.24 : 0.76) + (s > 0 ? 1 : -1) * v * 0.1, 0.02), { lift: 0.012 }));
+  if (kind === 'bomber') both((s) => stick(b, 'rest', (u, v) => [s * 4.7 + (u - 0.5) * 1.1, 1.06 - 0.25 * (u - 0.5) ** 2, 1.4 - v * 1.6],
+    { lift: 0.03 }));
 }

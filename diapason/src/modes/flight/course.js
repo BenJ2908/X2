@@ -1,7 +1,7 @@
 // The course reader. A course is a plain list, flown from top to bottom:
 //
 //   [
-//     { leg: { seed: 'out', width: 760, turn: 0, dusk: 0 } },        a new stretch of the Gap, entered through a dust bank
+//     { leg: { seed: 'out', width: 760 } },                           a new stretch of the Gap, entered through a dust bank
 //     { id: 'drop', piece: 'drop' },                                  a set piece; its id is also a checkpoint
 //     { id: 'open', piece: 'run', len: 2200, path: [[0, 60], [-120, 10], [60, -40]], w: 46, dress: ['bollards'] },
 //     …
@@ -85,7 +85,7 @@ export function readCourse(course, o = {}) {
   const legs = [];
   let leg = null;
   const open = (spec = {}) => {
-    leg = { o: { width: 760, turn: 0, ...spec }, specs: [], n: legs.length };
+    leg = { o: { width: 760, ...spec }, specs: [], n: legs.length };
     legs.push(leg);
   };
   for (const e of course) {
@@ -141,7 +141,8 @@ function layLeg(l, o, last) {
     clean.push(p);
   }
   leg.lane = new Lane(clean);
-  leg.length = s + (leg.intake ? 0 : RUN_OUT);
+  // the exterior builder hangs the mouth of the intake 598 m past the end of the walls; the piece ends 82 m beyond that
+  leg.length = leg.intake ? s - 680 : s + RUN_OUT;
   leg.end = -s;
   return leg;
 }

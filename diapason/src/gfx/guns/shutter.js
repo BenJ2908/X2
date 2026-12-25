@@ -46,7 +46,8 @@ function receiver(b) {
   trigger(b, 0.031);
   // loading port under the left cheek, a brass lip round a dark hole
   b.at({ x: -0.0268, y: 0.052, z: -0.058, rz: 0 }, () => {
-    const lip = soften([[-0.031, -0.0125, 0.012], [0.031, -0.0125, 0.012], [0.031, 0.0125, 0.012], [-0.031, 0.0125, 0.012]], 0.012, 2); // prettier-ignore
+    const lip = soften([[-0.031, -0.0125, 0.012], [0.031, -0.0125, 0.012], [0.031, 0.0125, 0.012], [-0.031, 0.0125, 0.012]], 0.012,
+      2); // prettier-ignore
     plate(b, 'brass', lip, 0.003, { tint: C.brass, bevel: 0.0009, back: false });
     plate(b, 'iron', inset(lip, 0.0036), 0.0002, { x: -0.00175, tint: C.void, bevel: 0 });
   });
@@ -60,7 +61,8 @@ function receiver(b) {
     ],
     { tint: C.brass, n: 8, lo: 6, sub: 1, round0: 0.002, round1: 0.002 },
   );
-  if (b.fine) for (const s of [-1, 1]) for (const [f, y] of [[-0.062, 0.092], [0.136, 0.104], [0.136, 0.05]]) screw(b, [s * 0.0272, y, -f], [s, 0, 0], 0.0032); // prettier-ignore
+  if (b.fine) for (const s of [-1, 1]) for (const [f, y] of [[-0.062, 0.092], [0.136, 0.104], [0.136, 0.05]]) screw(b,
+    [s * 0.0272, y, -f], [s, 0, 0], 0.0032); // prettier-ignore
 }
 
 /** The pipe: walnut boards with a cream face let into each side, brass straps, and the louvre box on the end. */
@@ -155,7 +157,8 @@ const pin = (b) => {
 };
 /** A shell looks like the draw-stop of an organ: ivory face, walnut shank, brass foot. Built pointing up from its foot. */
 export function shell(b) {
-  spindle(b, 'brass', [0, 0, 0], [0, 0.016, 0], [[0, 0], [0.0112, 0.02], [0.0112, 0.2], [0.0098, 0.26], [0.0098, 1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
+  spindle(b, 'brass', [0, 0, 0], [0, 0.016, 0], [[0, 0], [0.0112, 0.02], [0.0112, 0.2], [0.0098, 0.26], [0.0098, 1]],
+    { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
   spindle(
     b,
     'walnut',
@@ -167,13 +170,15 @@ export function shell(b) {
     ],
     { tint: C.oxide, n: 12, lo: 6 },
   );
-  spindle(b, 'enamel', [0, 0.043, 0], [0, 0.05, 0], [[0.0102, 0], [0.0102, 0.6], [0.0085, 1], [0, 1.1]], { tint: C.ivory, n: 12, lo: 6, gloss: 0.5 }); // prettier-ignore
+  spindle(b, 'enamel', [0, 0.043, 0], [0, 0.05, 0], [[0.0102, 0], [0.0102, 0.6], [0.0085, 1], [0, 1.1]],
+    { tint: C.ivory, n: 12, lo: 6, gloss: 0.5 }); // prettier-ignore
 }
 
 function sights(b) {
   // bridge at the back with a notch, ivory bead at the front
   for (const s of [-1, 1]) {
-    plate(b, 'brass', [[-0.031, 0.119], [-0.024, 0.119], [-0.0255, SIGHT_Y + 0.004], [-0.0295, SIGHT_Y + 0.004]], 0.0052, { x: s * 0.0056, tint: C.brass, bevel: 0.0008 }); // prettier-ignore
+    plate(b, 'brass', [[-0.031, 0.119], [-0.024, 0.119], [-0.0255, SIGHT_Y + 0.004], [-0.0295, SIGHT_Y + 0.004]], 0.0052,
+      { x: s * 0.0056, tint: C.brass, bevel: 0.0008 }); // prettier-ignore
   }
   rod(b, 'brass', [0, Y + 0.032, -0.47], [0, SIGHT_Y - 0.0025, -0.47], 0.0022, { tint: C.brass, n: 6, lo: 4 });
   ball(b, 'enamel', [0, SIGHT_Y, -0.47], 0.0034, { n: 9, tint: C.ivory, gloss: 0.5 });

@@ -60,6 +60,7 @@ export class Grip {
   to(parent, how = 'tee') {
     parent.add(this.root);
     this.how = how;
+    this.set = false;
     this.away = 1;
     this.root.visible = true;
     this.arms.right.setFingers(how === 'tee' ? ON_BAR : ON_SHAFT);
@@ -114,20 +115,27 @@ export class Grip {
     arm.fore.position.copy(w);
     arm.fore.quaternion.setFromRotationMatrix(m.makeBasis(x, y, z));
   }
-  /** The key as a hammer: socket end toward the collar, a short swing up or down. */
+  /** The key as a hammer: held by the shaft, struck with the bar. The origin is where the bar meets the collar. */
   _tap(o, c) {
     const a = o.away;
-    this.root.position.set(a * 0.2, o.lift + o.tap - a * 0.35 + c, a * 0.25);
-    this.arbor.rotation.set(0, 0, 0);
-    this.arbor.position.set(0, 0, 0);
+    this.root.position.set(a * 0.22, -a * a * 0.45 + c, a * 0.3);
+    if (this.set) return;
+    this.set = true;
+    // the shaft comes up from the lower right, the bar at its far end
+    z.set(0.3, -0.42, 0.86).normalize();
+    x.set(0, 1, 0).cross(z).normalize();
+    y.crossVectors(z, x);
+    const g = new THREE.Quaternion().setFromRotationMatrix(m.makeBasis(x, y, z));
+    this.arbor.quaternion.copy(g).multiply(q.setFromAxisAngle(y.set(0, 1, 0), Math.PI));
+    this.arbor.position.set(0, 0, -BAR).applyQuaternion(this.arbor.quaternion);
     const arm = this.arms.right;
-    p.fromArray(SHAFT.at).multiplyScalar(KEY.s);
-    p.z += KEY.s * 0.16;
-    arm.hand.position.copy(p);
-    arm.hand.quaternion.copy(SHAFT.q);
-    this._sleeve(arm, [0.24, -0.4, 0.2], 0.1);
-    this.arms.left.hand.position.set(-0.3, -1.4, 0.6);
-    this.arms.left.fore.position.set(-0.3, -1.4, 0.6);
+    arm.hand.position.set(0, 0, KEY.socket * KEY.s).applyQuaternion(this.arbor.quaternion).add(this.arbor.position);
+    arm.hand.position.add(p.fromArray(SHAFT.at).multiplyScalar(KEY.s).applyQuaternion(g));
+    arm.hand.quaternion.copy(g).multiply(SHAFT.q);
+    this._sleeve(arm, [0.62, -0.4, 0.42], 0);
+    // the other hand has nothing to do here
+    this.arms.left.hand.position.set(-0.6, -3, 0.6);
+    this.arms.left.fore.position.set(-0.6, -3, 0.6);
   }
   /** The room, and the warm light off the disc, which flickers with the beat. */
   _light(dt, lamp) {

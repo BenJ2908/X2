@@ -382,6 +382,24 @@ Object.assign(STATES, {
     await STATES['slip-printing']();
     wait(6);
   },
+  /** The slip after an ending: shown and not kept. The check is printed on the console. */
+  async 'slip-ending'() {
+    await menu('slip');
+    campaign();
+    const d = G.save.data;
+    Object.assign(d, { chapter: 8, unlocked: 8 });
+    d.slips.w8 = undefined;
+    const before = JSON.stringify([d.scrip, d.slips]);
+    G.menus.slip({ level: 'w8', watch: 8, ending: 'mute', tally: TALLY, rank: 5, promoted: false });
+    wait(9);
+    console.info(`ending kept nothing: ${JSON.stringify([d.scrip, d.slips]) === before}`);
+  },
+  async 'slip-end-strike'() {
+    await foot('strike');
+  },
+  async 'slip-end-mute'() {
+    await foot('mute');
+  },
   async 'slip-score'() {
     await room('hall');
     await menu('slip');
@@ -393,6 +411,15 @@ Object.assign(STATES, {
     G.menus.card({ title: 'Battery practice', score: 4210, unit: 'points', best: 4210, record: true, pay: 40, medal: 'Silver', lines });
   },
 });
+
+/** The last page of the programme after this ending. */
+async function foot(ending) {
+  await menu('slip');
+  G.menus.credits({ ending });
+  const roll = document.querySelector('.cr-roll');
+  roll.scrollTop = roll.scrollHeight;
+  roll.dispatchEvent(new Event('wheel'));
+}
 
 export const names = () => Object.keys(STATES);
 export async function show(name, over) {

@@ -178,6 +178,7 @@ export class Desk {
   /** Put everything straight at once. 'shut': glass down, nothing turned. 'ready': their key turned, glass up, stop drawn. */
   put(how) {
     const { s } = this;
+    this.going = null;
     const on = how === 'ready' ? 1 : 0;
     Object.assign(s, { cover: on, knob: on, lever: 0, turn: 0, door: 0, jam: 0 });
     s.keys[0] = s.locks[0] = 0;
@@ -199,6 +200,11 @@ export class Desk {
     if (this.relight <= 0) {
       this.relight = 0.1;
       this._light();
+    }
+    if (this.going) {
+      const [n, speed] = this.going;
+      this.s[n] = Math.min(1, this.s[n] + Math.max(0.12, (1 - this.s[n]) * speed) * dt);
+      if (this.s[n] === 1) this.going = null;
     }
     this.apply();
     if (this.shake > 0.001) {
@@ -236,12 +242,18 @@ export class Desk {
     k.fob.position.copy(_v);
     k.fob.quaternion.setFromAxisAngle(UP, this.ry).multiply(_q.setFromEuler(_e.set(k.a, 0, k.b, 'XYZ')));
   }
+  /** Something has gone over its detent and goes the rest of the way by itself: [name in s, how fast]. */
+  carry(what) {
+    this.going = what;
+  }
   /** Fade one of the numbers in s.locks or s.lamps. */
   glow(list, i, to, dt, speed = 6) {
     list[i] = damp(list[i], to, speed, dt);
   }
   dispose() {
     this.root.removeFromParent();
+    this.last?.hands?.dispose();
+    this.last = null;
     this.tea?.dispose();
     for (const g of [...this.own, this.glassGeo, this.lampGeo]) g.dispose();
     for (const m of [this.mat, this.ink, this.glassMat]) m.dispose();

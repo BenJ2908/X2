@@ -1,7 +1,7 @@
 // Short things over the top. Each fits in a breath, uses the tune's own notes, and gets out of the way.
-import { ANSWER } from './theme.js';
+import { REPLY } from './theme.js';
 
-const over = (o) => ({ kind: 'over', meter: 4, once: true, wet: 0.35, ...o });
+const over = (o) => ({ kind: 'over', meter: 4, once: true, wet: 0.35, ...(o.answer && { key: 'A B C# D E F# G G#' }), ...o });
 
 /** Job done: the first four notes, as neat as a stamp on a form. */
 export const goal = over({
@@ -52,6 +52,7 @@ export const promote = over({
 /** Look at that. */
 export const reveal = over({
   bpm: 60,
+  level: 0.76,
   bars: 2,
   dip: 0.85,
   linger: 1,
@@ -115,9 +116,10 @@ export const card = over({
 });
 
 /** One phrase each of the voice Caesura heard. Thin, and a long way away, and never transposed. */
-export const CARDS = ANSWER.map((phrase, i) =>
+export const CARDS = REPLY.map((phrase, i) =>
   over({
     bpm: 58,
+    level: 1.45,
     bars: 2,
     dip: 0.8,
     linger: 1.2,

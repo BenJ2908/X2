@@ -98,8 +98,13 @@ export const P = {
   sliver: style({ add: AIR, cell: CELL.splinter, life: [0.5, 1.1], size: [0.05, 0.05], grav: 8, drag: 1.2, spin: 15, hot: [0.56, 0.36, 0.18], fade: [0, 0.8], land: true, hop: 0.25, vary: 0.5 }),
   crumb: style({ add: AIR, cell: CELL.crumb, life: [0.5, 1.1], size: [0.026, 0.026], grav: 7, drag: 1.4, spin: 10, hot: [0.05, 0.05, 0.052], fade: [0, 0.8], land: true, hop: 0.45, vary: 0.5 }),
   thread: style({ add: AIR, cell: CELL.stitch, life: [0.7, 1.4], size: [0.035, 0.035], grav: 2, drag: 3, spin: 6, sway: 0.05, hot: [0.5, 0.42, 0.3], fade: [0, 0.75], land: true, vary: 0.4 }),
-  drop: style({ add: AIR, cell: CELL.drop, life: [1.5, 1.5], size: [0.014, 0.014], grav: 9.8, stretch: 0.012, hot: [0.5, 0.6, 0.6], alpha: 0.9, fade: [0.02, 0.98], land: true, vary: 0.2 }),
-  fall: style({ add: AIR, cell: CELL.grains, life: [1.2, 2.4], size: [0.08, 0.3], grow: 1, grav: 3.2, drag: 1.7, spin: 0.8, sway: 0.03, hot: [0.4, 0.34, 0.26], alpha: 1, fade: [0.02, 0.55], land: true, haze: true }),
+  drop: style({ add: AIR, cell: CELL.drop, life: [1.5, 1.5], size: [0.02, 0.02], grav: 9.8, stretch: 0.012, hot: [0.5, 0.6, 0.6], alpha: 0.9, fade: [0.02, 0.98], land: true, vary: 0.2 }),
+  // what pours off a ceiling: the body of the stream, and the grains in it
+  pour: style({
+    add: AIR, cell: CELL.puff, cells: 3, life: [1.2, 1.9], size: [0.06, 0.42], grow: 1.4, grav: 7, drag: 1.2, spin: 0,
+    hot: C.dust, alpha: 0.9, fade: [0.02, 0.4], stretch: 0.09, haze: true,
+  }),
+  fall: style({ add: AIR, cell: CELL.grains, life: [1.4, 2.4], size: [0.13, 0.36], grow: 1, grav: 7.5, drag: 1.2, spin: 0.8, sway: 0.03, hot: [0.4, 0.34, 0.26], alpha: 1, fade: [0.02, 0.55], land: true, haze: true }),
   veil: style({ add: AIR, cell: CELL.puff, cells: 3, life: [1.6, 3], size: [0.2, 0.8], grow: 1.2, grav: 0.5, drag: 1.3, spin: 0.3, hot: k(C.dust, 0.8), alpha: 0.4, fade: [0.15, 0.35], haze: true }),
   chaff: style({ add: AIR, cell: CELL.chad, life: [1.4, 2.6], size: [0.016, 0.016], grav: 3, drag: 3.2, spin: 12, sway: 0.12, hot: [0.8, 0.74, 0.6], fade: [0, 0.85], land: true, vary: 0.3 }),
 };

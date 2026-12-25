@@ -11,7 +11,15 @@ export function weigh(x, sr) {
   const vh = Math.pow(10, 3.99984385 / 20);
   const vb = Math.pow(vh, 0.499666774);
   let a0 = 1 + k / q + k * k;
-  biquad(x, y, (vh + (vb * k) / q + k * k) / a0, (2 * (k * k - vh)) / a0, (vh - (vb * k) / q + k * k) / a0, (2 * (k * k - 1)) / a0, (1 - k / q + k * k) / a0);
+  biquad(
+    x,
+    y,
+    (vh + (vb * k) / q + k * k) / a0,
+    (2 * (k * k - vh)) / a0,
+    (vh - (vb * k) / q + k * k) / a0,
+    (2 * (k * k - 1)) / a0,
+    (1 - k / q + k * k) / a0,
+  );
   k = Math.tan((Math.PI * 38.1354709) / sr);
   q = 0.500327037;
   a0 = 1 + k / q + k * k;

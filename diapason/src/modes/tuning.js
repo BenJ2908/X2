@@ -46,7 +46,7 @@
 //   stringRound(S, L, marks)   * the duty-board job: eight strings against the clock
 import * as THREE from 'three';
 import { View, promise } from './common.js';
-import { StringRig, handsOf, ready, standStrobe } from './tuning/rigs.js';
+import { PipeRig, StringRig, handsOf, ready, standStrobe } from './tuning/rigs.js';
 import { Cable } from './tuning/cable.js';
 import { roofCollar } from '../gfx/decks/works/strings.js';
 import { Peg } from './tuning/peg.js';
@@ -104,7 +104,8 @@ class Tuning {
   begin(rig) {
     this.rig = rig;
     rig.begin();
-    this.hz = hertz(this.o.note, typeof this.o.string === 'number' ? noteFor(this.o.string) : 110);
+    const def = this.o.kind === 'pipe' ? 185 : typeof this.o.string === 'number' ? noteFor(this.o.string) : 110;
+    this.hz = hertz(this.o.note, def);
     this.voice = new Voice(this.G, this.hz);
     this._detune(-1);
     this.peg.cents = this.peg.goal;
@@ -114,6 +115,10 @@ class Tuning {
     this.G.touch?.layout?.('turret', { buttons: ['use'] });
     this.G.audio.need?.(['crank', 'tick', 'tuned', 'string_fray', 'impact_felt', 'string_pluck', 'key_turn', 'lever', 'switch']);
     this.G.audio.play?.('key_turn', { vol: 0.7 });
+  }
+  /** The thing itself: plucked, or blown. */
+  _ring(vol, k = 1) {
+    this.G.audio.at?.(this.rig.tone, this.rig.spot, { vol, rate: (this.hz / this.rig.base) * k, range: 80 });
   }
   get s() {
     return this.stages[this.stage];
@@ -183,11 +188,12 @@ class Tuning {
     this.lamp = damp(this.lamp, 1, 3, dt);
     if (this.st < (this.o.stay ? 0.45 : 1.05)) return;
     this.G.audio.play?.('switch', { vol: 0.6 });
-    this.G.audio.at?.('string_pluck', this.rig.spot, { vol: 0.5, rate: this.hz / 110 });
+    this._ring(0.5);
     this.G.input.rumble?.(0.2, 0.4, 90);
     this.rig.grip.jolt = 0.7;
     this.lastAsk = this.t;
     this.clock = this.o.clock || 0;
+    if (this.o.round) this.o.round.going = true;
     this.say('start');
     this.to('work');
   }
@@ -202,6 +208,7 @@ class Tuning {
     const n = noise1(this.t * 0.8, 3) * 0.7;
     p.base -= this.drift * s.creep * (inside ? 1 : 0.2) * (0.8 + n) * (this.helper ? 0.2 : 1) * Math.pow(0.85, this.misses) * dt;
     if (this.o.clamped) return this._fight(dt, c);
+    if (this.o.round?.over) return this.to('boiled');
     if (inside !== this.inside) this._edge(inside, c);
     if (inside) {
       const good = Math.abs(c) < this.tol * 0.45 ? 1.3 : 1;
@@ -381,11 +388,12 @@ class Tuning {
     this.perfect = this.clean && !this.helper && !this.misses && !this.over;
     this.result = { cents: Math.round(this.peg.cents * 100) / 100, time: Math.round(this.sec * 10) / 10, perfect: this.perfect, misses: this.misses, helped: !!this.helper };
     this.say('true', this.result);
+    this.o.round?.scored(this.result);
     this._hint('off');
     if (this.o.clock) hud.timer?.(null);
     hud.prompt?.(null);
     audio.play?.('tuned', { vol: 1 });
-    audio.at?.('string_pluck', this.rig.spot, { vol: 1.2, rate: this.hz / 110, range: 80 });
+    this._ring(1.2);
     if (this.perfect) audio.play?.('ring', { vol: 0.5, rate: 1.5 });
     input.rumble?.(0.5, 0.8, 260);
     fx?.quake?.(0.3);
@@ -400,13 +408,57 @@ class Tuning {
     this.held = damp(this.held, 0, 7, dt);
     this.peg.base = damp(this.peg.base, -this.peg.pull, 4, dt);
     if (!quick && this.crossed(0.5)) {
-      const u = this.rig.up(Math.min(9, (this.rig.cable?.up || 6) * 0.55), this.wide < 0.95);
+      const u = this.rig.up(Math.min(6.5, (this.rig.cable?.up || 6) * 0.5), this.wide < 0.95);
       this.view.to(u.pos, u.look, u.fov, 1.5);
     }
-    this.away = damp(this.away, this.st > 0.6 && !this.o.stay ? 1 : 0, 3, dt);
+    this.away = damp(this.away, this.st > 0.6 && !this.o.stay && !this.o.round ? 1 : 0, 3, dt);
     this._answer();
     this.sung = this.st < 1.6 ? 1 : damp(this.sung, 0.45, 0.8, dt);
-    if (this.st > (quick ? 0.95 : 3.7)) this._leave(this.result, 1);
+    if (this.st < (quick ? 0.95 : 3.7)) return;
+    if (this.o.round) this.to(this.o.round.over ? 'boiled' : 'next');
+    else this._leave(this.result, 1);
+  }
+
+  // ---- a round of them ----------------------------------------------------------------------------------------------
+  /** The next string comes along on the carousel. Each is a little livelier than the last. */
+  next(dt) {
+    const c = this.o.round;
+    if (!this.was) {
+      c.next();
+      this.sung = undefined;
+      this.rig.cable.sing(0);
+      this.rig.cable.rest = 0.12;
+      this.rig.cable = c.now.cable;
+      this.rig.strobe.print(this.o.plate, c.now.n);
+      this.hz = this.voice.hz = c.now.hz;
+    }
+    this.held = damp(this.held, 0, 9, dt);
+    this.peg.base = damp(this.peg.base, -30 - this.peg.pull, 3, dt);
+    if (this.st < 0.5 || !c.still) return;
+    const n = c.score;
+    this.sec = 0;
+    this.misses = this.over = 0;
+    this.clean = true;
+    this.best = 0;
+    this.drift = (0.7 + n * 0.1) * [0.7, 1, 1.35][this.level];
+    this.peg.follow = 5.5 + n * 0.25;
+    this._detune(n > 2 && this.rng() < 0.3 ? 1 : -1);
+    this._ring(0.4);
+    this.lastAsk = this.t;
+    this.to('work');
+  }
+  /** That is the kettle. */
+  boiled() {
+    const c = this.o.round;
+    if (!this.was) {
+      this.mute = true;
+      this.sung = 0;
+      const p = c.spout(new THREE.Vector3());
+      const s = this.rig.shot(this.wide < 0.95);
+      this.view.to(s.pos.lerp(p, 0.16), p, s.fov * 0.8, 0.9);
+      this._hint('off');
+    }
+    if (this.st > 2.3) this._leave({ ...this.result, count: c.score }, 0.9);
   }
   /** The hall answers: dust off the railings as the wave goes by, then the other strings, each with its own note. */
   _answer() {
@@ -426,7 +478,7 @@ class Tuning {
         v.copy(this.rig.spot);
         if (c) v.copy(c.root.position).setY(v.y + 2);
         else v.x += (i % 2 ? 1 : -1) * (3 + i);
-        this.G.audio.at?.('string_pluck', v, { vol: 0.5 - i * 0.05, rate: (this.hz / 110) * NOTES[i], range: 70 });
+        this.G.audio.at?.(this.rig.tone, v, { vol: 0.5 - i * 0.05, rate: (this.hz / this.rig.base) * NOTES[i], range: 70 });
       }
   }
   _leave(result, sec) {
@@ -452,7 +504,7 @@ class Tuning {
   // ---- help ---------------------------------------------------------------------------------------------------------
   _offer(dt) {
     if (this.helper) return;
-    if (!this.offered && (this.misses >= 3 || this.sec > STUCK)) {
+    if (!this.offered && !this.o.round && (this.misses >= 3 || this.sec > STUCK)) {
       this.offered = true;
       this.say('offer');
       this.G.audio.play?.('hint', { vol: 0.5 });
@@ -493,7 +545,7 @@ class Tuning {
       if (inside && this.held > 0.12) this._hint('hold', 'There. Hold it still until the ring closes.', 5);
       if (!inside && this.held > 0.1 && this.told.has('hold')) this._hint('creep', 'It creeps. Follow it.', 4);
       if (this.stage && c > this.tol && !this.over) this._hint('sharp', 'It runs right: too high. Turn to the left.', 6);
-    } else if (this.t - this.lastAsk > 3.5 && this.sec > 3.5 && !this.o.clamped) this._hint('turn', this.rig.lift ? how.replace('Turn the key to the right', 'Tap the collar') : how, 8);
+    } else if (this.t - this.lastAsk > 3.5 && this.sec > 3.5 && !this.o.clamped) this._hint('turn', this.rig.lift ? how.replace('Turn the key to the right', 'Tap the collar down') : how, 8);
   }
 
   // ---- what can be heard and seen ---------------------------------------------------------------------------------------
@@ -521,7 +573,7 @@ class Tuning {
     const apart = clamp(p.cents * this.s.ear, -7.5, 7.5);
     this.beat = (this.beat + Math.abs(apart) * dt) % 1;
     this.wob = Math.cos(this.beat * TAU) / (1 + Math.abs(apart) * 0.16);
-    const loud = this.mute ? 0 : this.state === 'sing' ? 0.2 : this.state === 'go' ? 0 : 0.13;
+    const loud = this.mute || this.state === 'next' ? 0 : this.state === 'sing' ? 0.2 : this.state === 'go' ? 0 : 0.13;
     this.voice.set(this.o.clamped ? apart * (1 + 0.1 * this.rng() * (this.shudder || 0)) : apart, loud, this.stage || this.state === 'sing' ? 0.75 : 0.3);
   }
   _show(dt) {
@@ -559,7 +611,7 @@ class Tuning {
     this.tapT = damp(this.tapT || 0, 0, 14, dt);
     const F = (this.frame ||= {});
     F.k = this.sung !== undefined ? this.sung : 0.1 + 0.07 * this.wob + (p.moving ? 0.05 : 0) + this.dip * 0.2;
-    F.cents = p.cents;
+    F.pull = p.pull;
     F.angle = p.angle + shake * 0.05;
     F.push = this.push;
     F.away = this.away;
@@ -599,7 +651,7 @@ function railings(L, m) {
     for (let r = 1.4; r < 8; r += 0.22) {
       const x = m.x + Math.cos(a) * r;
       const z = m.z + Math.sin(a) * r;
-      const h = L.phys.ray(x, m.y + 1.6, z, 0, -1, 0, 1.2);
+      const h = L.phys.ray(x, m.y + 1.6, z, 0, -1, 0, 1.2, 255);
       if (!h || h.y - m.y < 0.75 || h.y - m.y > 1.35) continue;
       out.push({ x, y: h.y, z, d: r });
       break;
@@ -623,17 +675,21 @@ function read(o) {
   const s = q.string ?? q.cable?.n;
   q.string = s;
   q.plate = q.kind === 'pipe' ? (s === undefined ? 'PIPE' : typeof s === 'number' ? `PIPE ${s}` : String(s)) : s === undefined ? 'STRING' : typeof s === 'number' ? `STRING ${s}` : String(s); // prettier-ignore
-  q.number = s;
+  q.number = typeof s === 'number' || String(s ?? '').length < 3 ? s : undefined;
+  if (q.round) (q.plate = 'STRING ROUND'), (q.cable = q.round.now.cable), (q.strobe = q.round.strobe);
   if (q.at?.speed) q.strobe ??= q.at;
   return q;
 }
+
+/** No frame given: a pipe a metre in front of the mark, with its collar at eye level. */
+const frameAt = (m) => ({ x: m.x - Math.sin(m.yaw), y: m.y + 1.9, z: m.z - Math.cos(m.yaw), ry: m.yaw, r: 0.075 });
 
 export async function create(G, L, opts = {}) {
   const [done, finish] = promise();
   const o = read(opts);
   const m = markOf(L, o.at) || { x: G.player.pos.x, y: G.player.pos.y, z: G.player.pos.z, yaw: G.player.yaw };
   const T = new Tuning(G, L, o, finish);
-  const rig = new StringRig(L, m, o);
+  const rig = o.kind === 'pipe' ? new PipeRig(L, o.frame || frameAt(m), o) : new StringRig(L, m, o);
   T.others = (L.cables || []).filter((c) => c !== rig.cable);
   T.rails = railings(L, m);
   T.begin(rig);
@@ -648,7 +704,8 @@ export async function create(G, L, opts = {}) {
       T.voice.dispose();
       rig.end(T.result && !T.result.clamped ? 0.06 : undefined);
       G.hud.prompt?.(null);
-      if (o.clock) G.hud.timer?.(null);
+      if (o.clock || o.round) G.hud.timer?.(null);
+      if (o.round) G.hud.gauge?.('strings', null);
       T._hint('off');
       G.touch?.layout?.('walk');
       for (const c of T.others) c.rest = Math.min(c.rest, 0.06);
@@ -692,3 +749,4 @@ export function placeStrobe(L, o) {
   g.leave();
   return s;
 }
+export { placeRound, stringRound } from './tuning/round.js';

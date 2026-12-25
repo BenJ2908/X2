@@ -3,6 +3,7 @@
 import { P, C, glow } from './looks.js';
 import { SHED } from './debris.js';
 import { RING } from './rings.js';
+import { pour } from './bursts.js';
 
 const REACH = 9; // motes live this close to the camera
 const PER_FRAME = 7;
@@ -96,7 +97,7 @@ const EMIT = {
     fx.p.slow = 1; // it falls, and the floor answers when it gets there
     DROP.life[0] = DROP.life[1] = t;
     fx.p.put(DROP, e.x, e.y, e.z, 0, 0, 0);
-    fx.r.put(RING.ripples, e.x, fx.floor + 0.006, e.z, 0, 1, 0, 0.01, 0.17 * e.size, 0.006, 0.6, [fx.hi.r * 0.8, fx.hi.g * 0.9, fx.hi.b * 0.9], 0.2, 2, 1.8, t);
+    fx.r.put(RING.ripples, e.x, fx.floor + 0.006, e.z, 0, 1, 0, 0.01, 0.3 * e.size, 0.015, 0.75, [0.1 + fx.hi.r, 0.14 + fx.hi.g * 1.1, 0.14 + fx.hi.b * 1.2], 0.9, 2, 1.8, t);
     fx.p.delay = t;
     fx.p.spray(DROPLET, 4, e.x, fx.floor + 0.01, e.z, 0, 1, 0, 0.7, 0.5, 1.2);
     fx.say('drip', e.x, fx.floor, e.z, 0.25, 0.2);
@@ -117,9 +118,9 @@ const EMIT = {
     e.left = e.left > 0 ? e.left - 1 : Math.floor(rnd(1, 4));
     e.wait = e.left > 0 ? rnd(0.05, 0.13) : rnd(0.35, 1.65) / (e.rate ?? 0.6);
     fx.at(e.x, e.y, e.z);
-    fx.p.scale = e.size;
+    fx.p.scale = e.size * 1.3;
     fx.p.tint(e.color);
-    fx.p.spray(P.zap, rnd(4, 12), e.x, e.y, e.z, e.dx, e.dy + 0.25, e.dz, 0.7, 1, 4.6);
+    fx.p.spray(P.zap, rnd(6, 14), e.x, e.y, e.z, e.dx, e.dy + 0.25, e.dz, 0.7, 1.4, 6);
     fx.p.put(P.flash, e.x, e.y, e.z, 0, 0, 0);
     fx.p.tint(null);
     if (Math.random() < 0.3) fx.p.spray(P.smoke, 1, e.x, e.y, e.z, 0, 1, 0, 0.3, 0.3, 0.7);
@@ -192,7 +193,8 @@ export class Ambient {
       reach: o.reach ?? 26,
       t: Math.random() * 9,
       owed: Math.random(),
-      wait: Math.random() * 1.5,
+      // things that come in ones start at odd moments, but never after they were meant to have stopped
+      wait: Math.random() * Math.min(1.5, (o.sec ?? 9) * 0.1),
       left: 0,
       fxk: this.fx.p.k > 0.5 ? 1 : 0.6,
       stop: () => {
@@ -239,17 +241,19 @@ export class Ambient {
   _shake(dt, cam) {
     const { fx } = this;
     this.shaking -= dt;
-    this.owed += dt * 26 * this.shake * fx.p.k;
+    this.owed += dt * 16 * this.shake * fx.p.k;
+    const m = fx.camera.matrixWorld.elements;
+    const ahead = Math.atan2(-m[10], -m[8]);
     while (this.owed > 1) {
       this.owed--;
-      const a = Math.random() * 6.283;
-      const r = 1.2 + 9 * Math.random();
+      const a = ahead + (Math.random() < 0.75 ? rnd(-0.75, 0.75) : rnd(-3.1, 3.1)); // mostly where you are looking
+      const r = 1.6 + 9 * Math.random();
       const x = cam.x + Math.cos(a) * r;
       const z = cam.z + Math.sin(a) * r;
       const hit = fx.L.phys.ray(x, cam.y, z, 0, 1, 0, 14, 2);
       if (!hit || hit.t < 0.3) continue;
       fx.at(x, hit.y - 0.1, z);
-      for (let j = 0; j < 4; j++) fx.p.put(P.fall, x + rnd(-0.07, 0.07), hit.y - 0.03, z + rnd(-0.07, 0.07), 0, rnd(-0.5, 0), 0, j * 0.07);
+      pour(fx.p, x, hit.y, z);
       if (Math.random() < 0.4) fx.p.put(P.veil, x, hit.y - 0.15, z, 0, -0.4, 0, 0.1);
       if (Math.random() < 0.25 * this.shake) fx.shed(SHED.stone, 1, x, hit.y - 0.04, z, 0, -1, 0, 0.3, 0.1, 0.5);
       if (fx.floor > -1e3 && Math.random() < 0.5) fx.p.put(P.leap, x + rnd(-1, 1), fx.floor + 0.02, z + rnd(-1, 1), 0, rnd(0.6, 1.4) * this.shake, 0);

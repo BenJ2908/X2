@@ -1,5 +1,5 @@
 // Furniture and ornament for the bridge, its antechamber and any other grand room.
-import { TAU, cushion, frameMould, frameOf, isModel, label, lod, mt, prop, shine, surface } from './util.js';
+import { TAU, cushion, frameMould, frameOf, isModel, label, lod, mt, prop, shine, surface, polished } from './util.js';
 import { dial, mug, roundScreen, tubeCluster } from './desks.js';
 import { jewel, lever, pictureLamp } from './parts.js';
 
@@ -310,4 +310,48 @@ export function trumpetClock(b, o) {
     }
   });
   return f;
+}
+
+const PRECENTORS = [['PRECENTOR MARCHBANKS', 'beard'], ['PRECENTOR LUCIA VANE', 'bun'], ['PRECENTOR ORM', 'glasses'], ['PRECENTOR DOWDE', 'cap'], ['PRECENTOR TILLY', 'plain'], ['PRECENTOR AMBRY', 'plain']]; // prettier-ignore
+/**
+ * Dress a Plan room of style `console` as the Precentors' antechamber: portraits in the middle of every other bay down the two long walls, one of
+ * them only a pale patch and a plate, benches between, lamps in the corners. Call it from the room's `dress`.
+ * o: people [[name, look], ...], missing (the plate's words, or false), south (true: a clock over the far door).
+ * Returns { portraits: [frame], missing, vergers: [frame, frame] }: the Vergers stand either side of the north door. (4.6k for 11 x 13 m)
+ */
+export function antechamber(b, r, o = {}) {
+  const F = { portraits: [], missing: null, vergers: [] };
+  const list = o.people || PRECENTORS;
+  const gone = o.missing ?? 'CAESURA. On loan.';
+  const n = Math.max(1, Math.round(r.d / (r.bay || 3.6)));
+  const k = r.d / n;
+  const h = Math.min(1.6, r.h * 0.36);
+  let who = 0;
+  polished(b, () => {
+    for (const s of [-1, 1])
+      b.at({ x: s > 0 ? r.x[1] : r.x[0], y: r.y, z: (r.z[0] + r.z[1]) / 2, ry: (-s * Math.PI) / 2 }, () => {
+        for (let i = 0; i < n; i++) {
+          const x = (i - (n - 1) / 2) * k;
+          const at = [x, 1.42, 0.04];
+          // the gap is on the port side, one from the door, where you cannot miss it
+          if (s < 0 && i === Math.min(1, n - 1) && gone) {
+            picture(b, { at, w: h * 0.75, h, missing: true, line: gone });
+            F.missing = frameOf(b, [x, 1.42 + h / 2, 0.06]);
+          } else {
+            const [name, look] = list[who++ % list.length];
+            picture(b, { at, w: h * 0.75, h, name, line: name, look });
+            F.portraits.push(frameOf(b, [x, 1.42 + h / 2, 0.08], { name }));
+          }
+          if (i % 2 === (s > 0 ? 0 : 1)) banquette(b, { at: [x, 0, 0.1], w: Math.min(2.2, k - 0.9) });
+        }
+      });
+    for (const s of [-1, 1]) {
+      const x = (r.x[0] + r.x[1]) / 2 + s * (r.w / 2 - 0.62);
+      torchere(b, { at: [x, r.y, r.z[0] + 0.62], h: 1.9, power: 7 });
+      torchere(b, { at: [x, r.y, r.z[1] - 0.62], h: 1.9, power: 7 });
+      F.vergers.push(b.at({ x: (r.x[0] + r.x[1]) / 2 + s * 2.35, y: r.y, z: r.z[0] + 0.75 }, () => frameOf(b, [0, 0, 0])));
+    }
+    if (o.south) b.at({ x: (r.x[0] + r.x[1]) / 2, y: r.y + Math.min(3.75, r.h - 0.85), z: r.z[1] - 0.02, ry: Math.PI }, () => trumpetClock(b, { at: [0, 0, 0], r: 0.4, n: 13, reach: 1.0, spread: 2.1 }));
+  });
+  return F;
 }

@@ -148,6 +148,10 @@ export class Strobe {
     this.tip.rotation.x = -Math.atan2(v.y, Math.hypot(v.x, v.z));
     this.root.updateMatrixWorld(true);
   }
+  /** Another string: another plate. */
+  print(plate, number) {
+    printFace(plate, number, this.art);
+  }
   /** Nobody at it: the lamp turned down, everything still. */
   idle() {
     this.speed.fill(0);

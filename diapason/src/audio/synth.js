@@ -242,7 +242,8 @@ export class Patch {
     const ch = stereo ? 2 : 1;
     const b = new AudioBuffer({ length: n, numberOfChannels: ch, sampleRate: this.sr });
     const from = Math.floor(pre * this.sr);
-    for (let c = 0; c < ch; c++) dying(b.getChannelData(c), from, Math.exp(-6.91 / (t * this.sr)), lp / this.sr, noiseBuffer('white', this.sr).getChannelData(0), this.rng());
+    for (let c = 0; c < ch; c++)
+      dying(b.getChannelData(c), from, Math.exp(-6.91 / (t * this.sr)), lp / this.sr, noiseBuffer('white', this.sr).getChannelData(0), this.rng());
     const c = this.ctx.createConvolver();
     c.normalize = false;
     c.buffer = b;
@@ -337,7 +338,11 @@ export class Patch {
     const e = this.env({ ...o, at, a, hold, d });
     const sec = o.glide ?? a + hold + d * 0.5;
     let to = e;
-    for (const [k, type] of [['lp', 'lowpass'], ['hp', 'highpass'], ['bp', 'bandpass']]) {
+    for (const [k, type] of [
+      ['lp', 'lowpass'],
+      ['hp', 'highpass'],
+      ['bp', 'bandpass'],
+    ]) {
       if (o[k] === undefined) continue;
       const f = this.ctx.createBiquadFilter();
       f.type = type;
@@ -443,7 +448,7 @@ export class Patch {
   squeak({ at = 0, dur = 0.4, rate = [90, 60], rough = 0.25, modes, g = 1, swell = 0.3, to = this.out }) {
     const [r0, r1] = pair(rate);
     const times = [];
-    for (let t = 0; t < dur; ) {
+    for (let t = 0; t < dur;) {
       const u = t / dur;
       const env = Math.min(1, u / swell, (1 - u) / 0.25);
       times.push([t, env * (1 - rough * this.rng())]);

@@ -94,6 +94,7 @@ export class Plan {
       door: o.door === undefined ? null : o.door,
       id: o.id || `${a}-${c}`,
       style: o.style || A.style,
+      trim: o.trim, // tint of the architraves; oxide unless told otherwise
       x: ns ? at : mid,
       z: ns ? mid : at,
     };
@@ -201,7 +202,7 @@ function doorway(b, l) {
   const { w, h, dep } = l,
     d = dep / 2,
     k = 0.16,
-    tint = l.style === 'console' ? 'brass' : 'oxide',
+    tint = l.trim || (l.style === 'console' ? 'brass' : 'oxide'),
     mat = l.style === 'console' ? 'brass' : 'enamel';
   b.quad('enamel', {
     tint: 'slate',

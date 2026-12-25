@@ -192,7 +192,7 @@ export class Hands {
     fore.quaternion.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
     fore.position.copy(s.pos);
     // a long reach needs a long sleeve
-    fore.scale.set(1, 1, clamp(d / 0.62, 1, 1.75));
+    fore.scale.set(0.88, 0.88, clamp(d / 0.62, 1, 1.9));
   }
   dispose() {
     this.mesh.removeFromParent();

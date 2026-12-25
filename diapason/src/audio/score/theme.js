@@ -27,7 +27,7 @@ export const THEME = PHRASES.join(' ');
  * The answer, phrase by phrase, as the tone cards hold it. Each begins on beat three of the empty bar and settles as the
  * tune starts again. Same rhythm as the tune's own call, long short short long, only quicker: somebody has been listening.
  */
-export const ANSWER = [
+export const REPLY = [
   '4G#5 8A5 8G#5 2F#5',
   '4C#5 8D5 8F#5 2E5',
   '4A5 8B5 8A5 2G#5',

@@ -47,15 +47,12 @@ export class Coupler extends Piece {
     this.kind = 0; // how much kinder this one has become
     this.t = 0;
     const g = leg.geo;
-    // a collar for the front of the drum, so that there is somewhere to put things
-    g.paint(K.trim, 0, leg.rng(), 0).lathe([0, this.y, this.zc + 40], [0, 0, 1], [[34, 0], [34, 22], [30, 27], [30, 29], [0, 29]], { seg: 24 });
-    g.paint(K.brass, 0, leg.rng(), 0).lathe([0, this.y, this.zc + 60], [0, 0, 1], [[36, 0], [37, 3], [34, 6]], { seg: 24 });
-    for (let i = 0; i < 12; i++) leg.lamp([Math.cos((i * Math.PI) / 6) * 33, this.y + Math.sin((i * Math.PI) / 6) * 33, this.zc + 71], LAMP.AMBER, 7, 2);
     this.face = this.zc + 70;
+    this.collar = F.herds.add('collar', { x: 0, y: this.y, z: this.face, leg, far: 2600 });
     const inner = p.how === 'hammer';
     this.cap = F.herds.add('cap', { x: 0, y: inner ? this.up * 262 : this.y, z: inner ? this.zc : this.face, pitch: inner ? (this.up * Math.PI) / 2 : 0, leg, far: 2600 });
     this.target = {
-      pos: new THREE.Vector3(this.cap.x, this.cap.y - (inner ? this.up * 6 : 0), this.cap.z + (inner ? 0 : 6)), r: 10.5, hp: 10, max: 10, on: false, kind: 'cap', range: 1000,
+      pos: new THREE.Vector3(this.cap.x, this.cap.y - (inner ? this.up * 6 : 0), this.cap.z + (inner ? 0 : 6)), r: 10.5, hp: p.how === 'tunnel' ? 16 : 10, max: 10, on: false, kind: 'cap', range: 1000,
       hit: (dmg, at) => this._cap(dmg, at),
     }; // prettier-ignore
     this[`_${p.how}`]?.(leg, g);
@@ -74,14 +71,10 @@ export class Coupler extends Piece {
       return t;
     });
   }
-  _shutters(leg, g) {
+  _shutters(leg) {
     const { F } = this;
     const z = (this.vz = this.face + 24);
-    g.paint(K.trim, 0, leg.rng(), 0);
-    for (const s of [-1, 1]) {
-      g.box([s * 27.5, this.y, z - 8], [7, 62, 26]);
-      g.box([0, this.y + s * 28.5, z - 8], [62, 7, 26]);
-    }
+    this.box = F.herds.add('louvres', { x: 0, y: this.y, z, leg, far: 2600 });
     this.vanes = [0, 1, 2, 3, 4].map((i) => F.herds.add('vane', { x: 0, y: this.y + (i - 2) * 10, z, leg, far: 2600 }));
     this.shut = leg.box([0, this.y, z], [24, 26, 1.2], 'vanes');
     this.open = 0;
@@ -118,6 +111,8 @@ export class Coupler extends Piece {
         if (j % 2) leg.lamp([Math.cos(a) * (TUBE - 1.6), y + Math.sin(a) * (TUBE - 1.6), z], i % 2 ? LAMP.CREAM : LAMP.AMBER, 4, 1.4);
       }
     }
+    g.paint(K.dark, 0, 0.2, 0);
+    for (const zz of [this.face + 60, z0 - 40]) for (const a of [-1, 1]) for (const b of [-1, 1]) g.rod([a * 20, y + b * 20, zz], [a * (leg.width / 2 + 6), y + b * 60, zz], 1.4, { seg: 4, caps: false });
     const inside = (x, yy) => TUBE - Math.hypot(x, yy - y);
     leg.solids.shape({ z0: z0, z1: this.face, kind: 'trunk', sdf: (x, yy, z) => {
       const d = inside(x, yy);
@@ -278,10 +273,11 @@ export class Coupler extends Piece {
     const p = V.copy(this.target.pos);
     F.fx.boom(p, 46);
     F.fx.boom(W.copy(p).add(TINY.set(18, 10, -12)), 34);
+    F.debris.burst(p, 12, 70, 1.5);
     F.snd.at('coupler_break', p, { vol: 1.3, range: 4000, ref: 160 });
     F.freeze(0.07);
     F.slow(0.35, 0.55);
-    F.flash(0.35);
+    F.flash(0.05);
     F.eye.shake(1);
     if (lost) {
       F.stats.lost++;
@@ -301,8 +297,11 @@ export class Coupler extends Piece {
     if (this.part < 0.75 && Math.random() < dt * 7) {
       V.set((Math.random() - 0.5) * 420 * this.part, this.y - this.up * Math.random() * 90 * this.part, this.zc + (Math.random() - 0.5) * 60);
       F.fx.boom(V, 14 + Math.random() * 18);
+      if (Math.random() < 0.5) F.debris.burst(V, 2, 30, 1.2);
       F.snd.at('explosion_far', V, { vol: 0.9 });
     }
+    if (this.part > 0.02) this.collar.on = false;
+    if (this.box) this.box.on = this.collar.on;
     if (this.lid) this.lid.on = this.lid.on && this.part < 0.05;
     for (const i of [...(this.vanes || []), ...(this.arms || [])]) i.on = this.part < 0.04;
     if (this.heads) for (const h of this.heads) h.on = false;
@@ -371,7 +370,7 @@ export class Coupler extends Piece {
   }
   // ---- help ---------------------------------------------------------------------------------------------------------
   goal() {
-    if (this.state !== 'whole') return null;
+    if (this.state !== 'whole' || (this.p.how === 'tunnel' && !this.p.guard && this.F.boat.pos.z < this.mouth + 40)) return null;
     if (this.p.guard) {
       const f = this._bomber();
       return f ? { pos: f.pos, label: 'Bomber', kind: 'fight' } : { pos: this.target.pos, label: 'Coupler', kind: 'goal' };

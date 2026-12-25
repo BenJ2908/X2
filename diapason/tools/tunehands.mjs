@@ -116,6 +116,7 @@ const MOMENTS = {
   string: ['lesson', [['flat', 9, "T?.state==='work' && T.sec>.7"], ['nearly', 9, 'T?.held>.55'], ['fine', 9, "T?.stage===1 && T.state==='work' && T.sec>0"], ['fine held', 14, 'T?.stage===1 && T.held>.6'], ['true', 9, "T?.state==='sing' && T.st>.3"], ['up', 9, "T?.state==='sing' && T.st>1.35"], ['answer', 9, "T?.state==='sing' && T.st>2.6"], ['after', 9, '!T']]], // prettier-ignore
   clamped: ['clamped', [['turning', 9, "T?.state==='work' && T.sec>1"], ['fights', 20, 'T?.shudder>.5'], ['slipped', 9, 'T?.dip>.8'], ['looks up', 30, "T?.state==='dead' && T.st>1.5"], ['stopped', 9, "T?.state==='dead' && T.st>2.8"], ['after', 9, '!T']]], // prettier-ignore
   pipe: ['pipe', [['flat', 9, "T?.state==='work' && T.sec>.9"], ['held', 20, 'T?.held>.6'], ['true', 20, "T?.state==='sing' && T.st>.8"], ['after', 9, '!T']]], // prettier-ignore
+  round: ['round', [['first', 9, "T?.state==='work' && T.sec>.6"], ['held', 20, 'T?.held>.6'], ['true', 20, "T?.state==='sing' && T.st>.4"], ['next', 9, "T?.state==='next' && T.st>.35"], ['late', 60, 'T?.o.round.left<7'], ['boiled', 40, "T?.state==='boiled' && T.st>1.2"]]], // prettier-ignore
 };
 async function look() {
   const size = get('size', '1280x720');
@@ -132,7 +133,7 @@ async function look() {
     }
   }
   const [w, h] = size.split('x').map(Number);
-  const n = Number(get('cols', w > h ? 4 : 8));
+  const n = Number(get('cols', w > h ? 4 : 7));
   const cw = Math.round(1960 / n);
   const q = await b.newPage({ viewport: { width: 1960, height: 300 } });
   await q.setContent(`<body style="margin:0;background:#17130f;color:#f3ead6;font:13px sans-serif;display:grid;grid-template-columns:repeat(${n},${cw}px)">${cells.map(([l, d]) => `<div><img src="data:image/jpeg;base64,${d}" width="${cw - 6}" height="${Math.round(((cw - 6) * h) / w)}"><br>${l}</div>`).join('')}</body>`); // prettier-ignore

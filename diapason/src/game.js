@@ -470,7 +470,7 @@ export class Game {
       L.cull(this.engine.camera);
       this.hud.draw?.();
       this.mode?.draw?.();
-      this.engine.vmVisible = !this.cineCam && !this.mode?.hideHands && this.weapons.visible;
+      this.engine.vmVisible = !!this.mode?.vm || (!this.cineCam && !this.mode?.hideHands && this.weapons.visible);
       this.engine.render();
     } else if (this.state === 'title') this.menus.drawTitle?.();
   }
@@ -480,7 +480,7 @@ export class Game {
     const f = (now) => {
       requestAnimationFrame(f);
       if (this.manual) return;
-      const ms = now - last;
+      const ms = Math.max(0, now - last); // on a busy machine the first frame is stamped before `last` was
       last = now;
       const dt = Math.min(0.1, ms / 1000);
       const n = dt > 0.04 ? 2 : 1;

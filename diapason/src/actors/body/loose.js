@@ -3,6 +3,63 @@
 import { square } from './held.js';
 import { turnAbout } from './skeleton.js';
 
+/** Where somebody stood when things came apart: an origin and a yaw. Knows the way to the world's floors and walls and back. */
+export class Frame {
+  constructor(b, a) {
+    const r = b.root.position;
+    this.b = b;
+    this.phys = a?.L?.phys || b.G.level?.phys;
+    this.ox = r.x;
+    this.oy = r.y;
+    this.oz = r.z;
+    this.c = Math.cos(b.yaw);
+    this.s = Math.sin(b.yaw);
+    this.off = [0, 0, 0]; // how far the body's root has moved since
+  }
+  /** World to this frame. */
+  local(x, y, z) {
+    const u = x - this.ox;
+    const w = z - this.oz;
+    return [this.c * u - this.s * w, y - this.oy, this.s * u + this.c * w];
+  }
+  _frame() {
+    const r = this.b.root.position;
+    const u = r.x - this.ox;
+    const w = r.z - this.oz;
+    this.off[0] = this.c * u - this.s * w;
+    this.off[1] = r.y - this.oy;
+    this.off[2] = this.s * u + this.c * w;
+  }
+  /** Height of the floor under a point, looking from `up` above it. */
+  floorAt(x, y, z, up) {
+    if (!this.phys) return 0;
+    const f = this.phys.floor(this.ox + this.c * x + this.s * z, this.oz - this.s * x + this.c * z, this.oy + y + up, 9);
+    return f === null || f === undefined ? -50 : f - this.oy;
+  }
+  /** Ray in this frame: returns the hit with its normal turned into the frame, or null. */
+  _ray(x, y, z, dx, dz, max) {
+    const { c, s } = this;
+    const h = this.phys?.ray?.(this.ox + c * x + s * z, this.oy + y, this.oz - s * x + c * z, c * dx + s * dz, 0, -s * dx + c * dz, max);
+    if (!h || Math.abs(h.ny) > 0.7) return null;
+    _hit.t = h.t;
+    _hit.x = c * h.nx - s * h.nz;
+    _hit.z = s * h.nx + c * h.nz;
+    return _hit;
+  }
+  /** Turn a loose thing back from a wall. */
+  bounce(x, v, r) {
+    const l = Math.hypot(v[0], v[2]);
+    if (l < 0.4) return;
+    const h = this._ray(x[0], x[1], x[2], v[0] / l, v[2] / l, r + l * 0.04);
+    if (!h) return;
+    const k = v[0] * h.x + v[2] * h.z;
+    if (k > 0) return;
+    v[0] -= 1.4 * k * h.x;
+    v[2] -= 1.4 * k * h.z;
+  }
+}
+const _hit = { t: 0, x: 0, z: 0 };
+
 export class Loose {
   /**
    * half: half sizes [x, y, z], or one number for something that rolls.

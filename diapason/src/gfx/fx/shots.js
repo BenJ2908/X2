@@ -166,7 +166,7 @@ const SHOTS = {
     const size = 0.15 * (s.look?.scale || 1);
     fx.h.hold('hoop', s.pos, facing(m, 0.6 * Math.sin(s.age * 9)), size, WHITE, 1, fx.hi, fx.lo, 0.24 * Math.cos(s.age * 46));
     a.copy(s.pos).addScaledVector(d, -Math.min(1.5, m.gone));
-    fx.s.hold(LOOK.beam, a, s.pos, 0.04, s.age, [1.7, 0.62, 0.16], C.brass, 0.3, 0, 0);
+    fx.s.hold(LOOK.trail, a, s.pos, 0.075, s.age, [1.5, 0.55, 0.14], C.brass, 0.3, 0, 0);
     if (every(m, 1.15)) fx.r.put(RING.wobble, s.pos.x, s.pos.y, s.pos.z, d.x, d.y, d.z, size, size * 2.4, 0.018, 0.38, [4, 1.7, 0.5], 0.35, 0, 1.8);
     if (chance(fx, dt, 16)) fx.p.put(P.glint, s.pos.x, s.pos.y, s.pos.z, rand(0.7), rand(0.7), rand(0.7));
   },
@@ -174,7 +174,7 @@ const SHOTS = {
     spin.setFromAxisAngle(m.axis, s.age * 11);
     fx.h.hold('clapper', s.pos, spin.multiply(facing(m, 0)), 0.17, WHITE, 1, fx.hi, fx.lo);
     a.copy(s.pos).addScaledVector(d, -Math.min(0.6, m.gone));
-    fx.s.hold(LOOK.beam, a, s.pos, 0.05, s.age, [1.5, 0.75, 0.2], C.brass, 0.2, 0, 0);
+    fx.s.hold(LOOK.trail, a, s.pos, 0.09, s.age, [1.4, 0.7, 0.18], C.brass, 0.2, 0, 0);
     // it ticks faster as it gets ready
     const left = Math.max(0, s.life - s.age);
     if (every(m, 0, 0.09 + left * 0.16)) fx.r.put(RING.ping, s.pos.x, s.pos.y, s.pos.z, 0, 1, 0, 0.08, 0.5, 0.014, 0.22, [4, 2.3, 0.8], 0.4, 0, 2.2);
@@ -221,7 +221,7 @@ const SHOTS = {
     spin.setFromAxisAngle(FORWARD, s.age * 5);
     fx.h.hold('shell', s.pos, facing(m, 0).multiply(spin), 0.2 * (s.look?.scale || 1), WHITE, 1, fx.hi, fx.lo);
     a.copy(s.pos).addScaledVector(d, -Math.min(1.1, m.gone));
-    fx.s.hold(LOOK.beam, a, s.pos, 0.08, s.age, [2.2, 0.32, 0.06], C.red, 0.9, 0, 0);
+    fx.s.hold(LOOK.trail, a, s.pos, 0.13, s.age, [2, 0.28, 0.05], C.red, 0.9, 0, 0);
     if (chance(fx, dt, 26)) fx.p.put(P.ember, a.x, a.y, a.z, rand(0.4), rand(0.4), rand(0.4));
     if (every(m, 0.9)) {
       fx.at(s.pos.x, s.pos.y, s.pos.z);
@@ -250,13 +250,13 @@ const SHOTS = {
     const long = s.look?.length || 1;
     fx.h.hold('bar', s.pos, facing(m, 0), 0.62 * w, s.look?.color || GRAND, 1, fx.hi, fx.lo, 0.6 * long);
     a.copy(s.pos).addScaledVector(d, -(0.5 + 0.6 * long) * w - Math.min(1, m.gone));
-    fx.s.hold(LOOK.beam, a, s.pos, 0.14 * w, s.age, [2.6, 1, 0.26], C.ember, 0.2, 0, 0);
+    fx.s.hold(LOOK.trail, a, s.pos, 0.24 * w, s.age, [2.4, 0.92, 0.24], C.ember, 0.2, 0, 0);
     if (chance(fx, dt, 9)) fx.p.put(P.note, a.x, a.y, a.z, d.x * 2, d.y * 2, d.z * 2);
   },
   turret(fx, s, m) {
     fx.h.hold('slug', s.pos, facing(m, s.age * 20), 0.2, WHITE, 1, fx.hi, fx.lo);
     a.copy(s.pos).addScaledVector(d, -Math.min(3, m.gone));
-    fx.s.hold(LOOK.beam, a, s.pos, 0.09, s.age, [4, 2.3, 0.8], C.brass, 0.3, 0, 0);
+    fx.s.hold(LOOK.trail, a, s.pos, 0.17, s.age, [4, 2.3, 0.8], C.brass, 0.3, 0, 0);
     if (every(m, 3.4)) fx.r.put(RING.hoop, s.pos.x, s.pos.y, s.pos.z, d.x, d.y, d.z, 0.08, 0.4, 0.03, 0.36, HOOP_BIG, 0.2, 0, 2.4);
   },
   tone(fx, s, m) {
@@ -323,6 +323,12 @@ function predict(fx, s) {
   return null;
 }
 
+/** Nothing that can hurt you is ever quite lost in the dark. */
+function atLeast(c, k) {
+  c.r = Math.max(c.r, k);
+  c.g = Math.max(c.g, k * 0.9);
+  c.b = Math.max(c.b, k * 0.8);
+}
 /** Draw every shot in the air. */
 export function drawShots(fx, dt) {
   const shots = fx.G.combat?.shots;
@@ -336,6 +342,8 @@ export function drawShots(fx, dt) {
       m.t = s.age;
       m.gone = m.from.distanceTo(s.pos) < m.gone ? m.gone + v * dt : m.from.distanceTo(s.pos);
       fx.dim(s.pos.x, s.pos.y, s.pos.z);
+      atLeast(fx.hi, 0.17);
+      atLeast(fx.lo, 0.07);
       (SHOTS[lookOf(s.look)] || SHOTS[s.kind] || SHOTS.tone)(fx, s, m, dt);
       m.last.copy(s.pos);
     }

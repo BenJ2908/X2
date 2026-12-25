@@ -54,7 +54,8 @@ export function cutterBody(b, o = {}) {
   // rubbing strake along the line, and a second, thinner line that somebody was proud of
   both((s) => {
     const pts = [-2.1, -1.2, 0, 1.2, 2.4, 3.2, 3.75].map((z) => side(s, z, row(z)[1] - 0.04, 0.02));
-    pipe(b, law ? 'brass' : 'walnut', curve(pts, segs(b, 12, 7)), 0.058, { tint: law ? C.brass : C.walnut, bend: 0, gloss: 1.3, radial: 6, wear: 0.1 });
+    pipe(b, law ? 'brass' : 'walnut', curve(pts, segs(b, 12, 7)), 0.058,
+      { tint: law ? C.brass : C.walnut, bend: 0, gloss: 1.3, radial: 6, wear: 0.1 });
     if (!b.fine) return;
     const thin = [-1.6, 0, 1.6, 3].map((z) => side(s, z, row(z)[1] - 0.22, 0.004));
     pipe(b, 'enamel', curve(thin, 8), 0.018, { tint: p.line, bend: 0, radial: 3, wear: 0.3 });
@@ -72,28 +73,35 @@ export function cutterBody(b, o = {}) {
 }
 
 const BELL = [
-  [1.42, 0.1], [1.48, -0.02], [1.62, -0.08], [1.68, 0], [1.66, 0.09], [1.5, 0.24], [1.31, 0.46], [1.17, 0.78], [1.1, 1.08], [1.14, 1.12], [1.14, 1.2], [1.08, 1.24],
+  [1.42, 0.1], [1.48, -0.02], [1.62, -0.08], [1.68, 0], [1.66, 0.09], [1.5, 0.24], [1.31, 0.46], [1.17, 0.78], [1.1, 1.08], [1.14, 1.12],
+    [1.14, 1.2], [1.08, 1.24],
   [1.03, 1.52], [0.99, 1.84], [1.02, 1.88], [1.02, 1.95], [0.95, 1.98], [0.86, 2.2], [0.67, 2.4], [0.4, 2.51], [0.22, 2.54], [0.22, 2.66], [0, 2.68],
 ];
 /** The bow is a bell, hung mouth aft over the front of the hull. */
 function bow(b, p) {
-  turn(b, 'brass', [0, -0.26, -1.92], b.fine ? BELL : BELL.filter((_, i) => i % 2 === 1 || i > 19), { tint: p.bow, wear: 0.62, seg: segs(b, 32, 18), crease: 0.45 });
+  turn(b, 'brass', [0, -0.26, -1.92], b.fine ? BELL : BELL.filter((_, i) => i % 2 === 1 || i > 19),
+    { tint: p.bow, wear: 0.62, seg: segs(b, 32, 18), crease: 0.45 });
   // the loop it would hang by, now a towing eye
-  b.torus('brass', { at: [0, -0.26, -4.68], rot: [0, 0, Math.PI / 2], R: 0.16, r: 0.06, seg: segs(b, 14, 8), tubeSeg: segs(b, 6, 4), tint: p.bow, wear: 0.5 });
+  b.torus('brass', { at: [0, -0.26, -4.68], rot: [0, 0, Math.PI / 2], R: 0.16, r: 0.06, seg: segs(b, 14, 8), tubeSeg: segs(b, 6, 4), tint: p.bow,
+    wear: 0.5 });
   // bolts through the lip
   if (b.fine) around(12, 1.56, (a, x, y) => ball(b, 'brass', [x, y - 0.26, -1.82], 0.04, { tint: C.gilt, seg: 5, rings: 3 }), 0.2);
 }
 /** The Vergers have the same bell under there. They blacked it, banded it, and gave it something to carry in front. */
 function prow(b, p) {
   const at = [0, -0.26, -1.92];
-  turn(b, 'enamel', at, b.fine ? BELL : BELL.filter((_, i) => i % 2 === 1 || i > 19), { tint: p.bow, wear: 0.08, gloss: 0.7, seg: segs(b, 32, 18), crease: 0.45 });
-  for (const [r, z] of [[1.665, 0.02], [1.13, 1.16], [1.01, 1.915]]) ring(b, 'brass', [0, -0.26, -1.92 - z], r, 0.05, { tint: C.brass, wear: 0.1, seg: segs(b, 28, 16), tubeSeg: segs(b, 6, 4) });
+  turn(b, 'enamel', at, b.fine ? BELL : BELL.filter((_, i) => i % 2 === 1 || i > 19),
+    { tint: p.bow, wear: 0.08, gloss: 0.7, seg: segs(b, 32, 18), crease: 0.45 });
+  for (const [r, z] of [[1.665, 0.02], [1.13, 1.16], [1.01, 1.915]]) ring(b, 'brass', [0, -0.26, -1.92 - z], r, 0.05,
+    { tint: C.brass, wear: 0.1, seg: segs(b, 28, 16), tubeSeg: segs(b, 6, 4) });
   // an upright blade round the nose, like the head of a halberd nobody has ever had to use
   const n = segs(b, 16, 9);
-  const arc = (r, shift, a0, a1) => Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n).map((a) => [-(1.72 + shift + Math.cos(a) * r), Math.sin(a) * r * 1.12]);
+  const arc = (r, shift, a0, a1) => Array.from({ length: n + 1 },
+    (_, i) => a0 + ((a1 - a0) * i) / n).map((a) => [-(1.72 + shift + Math.cos(a) * r), Math.sin(a) * r * 1.12]);
   const shape = [...arc(1.62, 0.2, -1.62, 1.62), ...arc(1.2, 0.02, 1.5, -1.5)];
   b.at({ x: 0, y: -0.26, z: -1.92 }, () => {
-    b.extrude('brass', { rot: [0, -Math.PI / 2, 0], at: [0.04, 0, 0], shape: shape.map(([z, y]) => [z, y]).reverse(), d: 0.08, bevel: b.fine ? 0.02 : 0, tint: C.gilt, wear: 0.12, crease: 1 });
+    b.extrude('brass', { rot: [0, -Math.PI / 2, 0], at: [0.04, 0, 0], shape: shape.map(([z, y]) => [z, y]).reverse(), d: 0.08,
+      bevel: b.fine ? 0.02 : 0, tint: C.gilt, wear: 0.12, crease: 1 });
     for (const y of [-1.9, 1.9]) ball(b, 'brass', [0, y, -1.86], 0.1, { tint: C.gilt, seg: 8, rings: 6, wear: 0.1 });
   });
 }
@@ -108,7 +116,8 @@ function pit(b, p, law) {
   b.quad('plate', { p: [[-x, y, Z0], [x, y, Z0], [x, SILL, Z0], [-x, SILL, Z0]], ...dark });
   b.quad('plate', { p: [[x, y, Z1], [-x, y, Z1], [-x, SILL, Z1], [x, SILL, Z1]], ...dark });
   // padded sill
-  const sill = [[0, SILL + 0.03, Z0], [HALF, SILL + 0.03, Z0], [HALF, SILL + 0.03, Z1], [-HALF, SILL + 0.03, Z1], [-HALF, SILL + 0.03, Z0], [0, SILL + 0.03, Z0]];
+  const sill = [[0, SILL + 0.03, Z0], [HALF, SILL + 0.03, Z0], [HALF, SILL + 0.03, Z1], [-HALF, SILL + 0.03, Z1], [-HALF, SILL + 0.03, Z0],
+    [0, SILL + 0.03, Z0]];
   pipe(b, 'leather', sill, 0.075, { bend: b.fine ? 0.24 : 0, tint: law ? 0x2c2320 : C.leather, radial: 6 });
   if (law) return;
   for (const z of [-0.5, 0.95]) {
@@ -117,7 +126,8 @@ function pit(b, p, law) {
     block(b, 'leather', [0, 0.83, z + 0.42], [0.36, 0.2, 0.13], { rx: 0.16, tint: p.seat, bevel: 0.05 });
     // dash: a walnut hood with faces of light behind it
     block(b, 'walnut', [0, 0.42, z - 0.74], [1.5, 0.34, 0.16], { rx: -0.3, bevel: 0.03 });
-    if (b.fine) for (const dx of [-0.42, -0.14, 0.14, 0.42]) turnAft(b, 'glowing', [dx, 0.44, z - 0.67], [[0.085, 0.0], [0, 0.012]], { tint: 0xffdca0, power: 1.6, seg: 8 });
+    if (b.fine) for (const dx of [-0.42, -0.14, 0.14, 0.42]) turnAft(b, 'glowing', [dx, 0.44, z - 0.67], [[0.085, 0.0], [0, 0.012]],
+      { tint: 0xffdca0, power: 1.6, seg: 8 });
   }
 }
 
@@ -158,7 +168,8 @@ function glasshouse(b) {
 }
 /** The other kind: a lacquered lid with slots in it, and somebody looking out of them. */
 function visor(b) {
-  skin(b, 'enamel', GLASS.map((r) => [r[0], r[1], r[2] + 0.02, r[3] * 0.9, 0, 2.5]), { arc: [0.25, 0.75], n: segs(b, 16, 10), tint: 0x15110f, wear: 0.06, gloss: 0.7 });
+  skin(b, 'enamel', GLASS.map((r) => [r[0], r[1], r[2] + 0.02, r[3] * 0.9, 0, 2.5]),
+    { arc: [0.25, 0.75], n: segs(b, 16, 10), tint: 0x15110f, wear: 0.06, gloss: 0.7 });
   // a brow and two hard little windows either side of the ridge, front and back
   for (const z of [-1.72, -0.98]) {
     const f = 0.9;
@@ -168,7 +179,8 @@ function visor(b) {
     };
     pipe(b, 'glowing', Array.from({ length: 7 }, (_, i) => at(0.36 + 0.28 * (i / 6), 0.0)), 0.05, { bend: 0, radial: 5, tint: 0xffa04a, power: 3 });
     for (const d of [-0.075, 0.075])
-      pipe(b, 'brass', Array.from({ length: 9 }, (_, i) => at(0.32 + 0.36 * (i / 8), 0.02).map((v, k) => (k === 2 ? v + d : v))), 0.032, { bend: 0, radial: 5, tint: C.brass, wear: 0.05 });
+      pipe(b, 'brass', Array.from({ length: 9 }, (_, i) => at(0.32 + 0.36 * (i / 8), 0.02).map((v, k) => (k === 2 ? v + d : v))), 0.032,
+        { bend: 0, radial: 5, tint: C.brass, wear: 0.05 });
     if (b.fine) for (const t of [0.43, 0.5, 0.57]) block(b, 'brass', at(t, 0.03), [0.05, 0.05, 0.2], { tint: C.brass, wear: 0.05 });
   }
 }
@@ -176,7 +188,8 @@ function colours(b) {
   // three pipes on the crown of the lid, the way they wear them on their hats
   for (const [x, h] of [[-0.2, 0.66], [0, 0.94], [0.2, 0.66]]) {
     b.at({ x, y: SILL + 0.72, z: 0.75, rx: 0.3 }, () => {
-      b.lathe('brass', { at: [0, 0, 0], profile: [[0.02, -0.12], [0.08, 0.06], [0.08, h], [0.095, h + 0.01], [0.095, h + 0.05], [0.05, h + 0.05], [0.05, h - 0.1]], seg: segs(b, 10, 6), crease: 0.5, vseg: 99, tint: C.brass, wear: 0.1 });
+      b.lathe('brass', { at: [0, 0, 0], profile: [[0.02, -0.12], [0.08, 0.06], [0.08, h], [0.095, h + 0.01], [0.095, h + 0.05], [0.05, h + 0.05],
+        [0.05, h - 0.1]], seg: segs(b, 10, 6), crease: 0.5, vseg: 99, tint: C.brass, wear: 0.1 });
       block(b, 'iron', [0, 0.13, -0.075], [0.075, 0.04, 0.03], { tint: C.black, wear: 0 });
     });
   }
@@ -186,7 +199,9 @@ function colours(b) {
     b.at({ x: s * 0.72, y: 0.56, z: 2.75, rz: -s * 0.36 }, () => {
       rod(b, 'brass', [0, -0.1, 0], [0, 1.72, 0.3], 0.036, { tint: C.brass, seg: 6, wear: 0.1 });
       ball(b, 'brass', [0, 1.8, 0.31], 0.08, { tint: C.brass, seg: 7, rings: 5, wear: 0.1 });
-      b.extrude('enamel', { at: [-0.03, 0, 0], rot: [0, -Math.PI / 2, 0], shape: [[0.12, 0.52], [1.5, 0.4], [1.18, 0.84], [1.66, 1.4], [0.27, 1.56]].map(([z, y]) => [z, y]), d: 0.05, bevel: 0, tint: 0x7a2c1f, wear: 0.1 });
+      b.extrude('enamel', { at: [-0.03, 0, 0], rot: [0, -Math.PI / 2, 0],
+        shape: [[0.12, 0.52], [1.5, 0.4], [1.18, 0.84], [1.66, 1.4], [0.27, 1.56]].map(([z, y]) => [z, y]), d: 0.05, bevel: 0, tint: 0x7a2c1f,
+        wear: 0.1 });
     });
   });
 }
@@ -195,8 +210,10 @@ function guns(b, law) {
   // two organ pipes with a grudge
   both((s) => {
     const at = [s * 1.0, -0.9, -1.5];
-    turn(b, 'brass', at, [[0, -0.4], [0.14, -0.38], [0.16, 0], [0.12, 0.1], [0.095, 0.4], [0.085, 2.0], [0.11, 2.12], [0.13, 2.3], [0.09, 2.3], [0.06, 2.1], [0, 2.1]], { tint: law ? 0x6b5a48 : C.brass, wear: 0.5, seg: segs(b, 12, 7) });
-    if (b.fine) for (const f of [0.55, 1.2]) turn(b, 'iron', at, [[0.09, f], [0.125, f + 0.01], [0.125, f + 0.1], [0.09, f + 0.11]], { tint: C.iron, seg: 10 });
+    turn(b, 'brass', at, [[0, -0.4], [0.14, -0.38], [0.16, 0], [0.12, 0.1], [0.095, 0.4], [0.085, 2.0], [0.11, 2.12], [0.13, 2.3], [0.09, 2.3],
+      [0.06, 2.1], [0, 2.1]], { tint: law ? 0x6b5a48 : C.brass, wear: 0.5, seg: segs(b, 12, 7) });
+    if (b.fine) for (const f of [0.55, 1.2]) turn(b, 'iron', at, [[0.09, f], [0.125, f + 0.01], [0.125, f + 0.1], [0.09, f + 0.11]],
+      { tint: C.iron, seg: 10 });
     block(b, 'iron', [s * 1.0, -0.76, -1.3], [0.2, 0.26, 0.5], { tint: C.iron });
   });
 }
@@ -205,18 +222,22 @@ function guns(b, law) {
 function under(b, law) {
   both((s) => {
     const x = s * 0.82;
-    pipe(b, 'steel', curve([[x, -1.05, -2.15], [x, -1.52, -1.7], [x, -1.7, -0.9], [x, -1.7, 1.5], [x, -1.62, 2.3], [x, -1.44, 2.65]], segs(b, 14, 7)), 0.062, { tint: law ? C.black : C.steel, bend: 0, radial: 6 });
+    pipe(b, 'steel', curve([[x, -1.05, -2.15], [x, -1.52, -1.7], [x, -1.7, -0.9], [x, -1.7, 1.5], [x, -1.62, 2.3], [x, -1.44, 2.65]],
+      segs(b, 14, 7)), 0.062, { tint: law ? C.black : C.steel, bend: 0, radial: 6 });
     for (const z of [-0.8, 1.35]) {
       rod(b, 'iron', [x, -1.68, z], [s * 0.7, -1.1, z - 0.12], 0.048, { caps: false });
       // a spring round each leg
-      if (b.fine) for (let i = 0; i < 3; i++) b.torus('steel', { at: [x - s * 0.02 - s * i * 0.03, -1.52 + i * 0.12, z - 0.03 - i * 0.03], R: 0.08, r: 0.018, seg: 8, tubeSeg: 3, tint: C.oxide });
+      if (b.fine) for (let i = 0; i < 3; i++) b.torus('steel',
+        { at: [x - s * 0.02 - s * i * 0.03, -1.52 + i * 0.12, z - 0.03 - i * 0.03], R: 0.08, r: 0.018, seg: 8, tubeSeg: 3, tint: C.oxide });
     }
     block(b, 'rubber', [x, -1.75, 0.3], [0.14, 0.05, 1.7]);
   });
   // tow winch and hook
   b.cyl('iron', { at: [-0.3, -0.72, 3.2], rot: [0, 0, -Math.PI / 2], r: 0.17, h: 0.6, seg: segs(b, 12, 7) });
-  if (!law && b.fine) for (let i = 0; i < 4; i++) b.torus('cloth', { at: [-0.18 + i * 0.12, -0.72, 3.2], rot: [0, 0, Math.PI / 2], R: 0.18, r: 0.045, seg: 10, tubeSeg: 4, tint: C.rope });
-  pipe(b, 'steel', curve([[0, -0.66, 3.25], [0, -0.76, 3.8], [0, -0.96, 4.12], [0, -1.16, 3.98], [0, -1.1, 3.78]], segs(b, 9, 5)), 0.048, { bend: 0, radial: 6 });
+  if (!law && b.fine) for (let i = 0; i < 4; i++) b.torus('cloth',
+    { at: [-0.18 + i * 0.12, -0.72, 3.2], rot: [0, 0, Math.PI / 2], R: 0.18, r: 0.045, seg: 10, tubeSeg: 4, tint: C.rope });
+  pipe(b, 'steel', curve([[0, -0.66, 3.25], [0, -0.76, 3.8], [0, -0.96, 4.12], [0, -1.16, 3.98], [0, -1.1, 3.78]], segs(b, 9, 5)), 0.048,
+    { bend: 0, radial: 6 });
   // stern door and the lamp over it
   turnAft(b, 'brass', [0, 0.23, 3.78], [[0.37, 0], [0.4, 0.05], [0.37, 0.1], [0.3, 0.1]], { tint: C.brass, wear: 0.4, seg: segs(b, 18, 10) });
   turnAft(b, 'enamel', [0, 0.23, 3.78], [[0.31, 0.02], [0.27, 0.09], [0, 0.13]], { tint: law ? C.black : C.oxide, wear: 0.6, seg: segs(b, 16, 9) });
@@ -225,7 +246,8 @@ function under(b, law) {
   b.cyl('glowing', { at: [0, 0.77, 3.56], r: 0.075, r2: 0.06, h: 0.16, seg: 8, bevel: 0.01, tint: law ? 0xff5a3a : 0xff9a50, power: 7 });
   b.cyl('brass', { at: [0, 0.93, 3.56], r: 0.09, r2: 0.03, h: 0.06, seg: 8, bevel: 0, tint: C.brass });
   // eyes to hang it by
-  for (const [z, y] of [[-1.75, 0.84], [2.3, 0.92], [2.95, 0.92]]) b.torus('steel', { at: [0, y, z], rot: [Math.PI / 2, 0, 0], R: 0.1, r: 0.032, seg: segs(b, 10, 6), tubeSeg: 4 });
+  for (const [z, y] of [[-1.75, 0.84], [2.3, 0.92], [2.95, 0.92]]) b.torus('steel',
+    { at: [0, y, z], rot: [Math.PI / 2, 0, 0], R: 0.1, r: 0.032, seg: segs(b, 10, 6), tubeSeg: 4 });
 }
 
 /** Everything that was not on the drawing. */
@@ -242,10 +264,12 @@ function junk(b) {
   headlamp(b, [-0.5, 0.92, -2.34], 0.125, { ry: 0.1, power: 3.5 });
   rod(b, 'brass', [-0.5, 0.62, -2.22], [-0.5, 0.82, -2.32], 0.024);
   // lifebelt
-  b.torus('enamel', { at: [1.2, 0.5, 2.2], rot: [0.12, 0.1, -1.28], R: 0.31, r: 0.09, seg: segs(b, 18, 9), tubeSeg: segs(b, 7, 4), tint: C.oxide, wear: 0.5 });
+  b.torus('enamel', { at: [1.2, 0.5, 2.2], rot: [0.12, 0.1, -1.28], R: 0.31, r: 0.09, seg: segs(b, 18, 9), tubeSeg: segs(b, 7, 4), tint: C.oxide,
+    wear: 0.5 });
   // toolbox and a folded tarpaulin strapped on behind the glass
   block(b, 'enamel', [-0.4, 0.94, 2.62], [0.66, 0.28, 0.42], { ry: 0.05, tint: C.green, wear: 0.9 });
-  for (let i = 0; i < 2; i++) block(b, 'cloth', [0.36, 0.9 + i * 0.1, 2.66], [0.68 - i * 0.05, 0.1, 0.46 - i * 0.03], { ry: 0.03 * i - 0.04, tint: i & 1 ? 0xa88f63 : 0xb79d6e, bevel: 0.03 });
+  for (let i = 0; i < 2; i++) block(b, 'cloth', [0.36, 0.9 + i * 0.1, 2.66], [0.68 - i * 0.05, 0.1, 0.46 - i * 0.03],
+    { ry: 0.03 * i - 0.04, tint: i & 1 ? 0xa88f63 : 0xb79d6e, bevel: 0.03 });
   // pennant mast
   rod(b, 'brass', [-0.42, 0.62, 3.25], [-0.5, 1.95, 3.56], 0.018, { r2: 0.01, seg: 4 });
   // a patch: one sheet of somebody else's boat
@@ -254,12 +278,15 @@ function junk(b) {
   if (!b.fine) return;
   // a horn, brass, the kind with a rubber bulb
   b.at({ x: -1.1, y: 0.88, z: -0.95, ry: 0.12 }, () => {
-    turn(b, 'brass', [0, 0, 0], [[0.03, -0.3], [0.03, 0.05], [0.05, 0.2], [0.09, 0.34], [0.2, 0.46], [0.18, 0.46], [0.05, 0.3], [0, 0.28]], { tint: C.gilt, wear: 0.3, seg: 12 });
+    turn(b, 'brass', [0, 0, 0], [[0.03, -0.3], [0.03, 0.05], [0.05, 0.2], [0.09, 0.34], [0.2, 0.46], [0.18, 0.46], [0.05, 0.3], [0, 0.28]],
+      { tint: C.gilt, wear: 0.3, seg: 12 });
     ball(b, 'rubber', [0, 0, 0.36], 0.085, { tint: 0x5a2018, seg: 9, rings: 6 });
   });
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * TAU + 0.4;
-    b.at({ x: 1.2, y: 0.5, z: 2.2, rx: 0.12, ry: 0.1, rz: -1.28 }, () => b.torus('cloth', { at: [Math.sin(a) * 0.31, 0, Math.cos(a) * 0.31], rot: [Math.PI / 2, a + Math.PI / 2, 0], R: 0.095, r: 0.02, seg: 7, tubeSeg: 3, tint: C.bone }));
+    b.at({ x: 1.2, y: 0.5, z: 2.2, rx: 0.12, ry: 0.1, rz: -1.28 },
+      () => b.torus('cloth', { at: [Math.sin(a) * 0.31, 0, Math.cos(a) * 0.31], rot: [Math.PI / 2, a + Math.PI / 2, 0], R: 0.095, r: 0.02,
+      seg: 7, tubeSeg: 3, tint: C.bone }));
   }
   block(b, 'brass', [-0.38, 1.02, 2.4], [0.1, 0.07, 0.03], { tint: C.brass });
   rope(b, [[-0.74, 0.74, 2.62], [-0.72, 1.12, 2.62], [-0.05, 1.12, 2.66], [0.0, 0.84, 2.7]], 0.016);
@@ -297,10 +324,12 @@ export function cutterEngine(b, s, o = {}) {
   const w = { wear: p.wear };
   // the arm: a short gull wing over two bent springs
   b.at({ x: 0, y: 0, z: 0.2, ry: (-s * Math.PI) / 2 }, () => {
-    const rows = [[0.06, 0.02, 0.98, 0.09, 0.08, 2.6], [-0.55, 0.13, 0.8, 0.08, 0.07, 2.6], [-1.1, 0.12, 0.68, 0.07, 0.06, 2.6], [-1.5, -0.02, 0.66, 0.07, 0.06, 2.6]];
+    const rows = [[0.06, 0.02, 0.98, 0.09, 0.08, 2.6], [-0.55, 0.13, 0.8, 0.08, 0.07, 2.6], [-1.1, 0.12, 0.68, 0.07, 0.06, 2.6],
+      [-1.5, -0.02, 0.66, 0.07, 0.06, 2.6]];
     skin(b, 'enamel', rows, { tint: law ? 0x5e2219 : p.top, ...w, n: segs(b, 14, 8), sub: 2, subLo: 1 });
   });
-  for (const z of [-0.62, 1.0]) pipe(b, 'steel', curve([[0, -0.32, z], [s * 0.6, -0.16, z], [s * 1.35, -0.3, z]], segs(b, 5, 3)), 0.05, { bend: 0, tint: law ? C.black : C.steel, radial: 6 });
+  for (const z of [-0.62, 1.0]) pipe(b, 'steel', curve([[0, -0.32, z], [s * 0.6, -0.16, z], [s * 1.35, -0.3, z]], segs(b, 5, 3)), 0.05,
+    { bend: 0, tint: law ? C.black : C.steel, radial: 6 });
   for (const z of [0.9, -0.5]) rod(b, 'steel', [0, 0.42, z], [s * 1.62, 0.3, z * 0.15], 0.016, { seg: 3 });
 
   // the engine: a drum in front, a trumpet behind
@@ -308,11 +337,14 @@ export function cutterEngine(b, s, o = {}) {
   turnAft(b, 'brass', at, [[0.48, 0.34], [0.51, 0.06], [0.59, 0], [0.68, 0.05], [0.7, 0.18]], { tint: C.brass, wear: 0.45, seg: segs(b, 22, 12) });
   turnAft(b, 'enamel', at, [[0.68, 0.16], [0.69, 0.3], [0.69, 1.62], [0.66, 1.72]], { tint: body, ...w, seg: segs(b, 22, 12) });
   turnAft(b, 'iron', at, [[0.48, 0.34], [0, 0.34]], { tint: C.black, wear: 0, seg: segs(b, 14, 8) });
-  const horn = [[0.67, 1.7], [0.55, 1.92], [0.41, 2.14], [0.33, 2.44], [0.32, 2.74], [0.37, 3.02], [0.5, 3.26], [0.74, 3.46], [0.86, 3.51], [0.88, 3.57], [0.84, 3.57], [0.7, 3.46], [0.44, 3.22], [0.29, 2.9]];
-  turnAft(b, 'brass', at, b.fine ? horn : horn.filter((_, i) => i % 2 === 1 || i === 0), { tint: law ? 0x7a6a58 : C.brass, wear: 0.55, seg: segs(b, 24, 13) });
+  const horn = [[0.67, 1.7], [0.55, 1.92], [0.41, 2.14], [0.33, 2.44], [0.32, 2.74], [0.37, 3.02], [0.5, 3.26], [0.74, 3.46], [0.86, 3.51],
+    [0.88, 3.57], [0.84, 3.57], [0.7, 3.46], [0.44, 3.22], [0.29, 2.9]];
+  turnAft(b, 'brass', at, b.fine ? horn : horn.filter((_, i) => i % 2 === 1 || i === 0),
+    { tint: law ? 0x7a6a58 : C.brass, wear: 0.55, seg: segs(b, 24, 13) });
   turnAft(b, 'glowing', at, [[0.3, 2.86], [0, 2.84]], { tint: 0xff8a3a, power: 5, seg: segs(b, 12, 7) });
   // hoops and tension rods, tuned by ear
-  for (const f of [0.34, 1.56]) ring(b, law ? 'brass' : 'walnut', [X, Y, at[2] + f], 0.705, 0.05, { tint: law ? C.brass : C.walnut, seg: segs(b, 22, 12), tubeSeg: segs(b, 5, 4), wear: 0.1 });
+  for (const f of [0.34, 1.56]) ring(b, law ? 'brass' : 'walnut', [X, Y, at[2] + f], 0.705, 0.05,
+    { tint: law ? C.brass : C.walnut, seg: segs(b, 22, 12), tubeSeg: segs(b, 5, 4), wear: 0.1 });
   if (b.fine)
     around(8, 0.77, (a, x, y) => {
       rod(b, 'steel', [X + x, Y + y, at[2] + 0.3], [X + x, Y + y, at[2] + 1.6], 0.017, { seg: 3 });
@@ -324,7 +356,8 @@ export function cutterEngine(b, s, o = {}) {
     b.at({ x: X, y: Y, z: at[2] + 0.24, rz: -a }, () => block(b, 'steel', [0, 0.31, 0], [0.15, 0.36, 0.015], { ry: 0.6, tint: C.steel }));
   });
   // plumbing
-  if (b.fine) pipe(b, 'brass', curve([[s * 0.1, 0.2, 1.3], [s * 0.7, 0.36, 1.35], [X - s * 0.3, Y + 0.68, at[2] + 1.9], [X, Y + 0.38, at[2] + 2.3]], 8), 0.055, { tint: C.copper, bend: 0 });
+  if (b.fine) pipe(b, 'brass', curve([[s * 0.1, 0.2, 1.3], [s * 0.7, 0.36, 1.35], [X - s * 0.3, Y + 0.68, at[2] + 1.9],
+    [X, Y + 0.38, at[2] + 2.3]], 8), 0.055, { tint: C.copper, bend: 0 });
 }
 
 export function cutterCrew(b) {
@@ -335,6 +368,7 @@ export function cutterCrew(b) {
     b.torus('cloth', { at: [0, 0.7, z], R: 0.12, r: 0.055, seg: segs(b, 9, 6), tubeSeg: 4, tint: scarf });
     ball(b, 'skin', [0, 0.86, z - 0.02], 0.125, { sy: 1.15, seg: 9, rings: 6 });
     ball(b, 'leather', [0, 0.9, z + 0.012], 0.135, { sy: 1.05, tint: hair, seg: 9, rings: 6 });
-    if (b.fine) for (const s of [-1, 1]) turn(b, 'glass', [s * 0.052, 0.885, z - 0.115], [[0.045, 0], [0.045, 0.035], [0, 0.04]], { seg: 7, tint: 0x8fb0a0 });
+    if (b.fine) for (const s of [-1, 1]) turn(b, 'glass', [s * 0.052, 0.885, z - 0.115], [[0.045, 0], [0.045, 0.035], [0, 0.04]],
+      { seg: 7, tint: 0x8fb0a0 });
   }
 }

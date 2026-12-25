@@ -90,7 +90,10 @@ export class Sky {
     this.now = 0;
     this.at = V().fromArray(at);
     this.yaw = yaw;
-    if (!L.backdrop) this.own = L.backdrop = makeBackdrop(G, L, { view: 'battery' });
+    if (!L.backdrop) {
+      this.own = L.backdrop = makeBackdrop(G, L, { view: 'battery' });
+      G.engine.backdrop = this.own;
+    }
     const bd = (this.bd = L.backdrop);
     const u = bd.u;
     this.u = { tSky: u.tSky, uFog: u.uFog, uFogLod: u.uFogLod, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uAmb: u.uAmb, tNoise: u.tNoise, uPx: u.uPx };
@@ -262,6 +265,7 @@ export class Sky {
     if (this.own) {
       this.own.dispose();
       if (this.L.backdrop === this.own) this.L.backdrop = null;
+      if (this.G.engine.backdrop === this.own) this.G.engine.backdrop = null;
     }
   }
 }

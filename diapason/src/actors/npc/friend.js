@@ -226,7 +226,11 @@ export class Fighter {
   _cover() {
     const { n, foe } = this;
     const by = this._anchor();
-    const far = (c) => Math.max(0, Math.hypot(c.x - by.x, c.z - by.z) - this.radius) * 3;
+    const far = (c) => {
+      let s = Math.max(0, Math.hypot(c.x - by.x, c.z - by.z) - this.radius) * 3;
+      for (const q of n.L.actors) if (q !== n && q.fighter?.spot && Math.hypot(q.fighter.spot.x - c.x, q.fighter.spot.z - c.z) < 1.6) s += 4;
+      return s;
+    };
     this._leave();
     const c = n.L.nav?.findCover(n.pos, foe.pos, { min: 5, max: 34, reach: 15, who: n, score: (q) => far(q) + (q.hi ? 2.5 : 0) });
     if (!c) return null;

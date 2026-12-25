@@ -131,8 +131,6 @@ export function shoulder(b, F, S) {
  * Reach for t. grip = { w, R (nine numbers) } turns the hand toward a given orientation (holding something).
  */
 export function arm(b, F, S, t, grip) {
-  const { sk, rig } = b;
-  const { P, R } = sk;
   const q = S.s > 0 ? ARM : 0;
   // the elbow hangs down, back and a little out, however far the chest is bowed; `swing` lifts it sideways
   const sw = F[C.swingL + q];
@@ -142,7 +140,18 @@ export function arm(b, F, S, t, grip) {
   const sy = Math.sin(b.chestYaw);
   const px = cy * ox + sy * 0.62;
   const pz = -sy * ox + cy * 0.62;
-  sk.reach(S.arm, S.fore, t[0], t[1], t[2], px, py, pz, rig.L1, rig.L2, S.armRest);
+  _pole[0] = px;
+  _pole[1] = py;
+  _pole[2] = pz;
+  armTo(b, F, S, t, _pole, grip);
+}
+/** The same with the elbow leaning toward a given pole; k = how much of its length the arm still has. */
+export function armTo(b, F, S, t, pole, grip, k1 = 1) {
+  const { sk, rig } = b;
+  const { P, R } = sk;
+  const q = S.s > 0 ? ARM : 0;
+  const L2 = rig.L2 * k1;
+  sk.reach(S.arm, S.fore, t[0], t[1], t[2], pole[0], pole[1], pole[2], rig.L1 * k1, L2, S.armRest);
   // full turn at the elbow, half of it at the shoulder
   sk.copy(S.elb, S.arm);
   for (let k = 0; k < 3; k++) P[S.elb * 3 + k] = P[S.fore * 3 + k];
@@ -151,7 +160,7 @@ export function arm(b, F, S, t, grip) {
   const f = S.fore * 9;
   const h = S.hand * 3;
   for (let k = 0; k < 3; k++) {
-    P[h + k] = P[S.fore * 3 + k] + (R[f + k * 3] * S.down[0] + R[f + k * 3 + 1] * S.down[1]) * rig.L2;
+    P[h + k] = P[S.fore * 3 + k] + (R[f + k * 3] * S.down[0] + R[f + k * 3 + 1] * S.down[1]) * L2;
     P[S.wrist * 3 + k] = P[h + k];
   }
   const d = S.down;
@@ -264,26 +273,35 @@ export function sink(b, F) {
   return Math.min(drop, 0.3);
 }
 export function leg(b, F, S) {
-  const { sk, rig } = b;
-  const { P, R } = sk;
   const q = S.s > 0 ? LEG : 0;
-  const x = F[C.footXL + q];
-  const y = F[C.footYL + q];
-  const z = -F[C.footFL + q];
   const yaw = F[C.footYawL + q];
-  sk.place(S.thigh);
+  _to[0] = F[C.footXL + q];
+  _to[1] = F[C.footYL + q];
+  _to[2] = -F[C.footFL + q];
+  b.sk.place(S.thigh);
   // knees point where the toes and the hips agree
   const a = yaw * 0.6 + F[C.hipYaw] * 0.4 - S.s * (0.06 + F[C.kneeL + q]);
-  sk.reach(S.thigh, S.shin, x, y, z, -Math.sin(a), 0.12, -Math.cos(a), rig.T1, rig.T2, S.legRest);
+  _pole[0] = -Math.sin(a);
+  _pole[1] = 0.12;
+  _pole[2] = -Math.cos(a);
+  legTo(b, S, _to, _pole);
+  turnFrom(b.sk.R, S.foot, -1, F[C.footBowL + q], yaw, 0);
+}
+/** Thigh and shin to an ankle, the knee leaning toward a pole. */
+export function legTo(b, S, t, pole, k = 1) {
+  const { sk, rig } = b;
+  const { P, R } = sk;
+  sk.reach(S.thigh, S.shin, t[0], t[1], t[2], pole[0], pole[1], pole[2], rig.T1 * k, rig.T2 * k, S.legRest);
   const s = S.shin * 9;
   const f = S.foot * 3;
   // the ankle is where the shin ends, even when the target was out of reach
   const { B } = sk;
-  const lx = B[f] - B[S.shin * 3];
-  const ly = B[f + 1] - B[S.shin * 3 + 1];
-  const lz = B[f + 2] - B[S.shin * 3 + 2];
+  const lx = (B[f] - B[S.shin * 3]) * k;
+  const ly = (B[f + 1] - B[S.shin * 3 + 1]) * k;
+  const lz = (B[f + 2] - B[S.shin * 3 + 2]) * k;
   P[f] = P[S.shin * 3] + R[s] * lx + R[s + 1] * ly + R[s + 2] * lz;
   P[f + 1] = P[S.shin * 3 + 1] + R[s + 3] * lx + R[s + 4] * ly + R[s + 5] * lz;
   P[f + 2] = P[S.shin * 3 + 2] + R[s + 6] * lx + R[s + 7] * ly + R[s + 8] * lz;
-  turnFrom(R, S.foot, -1, F[C.footBowL + q], yaw, 0);
 }
+const _pole = [0, 0, 0];
+const _to = [0, 0, 0];

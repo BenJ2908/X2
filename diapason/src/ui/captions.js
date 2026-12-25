@@ -47,7 +47,8 @@ export class Captions {
     setClass(this.cap, 'bark', s.bark);
     setClass(this.cap, 'quietly', s.who === 'caesura' || s.who === 'quiet');
     if (!s.bark) this._face(s);
-    motion(this.G, this.cap, [{ transform: 'translateY(.35em)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 130, easing: 'ease-out' });
+    const rise = [{ transform: 'translateY(.35em)', opacity: 0.4 }, { transform: 'none', opacity: 1 }];
+    motion(this.G, this.cap, rise, { duration: 130, easing: 'ease-out' });
   }
   _face(s) {
     if (this.faceOf === s.who) return;
@@ -106,7 +107,8 @@ export class Captions {
       el('p', { class: 'ask-how', html: this._how() }),
     );
     this.rows = [...this.ask.querySelectorAll('.ask-row')];
-    motion(this.G, this.ask, [{ transform: 'translateY(.8em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    const rise = [{ transform: 'translateY(.8em)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+    motion(this.G, this.ask, rise, { duration: 180, easing: 'ease-out' });
   }
   _how() {
     const d = this.G.input.device;

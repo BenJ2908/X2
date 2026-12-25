@@ -37,7 +37,11 @@ function act(how, said, notes, t, rng) {
   }
   if (has('squeak', 'creak', 'hinge')) {
     const n = has('spelled') ? 6 : has('again') ? 2 : 1;
-    for (let i = 0; i < n; i++) add(n > 2 ? 0.16 : 0.34, 7 + base + (n > 2 ? [0, 3, -2, 5, 0, 7][i] : 0), n > 2 ? undefined : 13 + base, { squeak: 1, gap: n > 2 ? 0.09 : 0.14 });
+    for (let i = 0; i < n; i++)
+      add(n > 2 ? 0.16 : 0.34, 7 + base + (n > 2 ? [0, 3, -2, 5, 0, 7][i] : 0), n > 2 ? undefined : 13 + base, {
+        squeak: 1,
+        gap: n > 2 ? 0.09 : 0.14,
+      });
     return t;
   }
   if (has('slide', 'gliss', 'swoop', 'whoop')) {
@@ -45,7 +49,15 @@ function act(how, said, notes, t, rng) {
     return t;
   }
   if (has('chord', 'tune', 'song', 'hum', 'phrase')) {
-    for (const [d, a] of [[0.3, 0], [0.18, 5], [0.18, 7], [0.5, 12], [0.2, 9], [0.7, 7]]) add(d, a + base, a + base, { gap: 0.02 }); // prettier-ignore
+    for (const [d, a] of [
+      [0.3, 0],
+      [0.18, 5],
+      [0.18, 7],
+      [0.5, 12],
+      [0.2, 9],
+      [0.7, 7],
+    ])
+      add(d, a + base, a + base, { gap: 0.02 });
     return t;
   }
   let n = 0;

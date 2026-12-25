@@ -28,6 +28,7 @@ export class LongRest extends Foe {
     super(T, 'rest');
     this.ship = T.rest;
     this.root = this.ship.root;
+    this.ship.busy = true;
     this.root.visible = true;
     this.root.scale.setScalar(1);
     this.from = bearing(e.from);
@@ -214,6 +215,7 @@ export class LongRest extends Foe {
   draw() {}
   /** Put it back in its box. */
   leave() {
+    this.ship.busy = false;
     this.root.visible = false;
     this.ship.lamps(1);
     this.root.scale.setScalar(1);

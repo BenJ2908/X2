@@ -126,7 +126,7 @@ export class Strips {
   /** Hush a strip in a hundredth of a second and hand it over. */
   cut(s) {
     const t = this.ctx.currentTime;
-    for (const p of [s.g.gain, s.send?.gain]) if (p) hold(p, t), p.linearRampToValueAtTime(0, t + 0.009);
+    for (const p of [s.g.gain, s.send?.gain]) if (p) (hold(p, t), p.linearRampToValueAtTime(0, t + 0.009));
     if (s.src) for (const x of s.src) quiet(x, t + 0.01);
     s.src = null;
     s.onLost?.();

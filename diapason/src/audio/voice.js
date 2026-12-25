@@ -136,7 +136,18 @@ class Line {
         this.over = true;
         return;
       }
-      strips.fit(s, { name: 'voice', vol: 1, pos: here ? o.at : null, follow: here ? o.at : null, ref: this.bark ? 4 : 5, range: this.bark ? 60 : 90, walls: 0.7, wet: (p.send ?? 1) * 0.8, worth: this.bark ? 40 : 80, until: Infinity }); // prettier-ignore
+      strips.fit(s, {
+        name: 'voice',
+        vol: 1,
+        pos: here ? o.at : null,
+        follow: here ? o.at : null,
+        ref: this.bark ? 4 : 5,
+        range: this.bark ? 60 : 90,
+        walls: 0.7,
+        wet: (p.send ?? 1) * 0.8,
+        worth: this.bark ? 40 : 80,
+        until: Infinity,
+      });
       s.loop = true;
       this.out.connect(s.lp);
       this.strip = s;
@@ -250,7 +261,7 @@ class Line {
   }
   _radio(mix) {
     const c = this.c || mix.ctx;
-    const g = this._gain(0.44, mix.radio);
+    const g = this._gain(0.27, mix.radio);
     let to = this._filter('lowpass', 2900, 0.9, 0, this._filter('highpass', 380, 0.8, 0, g));
     const d = c.createWaveShaper();
     d.curve = warm(2.4);
@@ -392,7 +403,13 @@ class Line {
     for (const [r, g, sec] of this.p.struck) {
       const f = n.from * r;
       if (f > 12000) continue;
-      this._ping(f, at, g * n.g * (n.weight >= 1 ? 1 : 0.7), sec * (n.final ? 1.7 : 1) * Math.pow(784 / n.from, 0.3), n.to !== n.from ? (n.to / n.from) * r : 0);
+      this._ping(
+        f,
+        at,
+        g * n.g * (n.weight >= 1 ? 1 : 0.7),
+        sec * (n.final ? 1.7 : 1) * Math.pow(784 / n.from, 0.3),
+        n.to !== n.from ? (n.to / n.from) * r : 0,
+      );
     }
   }
   _ping(f, t, g, sec, bend) {
@@ -408,7 +425,12 @@ class Line {
     o.stop(t + sec + 0.02);
   }
   _bell(f, t, g, sec) {
-    for (const [r, k, s] of [[1, 1, 1], [2, 0.5, 0.6], [3.01, 0.24, 0.35]]) { // prettier-ignore
+    for (const [r, k, s] of [
+      [1, 1, 1],
+      [2, 0.5, 0.6],
+      [3.01, 0.24, 0.35],
+    ]) {
+      // prettier-ignore
       const o = this.c.createOscillator();
       const e = this.c.createGain();
       o.frequency.value = f * r;

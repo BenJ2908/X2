@@ -59,7 +59,11 @@ export const BAND = {
     unit: [0.09, 0.18],
     snap: 0.95,
     glide: 0.004,
-    reeds: [{ wave: 'free', ratio: 1, det: -7, g: 0.7 }, { wave: 'free', ratio: 1, det: 8, g: 0.7 }, { wave: 'free', ratio: 0.5, det: 3, g: 0.22 }], // prettier-ignore
+    reeds: [
+      { wave: 'free', ratio: 1, det: -7, g: 0.7 },
+      { wave: 'free', ratio: 1, det: 8, g: 0.7 },
+      { wave: 'free', ratio: 0.5, det: 3, g: 0.22 },
+    ],
     air: [{ ratio: 1.5, q: 0.8, g: 0.04 }],
     mouth: 0.35,
     size: 0.95,
@@ -124,7 +128,11 @@ export const BAND = {
     unit: [0.12, 0.22],
     snap: 1,
     glide: 0.006,
-    reeds: [{ wave: 'flue', ratio: 1, g: 1 }, { wave: 'stopped', ratio: 2, det: 3, g: 0.34 }, { wave: 'stopped', ratio: 0.5, g: 0.26 }], // prettier-ignore
+    reeds: [
+      { wave: 'flue', ratio: 1, g: 1 },
+      { wave: 'stopped', ratio: 2, det: 3, g: 0.34 },
+      { wave: 'stopped', ratio: 0.5, g: 0.26 },
+    ],
     air: [{ ratio: 4, q: 1.5, g: 0.07 }],
     mouth: 0.3,
     size: 0.95,
@@ -230,7 +238,11 @@ export const BAND = {
     unit: [0.11, 0.2],
     snap: 1,
     glide: 0.003,
-    reeds: [{ wave: 'flue', ratio: 1, g: 0.8 }, { wave: 'flue', ratio: 2, det: 4, g: 0.36 }, { wave: 'stopped', ratio: 3, g: 0.12 }], // prettier-ignore
+    reeds: [
+      { wave: 'flue', ratio: 1, g: 0.8 },
+      { wave: 'flue', ratio: 2, det: 4, g: 0.36 },
+      { wave: 'stopped', ratio: 3, g: 0.12 },
+    ],
     air: [],
     chime: 0.4,
     mouth: 0.4,
@@ -242,7 +254,7 @@ export const BAND = {
     vib: [0, 0, 0],
     spit: 0.3,
     chord: { ratio: 1.5, wave: 'flue', g: 0.5, on: 'final' },
-    gain: 0.29,
+    gain: 0.24,
     keys: true,
     floor: 400,
     lift: 1.8,

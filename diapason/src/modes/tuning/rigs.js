@@ -4,12 +4,18 @@
 //   stand(), yaw            where the person stands, and which way they face
 //   shot(tall), up(h)       where the camera goes for the work, and to look up; tall: the screen is upright
 //   move(dt, s)             once a frame. s: { k (how loud, 0..1), cents, angle, push, away, lamp, tap }
+//   tone, base              the sound it makes, and the note that sound is recorded at
 //   song(top)               it is true: let it sing. top: something stops the wave at this height
 //   level                   how high the wave has got        spot   where its sounds come from
 import * as THREE from 'three';
 import { Cable } from './cable.js';
 import { Grip } from './grip.js';
+import { block, part, rod } from './shapes.js';
 import { EYE, Strobe } from './strobe.js';
+import { C } from '../../gfx/guns/shapes.js';
+import { gunMaterial } from '../../gfx/guns/rig.js';
+import { tuningCollar } from '../../gfx/decks/front/organ.js';
+import { clamp, damp } from '../../core/util.js';
 
 const v = new THREE.Vector3();
 const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < d;
@@ -64,6 +70,8 @@ export class StringRig {
     this.L = L;
     this.how = 'tee';
     this.lift = false;
+    this.tone = 'string_pluck';
+    this.base = 110;
     this.strobe = o.strobe || (L.strobes || []).find((s) => near(s.root.position, m, 0.7)) || standStrobe(L, { at: [m.x, m.y, m.z], ry: m.yaw, plate: o.plate, number: o.number });
     const root = this.strobe.root;
     this.mat = root.matrixWorld;
@@ -123,4 +131,96 @@ export class StringRig {
   height(p) {
     return v.fromArray(p).y - this.strobe.root.position.y;
   }
+}
+
+/**
+ * A pipe of the organ. f: what tuningPipe(b, { …, live: true }) returned: where its collar is. The strobe is a small one, clamped to
+ * the pipe itself, and the key is a hammer: tap the collar down and the pipe is shorter and sharper.
+ */
+const SMALL = 0.52;
+const AT = [0.265, -0.235, 0.075]; // where the small drum hangs, from the middle of the collar
+export class PipeRig {
+  constructor(L, f, o) {
+    this.L = L;
+    this.how = 'tap';
+    this.lift = true;
+    this.tone = 'organ_note';
+    this.base = 220;
+    this.f = f;
+    const { mats } = L.G.engine;
+    this.root = new THREE.Group();
+    this.root.position.set(f.x, f.y, f.z);
+    this.root.rotation.y = f.ry || 0;
+    this.root.updateMatrixWorld(true);
+    this.mat = this.root.matrixWorld;
+    this.strobe = L.add(new Strobe(L, { at: [f.x, f.y, f.z], ry: f.ry, plate: o.plate, number: o.number, x: AT[0], y: AT[1], z: AT[2], scale: SMALL, column: false }));
+    this.strobe.face(this.at(0.1, 0.02, 0.9));
+    const r = f.r || 0.075;
+    const m = (this.skin = gunMaterial(mats, this.strobe.u));
+    m.envMap = this.strobe.mat.envMap;
+    // a band round the pipe and an arm to the drum
+    this.root.add(new THREE.Mesh(part(`clamp ${r}`, (b) => bracket(b, r), 0.004), m));
+    this.collar = new THREE.Mesh(part(`collar ${r}`, (b) => tuningCollar(b, { r }), 0.005), m);
+    this.root.add(this.collar);
+    this.hand = new THREE.Group(); // where the key strikes
+    this.root.add(this.hand);
+    this.grip = handsOf(L);
+    this.spot = this.at(0, 0, 0.1);
+    this.side = 1;
+    this.y = 0.09;
+    // it stays on the pipe afterwards, like the one that was there before
+    L.add({ root: this.root, update() {}, dispose: () => m.dispose() });
+    ready(L, this.root, this.strobe.root);
+  }
+  at(x, y, z, out = new THREE.Vector3()) {
+    return out.set(x, y, z).applyMatrix4(this.mat);
+  }
+  begin() {
+    this.grip.to(this.hand, 'tap');
+  }
+  stand() {
+    return this.at(0.12, 1.66 - (this.f.y - 0), 0.95).setY(this.f.y - 1.9);
+  }
+  get yaw() {
+    return this.f.ry || 0;
+  }
+  shot(tall) {
+    if (tall) return { pos: this.at(0.15, 0.1, 1.06), look: this.at(0.13, -0.12, 0), fov: 52 };
+    return { pos: this.at(0.0, 0.08, 0.84), look: this.at(0.13, -0.12, 0), fov: 44 };
+  }
+  up(h, tall) {
+    return { pos: this.at(0.3, -0.05, 1.05), look: this.at(-0.05, 0.42, 0), fov: tall ? 66 : 56 };
+  }
+  get level() {
+    return 999;
+  }
+  song() {
+    this.breath = this.L.G.fx?.emitter?.('dust', this.at(0, 0.24, 0), { x: 0, y: 1, z: 0 }, { rate: 26, sec: 2.4, size: 0.7, reach: 1.4 });
+  }
+  move(dt, s) {
+    // the collar only goes where it is knocked
+    this.y = damp(this.y, clamp(0.085 - s.pull * 0.0019, -0.1, 0.12), 26, dt);
+    this.collar.position.y = this.y;
+    if (s.tap) this.side = damp(this.side, Math.sign(s.tap), 20, dt);
+    const k = this.side;
+    this.hand.position.set((this.f.r || 0.075) + 0.018, this.y + k * (0.082 + 0.05 * (1 - Math.min(1, Math.abs(s.tap) * 1.6))), 0.035);
+    this.grip.update(dt, s);
+  }
+  end() {
+    this.grip.leave();
+    this.strobe.idle();
+    this.breath?.stop?.();
+  }
+  height(p) {
+    return v.fromArray(p).y - this.f.y;
+  }
+}
+/** What holds the small strobe on to the pipe. */
+function bracket(b, r) {
+  const y = AT[1] - 0.316 * SMALL;
+  const o = { tint: C.brass, seg: 30, crease: 0.5 };
+  b.lathe('brass', { ...o, at: [0, y - 0.02, 0], profile: [[r + 0.001, 0], [r + 0.009, 0.002], [r + 0.011, 0.02], [r + 0.009, 0.038], [r + 0.001, 0.04]] });
+  block(b, 'brass', [r + 0.014, y, 0.012], [0.03, 0.036, 0.04], { tint: C.gilt, bevel: 0.004 });
+  rod(b, 'brass', [r + 0.02, y, 0.012], [AT[0] - 0.02, y, AT[2] - 0.02], 0.0085, { n: 14, tint: C.gilt });
+  b.cyl('brass', { at: [r + 0.03, y + 0.018, 0.012], r: 0.008, h: 0.026, seg: 12, bevel: 0.002, tint: C.gilt });
 }

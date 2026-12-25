@@ -1,6 +1,6 @@
 // Who is who: builds and keeps the sculptures, and paints them for whoever asks.
 import { Sculpt, paintOver } from './looks/shape.js';
-import { makeRig } from './body/rig.js';
+import { I, makeRig } from './body/rig.js';
 import { buildHead } from './looks/head.js';
 import { weights } from './looks/parts.js';
 import { achterberg, ambry, caesura, dunnock, obuya, pell, stroud } from './looks/named.js';
@@ -46,7 +46,7 @@ const turn = new WeakMap(); // level -> { look: how many have been handed out }
 export function sculpt(def, detail) {
   const g = def.face;
   const rig = makeRig({ ...def.rig, face: g && { eyeX: g.eye.x, eyeY: g.eye.y, eyeZ: g.eye.z, browY: g.brow.y } });
-  const K = new Sculpt({ detail });
+  const K = new Sculpt({ detail, thrift: def.thrift ?? 0.25 });
   const W = weights(rig);
   const head = g ? buildHead(K, rig, g, def.style) : null;
   def.build(K, rig, W, head?.F);
@@ -61,9 +61,25 @@ export function getLook(name, seed = 0, detail = 1) {
   if (!look) {
     const s = sculpt(make(seed), detail);
     look = { ...s, model: null, geometry: paintOver(s.model, s.def.paints), tris: s.model.tris, verts: s.model.verts, name, seed };
+    Object.assign(look, measure(look.geometry, s.rig));
     cache.set(key, look);
   }
   return look;
+}
+/** front: how far the belly comes forward (folded arms have to go round it); hem: how low the coat hangs. Metres. */
+function measure(g, rig) {
+  const p = g.attributes.position;
+  const b = g.attributes.skinIndex;
+  const lo = rig.J.spine[1] + 0.02 * rig.t;
+  const hi = lo + 0.17 * rig.t;
+  let front = 0;
+  let hem = 9;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    if (Math.abs(p.getX(i)) < 0.09 && y > lo && y < hi) front = Math.max(front, -p.getZ(i));
+    if (b.getX(i) >= I.skFL && b.getX(i) <= I.skBR) hem = Math.min(hem, y);
+  }
+  return { front, hem };
 }
 /** Somebody has to be next: 0, 1, 2… per level and look, from the top again when a level restarts. */
 function next(L, name) {

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
 import { craneTrolley, craneHook } from '../../gfx/decks/works.js';
-import { approach, clamp, damp, lerp, makeRng, smooth, Spring } from '../../core/util.js';
+import { clamp, damp, lerp, makeRng, smooth, Spring } from '../../core/util.js';
 import { makeLoad } from './loads.js';
 import { Pool } from './pool.js';
 
@@ -29,7 +29,7 @@ const _e = new THREE.Euler();
 const _s = new THREE.Vector3(1, 1, 1);
 
 export class Crane {
-  /** o: { rail: [[x,y,z],[x,y,z]] top of the rails, load, start 0..1, rope (1.7 m), pool (7 m) } */
+  /** o: { rail: [[x,y,z],[x,y,z]] top of the rails, load, start 0..1, rope (1.7 m), pool (7 m), lamp (1: brightness of the pool) } */
   constructor(L, o) {
     this.L = L;
     this.G = L.G;
@@ -236,18 +236,21 @@ export class Crane {
   impact(at) {
     const { fx, audio } = this.G;
     const big = this.load.kind === 'crate' ? 0.6 : 1;
-    const r = 6.5 * big;
-    fx?.burst?.('machine_break', at, { r: r * 0.8 });
-    fx?.wave?.({ x: at.x, y: at.y + 0.6, z: at.z }, { r: 11 * big, life: 0.75 });
+    for (const s of [-1, 1]) fx?.sparks?.({ x: at.x + s * 2 * big, y: at.y + 0.4, z: at.z }, { x: s * 0.6, y: 0.8, z: 0.3 }, 14);
     fx?.ring?.({ x: at.x, y: at.y + 0.08, z: at.z }, { r: 9 * big, life: 0.7, color: 0xffd9a0 });
     fx?.quake?.(big);
     fx?.decal?.('crack', at, { x: 0, y: 1, z: 0 }, 7 * big);
     fx?.debris?.({ x: at.x, y: at.y + 0.8, z: at.z }, { n: 14, mat: 'enamel', size: 0.22, speed: 9, spread: 1.2 });
     fx?.debris?.({ x: at.x, y: at.y + 0.8, z: at.z }, { n: 8, mat: this.load.kind === 'crate' ? 'wood' : 'brass', size: 0.16, speed: 8, spread: 1.2 });
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      _w.set(at.x + Math.cos(a) * 3.6 * big, at.y + 0.3, at.z + Math.sin(a) * 3.6 * big);
-      fx?.smoke?.(_w, { n: 2, size: 2.4 * big, life: 2.6, rise: 0.5, alpha: 0.5, color: 0xcdb593, dir: { x: Math.cos(a) * 2.4, y: 0.3, z: Math.sin(a) * 2.4 } });
+    // dust: a ring of it that rolls away over the floor, and a slower heap in the middle
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const [c, z] = [Math.cos(a), Math.sin(a)];
+      _w.set(at.x + c * 4 * big, at.y + 0.5, at.z + z * 3 * big);
+      fx?.smoke?.(_w, { n: 6, size: 1.7 * big, life: 1.9, rise: 0.25, alpha: 0.85, color: 0xd8c3a2, dir: { x: c, y: 0.12, z } });
+      if (i % 3) continue;
+      _w.set(at.x + c * 2.4 * big, at.y + 1.2, at.z + z * 1.6 * big);
+      fx?.smoke?.(_w, { n: 5, size: 2.4 * big, life: 3.4, rise: 0.5, alpha: 0.7, color: 0xc9b08c });
     }
     audio?.at?.('metal_crash', at, { vol: 0.9, rate: 0.8 });
     audio?.at?.('explosion_far', at, { vol: 0.7 });
@@ -258,10 +261,11 @@ export class Crane {
   fetch() {
     if (this.state !== 'down') return;
     this.state = 'fetching';
+    if (this.col) this.L.phys.remove(this.col);
+    this.col = null;
     this.job = { t: 0, s0: this.s, s1: clamp(this.rest.x, 0, this.len), held: false };
     this.gag = null;
     this.ring.visible = false;
-    this.run ||= null;
   }
   _fetching(dt) {
     const j = this.job;
@@ -447,8 +451,8 @@ export class Crane {
     }
     this.top ??= Math.max(1, at.y - this.load.bottom - this.ground);
     const high = clamp((at.y - this.load.bottom - this.ground) / this.top);
-    this.lamp = damp(this.lamp ?? 0.7, this.state === 'down' ? 0.25 : 0.85, 5, 0.016);
-    this.pool.set(at.x, this.ground, at.z, this.state === 'down' ? this.load.root.rotation.y : 0, high, this.lamp * (this.o.dark ? 1.6 : 1));
+    this.lamp = damp(this.lamp ?? 1.6, this.state === 'down' ? 0.5 : 2.3, 5, 0.016);
+    this.pool.set(at.x, this.ground, at.z, this.state === 'down' ? this.load.root.rotation.y : 0, high, this.lamp * (this.o.lamp ?? 1));
   }
   _light(dt) {
     if ((this.relight = (this.relight ?? 0) - dt) > 0) return;
@@ -501,4 +505,3 @@ export class Crane {
 const _w = new THREE.Vector3();
 const _r = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0);
-export { approach };

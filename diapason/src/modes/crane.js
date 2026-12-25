@@ -17,8 +17,8 @@
 // span and h that is [[x - span/2 + 2, h, z], [x + span/2 - 2, h, z]]. It works best running across the view, 20 to 45 m
 // from the booth, 13 to 18 m up: the load hangs about 7 m below the rail and wants as much again to fall. A rail that runs away
 // from the booth works too (the lever then goes away and back) but distances are harder to judge. Booth: a floor to stand on,
-// ideally 5 to 8 m up, with nothing for 1.3 m in front of the mark but glass (controlBooth with desk: false; the mode brings the
-// desk). The load is 11 m long and 6 wide; nothing is checked on its way, so keep the space under the rail open.
+// ideally 5 to 8 m up, facing the glass and not more than 2.5 m from it (controlBooth with desk: false; the mode brings the desk
+// and steps up to the window). The load is 11 m long and 6 wide; nothing is checked on its way, so keep the space under the rail open.
 //
 // OPTIONS
 //   crane     a Crane that hangs there already; or else the options of one, and the mode hangs it:
@@ -39,7 +39,7 @@
 // RESOLVES { drops, hits, down, time, helped, left }: times it was let go, times that did some good, enemies put out of action.
 // The trolley and the wreck stay as they are, the wreck solid enough to hide behind. crane.dispose() takes them away.
 import * as THREE from 'three';
-import { approach, clamp, damp, lerp, Spring } from '../core/util.js';
+import { approach, clamp, damp, Spring } from '../core/util.js';
 import { View, promise } from './common.js';
 import { Crane, HANG, VMAX } from './crane/rig.js';
 import { Stand } from './crane/stand.js';
@@ -80,6 +80,7 @@ class Drop {
     this.jolt = new Spring(150, 8.5, 0);
     this.punch = 0;
     crane.busy = true;
+    crane.fetch(); // in case somebody has dropped it already
     crane.on.land = (at) => this._landed(at);
     crane.drag = [0.2, 0.1, 0.055][this.hard] ?? 0.1;
     this._stand();
@@ -88,7 +89,7 @@ class Drop {
     this.focus = crane.where(new THREE.Vector3());
     this._aim(0);
     this.view.to(this.eye, this.want.q, this.want.f, 0.9);
-    this.stand = new Stand(G, L, this.across ? 0 : Math.PI / 2);
+    this.stand = new Stand(G, L, this.across ? 0 : Math.PI / 2, crane.load.kind);
     this._controls();
     G.hud?.reticle?.('none');
   }
@@ -100,6 +101,9 @@ class Drop {
     const yaw = p.yaw || 0;
     this.yaw = yaw;
     this.eye = new THREE.Vector3(p.x - Math.sin(yaw) * 0.25, p.y + 1.66, p.z - Math.cos(yaw) * 0.25);
+    // up to the glass, so that no window post stands in the way
+    const wall = L.phys?.ray(this.eye.x, this.eye.y, this.eye.z, -Math.sin(yaw), 0, -Math.cos(yaw), 2.6);
+    if (wall) this.eye.addScaledVector(_v.set(-Math.sin(yaw), 0, -Math.cos(yaw)), clamp(wall.t - 0.55, -0.4, 2));
     // the rail's direction, to the right of him and away from him
     const mid = c.world(c.len / 2, 0, 0);
     const to = Math.atan2(-(mid.x - this.eye.x), -(mid.z - this.eye.z));
@@ -133,12 +137,12 @@ class Drop {
     const floor = c.ground ?? -12;
     const tall = -floor; // from the floor to the rail
     // the desk takes the lower part of the picture, so the middle of it lies below the middle of the drop
-    const y = falling ? floor + tall * 0.2 : floor + tall * 0.36;
+    const y = falling ? floor + tall * 0.16 : floor + tall * 0.29;
     this.focus.y = dt ? damp(this.focus.y, y, falling ? 4.5 : 3, dt) : y;
     c.world(this.focus.x, this.focus.y, this.focus.z, _c);
     const d = _c.distanceTo(this.eye);
     const a = innerWidth / innerHeight;
-    let span = tall * 1.32 + 2;
+    let span = tall * 1.2 + 1;
     if (a < 1) span = Math.max(span, 15 / a); // upright: enough of the deck to see who is there
     let f = (Math.atan(span / 2 / d) * 360) / Math.PI;
     if (a < 1) f /= 1.25 - a * 0.25;
@@ -255,7 +259,9 @@ class Drop {
     if (!this.o.lesson && !this.o.free) return;
     const touch = this.G.input.device === 'touch';
     const run = this.across ? 'runs it along the rail' : 'runs it out and back';
-    this.G.hud?.hint?.(touch ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.` : `{move} ${run}. {fire} lets go. {${this.G.input.device === 'pad' ? 'crouch' : 'jump'}} is the brake.`, 9);
+    const pad = this.G.input.device === 'pad';
+    const keys = pad ? '{move}' : this.across ? '{sl} {sr}' : '{fwd} {back}';
+    this.G.hud?.hint?.(touch ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.` : `${keys} ${run}. {fire} lets go. {${pad ? 'crouch' : 'jump'}} is the brake.`, 9);
   }
   _work(dt) {
     this._opening(dt);
@@ -529,4 +535,3 @@ function* stare(a) {
   a.stop?.();
   yield 1.6;
 }
-export { lerp };

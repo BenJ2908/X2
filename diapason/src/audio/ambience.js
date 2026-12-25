@@ -8,20 +8,75 @@ import { clamp, makeRng } from '../core/util.js';
 /** Mixtures: { layer: level }. `far`: things that happen elsewhere, [name, loudness, rate], every `each` seconds or so. */
 export const PLACES = {
   // by kind of room, when nobody has said anything else
-  room: { hum: 0.8, vent: 0.8, far: [['door', 0.35], ['locker', 0.4]], each: 26 },
+  room: {
+    hum: 0.8,
+    vent: 0.8,
+    far: [
+      ['door', 0.35],
+      ['locker', 0.4],
+    ],
+    each: 26,
+  },
   hall: { hum: 1, vent: 0.6, works: 0.5, far: [['door_heavy', 0.3], ['valve', 0.4], ['metal_crash', 0.08]], each: 22 }, // prettier-ignore
   corridor: { hum: 0.9, vent: 1, pipes: 0.7, far: [['door', 0.4], ['step_metal', 0.6], ['valve', 0.4]], each: 20 }, // prettier-ignore
-  hangar: { hum: 0.7, wind: 1, works: 0.9, far: [['crane_run', 0.12], ['metal_crash', 0.12], ['clamp_release', 0.3], ['lever', 0.3]], each: 15 }, // prettier-ignore
+  hangar: {
+    hum: 0.7,
+    wind: 1,
+    works: 0.9,
+    far: [
+      ['crane_run', 0.12],
+      ['metal_crash', 0.12],
+      ['clamp_release', 0.3],
+      ['lever', 0.3],
+    ],
+    each: 15,
+  },
   vast: { hum: 0.55, gap: 1, wind: 0.5, far: [['explosion_far', 0.1]], each: 60 },
   booth: { hum: 0.5, vent: 0.4 },
   cabin: { cabin: 1 },
   hull: { contact: 1, breath: 1 },
   echo: { blood: 1 },
   // by name
-  concourse: { hum: 0.7, vent: 0.5, murmur: 1, far: [['tram_bell', 0.2], ['coins', 0.3], ['cup', 0.6], ['flap', 0.4], ['tannoy_chime', 0.16]], each: 13 }, // prettier-ignore
+  concourse: {
+    hum: 0.7,
+    vent: 0.5,
+    murmur: 1,
+    far: [
+      ['tram_bell', 0.2],
+      ['coins', 0.3],
+      ['cup', 0.6],
+      ['flap', 0.4],
+      ['tannoy_chime', 0.16],
+    ],
+    each: 13,
+  },
   mess: { hum: 0.7, vent: 0.6, murmur: 0.4, far: [['cup', 0.7], ['pour', 0.6], ['locker', 0.3], ['kettle', 0.2]], each: 14 }, // prettier-ignore
-  offices: { hum: 0.6, vent: 0.8, bridge: 0.3, far: [['typewriter', 0.5], ['telephone', 0.18], ['paper', 0.5], ['stamp', 0.3], ['typewriter_return', 0.4]], each: 9 }, // prettier-ignore
-  works: { hum: 1, works: 1, vent: 0.6, pipes: 0.4, far: [['valve', 0.5], ['clamp_release', 0.35], ['metal_crash', 0.1], ['crank', 0.4]], each: 12 }, // prettier-ignore
+  offices: {
+    hum: 0.6,
+    vent: 0.8,
+    bridge: 0.3,
+    far: [
+      ['typewriter', 0.5],
+      ['telephone', 0.18],
+      ['paper', 0.5],
+      ['stamp', 0.3],
+      ['typewriter_return', 0.4],
+    ],
+    each: 9,
+  },
+  works: {
+    hum: 1,
+    works: 1,
+    vent: 0.6,
+    pipes: 0.4,
+    far: [
+      ['valve', 0.5],
+      ['clamp_release', 0.35],
+      ['metal_crash', 0.1],
+      ['crank', 0.4],
+    ],
+    each: 12,
+  },
   strings: { hum: 1, strings: 1, works: 0.6, far: [['string_pluck', 0.09, 0.5], ['crank', 0.3], ['door_heavy', 0.25]], each: 19 }, // prettier-ignore
   tram: { hum: 0.35, rails: 1 },
   bellows: { hum: 0.7, bellows: 1, pipes: 0.4 },
@@ -104,7 +159,7 @@ export class Ambience {
     if (l.want > 0 && !l.src) {
       const e = this.bank.entry(l.name);
       if (!e.takes.length) {
-        if (!l.asked) (l.asked = true), this.bank.want(l.name).catch(() => {});
+        if (!l.asked) ((l.asked = true), this.bank.want(l.name).catch(() => {}));
         return;
       }
       this._start(l, e.takes[0], L);
@@ -170,6 +225,10 @@ export class Ambience {
     const a = this.rng() * Math.PI * 2;
     const r = 14 + this.rng() * 12;
     const p = this.A.ears.p;
-    this.A.at(name, { x: p.x + Math.cos(a) * r, y: p.y + (this.rng() - 0.4) * 6, z: p.z + Math.sin(a) * r }, { vol: vol * 1.15, rate: rate * (0.94 + this.rng() * 0.12), range: 60, ref: 9, walls: 0, lid: 850 });
+    this.A.at(
+      name,
+      { x: p.x + Math.cos(a) * r, y: p.y + (this.rng() - 0.4) * 6, z: p.z + Math.sin(a) * r },
+      { vol: vol * 1.15, rate: rate * (0.94 + this.rng() * 0.12), range: 60, ref: 9, walls: 0, lid: 850 },
+    );
   }
 }

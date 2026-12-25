@@ -1,11 +1,12 @@
 // A person (or a suit with nobody in it): one skinned mesh, posed from scratch every frame.
-//   new Body(G, look, { team, seed, scale, far })   look: a name from looks.js
+//   new Body(G, look, { seed, shadow: false })   look: a name from looks.js
 // What it does comes in this order: the walk (gait.js), habits and clips (clips.js, layers.js), breath, eyes and knocks (life.js),
 // then hips, back, head, hands and feet are solved onto the bones (limbs.js) and the cloth follows (cloth.js).
 import * as THREE from 'three';
 import { angleDelta, clamp, damp, lerp } from '../core/util.js';
 import { castLook } from './looks.js';
 import { Cloth } from './body/cloth.js';
+import { Fall } from './body/fall.js';
 import { habit, grip } from './body/clips.js';
 import { Gait } from './body/gait.js';
 import { Held } from './body/held.js';
@@ -13,9 +14,10 @@ import { hitShapes, rayBody } from './body/hits.js';
 import { Layers } from './body/layers.js';
 import { Life } from './body/life.js';
 import * as limb from './body/limbs.js';
-import { ARM, C, pose } from './body/pose.js';
-import { I } from './body/rig.js';
+import { ARM, C, pose, soft } from './body/pose.js';
+import { I, NB } from './body/rig.js';
 import { Shadows } from './body/shadow.js';
+import { Shield } from './body/shield.js';
 import { Skeleton, Skin } from './body/skeleton.js';
 
 const NEAR = 15; // metres: past this the plainer sculpture will do
@@ -46,10 +48,12 @@ export class Body {
     this.gait = new Gait(rig, this.m);
     this.gait.onStep = (side, v) => this._step(side, v);
     this.cloth = new Cloth(rig, def.cloth);
+    this.cloth.hem = L.hem;
     this.life = new Life(this);
     this.layers = new Layers(this);
     this.held = new Held(this);
     this.shapes = hitShapes(rig, def);
+    this._extras();
     this.A = pose();
     this.P = pose();
     this._reset();
@@ -68,8 +72,25 @@ export class Body {
     this.chinH = B[I.head * 3 + 1] - 0.012 * rig.t;
     this.shoulderH = B[I.armL * 3 + 1];
     this.reach = rig.crown * 0.72;
-    const f = this.look.head?.F;
+    this.front = this.look.front; // the belly, seen from the side
+    const f = this.look.head;
     this.faceInfo = f ? { shut: f.lidUp - f.lidLow } : null;
+  }
+  /** Things that stop bullets without being part of anybody: drums on the back, a shield on the arm. */
+  _extras() {
+    const { def, rig } = this;
+    this.extras = null;
+    const spots = def.spots?.(rig);
+    this.barrels = spots?.barrels;
+    if (spots) {
+      const { bone, at, h } = spots.box;
+      this.tank = { part: 'tank', P: [0, 0, 0], R: new Float32Array(9), h, bone, at };
+      this.extras = [this.tank];
+    }
+    if (def.shield) {
+      this.shield = new Shield(this);
+      this.extras = [this.shield.box];
+    }
   }
   _reset() {
     Object.assign(this, {
@@ -93,6 +114,7 @@ export class Body {
       pointBow: 0,
       o: {},
       fallen: null,
+      rising: null,
       wait: 0,
       due: 0,
       first: true,
@@ -147,8 +169,8 @@ export class Body {
   /** End of the barrel in the world (i: which one, for people with two). */
   muzzle(out, i) {
     const p = _v;
-    if (this.def.barrels) {
-      const b = this.def.barrels[(i || 0) % this.def.barrels.length];
+    if (this.barrels) {
+      const b = this.barrels[(i || 0) % this.barrels.length];
       this.sk.point(b.bone, b.at[0], b.at[1], b.at[2], p);
     } else if (this.held.gun) this.held.point(this.held.def.muzzle, p);
     else {
@@ -188,6 +210,7 @@ export class Body {
     }
     this._pose(Math.max(step, 1e-4), a);
     this.solve(this.P);
+    this.shield?.update(step);
     this._shadow(a);
     this.first = false;
   }
@@ -381,6 +404,12 @@ export class Body {
     limb.handAim(this, P, L, this.tL);
     limb.handAim(this, P, S, this.tR);
     const gun = held.gun;
+    const door = this.shield && !this.shield.stray ? this.shield : null;
+    if (door) {
+      door.place(this.dt || 0.016);
+      claimed[0] = 1;
+      this.tL.set(door.hand);
+    }
     if (gun) {
       held.place();
       for (let k = 0; k < 3; k++) {
@@ -388,14 +417,32 @@ export class Body {
         this.tR[k] = lerp(held.tR[k], this.tR[k], claimed[1]);
       }
     }
-    limb.arm(this, P, L, this.tL, gun ? held.gripL : null);
+    limb.arm(this, P, L, this.tL, door ? door.grip : gun ? held.gripL : null);
     limb.arm(this, P, S, this.tR, gun ? held.gripR : null);
     limb.leg(this, P, L);
     limb.leg(this, P, S);
     this.cloth.update(this.dt || 0.016, sk, this.gait.v * this.gait.right, this.gait.v * this.gait.fwd, this.seatW || 0);
     if (this.def.tail) this.cloth.tails(this.dt || 0.016, sk, this.root.position, this.yaw, this.def.tail);
     held.settle();
+    if (this.tank) {
+      const { bone, at, P: p, R: r } = this.tank;
+      sk.point(bone, at[0], at[1], at[2], p);
+      for (let i = 0; i < 9; i++) r[i] = sk.R[bone * 9 + i];
+    }
+    if (this.rising) this._rise();
     sk.write();
+  }
+  /** Coming round: from how it lay into the first of the getting up. */
+  _rise() {
+    const { rising: r, sk } = this;
+    r.t += this.dt || 0.016;
+    const w = 1 - soft(0, r.dur, r.t);
+    if (w <= 0) this.rising = null;
+    for (let i = 0; i < NB; i++) {
+      for (let j = 0; j < 9; j++) _T[j] = r.R[i * 9 + j];
+      limb.mixTurn(sk.R, i * 9, _T, w);
+      for (let j = 0; j < 3; j++) sk.P[i * 3 + j] = lerp(sk.P[i * 3 + j], r.P[i * 3 + j], w);
+    }
   }
   _step(side, v) {
     const s = this.def.step;
@@ -428,11 +475,31 @@ export class Body {
       S.put(i + n++, fx, g, fz, 0.115 * this.t, 0.2 * this.t, f.ayaw, k * air);
     }
   }
-  fall() {}
+  /** Knocked out. hit.fall may name one of the ways to go (see fall.js); otherwise the hit decides. */
+  fall(hit, a) {
+    if (this.fallen) return;
+    this.yaw = a?.yaw ?? this.yaw;
+    if (this.first) this.solve(this.P);
+    this.first = false;
+    this.rising = null;
+    this.fallen = new Fall(this, hit, a);
+  }
+  dropShield(fall) {
+    this.shield?.drop(fall);
+  }
+  /** The muffler's brain says when its door is struck and when it goes. frac: how much of it is left. */
+  hitShield(hit, frac) {
+    this.shield?.hit(1 - frac);
+  }
+  breakShield(hit) {
+    this.shield?.break(hit);
+    this.flinch(hit, 30);
+  }
   dispose() {
     this.shadows?.back(this.patch);
     this.patch = -1;
     this.held.clear();
+    this.shield?.dispose();
     this.sk.dispose();
     this.material.dispose();
     this.heldMat?.dispose();
@@ -443,3 +510,4 @@ const TRUNK = [I.hips, I.spine, I.chest];
 const AUTO = { auto: true };
 const NONE = {};
 const _v = [0, 0, 0];
+const _T = new Float32Array(9);

@@ -29,8 +29,20 @@ export const title = {
       wet: 0.4,
       notes: ['1A2~ | 2.A2 4r |', UNDER.bass, UNDER.bass, '1F2 | 1G2 | 1A2~ | 1A2 | 1F#2 | 1D3 | 1E2 | 2.A2 4r |'],
     },
-    { id: 'tenor', i: 'celeste', v: 0.17, line: 3, notes: ['R10', low8(UNDER.tenor), UNDER.tenor, '1A3 | 1B3 | 1E3~ | 1E3 | 1A3 | 1F#3 | 1B3 | 2.A3 4r |'] },
-    { id: 'alto', i: 'celeste', v: 0.17, line: 4, notes: ['R10', low8(UNDER.alto), UNDER.alto, '1E4 | 1D4 | 1A3~ | 1A3 | 1D4 | 1A3 | 1D4 | 2.E4 4r |'] },
+    {
+      id: 'tenor',
+      i: 'celeste',
+      v: 0.17,
+      line: 3,
+      notes: ['R10', low8(UNDER.tenor), UNDER.tenor, '1A3 | 1B3 | 1E3~ | 1E3 | 1A3 | 1F#3 | 1B3 | 2.A3 4r |'],
+    },
+    {
+      id: 'alto',
+      i: 'celeste',
+      v: 0.17,
+      line: 4,
+      notes: ['R10', low8(UNDER.alto), UNDER.alto, '1E4 | 1D4 | 1A3~ | 1A3 | 1D4 | 1A3 | 1D4 | 2.E4 4r |'],
+    },
     { id: 'piano', i: 'piano', v: 0.3, r: 0.6, loose: 0.01, notes: ['R18 @70', BROKEN, 'R8'] },
     // between the two times through, the low strings try the first two phrases to themselves
     { id: 'cellos', i: 'strings', v: 0.34, line: 5, notes: ['R34 R2 @85', low(P[0]), low(P[1]), 'R2'] },
@@ -60,6 +72,7 @@ export const calm = {
   entries: [0, 16, 8, 24],
   room: 'nave',
   wet: 0.5,
+  level: 1.25,
   tracks: [
     { id: 'bass', i: 'pedal', v: 0.3, line: 2, wet: 0.3, a: 0.5, r: 2.6, notes: breathe('A2 F2 G2 F#2 E2 F2 G2 A2 D3 B2 E2 A2 F2 G2 E2 A2') },
     { id: 'tenor', i: 'celeste', v: 0.15, line: 3, a: 1.3, r: 3, notes: breathe('E3 F3 D3 D3 D3 F3 D3 D3/E3 F3 F#3 G3 E3 F3 D3 D3 E3') },
@@ -73,8 +86,28 @@ export const calm = {
     { id: 'flute b', i: 'open', v: 0.3, pass: '-x-', notes: ['@78', P[0], 'R6', P[3], 'R14', P[6], 'R2', P[7], 'R2'] },
     { id: 'piano b', i: 'piano', v: 0.4, pass: '-x-', r: 1.2, loose: 0.012, notes: ['R4 @66', P[1], 'R6', P[4], 'R6', P[5], 'R10'] },
     // third time: nobody plays the tune, they only touch the notes of it
-    { id: 'piano c', i: 'piano', v: 0.4, pass: '--x', r: 2, loose: 0.015, notes: ['@60 2.A4 4r | R1 1E5 | R1 2.D5 4r | R1 1A4 | R1', '1B4 | R1 1E4 | R1 2.D5 4A4 | R1 1E4 | R1', '1A3 | R1 1D5 | R1 1G4 | R1 1E5 | R1', '1A4 | R1 1B4 | R1 2G4 2E4 | R1 1A4 | R1'] },
-    { id: 'glint', i: 'celesta', v: 0.1, pass: 'xxx', wet: 0.9, notes: ['R10 @70 4r 4E5 4B5 4r | R1', 'R4 4r 4A5 2E5 | R1', 'R4 2r 4D5 4A5 | R1', 'R8'] },
+    {
+      id: 'piano c',
+      i: 'piano',
+      v: 0.4,
+      pass: '--x',
+      r: 2,
+      loose: 0.015,
+      notes: [
+        '@60 2.A4 4r | R1 1E5 | R1 2.D5 4r | R1 1A4 | R1',
+        '1B4 | R1 1E4 | R1 2.D5 4A4 | R1 1E4 | R1',
+        '1A3 | R1 1D5 | R1 1G4 | R1 1E5 | R1',
+        '1A4 | R1 1B4 | R1 2G4 2E4 | R1 1A4 | R1',
+      ],
+    },
+    {
+      id: 'glint',
+      i: 'celesta',
+      v: 0.1,
+      pass: 'xxx',
+      wet: 0.9,
+      notes: ['R10 @70 4r 4E5 4B5 4r | R1', 'R4 4r 4A5 2E5 | R1', 'R4 2r 4D5 4A5 | R1', 'R8'],
+    },
   ],
 };
 
@@ -88,6 +121,7 @@ export const sad = {
   bars: 24,
   room: 'nave',
   wet: 0.5,
+  level: 1.15,
   tracks: [
     {
       id: 'voice',

@@ -86,9 +86,42 @@ async function fight(rest) {
   const [sec = '14', reverb = 'hall', solo = ''] = rest.split(':');
   const G = stub({ reverb });
   const r = makeRng('fight');
-  const foes = Array.from({ length: 7 }, (_, i) => ({ who: 'quiet', pos: { x: (i - 3) * 5 + r.range(-2, 2), y: 0, z: -7 - r() * 22 }, next: r() * 1.4, kind: r.pick(['hush', 'hush', 'verger', 'officer']) }));
+  const foes = Array.from({ length: 7 }, (_, i) => ({
+    who: 'quiet',
+    pos: { x: (i - 3) * 5 + r.range(-2, 2), y: 0, z: -7 - r() * 22 },
+    next: r() * 1.4,
+    kind: r.pick(['hush', 'hush', 'verger', 'officer']),
+  }));
   G.level.phys.sees = (ax, ay, az, bx, by, bz) => Math.abs(bx * 7.3 + bz * 3.1) % 5 > 1.2;
-  const names = ['shot_carbine', 'shot_shutter', 'pump', 'shot_hush', 'shot_verger', 'shot_officer', 'whiz', 'impact_metal', 'impact_stone', 'impact_cloth', 'step_metal', 'blast', 'ring', 'suit_down', 'verger_down', 'shield_hit', 'hurt', 'shot_bell', 'alarm', 'ready_hush', 'ready_verger', 'tick_scuttle', 'shot_chorus', 'reload_carbine_out', 'reload_carbine_in', 'string_snap', 'damper_hum'];
+  const names = [
+    'shot_carbine',
+    'shot_shutter',
+    'pump',
+    'shot_hush',
+    'shot_verger',
+    'shot_officer',
+    'whiz',
+    'impact_metal',
+    'impact_stone',
+    'impact_cloth',
+    'step_metal',
+    'blast',
+    'ring',
+    'suit_down',
+    'verger_down',
+    'shield_hit',
+    'hurt',
+    'shot_bell',
+    'alarm',
+    'ready_hush',
+    'ready_verger',
+    'tick_scuttle',
+    'shot_chorus',
+    'reload_carbine_out',
+    'reload_carbine_in',
+    'string_snap',
+    'damper_hum',
+  ];
   let t0 = -1;
   let shot = 0;
   let step = 0;
@@ -149,7 +182,9 @@ async function fight(rest) {
     if (A.mix_.limit.reduction < -3) mean.deep++;
   }); // prettier-ignore
   console.log(`[fight] limiter every half second: ${mean.log.join(' ')}`);
-  console.log(`[fight] channels in use: mean ${(mean.busy / mean.n).toFixed(1)}, most ${mean.top}; limiter: deepest ${mean.cut.toFixed(1)} dB, working hard (over 3 dB) ${((100 * mean.deep) / mean.n).toFixed(1)}% of the time`); // prettier-ignore
+  console.log(
+    `[fight] channels in use: mean ${(mean.busy / mean.n).toFixed(1)}, most ${mean.top}; limiter: deepest ${mean.cut.toFixed(1)} dB, working hard (over 3 dB) ${((100 * mean.deep) / mean.n).toFixed(1)}% of the time`,
+  );
   return out;
 }
 /** Mute everything but one bus, and take the limiter off, to see who is making the noise. */

@@ -4,7 +4,7 @@
 import { Plan, crate, sign } from '../src/gfx/kit.js';
 import { cableDrum, capstan, pit, rosinBarrel, string, stringGuide } from '../src/gfx/decks/works.js';
 import { tuningPipe } from '../src/gfx/decks/front/organ.js';
-import { placeStrobe, placeString, stand, stringHole } from '../src/modes/tuning.js';
+import { placeStrobe, placeString, stand, stringHole, stringRound } from '../src/modes/tuning.js';
 
 const H = 18;
 const PIT = [-5, -16, 5, -1];
@@ -38,30 +38,35 @@ const level = {
       stringHole(b, { at: [0, 0, -1.9], r: 0.34, up: H });
       stand(b, { at: [0, 0, 0], ry: 0 });
       capstan(b, { at: [9.2, 0, 4.6], ry: Math.PI, n: 4 });
-      cableDrum(b, { at: [-10.6, 0, 6.6], ry: 0.3, label: 'No. 9 SPARE' });
+      cableDrum(b, { at: [-11.4, 0, 10.4], ry: 0.3, label: 'No. 9 SPARE' });
       for (const [x, z, o] of [[-11.4, 1.6, true], [-10.7, 1.0, false]]) rosinBarrel(b, { at: [x, 0, z], open: o, face: 1.2 }); // prettier-ignore
-      crate(b, { at: [-9.4, 0, 3.4], label: 'FELT', ry: 0.4 });
+      crate(b, { at: [-12, 0, 3.6], label: 'FELT', ry: 0.4 });
     });
     b.inCell('loft', () => {
       this.pipe = tuningPipe(b, { at: [2.2, 0, 17], ry: -0.6, live: true });
+      b.light({ at: [0, 3.4, 17.6], power: 16, range: 9, color: 0xffe2b8 });
       sign(b, 'PIPES', { at: [0, 2.9, 12.72], h: 0.4 });
     });
     L.mark('start', 0, 0, 5, 0);
     L.mark('string4', 0, 0, 0, 0);
     L.mark('string7', 7.4, 0, -8, Math.PI / 2);
+    L.mark('round', -4.6, 0, 6.6, Math.PI / 2);
     L.mark('pipe', 1.4, 0, 18.2, -0.6);
   },
   async setup(S, L) {
     placeString(L, { at: [0, 0, -1.9], r: 0.34, n: 4, up: H });
     placeStrobe(L, { at: 'string4', string: 4 });
   },
+  jobs: { strings: (S, L) => stringRound(S, L, 'round', { seconds: S.args.seconds }) },
   beats: [
     { id: 'lesson', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', lesson: true }) },
     { id: 'plain', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4' }) },
     { id: 'quick', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', partials: 1, quick: true }) },
     { id: 'clamped', at: 'string7', run: (S, L) => tune(S, L, { string: 7, at: 'string7', clamped: [5.5, 9, -8] }) },
     { id: 'clock', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', clock: 5 }) },
+    { id: 'pipe', at: 'pipe', run: (S, L) => tune(S, L, { kind: 'pipe', string: 'F SHARP', frame: level.pipe }) },
     { id: 'end', run: (S, L) => S.end({ next: null, slip: false, notes: [['Tuned', L.log?.length || 0]] }) },
+    { id: 'round', at: 'round', run: (S, L) => stringRound(S, L, 'round', { seconds: 30 }) },
   ],
 };
 /** Run the mode once and write down what it said. */

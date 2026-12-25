@@ -111,23 +111,32 @@
         };
         if (location.protocol === 'file:') {
           window.bootFailed('This page needs a web server', [
-            'It was opened straight from a file, and browsers will not load a game that way. From the folder it lives in, run one of these and open the address it prints.',
+            'It was opened straight from a file, and browsers will not load a game that way. ' +
+              'From the folder it lives in, run one of these and open the address it prints.',
             ['node tools/serve.mjs', 'code'],
             ['python3 -m http.server 8080', 'code'],
           ]);
           return;
         }
         if (!('noModule' in document.createElement('script'))) {
-          window.bootFailed('This browser is too old', ['The station needs a browser from the last few years. Any current Chrome, Edge, Firefox or Safari will do.']);
+          window.bootFailed('This browser is too old', [
+            'The station needs a browser from the last few years. Any current Chrome, Edge, Firefox or Safari will do.',
+          ]);
           return;
         }
         var trouble = function (e) {
           if (window.diapason) return;
           var t = e.target;
           if (t && t.tagName === 'SCRIPT')
-            window.bootFailed('Part of the station did not arrive', ['A file could not be fetched. Check the connection, then reload the page.', [t.src || 'main script', 'small']]);
+            window.bootFailed('Part of the station did not arrive', [
+              'A file could not be fetched. Check the connection, then reload the page.',
+              [t.src || 'main script', 'small'],
+            ]);
           else if (e.message || e.reason)
-            window.bootFailed('The station would not start', ['Something went wrong on the way up. Reloading sometimes settles it.', [String(e.message || e.reason).slice(0, 300), 'small']]);
+            window.bootFailed('The station would not start', [
+              'Something went wrong on the way up. Reloading sometimes settles it.',
+              [String(e.message || e.reason).slice(0, 300), 'small'],
+            ]);
         };
         window.addEventListener('error', trouble, true);
         window.addEventListener('unhandledrejection', trouble);

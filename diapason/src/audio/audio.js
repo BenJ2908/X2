@@ -11,10 +11,10 @@ import { Speech } from './voice.js';
 import { clamp } from '../core/util.js';
 
 /** What to have ready first: the things a hand, a foot or a stranger with a gun will need in the first minute. */
-const FIRST = `tick click pick use step_metal step_rubber step_stone door jump land goal hint toast hurt ring ring_ready ring_dull
+const FIRST = `tick click pick use save goal hint toast step_metal step_rubber step_stone door jump land hurt ring ring_ready ring_dull
   melee_swing melee_hit shot_carbine dry reload_carbine_out reload_carbine_in vent swap ads impact_metal impact_stone impact_cloth
-  impact_glass impact_wood notice noticed spotted quiet_chime ready_hush shot_hush whiz suit_down shield_hit shield_break heartbeat blast
-  pickup heal step_tile step_wood step_grate step_carpet card_chime tone_card lever switch valve crank string_pluck string_hum
+  impact_glass impact_wood notice noticed spotted quiet_chime ready_hush shot_hush whiz step_boot suit_down knockout
+  shield_hit shield_break heartbeat blast pickup heal step_tile step_wood step_grate step_carpet card_chime tone_card lever switch valve crank string_pluck string_hum
   breach_cut breach_knock breach_fall breach_slam breach_push breach_bloom shutter_big bell_plate punch_clock string_fray
   string_snap`.split(/\s+/);
 const NOTHING = Object.freeze({ stop() {}, set() {}, dur: 0 });
@@ -192,7 +192,20 @@ export class Audio {
     const rate = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * vary);
     const k = kind === 'ui' ? 1 : this.slow;
     const t = Math.max(now, s.stolen || 0);
-    S.fit(s, { name: e.name, vol, pos, pan: o.pan, follow: o.follow, ref, range, walls: o.walls ?? d.walls, lid: o.lid, wet: (d.send ?? 1) * (pos ? 1 : 0.7), worth, until: t + buf.duration / (rate * k) + 0.06 }); // prettier-ignore
+    S.fit(s, {
+      name: e.name,
+      vol,
+      pos,
+      pan: o.pan,
+      follow: o.follow,
+      ref,
+      range,
+      walls: o.walls ?? d.walls,
+      lid: o.lid,
+      wet: (d.send ?? 1) * (pos ? 1 : 0.7),
+      worth,
+      until: t + buf.duration / (rate * k) + 0.06,
+    });
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate * k;
@@ -277,7 +290,8 @@ export class Audio {
       this.paused = false;
       this.mixed = 'play';
       this.speech.stop();
-      if (now === 'loading' && was !== 'loading') for (const l of this.loops.values()) l.rest(); // a fresh start: whatever still matters will be asked for again
+      // a fresh start: whatever still matters will be asked for again
+      if (now === 'loading' && was !== 'loading') for (const l of this.loops.values()) l.rest();
     }
     if (now === 'play') this.paused = false;
     this.bank.hurry = now !== 'play';
@@ -356,7 +370,7 @@ class Shot {
     if (!this.on) return;
     const s = this.strip;
     const t = this.A.ctx.currentTime;
-    for (const p of [s.g.gain, s.send?.gain]) if (p) hold(p, t), p.linearRampToValueAtTime(0, t + sec);
+    for (const p of [s.g.gain, s.send?.gain]) if (p) (hold(p, t), p.linearRampToValueAtTime(0, t + sec));
     quiet(this.src, t + sec + 0.01);
     s.placed = false; // stop steering it, it is on its way out
     s.until = t + sec + 0.02;

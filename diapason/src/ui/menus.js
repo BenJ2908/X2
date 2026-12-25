@@ -252,7 +252,7 @@ export class Menus {
   }
   /** Called every step, in every state. Menus keep real time: slow motion does not reach the paperwork. */
   update() {
-    const dt = Math.min(0.1, this.G.real - this.real);
+    const dt = Math.min(0.1, Math.max(0, this.G.real - this.real)); // the very first frame can be stamped before the clock was set
     this.real = this.G.real;
     const s = this.top;
     if (this.scene) this.scene.update?.(dt);

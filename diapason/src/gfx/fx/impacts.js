@@ -146,9 +146,13 @@ function muffled(fx, h, k) {
   fx.light(x + nx * 0.3, y + ny * 0.3, z + nz * 0.3, 0x35e0c4, 1.2 * e, 3, 0.07);
 }
 
+/** Enemies with nothing soft in them, and what comes off them instead of stuffing. */
+const BUILT = { tick: 'brass', damper: 'enamel', metronome: 'wood', grand: 'wood' };
+
 /** Somebody was hit. */
 function body(fx, h, k, hit) {
   const a = hit.actor;
+  if (BUILT[a.kind]) return surface(fx, h, k, surfaceOf(BUILT[a.kind]));
   if (a.team === 'quiet') return hit.part === 'shield' ? baffled(fx, h, k) : empty(fx, h, k, hit.part);
   if (a.team === 'verger') return lacquered(fx, h, k, hit.part);
   if (a.surf && a.surf !== 'cloth') return surface(fx, h, k, surfaceOf(a.surf));

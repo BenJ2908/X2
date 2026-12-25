@@ -18,9 +18,11 @@ export function hammerGeometry(q = 1) {
   const seg = q ? 14 : 8;
   // the fork it swings in
   g.paint(K.brass, 0, rng(), 0);
-  g.lathe([0, 0, -1.5], [0, 0, 1], [[0, 0], [0.62, 0], [0.62, 0.3], [0.45, 0.36], [0.45, 2.64], [0.62, 2.7], [0.62, 3], [0, 3]], { seg: q ? 18 : 12 });
+  g.lathe([0, 0, -1.5], [0, 0, 1], [[0, 0], [0.62, 0], [0.62, 0.3], [0.45, 0.36], [0.45, 2.64], [0.62, 2.7], [0.62, 3], [0, 3]],
+    { seg: q ? 18 : 12 });
   // shank: turned hornbeam, thick at the foot, with brass bands and a lit stair winding up it
-  const prof = [[0.52, 0, K.wood], [0.44, 3, K.brass], [0.5, 3.05], [0.5, 3.35, K.wood], [0.4, 3.4], [0.34, 7, K.brass], [0.41, 7.05], [0.41, 7.3, K.wood], [0.33, 7.35], [0.3, L - 1.4, K.brass], [0.5, L - 1.3], [0.62, L - 0.6]];
+  const prof = [[0.52, 0, K.wood], [0.44, 3, K.brass], [0.5, 3.05], [0.5, 3.35, K.wood], [0.4, 3.4], [0.34, 7, K.brass], [0.41, 7.05],
+    [0.41, 7.3, K.wood], [0.33, 7.35], [0.3, L - 1.4, K.brass], [0.5, L - 1.3], [0.62, L - 0.6]];
   g.lathe([0, 0, 0], [0, 1, 0], prof, { seg });
   // head: layers as you see them in a piano that has been taken apart
   const drop = (nose, tail, wide, end, sharp) => {
@@ -66,7 +68,8 @@ export function hammerGeometry(q = 1) {
   // the wire that holds the felt on, and a gallery round the moulding for the people who comb it
   g.paint(K.brass, 0, rng(), 0);
   for (const s of [-1, 1]) g.rod([-1.05, L + s * 0.98, -1.3], [-1.05, L + s * 0.98, 1.3], 0.09, { seg: 6 });
-  g.lathe([-2.55, L, -1.42], [0, 0, 1], [[0, 0], [0.26, 0], [0.26, 0.1], [0.18, 0.12], [0.18, 2.72], [0.26, 2.74], [0.26, 2.84], [0, 2.84]], { seg: 10 });
+  g.lathe([-2.55, L, -1.42], [0, 0, 1], [[0, 0], [0.26, 0], [0.26, 0.1], [0.18, 0.12], [0.18, 2.72], [0.26, 2.74], [0.26, 2.84], [0, 2.84]],
+    { seg: 10 });
   g.paint(K.lamp, 0, 0.6, 5);
   for (let i = 0; i < 40; i++) {
     const a = i * 0.9;
@@ -97,7 +100,8 @@ export function bracketGeometry(wall, pivot, strike, q = 1) {
   g.paint(K.street, 0, rng(), 180).box([(px + wall) / 2 + 0.4, py - 0.42, 0], [dx - 0.2, 0.12, 2.1]);
   // strike plate: turned brass let into the wall, worn bright in the middle
   const [sx, sy, r] = strike;
-  g.lathe([sx + 0.6, sy, 0], [-1, 0, 0], [[r * 1.3, 0, K.trim], [r * 1.3, 0.5, K.brass], [r * 1.12, 0.62], [r * 1.05, 0.55], [r, 0.7], [r * 0.72, 0.8], [r * 0.68, 0.74], [r * 0.2, 0.84], [0, 0.84]], { seg: q ? 36 : 22 });
+  g.lathe([sx + 0.6, sy, 0], [-1, 0, 0], [[r * 1.3, 0, K.trim], [r * 1.3, 0.5, K.brass], [r * 1.12, 0.62], [r * 1.05, 0.55], [r, 0.7],
+    [r * 0.72, 0.8], [r * 0.68, 0.74], [r * 0.2, 0.84], [0, 0.84]], { seg: q ? 36 : 22 });
   return g;
 }
 
@@ -184,7 +188,9 @@ export function couplerHead(g, c, D, rng, q = 1) {
   const seg = q ? 18 : 12;
   const [x, y, z] = c;
   g.paint(K.brass, D, rng(), 0);
-  g.lathe([x - 2.2, y, z], [1, 0, 0], [[0, 0], [1.0, 0, K.brass], [1.15, 0.16], [1.15, 0.5], [0.95, 0.6, K.plate], [0.95, 1.5, K.brass], [1.5, 1.6], [1.62, 1.8, K.bone], [1.62, 2.6, K.brass], [1.5, 2.8], [0.95, 2.9, K.plate], [0.95, 3.8, K.brass], [1.15, 3.9], [1.15, 4.24], [1.0, 4.4], [0, 4.4]], { seg });
+  g.lathe([x - 2.2, y, z], [1, 0, 0], [[0, 0], [1.0, 0, K.brass], [1.15, 0.16], [1.15, 0.5], [0.95, 0.6, K.plate], [0.95, 1.5, K.brass],
+    [1.5, 1.6], [1.62, 1.8, K.bone], [1.62, 2.6, K.brass], [1.5, 2.8], [0.95, 2.9, K.plate], [0.95, 3.8, K.brass], [1.15, 3.9], [1.15, 4.24],
+    [1.0, 4.4], [0, 4.4]], { seg });
   g.paint(K.lamp, D, 1, 9);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
@@ -208,7 +214,8 @@ export function pipework(g, zone, put, district, rng, q = 1) {
       f.paint(K.pipe, district, rng(), 0);
       const y1 = Math.min(y0 + hgt, half > 0 ? 10.3 : -1.9);
       const seg = q ? 9 : 6;
-      f.lathe([a, y0, z], [0, 1, 0], [[r * 0.3, 0, K.brass], [r * 0.92, 0.9, K.pipe], [r * 0.92, y1 - y0, K.brass], [r, y1 - y0 + 0.02], [r, y1 - y0 + 0.14], [0, y1 - y0 + 0.14]], { seg });
+      f.lathe([a, y0, z], [0, 1, 0], [[r * 0.3, 0, K.brass], [r * 0.92, 0.9, K.pipe], [r * 0.92, y1 - y0, K.brass], [r, y1 - y0 + 0.02],
+        [r, y1 - y0 + 0.14], [0, y1 - y0 + 0.14]], { seg });
       // the mouth: a dark slot with a lit lip
       f.paint(K.dark, district, rng(), 0);
       f.box([a - r * 0.9, y0 + 1.35, z], [r * 0.3, 0.42, r * 0.9], { skip: 'x+' });
@@ -249,7 +256,9 @@ export function keywork(g, s0, s1, put, district, rng, q = 1) {
     const y = rng.range(-2.6, 0.4);
     const R = rng.range(1.7, 2.5) * (len > 14 ? 1 : 0.7);
     f.paint(K.bone, district, rng(), 0);
-    f.lathe([face(y) - 0.25, y, z], [1, 0, 0], [[R * 1.12, 0, K.bone], [R * 1.12, 0.5, K.plate], [R * 1.04, 0.62, K.facade, 40], [R * 0.98, 0.95, K.brass], [R, 1.0], [R * 0.96, 1.28, K.bone], [R * 0.66, 1.42, K.brass], [R * 0.6, 1.36, K.plate], [R * 0.2, 1.4, K.brass], [R * 0.16, 1.62], [0, 1.66]], { seg: q ? 26 : 16 });
+    f.lathe([face(y) - 0.25, y, z], [1, 0, 0], [[R * 1.12, 0, K.bone], [R * 1.12, 0.5, K.plate], [R * 1.04, 0.62, K.facade, 40],
+      [R * 0.98, 0.95, K.brass], [R, 1.0], [R * 0.96, 1.28, K.bone], [R * 0.66, 1.42, K.brass], [R * 0.6, 1.36, K.plate],
+      [R * 0.2, 1.4, K.brass], [R * 0.16, 1.62], [0, 1.66]], { seg: q ? 26 : 16 });
     f.paint(K.brass, district, rng(), 0);
     f.rod([face(y) + 1.3, y, z], [face(4.6) + 1.0, 4.9, z], 0.2, { seg: 6 });
   }

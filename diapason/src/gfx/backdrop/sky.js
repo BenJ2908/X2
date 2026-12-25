@@ -54,7 +54,8 @@ void main(){
   // what shows through the holes: more dust, very far off, itself unevenly lit
   vec4 far = texture(tN, d*.21 + .5), far2 = texture(tN, d*.62 + .2);
   float drift = far.b*.6 + far2.a*.4;
-  vec3 back = mix(vec3(.052,.017,.022), vec3(.25,.098,.055), smoothstep(.34, .66, drift))*(.45 + .75*toward) + vec3(.70,.36,.17)*(.55*pow(max(mu, 0.0), 9.0) + .13*pow(toward, 3.0));
+  vec3 back = mix(vec3(.052,.017,.022), vec3(.25,.098,.055),
+    smoothstep(.34, .66, drift))*(.45 + .75*toward) + vec3(.70,.36,.17)*(.55*pow(max(mu, 0.0), 9.0) + .13*pow(toward, 3.0));
   float phase = .40 + .20*hg(mu, .58) + .10*hg(mu, -.30);
   vec3 sun = vec3(1.0,.83,.56)*1.75*lit;
   float T = 1.0; vec3 L = vec3(0.0);
@@ -116,7 +117,8 @@ let job = null;
 
 /** Draw a shader on all six walls of a cube, one wall for each step. */
 function* paint(renderer, target, frag, uniforms) {
-  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms, vertexShader: DIRS, fragmentShader: frag });
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms, vertexShader: DIRS,
+    fragmentShader: frag });
   const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
   const scene = new THREE.Scene();
   scene.add(box);
@@ -210,8 +212,10 @@ void main(){
   float v1 = texture(tN, d*.9 + vec3(uTime*.0009, 0.0, .3)).r, v2 = texture(tN, d*vec3(1.7,2.6,1.7) - vec3(0.0, uTime*.0013, .1)).g;
   c *= 1.0 + (v1*v2*2.0 - .5)*.20;
   // a few stars where it is thin
-  vec2 g = q*46.0, i = floor(g); vec4 r = fract(sin(vec4(dot(i, vec2(127.1,311.7)), dot(i, vec2(269.5,183.3)), dot(i, vec2(419.2,371.9)), dot(i, vec2(57.3,97.1))))*43758.5453);
-  float w = max(px*46.0, .012), st = exp(-pow(length(g - i - .15 - .7*r.xy)/w, 2.0))*step(.80, r.z)*(.25 + 2.6*pow(r.w, 7.0))*min(1.0, .0004/(w*w) + .35);
+  vec2 g = q*46.0, i = floor(g); vec4 r = fract(sin(vec4(dot(i, vec2(127.1,311.7)), dot(i, vec2(269.5,183.3)), dot(i, vec2(419.2,371.9)),
+    dot(i, vec2(57.3,97.1))))*43758.5453);
+  float w = max(px*46.0, .012), st = exp(-pow(length(g - i - .15 - .7*r.xy)/w, 2.0))*step(.80, r.z)*(.25 + 2.6*pow(r.w, 7.0))*min(1.0,
+    .0004/(w*w) + .35);
   c += mix(vec3(1.0,.82,.62), vec3(.86,.92,1.0), r.x)*st*smoothstep(.34, .80, s.a)*2.6;
   float disc = smoothstep(.0135, .0115, a);
   c += vec3(1.0,.88,.66)*(disc*42.0 + .035/(a*a*60.0 + .012)*.5)*mix(.35, 1.0, s.a);
@@ -224,7 +228,8 @@ export function makeDome(G, quick) {
   const u = { tSky: sky.u, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(2, 2, 2),
-    new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT, fragmentShader: DOME_FRAG }),
+    new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT,
+      fragmentShader: DOME_FRAG }),
   );
   m.frustumCulled = false;
   m.renderOrder = -100;

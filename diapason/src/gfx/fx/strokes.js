@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Pool, quadBase } from './pool.js';
 import { COMMON, PAINT } from './glsl.js';
 
-export const LOOK = { bolt: 0, dash: 1, wool: 2, string: 3, braid: 4, sight: 5, chord: 6, beam: 7, stitch: 8, signal: 9, scar: 10 };
+export const LOOK = { bolt: 0, dash: 1, wool: 2, string: 3, braid: 4, sight: 5, chord: 6, beam: 7, stitch: 8, signal: 9, scar: 10, trail: 11 };
 
 const VERT = /* glsl */ `
 attribute vec2 corner;
@@ -87,7 +87,7 @@ void main() {
     float body = smoothstep( 0.58 + e, 0.58 - e, cap );
     float shine = smoothstep( 0.16 + e, 0.0, abs( y + 0.16 ) ) * smoothstep( 0.44, 0.2, cap );
     float along = clamp( vAt.z / max( vMore.w, 0.02 ), 0.0, 1.0 );
-    float glow = exp( -cap * cap * 2.6 ) * 0.30;
+    float glow = exp( -cap * cap * 2.6 ) * 0.30 * smoothstep( 1.0, 0.72, cap );
     c = mix( vC2.rgb * 0.10, vC1.rgb * mix( 0.45, 1.0, along ), body ) * in_;
     c += vec3( 1.0, 0.82, 0.6 ) * vC1.r * 1.5 * shine * smoothstep( 0.1, 0.8, along );
     c += vC2.rgb * glow * ( 1.0 - in_ ) * mix( 0.4, 1.0, along );
@@ -98,7 +98,7 @@ void main() {
     vec4 n = texture2D( uNoise, vec2( vAt.z * 1.7 - t * 2.2 + seed, y * 0.32 + seed * 3.1 ) );
     vec4 m = texture2D( uNoise, vec2( vAt.z * 0.5 + seed, y * 0.9 + t * 0.7 ) );
     float fuzz = cap + ( n.r - 0.5 ) * 0.75 + ( m.g - 0.5 ) * 0.4;
-    float wool = smoothstep( 0.96, 0.42, fuzz ) * mix( 0.2, 1.0, smoothstep( -0.05, 0.8, al ) );
+    float wool = smoothstep( 0.96, 0.42, fuzz ) * mix( 0.2, 1.0, smoothstep( -0.05, 0.8, al ) ) * smoothstep( 1.0, 0.7, cap );
     float hx = ( vAt.z - vMore.w ) / vAt.w;
     float seedAt = length( vec2( hx * mix( 1.0, 0.5, smoothstep( 0.2, 1.0, vMore.w / vAt.w ) ) + 0.05, y ) );
     // the seed is small, and the wool drinks nearly all of its light
@@ -183,10 +183,16 @@ void main() {
     float n = texture2D( uNoise, vec2( s * 0.23 + seed, y * 0.2 + t * 0.12 ) ).r - 0.5;
     float drift = ( n * 1.1 + 0.3 * sin( s * 1.3 + seed ) ) * k;
     float left = 1.0 - k, wide = mix( 0.24, 0.62, k );
-    float wool = smoothstep( wide, wide * 0.25, abs( y - drift ) + n * 0.5 * ( 0.3 + k ) ) * left;
+    float wool = smoothstep( wide, wide * 0.25, abs( y - drift ) + n * 0.5 * ( 0.3 + k ) ) * left * smoothstep( 1.0, 0.75, abs( y ) );
     float hair = line( y - drift * 0.6, 0.05, px ) * exp( -t * 7.0 );
     c = vC2.rgb * wool + vC1.rgb * ( hair + soft( y, 0.22 ) * 0.35 * exp( -t * 12.0 ) );
     a = clamp( wool * 0.85 + hair, 0.0, 1.0 );
+  } else if ( look == ${LOOK.trail} ) {
+    // what a heavy shot drags behind it: nothing at the tail, widest at the head
+    float on = clamp( u, 0.0, 1.0 ), wide = mix( 0.1, 0.55, on );
+    float body = soft( y, wide * 0.4 ), halo = soft( y, wide ) * 0.22 * smoothstep( 1.0, 0.7, abs( y ) );
+    c = vC1.rgb * ( body + halo ) * on * on * ( 0.82 + 0.18 * sin( s * 9.0 - t * 34.0 ) );
+    a = body * on * on;
   } else if ( look == ${LOOK.stitch} ) {
     // one stitch of glowing thread, pulled tight, then going cold
     float e = fwidth( cap ) + 0.03;

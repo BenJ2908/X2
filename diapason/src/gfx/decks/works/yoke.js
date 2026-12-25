@@ -64,8 +64,8 @@ export const platformX = (r) => {
   return s ? (s.side === 'w' ? [r.x[0] + s.w, r.x[1]] : [r.x[0], r.x[1] - s.w]) : [...r.x];
 };
 
-/** Room options read by this style: slot ({ side: 'w' | 'e', w: 4, deep: 8 }: where the tram hangs; the floor stops at a lettered edge), name (big letters on the walls),
- *  bay (3.6 between ribs), spring (height where the vault starts, 0.62 h; rooms under 4.6 m get a flat ceiling), field (floor tint), dado, tint (wall above), lamp (power, 9) */
+/** Room options read by this style: slot ({ side: 'w' | 'e', w: 4, deep: 8 }: where the tram hangs; the floor stops at a lettered edge), title (station name on the walls),
+ *  bay (3.6 between ribs), spring (height where the vault starts, 0.62 h; rooms under 4.6 m get a flat ceiling), field (floor tint), dado, tint (wall above), lamp (power, 6; 3.4 under a flat ceiling), step (metres between lamps, one per bay) */
 STYLES.yoke = {
   surf: 'stone',
   floor(b, r) {
@@ -80,6 +80,14 @@ STYLES.yoke = {
     slab(b, 'terrazzo', a, c, z[0] + m, z[1] - m, y, { tint: r.field || 0xd9cdb2, gloss: 0.8, seg: 1.1 });
     slab(b, 'mosaic', a, c, z[0], z[0] + m, y, k);
     slab(b, 'mosaic', a, c, z[1] - m, z[1], y, k);
+    if (c - a > 6 && r.d > 6) {
+      const e2 = 0.8; // a second line further in
+      const line = (x0, x1, z0, z1) => slab(b, 'mosaic', x0, x1, z0, z1, y + 0.005, { tint: 0x6d2a20, gloss: 0.7, seg: 2 });
+      line(a + e2, c - e2, z[0] + m + e2, z[0] + m + e2 + 0.13);
+      line(a + e2, c - e2, z[1] - m - e2 - 0.13, z[1] - m - e2);
+      line(a + e2, a + e2 + 0.13, z[0] + m + e2 + 0.13, z[1] - m - e2 - 0.13);
+      line(c - e2 - 0.13, c - e2, z[0] + m + e2 + 0.13, z[1] - m - e2 - 0.13);
+    }
     if (s?.side !== 'w') slab(b, 'mosaic', x[0], x[0] + m, z[0], z[1], y, k);
     if (s?.side !== 'e') slab(b, 'mosaic', x[1] - m, x[1], z[0], z[1], y, k);
     b.wall({ at: [(x[0] + x[1]) / 2, y - 0.4, (z[0] + z[1]) / 2], size: [x[1] - x[0] + (s ? 0.35 : 0.7), 0.4, r.d + 0.7], surf: 'stone' });
@@ -114,8 +122,9 @@ STYLES.yoke = {
     ibeam(b, [at(-0.02), y - 0.3, z[0]], [at(-0.02), y - 0.3, z[1]], { d: 0.44, w: 0.2, tint: IRON, seg: 2.2 });
     for (let i = 0; i < n * 2; i++) {
       const lz = z[0] + (r.d * (i + 0.5)) / (n * 2);
-      b.glow('sphere', { at: [at(-0.1), y - 2.1, lz], r: 0.07, tint: 0xffb765, power: 4, seg: 6, rings: 4 });
-      if (i % 2 === 0) b.light({ at: [at(-0.7), y - 2, lz], color: 0xffb765, power: 5, range: 9, size: 0.3 });
+      const deep = i % 2 ? 1.5 : 4.2;
+      b.glow('sphere', { at: [far + d * 0.09, y - deep, lz], r: 0.07, tint: 0xffb765, power: 5, seg: 6, rings: 4 });
+      b.light({ at: [far + d * 0.7, y - deep, lz], color: 0xffb765, power: 3.2, range: 7, size: 0.4 });
     }
     b.wall({ at: [(lo + hi) / 2, y - s.deep - 0.2, (z[0] + z[1]) / 2], size: [s.w, 0.2, r.d], noNav: true });
   },
@@ -147,8 +156,8 @@ STYLES.yoke = {
     for (const s of w.full) {
       const L = s.x1 - s.x0;
       const n = Math.max(1, Math.round(L / 7));
-      if (room.name && long && L > 4)
-        for (let i = 0; i < n; i++) nameBoard(b, { at: [s.x0 + (L * (i + 0.5)) / n, 1.86, 0], text: room.name });
+      if (room.title && long && L > 4)
+        for (let i = 0; i < n; i++) nameBoard(b, { at: [s.x0 + (L * (i + 0.5)) / n, 1.86, 0], text: room.title });
       if (L > 1.4) wear(b, 'hands', { at: [s.x0 + rng.range(0.5, L - 0.5), 0.86, 0.002], w: 1, h: 0.4 });
       if (L > 2) wear(b, 'runs', { at: [s.x0 + rng.range(0.6, L - 0.6), F - 1.1, 0.002], w: 0.5, h: 1.05, v: 1, fg: '#8a8468' });
     }
@@ -179,7 +188,7 @@ STYLES.yoke = {
     const alongZ = r.d >= r.w;
     const L = alongZ ? r.d : r.w;
     const W = alongZ ? r.w : r.d;
-    const n = Math.max(1, Math.round(L / (r.bay || 3.6)));
+    const n = Math.max(1, Math.round(L / (r.step || (r.h >= 4.6 ? r.bay || 3.6 : 4.6))));
     const s = slotOf(r);
     const off = s && alongZ ? (s.side === 'w' ? s.w / 2 : -s.w / 2) : 0; // over the platform, not over the drop
     const high = r.h >= 4.6;
@@ -191,7 +200,7 @@ STYLES.yoke = {
         const pz = alongZ ? r.z[0] + u : (r.z[0] + r.z[1]) / 2 + v;
         const roof = high ? barrel(W, r.h, r.spring || r.h * 0.62).over(off + v) : r.h;
         const y = high ? Math.min(3.5, roof - 0.6) : r.h - 0.62;
-        globe(b, { at: [px, r.y + y, pz], r: high ? 0.22 : 0.17, stem: roof - y - (high ? 0.32 : 0.22), color: OPAL, power: r.lamp ?? (high ? 9 : 5.5), range: high ? 13 : 9 });
+        globe(b, { at: [px, r.y + y, pz], r: high ? 0.22 : 0.17, stem: roof - y - (high ? 0.32 : 0.22), color: OPAL, power: r.lamp ?? (high ? 6 : 3.4), range: high ? 13 : 9 });
       }
   },
 };
@@ -254,7 +263,7 @@ export function stationClock(b, o) {
       for (const s of [1, -1])
         b.at({ ry: s > 0 ? 0 : Math.PI }, () => {
           b.lathe('brass', { rot: [Math.PI / 2, 0, 0], seg: 24, crease: 0.5, profile: pairs([r * 1.02, 0, r * 1.05, 0.07, r * 1.0, 0.1, r * 0.95, 0.09, r * 0.94, 0.07]) });
-          b.screen({ at: [0, -r * 0.95, 0.072], size: [r * 1.9, r * 1.9], kind: 9, tint: 0xffe6b8, power: 2.4 });
+          b.screen({ at: [0, -r * 0.95, 0.072], size: [r * 1.9, r * 1.9], kind: 9, tint: 0xffe6b8, power: 5 });
         });
       if (o.light !== 0) b.light({ at: [0, -r - 0.2, 0], color: 0xffe6b8, power: o.light ?? 2.5, range: 6, size: r, noShadow: true });
       b.lathe('brass', { at: [0, -r * 1.05 - 0.06, 0], seg: 8, profile: pairs([0, 0, 0.022, 0.02, 0.012, 0.045, 0.03, 0.07]) });
@@ -281,7 +290,7 @@ export function teaKiosk(b, o = {}) {
     b.glow('box', { at: [0, 1.062, d - 0.09], size: [w - 0.4, 0.03, 0.03], tint: 0xffc47a, power: 3 });
     b.light({ at: [0, 1.12, d + 0.12], color: 0xffc47a, power: 1.6, range: 3, size: 0.8, noShadow: true });
     sign(b, o.text || 'TEA', { at: [0, h - 0.46, d + 0.0215], h: 0.36, w: Math.min(1.7, w - 0.5), style: 'paint', fg: '#ece2c9' });
-    sign(b, o.note || 'BACK IN NINE SECONDS', { at: [0.2, 1.5, d - 0.066], rot: [0, 0, 0.05], h: 0.22, w: 0.62, style: 'small' });
+    sign(b, o.note || 'BACK IN\nNINE SECONDS', { at: [0.2, 1.5, d - 0.066], rot: [0, 0, 0.05], h: 0.22, w: 0.5, style: 'note' });
     b.wall({ at: [0, 0, d / 2], size: [w, h, d], noBake: true });
     b.wall({ at: [0, 0.2, d / 2 - 0.2], size: [w - 0.5, h - 0.6, d - 0.7], ghost: true });
   });

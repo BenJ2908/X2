@@ -11,7 +11,10 @@ function boot(p, heel, toe, scuff) {
   toe(gap, p.rand(0.34, 0.6));
   if (scuff) scuff(gap * 0.2, gap);
 }
-const thud = (p, f, g, d = 0.07) => (t, v) => p.tone([f * 1.9, f], { at: t, a: 0.0015, d, glide: 0.022, g: g * v });
+const thud =
+  (p, f, g, d = 0.07) =>
+  (t, v) =>
+    p.tone([f * 1.9, f], { at: t, a: 0.0015, d, glide: 0.022, g: g * v });
 
 export default {
   // ---- shots landing ---------------------------------------------------------------------------------------
@@ -242,7 +245,18 @@ export default {
           p.noise({ at: t, a: 0.001, d: 0.02, bp: 2200, q: 0.8, g: 0.4 * v });
         },
         p.rng() < 0.35
-          ? (t) => p.squeak({ at: t + 0.02, dur: 0.12, rate: [60, 90], modes: [[620, 1, 0.012], [1040, 0.7, 0.01]], g: 0.12, rough: 0.6 }) // prettier-ignore
+          ? (t) =>
+              p.squeak({
+                at: t + 0.02,
+                dur: 0.12,
+                rate: [60, 90],
+                modes: [
+                  [620, 1, 0.012],
+                  [1040, 0.7, 0.01],
+                ],
+                g: 0.12,
+                rough: 0.6,
+              })
           : null,
       );
     },
@@ -255,8 +269,8 @@ export default {
       boot(
         p,
         (t, v) => {
-          thud(p, 96, 1, 0.08)(t, v);
-          p.noise({ color: 'pink', at: t, a: 0.004, d: 0.055, bp: 620, q: 0.6, g: 1.3 * v });
+          thud(p, 118, 0.7, 0.07)(t, v);
+          p.noise({ color: 'pink', at: t, a: 0.004, d: 0.06, bp: 680, q: 0.6, g: 2 * v });
         },
         (t, v) => p.noise({ color: 'cloth', at: t, a: 0.008, d: 0.08, bp: 1300, q: 0.5, g: 1.4 * v }),
       );
@@ -287,9 +301,7 @@ export default {
           p.noise({ color: 'pink', at: t, a: 0.0015, d: 0.035, lp: 1900, g: 0.9 * v });
         },
         (t, v) => p.noise({ color: 'pink', at: t, a: 0.004, d: 0.035, bp: 1400, q: 0.8, g: 0.9 * v }),
-        p.rng() < 0.3
-          ? (t) => p.tone([1180, 1460, 1290], { type: 'triangle', at: t + 0.04, a: 0.008, d: 0.05, g: 0.05, vib: [60, 40] })
-          : null,
+        p.rng() < 0.3 ? (t) => p.tone([1180, 1460, 1290], { type: 'triangle', at: t + 0.04, a: 0.008, d: 0.05, g: 0.05, vib: [60, 40] }) : null,
       );
     },
   },
@@ -334,9 +346,9 @@ export default {
     n: 3,
     pr: 5,
     make(p) {
-      p.tone([210, 74], { a: 0.0015, d: 0.17, glide: 0.035, g: 1.1 });
-      p.noise({ color: 'pink', a: 0.0015, d: 0.07, lp: 2100, g: 1 });
-      p.hit(240, 'wood', { d: 0.08, soft: 0.001, g: 0.5 });
+      p.tone([250, 92], { a: 0.0015, d: 0.15, glide: 0.035, g: 0.8 });
+      p.noise({ color: 'pink', a: 0.0015, d: 0.08, bp: 900, q: 0.4, g: 2 });
+      p.hit(280, 'wood', { d: 0.09, soft: 0.0008, g: 0.9 });
       rustle(p, { at: 0.03, dur: 0.24, bp: 1200, g: 0.9 });
       p.rattle([[0.05, 0.7], [0.09, 0.4]], [[1240, 1, 0.03], [2100, 0.6, 0.02]], { g: 0.1 }); // prettier-ignore
     },
@@ -376,7 +388,16 @@ export default {
       clunk(p, { f: 74, g: 1.4, d: 0.4, bright: 1, to: bus });
       p.hit(311, 'plate', { d: 1.3, soft: 0.0001, g: 0.5, to: bus });
       p.hit(523, 'tin', { at: 0.012, d: 0.8, soft: 0.0001, g: 0.4, to: bus });
-      p.rattle(bounces(8, 0.19, 0.74, 0.14), [[470, 1, 0.2], [830, 0.8, 0.16], [1450, 0.6, 0.1], [2600, 0.4, 0.05]], { g: 0.35, wander: 0.8, to: bus }); // prettier-ignore
+      p.rattle(
+        bounces(8, 0.19, 0.74, 0.14),
+        [
+          [470, 1, 0.2],
+          [830, 0.8, 0.16],
+          [1450, 0.6, 0.1],
+          [2600, 0.4, 0.05],
+        ],
+        { g: 0.35, wander: 0.8, to: bus },
+      );
       debris(p, { at: 0.06, dur: 1.6, n: 70, f: [900, 6000], g: 0.35, heavy: 0.3 });
     },
   },

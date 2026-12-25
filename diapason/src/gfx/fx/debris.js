@@ -67,7 +67,7 @@ export const SHED = {
   stone: kind({ shapes: ['chunk', 'chunk2', 'flake'], tint: [0.5, 0.45, 0.38], size: [0.02, 0.06], hop: 0.3 }),
   tile: kind({ shapes: ['flake', 'flake', 'chunk2'], tint: [0.85, 0.84, 0.8], size: [0.025, 0.065], hop: 0.32 }),
   wood: kind({ shapes: ['splinter'], tint: [0.56, 0.35, 0.17], size: [0.04, 0.1], hop: 0.25, spin: 18 }),
-  glass: kind({ shapes: ['shard'], tint: [0.62, 0.8, 0.76], size: [0.025, 0.075], hop: 0.34, spin: 20 }),
+  glass: kind({ shapes: ['shard'], tint: [0.62, 0.8, 0.76], size: [0.03, 0.1], hop: 0.34, spin: 20 }),
   rubber: kind({ shapes: ['chunk'], tint: [0.05, 0.05, 0.05], size: [0.014, 0.03], hop: 0.5 }),
   foam: kind({ shapes: ['chunk', 'chunk2'], tint: [0.16, 0.16, 0.17], size: [0.02, 0.045], grav: 5, drag: 3, hop: 0.2 }),
   felt: kind({ shapes: ['tuft'], tint: [0.09, 0.085, 0.2], size: [0.04, 0.09], grav: 3, drag: 3.2, hop: 0.05, spin: 5, sway: 0.09 }),

@@ -5,7 +5,7 @@
 import { approach, clamp, TAU } from '../../core/util.js';
 
 export const NOTCH = (7.5 * Math.PI) / 180;
-const REACH = 7.4; // notches the bar swings to either side before the hands have to go back for more
+const REACH = 5.6; // notches the bar swings to either side before the hands have to go back for more
 const LEAD = 2.6; // how far the hands can get ahead of the key
 const UP = 12.5; // notches a second, tightening
 const DOWN = 5.6; // and letting off: the pawl is in the way

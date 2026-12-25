@@ -25,7 +25,7 @@ export class Talk {
       const c = CAST[who] || { name: who };
       const actor = this.G.level?.actors.find((a) => a.who === who && !a.down);
       const words = c.voice === 'whistle' ? text : text.replace(/\[.*?\]/g, '').trim();
-      const v = words ? this.G.audio?.voice?.(who, words, { at: o.radio ? null : actor, radio: o.radio }) : null;
+      const v = words ? this.G.audio?.voice?.(who, words, { at: o.radio ? null : actor, radio: o.radio, bark: o.bark }) : null;
       const read = Math.max(1.5, 0.75 + text.length * 0.05);
       const dur = Math.max(read, v?.dur || 0) * (o.quick ? 0.8 : 1) + (o.hold || 0);
       this.now = { who, name: c.name, color: c.color, text, t: 0, dur, ok, v, actor, bark: !!o.bark, radio: !!o.radio };

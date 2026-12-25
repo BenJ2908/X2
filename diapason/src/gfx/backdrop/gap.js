@@ -95,7 +95,8 @@ export function buildGap(G, o = {}) {
           for (const s of [-1, 1]) solidBox([side * (width / 2 + 260), s * 7.2 * k, m], [262, 5.6 * k, h]);
           solidBox([side * (width / 2 + 6.2 * k), 0, m], [60, 2 * k, h]);
         }
-        for (const s of [-1, 1]) solidBox([side * (width / 2 - 0.62 * t * k + 60), s * 8 * k, edges[i]], [0.62 * t * k + 60, 5 * k, 0.95 * t * k], 'rib');
+        for (const s of [-1, 1]) solidBox([side * (width / 2 - 0.62 * t * k + 60), s * 8 * k, edges[i]],
+          [0.62 * t * k + 60, 5 * k, 0.95 * t * k], 'rib');
       }
     const walls = add(g, `walls ${c}`);
     shades.push(walls);
@@ -371,7 +372,8 @@ function halfArch(width, q) {
   // the foot, let into the wall
   g.paint(K.trim, 0, rng(), 0).box([18, top(0) - 22, 0], [70, 90, 92]);
   g.paint(K.brass, 0, rng(), 0);
-  for (const z of [-34, 34]) g.lathe([36, top(0) - 22, z], [0, 0, Math.sign(z)], [[0, 14], [20, 14], [20, 20], [10, 24], [0, 24]].map(([r, h]) => [r, h]), { seg: 14 });
+  for (const z of [-34, 34]) g.lathe([36, top(0) - 22, z], [0, 0, Math.sign(z)],
+    [[0, 14], [20, 14], [20, 20], [10, 24], [0, 24]].map(([r, h]) => [r, h]), { seg: 14 });
   fixMetres(g, M1);
   return g.build();
 }
@@ -417,7 +419,8 @@ function crane(g, side, width, y, z, reach, rng, L, solidBox) {
   // whatever it was lifting when the bell went
   const drop = rng.range(30, 80);
   f.paint(K.dark, 0, rng(), 0).rod([reach * 0.93, 4, 0], [reach * 0.93, -drop, 0], 0.5, { seg: 3, caps: false });
-  f.paint(rng() < 0.5 ? K.bone : K.brass, 0, rng(), 0).lathe([reach * 0.93, -drop - 34, 0], [0, 1, 0], [[0, 0], [5, 1], [8, 4], [8, 30], [5, 33], [0, 34]], { seg: 10 });
+  f.paint(rng() < 0.5 ? K.bone : K.brass, 0, rng(), 0).lathe([reach * 0.93, -drop - 34, 0], [0, 1, 0],
+    [[0, 0], [5, 1], [8, 4], [8, 30], [5, 33], [0, 34]], { seg: 10 });
   fixMetres(f, 0.01);
   g.copy(f, (a, b, c) => [x0 - side * a, y + b, z + side * c], false);
   L(x0 - side * reach, y + 9, z, LAMP.RED, 16, 5, { blink: 0.6, phase: rng() });
@@ -444,7 +447,8 @@ function wreck(n, rng) {
     g.paint(K.plate, 0, rng(), 0).lathe([-30, 0, 0], [1, 0, 0], [[0, 0], [9, 2], [14, 10], [15, 30], [14, 52]], { seg: 11 });
     g.paint(K.dark, 0, rng(), 0).lathe([22, 0, 0], [-1, 0, 0], [[14, 0], [12.5, 1], [12, 30], [0, 34]], { seg: 11 });
     g.paint(K.trim, 0, rng(), 0);
-    for (let i = 0; i < 6; i++) g.rod([20, Math.cos(i) * 12, Math.sin(i) * 12], [32 + rng() * 10, Math.cos(i) * 15, Math.sin(i) * 15 + rng() * 8], 0.8, { seg: 4 });
+    for (let i = 0; i < 6; i++) g.rod([20, Math.cos(i) * 12, Math.sin(i) * 12],
+      [32 + rng() * 10, Math.cos(i) * 15, Math.sin(i) * 15 + rng() * 8], 0.8, { seg: 4 });
   } else {
     // plating, folded like a letter
     g.paint(K.plate, 0, rng(), 0);
@@ -481,7 +485,8 @@ function makeIntake(add, solidBox, L, z, q, width) {
   g.lathe(
     [0, 0, z + 14],
     [0, 0, 1],
-    [[300, 0, K.brass], [262, -8], [214, -28], [168, -62], [128, -112], [96, -180], [74, -262], [R + 5, -330, K.trim], [R + 5, -344, K.brass], [R, -346], [R, -700, K.dark], [0, -700]],
+    [[300, 0, K.brass], [262, -8], [214, -28], [168, -62], [128, -112], [96, -180], [74, -262], [R + 5, -330, K.trim], [R + 5, -344, K.brass],
+      [R, -346], [R, -700, K.dark], [0, -700]],
     { seg },
   );
   for (let i = 0; i < 24; i++) {

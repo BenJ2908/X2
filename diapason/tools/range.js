@@ -22,6 +22,8 @@ const GONGS = [
 const HOOK = 2.5;
 const GUNS = ['carbine', 'shutter', 'bell', 'reed', 'chorus'];
 const GOODS = ['carbine', 'shutter', 'bell', 'reed', 'clapper', 'tea'];
+/** Where gun number i hangs on the rack. */
+const place = (i) => ({ y: 0.8 + (i % 3) * 0.4, z: 3.8 - i * 0.55 });
 
 function frame(b, [x, far, r]) {
   const z = -far;
@@ -45,7 +47,8 @@ class Gong {
     this.hits = 0;
     const b = new ModelBuilder();
     const y = -this.drop;
-    const face = [[0, 0.035], [r * 0.3, 0.035], [r * 0.36, 0.012], [r * 0.86, 0.012], [r, -0.02], [r, -0.045], [r * 0.9, -0.03], [0, -0.02]]; // prettier-ignore
+    const face = [[0, 0.035], [r * 0.3, 0.035], [r * 0.36, 0.012], [r * 0.86, 0.012], [r, -0.02], [r, -0.045], [r * 0.9, -0.03],
+      [0, -0.02]]; // prettier-ignore
     b.lathe('brass', { at: [0, y, 0], rot: [Math.PI / 2, 0, 0], profile: face, seg: 28, crease: 0.5 });
     const ring = [[r * 0.6, 0.0135], [r * 0.74, 0.0135]]; // prettier-ignore
     b.lathe('enamel', { at: [0, y, 0], rot: [Math.PI / 2, 0, 0], profile: ring, seg: 28, tint: 0x8a3a2b });
@@ -88,6 +91,12 @@ export default {
       crate(b, { at: [4.9, 0, -17], label: 'ROSIN' });
       drum(b, { at: [0.6, 0, -24], label: 'WHALE OIL' });
       bench(b, { at: [-5.3, 0, 1.6], ry: Math.PI / 2 });
+      // the rack: a board to stand off the wall, and two pegs for each gun
+      b.box('walnut', { at: [5.9, 0.5, 2.7], size: [0.07, 1.4, 3.3], bevel: 0.012, solid: true });
+      GUNS.forEach((_, i) => {
+        const { y, z } = place(i);
+        for (const s of [-1, 1]) b.cyl('brass', { at: [5.87, y - 0.045, z + s * 0.11], rot: [0, 0, Math.PI / 2], r: 0.012, h: 0.16, seg: 8 });
+      });
     });
     b.inCell('cellar', () => {
       crate(b, { at: [13.6, 0, -7], label: 'CORK' });
@@ -105,7 +114,7 @@ export default {
     const { G } = S;
     L.setPower('cellar', 0.05);
     L.gongs = GONGS.map((g, i) => new Gong(G, L, g, i));
-    GUNS.forEach((k, i) => layGun(G, k, { x: 5.75, y: 0.75 + (i % 3) * 0.42, z: 3.8 - i * 0.55, yaw: 0, roll: 0.15 }));
+    GUNS.forEach((k, i) => layGun(G, k, { x: 5.79, ...place(i), yaw: 0 }));
     GOODS.forEach((k, i) => spawnPickup(G, { x: -4 + i * 1.3, y: 0, z: 3.9 }, k, { every: 8 }));
   },
   beats: [

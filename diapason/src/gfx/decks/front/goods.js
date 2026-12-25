@@ -13,7 +13,7 @@ export function cup(b, o) {
     const n = lod(b, 9, 7);
     b.lathe('enamel', { tint: o.tint || 'cream', gloss: 0.6, profile: [[0.032, 0], [0.041, 0.012], [0.042, 0.085]], seg: n });
     pool(b, 'enamel', 0.076, 0.041, o.tea === false ? 0xd8cdb4 : 0x3a1d0c, n);
-    b.tube('enamel', { tint: o.tint || 'cream', path: [[0.038, 0.074, 0], [0.066, 0.064, 0], [0.064, 0.03, 0], [0.039, 0.02, 0]], r: 0.0062, radial: 4, bend: 0 });
+    if (!b.coarse) b.tube('enamel', { tint: o.tint || 'cream', path: [[0.038, 0.074, 0], [0.066, 0.064, 0], [0.064, 0.03, 0], [0.039, 0.02, 0]], r: 0.0062, radial: 4, bend: 0 });
   });
 }
 /** Whistling kettle with a wooden grip. (274, 418) */
@@ -66,7 +66,7 @@ export function bottle(b, o) {
   prop(b, o, () => {
     const n = lod(b, 8, 6);
     b.lathe('enamel', { tint: o.tint || 'deepgreen', gloss: 0.25, profile: [[r, 0], [r, h * 0.56], [r * 0.4, h * 0.74], [r * 0.36, h * 0.94], [r * 0.46, h * 0.95]], seg: n, crease: 0.7 });
-    b.lathe('cloth', { at: [0, h * 0.94, 0], tint: 'ochre', profile: [[r * 0.4, 0], [r * 0.4, h * 0.05], [0, h * 0.055]], seg: n });
+    if (!b.coarse) b.lathe('cloth', { at: [0, h * 0.94, 0], tint: 'ochre', profile: [[r * 0.4, 0], [r * 0.4, h * 0.05], [0, h * 0.055]], seg: n });
   });
 }
 const SPINES = ['oxblood', 'bottle', 'ochre', 'slate', 'cream', 'rust', 'deepgreen', 'felt'];
@@ -173,9 +173,10 @@ export function hat(b, o) {
 /** Pair of work boots, one fallen over unless tidy. (168, 200) */
 export function boots(b, o) {
   const one = () => {
+    if (b.coarse) return b.extrude('leather', { rot: [0, -HALF, 0], center: true, shape: [[-0.05, 0], [0.2, 0], [0.18, 0.09], [0.06, 0.13], [0.05, 0.27], [-0.05, 0.27]], d: 0.095, bevel: 0, tint: o.tint || 0x2a1c14, crease: 0.9 });
     const P = [[-0.04, 0.02], [0.17, 0.02], [0.2, 0.05], [0.17, 0.095], [0.08, 0.12], [0.055, 0.27], [-0.05, 0.27], [-0.055, 0.06]];
-    b.extrude('leather', { rot: [0, -HALF, 0], center: true, shape: P, d: 0.095, bevel: 0.018, tint: o.tint || 0x2a1c14, crease: 0.9 });
-    b.extrude('rubber', { rot: [0, -HALF, 0], center: true, shape: [[-0.058, 0], [0.205, 0], [0.205, 0.024], [-0.058, 0.024]], d: 0.105, bevel: 0.004, tint: 'ink' });
+    b.extrude('leather', { rot: [0, -HALF, 0], center: true, shape: P, d: 0.095, bevel: lod(b, 0.018, 0), tint: o.tint || 0x2a1c14, crease: 0.9 });
+    b.extrude('rubber', { rot: [0, -HALF, 0], center: true, shape: [[-0.058, 0], [0.205, 0], [0.205, 0.024], [-0.058, 0.024]], d: 0.105, bevel: lod(b, 0.004, 0), tint: 'ink' });
   };
   prop(b, o, () => {
     b.at({ x: -0.075, ry: 0.12 }, one);
@@ -207,7 +208,7 @@ export function typewriter(b, o) {
   prop(b, o, () => {
     b.extrude('enamel', { rot: [0, -HALF, 0], center: true, tint: t, gloss: 0.5, shape: [[-0.15, 0], [0.17, 0], [0.17, 0.03], [0.02, 0.085], [-0.0, 0.13], [-0.15, 0.13]], d: 0.3, bevel: 0.012 });
     for (let r = 0; r < 4; r++)
-      for (let i = 0; i < 9; i++) b.lathe('enamel', { at: [(i - 4) * 0.028 + (r % 2) * 0.012, 0.04 + r * 0.0165, 0.146 - r * 0.031], profile: [[0.0095, 0], [0.0095, 0.014], [0, 0.0145]], seg: 5, tint: 'ivory' });
+      for (let i = 0; i < 9; i++) b.box('enamel', { at: [(i - 4) * 0.028 + (r % 2) * 0.012, 0.04 + r * 0.0165, 0.146 - r * 0.031], size: [0.017, 0.0145, 0.017], bevel: lod(b, 0.004, 0), skip: 'y-', tint: 'ivory' });
     b.cyl('rubber', { at: [-0.19, 0.155, -0.07], rot: [0, 0, -HALF], r: 0.021, h: 0.38, seg: lod(b, 9, 7), tint: 'ink' });
     for (const s of [-1, 1]) b.cyl('brass', { at: [s * 0.2 - 0.008, 0.155, -0.07], rot: [0, 0, -HALF], r: 0.026, h: 0.016, seg: 8 });
     b.tube('brass', { path: [[-0.19, 0.17, -0.05], [-0.23, 0.18, 0.0], [-0.23, 0.18, 0.05]], r: 0.005, radial: 4, bend: 0.02 });

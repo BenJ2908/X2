@@ -75,8 +75,10 @@ function head(b) {
       { tint: C.rosewood, n: 12, lo: 6 },
     );
     for (const t of row(0.018, 0.074, 2))
-      spindle(b, 'brass', [s * t, 0, HEAD], [s * (t + 0.005), 0, HEAD], [[0.0132, 0], [0.0132, 1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
-    spindle(b, 'brass', [s * 0.081, 0, HEAD], [s * 0.088, 0, HEAD], [[0.0128, 0], [0.0128, 0.5], [0.008, 1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
+      spindle(b, 'brass', [s * t, 0, HEAD], [s * (t + 0.005), 0, HEAD], [[0.0132, 0], [0.0132, 1]],
+        { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
+    spindle(b, 'brass', [s * 0.081, 0, HEAD], [s * 0.088, 0, HEAD], [[0.0128, 0], [0.0128, 0.5], [0.008, 1]],
+      { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
     ball(b, 'brass', [s * 0.0985, 0, HEAD], 0.0142, { n: 14, lo: 7, tint: C.gilt });
   }
   ball(b, 'enamel', [0, 0.0168, HEAD], 0.0056, { n: 10, tint: C.cream, gloss: 0.4 });

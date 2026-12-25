@@ -43,13 +43,13 @@ export const drill = [
 export const moths = [
   { wave: 'moths', breath: 1.6, music: 'fight' },
   { t: 0, call: 'moths', from: [40, 27, 2700], n: 15 },
-  { t: 2.8, kind: 'moth', n: 4, from: [40, 27, 2500], at: [26, 19, 560], pack: 1, every: 2.6, side: 1 },
+  { t: 2.8, kind: 'moth', n: 4, from: [40, 27, 2500], at: [24, 18, 400], pack: 1, every: 2.6, side: 1 },
   { gate: 1, breath: 1.6 },
   { t: 0, call: 'moths', from: [-30, 24, 2600], n: 5 },
-  { t: 2, kind: 'moth', n: 5, from: [-34, 24, 2400], at: [-22, 17, 540], pack: 2, every: 3.6, side: -1 },
+  { t: 2, kind: 'moth', n: 5, from: [-34, 24, 2400], at: [-21, 16, 390], pack: 2, every: 3.6, side: -1 },
   { gate: 1, breath: 2 },
   { t: 0, call: 'moths', from: [12, 40, 2600], n: 6 },
-  { t: 2, kind: 'moth', n: 6, from: [16, 42, 2400], at: [4, 30, 580], pack: 3, every: 4.4, side: 0 },
+  { t: 2, kind: 'moth', n: 6, from: [16, 42, 2400], at: [4, 27, 420], pack: 3, every: 4.4, side: 0 },
 ];
 
 /** A line of three that has to be led, and the moths that come with it. */
@@ -57,11 +57,11 @@ export const bombers = [
   { wave: 'bombers', breath: 2.4, music: 'fight' },
   { t: 0, call: 'bombers', from: [64, 24, 3000], n: 3 },
   { t: 2.4, kind: 'bomber', n: 3, from: [66, 22, 2500], to: [-52, 34, 1500], speed: 92 },
-  { t: 8, kind: 'moth', n: 3, from: [-40, 20, 2400], at: [-26, 18, 560], pack: 1, every: 3.4, side: -1 },
+  { t: 8, kind: 'moth', n: 3, from: [-40, 20, 2400], at: [-26, 18, 410], pack: 1, every: 3.4, side: -1 },
   { gate: 1, breath: 1.4 },
   { t: 0, call: 'bombers', from: [-60, 26, 3000], n: 3 },
   { t: 2, kind: 'bomber', n: 3, from: [-64, 25, 2500], to: [50, 36, 1500], speed: 104 },
-  { t: 6, kind: 'moth', n: 4, from: [34, 24, 2400], at: [20, 20, 560], pack: 2, every: 3.8, side: 1 },
+  { t: 6, kind: 'moth', n: 4, from: [34, 24, 2400], at: [20, 20, 410], pack: 2, every: 3.8, side: 1 },
 ];
 
 /** Three blunt ships that are not coming for you. */
@@ -69,11 +69,11 @@ export const tenders = [
   { wave: 'tenders', breath: 2.4, music: 'tense' },
   { t: 0, call: 'tenders', from: [-14, 8, 3600], n: 3 },
   { t: 2.6, kind: 'tender', from: [-30, 7, 2700], to: 'candlewick', speed: 60 },
-  { t: 13, kind: 'moth', n: 3, from: [30, 26, 2400], at: [16, 20, 560], pack: 1, every: 3.6, side: 1 },
+  { t: 13, kind: 'moth', n: 3, from: [30, 26, 2400], at: [16, 20, 410], pack: 1, every: 3.6, side: 1 },
   { t: 19, kind: 'tender', from: [24, 9, 2700], to: 'tallow', speed: 64 },
   { t: 30, kind: 'mine', n: 3, from: [-12, 10, 620], spread: [26, 7, 90], speed: 15 },
   { t: 37, kind: 'tender', from: [-6, 14, 2700], to: 'reedham', speed: 62 },
-  { t: 46, kind: 'moth', n: 3, from: [-38, 28, 2400], at: [-22, 20, 560], pack: 1, every: 3.4, side: -1 },
+  { t: 46, kind: 'moth', n: 3, from: [-38, 28, 2400], at: [-22, 20, 410], pack: 1, every: 3.4, side: -1 },
 ];
 
 /** The Long Rest. */
@@ -102,7 +102,7 @@ const flock = (r, t, n, k, side = r.sign()) => {
     kind: 'moth',
     n,
     from: [az * 1.3, el + 5, 2400],
-    at: [az * 0.75, el, r.range(520, 620)],
+    at: [az * 0.75, el, r.range(380, 470)],
     pack: Math.min(4, 1 + Math.floor(k / 2.5)),
     every: Math.max(2.4, 4 - k * 0.12),
     side: r.chance(0.3) ? 0 : side,

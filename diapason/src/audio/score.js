@@ -1,5 +1,6 @@
 // The whole score, by name. The notes themselves are in score/, the tune and its answer in score/theme.js.
-import { AMBRY, ANSWER, PHRASES, THEME } from './score/theme.js';
+import { readNotes, nameOf } from './score/notation.js';
+import { PHRASES, REPLY } from './score/theme.js';
 import { title, calm, sad, dead } from './score/calm.js';
 import { work, tense, stealth, suit, strike } from './score/machines.js';
 import { hub } from './score/hub.js';
@@ -9,7 +10,33 @@ import { bridge } from './score/bridge.js';
 import { end_strike, end_mute, end_listen } from './score/ends.js';
 import { goal, secret, promote, reveal, down, win, card, CARDS } from './score/stings.js';
 
-export { AMBRY, ANSWER, CARDS, PHRASES, THEME };
+export { CARDS, PHRASES };
+
+// ---- the tune and its answer, for people who want to draw them, tune to them or listen for them ----------------------------
+const spell = (text) => readNotes(text).ev.map((e) => ({ midi: e.m, name: nameOf(e.m), at: e.b, beats: e.d }));
+/** The Morning Note, eight phrases: [{ midi, name, at, beats }]. `at` and `beats` count from the start of the phrase. Each is eight long. */
+export const TUNE = PHRASES.map(spell);
+/** What belongs in the hole after each phrase, in the same form. Every one begins on beat 6 of its phrase. */
+export const ANSWER = REPLY.map(spell);
+/** The four notes on the wall of the cell: C sharp, D, F sharp, E. They begin the last phrase of the answer (and are all of the second). */
+export const FOUR = ANSWER[7].slice(0, 4).map((n) => n.midi);
+/** Have the last keys pressed spelled this? keys: midi numbers in order. what: a list of midi numbers, or a phrase 0..7. Any octave will do. */
+export function plays(keys, what = FOUR) {
+  const want = typeof what === 'number' ? ANSWER[what].map((n) => n.midi) : what;
+  const got = keys.slice(-want.length);
+  return got.length === want.length && got.every((k, i) => (((k - want[i]) % 12) + 12) % 12 === 0);
+}
+/** Stops worth fitting to an organ that somebody can play: what noteOn calls them, what to print on the knob, and their lowest and highest keys. */
+export const ORGAN = [
+  { stop: 'flute', label: 'Stopped Flute 8', lo: 36, hi: 96 },
+  { stop: 'principal', label: 'Principal 8', lo: 36, hi: 96 },
+  { stop: 'octave', label: 'Octave 4', lo: 36, hi: 96 },
+  { stop: 'mixture', label: 'Mixture IV', lo: 36, hi: 91 },
+  { stop: 'celeste', label: 'Voix Celeste 8', lo: 40, hi: 91 },
+  { stop: 'vox', label: 'Vox Humana 8', lo: 45, hi: 87 },
+  { stop: 'reed', label: 'Trumpet 8', lo: 40, hi: 88 },
+  { stop: 'pedal', label: 'Bourdon 16', lo: 28, hi: 60 },
+];
 
 const silence = { kind: 'none', bpm: 96, meter: 4, bars: 4, tracks: [] };
 /** Everything Music.set() knows. 'end' is one of the three endings, whichever the save says. */
@@ -21,7 +48,7 @@ export const STINGS = { goal, secret, promote, reveal, down, win, card };
 
 /** What each level is likely to need, so that its instruments can be made while nobody is waiting. */
 export const LIKELY = {
-  hub: ['hub', 'calm'],
+  hub: ['hub', 'stop/flute', 'stop/principal', 'calm'],
   sim: ['fight', 'work'],
   w1: ['calm', 'work', 'tense', 'fight'],
   w2: ['work', 'calm', 'tense', 'fight'],
@@ -30,7 +57,7 @@ export const LIKELY = {
   w5: ['calm', 'bridge', 'fight', 'strike'],
   w6: ['stealth', 'sad', 'tense', 'fight'],
   w7: ['tense', 'flight', 'fight'],
-  w8: ['tense', 'fight', 'boss', 'strike', 'end_strike', 'end_mute', 'end_listen'],
+  w8: ['tense', 'fight', 'stop/flute', 'boss', 'strike'], // the endings are asked for when the strike begins
 };
 
 /**

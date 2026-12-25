@@ -86,6 +86,15 @@ const wave = (fx, base, x, y, z, r, life, delay = 0, power = 1) => {
   fx.surface.wave(x, y, z, base, delay);
 };
 
+/** One thin stream of dust off a ceiling. It pours for a third of a second and hangs together most of the way down. */
+export function pour(p, x, y, z, t = 0) {
+  const v = rnd(0.2, 1);
+  for (let j = 0; j < 4; j++) {
+    p.put(P.pour, x + rnd(-0.03, 0.03), y - 0.04, z + rnd(-0.03, 0.03), 0, -v, 0, t + j * 0.09);
+    p.put(P.fall, x + rnd(-0.06, 0.06), y - 0.03, z + rnd(-0.06, 0.06), 0, -v * 1.3, 0, t + j * 0.09);
+  }
+}
+
 export const BURSTS = {
   /** Sound let go all at once. */
   blast(fx, x, y, z, r, o) {
@@ -209,7 +218,7 @@ export const BURSTS = {
       p.put(PULLED, x + Math.cos(a) * q * s, y + c * s, z + Math.sin(a) * q * s, Math.cos(a) * q * v, c * v, Math.sin(a) * q * v);
     }
     fx.w.put(x, y, z, r * 0.55, 0.08, PULL, glow(C.teal, 1.4), 0.35, 0.5);
-    fx.w.put(x, y, z, 0.08, r, 0.62, glow(C.teal, 2.6), 0.92, 2.8, PULL);
+    fx.w.put(x, y, z, 0.08, r, 0.62, glow(C.teal, 1.7), 0.96, 2.8, PULL);
     fx.w.put(x, y, z, 0.05, r * 0.6, 0.5, glow(C.teal, 0.6), 0.75, 2, PULL + 0.1);
     floorRing(fx, RING.thud, x, y, z, r * 1.05, 0.1 + r * 0.02, 0.8, glow(C.teal, 2.2), 1, 0, 2.6, PULL);
     wave(fx, DARK_WAVE, x, y, z, r * 1.5, 0.8, PULL);
@@ -351,14 +360,14 @@ export const BURSTS = {
   /** Fifty years of dust coming off the top of something. r: how wide. */
   dust_fall(fx, x, y, z, r, o) {
     const { p } = fx;
-    const m = p.count(o.n || 6 + r * 6);
+    const m = p.count(o.n || 4 + r * 4);
     for (let i = 0; i < m; i++) {
       const a = rnd(0, TAU);
       const q = r * Math.sqrt(Math.random());
       const X = x + Math.cos(a) * q;
       const Z = z + Math.sin(a) * q;
-      const t = Math.random() * 0.7;
-      for (let j = 0; j < 3; j++) p.put(P.fall, X + rnd(-0.05, 0.05), y - 0.03, Z + rnd(-0.05, 0.05), 0, rnd(-0.4, 0), 0, t + j * 0.08);
+      const t = i ? Math.random() * 0.7 : 0;
+      pour(p, X, y, Z, t);
       if (i % 3 === 0) p.put(P.veil, X, y - 0.1, Z, rnd(-0.1, 0.1), -0.3, rnd(-0.1, 0.1), t);
     }
     fx.shed(SHED.stone, 1 + r, x, y - 0.05, z, 0, -1, 0, 0.4, 0.2, 0.8, 0.1);
@@ -404,7 +413,7 @@ export const BURSTS = {
       const Z = z + uz * a + (h > 0.01 ? 0 : b);
       const v = rnd(0.5, 3.2);
       p.put(P.spray, X, Y, Z, d.x * v + rnd(-0.6, 0.6), d.y * v + rnd(-0.2, 1.2), d.z * v + rnd(-0.6, 0.6));
-      if (i % 2 === 0) fx.shed(SHED.glass, 1, X, Y, Z, d.x, d.y + 0.2, d.z, 0.5, 0.4, 3, 0, i % 4 === 0);
+      if (i % 3) fx.shed(SHED.glass, 1, X, Y, Z, d.x, d.y + 0.2, d.z, 0.5, 0.4, 3, 0, i % 3 === 1);
     }
     p.spray(P.splash, 8, x, y, z, d.x, d.y, d.z, 1, 3, 8);
     fx.r.put(RING.ping, x, y, z, d.x, d.y, d.z, 0.05, r * 1.2, 0.012, 0.22, glow(C.glass, 3), 0.3, 0, 2.6);
@@ -414,7 +423,7 @@ export const BURSTS = {
   /** The bits punched out of ten thousand cards, thrown by people who have been saving them up. */
   confetti(fx, x, y, z, r, o) {
     const d = o.dir || UP;
-    const n = fx.d.k * (o.n || 34 + r * 10);
+    const n = fx.d.k * (o.n || 50 + r * 20);
     fx.at(x, y, z);
     for (let i = 0; i < n; i++) {
       const c = o.color || PARTY[i % PARTY.length];
@@ -524,17 +533,17 @@ export const BURSTS = {
   ring(fx, x, y, z, r, o) {
     const { p } = fx;
     const c = o.color || C.white;
-    const T = o.life ?? 0.55;
+    const T = o.life ?? 0.1 + r * 0.045; // keeps step with the wave that does the work, 34 metres a second
     p.scale = 1.1;
-    fx.w.put(x, y, z, 0.3, r, T, glow(c, 2.6), 0, 2.2);
-    fx.w.put(x, y, z, 0.2, r * 0.8, T, glow(C.brass, 0.7), 0, 2, 0.09);
-    floorRing(fx, RING.ripples, x, y, z, r, 0.05 + r * 0.005, T * 1.25, glow(C.brass, 3.4), 0.5, 4, 2.2);
-    fx.r.put(RING.wobble, x, y, z, 0, 1, 0, 0.3, r * 0.96, 0.05, T, glow(c, 3), 0.3, 0, 2.2);
+    fx.w.put(x, y, z, 0.3, r, T, glow(c, 2.6), 0, 3);
+    fx.w.put(x, y, z, 0.2, r * 0.8, T, glow(C.brass, 0.7), 0, 2.6, 0.09);
+    floorRing(fx, RING.ripples, x, y, z, r, 0.05 + r * 0.005, T * 1.25, glow(C.brass, 3.4), 0.5, 4, 3);
+    fx.r.put(RING.wobble, x, y, z, 0, 1, 0, 0.3, r * 0.96, 0.05, T, glow(c, 3), 0.3, 0, 3);
     wave(fx, BRASS_WAVE, x, y, z, r * 1.6, T * 1.7);
     fx.figure(x, y, z, Math.min(r * 0.62, 4.6), 2.8, FILINGS);
     p.glowing(LIT, 0.4);
-    gust(fx, x, y, z, r, T * 1.4, 2.2);
-    leapUp(fx, x, y, z, r, T, 2.2, 110, 3, [P.leap, P.leap, P.glint, P.leap, P.grit]);
+    gust(fx, x, y, z, r, T * 1.4, 3);
+    leapUp(fx, x, y, z, r, T, 3, 110, 3, [P.leap, P.leap, P.glint, P.leap, P.grit]);
     p.rim(P.note, 16, x, y - 0.2, z, 0, 1, 0, 0.5, r * 2.2, r * 3, 0.4);
     skirt(fx, x, y, z, r, 16, r * 2.1);
     fx.punch(x, y, z, r, 1, 0xffe2b4);
@@ -595,7 +604,7 @@ export const BURSTS = {
 };
 const UP = { x: 0, y: 1, z: 0 };
 const TOWARD = { x: 0, y: 0, z: 1 };
-const CHAD = { ...SHED.chad, tint: [1, 1, 1], size: [0.026, 0.04] };
+const CHAD = { ...SHED.chad, tint: [1, 1, 1], size: [0.04, 0.066] };
 const PARTY = [
   [1, 0.9, 0.7],
   [1, 0.6, 0.18],

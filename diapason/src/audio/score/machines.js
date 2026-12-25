@@ -19,6 +19,7 @@ export const work = {
   bars: 32,
   entries: [0, 8],
   wet: 0.22,
+  level: 1.2,
   tracks: [
     { id: 'valve', i: 'valve', v: 0.42, hits: 'X---o---x---o--- | X---o---x--xo--- | %2 | %4 | %8 | %16' },
     { id: 'tick', i: 'tick', v: 0.2, pan: 0.4, hits: 'x-..o-..x-..o-.. | % | %2 | %4 | %8 | %16' },
@@ -93,7 +94,7 @@ export const tense = {
   bars: 32,
   entries: [0, 16],
   wet: 0.35,
-  level: 1.25,
+  level: 1.45,
   tracks: [
     { id: 'heart', i: 'piston', v: 0.5, lp: 900, hits: 'X--o----x------- | X--o------------ | X--o----x------- | R1 | %4 | %8 | %16' },
     {
@@ -103,7 +104,7 @@ export const tense = {
       line: 2,
       a: 1.6,
       r: 1.6,
-notes: two('A2 A2 F2 F2 A2 A2 G2 G2 D2 D2 Bb2 Bb2 A2 A2 E2 E2'),
+      notes: two('A2 A2 F2 F2 A2 A2 G2 G2 D2 D2 Bb2 Bb2 A2 A2 E2 E2'),
     },
     {
       id: 'mid',
@@ -147,7 +148,16 @@ notes: two('A2 A2 F2 F2 A2 A2 G2 G2 D2 D2 Bb2 Bb2 A2 A2 E2 E2'),
       ),
     },
     { id: 'clock', i: 'tick', v: 0.26, heat: 0.3, pan: 0.5, hits: 'x-.-x-.-x-.-x-.- | % | % | x-.-x-.-------.. | %4 | %8 | %16' },
-    { id: 'growl', i: 'posaune', v: 0.2, heat: 0.6, lp: 700, a: 0.8, r: 0.6, notes: 'R3 2r 2A1 | R3 2r 2F2 | R3 2r 2A1 | R3 2r 2G1 | R3 2r 2D2 | R3 2r 2Bb1 | R3 2r 2A1 | R3 2r 2E2' },
+    {
+      id: 'growl',
+      i: 'posaune',
+      v: 0.2,
+      heat: 0.6,
+      lp: 700,
+      a: 0.8,
+      r: 0.6,
+      notes: 'R3 2r 2A1 | R3 2r 2F2 | R3 2r 2A1 | R3 2r 2G1 | R3 2r 2D2 | R3 2r 2Bb1 | R3 2r 2A1 | R3 2r 2E2',
+    },
     { id: 'wrench', i: 'rail', v: 0.14, wet: 0.9, dry: 0.4, pan: -0.5, hits: 'R3 | ------------o--- | R8 | R3 | ----o--------.-- | R16' },
   ],
 };
@@ -162,6 +172,7 @@ export const stealth = {
   entries: [0, 16],
   room: 'nave',
   wet: 0.7,
+  level: 1.3,
   tracks: [
     {
       id: 'touch',
@@ -175,11 +186,31 @@ export const stealth = {
       ],
     },
     // three low notes that you feel more than hear, each fading before the next has started
-    { id: 'under', i: 'pedal', v: 0.15, a: 3, r: 5, notes: 'R1 1A1~ | 1A1~ | 2A1 2r | R4 1F1~ | 1F1~ | 2F1 2r | R5 | R1 1D2~ | 1D2~ | 2D2 2r | R4 1E2~ | 1E2~ | 2E2 2r | R5' },
+    {
+      id: 'under',
+      i: 'pedal',
+      v: 0.15,
+      a: 3,
+      r: 5,
+      notes: 'R1 1A1~ | 1A1~ | 2A1 2r | R4 1F1~ | 1F1~ | 2F1 2r | R5 | R1 1D2~ | 1D2~ | 2D2 2r | R4 1E2~ | 1E2~ | 2E2 2r | R5',
+    },
     { id: 'air', i: 'oo', v: 0.05, a: 3, r: 4, lp: 900, wet: 1, notes: 'R5 1E4 | 1E4 | R6 1B3 | 1B3 | R5 1A3 | 1A3 | R7 1E4 | 1D4 | R1 |' },
-    { id: 'breath', i: 'breath', v: 0.09, wet: 0.7, hits: 'R6 | --------o------- | R7 | ----o----------- | R6 | --------o------- | R8 | ----.----------- | R1' },
+    {
+      id: 'breath',
+      i: 'breath',
+      v: 0.09,
+      wet: 0.7,
+      hits: 'R6 | --------o------- | R7 | ----o----------- | R6 | --------o------- | R8 | ----.----------- | R1',
+    },
     { id: 'glass', i: 'celesta', v: 0.06, wet: 1, notes: 'R7 2r 2E6 | R6 4r 2.A5 | R7 2r 2B5 | R6 | 2r 2A5 | R2' },
-    { id: 'drip', i: 'tick', v: 0.08, wet: 1, pan: 0.6, hits: 'R4 | ----------o----- | R7 | --o------------- | R9 | ------o--------- | R7 | ------------.--- | R1' },
+    {
+      id: 'drip',
+      i: 'tick',
+      v: 0.08,
+      wet: 1,
+      pan: 0.6,
+      hits: 'R4 | ----------o----- | R7 | --o------------- | R9 | ------o--------- | R7 | ------------.--- | R1',
+    },
   ],
 };
 
@@ -233,7 +264,18 @@ export const suit = {
         'R1 1B3~ | 1B3~ | 2.B3 4r | 1A3~ | 1A3 | 1A3~ | 2.A3 4r | 1B3~ | 1B3 | 1E4~ | 1E4 | 1D4~ | 1D4 | 1D4~ | 2.D4 4r |',
       ],
     },
-    { id: 'someone', i: 'vox', v: 0.2, line: 1, dry: 0, wet: 1, lp: 1500, a: 0.3, r: 1.2, notes: ['R4 @80', P[0], 'R2', P[2], 'R4', P[4], 'R8', P[5], 'R2', P[7], 'R2'] },
+    {
+      id: 'someone',
+      i: 'vox',
+      v: 0.2,
+      line: 1,
+      dry: 0,
+      wet: 1,
+      lp: 1500,
+      a: 0.3,
+      r: 1.2,
+      notes: ['R4 @80', P[0], 'R2', P[2], 'R4', P[4], 'R8', P[5], 'R2', P[7], 'R2'],
+    },
     { id: 'plates', i: 'boom', v: 0.3, lp: 260, hits: 'X--------------- | R3 | R2 | --------o------- | R1 | o--------------- | R3 | R4 | %16' },
   ],
 };
@@ -264,7 +306,13 @@ export const strike = {
     { id: 'brass', i: 'bombarde', v: 0.26, a: 2, r: 1, heat: 0.6, gate: 4, notes: '1A3+E4 | '.repeat(32), legato: 1.1 },
     { id: 'all', i: 'tutti', v: 0.34, a: 2, r: 1, heat: 0.8, gate: 4, notes: '1A3+E4+A4+B4 | '.repeat(32), legato: 1.1 },
     { id: 'depth', i: 'posaune', v: 0.36, a: 2, r: 1, heat: 0.7, gate: 4, notes: '1A1+E2 | '.repeat(32), legato: 1.1 },
-    { id: 'heart', i: 'boom', v: 0.4, hits: 'X--------------- | R7 | X--------------- | R3 | X--------------- | R3 | X--------------- | R1 | % | % | % | % | % | % | % |', short: true },
+    {
+      id: 'heart',
+      i: 'boom',
+      v: 0.4,
+      hits: 'X--------------- | R7 | X--------------- | R3 | X--------------- | R3 | X--------------- | R1 | % | % | % | % | % | % | % |',
+      short: true,
+    },
     { id: 'faster', i: 'boom', v: 0.34, heat: 0.5, hits: '--------x------- | '.repeat(32) },
     { id: 'wheel', i: 'ratchet', v: 0.14, heat: 0.3, wet: 0.8, hits: '.-.-.-.-.-.-.-.- | '.repeat(32) },
   ],

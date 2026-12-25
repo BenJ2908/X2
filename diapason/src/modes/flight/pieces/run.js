@@ -6,7 +6,7 @@ import { Piece } from './base.js';
 
 const V = new THREE.Vector3();
 
-/** { piece:'run', len, path:[[x,y,at?]…], w, dress, foes:[{ at, kind, n, how, every }], hint:{ at, text } , calm } */
+/** { piece:'run', len, path:[[x,y,at?]…], w, dress, foes:[{ at, kind, n, how, every }], hints:[{ at, text, sec }], calm } */
 export class Run extends Piece {
   static plan(o) {
     return { len: o.len || 1600, path: [[0, 0]], w: o.w || 46 };
@@ -14,8 +14,7 @@ export class Run extends Piece {
   enter(first) {
     this.t = 0;
     this.waves = (this.p.foes || []).map((w) => ({ ...w, sent: 0, next: 0 }));
-    this.told = !first;
-    this.first = first;
+    this.told = first ? 0 : 99;
     if (this.p.calm) this.F.foes.dismiss?.();
   }
   update(dt) {
@@ -30,10 +29,10 @@ export class Run extends Piece {
       F.foes.spawn(w.kind, { how: w.how || (w.kind === 'moth' ? 'swoop' : 'pass'), ox: ((w.sent % 3) - 1) * 24, oy: (w.sent % 2 ? -1 : 1) * 12 });
       w.sent++;
     }
-    const h = p.hint;
-    if (h && !this.told && s > (h.at || 0)) {
-      this.told = true;
-      F.hint(h.text, h.sec);
+    const h = p.hints?.[this.told];
+    if (h && s > (h.at || 0)) {
+      this.told++;
+      if (F.o.lesson !== false) F.hint(h.text, h.sec);
     }
   }
 }
@@ -143,7 +142,7 @@ export class Drop extends Piece {
         // out: all the light there is, and the wind
         F.snd.one('near_miss', { vol: 1.2, rate: 0.7 });
         F.snd.one('blast', { vol: 0.5, rate: 0.6 });
-        F.flash(0.55);
+        F.flash(0.09);
         F.eye.shake(0.8);
         F.event('out', {});
         this.out = this.t;
@@ -185,7 +184,6 @@ export class Drop extends Piece {
         boat.place(V.copy(boat.pos), boat.yaw, boat.pitch, 210);
         this.F.quiet = false;
         F.event('fly', {});
-        if (F.o.lesson) F.hint('Steer with {look}. The boat follows.', 5);
       }
     }
   }

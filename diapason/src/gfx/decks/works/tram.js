@@ -1,6 +1,6 @@
 // The tram: twelve metres of walnut and leather hung from one rail over four kilometres of nothing.
 import { sign, floorSign, gauge } from '../../kit.js';
-import { bend, bolts, mat, pairs, ringPts, section, slab, strut, trios } from './common.js';
+import { bend, bolts, mat, pairs, ringPts, section, slab, strut, tone, trios } from './common.js';
 import { place } from './ironwork.js';
 import { hoop } from './bellows.js';
 
@@ -52,7 +52,7 @@ function posts() {
 }
 
 /** The car, still. at = middle of its floor; it runs along its own z with the driver's end at -z and the doorway on +x. Put it in a cell with sky: true. Its middle belongs 1.57 m from the platform's edge.
- *  o: n ('3'), dest ('THE YOKE'), lamps (5: power each), glass (true), hanger (true), lost (true: umbrella, lunch tin), straps (true; false when you use TramStraps), color */
+ *  o: n ('3'), dest ('THE YOKE'), lamps (3: power each), glass (true), hanger (true), lost (true: umbrella, lunch tin), straps (true; false when you use TramStraps), color */
 export function tramCar(b, o = {}) {
   const { w, len, sill, head } = TRAM;
   const x = w / 2;
@@ -156,8 +156,8 @@ export function tramCar(b, o = {}) {
     for (let i = 0; i < 4; i++) {
       const v = (z - R) * (-0.75 + i * 0.5);
       b.lathe('brass', { at: [0, 2.56, v], seg: fine ? 16 : 10, crease: 0.5, profile: pairs([0.17, -0.035, 0.205, -0.03, 0.215, 0]) });
-      b.glow('lathe', { at: [0, 2.545, v], seg: fine ? 14 : 9, tint: LAMP, power: 3.6, profile: pairs([0, -0.1, 0.07, -0.092, 0.135, -0.06, 0.17, 0]) });
-      b.light({ at: [0, 2.3, v], color: o.color || LAMP, power: o.lamps ?? 5, range: 6.5, size: 0.2 });
+      b.glow('lathe', { at: [0, 2.545, v], seg: fine ? 14 : 9, tint: LAMP, power: 3, profile: pairs([0, -0.1, 0.07, -0.092, 0.135, -0.06, 0.17, 0]) });
+      b.light({ at: [0, 2.3, v], color: o.color || LAMP, power: o.lamps ?? 3, range: 6.5, size: 0.2 });
     }
     console_(b, o);
     // ---- things to read
@@ -205,9 +205,10 @@ export function tramDoor(b, o = {}) {
   const w = o.w || TRAM.door / 2 + 0.03;
   const h = TRAM.head + 0.03;
   const k = o.hand || 1;
-  for (const y of [0.03, 0.86, h - 0.13]) b.box('enamel', { at: [0, y, 0.02], size: [w, y > 1 ? 0.13 : 0.1, 0.04], tint: 'bottle', bevel: 0.006 });
-  for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.045), 0.03, 0.02], size: [0.09, h - 0.03, 0.041], tint: 'bottle', bevel: 0.006 });
-  b.box('enamel', { at: [0, 0.12, 0.02], size: [w - 0.16, 0.76, 0.02], tint: 'bottle', bevel: 0, skip: 'x- x+ y- y+' });
+  const c = tone(b, 'bottle');
+  for (const y of [0.03, 0.86, h - 0.13]) b.box('enamel', { at: [0, y, 0.02], size: [w, y > 1 ? 0.13 : 0.1, 0.04], tint: c, bevel: 0.006 });
+  for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.045), 0.03, 0.02], size: [0.09, h - 0.03, 0.041], tint: c, bevel: 0.006 });
+  b.box('enamel', { at: [0, 0.12, 0.02], size: [w - 0.16, 0.76, 0.02], tint: c, bevel: 0, skip: 'x- x+ y- y+' });
   b.box('brass', { at: [0, 0.05, 0.02], size: [w - 0.06, 0.16, 0.05], bevel: 0.004 });
   b.box(mat(b, 'glass'), { at: [0, 0.95, 0.02], size: [w - 0.16, h - 1.07, 0.008], bevel: 0 });
   b.tube('brass', { path: trios([k * (w / 2 - 0.045), 0.98, -0.0, k * (w / 2 - 0.045), 1.0, -0.045, k * (w / 2 - 0.045), 1.24, -0.045, k * (w / 2 - 0.045), 1.26, -0.0]), r: 0.011, radial: 6, bend: 0.03 });
@@ -241,8 +242,8 @@ export function strapRow(b, o = {}) {
   const L = o.len || 6;
   for (let i = 0; i < n; i++) {
     const v = L * (-0.5 + (i + 0.5) / n);
-    for (const s of [-1, 1]) strut(b, 'leather', [s * 0.017, 0.016, v], [s * 0.005, -0.21, v], { w: 0.034, t: 0.006, up: [s, 0, 0], tint: o.tint || 'oxide', skip: [s > 0 ? 0 : 2] });
-    b.torus('steel', { at: [0, -0.262, v], rot: [0, Math.PI / 2, 0], r: 0.055, tube: 0.0085, seg: b.detail === false ? 8 : 11, tubeSeg: 5 });
+    for (const s of [-1, 1]) strut(b, 'leather', [s * 0.017, 0.016, v], [s * 0.005, -0.21, v], { w: 0.034, t: 0.006, up: [s, 0, 0], tint: tone(b, o.tint || 0x8a5a3c), skip: [s > 0 ? 0 : 2] });
+    b.torus('steel', { at: [0, -0.262, v], rot: [0, Math.PI / 2, 0], R: 0.055, r: 0.0085, seg: b.detail === false ? 8 : 11, tubeSeg: 5 });
   }
 }
 /** Brass pole from floor to ceiling with rubber where hands go. p = foot, h */

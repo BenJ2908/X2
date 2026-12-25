@@ -68,7 +68,8 @@ export const SHIPS = {
     length: 5.6,
     r: 2.2,
     hard: { eye: [0, 0.02, -2.6], gun: [0, -0.52, -2.45], tail: [0, -0.1, 2.75], belly: [0, -0.8, 0] },
-    parts: { body: { fn: moth }, wingL: { at: [-0.5, 0.28, 0], fn: (b) => mothWing(b, -1) }, wingR: { at: [0.5, 0.28, 0], fn: (b) => mothWing(b, 1) } },
+    parts: { body: { fn: moth }, wingL: { at: [-0.5, 0.28, 0], fn: (b) => mothWing(b, -1) },
+      wingR: { at: [0.5, 0.28, 0], fn: (b) => mothWing(b, 1) } },
     plume: { at: ['tail'], r: 0.18, len: 2.6, quiet: true },
   },
   tender: {
@@ -81,7 +82,8 @@ export const SHIPS = {
   bomber: {
     length: 12,
     r: 4.5,
-    hard: { eye: [0, 0.42, -6.1], load0: [-2.6, -1.15, -1.5], load1: [2.6, -1.15, -1.5], load2: [-2.6, -1.15, 1.7], load3: [2.6, -1.15, 1.7], exhaustL: [-4.7, 0, 4.5], exhaustR: [4.7, 0, 4.5] },
+    hard: { eye: [0, 0.42, -6.1], load0: [-2.6, -1.15, -1.5], load1: [2.6, -1.15, -1.5], load2: [-2.6, -1.15, 1.7], load3: [2.6, -1.15, 1.7],
+      exhaustL: [-4.7, 0, 4.5], exhaustR: [4.7, 0, 4.5] },
     parts: {
       body: { fn: bomber },
       paint: { mat: 'paint', fn: (b) => quietPaint(b, 'bomber') },
@@ -94,7 +96,8 @@ export const SHIPS = {
     r: 70,
     side: 1,
     wearScale: 0.05,
-    hard: { eye: [58, -14, -330], bell: [0, 0, -240], belly: [0, -80, 40], door: [0, 0, 455], ...Object.fromEntries(dampers.map((g, i) => [`garden${i}`, [g.x, g.y, g.z]])) },
+    hard: { eye: [58, -14, -330], bell: [0, 0, -240], belly: [0, -80, 40], door: [0, 0, 455],
+      ...Object.fromEntries(dampers.map((g, i) => [`garden${i}`, [g.x, g.y, g.z]])) },
     parts: { hull: { fn: restHull } },
     plume: { at: [], r: 12, len: 90, quiet: true, extra: [[0, 40, 482], [-36, -28, 482], [36, -28, 482]] },
   },
@@ -107,7 +110,8 @@ export const SHIPS = {
   barge: {
     length: 31,
     r: 4.4,
-    hard: { eyeL: [-2.4, 1, -14.4], eyeR: [2.4, 1, -14.4], mast: [0, 6.5, -12.2], exhaustL: [-2.1, 0.1, 16.2], exhaustR: [2.1, 0.1, 16.2], tow: [0, 1, 15] },
+    hard: { eyeL: [-2.4, 1, -14.4], eyeR: [2.4, 1, -14.4], mast: [0, 6.5, -12.2], exhaustL: [-2.1, 0.1, 16.2], exhaustR: [2.1, 0.1, 16.2],
+      tow: [0, 1, 15] },
     parts: { body: { fn: barge } },
     plume: { at: ['exhaustL', 'exhaustR'], r: 0.32, len: 4 },
   },
@@ -149,7 +153,8 @@ function shape(key, fn, o) {
 const SUN = new THREE.Vector3(0.44, 0.34, -0.83).normalize();
 /** What the dust shader needs. bd: the backdrop the ship is seen against, so that its haze is the colour of that sky. */
 function makeAir(G, o) {
-  return { uHaze: { value: 0 }, uToSky: o.bd ? { value: o.bd.toSky } : { value: new THREE.Matrix3() }, tSky: bakeSky(G.engine.renderer, G.engine.tier).u };
+  return { uHaze: { value: 0 }, uToSky: o.bd ? { value: o.bd.toSky } : { value: new THREE.Matrix3() },
+    tSky: bakeSky(G.engine.renderer, G.engine.tier).u };
 }
 
 export function makeShip(G, kind, o = {}) {
@@ -441,7 +446,8 @@ export function makeFlock(G, kind, n, o = {}) {
   };
   const body = make('body', winged ? S.parts.body.fn : S.build);
   const [wl, wr] = winged ? wings.map((s) => make(`wing${s}`, (b) => mothWing(b, s))) : [];
-  const [M, W, H, one, q, e] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Euler()];
+  const [M, W, H, one, q, e] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3(), new THREE.Quaternion(),
+    new THREE.Euler()];
   const hang = (mesh, i, side, flap) => {
     const p = S.parts[side < 0 ? 'wingL' : 'wingR'].at;
     W.compose(one.set(...p), q.setFromEuler(e.set(0, 0, side * flap)), H1);

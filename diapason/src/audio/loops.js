@@ -129,7 +129,19 @@ export class Loop {
         this.wait = 0.5;
         return;
       }
-      A.strips.fit(s, { name: this.name, vol: this.vol, pos: this.pos, pan: this.pan, ref: this.ref, range: this.range, walls: this.def.walls, wet: (this.def.send ?? 1) * 0.6, loop: true, worth, until: Infinity }); // prettier-ignore
+      A.strips.fit(s, {
+        name: this.name,
+        vol: this.vol,
+        pos: this.pos,
+        pan: this.pan,
+        ref: this.ref,
+        range: this.range,
+        walls: this.def.walls,
+        wet: (this.def.send ?? 1) * 0.6,
+        loop: true,
+        worth,
+        until: Infinity,
+      });
       this._pick(e, s);
       this.d = d;
     }

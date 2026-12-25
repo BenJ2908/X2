@@ -5,6 +5,7 @@ import { clamp, damp, lerp } from '../../core/util.js';
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ');
 const V = new THREE.Vector3();
+const SIT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.1);
 const wrap = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 
 export class Eye {
@@ -80,6 +81,7 @@ export class Eye {
     if (!root.visible) return;
     if (calm) root.quaternion.copy(cam.quaternion);
     else root.quaternion.setFromEuler(E.set(boat.pitch, boat.yaw, lerp(this.roll, boat.roll, 0.55)));
+    root.quaternion.multiply(SIT); // sit up a little: more window, less dashboard
     // thrown back by the throttle, sideways by the turn, forward by the brake
     V.set(clamp(boat.wy * 0.035, -0.05, 0.05), clamp(-boat.wp * 0.025, -0.03, 0.03), boat.push * 0.13);
     if (calm) V.set(0, 0, 0);

@@ -52,20 +52,25 @@ export class ShipBuilder extends ModelBuilder {
 
 const AGE = /* glsl */ `
 if ( vMat.w > 1.5 ) {
-  float amt_ = clamp( ( fract( vMat.w ) - .02 ) / .9, 0.0, 1.0 ), k_ = uPlate.w; vec2 m_ = vSuv * .5 * k_; float px_ = max( length( fwidth( m_ ) ), 1e-5 );
-  vec4 na_ = texture2D( uNoise, m_ * .083 + .3 ), nb_ = texture2D( uNoise, m_ * .41 ), nc_ = texture2D( uNoise, m_ * 1.9 ), ns_ = texture2D( uNoise, m_ * vec2( .9, .07 ) );
+  float amt_ = clamp( ( fract( vMat.w ) - .02 ) / .9, 0.0, 1.0 ), k_ = uPlate.w; vec2 m_ = vSuv * .5 * k_;
+    float px_ = max( length( fwidth( m_ ) ), 1e-5 );
+  vec4 na_ = texture2D( uNoise, m_ * .083 + .3 ), nb_ = texture2D( uNoise, m_ * .41 ), nc_ = texture2D( uNoise, m_ * 1.9 ),
+    ns_ = texture2D( uNoise, m_ * vec2( .9, .07 ) );
   float h_ = 0.0;
   if ( vMat.w < 2.95 ) {
     // sheets of plate, lapped and riveted, then painted by somebody who was in a hurry
-    float row_ = floor( m_.y / uPlate.y ); vec2 q_ = vec2( m_.x + fract( sin( row_ * 12.9898 ) * 437.585 ) * uPlate.x, m_.y ), f_ = mod( q_, uPlate.xy ), e_ = min( f_, uPlate.xy - f_ );
+    float row_ = floor( m_.y / uPlate.y ); vec2 q_ = vec2( m_.x + fract( sin( row_ * 12.9898 ) * 437.585 ) * uPlate.x, m_.y ),
+      f_ = mod( q_, uPlate.xy ), e_ = min( f_, uPlate.xy - f_ );
     float d_ = min( e_.x, e_.y ), seam_ = ( 1.0 - smoothstep( .004, .004 + px_, d_ ) ) * min( 1.0, .012 / px_ ) * uPlate.z;
-    vec2 r_ = vec2( mod( e_.x < e_.y ? f_.y : f_.x, .11 ) - .055, d_ - .034 ); float riv_ = ( 1.0 - smoothstep( .010, .010 + px_, length( r_ ) ) ) * smoothstep( .05, .012, px_ ) * uPlate.z;
+    vec2 r_ = vec2( mod( e_.x < e_.y ? f_.y : f_.x, .11 ) - .055, d_ - .034 );
+      float riv_ = ( 1.0 - smoothstep( .010, .010 + px_, length( r_ ) ) ) * smoothstep( .05, .012, px_ ) * uPlate.z;
     // chips start at the edges of sheets and wherever hands and boots go; under the paint is red lead, under that is plate
     float edge_ = exp( -d_ * 22.0 ) * uPlate.z, rub_ = nc_.g * .46 + nb_.r * .30 + edge_ * .20 + na_.b * .22, lim_ = .98 - .235 * amt_;
     float chip_ = smoothstep( lim_, lim_ + .02, rub_ ), prime_ = smoothstep( lim_ - .05, lim_ - .025, rub_ );
     diffuseColor.rgb *= 1.0 - .42 * amt_ * smoothstep( .38, .82, ns_.r ) - .22 * na_.g - .30 * amt_ * edge_ * nb_.b; // streaks, and grime in the laps
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .20, .062, .034 ), prime_ * .75 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .30, .27, .24 ), chip_ ); metalnessFactor = mix( metalnessFactor, .7, chip_ ); roughnessFactor = mix( roughnessFactor + .22 * nc_.b * amt_, .42, chip_ );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .30, .27, .24 ), chip_ ); metalnessFactor = mix( metalnessFactor, .7, chip_ );
+      roughnessFactor = mix( roughnessFactor + .22 * nc_.b * amt_, .42, chip_ );
     diffuseColor.rgb *= ( 1.0 - .62 * seam_ ) * ( 1.0 + .10 * riv_ ); roughnessFactor = min( 1.0, roughnessFactor + seam_ * .3 );
     h_ = na_.b * .045 * amt_ + nb_.g * .008 * amt_ - seam_ * .004 + riv_ * .006 - chip_ * .0012; // dents come from the big one
   } else if ( vMat.w > 3.95 ) {
@@ -80,19 +85,24 @@ if ( vMat.w > 1.5 ) {
     h_ = sz_ * .085 * ( 1.0 - exp( -d_ * 8.0 ) ) * smoothstep( .30, .06, q_ ) + na_.b * sz_ * .03 + st_ * sz_ * .004;
   } else {
     float dull_ = smoothstep( .38, .78, nb_.r * .6 + na_.g * .4 ) * amt_;
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .50, .44, .40 ), dull_ ); roughnessFactor = clamp( roughnessFactor + dull_ * .30 + ( nc_.r - .5 ) * .12, .06, 1.0 );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( .50, .44, .40 ), dull_ );
+      roughnessFactor = clamp( roughnessFactor + dull_ * .30 + ( nc_.r - .5 ) * .12, .06, 1.0 );
     h_ = na_.b * .018 * amt_ + nc_.r * .0007;
   }
-  vec3 sx_ = dFdx( - vViewPosition ), sy_ = dFdy( - vViewPosition ), r1_ = cross( sy_, normal ), r2_ = cross( normal, sx_ ); float det_ = dot( sx_, r1_ );
-  h_ *= length( sx_ ) / max( length( dFdx( vOP ) ), 1e-9 ) / k_; vec3 g_ = sign( det_ ) * ( dFdx( h_ ) * r1_ + dFdy( h_ ) * r2_ ); normal = normalize( abs( det_ ) * normal - g_ );
+  vec3 sx_ = dFdx( - vViewPosition ), sy_ = dFdy( - vViewPosition ), r1_ = cross( sy_, normal ), r2_ = cross( normal, sx_ );
+    float det_ = dot( sx_, r1_ );
+  h_ *= length( sx_ ) / max( length( dFdx( vOP ) ), 1e-9 ) / k_; vec3 g_ = sign( det_ ) * ( dFdx( h_ ) * r1_ + dFdy( h_ ) * r2_ );
+    normal = normalize( abs( det_ ) * normal - g_ );
 }
 `;
 
 // Dust between here and there takes on the colour of the cloud behind. Lamps carry a good deal further than paint does.
 const HAZE = /* glsl */ `
 if ( uHaze > 0.0 ) {
-  float far_ = length( vViewPosition ) * uHaze, a_ = 1.0 - exp( -far_ * sqrt( far_ ) ); vec3 dir_ = uToSky * inverseTransformDirection( normalize( -vViewPosition ), viewMatrix );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, textureLod( tSky, dir_, 3.5 ).rgb, a_ ) + totalEmissiveRadiance * ( exp( -far_ * .55 ) - ( 1.0 - a_ ) ) * step( .001, vMat.z );
+  float far_ = length( vViewPosition ) * uHaze, a_ = 1.0 - exp( -far_ * sqrt( far_ ) );
+    vec3 dir_ = uToSky * inverseTransformDirection( normalize( -vViewPosition ), viewMatrix );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, textureLod( tSky, dir_, 3.5 ).rgb,
+    a_ ) + totalEmissiveRadiance * ( exp( -far_ * .55 ) - ( 1.0 - a_ ) ) * step( .001, vMat.z );
 }
 `;
 
@@ -112,7 +122,8 @@ export function shipMaterial(G, u, o = {}) {
     cloudlight(s);
     s.uniforms.uPlate = plate;
     if (air) Object.assign(s.uniforms, air);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuv = uv;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuv;').replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvSuv = uv;');
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
@@ -148,7 +159,8 @@ export function rod(b, mat, p, q, r, o = {}) {
   // most rods end inside something; only stout ones get lids unless asked
   const lids = o.caps ?? r > 0.05;
   const profile = lids ? [[0, 0], [r, 0], [r2, l], [0, l]] : [[r, 0], [r2, l]];
-  b.lathe(mat, { crease: 0.5, vseg: 99, ...o, at: p, rot: [Math.acos(clamp(d[1] / l, -1, 1)), Math.atan2(d[0], d[2]), 0], profile, seg: Math.min(o.seg || 7, b.fine ? 99 : 5) });
+  b.lathe(mat, { crease: 0.5, vseg: 99, ...o, at: p, rot: [Math.acos(clamp(d[1] / l, -1, 1)), Math.atan2(d[0], d[2]), 0], profile,
+    seg: Math.min(o.seg || 7, b.fine ? 99 : 5) });
 }
 /** Box about its centre. */
 export function block(b, mat, at, size, o = {}) {
@@ -160,7 +172,8 @@ export function block(b, mat, at, size, o = {}) {
 }
 export function ball(b, mat, at, r, o = {}) {
   const [seg, rings] = [o.seg || 12, o.rings || 7];
-  b.sphere(mat, { ...o, seg: b.fine ? seg : Math.max(5, Math.ceil(seg * 0.6)), rings: b.fine ? rings : Math.max(3, Math.ceil(rings * 0.6)), at: [at[0], at[1] - r * (o.sy ?? 1), at[2]], r });
+  b.sphere(mat, { ...o, seg: b.fine ? seg : Math.max(5, Math.ceil(seg * 0.6)), rings: b.fine ? rings : Math.max(3, Math.ceil(rings * 0.6)),
+    at: [at[0], at[1] - r * (o.sy ?? 1), at[2]], r });
 }
 /** Ring about the ship's long axis, or any axis given as rot. */
 export function ring(b, mat, at, R, r, o = {}) {
@@ -186,7 +199,8 @@ export function skin(b, mat, sections, o = {}) {
   const cr = (a, p, q, d, t) => 0.5 * (2 * p + (q - a) * t + (2 * a - 5 * p + 4 * q - d) * t * t + (3 * p - a - 3 * q + d) * t * t * t);
   for (let i = 0; i < sections.length - 1; i++) {
     const [a, p, q, d] = [sections[Math.max(0, i - 1)], sections[i], sections[i + 1], sections[Math.min(sections.length - 1, i + 2)]];
-    for (let k = 0; k < sub; k++) S.push([0, 1, 2, 3, 4, 5].map((c) => (o.straight ? (p[c] ?? 2) + ((q[c] ?? 2) - (p[c] ?? 2)) * (k / sub) : cr(a[c] ?? 2, p[c] ?? 2, q[c] ?? 2, d[c] ?? 2, k / sub))));
+    for (let k = 0; k < sub; k++) S.push([0, 1, 2, 3, 4,
+      5].map((c) => (o.straight ? (p[c] ?? 2) + ((q[c] ?? 2) - (p[c] ?? 2)) * (k / sub) : cr(a[c] ?? 2, p[c] ?? 2, q[c] ?? 2, d[c] ?? 2, k / sub))));
   }
   S.push(sections[sections.length - 1].map((v) => v));
   const [t0, t1] = o.arc || [0, 1];
@@ -266,14 +280,17 @@ export function rope(b, pts, r = 0.018, o = {}) {
 /** A cork fender hung over the side. */
 export function fender(b, x, y, z, s = 1, o = {}) {
   b.cyl('leather', { at: [x, y - 0.24 * s, z], r: 0.13 * s, h: 0.42 * s, tint: C.cork, bevel: 0.05, seg: segs(b, 10, 6), gloss: 1.7 });
-  if (b.fine) for (const t of [0.09, 0.3]) b.torus('cloth', { at: [x, y - 0.24 * s + t * s, z], R: 0.13 * s, r: 0.014, seg: 10, tubeSeg: 3, tint: C.rope });
+  if (b.fine) for (const t of [0.09, 0.3]) b.torus('cloth',
+    { at: [x, y - 0.24 * s + t * s, z], R: 0.13 * s, r: 0.014, seg: 10, tubeSeg: 3, tint: C.rope });
   if (o.up) rope(b, [[x, y + 0.18 * s, z], [x - Math.sign(x) * 0.04, y + o.up * 0.6, z], [x - Math.sign(x) * (o.in ?? 0.12), y + o.up, z]], 0.014);
 }
 /** Lamp with a brass shell, shining along -z unless turned. */
 export function headlamp(b, at, r, o = {}) {
   b.at({ x: at[0], y: at[1], z: at[2], ry: o.ry || 0, rx: o.rx || 0 }, () => {
-    turn(b, 'brass', [0, 0, r * 0.9], [[0, 0], [r * 0.4, r * 0.08], [r * 0.82, r * 0.45], [r * 1.0, r * 0.95], [r * 1.1, r * 1.0], [r * 1.1, r * 1.16], [r * 0.94, r * 1.16]], { tint: C.brass, seg: segs(b, 16, 9) });
-    turn(b, 'glowing', [0, 0, -r * 0.2], [[r * 0.95, 0], [r * 0.6, r * 0.12], [0, r * 0.17]], { tint: o.tint || C.warm, power: o.power ?? 6, seg: segs(b, 16, 9) });
+    turn(b, 'brass', [0, 0, r * 0.9], [[0, 0], [r * 0.4, r * 0.08], [r * 0.82, r * 0.45], [r * 1.0, r * 0.95], [r * 1.1, r * 1.0],
+      [r * 1.1, r * 1.16], [r * 0.94, r * 1.16]], { tint: C.brass, seg: segs(b, 16, 9) });
+    turn(b, 'glowing', [0, 0, -r * 0.2], [[r * 0.95, 0], [r * 0.6, r * 0.12], [0, r * 0.17]],
+      { tint: o.tint || C.warm, power: o.power ?? 6, seg: segs(b, 16, 9) });
   });
 }
 

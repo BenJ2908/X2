@@ -4,19 +4,22 @@
 //   set(state)            cross over to another piece, on the bar or on the beat
 //   sting(name), card(i)  something short over the top
 //   beat                  { bpm, phase, n, bar, step }, and G.events 'beat-tick' n on every beat
+//   ahead('beat' | 'bar') seconds until the next one, for things that need a run-up
 //   heat / intensity      how hard the fight is going, 0..1. Set `intensity` to a number to take over, null to give it back
-//   duck(amount, sec), noteOn(midi, stop, vel), noteOff(midi, stop), prepare(...states), name
+//   duck(amount, sec), noteOn(midi, stop, vel), noteOff(midi, stop), allOff(), prepare(...names), name
 //
 // The pieces are in score.js and score/. Nothing here makes a sound until G.audio.ctx and G.audio.musicBus exist.
 import { compile } from './score/notation.js';
 import { Tones, needs } from './score/bank.js';
 import { Voices } from './score/voices.js';
 import { Deck } from './score/deck.js';
+import { STOPS } from './score/tones.js';
 import { STATES, STINGS, CARDS, LIKELY, crossing } from './score.js';
 import { clamp, damp } from '../core/util.js';
 
 const LEAD = 0.06; // seconds between deciding to play something and hearing it
 const ENDINGS = { strike: 'end_strike', mute: 'end_mute', listen: 'end_listen', turn: 'end_listen' };
+const zonesOf = (stop) => (STOPS[stop]?.zones || []).map((z) => `${stop}/${z}`);
 /** How much each kind of enemy adds to the heat. Anything not listed counts as one. */
 const WEIGHT = { tick: 0.45, muffler: 1.7, damper: 1.4, stopper: 1.2, officer: 1.5, timpanist: 1.9, metronome: 1.6, grand: 5, rest: 5 };
 
@@ -39,11 +42,15 @@ export class Music {
     this.next = null; // the one about to be
     this.shows = []; // notes that want to be seen when they sound
     this.dips = [];
+    this.late = []; // long notes whose pipes are still being made
     this.keys = new Map(); // held keys of the practice organ
     this.rooms = new Map();
     this.gain = 1;
     this.stir = 0;
     this.pin = null;
+    this.phase = 0; // which movement of the big fight, 1 to 3
+    this.winded = false; // the Grand has run out of breath, and so has the organ
+    this.waiting = null; // a phrase of the answer that is waiting for somebody to finish talking
     this.todo = ['title', 'calm', 'dead', 'fight', 'tense', 'work', 'hub'];
     this.wait = 0;
     this.visits = {};
@@ -58,6 +65,7 @@ export class Music {
     });
     ev.on('hit', (h) => this._stoke(h.kill ? 0.14 : 0.045));
     ev.on('down', () => this._stoke(0.05));
+    ev.on('boss', (b) => this._boss(b));
     if (typeof document !== 'undefined')
       document.addEventListener('visibilitychange', () => this._hold(document.hidden ? 'hidden' : this.G.state === 'pause' ? 'pause' : null));
   }
@@ -79,28 +87,33 @@ export class Music {
     }
     return s;
   }
-  /** Make sure these states (or stings, as 'sting/goal') can start without a wait. */
+  /** Make sure these can start without a wait: states, 'sting/goal', or a whole stop of the organ, 'stop/flute'. */
   prepare(...names) {
     for (const n of names) {
+      if (n.startsWith('stop/')) this.tones.want(zonesOf(n.slice(5)));
       const piece = n.startsWith('sting/') ? STINGS[n.slice(6)] : STATES[n];
       if (piece) this.tones.want(this._score(n, piece).needs);
     }
   }
 
-  /** Change the music. o: { now: true } does not wait for the bar. */
+  /** Change the music. o: { now: true } does not wait for the bar; { bar: 25 } starts it there. */
   set(name, o = {}) {
     name = this._resolve(name);
     if (name === this.name) return;
     this.name = name;
+    this.phase = 0;
+    this.winded = false;
+    this.waiting = null;
+    if (name === 'strike' && this.G.level?.id === 'w8') this.todo.unshift('end_listen', 'end_mute', 'end_strike');
     if (this.next) this._forgetNext();
-    if (this.deck?.name === name) return this.deck.carryOn();
+    if (this.deck?.name === name && o.bar === undefined) return this.deck.carryOn();
     const score = this._score(name);
     this.tones.want(score.needs, true);
     const how = crossing(this.deck?.piece.kind, score.piece.kind);
     const when = o.now ? this.t + LEAD : this._boundary(how);
     this._bridge(how, when);
     this.deck?.stop(when, how.out);
-    this._begin(name, when + (how.gap || 0), how.fade);
+    this._begin(name, when + (how.gap || 0), how.fade, o.bar);
   }
   /** The musical moment to change on: the next bar or beat, unless that is too long to wait. */
   _boundary({ on, wait }) {
@@ -112,12 +125,13 @@ export class Music {
     const beat = this.deck.boundary(early, false);
     return beat - this.t <= Math.max(wait, 0.9) ? beat : soon;
   }
-  _begin(name, at, fade = 0) {
+  _begin(name, at, fade = 0, bar = null) {
     const score = this._score(name);
     const n = (this.visits[name] = (this.visits[name] ?? -1) + 1);
     const doors = score.piece.entries || [0]; // come in somewhere else each time
-    const d = new Deck(this, score, { at, fade, bar: doors[n % doors.length] });
+    const d = new Deck(this, score, { at, fade, bar: bar ?? doors[n % doors.length] });
     this.decks.push(d);
+    this.tones.keep = new Set([...(this.deck?.score.needs || []), ...score.needs]);
     if (this.live) d.plug();
     if (!this.deck) this.deck = d;
     else this.next = d;
@@ -153,11 +167,23 @@ export class Music {
     if (!piece) return void console.warn(`No sting called "${name}"`);
     this._over(`sting/${name}`, piece);
   }
-  /** One phrase of the answer, 0..7, thin and distant. */
-  card(i) {
+  /**
+   * One phrase of the answer, 0..7, thin and distant. A card is a voice first: if somebody starts to speak the phrase waits
+   * until they have finished. o: { now: true } plays it at once.
+   */
+  card(i, o = {}) {
     const k = typeof i === 'string' ? +i.replace(/\D/g, '') - 1 : i;
     const piece = CARDS[k];
-    if (piece) this._over(`card/${k}`, piece);
+    if (!piece) return;
+    this.tones.want(this._score(`card/${k}`, piece).needs, true);
+    this.waiting = { k, piece, quiet: o.now ? 9 : 0, until: this.t + 90 };
+  }
+  _card(dt) {
+    const w = this.waiting;
+    w.quiet = this.G.talk?.now ? 0 : w.quiet + dt;
+    if (w.quiet < 1.7 && this.t < w.until) return;
+    this.waiting = null;
+    this._over(`card/${w.k}`, w.piece);
   }
   _over(key, piece) {
     const score = this._score(key, piece);
@@ -177,16 +203,20 @@ export class Music {
   // ---- the keyboard -----------------------------------------------------------------------------------------------------------
   /** Press a key of a real organ. Stops: flute open principal octave super mixture reed bombarde plenum tutti pedal vox celeste… */
   noteOn(midi, stop = 'principal', vel = 0.8) {
-    if (!this.live || this.held) return false;
+    if (!this.live || this.held || !STOPS[stop]) return false;
     const key = `${stop}/${midi}`;
-    if (this.keys.has(key)) return true;
-    const v = this.voices.play({ stop, m: midi, t: this.ctx.currentTime, d: 40, v: vel * 0.5, r: 0.16, out: this.topWet });
-    if (v) this.keys.set(key, v);
-    return !!v;
+    if (!this.keys.has(key)) this.keys.set(key, { midi, stop, vel, voice: null });
+    this._press(this.keys.get(key));
+    this.duck(0.8, 2.5); // whoever else was playing gives way
+    return true;
+  }
+  /** A pipe that has not been made yet speaks as soon as it has, if the key is still down. */
+  _press(k) {
+    if (!k.voice) k.voice = this.voices.play({ stop: k.stop, m: k.midi, t: this.ctx.currentTime, d: 40, v: k.vel * 0.5, r: 0.16, out: this.topWet });
   }
   noteOff(midi, stop = 'principal') {
     const key = `${stop}/${midi}`;
-    const v = this.keys.get(key);
+    const v = this.keys.get(key)?.voice;
     if (v && this.ctx) this.voices.release(v, this.ctx.currentTime);
     this.keys.delete(key);
   }
@@ -203,6 +233,17 @@ export class Music {
   }
   _stoke(v) {
     this.stir = Math.min(1, this.stir + v);
+  }
+  /** The Grand is its own orchestra. When it stops to breathe so does the organ, and only its feet go on. */
+  _boss({ name, what, phase }) {
+    if (phase) this.phase = phase;
+    if (name !== 'grand') return;
+    if (['shut', 'rise', 'last'].includes(what)) this.winded = false;
+    if (!['inhale', 'kneel', 'down'].includes(what) || this.winded) return;
+    this.winded = true;
+    if (!this.live) return;
+    const now = this.ctx.currentTime;
+    for (const v of this.voices.list) if (v.lung) v.t0 > now ? this.voices.cancel(v, now) : this.voices.release(v, now, 0.5);
   }
   /** Who is up, how near, and how much has just happened. */
   _feel(dt) {
@@ -226,7 +267,7 @@ export class Music {
       this._look = 0.25;
       this._threat = this._count();
     }
-    const want = clamp(this._threat * 0.74 + this.stir * 0.55);
+    const want = this.deck.piece.phases?.[this.phase - 1] ?? clamp(this._threat * 0.74 + this.stir * 0.55);
     this.heat = want > this.heat ? Math.min(want, this.heat + dt * 1.4) : Math.max(want, this.heat - dt * 0.2);
   }
   _count() {
@@ -282,7 +323,7 @@ export class Music {
   _link(dt) {
     const A = this.G.audio;
     const ctx = A?.ctx;
-    const live = !!(ctx && A.musicBus && (ctx.state === 'running' || A.offline) && !this.G.manual);
+    const live = !!(ctx && A.musicBus && A.live && !this.G.manual);
     if (live && !this.ctx) this._open(ctx, A.musicBus);
     if (live !== this.live) {
       this.live = live;
@@ -338,6 +379,11 @@ export class Music {
     this._wake();
   }
 
+  /** Seconds until the next beat, or the next 'bar'. Start a swing this long before and it lands with the music. */
+  ahead(what = 'beat') {
+    return Math.max(0, this.deck.boundary(this.t + 0.01, what === 'bar') - this.t);
+  }
+
   // ---- every frame ---------------------------------------------------------------------------------------------------------------------------
   update(dt) {
     const moving = this._link(dt);
@@ -348,7 +394,10 @@ export class Music {
     this._ticks(dt);
     this._show();
     this._tidy();
+    if (this.waiting) this._card(dt);
     if (this.live) {
+      for (const k of this.keys.values()) this._press(k);
+      if (this.late.length) this._catchUp();
       this.voices.sweep(this.ctx.currentTime);
       this._levels();
     }
@@ -364,8 +413,9 @@ export class Music {
   /** Write further ahead when frames are slow, and a long way ahead while a level loads and may stall the page. */
   _lookAhead(dt) {
     this._dt = Math.max(dt, (this._dt || 0) * 0.98);
-    const base = this.G.state === 'loading' ? 2.6 : this.deck?.piece.kind === 'fight' ? 0.18 : 0.34;
-    return base + Math.min(0.5, this._dt * 2);
+    const fight = this.deck?.piece.kind === 'fight';
+    const base = this.G.state === 'loading' ? 2.6 : fight ? 0.18 : 0.4;
+    return base + Math.min(fight ? 0.5 : 1.2, this._dt * 2.5);
   }
   _ticks(dt) {
     const { beat } = this;
@@ -402,6 +452,15 @@ export class Music {
     }
     this.shows.length = k;
   }
+  _catchUp() {
+    const list = this.late;
+    this.late = [];
+    for (const n of list) {
+      const t = Math.max(n.t, this.t + 0.02);
+      const left = Math.min(n.t + n.d, n.deck.until) - t;
+      if (left > 0.4 && n.deck.strips) n.deck._play(n.stop, n.e, t, left, n.v, 0.2);
+    }
+  }
   _tidy() {
     let k = 0;
     for (const d of this.decks) {
@@ -419,9 +478,14 @@ export class Music {
       this.gain = 1;
       for (const g of this.ducked) g.setValueAtTime(1, now);
     }
-    let k = this.G.talk?.now && !this.G.talk.now.bark ? 0.7 : 1;
-    this.dips = this.dips.filter((d) => d.until > this.t);
-    for (const d of this.dips) k = Math.min(k, d.k);
+    let k = 1; // the desk (audio/mixer.js) already makes room for voices and explosions
+    let n = 0;
+    for (const d of this.dips) {
+      if (d.until <= this.t) continue;
+      this.dips[n++] = d;
+      k = Math.min(k, d.k);
+    }
+    this.dips.length = n;
     if (Math.abs(k - this.gain) < 0.004) return;
     for (const g of this.ducked) {
       g.cancelScheduledValues(now);

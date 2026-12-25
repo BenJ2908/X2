@@ -182,8 +182,8 @@ export function stool(b, o) {
   const h = o.h || 0.62;
   prop(b, o, () => {
     b.lathe('brass', { profile: [[0.2, 0], [0.19, 0.02], [0.06, 0.05], [0.028, 0.09], [0.028, h - 0.12], [0.06, h - 0.09]], seg: lod(b, 12, 8), crease: 0.9 });
-    b.torus('brass', { at: [0, 0.2, 0], R: 0.15, r: 0.009, seg: lod(b, 14, 10), tubeSeg: 4 });
-    b.lathe('leather', { at: [0, h - 0.09, 0], tint: o.tint || 'oxblood', profile: [[0.06, 0], [0.18, 0.01], [0.2, 0.04], [0.185, 0.075], [0.09, 0.092], [0, 0.088]], seg: lod(b, 14, 9), crease: 1.2 });
+    b.torus('brass', { at: [0, 0.2, 0], R: 0.15, r: 0.009, seg: lod(b, 14, 8), tubeSeg: lod(b, 4, 3) });
+    b.lathe('leather', { at: [0, h - 0.09, 0], tint: o.tint || 'oxblood', profile: lod(b, [[0.06, 0], [0.18, 0.01], [0.2, 0.04], [0.185, 0.075], [0.09, 0.092], [0, 0.088]], [[0.17, 0.005], [0.2, 0.045], [0.14, 0.088], [0, 0.09]]), seg: lod(b, 14, 9), crease: 1.2 });
     if (!isModel(b)) b._solidCyl(0, 0, 0, 0.19, h, { noNav: true, see: true });
   });
 }

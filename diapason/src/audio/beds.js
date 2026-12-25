@@ -16,7 +16,16 @@ export const BEDS = {
     lap: 0.8,
     make(p) {
       const T = 13;
-      const parts = [[55, 1, 1], [110, 0.72, 2], [165, 0.34, 1], [220, 0.58, 3], [330, 0.3, 2], [440, 0.25, 4], [660, 0.1, 3], [880, 0.06, 5]]; // prettier-ignore
+      const parts = [
+        [55, 0.9, 1],
+        [110, 0.6, 2],
+        [165, 0.32, 1],
+        [220, 0.74, 3],
+        [330, 0.44, 2],
+        [440, 0.36, 4],
+        [660, 0.16, 3],
+        [880, 0.09, 5],
+      ];
       for (const [f, g, beat] of parts)
         for (const side of [-1, 1]) {
           const to = p.pan(side * 0.7);
@@ -60,7 +69,14 @@ export const BEDS = {
         clunk(p, { at: 0.4 + i * 4, f: 78, g: 0.8, d: 0.4, bright: 0.6, to: both });
         clunk(p, { at: 0.95 + i * 4, f: 98, g: 0.5, d: 0.3, bright: 0.6, to: both });
       }
-      for (let i = 0; i < 9; i++) p.hit(p.rand(330, 900), i % 2 ? 'plate' : 'bar', { at: p.rand(0.5, 14.5), d: 0.8, soft: 0.0006, g: p.rand(0.06, 0.22), to: p.pan(p.rand(-0.9, 0.9), both) });
+      for (let i = 0; i < 9; i++)
+        p.hit(p.rand(330, 900), i % 2 ? 'plate' : 'bar', {
+          at: p.rand(0.5, 14.5),
+          d: 0.8,
+          soft: 0.0006,
+          g: p.rand(0.06, 0.22),
+          to: p.pan(p.rand(-0.9, 0.9), both),
+        });
       for (const f of [82.4375, 164.875, 247.3125]) p.tone(f, { type: 'reed', a: 0.001, hold: p.len, d: 0.1, g: 0.035, trem: [6.5, 0.4], to: far });
       p.noise({ color: 'brown', a: 0.001, hold: p.len, d: 0.1, lp: 200, g: 0.12, to: far });
     },
@@ -96,7 +112,8 @@ export const BEDS = {
         }
       }
       p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: 700, q: 0.5, g: 0.05, to: all });
-      for (let i = 0; i < 16; i++) clack(p, { at: p.rand(0, 15), f: p.rand(300, 1300), d: 0.05, g: p.rand(0.03, 0.12), to: p.pan(p.rand(-1, 1), mix) });
+      for (let i = 0; i < 16; i++)
+        clack(p, { at: p.rand(0, 15), f: p.rand(300, 1300), d: 0.05, g: p.rand(0.03, 0.12), to: p.pan(p.rand(-1, 1), mix) });
     },
   },
   /** The Bellows: in for four seconds, out for five. */
@@ -117,7 +134,18 @@ export const BEDS = {
         p.tone([110, 98, 82.4], { type: 'stopped', det: side * 5, at: 4.1, a: 0.6, hold: 3, d: 1.2, glide: 4.6, g: 0.42, to: b });
       }
       // leather and wood taking the strain, and the valves changing over
-      p.squeak({ at: 2.4, dur: 1.4, rate: [14, 26], modes: [[190, 1, 0.05], [410, 0.7, 0.03], [830, 0.3, 0.015]], g: 0.28, rough: 0.6 }); // prettier-ignore
+      p.squeak({
+        at: 2.4,
+        dur: 1.4,
+        rate: [14, 26],
+        modes: [
+          [190, 1, 0.05],
+          [410, 0.7, 0.03],
+          [830, 0.3, 0.015],
+        ],
+        g: 0.28,
+        rough: 0.6,
+      });
       p.squeak({ at: 7.2, dur: 1.5, rate: [24, 11], modes: [[170, 1, 0.05], [380, 0.7, 0.03]], g: 0.24, rough: 0.6 }); // prettier-ignore
       for (const t of [3.98, 8.92]) clunk(p, { at: t, f: 74, g: 0.8, d: 0.34, bright: 0.5 });
     },
@@ -133,8 +161,28 @@ export const BEDS = {
         const to = p.pan(side * 0.85);
         const s = p.gain(0.6, to);
         p.lfo(s.gain, side > 0 ? 1 / 15 : 2 / 15, 0.34);
-        p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: side > 0 ? [240, 380, 250, 330, 240] : [330, 240, 360, 260, 330], glide: 15, q: 1, g: 1.4, to: s });
-        p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: side > 0 ? [659, 700, 640, 659] : [494, 470, 520, 494], glide: 15, q: 16, g: 1.2, to: s });
+        p.noise({
+          color: 'pink',
+          a: 0.001,
+          hold: p.len,
+          d: 0.1,
+          bp: side > 0 ? [240, 380, 250, 330, 240] : [330, 240, 360, 260, 330],
+          glide: 15,
+          q: 1,
+          g: 1.4,
+          to: s,
+        });
+        p.noise({
+          color: 'pink',
+          a: 0.001,
+          hold: p.len,
+          d: 0.1,
+          bp: side > 0 ? [659, 700, 640, 659] : [494, 470, 520, 494],
+          glide: 15,
+          q: 16,
+          g: 1.2,
+          to: s,
+        });
       }
       p.noise({ color: 'brown', a: 0.001, hold: p.len, d: 0.1, lp: 160, g: 0.3 });
     },
@@ -149,7 +197,14 @@ export const BEDS = {
       const n = p.len;
       for (const side of [-1, 1]) {
         const to = p.pan(side * 0.7);
-        for (const [f, r] of [[440, 2], [659.375, 3], [880, 1], [1318.75, 4], [1760, 5]]) { // prettier-ignore
+        for (const [f, r] of [
+          [440, 2],
+          [659.375, 3],
+          [880, 1],
+          [1318.75, 4],
+          [1760, 5],
+        ]) {
+          // prettier-ignore
           const s = p.gain(0.5, to);
           p.lfo(s.gain, (r + (side > 0 ? 1 : 0)) / 9.6, 0.46);
           p.tone(fit(f, 9.6, side), { a: 0.001, hold: n, d: 0.1, g: 60 / f, to: s });
@@ -171,7 +226,15 @@ export const BEDS = {
       p.lfo(s.gain, 2 / 17, 0.3);
       p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: 880, q: 5, g: 0.5, to: s });
       p.grains({ dur: 16, n: 300, f: [420, 1300], d: [0.015, 0.05], g: 0.3, dirt: 0, to: p.pan(-0.4, s) });
-      for (const [t, f] of [[2.1, 311], [2.5, 311], [7.9, 370], [11.4, 294], [11.7, 294], [14.8, 415]]) p.hit(f, 'bar', { at: t, d: 0.5, soft: 0.001, g: 0.22, to: p.pan(p.rand(-0.8, 0.8)) }); // prettier-ignore
+      for (const [t, f] of [
+        [2.1, 311],
+        [2.5, 311],
+        [7.9, 370],
+        [11.4, 294],
+        [11.7, 294],
+        [14.8, 415],
+      ])
+        p.hit(f, 'bar', { at: t, d: 0.5, soft: 0.001, g: 0.22, to: p.pan(p.rand(-0.8, 0.8)) });
     },
   },
   /** Eleven loaded cables in a high room, thinking. */
@@ -187,7 +250,12 @@ export const BEDS = {
         p.tone(fit(f, 16), { type: 'bowed', a: 0.001, hold: p.len, d: 0.1, g: 0.3 * Math.pow(110 / Math.max(110, f), 0.6), to: s });
         p.tone(fit(f * 2, 16, 1 + (i % 3)), { a: 0.001, hold: p.len, d: 0.1, g: 0.12, to: s });
       });
-      for (const [t, f] of [[3.2, 110], [9.7, 82.4], [13.1, 164.8]]) p.string(f, { at: t, d: 3, bright: 0.12, pick: 0.3, g: 0.12 }); // prettier-ignore
+      for (const [t, f] of [
+        [3.2, 110],
+        [9.7, 82.4],
+        [13.1, 164.8],
+      ])
+        p.string(f, { at: t, d: 3, bright: 0.12, pick: 0.3, g: 0.12 });
     },
   },
   /** The cold pipes of the Choir, sounding by themselves in the draught. */
@@ -214,10 +282,21 @@ export const BEDS = {
     dur: 12,
     lap: 1,
     make(p) {
-      for (const [f, g] of [[220, 0.1], [440, 0.06], [1320, 0.012]]) p.tone(f, { type: 'hollow', a: 0.001, hold: p.len, d: 0.1, g }); // prettier-ignore
-      for (let i = 0; i < 26; i++) clack(p, { at: p.rand(0, 12.4), f: p.rand(900, 2600), d: 0.02, g: p.rand(0.06, 0.24), to: p.pan(p.rand(-0.95, 0.95)) });
+      for (const [f, g] of [
+        [220, 0.1],
+        [440, 0.06],
+        [1320, 0.012],
+      ])
+        p.tone(f, { type: 'hollow', a: 0.001, hold: p.len, d: 0.1, g });
+      for (let i = 0; i < 26; i++)
+        clack(p, { at: p.rand(0, 12.4), f: p.rand(900, 2600), d: 0.02, g: p.rand(0.06, 0.24), to: p.pan(p.rand(-0.95, 0.95)) });
       p.rattle(clicks(12, 1, 0.3), [[1700, 1, 0.01], [820, 0.6, 0.012]], { g: 0.12, wander: 0.1, to: p.pan(0.6) }); // prettier-ignore
-      for (const [t, f] of [[1.7, 880], [6.2, 659.26], [9.4, 987.77]]) p.hit(f, 'glass', { at: t, d: 1, soft: 0.0006, g: 0.1, to: p.pan(p.rand(-0.7, 0.7)) }); // prettier-ignore
+      for (const [t, f] of [
+        [1.7, 880],
+        [6.2, 659.26],
+        [9.4, 987.77],
+      ])
+        p.hit(f, 'glass', { at: t, d: 1, soft: 0.0006, g: 0.1, to: p.pan(p.rand(-0.7, 0.7)) });
     },
   },
   /** Four kilometres of warm dust, moving. */
@@ -249,14 +328,38 @@ export const BEDS = {
     rate: 22050,
     make(p) {
       const boot = p.filter('lowpass', 480, 0.9);
-      for (const [f, g] of [[55, 0.8], [110, 0.6], [165, 0.4], [220, 0.34], [330, 0.16]]) { // prettier-ignore
+      for (const [f, g] of [
+        [55, 0.8],
+        [110, 0.6],
+        [165, 0.4],
+        [220, 0.34],
+        [330, 0.16],
+      ]) {
+        // prettier-ignore
         const s = p.gain(0.7, boot);
         p.lfo(s.gain, (1 + (f % 4)) / 14, 0.25);
         p.tone(fit(f, 14), { type: 'stopped', a: 0.001, hold: p.len, d: 0.1, g, to: s });
       }
-      for (const [t, f] of [[1.8, 118], [5.1, 87], [8.9, 131], [12.2, 98]]) { // prettier-ignore
+      for (const [t, f] of [
+        [1.8, 118],
+        [5.1, 87],
+        [8.9, 131],
+        [12.2, 98],
+      ]) {
+        // prettier-ignore
         p.hit(f, 'plate', { at: t, d: 1.5, soft: 0.004, g: 0.5, to: boot });
-        p.squeak({ at: t + 0.05, dur: 0.6, rate: [13, 20], modes: [[160, 1, 0.05], [290, 0.7, 0.03]], g: 0.24, rough: 0.6, to: boot }); // prettier-ignore
+        p.squeak({
+          at: t + 0.05,
+          dur: 0.6,
+          rate: [13, 20],
+          modes: [
+            [160, 1, 0.05],
+            [290, 0.7, 0.03],
+          ],
+          g: 0.24,
+          rough: 0.6,
+          to: boot,
+        });
       }
     },
   },
@@ -268,7 +371,11 @@ export const BEDS = {
     lap: 0.4,
     make(p) {
       for (let i = 0; i < 8; i++)
-        for (const [o, g] of [[0.05, 1], [0.33, 0.6]]) { // prettier-ignore
+        for (const [o, g] of [
+          [0.05, 1],
+          [0.33, 0.6],
+        ]) {
+          // prettier-ignore
           p.tone([190, 98], { at: i + o, a: 0.03, d: 0.2, glide: 0.12, g: 0.6 * g });
           p.noise({ color: 'pink', at: i + o, a: 0.05, d: 0.34, bp: 430, q: 0.9, g: 2 * g });
         }
@@ -303,8 +410,14 @@ export const BEDS = {
       p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: 440, q: 0.8, g: 0.8 });
       p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: 2200, q: 1.2, g: 0.14 });
       for (const f of [110, 220]) p.tone(f, { type: 'reed', a: 0.001, hold: p.len, d: 0.1, g: 0.05 });
-      p.rattle(Array.from({ length: 22 }, () => [p.rand(0, 10.5), p.rand(0.2, 1)]), [[1900, 1, 0.03], [3300, 0.6, 0.02]], { g: 0.07, wander: 0.6 }); // prettier-ignore
+      p.rattle(
+        Array.from({ length: 22 }, () => [p.rand(0, 10.5), p.rand(0.2, 1)]),
+        [
+          [1900, 1, 0.03],
+          [3300, 0.6, 0.02],
+        ],
+        { g: 0.07, wander: 0.6 },
+      );
     },
   },
 };
-

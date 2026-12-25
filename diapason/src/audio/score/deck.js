@@ -187,6 +187,7 @@ export class Deck {
   _in(seat, e, pass) {
     const { tr } = seat;
     if (!seat.here) return false;
+    if (tr.lung && this.M.winded) return false;
     if (tr.pass && tr.pass[pass % tr.pass.length] !== 'x') return false;
     const need = tr.heat ?? LAYERS[tr.layer || 0];
     if (!need) return true;
@@ -230,8 +231,15 @@ export class Deck {
     if (!this.strips) return;
     const v = e.v * (tr.heat || tr.layer ? 0.86 + 0.14 * M.heat : 1);
     const stops = Array.isArray(tr.i) ? tr.i : [tr.i];
-    for (const stop of stops)
-      M.voices.play({ stop, m, t: M.when(t), d, v, out: this.strips[e.k], a: a ?? tr.a, r: tr.r, cents: tr.cents, owner: this });
+    for (const stop of stops) this._play(stop, e, t, d, v, a ?? tr.a);
+  }
+  /** One pipe. If it is still being made and the note is a long one, come in late rather than not at all. */
+  _play(stop, e, t, d, v, a) {
+    const { M } = this;
+    const { tr } = this.seats[e.k];
+    const m = e.m + this.up;
+    const got = M.voices.play({ stop, m, t: M.when(t), d, v, out: this.strips[e.k], a, r: tr.r, cents: tr.cents, owner: this, lung: tr.lung });
+    if (got === undefined && d > 0.7) M.late.push({ deck: this, stop, e, t, d, v });
   }
   /** Coming back in the middle of a bar: pick up the notes that should be sounding. */
   chase(t) {

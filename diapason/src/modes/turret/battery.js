@@ -18,23 +18,33 @@ export class Battery {
       this.sky.fleet(name, copyOf(casting(`sky ${name}`, make)), max, opt);
     }
     this.marks = new Marks(L.G, L);
-    if (o.rest) this.addRest();
     for (const s of Object.values(STREETS)) this.sky.bd.setDistrict?.(s.i, 1);
     // one of everything in the first picture, which is drawn behind the loading card
     this.sky.warm(true);
     this.cold = 3;
+    if (o.rest) this.addRest();
     L.add(this);
   }
   addRest() {
-    this.rest ||= makeRest(this.L.G, this.sky);
-    if (this.cold) this.rest.root.visible = true;
+    if (this.rest) return this.rest;
+    this.rest = makeRest(this.L.G, this.sky);
+    this._warm(true);
+    this.cold ||= 3;
     return this.rest;
+  }
+  /** Have it drawn once, a long way off in the thick of the dust, so that nothing has to be compiled when it comes. */
+  _warm(on) {
+    const r = this.rest;
+    if (!r || r.busy) return;
+    r.root.visible = on;
+    r.root.position.set(0, 400, -9000);
+    r.root.traverse((m) => m.isMesh && (m.frustumCulled = !on));
   }
   /** Called with everything else in the level. The mode does the work while somebody is in the seat. */
   update(dt) {
     if (this.cold && !--this.cold) {
       this.sky.warm(false);
-      if (this.rest && !this.inUse) this.rest.root.visible = false;
+      this._warm(false);
     }
     if (this.inUse) return;
     this.mount.update(dt);

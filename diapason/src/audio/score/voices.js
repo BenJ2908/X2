@@ -21,13 +21,14 @@ export class Voices {
   }
   /**
    * Start a note. o: { stop, m, t (context time), d (seconds, Infinity to hold), v (0..1), out (node), a, r, cents, offset, owner }
-   * Returns the voice, or null if its tone has not been made yet.
+   * Returns the voice, null if it was not worth playing, or undefined if its tone has not been made yet.
    */
   play(o) {
     const def = STOPS[o.stop];
     const { ctx } = this;
     const tone = this.tones.get(ctx, o.stop, def.drum ? 60 : o.m);
-    if (!tone || o.v <= 0.001) return null;
+    if (!tone) return undefined;
+    if (o.v <= 0.001) return null;
     if (this.list.length >= MOST && this._full(o)) return null;
     const src = ctx.createBufferSource();
     const g = ctx.createGain();
@@ -47,7 +48,7 @@ export class Voices {
     } else g.gain.setValueAtTime(o.v, t0);
     src.connect(g).connect(o.out);
     src.start(t0, o.offset || 0);
-    const v = { src, g, t0, a, v: o.v, end: Infinity, off: Infinity, r: o.r ?? 0.14, owner: o.owner, drum: !!def.drum };
+    const v = { src, g, t0, a, v: o.v, end: Infinity, off: Infinity, r: o.r ?? 0.14, owner: o.owner, lung: !!o.lung, drum: !!def.drum };
     if (!tone.loop) v.end = t0 + (tone.buffer.duration - (o.offset || 0)) / rate;
     if (o.d !== Infinity && !def.drum) this.release(v, t0 + o.d);
     this.list.push(v);

@@ -124,7 +124,8 @@ export function furniture(g, lamps, put, { reach = 14, wide = 9, keep = 1.1, n =
         const ring = [];
         for (let k = 0; k <= seg; k++) {
           const b = (k / seg) * TAU;
-          ring.push([[c[0] + Math.cos(b) * rr * Math.cos(t), c[1] - Math.cos(b) * rr * Math.sin(t), z + Math.sin(b) * rr], [Math.cos(b) * Math.cos(t), -Math.cos(b) * Math.sin(t), Math.sin(b)]]);
+          ring.push([[c[0] + Math.cos(b) * rr * Math.cos(t), c[1] - Math.cos(b) * rr * Math.sin(t), z + Math.sin(b) * rr],
+            [Math.cos(b) * Math.cos(t), -Math.cos(b) * Math.sin(t), Math.sin(b)]]);
         }
         if (was) {
           f.paint(K.brass, 0, seed_, 0);
@@ -165,7 +166,8 @@ export function furniture(g, lamps, put, { reach = 14, wide = 9, keep = 1.1, n =
     } else {
       // a tank on its side in cradles
       const [r, l] = [0.085 * s, 0.42 * s];
-      f.paint(K.bone, 0, seed_, 0).lathe([x - l / 2, r * 1.35, z], [1, 0, 0], [[0, 0], [r * 0.7, 0.012], [r, 0.05, K.trim], [r, l - 0.05, K.bone], [r * 0.7, l - 0.012], [0, l]], { seg });
+      f.paint(K.bone, 0, seed_, 0).lathe([x - l / 2, r * 1.35, z], [1, 0, 0],
+        [[0, 0], [r * 0.7, 0.012], [r, 0.05, K.trim], [r, l - 0.05, K.bone], [r * 0.7, l - 0.012], [0, l]], { seg });
       f.paint(K.dark, 0, seed_, 0);
       for (const o of [-0.3, 0.3]) f.box([x + o * l, r * 0.4, z], [0.035 * s, r * 0.9, r * 1.6], { skip: 'y-' });
     }

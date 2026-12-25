@@ -53,7 +53,8 @@ function canDraw() {
 }
 const NO_PICTURE = [
   'The station is drawn with WebGL 2, and this browser either does not have it or has it switched off.',
-  'Turning on hardware acceleration in the browser’s settings usually fixes it. So does another browser: current Chrome, Edge, Firefox and Safari all have it.',
+  'Turning on hardware acceleration in the browser’s settings usually fixes it. ' +
+    'So does another browser: current Chrome, Edge, Firefox and Safari all have it.',
 ];
 
 /** Browsers keep sound shut until somebody presses something. Keep asking until it opens. */
@@ -75,7 +76,8 @@ async function start() {
     mods = await fetchParts();
   } catch (e) {
     console.error(e);
-    return fail('Part of the station did not arrive', ['A file could not be fetched or read. Check the connection, then reload the page.', [String(e.message || e), 'small']]);
+    const why = [String(e.message || e), 'small'];
+    return fail('Part of the station did not arrive', ['A file could not be fetched or read. Check the connection, then reload the page.', why]);
   }
   const [{ Game }, { applyBindings, readKeyboard }] = mods;
   const canvas = document.getElementById('view');
@@ -84,8 +86,8 @@ async function start() {
     G = new Game(canvas, document.getElementById('ui'));
   } catch (e) {
     console.error(e);
-    const gl = /webgl|context/i.test(String(e.message));
-    return fail(gl ? 'No picture' : 'The station would not start', gl ? NO_PICTURE : ['Reloading the page sometimes settles it.', [String(e.message || e), 'small']]);
+    if (/webgl|context/i.test(String(e.message))) return fail('No picture', NO_PICTURE);
+    return fail('The station would not start', ['Reloading the page sometimes settles it.', [String(e.message || e), 'small']]);
   }
   window.diapason = G;
   applyBindings(G);

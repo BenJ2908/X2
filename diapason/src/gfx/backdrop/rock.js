@@ -168,7 +168,8 @@ const ROCK_VERT = /* glsl */ `
 attribute vec3 aC; attribute vec2 aS;
 uniform float uK, uTime, uCalm; uniform mat3 uIn; varying vec3 vP, vN, vO, vA;
 mat3 about(vec3 a, float t){ float s = sin(t), c = cos(t), k = 1.0 - c;
-  return mat3(a.x*a.x*k + c, a.x*a.y*k + a.z*s, a.x*a.z*k - a.y*s, a.x*a.y*k - a.z*s, a.y*a.y*k + c, a.y*a.z*k + a.x*s, a.x*a.z*k + a.y*s, a.y*a.z*k - a.x*s, a.z*a.z*k + c); }
+  return mat3(a.x*a.x*k + c, a.x*a.y*k + a.z*s, a.x*a.z*k - a.y*s, a.x*a.y*k - a.z*s, a.y*a.y*k + c, a.y*a.z*k + a.x*s, a.x*a.z*k + a.y*s,
+    a.y*a.z*k - a.x*s, a.z*a.z*k + c); }
 void main(){
   float s = aS.x, shake = smoothstep(.02, .22, uK)*(1.0 - smoothstep(.50, .66, uK));
   // it opens the way an orange does, all at once and not far, and only then do the pieces go their own ways
@@ -185,18 +186,24 @@ void main(){
 }`;
 const ROCK_FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
-uniform sampler3D tN; uniform vec3 uSun, uSunC; uniform float uK; uniform mat3 uOut; varying vec3 vP, vN, vO, vA;
+uniform sampler3D tN; uniform vec3 uSun, uSunC, uBite[3]; uniform float uK, uBump; uniform mat3 uOut; varying vec3 vP, vN, vO, vA;
 ${AIR}
 ${FIGURE}
 void main(){
   vec3 ray = vP - cameraPosition, N = normalize(vN); float dist = length(ray); ray /= dist;
   vec4 n1 = texture(tN, vO*.42 + .2), n2 = texture(tN, vO*1.55 + .6), n3 = texture(tN, vO*5.1);
   // pocks, in the shape of the ground and in its colour
-  float h = n1.b*.30 + n2.a*.13 - smoothstep(.36, .86, n2.g)*.11 + n3.r*.035 - smoothstep(.40, .8, n3.g)*.028, skin = vA.x;
+  float px = length(fwidth(vO)), f2 = smoothstep(.075, .02, px), f3 = smoothstep(.02, .005, px), skin = vA.x; n2 = mix(vec4(.5), n2, f2);
+    n3 = mix(vec4(.45), n3, f3);
+  float h = n2.a*.15 - smoothstep(.40, .86, n2.g)*.085 + n3.r*.026 - smoothstep(.42, .8, n3.g)*.020;
+  // three old wounds, big enough to see from a desk fifty kilometres away
+  for (int i = 0; i < 3; i++){ float w = i == 0 ? .52 : i == 1 ? .40 : .33, q = length(normalize(vO) - uBite[i])/w + (n2.b - .5)*.12;
+    h += skin*(q < 1.0 ? -.15*w*(1.0 - q*q*q) : .07*w*exp(-(q - 1.0)*(q - 1.0)*30.0)); }
   h *= mix(.35, 1.0, skin);
   vec3 dx = dFdx(vP), dy = dFdy(vP), a = cross(dy, N), b = cross(N, dx); float det = dot(dx, a);
-  vec3 g = sign(det)*(dFdx(h)*a + dFdy(h)*b); N = normalize(abs(det)*N - g*9.0);
-  vec3 pink = mix(vec3(.43,.150,.118), vec3(.74,.38,.31), smoothstep(.34, .66, n1.a*.6 + n2.b*.4)); pink = mix(pink, vec3(.25,.085,.075), smoothstep(.42, .85, n2.g)*.65);
+  vec3 g = sign(det)*(dFdx(h)*a + dFdy(h)*b); N = normalize(abs(det)*N - g*uBump);
+  vec3 pink = mix(vec3(.43,.150,.118), vec3(.74,.38,.31), smoothstep(.34, .66, n1.a*.6 + n2.b*.4));
+    pink = mix(pink, vec3(.25,.085,.075), smoothstep(.42, .85, n2.g)*.65);
   pink = mix(pink, vec3(.86,.62,.52), smoothstep(.62, .80, n1.r*.6 + n3.b*.4)*.5);
   vec3 fresh = mix(vec3(.90,.60,.48), vec3(.98,.82,.69), n2.b)*(.80 + .35*n3.r), alb = mix(fresh, pink, skin);
   // sand creeps to the still places while the rest of it hums
@@ -209,7 +216,8 @@ void main(){
 const CLOUD_VERT = /* glsl */ `
 uniform float uR, uWide; varying vec3 vP;
 void main(){
-  vec3 c = modelMatrix[3].xyz, x = vec3(viewMatrix[0].x, viewMatrix[1].x, viewMatrix[2].x), y = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
+  vec3 c = modelMatrix[3].xyz, x = vec3(viewMatrix[0].x, viewMatrix[1].x, viewMatrix[2].x),
+    y = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
   vP = c + (x*position.x + y*position.y)*uR*uWide; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.0);
 }`;
 const CLOUD_FRAG = /* glsl */ `
@@ -222,20 +230,20 @@ float dust(vec3 p){
   vec4 n = texture(tN, p*.23 + vec3(0.0, uTime*.0035, 0.0)), m = texture(tN, p*.85 - vec3(uTime*.006, 0.0, 0.0));
   float q = s/uOutTo + (n.b - .5)*.15 + (m.a - .5)*.035, k = 0.0;
   float up = (s - 1.02 - uLift*.35)/(.05 + .22*uLift); k += uSheath*exp(-up*up)*(.06 + 1.5*still);
-  k += uShell*pow(.5 + .5*cos(6.28318*(q*3.0 - .02)), 7.0)*smoothstep(1.16, 1.02, q)*smoothstep(.10, .30, q)*(.22 + 1.15*still);
+  k += uShell*pow(.5 + .5*cos(6.28318*(q*3.0 - .02)), 7.0)*smoothstep(1.16, 1.02, q)*smoothstep(.10, .30, q)*(.06 + 1.35*still*still);
   k += uFill*smoothstep(1.05, .35, q);
-  return k*(.10 + 1.5*smoothstep(.26, .72, n.r*.62 + m.g*.46));
+  return k*(.04 + 1.6*smoothstep(.30, .74, n.r*.62 + m.g*.46));
 }
 void main(){
   vec3 ro = (cameraPosition - uC)/uR, rd = normalize(vP - cameraPosition);
   float b = dot(ro, rd), h = b*b - dot(ro, ro) + uWide*uWide*.98; if (h <= 0.0) discard;
   h = sqrt(h); float t0 = max(-b - h, 0.0), dt = (-b + h - t0)/float(STEPS), far = -b*uR;
   float t = t0 + dt*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))), T = 1.0, mu = max(dot(rd, uSun), 0.0);
-  vec3 c = vec3(0.0), lit = vec3(1.0,.66,.50)*uSunC*(.13 + .62*mu*mu*mu), dim = vec3(.40,.165,.125)*.62 + skyAt(-rd, 6.0)*.24;
+  vec3 c = vec3(0.0), lit = vec3(1.0,.56,.42)*uSunC*(.13 + .66*mu*mu*mu), dim = vec3(.42,.150,.115)*.62 + skyAt(-rd, 6.0)*.24;
   for (int i = 0; i < STEPS; i++){
     vec3 p = ro + rd*t; float d = dust(p); t += dt;
     if (d > .004){
-      float sun = exp(-dust(p + uSun*.20)*1.5 - dust(p + uSun*.55)*1.3), a = 1.0 - exp(-d*dt*2.3);
+      float sun = exp(-dust(p + uSun*.18)*1.9 - dust(p + uSun*.5)*1.6), a = 1.0 - exp(-d*dt*1.7);
       c += T*a*mix(dim, lit, sun); T *= 1.0 - a; if (T < .02) break;
     }
   }
@@ -247,40 +255,36 @@ void main(){
 function seat(u, r, rng) {
   const g = new Geo();
   const lamps = new Lamps();
+  const own = { ...u, uSwing: { value: 0 }, uBlur: { value: 0 } }; // the tines bend, this does not
+  const at = (a, k, z = 0) => [Math.cos(a) * k * r, Math.sin(a) * k * r, z * r];
   const R = 1.235;
   const ring = (rad, thick, kind, z) => {
     g.paint(kind, 7, rng());
-    const n = 72;
-    for (let i = 0; i < n; i++) {
-      const at = (k) => [Math.cos((k / n) * TAU) * rad, Math.sin((k / n) * TAU) * rad, z];
-      g.rod(at(i), at(i + 1), thick, { seg: 5, caps: false });
-    }
+    const n = 56;
+    for (let i = 0; i < n; i++) g.rod(at((i / n) * TAU, rad, z), at(((i + 1) / n) * TAU, rad, z), thick * r, { seg: 5, caps: false });
   };
-  ring(R, 0.011, K.trim, 0.035);
-  ring(R, 0.011, K.trim, -0.035);
-  ring(R + 0.03, 0.007, K.brass, 0);
+  ring(R, 0.012, K.trim, 0.04);
+  ring(R, 0.012, K.trim, -0.04);
+  ring(R + 0.034, 0.008, K.brass, 0);
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * TAU;
-    const at = (z, k = R) => [Math.cos(a) * k, Math.sin(a) * k, z];
     g.paint(K.trim, 7, rng());
-    g.rod(at(-0.035), at(0.035), 0.005, { seg: 4, caps: false });
-    lamps.add(at(0.05).map((x) => x * r), i % 6 ? LAMP.CREAM : LAMP.AMBER, i % 6 ? 0.8 : 2.2, 0.1, {});
+    g.rod(at(a, R, -0.04), at(a, R, 0.04), 0.005 * r, { seg: 4, caps: false });
+    lamps.add(at(a, R, 0.056), i % 6 ? LAMP.CREAM : LAMP.AMBER, i % 6 ? 0.8 : 2.2, i % 6 ? 0.09 : 0.14);
   }
   for (let i = 0; i < 4; i++) {
     const a = (i / 4 + 0.125) * TAU;
-    const at = (k, z = 0) => [Math.cos(a) * k, Math.sin(a) * k, z];
     g.paint(K.brass, 7, rng());
-    g.rod(at(R + 0.07), at(1.165), 0.03, { seg: 8 });
-    g.rod(at(1.165), at(1.125), 0.018, { seg: 8 });
+    g.rod(at(a, R + 0.07), at(a, 1.17), 0.032 * r, { seg: 8 });
+    g.rod(at(a, 1.17), at(a, 1.125), 0.02 * r, { seg: 8 });
     g.paint(K.dark, 7, rng());
-    g.box(at(R + 0.07), [0.09, 0.09, 0.09]);
-    lamps.add(at(R + 0.14).map((x) => x * r), LAMP.RED, 3.2, 0.14, {});
+    g.box(at(a, R + 0.08), [0.1 * r, 0.1 * r, 0.1 * r]);
+    lamps.add(at(a, R + 0.16), LAMP.RED, 3.2, 0.2);
   }
-  const frame = new THREE.Mesh(g.build(), cityMaterial(u));
+  const frame = new THREE.Mesh(g.build(), cityMaterial(own));
   frame.name = 'seat';
-  frame.scale.setScalar(r);
   const group = new THREE.Group();
-  group.add(frame, lamps.build(u));
+  group.add(frame, lamps.build(own));
   return group;
 }
 
@@ -298,8 +302,11 @@ export function makeRock(G, o = {}) {
   const group = new THREE.Group();
   group.name = 'proving target';
   group.position.fromArray(o.at || [0, 0.6, -400]);
-  const shared = { tSky: u.tSky, uFogLod: u.uFogLod, uFog: u.uFog, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uTime: u.uTime, tN: { value: dustVolume() } };
-  const ru = { ...shared, uK: { value: 0 }, uCalm: { value: G.settings?.reduce ? 0.3 : 1 }, uIn: { value: new THREE.Matrix3() }, uOut: { value: new THREE.Matrix3() } };
+  const shared = { tSky: u.tSky, uFogLod: u.uFogLod, uFog: u.uFog, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uTime: u.uTime,
+    tN: { value: dustVolume() } };
+  const ru = { ...shared, uK: { value: 0 }, uCalm: { value: G.settings?.reduce ? 0.3 : 1 }, uBump: { value: r * 0.8 },
+    uBite: { value: BITES.slice(0, 3).map((b) => new THREE.Vector3(...b[0])) }, uIn: { value: new THREE.Matrix3() },
+    uOut: { value: new THREE.Matrix3() } };
   const rock = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'rock', uniforms: ru, vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG }));
   rock.name = 'rock';
   rock.scale.setScalar(r);
@@ -341,14 +348,14 @@ export function makeRock(G, o = {}) {
   }
   const ramp = (a, b) => smooth(clamp((k - a) / (b - a)));
   function apply() {
-    const left = Math.exp(-after / 16);
+    const left = Math.exp(-after / 7);
     ru.uK.value = k;
     rock.visible = k < 0.985;
     cu.uOutTo.value = lerp(1.02, 2.5, ramp(0.44, 1.1)) + after * 0.035;
     cu.uLift.value = ramp(0.06, 0.6);
     cu.uSheath.value = 1.5 * ramp(0.05, 0.3) * (1 - ramp(0.45, 0.75));
-    cu.uShell.value = 2.4 * ramp(0.42, 0.72) * lerp(1, 0.34, ramp(0.78, 1)) * left;
-    cu.uFill.value = (1.7 * ramp(0.4, 0.62) * (1 - ramp(0.62, 0.95)) + 0.05 * ramp(0.7, 1)) * left;
+    cu.uShell.value = 2.1 * ramp(0.42, 0.72) * lerp(1, 0.2, ramp(0.76, 1)) * left;
+    cu.uFill.value = 1.15 * ramp(0.4, 0.6) * (1 - ramp(0.6, 0.94));
     cu.uWide.value = Math.max(1.5, cu.uOutTo.value * 1.24);
     cloud.visible = k > 0.05 && left > 0.03;
   }

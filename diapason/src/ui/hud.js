@@ -285,7 +285,8 @@ const SCOPE = `
   <svg class="sc-glass" viewBox="-100 -100 200 200" aria-hidden="true">
     <circle class="sc-rim" r="98"/><circle class="sc-line" r="92.6"/>
     <path class="sc-hair" d="M-92 0H-7M7 0H92M0 7V92M0 -92V-40"/>
-    <path class="sc-mark" d="M-24 -3.4V3.4M-48 -4.6V4.6M-72 -3.4V3.4M24 -3.4V3.4M48 -4.6V4.6M72 -3.4V3.4M-6 18H6M-4.6 32H4.6M-3.4 48H3.4M-2.4 66H2.4"/>
+    <path class="sc-mark" d="M-24 -3.4V3.4M-48 -4.6V4.6M-72 -3.4V3.4M24 -3.4V3.4M48 -4.6V4.6M72 -3.4V3.4"/>
+    <path class="sc-mark" d="M-6 18H6M-4.6 32H4.6M-3.4 48H3.4M-2.4 66H2.4"/>
     <circle class="sc-dot" r="1.1"/>
     <text x="0" y="106"></text>
   </svg>`;

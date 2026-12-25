@@ -70,7 +70,8 @@ export const GOODS = {
       spindle(b, 'enamel', [0, y, 0], [0, y + h, 0], [[r, 0], [r, 1]], { tint, n: 20, lo: 16, crease: 0.4, gloss: 0.6 }); // prettier-ignore
     }
     // the tea itself, still warm enough to see by
-    spindle(b, 'glowing', [0, 0.0695, 0], [0, 0.0705, 0], [[0.0374, 0], [0.0374, 1], [0, 1.05]], { tint: 0xc9601c, power: 0.55, n: 20, lo: 16 }); // prettier-ignore
+    spindle(b, 'glowing', [0, 0.0695, 0], [0, 0.0705, 0], [[0.0374, 0], [0.0374, 1], [0, 1.05]],
+      { tint: 0xc9601c, power: 0.55, n: 20, lo: 16 }); // prettier-ignore
     const ear = [[0.037, 0.068, 0], [0.055, 0.07, 0], [0.066, 0.058, 0], [0.066, 0.036, 0], [0.056, 0.022, 0], [0.037, 0.02, 0]]; // prettier-ignore
     b.tube('enamel', { path: ear, r: 0.0046, seg: 12, sides: 7, tint: C.cream, gloss: 0.6 });
     rod(b, 'steel', [-0.016, 0.03, 0.006], [-0.036, 0.118, 0.012], 0.0022, { tint: C.nickel, n: 6 });

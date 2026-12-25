@@ -3,6 +3,7 @@
 //   node tools/listen.mjs --match "^shot_" [--takes] --out dir       everything whose name matches
 //   node tools/listen.mjs --match . --quiet                          numbers only, and only what looks wrong
 //   node tools/listen.mjs --out dir fight:12                         a simulated busy fight through the real mixer
+//   node tools/listen.mjs --names                                    every sound the game asks for that nobody has made (one second)
 // Columns: length, channels, peak, loudness (loudest 1/8 s, LUFS), avg, small = what a laptop loses (dB), centroid, mid = share of
 // energy in 200 Hz - 4 kHz, strongest pitches, attack in ms, first sample, last millisecond, seam (jump where a loop joins, 1 = its biggest jump anywhere).
 import { createRequire } from 'node:module';
@@ -13,13 +14,20 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const a = process.argv.slice(2);
 const opts = { out: null, match: null, cols: '4', cell: '380x230', name: 'sheet' };
-const flags = { wav: false, takes: false, quiet: false };
+const flags = { wav: false, takes: false, quiet: false, names: false };
 const items = [];
 for (let i = 0; i < a.length; i++) {
   const k = a[i].startsWith('--') ? a[i].slice(2) : null;
   if (k in flags) flags[k] = true;
   else if (k in opts) opts[k] = a[++i];
   else items.push(a[i]);
+}
+if (flags.names) {
+  const { names } = await import('./listen-names.js');
+  const { missing, second, used } = names();
+  for (const [n, where] of missing) console.log(`${n.padEnd(22)} ${where.slice(0, 4).join('  ')}`);
+  console.log(`${missing.size} missing; ${used.size} in use; second names: ${[...second].map((x) => x.join(' -> ')).join(', ')}`);
+  process.exit(missing.size ? 1 : 0);
 }
 const s = await serve();
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });

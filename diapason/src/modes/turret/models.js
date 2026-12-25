@@ -13,8 +13,8 @@ export const GEO = {
   wall: 2.2, // top of the wall, where the cupola runs
   dome: { y: 2.35, r: 5.35, slot: 0.95, crown: 80 * DEG },
   trunnion: [0, 3.3, -0.9],
-  eye: [0, 0.6, 1.25],
-  tip: 0.75,
+  eye: [0, 0.6, 1.4],
+  tip: 0.86,
   bore: 0.62, // half the distance between the barrels
   muzzle: 6.0,
   low: -13 * DEG,
@@ -110,7 +110,7 @@ export function ringModel(b, o = {}) {
   b.lathe('enamel', { at: [1.33, 4.03, -1.74], profile: [[0.12, 0], [0.13, 0.01], [0.08, 0.08], [0.03, 0.12], [0, 0.12]], seg: 14, tint: 'bottle' });
   ball(b, 'glowing', [1.33, 4.03, -1.74], 0.06, { tint: 0xffd9a0, power: 7, seg: 10, rings: 6 });
   // the slate hangs on the left cheek; its face is drawn by Mount
-  b.at({ x: -1.44, y: 3.4, z: -1.72, ry: 0.72, rx: -0.2 }, () => {
+  b.at({ x: -1.5, y: 3.66, z: -1.72, ry: 0.72, rx: -0.12 }, () => {
     b.box('walnut', { at: [0, -0.27, -0.018], size: [0.74, 0.54, 0.03], bevel: 0.01 });
     b.cyl('brass', { at: [0, 0.255, 0], r: 0.018, h: 0.05, seg: 8 });
     b.box('walnut', { at: [0, -0.3, 0.02], size: [0.7, 0.025, 0.06], bevel: 0.006 });
@@ -179,10 +179,11 @@ export function cradleModel(b) {
     b.box('brass', { at: [s * 0.19, 0.19, 0.265], size: [0.022, 0.012, 0.06], bevel: 0.004 });
   });
   // the binnacle: a brass drum with two faces, drawn by Mount
-  b.at({ x: 0, y: -0.06, z: 0.02, rx: 0.62 }, () => {
+  b.at({ x: 0, y: 0.215, z: -0.02, rx: -0.3 }, () => {
     b.box('brass', { at: [0, -0.1, -0.05], size: [0.36, 0.2, 0.09], bevel: 0.03 });
     both((s) => b.torus('brass', { at: [s * 0.083, 0, 0], rot: [Math.PI / 2, 0, 0], R: 0.073, r: 0.01, seg: 20, tubeSeg: 6 }));
   });
+  b.box('brass', { at: [0, 0.06, -0.05], size: [0.16, 0.1, 0.07], bevel: 0.02 });
   b.box('walnut', { at: [0, -0.18, -0.12], size: [0.3, 0.1, 0.34], bevel: 0.02 });
   seatModel(b);
 }
