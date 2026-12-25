@@ -11,6 +11,7 @@ export class Script {
     this.beat = null;
     this.time = 0;
     this.queue = Promise.resolve();
+    this.hushed = 0;
     this.goal = null;
     this.groups = new Map();
     this.auto = null;
@@ -96,15 +97,30 @@ export class Script {
   }
 
   // ---- talk ----------------------------------------------------------------------------
-  /** One line of dialogue. who = key in story/cast.js. Waits until it has been read. opts: { radio, hold, quick } */
+  /** One line of dialogue. who = key in story/cast.js. Waits until it has been read. opts: { radio, hold, quick, unless } */
   say(who, text, o = {}) {
-    const p = this._mine(this.queue.then(() => (this.dead ? this.later : this.G.talk.line(who, text, o))));
+    const hush = this.hushed;
+    const p = this._mine(
+      this.queue.then(() => {
+        if (this.dead) return this.later;
+        if (hush !== this.hushed || o.unless?.()) return; // nobody wants to hear it now
+        return this.G.talk.line(who, text, o);
+      }),
+    );
     this.queue = p.catch(() => {});
     return p;
   }
-  /** Several lines: [['dunnock','...'], ['forty','...']] */
-  async talk(lines) {
-    for (const l of lines) await this.say(...l);
+  /**
+   * Several lines: [['dunnock','...'], ['forty','...']]. A conversation is kept in one piece: whoever speaks next waits for its end.
+   * o.unless: a test looked at before each line; once it is true, the rest of the conversation is dropped.
+   */
+  talk(lines, o) {
+    return Promise.all(lines.map(([who, text, l]) => this.say(who, text, o ? { ...l, ...o } : l))).then(() => {});
+  }
+  /** Quiet, everybody: the line being spoken stops and those still waiting are dropped. For what cannot wait its turn: S.hush(); S.talk(T.now). */
+  hush() {
+    this.hushed++;
+    if (this.G.talk.now) this.G.talk._end();
   }
   /** Fire and forget; dropped if someone is already talking. */
   bark(who, text, o) {

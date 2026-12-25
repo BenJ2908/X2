@@ -33,7 +33,7 @@ if (has('seeds')) {
   }
   process.exit(bad ? 1 : 0);
 }
-await turn('dry', 2);
+await turn('dry', 3);
 
 // ---- chance that can be had again -----------------------------------------------------------------------------
 const seed = +get('seed', 1 + Math.floor(Math.random() * 99999));

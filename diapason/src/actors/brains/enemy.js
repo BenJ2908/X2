@@ -10,6 +10,7 @@ import { makeBody } from '../bodies.js';
 import { angleDelta, clamp, damp, dampAngle, lerp, remap } from '../../core/util.js';
 import { HIT } from '../../world/physics.js';
 import { Job, until, rnd } from './job.js';
+import { stray } from './stray.js';
 import { mindOf } from './mind.js';
 import { PRIO } from './voice.js';
 import { TEAL, EMBER } from './tells.js';
@@ -88,6 +89,7 @@ export class Enemy extends Actor {
     this.t = 0;
     this.since = 0; // when the state last changed
     this.senseIn = Math.random() * 0.2;
+    this.strayIn = 1 + Math.random();
     this.foeIn = 0;
     this.hurtAgo = 99;
     this.hurtBy = null;
@@ -157,6 +159,11 @@ export class Enemy extends Actor {
       if ((w.t -= dt) > 0) continue;
       this.timers.splice(i, 1);
       w.fn();
+    }
+    if ((this.strayIn -= dt) <= 0) {
+      this.strayIn = 1;
+      stray(this);
+      if (this.down) return;
     }
     if (this.callIn < 1e8 && (this.callIn -= dt) <= 0) {
       this.callIn = 1e9;

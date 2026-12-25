@@ -253,6 +253,8 @@ export class Game {
     this.player.frozen = false;
     this.player.gravity = 1;
     this.player.speedK = 1;
+    this.player.god = false; // whoever was in the middle of a slow, safe moment when it began again is not any more
+    this.speed = 1;
     this.engine.backdrop = L.backdrop || null;
     hangDoors(L);
     const S = (this.script = L.script = new Script(this, L));

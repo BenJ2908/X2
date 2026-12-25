@@ -72,7 +72,8 @@ class Net {
       this.last = this.safe;
       this.safe = P.pos.clone();
     }
-    const lost = !this.L.cellAt(P.pos.x, P.pos.y + 0.5, P.pos.z); // over the edge of everything there is
+    // over the edge of everything there is; but the holes they come out of have a floor too, and one may look into them
+    const lost = !this.L.cellAt(P.pos.x, P.pos.y + 0.5, P.pos.z) && !P.grounded && this.L.phys.floor(P.pos.x, P.pos.z, P.pos.y + 0.5, 30) === null;
     if ((!lost && P.pos.y > (P.grounded ? -2 : -6)) || !this.safe) return;
     const back = this.last || this.safe;
     P.pos.copy(back);
