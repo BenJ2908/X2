@@ -40,7 +40,7 @@ function footlight(b, a, r) {
   b.at({ x, z, ry: a + PI }, () => {
     const shell = [[0.02, 0], [0.2, 0.02], [0.25, 0.12], [0.23, 0.26], [0.15, 0.36]]; // prettier-ignore
     b.lathe('gilt', { arc: [PI / 2, (3 * PI) / 2], profile: shell, seg: 7 });
-    b.lathe('enamel', { arc: [PI / 2, (3 * PI) / 2], profile: shell.map(([p, y]) => [Math.max(0.01, p - 0.012), y]).reverse(), seg: 7, tint: 'ivory' });
+    b.lathe('enamel', { arc: [PI / 2, (3 * PI) / 2], profile: shell.map(([p, y]) => [Math.max(0.01, p - 0.012), y]).reverse(), seg: 7, tint: 'ivory' }); // prettier-ignore
     b.glow('sphere', { at: [0, 0.15, 0.05], r: 0.075, seg: 8, rings: 5, tint: 0xfff0d6, power: 5 });
   });
   const l = Math.hypot(x, z + 6.4) || 1;

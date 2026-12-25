@@ -162,6 +162,7 @@ async function campaign() {
     const here = G.level?.id;
     if (at?.id !== here) (leave(''), (at = { id: here, t: G.time, deaths: d().stats.deaths || 0 }));
     trail.push(`${id}@${(G.time - at.t).toFixed(0)}`);
+    if (here === 'w6' && id === 'cell') d().path = road; // the two answers in there are two things in the room: this says which one to go to
     if (has('kit')) say(`   ${here} ${id}: hp ${Math.round(G.player.hp)} vest ${Math.round(G.player.shield)}, ${JSON.stringify(G.weapons.snapshot())}`);
   });
   G.menus.slip = async (o) => {

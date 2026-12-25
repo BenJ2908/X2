@@ -1,7 +1,7 @@
 // The Bellows: a hall of white tile and black iron with a lung thirty metres high in it, and the lift that is fed by it.
 import { floorSign, sign } from '../../gfx/kit.js';
 import {
-  bridge, buildLung, floodlight, floorDrain, gallery, haloRing, highbay, ironStairs, platform, pressureDial, puddle, speakingTubes, swanLamp, windTrunk,
+  bridge, buildLung, floodlight, floorDrain, gallery, haloRing, highbay, ironStairs, platform, pressureDial, puddle, speakingTubes, swanLamp, windTrunk, // prettier-ignore
 } from '../../gfx/decks/works.js'; // prettier-ignore
 import { fanFrames } from './fans.js';
 import { BRIDGE1, FEEDERS, G1, G2, HALL, LUNG, NOOKS, P, SHAFT, STOPS, TOP, WEIGHTS, Y } from './map.js';
@@ -89,7 +89,7 @@ function lowShelf(b) {
   b.at({ x: -3.86, y: P, z: 164.6, ry: PI / 2 }, () => {
     b.box('walnut', { at: [0, 0.34, 0.16], size: [2.5, 0.05, 0.3], bevel: 0.012 });
     for (const x of [-1.05, 0, 1.05]) b.box('iron', { at: [x, 0.1, 0.13], size: [0.04, 0.24, 0.24], tint: 'soot', bevel: 0.008 });
-    const cup = (x, y, z, i) => b.cyl('enamel', { at: [x, y, z], r: 0.045, r2: 0.05, h: 0.1, seg: 9, tint: ['ivory', 'bottle', 'cream', 'oxblood'][(i * 5) % 4] });
+    const cup = (x, y, z, i) => b.cyl('enamel', { at: [x, y, z], r: 0.045, r2: 0.05, h: 0.1, seg: 9, tint: ['ivory', 'bottle', 'cream', 'oxblood'][(i * 5) % 4] }); // prettier-ignore
     for (let i = 0; i < 26; i++) cup(-1.16 + (i % 13) * 0.193, 0.39, 0.09 + Math.floor(i / 13) * 0.13, i);
     for (let i = 0; i < 11; i++) cup(-0.98 + (i % 11) * 0.193, 0.49, 0.15, i + 2);
     for (let i = 0; i < 9; i++) cup(-1.3 + i * 0.31 + Math.sin(i * 9) * 0.06, 0, 0.5 + Math.abs(Math.sin(i * 4)) * 0.22, i);

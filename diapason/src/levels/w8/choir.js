@@ -84,7 +84,8 @@ class Tone {
       if (d < 7) P.shake(0.12);
       if ((puff -= 1) <= 0) {
         puff = 4;
-        for (const x of [-1.8, 1.8, 0]) G.fx.smoke({ x, y: Y + 0.15, z: front }, { n: 2, size: 0.9, soft: true, life: 1.6, dir: { x: 0, y: 0.5, z: 1 } });
+        for (const x of [-1.8, 1.8, 0])
+          G.fx.smoke({ x, y: Y + 0.15, z: front }, { n: 2, size: 0.9, soft: true, life: 1.6, dir: { x: 0, y: 0.5, z: 1 } });
       }
       if (hit || front < P.pos.z - 0.4 || d > 2.6) return;
       hit = true;

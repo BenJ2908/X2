@@ -4,7 +4,7 @@ import * as D from '../../gfx/decks/works.js';
 import { layGun, spawnPickup } from '../../actors/pickups.js';
 import { Battery } from '../../modes/turret/battery.js';
 import { placeCard } from '../../world/card.js';
-import { Lever } from '../../world/toys.js';
+import { Lever, Toy } from '../../world/toys.js';
 import { Spring, clamp, smooth } from '../../core/util.js';
 import { Mover } from '../../world/mover.js';
 import { addUse } from '../../world/script.js';
@@ -40,12 +40,12 @@ export function hang(S, L) {
     S.sound('chain_free', W.lever.use.pos, { vol: 1 });
     S.sound('power_up', W.lever.use.pos, { vol: 0.5 });
   };
-  W.blank = blank(L);
+  W.tally = tally(L);
   W.seat = new Seat(S, L, W);
   people(S, L, W);
   for (const [kind, x, y, z] of STOCK) spawnPickup(S.G, { x, y, z }, kind);
   W.card = placeCard(S, L, LEDGE, { ry: Math.PI / 2 });
-  into(L, 'mess', W.coat, W.blank);
+  into(L, 'mess', W.coat, W.tally);
   into(L, 'top', W.bell);
   into(L, 'shaft', W.locker, W.lever);
   return W;
@@ -88,13 +88,12 @@ function locker(L, W) {
 /** What is in it. */
 export const caster = (S, L, W, onTake) => layGun(S.G, 'bell', W.locker.inside, { n: 14, label: 'Take the bell-caster', onTake });
 
-/** A clean face over what is chalked on the slate by the stove, until there is something to say. */
-function blank(L) {
-  return new Mover(L, {
-    at: SLATE.at,
-    ry: -Math.PI / 2,
-    build: (b) => b.box('rubber', { at: [0, 0, 0.036], size: [SLATE.w, SLATE.h, 0.006], tint: 'soot', bevel: 0.002 }),
-  });
+/** What is chalked on the slate by the stove once the tea is made. Until then there is nothing on it (place.js). */
+function tally(L) {
+  const t = new Toy(L, { at: SLATE.at, ry: -Math.PI / 2 });
+  t.face('TODAY: 21.\nNOT BAD\nFOR A GUESS.', { w: SLATE.w, h: SLATE.h, d: 0.036, ink: '#e4e0d0', paper: '#191b1b' });
+  t.root.visible = false;
+  return t;
 }
 
 /** The only kettle. It is on the stove, which is part of the building; this is what it does. */
@@ -232,6 +231,7 @@ class Daylight {
     this.L = L;
     this.full = L.sun?.intensity || 0;
     this.open = L.sun?.castShadow ? 1 : 0.12;
+    this.warm = 4;
     L.add(this);
   }
   update() {
@@ -241,8 +241,10 @@ class Daylight {
     const gun = x > MESS.x[1] ? 0 : 1 - smooth(clamp((z - GUN.r) / 2.4));
     const hill = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6)) * (1 - smooth(clamp((z - LOW.z[0] + 1) / 1.4)));
     sun.intensity = this.full * (G.mode ? 1 : this.open * Math.max(gun, hill * 0.45)); // the car has a pale floor
-    // a sun that has gone in casts no shadows, and drawing everything a second time to find that out is half the work
-    if (sun.castShadow) sun.shadow.autoUpdate = sun.intensity > 0;
+    // a sun that has gone in casts no shadows, and drawing everything a second time to find that out is half the work. The
+    // first frames do it all the same: they go by behind the loading card, and what they need is ready afterwards
+    if (this.warm) this.warm--;
+    if (sun.castShadow) sun.shadow.autoUpdate = this.warm > 0 || sun.intensity > 0;
   }
   dispose() {}
 }

@@ -142,14 +142,12 @@ function mess(b) {
   D.swanLamp(b, { at: [x[1] - 0.02, 1.95, 9.75], ry: E, power: 3.4, range: 5, reach: 0.4, r: 0.16 });
 }
 
-/** Nobody mentions it. things.js keeps a clean face over it until the tea is made. */
+/** A slate by the stove with nothing on it. What comes to be on it is in things.js. */
 function slate(b) {
   b.at({ x: SLATE.at[0], y: SLATE.at[1], z: SLATE.at[2], ry: E }, () => {
     const { w, h } = SLATE;
-    b.box('walnut', { at: [0, -0.03, 0.012], size: [w + 0.06, h + 0.06, 0.024], bevel: 0.008 });
-    b.box('rubber', { at: [0, 0, 0.022], size: [w, h, 0.01], tint: 'soot', bevel: 0.002 });
-    const chalk = { style: 'note', bg: 'rgba(0,0,0,0)', fg: '#e4e0d0' };
-    sign(b, 'TODAY: 21.\nNOT BAD\nFOR A GUESS.', { at: [0, 0.03, 0.0285], h: h - 0.06, w: w - 0.06, ...chalk });
+    b.box('walnut', { at: [0, -0.03, 0.014], size: [w + 0.06, h + 0.06, 0.028], bevel: 0.008 });
+    b.box('rubber', { at: [0, 0, 0.026], size: [w, h, 0.01], tint: 'soot', bevel: 0.002 });
   });
 }
 

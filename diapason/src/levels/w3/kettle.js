@@ -25,7 +25,7 @@ export const kettle = {
     // he gets the cups out; she lets him go first, because the way in is one gunner wide
     W.bao.goToMark('b-mess', { do: 'work', low: false });
     S.wait(1.8).then(() => W.threl.goToMark('t-tea', { do: 'idle' }));
-    W.blank.root.visible = false; // it has been a good day, and somebody has written it down
+    W.tally.root.visible = true; // it has been a good day, and somebody has written it down
     past(S, L);
     await S.use({
       at: { x: TABLE.at[0] + 0.3, y: 0.85, z: TABLE.at[2] },

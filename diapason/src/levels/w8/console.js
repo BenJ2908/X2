@@ -22,7 +22,7 @@ export function setupConsole(S, L) {
   upClose(L, L.strikeDesk.root);
   L.house = new House(L, 'bridge', 0.72);
   L.screens = new Screens(L);
-  L.organ = L.addActor(new Console(G, { x: SEAT.at[0], y: Y, z: SEAT.at[2], yaw: SEAT.ry }, { group: 'boss', helpers: ['b.wing.port', 'b.wing.starboard'], hold: 5 }));
+  L.organ = L.addActor(new Console(G, { x: SEAT.at[0], y: Y, z: SEAT.at[2], yaw: SEAT.ry }, { group: 'boss', helpers: ['b.wing.port', 'b.wing.starboard'], hold: 5 })); // prettier-ignore
   L.organ.body.farAt = 7.5; // the room round it is heavy: only from close by is it all there
   const V = L.ante.vergers;
   if (loyal(S) || S.flag('mercy')) {
@@ -40,12 +40,13 @@ function sundries(S, L, V) {
     // one for every hour of the shift he stayed on for, and one for the pencil sharpener
     const p = L.marks.get('b.plot');
     new Mover(L, { at: [p.x, p.y, p.z], build: (b) => {
-      for (let i = 0; i < 32; i++) b.cyl('enamel', { at: [-0.62 + (i % 16) * 0.082, 0.93, -0.42 - Math.floor(i / 16) * 0.2], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.17, seg: 5, tint: 0xc9962f });
+      for (let i = 0; i < 32; i++)
+        b.cyl('enamel', { at: [-0.62 + (i % 16) * 0.082, 0.93, -0.42 - Math.floor(i / 16) * 0.2], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.17, seg: 5, tint: 0xc9962f }); // prettier-ignore
     } }); // prettier-ignore
   } else if (!S.flag('mercy')) {
     // the two who used to stand here
     for (const [i, f] of V.entries())
-      new Mover(L, { at: [f.x, Y, f.z], ry: i ? 0.3 : -0.12, build: (b) => chair(b, !i), cols: [{ c: [0, 0.45, 0], h: [0.24, 0.45, 0.24], surf: 'wood' }] });
+      new Mover(L, { at: [f.x, Y, f.z], ry: i ? 0.3 : -0.12, build: (b) => chair(b, !i), cols: [{ c: [0, 0.45, 0], h: [0.24, 0.45, 0.24], surf: 'wood' }] }); // prettier-ignore
   }
 }
 function chair(b, helmet) {
@@ -196,7 +197,7 @@ function rest(S, L, n, at = 'stage') {
 }
 const seals = (S, L, n) => S.until(() => L.rest.left <= n || L.rest.down);
 const chase = (S, L) =>
-  S.objective(GO.loyal, () => ({ x: L.rest.pos.x, y: L.rest.pos.y + 1.6, z: L.rest.pos.z }), { kind: 'fight', up: 1.6, note: 'Only the wax seals hold it together' });
+  S.objective(GO.loyal, () => ({ x: L.rest.pos.x, y: L.rest.pos.y + 1.6, z: L.rest.pos.z }), { kind: 'fight', up: 1.6, note: 'Only the wax seals hold it together' }); // prettier-ignore
 
 export const consoleBeats = [
   {

@@ -36,12 +36,13 @@ export const stand = {
     mug(0.5, -4.2);
     await S.wait(3);
     await D.west.open();
-    await D.west.send('two', ['hush', 'hush', 'muffler'], { gap: 1.2 });
+    await D.west.send('two', ['hush', 'hush', 'hush'], { gap: 1.8 });
     await S.clear(['one', 'two'], { text: 'Hold the cell.', left: 1, markAt: 2 });
     mug(2.4, -3.8);
     await S.wait(4);
-    void D.north.send('three', ['hush', 'hush'], { gap: 1.8 });
-    await D.west.send('four', ['muffler', 'hush'], { gap: 1.8 });
+    void D.north.send('three', ['hush', 'hush'], { gap: 2.4 });
+    await S.wait(5);
+    await D.west.send('four', ['muffler', 'hush'], { gap: 2.4 });
     await S.clear(['one', 'two', 'three', 'four'], { text: 'Hold the cell.', markAt: 3 });
     S.done();
     S.music('calm');

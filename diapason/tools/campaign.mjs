@@ -51,7 +51,11 @@ await p.evaluate(
     const pick = (opts) => Math.max(0, opts.findIndex((x) => wants.includes(x.id)));
     window.bot = new window.Bot(G, { god: !o.mortal, pick, closed: !o.open });
     window.trail = [];
-    G.events.on('beat', (id) => window.trail.push([G.level?.id || G.next?.id, id, G.time]));
+    G.events.on('beat', (id) => {
+      window.trail.push([G.level?.id || G.next?.id, id, G.time]);
+      // the two answers in Watch Six are two things in the room: this says which one to go to
+      if (G.level?.id === 'w6' && id === 'cell') G.save.data.path = o.road;
+    });
     G.events.on('script-error', (e) => window.trail.push(['script-error', String(e?.message || e), G.time]));
     const d = G.save.data;
     if (o.from) {

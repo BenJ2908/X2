@@ -36,7 +36,8 @@ export class Screens {
   /** The one somebody has just been sheltering behind has done all it can. */
   spent(p) {
     let best = null;
-    for (const s of this.list) if (!s.down && Math.hypot(s.x - p.x, s.z - p.z) < (best ? best.d : 3.4)) best = { s, d: Math.hypot(s.x - p.x, s.z - p.z) };
+    for (const s of this.list)
+      if (!s.down && Math.hypot(s.x - p.x, s.z - p.z) < (best ? best.d : 3.4)) best = { s, d: Math.hypot(s.x - p.x, s.z - p.z) };
     if (best) best.s.due = 0.5;
   }
   update(dt) {
@@ -90,7 +91,7 @@ class Screen {
     this.free();
     G.audio?.at?.('metronome_break', this.target.pos, { range: 45, vol: 0.55, rate: 0.7 });
     G.fx.debris?.(this.target.pos, { n: 7, mat: 'wood', speed: 3.4 });
-    G.fx.emitter?.('felt', this.target.pos, { x: Math.sin(this.ry) * this.side, y: 0.6, z: Math.cos(this.ry) * this.side }, { rate: 14, sec: 0.7, reach: 4 });
+    G.fx.emitter?.('felt', this.target.pos, { x: Math.sin(this.ry) * this.side, y: 0.6, z: Math.cos(this.ry) * this.side }, { rate: 14, sec: 0.7, reach: 4 }); // prettier-ignore
   }
   free() {
     if (!this.col) return;

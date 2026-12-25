@@ -87,7 +87,7 @@ class Gate {
     for (let j = 0; j < 5; j++)
       for (let i = 0; i < 8; i++) {
         const y = 0.3 + j * 0.5;
-        b.at({ x: ((i + 0.5) / 8) * W, y, rz: i % 2 ? 0.8 : -0.8 }, () => b.box('steel', { at: [0, -0.27, 0.02], size: [0.018, 0.56, 0.012], bevel: 0.003 }));
+        b.at({ x: ((i + 0.5) / 8) * W, y, rz: i % 2 ? 0.8 : -0.8 }, () => b.box('steel', { at: [0, -0.27, 0.02], size: [0.018, 0.56, 0.012], bevel: 0.003 })); // prettier-ignore
       }
     this.mesh = new THREE.Mesh(b.geometry(), this.mat);
     this.mesh.position.set(-W / 2, 0, s * (D / 2 + 0.02));
@@ -133,6 +133,7 @@ function cage(b) {
     for (const sz of [-1, 1]) b.box('brass', { at: [sx * (W / 2 - 0.04), 0, sz * (D / 2 - 0.04)], size: [0.07, H, 0.07], bevel: 0.012 });
     b.box('walnut', { at: [sx * (W / 2 - 0.02), 0, 0], size: [0.04, 1, D - 0.16], bevel: 0.008, seg: 0.8 });
     b.box('brass', { at: [sx * (W / 2 - 0.06), 1, 0], size: [0.05, 0.05, D - 0.16], bevel: 0.012 });
-    for (let i = 0; i < 9; i++) b.box('iron', { at: [sx * (W / 2 - 0.02), 1.05, (i / 8 - 0.5) * (D - 0.3)], size: [0.02, H - 1.1, 0.02], tint: 0x262b2a, bevel: 0.004 });
+    for (let i = 0; i < 9; i++)
+      b.box('iron', { at: [sx * (W / 2 - 0.02), 1.05, (i / 8 - 0.5) * (D - 0.3)], size: [0.02, H - 1.1, 0.02], tint: 0x262b2a, bevel: 0.004 });
   }
 }

@@ -88,7 +88,7 @@ function floorFight(S, L) {
     ]; // prettier-ignore
   return [
     ['door-west', [['timpanist', 'west'], ['verger', beside(L, 'west', 0.9, 1.2)]]],
-    ['door-east', [['metronome', 'east', { hold: 'floor-b' }], ['verger', beside(L, 'east', 0.6, 1.2)], ...(hard(S) ? [['verger', beside(L, 'east', 0.6, -1.2)]] : [])]],
+    ['door-east', [['metronome', 'east', { hold: 'floor-b' }], ['verger', beside(L, 'east', 0.6, 1.2)], ...(hard(S) ? [['verger', beside(L, 'east', 0.6, -1.2)]] : [])]], // prettier-ignore
   ]; // prettier-ignore
 }
 function galleryFight(S, L) {

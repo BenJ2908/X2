@@ -21,7 +21,8 @@ export function corner(b, L) {
       b.box('walnut', { at: [0, 0.72, 0], size: [2, 0.06, 0.8], bevel: 0.015 });
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('walnut', { at: [sx * 0.92, 0, sz * 0.32], size: [0.07, 0.72, 0.07], bevel: 0.01 }); // prettier-ignore
       urn(b, { at: [-0.35, 0.78, 0], s: 1.25 });
-      for (let i = 0; i < 9; i++) b.cyl('enamel', { at: [0.16 + (i % 4) * 0.16, 0.78, -0.2 + Math.floor(i / 4) * 0.19], r: 0.045, h: 0.09, seg: 9, tint: 'ivory' });
+      for (let i = 0; i < 9; i++)
+        b.cyl('enamel', { at: [0.16 + (i % 4) * 0.16, 0.78, -0.2 + Math.floor(i / 4) * 0.19], r: 0.045, h: 0.09, seg: 9, tint: 'ivory' });
     });
     for (const s of [-1, 1]) hallBench(b, { at: [X + s * 6.6, 0, -2.6], ry: (s * Math.PI) / 2, single: true });
     // warm over the stairs, and a colder lamp on whoever is standing in the way
@@ -39,7 +40,8 @@ function banner(b) {
   const words = [['LEAVE THAT MOON ALONE', 6.4, 1.05, 4.35], ['AND A BETTER KETTLE', 4.3, 0.72, 3.5]]; // prettier-ignore
   for (const [text, w, h, y] of words)
     b.at({ x: X, y, z: STAIR.at[2] - 3.2, rz: 0.012 }, () => {
-      for (const ry of [0, Math.PI]) b.at({ ry }, () => sign(b, text, { style: 'plate', at: [0, 0, 0.012], w, h, bg: '#efe5cf', fg: '#a3281f', px: 120 }));
+      for (const ry of [0, Math.PI])
+        b.at({ ry }, () => sign(b, text, { style: 'plate', at: [0, 0, 0.012], w, h, bg: '#efe5cf', fg: '#a3281f', px: 120 }));
       b.cyl('walnut', { at: [-w / 2 - 0.2, h + 0.02, 0], rot: [0, 0, -Math.PI / 2], r: 0.028, h: w + 0.4, seg: 7 });
       for (let i = 0; i < 9; i++) {
         const x = ((i + 0.5) / 9 - 0.5) * w * 0.86 + Math.sin(i * 7.3) * 0.1;

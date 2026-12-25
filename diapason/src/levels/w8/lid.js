@@ -62,7 +62,8 @@ function things(b) {
   for (const [x, z, ry, h] of IRON)
     b.at({ x, z, ry }, () => {
       const n = Math.round(h / 0.42);
-      for (let i = 0; i < n; i++) b.box('iron', { at: [(i % 2) * 0.06 - 0.03, (i * h) / n, 0], size: [1.9, h / n - 0.02, 1.2], tint: 0x262b2a, bevel: 0.04 });
+      for (let i = 0; i < n; i++)
+        b.box('iron', { at: [(i % 2) * 0.06 - 0.03, (i * h) / n, 0], size: [1.9, h / n - 0.02, 1.2], tint: 0x262b2a, bevel: 0.04 });
       b.cyl('steel', { at: [0, h - 0.02, 0], r: 0.05, h: 0.16, seg: 10 });
     });
   // a brass strip round the edge, worn where people step over it
@@ -80,7 +81,8 @@ function deckchair(b) {
       b.at({ x: s * 0.27, y: 0.03, z: -0.5, rx: 0.86 }, () => b.box('walnut', { size: [0.035, 0.98, 0.05], bevel: 0.008 }));
     }
     b.at({ y: 0.12, z: 0.38, rx: -1.12 }, () => {
-      for (let i = 0; i < 5; i++) b.box('cloth', { at: [-0.22 + i * 0.11, 0, 0], size: [0.108, 1.16, 0.016], tint: i % 2 ? 'cream' : 'coral', bevel: 0.004 });
+      for (let i = 0; i < 5; i++)
+        b.box('cloth', { at: [-0.22 + i * 0.11, 0, 0], size: [0.108, 1.16, 0.016], tint: i % 2 ? 'cream' : 'coral', bevel: 0.004 });
     });
     b.box('felt', { at: [0.02, 0.34, 0.1], size: [0.44, 0.1, 0.34], tint: 0x9db8a6, bevel: 0.04 });
     b.cyl('enamel', { at: [0.62, 0, 0.1], r: 0.055, h: 0.26, tint: 'bottle', seg: 14 });
