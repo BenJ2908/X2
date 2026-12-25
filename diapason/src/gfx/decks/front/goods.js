@@ -42,7 +42,7 @@ export function urn(b, o) {
   const k = o.s || 1;
   prop(b, o, () => {
     const P = [[0.13, 0], [0.13, 0.025], [0.05, 0.06], [0.06, 0.1], [0.16, 0.2], [0.178, 0.33], [0.15, 0.45], [0.12, 0.47], [0.126, 0.485], [0.085, 0.53], [0.025, 0.555], [0.03, 0.58], [0, 0.6]];
-    b.lathe('brass', { profile: P.map(([r, y]) => [r * k, y * k]), seg: lod(b, 16, 11), crease: 0.8, gloss: 0.7 });
+    b.lathe('brass', { profile: P.map(([r, y]) => [r * k, y * k]), seg: lod(b, 14, 9), crease: 0.8, gloss: 0.7 });
     b.tube('brass', { path: [[0, 0.17 * k, 0.14 * k], [0, 0.17 * k, 0.23 * k], [0, 0.13 * k, 0.24 * k]], r: 0.013, radial: 5, bend: 0.02 });
     b.box(mt(b, 'walnut'), { at: [0, 0.185 * k, 0.215 * k], size: [0.06, 0.012, 0.012], bevel: 0.003, skip: 'y-' });
     for (const s of [-1, 1]) b.tube('brass', { path: [[s * 0.16 * k, 0.4 * k, 0], [s * 0.23 * k, 0.41 * k, 0], [s * 0.23 * k, 0.3 * k, 0], [s * 0.17 * k, 0.29 * k, 0]], r: 0.009, radial: 4, bend: 0.03 });
@@ -249,7 +249,7 @@ export function plates(b, o) {
   const n = o.n || 6;
   const r = o.r || 0.11;
   prop(b, o, () => {
-    const s = lod(b, 14, 10);
+    const s = lod(b, 12, 8);
     const P = [];
     for (let i = 0; i < n; i++) P.push([r * 0.6, i * 0.011], [r, i * 0.011 + 0.009]);
     b.lathe('enamel', { tint: o.tint || 'cream', gloss: 0.5, profile: [...P, [r * 0.62, n * 0.011 - 0.003], [0, n * 0.011 - 0.003]], seg: s, crease: 0.3 });
@@ -266,4 +266,3 @@ export function basket(b, o) {
     if (!isModel(b)) b._solidCyl(0, 0, 0, r, h, { noNav: true });
   });
 }
-export { TAU };

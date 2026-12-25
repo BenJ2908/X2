@@ -62,7 +62,7 @@ export default {
   lift_ante: [
     ['cobb', 'Feet.'],
     ['lightowler', 'He means wipe them.'],
-    ['cobb', 'She knows what I mean.'],
+    ['cobb', 'I know what I mean.'],
   ],
 
   // Optional: the player looks at the row of portraits. There is a pale square where one used to hang.
@@ -94,9 +94,7 @@ export default {
   ],
 
   // Helm. Trim the station until the bubble sits in the middle.
-  rounds_helm: [
-    ['helm', "Get that bubble in the middle. Little one first. That's sixty kilometres you're leaning on."],
-  ],
+  rounds_helm: [['helm', "Get that bubble in the middle. Little one first. That's sixty kilometres you're leaning on."]],
   rounds_helm_miss: [
     ['helm', 'That was soup. Somebody, somewhere, has just lost their soup.'],
     ['helm', 'Other way. It always is. I could put it on a sign.'],
@@ -134,7 +132,7 @@ export default {
     ['obuya', 'Thirty-two.', { hold: 0.8 }],
   ],
   rounds_plot_miss: [
-    ['obuya', "It went on without you. They do that."],
+    ['obuya', 'It went on without you. They do that.'],
     ['obuya', "Nearly. Nearly's four hundred kilometres. Again?"],
   ],
   rounds_plot_done: [['obuya', "That's closer than I got. I'm not upset. I'll be upset later, about something else."]],
@@ -385,13 +383,13 @@ export default {
   // Many people will see the bridge first with a visitor's pass. He is delighted to have them.
   tour: [
     ['ambry', "A visitor. How lovely. No, straight across, it's only a carpet."],
-    ['ambry', "Do sit in the big chair. Everybody wants to, and nobody asks."],
+    ['ambry', 'Do sit in the big chair. Everybody wants to, and nobody asks.'],
   ],
   tour_organ: [['ambry', 'Play something. Anything at all. You must forgive the F.']],
   tour_desk: [['tannoy', 'Visitors may turn the key. Visitors always want to.']],
   // Back again between Watches, with the badge on.
   return: [
     ['ambry', 'Back again? I do that. One comes up for a pencil and stays till two in the morning.'],
-    ['helm', 'Bubble\'s in the middle. Look, don\'t lean.'],
+    ['helm', "Bubble's in the middle. Look, don't lean."],
   ],
 };

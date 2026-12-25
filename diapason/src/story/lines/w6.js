@@ -237,7 +237,7 @@ export default {
   out_walk: [
     ['caesura', "Six years I've wondered what was round this corner."],
     ['caesura', "It's another corner."],
-    ['caesura', 'Could you walk on the foam? It isn\'t for them. I can hear your knees.'],
+    ['caesura', "Could you walk on the foam? It isn't for them. I can hear your knees."],
     ['caesura', "They've kept the green. I chose that green."],
     ['caesura', "Do say when you're going to stop. I'm only following the noise."],
   ],
@@ -291,7 +291,7 @@ export default {
     ['fipple', '[nothing at all, very carefully]'],
     ['caesura', 'What is that smell?'],
     ['forty', 'Soup.'],
-    ['caesura', 'So that\'s what it\'s like from the front.', { hold: 1 }],
+    ['caesura', "So that's what it's like from the front.", { hold: 1 }],
   ],
 
   // ---- stand (loyal) ------------------------------------------------------------------------------------------------

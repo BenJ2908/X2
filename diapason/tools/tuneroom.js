@@ -2,9 +2,9 @@
 //   node tools/play.mjs --mod ../../tools/tuneroom.js [--beat lesson|plain|clamped|pipe|clock] [--job strings]
 //   node tools/shot.mjs --mod ../tools/tuneroom.js --out dir --tier low --size 1280x720 --cam still:1
 import { Plan, crate, sign } from '../src/gfx/kit.js';
-import { cableDrum, capstan, pit, rosinBarrel, string, stringGuide, tuningStand } from '../src/gfx/decks/works.js';
+import { cableDrum, capstan, pit, rosinBarrel, string, stringGuide } from '../src/gfx/decks/works.js';
 import { tuningPipe } from '../src/gfx/decks/front/organ.js';
-import { Strobe } from '../src/modes/tuning/strobe.js';
+import { placeStrobe, placeString, stand, stringHole } from '../src/modes/tuning.js';
 
 const H = 18;
 const PIT = [-5, -16, 5, -1];
@@ -35,8 +35,8 @@ const level = {
         string(b, { at: [x, 0, z], r, n, up: H, down: 24, face: 0 });
         stringGuide(b, { at: [x, 0, z], r, span: (5 - Math.abs(x)) * 2, n });
       }
-      string(b, { at: [0, 0, -1.9], r: 0.34, n: 4, up: H, down: 24, face: 0 });
-      tuningStand(b, { at: [0, 0, 0], ry: 0, n: 4 });
+      stringHole(b, { at: [0, 0, -1.9], r: 0.34, up: H });
+      stand(b, { at: [0, 0, 0], ry: 0 });
       capstan(b, { at: [9.2, 0, 4.6], ry: Math.PI, n: 4 });
       cableDrum(b, { at: [-10.6, 0, 6.6], ry: 0.3, label: 'No. 9 SPARE' });
       for (const [x, z, o] of [[-11.4, 1.6, true], [-10.7, 1.0, false]]) rosinBarrel(b, { at: [x, 0, z], open: o, face: 1.2 }); // prettier-ignore
@@ -51,11 +51,26 @@ const level = {
     L.mark('string7', 7.4, 0, -8, Math.PI / 2);
     L.mark('pipe', 1.4, 0, 18.2, -0.6);
   },
-  lab(G, L) {
-    const s = new Strobe(L, { at: [7.4, 0, -8], ry: Math.PI / 2, plate: 'STRING 7', number: 7 });
-    const s2 = new Strobe(L, { at: [0, 0, 0], ry: 0, plate: 'STRING 4', number: 4 });
-    window.s = s;
-    window.s2 = s2;
+  async setup(S, L) {
+    placeString(L, { at: [0, 0, -1.9], r: 0.34, n: 4, up: H });
+    placeStrobe(L, { at: 'string4', string: 4 });
   },
+  beats: [
+    { id: 'lesson', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', lesson: true }) },
+    { id: 'plain', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4' }) },
+    { id: 'quick', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', partials: 1, quick: true }) },
+    { id: 'clamped', at: 'string7', run: (S, L) => tune(S, L, { string: 7, at: 'string7', clamped: [5.5, 9, -8] }) },
+    { id: 'clock', at: 'string4', run: (S, L) => tune(S, L, { string: 4, at: 'string4', clock: 5 }) },
+    { id: 'end', run: (S, L) => S.end({ next: null, slip: false, notes: [['Tuned', L.log?.length || 0]] }) },
+  ],
 };
+/** Run the mode once and write down what it said. */
+async function tune(S, L, o) {
+  const heard = [];
+  await S.wait(0.4);
+  const r = await S.mode('tuning', { ...o, on: (w, i) => heard.push(i?.n ? `${w}${i.n}` : w) });
+  (L.log ||= []).push(r);
+  console.log(`[tune] ${JSON.stringify(o)} -> ${JSON.stringify(r)} | ${heard.join(' ')}`);
+  await S.wait(0.6);
+}
 export default level;

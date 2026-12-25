@@ -28,7 +28,15 @@ const VIEWS = {
   battery: { at: [36, 13.62, -101], forward: [0.94, 0, -0.34], near: 0.08, roof: 'top', roofing: { keep: 0.35, reach: 9, wide: 2.6, n: 40 }, ottava: { dir: skyDir(104, 6), size: 0.4, pole: [0.42, 0.78, 0.46] } },
   swell: { at: [55, -5, 18], forward: [0.72, 0, -0.69], near: 0.1, lead: true, ottava: { dir: skyDir(84, -9), size: 0.34, pole: [0.3, 0.86, 0.42] } },
   flight: { at: [0, 0, 0], station: false, ottava: BELOW, tacet: { size: 0.04 } },
-  title: { at: [0, 0, 0], len: 520, near: 0.3 },
+  title: {
+    outside: false,
+    at: [0, 0, 0],
+    len: 520,
+    near: 0.06,
+    ottava: BELOW,
+    tacet: { size: 0.044 },
+    ride: [[-10, 1.5, 30], [-6.5, 3.4, 6], [-1.5, 4.9, -8], [2.2, 5.5, -26], [3.4, 4.6, -52], [0.5, 2.4, -100], [-4, 0, -170]],
+  },
 };
 
 /** Level-space rotation for a view: takes level directions to S. */
@@ -51,7 +59,7 @@ export function makeBackdrop(G, L, o = {}) {
   const camera = new THREE.PerspectiveCamera(74, 1, V.near || 0.3, 2400);
   const origin = v3(V.at);
   const turn = facing(V, o.yaw || 0);
-  const dome = makeDome(G);
+  const dome = makeDome(G, V.quick);
   const u = cityUniforms(G, dome.sky);
   const fix = (p) => ({ ...p, dir: p?.dir && (p.dir.isVector3 ? p.dir : v3(p.dir)), pole: p?.pole && (p.pole.isVector3 ? p.pole : v3(p.pole)) });
   const ottava = makeOttava(G, dome.sky, fix(V.ottava));
@@ -99,13 +107,14 @@ export function makeBackdrop(G, L, o = {}) {
     ottava,
     tacet,
     sun: SUN.clone().applyQuaternion(turn.clone().invert()),
+    toSky: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn)), // level axes to the sky's
     districts: DISTRICTS,
     strike: looks.strike,
     listen: looks.listen,
     /** Watch One: the tram's way in, 0 far out over the Gap, 1 at the platform. The level stays still; this moves. */
     travel(k) {
-      const p = station.ride.at(k);
-      origin.set(p[0], p[1], p[2]);
+      const p = station?.ride?.at(k); // only 'gap' has a tram line to follow
+      if (p) origin.set(p[0], p[1], p[2]);
     },
     /** Where along travel() each lit hoop goes by, for the rattle. */
     hoops: station?.ride?.hoops || [],

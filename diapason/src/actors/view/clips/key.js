@@ -1,6 +1,6 @@
 // The pitch key in the right hand. Paths are places in view space, since a swing is about where the head of it goes.
 
-const READY = [0.16, -0.165, -0.39, 52, 16, 14]; // HOLDS.key.hip
+const READY = [0.178, -0.186, -0.375, 40, -2, 20]; // HOLDS.key.hip
 
 export const KEY = {
   // down across from the right shoulder

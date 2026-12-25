@@ -5,6 +5,30 @@ import { SHIFTS } from '../words.js';
 import { form, percent, scrip } from './parts.js';
 import { pick } from './controls.js';
 
+/** Watches Seven and Eight go two ways. The game asks once, in the Echo; the roster may be told otherwise. */
+function echo(G) {
+  const d = G.save.data;
+  const road = pick({
+    name: 'How the Echo ended',
+    options: [
+      ['dissent', 'Cell opened'],
+      ['loyal', 'Stroud called'],
+    ],
+    value: d.path || 'dissent',
+    set: (v) => {
+      d.path = v;
+      G.save.write();
+    },
+  });
+  return el('div', { class: 'ro-shift' }, el('b', { text: 'The Echo' }), road);
+}
+
+/** The last Watch is never paid. It says instead how many of its three ways out have been taken. */
+function ended(id, d) {
+  const n = id === 'w8' ? ['strike', 'mute', 'turn'].filter((e) => d.seen?.includes(e)).length : 0;
+  return ['Not signed off', 'Ended one way of three', 'Ended two ways of three', 'Ended every way there is'][n];
+}
+
 export function rosterScreen(M) {
   const { G } = M;
   const d = G.save.data;
@@ -13,7 +37,7 @@ export function rosterScreen(M) {
     const open = i < d.unlocked;
     const { title, sub } = LEVELS[id];
     const slip = d.slips[id];
-    const done = slip ? `Paid ${scrip(slip.total)}${slip.accuracy ? `, aim ${percent(slip.accuracy)}` : ''}` : open ? 'Not signed off' : '';
+    const done = slip ? `Paid ${scrip(slip.total)}${slip.accuracy ? `, aim ${percent(slip.accuracy)}` : ''}` : open ? ended(id, d) : '';
     const r = make(`
       <button type="button" class="ro-row"><i>${i + 1}</i>
         <span><b>${open ? esc(title) : 'Not yet rostered'}</b><small>${esc(open ? sub.split(' · ')[1] : 'Come back when you have done the others.')}</small></span>
@@ -37,7 +61,7 @@ export function rosterScreen(M) {
     { class: 'ro-body' },
     el('p', { class: 'lead', text: 'Repeating a Watch moves your place to it. Anything you had already finished stays finished.' }),
     list,
-    el('div', { class: 'ro-shift' }, el('b', { text: 'Shift' }), shift),
+    el('div', { class: 'ro-picks' }, el('div', { class: 'ro-shift' }, el('b', { text: 'Shift' }), shift), d.unlocked > 6 && echo(G)),
   );
   const page = form({
     form: '19',

@@ -27,9 +27,8 @@ export default {
   pedal_dissent: [
     ['obuya', "They've put the couplers back. All four.", { radio: true }],
     ['forty', 'Since yesterday?'],
-    ['obuya', "Four hundred people with spanners. They did it in a night. They brought sandwiches.", { radio: true }],
-    ['dunnock', "I went and had a look. It's lovely work.", { radio: true, hold: 1 }],
-    ['dunnock', "That's what's the matter with this place.", { radio: true }],
+    ['obuya', 'Four hundred people with spanners. They did it in a night. They brought sandwiches.', { radio: true }],
+    ['dunnock', "I went and had a look. It's lovely work.", { radio: true, hold: 1.5 }],
   ],
 
   pedal_strings_dissent: [
@@ -42,8 +41,7 @@ export default {
   pedal_lung_dissent: [
     ['caesura', 'You should be in a white room, with something breathing in it.', { radio: true }],
     ['forty', 'Yes.'],
-    ['caesura', 'In for four, out for five. I was tired of pumps. I wanted it to sound like somebody asleep.', { radio: true }],
-    ['caesura', 'I thought people would be careful with it.', { radio: true, hold: 1.5 }],
+    ['caesura', 'In for four, out for five. I was tired of pumps. I wanted it to sound like somebody asleep.', { radio: true, hold: 1 }],
     ['caesura', 'Three stops, and the lift to the Choir gets its wind. Walk while it breathes in.', { radio: true }],
     ['caesura', 'When it breathes out, be behind something heavy. It has moved pianos.', { radio: true }],
   ],
@@ -56,7 +54,7 @@ export default {
   ],
 
   // Achterberg, in the canteen, with her hand in a bag of frozen peas.
-  pedal_fight: [
+  pedal_fight_dissent: [
     ['achterberg', "I'm in the canteen with my hand in some peas. What's that noise? Is that drums?", { radio: true }],
     ['achterberg', "Pell says go left. She can't see you. She just thinks people should.", { radio: true }],
     ['achterberg', "When the drum one stops to wind up, that's when you want to be rude to it.", { radio: true }],
@@ -93,13 +91,13 @@ export default {
 
   // The gallery: twelve hundred cream and brass pipes, stepping away in rows. They are already ringing, very faintly.
   choir_dissent: [
-    ['caesura', "There are twelve hundred. I used to sit in the third row and eat my lunch.", { radio: true }],
+    ['caesura', 'There are twelve hundred. I used to sit in the third row and eat my lunch.', { radio: true }],
     ['forty', "It's beautiful."],
     ['caesura', "Yes. I'm afraid that was on purpose.", { radio: true }],
   ],
   choir_loyal: [
     ['ambry', "You're in the Choir. Do look up. Nobody ever does.", { radio: true }],
-    ['ambry', "I had it dusted. It seemed right.", { radio: true }],
+    ['ambry', 'I had it dusted. It seemed right.', { radio: true }],
   ],
 
   // The first warm-up tone begins to roll down the gallery.
@@ -145,9 +143,7 @@ export default {
     ['stroud', 'Sergeant Pruett woke up on Thursday with his cap on.'],
     ['stroud', 'In thirty years nobody has put the cap back on.', { hold: 1.2 }],
   ],
-  stroud_gap: [
-    ['stroud', 'You came back for me on Friday. I have looked for the reason. I do not have one written down.', { hold: 1 }],
-  ],
+  stroud_gap: [['stroud', 'You came back for me on Friday. I have looked for the reason. I do not have one written down.', { hold: 1 }]],
   stroud_back: [
     ['stroud', 'There is a man of mine with a bad back. You told him to go home.'],
     ['stroud', 'He went. He says nobody had ever suggested it.', { hold: 1 }],
@@ -171,14 +167,14 @@ export default {
   ],
 
   // No mercy to anyone, all week. She fights once, properly.
-  stroud_fight: [
+  stroud_hard: [
     ['stroud', 'I have been round the sick bay. I counted my people. You did not stop for one of them.'],
     ['stroud', 'Put everything on the floor, please, and sit in that chair.'],
     ['forty', 'No.'],
     ['stroud', 'Then I would like it noted that I asked.'],
   ],
   // While she fights. Perfectly level.
-  stroud_fight_idle: [
+  stroud_hard_idle: [
     ['stroud', 'You lead with the left. You always have.'],
     ['stroud', 'That was good. You are still under arrest.'],
     ['stroud', 'Do not rush, Cantor. It makes people untidy.'],
@@ -244,7 +240,7 @@ export default {
     ['ambry', "Straight across the carpet. Thank you. You've no idea how that cheers me up."],
     ['ambry', "I sent them down to breakfast. I don't think one should ask people to watch."],
     ['obuya', "I said I wasn't hungry."],
-    ['forty', "There are people there."],
+    ['forty', 'There are people there.'],
     ['ambry', 'Yes.', { hold: 2 }],
     ['ambry', "There's a directory. It came with the post. I learn a page of it before bed."],
     ['ambry', "I'm only at the Ds.", { hold: 2.5 }],
@@ -451,7 +447,7 @@ export default {
     options: [
       { id: 'strike', text: 'Turn the key.' },
       { id: 'mute', text: 'Jam the yoke.' },
-      { id: 'turn', text: 'Turn it round.', needs: 6, locked: 'A slot for punched cards. It wants six. You have {n}.' },
+      { id: 'turn', text: 'Turn it round.', needs: 6, locked: 'A slot for cards. It wants six. You have {n}.' },
     ],
     replies: {
       // Nobody says anything.
@@ -509,7 +505,7 @@ export default {
   // Somebody in the canteen gets tired of waiting and starts on something else. Then everyone does.
   end_mute_six: [
     ['tannoy', "It is six o'clock. One note, please, everybody."],
-    ['ambry', "It will start now, you know. The shouting. It always starts about now.", { hold: 3 }],
+    ['ambry', 'It will start now, you know. The shouting. It always starts about now.', { hold: 3 }],
     ['ambry', "That isn't the note."],
     ['forty', 'No.'],
     ['ambry', 'There must be thirty tunes in that.', { hold: 3 }],
@@ -522,7 +518,7 @@ export default {
   ],
 
   // The Great, ten past six. The whole of the Stringworks is coming down the stairs with its coats on.
-  end_mute_walk: [
+  end_mute_coats: [
     ['cobb', "What's all this?"],
     ['dunnock', "It's a strike. A proper one."],
     ['cobb', 'What do you want?'],
@@ -548,7 +544,7 @@ export default {
   // Everyone aboard has noticed. Count five before the first line.
   end_turn: [
     ['dunnock', "They've gone still. Forty? All twelve of them.", { radio: true }],
-    ['forty', "Is that bad?"],
+    ['forty', 'Is that bad?'],
     ['dunnock', "I couldn't tell you. I've never heard them do it.", { radio: true, hold: 1.5 }],
     ['tannoy', 'Strings?'],
     ['dunnock', 'Still.', { radio: true }],

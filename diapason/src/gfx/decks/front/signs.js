@@ -638,6 +638,71 @@ function paperFront(g, w, h, t) {
   g.globalAlpha = 1;
 }
 
+/** Chalk, by hand, on whatever is there. */
+function chalk(g, w, h, t, o) {
+  g.fillStyle = o.fg || '#f4efe0';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  let s = h * 0.62;
+  g.font = `${s}px ${FONTS.ui}`;
+  const L = wrap(g, t, w * 0.94).length > 1 && t.length > 16 ? halves(t) : [t];
+  s = Math.min((h * 0.8) / L.length, h * 0.6);
+  g.font = `italic 600 ${s}px ${FONTS.ui}`;
+  const m = Math.max(...L.map((l) => g.measureText(l).width));
+  if (m > w * 0.94) s *= (w * 0.94) / m;
+  g.font = `italic 600 ${s}px ${FONTS.ui}`;
+  g.save();
+  g.translate(w / 2, h / 2);
+  g.rotate(-0.025);
+  lines(g, L, 0, (-(L.length - 1) * s * 1.1) / 2, s * 1.1, w * 0.96);
+  g.restore();
+  // drag a dry cloth over it
+  g.globalCompositeOperation = 'destination-out';
+  const r = makeRng(`ch:${t}`);
+  for (let i = 0; i < 260; i++) blob(g, r() * w, r() * h, 0.6 + r() * w * 0.008, 0.4 + r() * 1.1, '#000', 0.3 + r() * 0.5, r());
+  g.globalCompositeOperation = 'source-over';
+}
+const halves = (t) => {
+  const W = t.split(' ');
+  const k = Math.ceil(W.length / 2);
+  return [W.slice(0, k).join(' '), W.slice(k).join(' ')];
+};
+
+/** Painted outlines of the tools that belong on a workbench board, so everybody knows what is missing. */
+function tools(g, w, h) {
+  const k = h / 1.07;
+  g.strokeStyle = g.fillStyle = '#4a2f22';
+  g.lineWidth = 0.012 * k;
+  g.lineJoin = 'round';
+  for (const [x, y, s, kind] of BOARD) {
+    const X = w / 2 + x * k;
+    const Y = h - y * k;
+    g.globalAlpha = kind === 'gone' ? 1 : 0.7;
+    g.beginPath();
+    if (kind === 'gone' || kind === 'fork') {
+      const a = 0.052 * s * k;
+      g.moveTo(X - a, Y - 0.36 * s * k);
+      g.lineTo(X - a, Y - 0.1 * s * k);
+      g.quadraticCurveTo(X, Y - 0.02 * s * k, X + a, Y - 0.1 * s * k);
+      g.lineTo(X + a, Y - 0.36 * s * k);
+      if (kind === 'gone') {
+        g.moveTo(X, Y - 0.05 * s * k);
+        g.lineTo(X, Y + 0.02 * k);
+      }
+    } else g.rect(X - 0.05 * k, Y - (kind === 'driver' ? 0.33 : 0.36) * s * k, 0.1 * k, (kind === 'driver' ? 0.35 : 0.39) * s * k);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = '#a5331f';
+  g.textAlign = 'center';
+  g.font = `600 ${0.05 * k}px ${FONTS.ui}`;
+  const gone = BOARD.find((q) => q[3] === 'gone');
+  if (gone) g.fillText('B FLAT. WHO HAS IT', w / 2 + gone[0] * k, h - 0.62 * k);
+}
+const BOARD = [];
+/** The workbench tells the painter where its hooks are. */
+export const setToolBoard = (list) => BOARD.splice(0, BOARD.length, ...list);
+
 /** Black flaps in a row of cells: the rest state of a departure board. */
 function flaps(g, w, h) {
   g.fillStyle = '#0e0f0e';
@@ -701,4 +766,4 @@ function drawing(g, w, h, t) {
   g.fillText(t, w / 2, h * 0.975, w * 0.9);
 }
 
-Object.assign(SIGN_STYLES, { balcony, portrait, landscape, chart, music, notice, menu, rota, floors, frieze, gilt, shop, flaps, check, drawing, paper: paperFront });
+Object.assign(SIGN_STYLES, { balcony, portrait, landscape, chart, music, notice, menu, rota, floors, frieze, gilt, shop, flaps, check, drawing, chalk, tools, paper: paperFront });

@@ -1,5 +1,5 @@
 // Twelve ordinary people who work on the station. Every job and every Verger is one of them in different clothes, so a crowd is a
-// crowd and not a row of the same man. person(i, { hat }) returns { rig, face, style, paints, manner }.
+// crowd and not a row of the same man. person(i, { hat }) returns { rig, face, style, paints, manner, cut }.
 import { I } from '../body/rig.js';
 import { hump, ease } from './shape.js';
 import { face, sideOf, skinPaints } from './head.js';
@@ -132,7 +132,6 @@ function full(K, F) {
 }
 
 // ---- the twelve -------------------------------------------------------------------------------------------------------
-const DARK = 0x211b18;
 const FOLK = [
   // Bea: square, amused, going grey
   () => ({
@@ -140,6 +139,7 @@ const FOLK = [
     face: { jaw: 1.02, width: 1.03, square: 2.4, fat: 0.45, age: 0.35, brow: { r: 0.85, y: 2.5 }, nose: { tip: -4.3, out: 2.4, w: 2.0, ball: 1.4, bridge: 0.8 }, mouth: { w: 3.0, y: -7.7, smile: 0.4, up: 0.6, low: 0.75 }, chin: { w: 2.2, y: -10.9 }, neck: { r: 5 } },
     style: { ...springy(0.9), brows: { w: 0.5, rise: 0.5, drop: 0.5 }, blush: 0.3 },
     paint: [0x6f4632, 0x5a5552, { iris: 0x2f1c11, brow: 0x2b2320 }],
+    cut: { belly: 0.03, chest: 0.045 },
     manner: { sway: 1.2, stoop: 0.05, fold: true },
   }),
   // Tam: all ears and good intentions
@@ -148,6 +148,7 @@ const FOLK = [
     face: { jaw: 0.88, width: 0.95, square: 2.1, brow: { r: 0.7, out: -0.2, y: 2.6 }, nose: { tip: -4.5, out: 2.9, w: 1.5, ball: 1.2, bridge: 0.6, up: 0.4 }, mouth: { w: 2.9, y: -7.6, smile: 0.45 }, chin: { w: 1.7, h: 1.2, y: -10.7, out: -0.3 }, eye: { r: 1.8, up: 26, low: -26 }, ear: { s: 1.32, out: 1.05 }, neck: { r: 3.8 } },
     style: { ...parted(), brows: { w: 0.45, rise: 0.7, drop: 0.5 }, blush: 1 },
     paint: [0xe9bb9c, 0xb08648, { iris: 0x5d7c92 }],
+    cut: {},
     manner: { bounce: 1.3, sway: 0.9, toes: 0.05, tempo: 1.08 },
   }),
   // Lin: exact fringe, exact opinions
@@ -156,6 +157,7 @@ const FOLK = [
     face: { jaw: 0.94, width: 1.0, square: 2.1, brow: { r: 0.6, out: -0.4, y: 2.8 }, nose: { tip: -4.0, out: 2.0, w: 1.45, ball: 0.95, bridge: 0.45 }, mouth: { w: 2.4, y: -7.4, smile: 0.05 }, chin: { w: 1.8, y: -10.6 }, eye: { r: 1.76, up: 20, low: -24, tilt: 6, x: 3.4 }, ear: { s: 0.95 }, neck: { r: 3.9 } },
     style: { ...bob(), brows: { w: 0.42, in: 1.5, out: 5.4, rise: 0.4, drop: 0.35 }, blush: 0.5 },
     paint: [0xe3b48c, 0x1c1817, { iris: 0x2a1a12 }],
+    cut: { chest: 0.022, waist: 0.95 },
     manner: { bounce: 0.7, sway: 0.7, stoop: 0, tempo: 1.1, fold: true },
   }),
   // Osk: a beard with a man behind it
@@ -164,6 +166,7 @@ const FOLK = [
     face: { jaw: 1.08, width: 1.03, square: 2.6, age: 0.6, brow: { r: 1.15, out: 0.25, y: 2.25, drop: 0.6 }, nose: { tip: -4.8, out: 3.1, w: 1.85, ball: 1.5, bridge: 0.9, hump: 0.2 }, mouth: { w: 2.6, y: -8.1, smile: 0.1 }, eye: { r: 1.6, up: 21, low: -25, tilt: -2 }, ear: { s: 1.15 }, neck: { r: 5.6 } },
     style: { ...crop({ lock: 0.6 }), beard: full, brows: { w: 0.75, thick: 0.75, in: 1.1, out: 5.8, rise: 0.4, drop: 0.7, mat: 'cloth', tint: '@hair' }, blush: 0.7 },
     paint: [0xdba487, 0x6f6660, { iris: 0x5a6f70 }],
+    cut: { belly: 0.06, chest: 0.02, wide: 1.05, deep: 1.05 },
     manner: { sway: 1.5, stoop: 0.12, width: 1.15, elbows: 0.28, fold: true },
   }),
   // Priya: runs the shift whoever's name is on the door
@@ -172,6 +175,7 @@ const FOLK = [
     face: { jaw: 0.95, width: 0.98, square: 2.2, age: 0.15, brow: { r: 0.8, out: 0, y: 2.5 }, nose: { tip: -4.7, out: 3.1, w: 1.45, ball: 1.0, bridge: 0.75, hump: 0.35 }, mouth: { w: 2.7, y: -7.9, smile: 0.2, low: 0.62 }, chin: { w: 1.9, y: -11 }, eye: { r: 1.8, up: 24, low: -26, tilt: 3 }, neck: { r: 4 } },
     style: { ...bun(), brows: { w: 0.52, in: 1.1, out: 5.7, rise: 0.55, drop: 0.55 }, blush: 0.4 },
     paint: [0xa9755a, 0x1d1613, { iris: 0x33200f }],
+    cut: { chest: 0.036, waist: 0.95 },
     manner: { stoop: -0.01, sway: 1, tempo: 1.08, hip: 0.4 },
   }),
   // Juno: built like the thing he guards
@@ -180,6 +184,7 @@ const FOLK = [
     face: { jaw: 1.1, width: 1.02, square: 2.9, brow: { r: 1.1, out: 0.2, y: 2.3, drop: 0.5 }, nose: { tip: -4.5, out: 2.6, w: 2.0, ball: 1.35, bridge: 0.85 }, mouth: { w: 2.9, y: -7.9, smile: 0, up: 0.55, low: 0.72 }, chin: { w: 2.5, h: 1.7, y: -11.4, out: 0.2 }, eye: { r: 1.66, up: 20, low: -24 }, ear: { s: 1.0, out: 0.4 }, neck: { r: 5.8 } },
     style: { ...shaved(), beard: goatee, brows: { w: 0.6, in: 1.1, out: 5.6, rise: 0.2, drop: 0.3 }, blush: 0.2 },
     paint: [0x56372a, 0x191311, { iris: 0x24140c }],
+    cut: { chest: 0.04, wide: 1.05 },
     manner: { sway: 1.1, stoop: 0.03, width: 1.12, elbows: 0.3, tempo: 0.94 },
   }),
   // Mags: retired twice
@@ -188,6 +193,7 @@ const FOLK = [
     face: { jaw: 1.0, width: 1.03, square: 2.0, fat: 0.55, age: 0.65, brow: { r: 0.65, out: -0.3, y: 2.7 }, nose: { tip: -4.3, out: 2.6, w: 1.6, ball: 1.25, bridge: 0.55 }, mouth: { w: 2.6, y: -7.8, smile: 0.35, up: 0.3, low: 0.4 }, chin: { w: 1.8, y: -10.6 }, eye: { r: 1.7, up: 22, low: -22, tilt: -3 }, neck: { r: 4.6 } },
     style: { ...curly({ high: 1.1 }), extras: (K, F) => specs(K, F, { mat: 'enamel', tint: '@specs', r: 2.45 }), brows: { w: 0.3, rise: 0.75, drop: 0.7, in: 1.6, out: 5.3 }, blush: 1 },
     paint: [0xe8bda4, 0xe5e0d4, { iris: 0x62839b, brow: 0xb9b0a2 }],
+    cut: { belly: 0.045, chest: 0.05 },
     manner: { stoop: 0.17, sway: 1.1, tempo: 1.12, stride: 0.86, clasp: true },
   }),
   // Rafe: thinks there is a mirror
@@ -196,6 +202,7 @@ const FOLK = [
     face: { jaw: 0.96, width: 0.97, square: 2.5, hollow: 0.3, brow: { r: 1.0, out: 0.1, y: 2.35 }, nose: { tip: -5.0, out: 3.3, w: 1.45, ball: 0.95, bridge: 0.8, hump: 0.45 }, mouth: { w: 2.6, y: -8.1, smile: 0.3 }, chin: { w: 2.2, h: 1.6, y: -11.4, out: 0.3 }, eye: { r: 1.68, up: 19, low: -26, tilt: 2 }, neck: { r: 4.3 } },
     style: { ...slick(), beard: pencil, brows: { w: 0.55, in: 0.9, out: 5.8, rise: 0.35, drop: 0.55 }, blush: 0.4, stubble: 0.35 },
     paint: [0xcb9168, 0x1b1614, { iris: 0x4b3a1e }],
+    cut: { waist: 0.96 },
     manner: { sway: 1.2, stoop: -0.03, elbows: 0.2, bounce: 0.9, hip: 0.4 },
   }),
   // Kofi: first job
@@ -204,6 +211,7 @@ const FOLK = [
     face: { jaw: 0.93, width: 0.99, square: 2.1, fat: 0.12, brow: { r: 0.75, out: -0.1, y: 2.6 }, nose: { tip: -4.2, out: 2.3, w: 1.9, ball: 1.3, bridge: 0.65 }, mouth: { w: 3.2, y: -7.6, smile: 0.55, up: 0.55, low: 0.7 }, chin: { w: 1.9, y: -10.7 }, eye: { r: 1.82, up: 26, low: -26 }, ear: { s: 1.1, out: 0.75 }, neck: { r: 4.1 } },
     style: { ...springy(2.4), brows: { w: 0.45, rise: 0.75, drop: 0.45 }, blush: 0.3 },
     paint: [0x85573f, 0x1a1412, { iris: 0x32190c }],
+    cut: {},
     manner: { bounce: 1.4, sway: 1.0, tempo: 1.1 },
   }),
   // Inge: has seen worse, in better weather
@@ -212,6 +220,7 @@ const FOLK = [
     face: { jaw: 0.97, width: 0.96, square: 2.5, long: 0.5, brow: { r: 0.85, out: 0.05, y: 2.4 }, nose: { tip: -5.0, out: 2.9, w: 1.35, ball: 0.9, bridge: 0.65 }, mouth: { w: 2.6, y: -7.9, smile: 0.1 }, chin: { w: 2.1, h: 1.6, y: -11.2 }, eye: { r: 1.7, up: 20, low: -26, tilt: 1 }, cheek: { r: 1.95 }, neck: { r: 4.2 } },
     style: { ...crowned(), brows: { w: 0.4, rise: 0.3, drop: 0.45 }, blush: 0.9 },
     paint: [0xecc2a6, 0xd2a75c, { iris: 0x5f8aa0, brow: 0xa9854c }],
+    cut: { chest: 0.032 },
     manner: { sway: 0.9, stoop: 0, tempo: 1.0, fold: true },
   }),
   // Wen: quiet, sideways, usually right
@@ -220,6 +229,7 @@ const FOLK = [
     face: { jaw: 0.94, width: 1.0, square: 2.2, hollow: 0.45, age: 0.5, brow: { r: 0.8, out: -0.1, y: 2.5 }, nose: { tip: -4.5, out: 2.4, w: 1.7, ball: 1.1, bridge: 0.6 }, mouth: { w: 2.7, y: -8.0, smile: 0.12, up: 0.3 }, chin: { w: 1.8, y: -11 }, eye: { r: 1.66, up: 18, low: -23, tilt: 3 }, neck: { r: 4.1 } },
     style: { ...crop({ sweep: 0.9, lock: 0.45 }), beard: null, brows: { w: 0.42, rise: 0.4, drop: 0.65 }, blush: 0.3, stubble: 0.2 },
     paint: [0xdcaa80, 0x6a6866, { iris: 0x2b1b12, brow: 0x3c3734 }],
+    cut: {},
     manner: { stoop: 0.12, sway: 0.7, bounce: 0.7, behind: true },
   }),
   // Dara: cut it herself
@@ -228,6 +238,7 @@ const FOLK = [
     face: { jaw: 0.96, width: 0.96, square: 2.6, brow: { r: 0.85, out: 0, y: 2.4 }, nose: { tip: -4.4, out: 2.6, w: 1.6, ball: 1.05, bridge: 0.65 }, mouth: { w: 2.7, y: -7.7, smile: 0.2, up: 0.5, low: 0.62 }, chin: { w: 2.0, y: -11, out: 0.2 }, eye: { r: 1.76, up: 22, low: -25, tilt: 5 }, cheek: { r: 1.85 }, neck: { r: 4 } },
     style: { ...springy(1.7), extras: (K, F) => hoops(K, F, 1.15), brows: { w: 0.5, in: 1.1, out: 5.7, rise: 0.5, drop: 0.35 }, blush: 0.4 },
     paint: [0xb98062, 0x7d3a22, { iris: 0x4c3518, brow: 0x2f1d16 }],
+    cut: { chest: 0.03, waist: 0.95 },
     manner: { sway: 1.2, bounce: 1.1, hip: 0.4 },
   }),
 ];
@@ -248,6 +259,6 @@ export function person(i, o = {}) {
     style: { beard: undefined, ...(o.hat ? UNDER_HAT(p.style) : p.style), ...o.style },
     paints: { ...skinPaints(skin, hair, more), '@tie': 0x9b3f2c, '@specs': 0x7a2a26 },
     manner: { ...p.manner, ...o.manner },
+    cut: p.cut,
   };
 }
-export { DARK, bald };

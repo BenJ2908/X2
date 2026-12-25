@@ -12,7 +12,10 @@
 //   const f = makeFlock(G, 'moth', 30, { outside: true })   three draw calls for any number of them
 //     f.pose(i, position, quaternion, flap, scale)  f.flash(i, k)  f.hide(i)  f.commit() once per frame
 //
-//   SHIPS[kind] = { length, r, hard, parts, build(modelBuilder, o) }   build() puts the whole thing in one builder
+//   const g = shipGeometry('moth', { fine: false })          one geometry with aPart, for your own shader
+//   const c = makeCockpit(G)                                 the back seat from the inside: see ships/cockpit.js
+//
+//   SHIPS[kind] = { length, r, hard, parts, build(modelBuilder, o) }   build() puts hull and wings in one builder
 import * as THREE from 'three';
 import { clamp, damp, smooth } from '../core/util.js';
 import { ShipBuilder, shipMaterial } from './ships/kit.js';
@@ -23,7 +26,8 @@ import { barge, drogue, tram, tramPaint } from './ships/workboats.js';
 import { BORER, TENDER, bomber, borer, moth, mothWing, mute, petal, quietPaint, tender, tenderJaw } from './ships/quiet.js';
 import { REST, garden, gardenHeart, gardenLid, restGardens, restHull } from './ships/rest.js';
 import { bakeSky, skyEnv } from './backdrop/sky.js';
-export { makeCockpit } from './ships/cockpit.js';
+import { openAir } from './ships/cockpit.js';
+export { makeCockpit, openAir } from './ships/cockpit.js';
 
 const cutterParts = (style) => ({
   body: { fn: (b, o) => cutterBody(b, { ...o, style }) },
@@ -119,7 +123,7 @@ for (const [kind, S] of Object.entries(SHIPS)) {
   S.kind = kind;
   S.build = (b, o = {}) => {
     for (const p of Object.values(S.parts)) {
-      if (p.mat === 'paint' || (p.when && !p.when(o))) continue;
+      if (p.mat || (p.when && !p.when(o))) continue; // paint and glass need materials of their own
       const [x, y, z] = p.at || [0, 0, 0];
       b.at({ x, y, z }, () => p.fn(b, o));
     }
@@ -142,28 +146,10 @@ function shape(key, fn, o) {
   return g;
 }
 
-/**
- * Light for something out in the open: a warm sky all round and one low sun.
- * sun: direction toward the sun in the scene's axes (bd.sun). lit: 1 in sunlight, 0 in the shade of something.
- */
-export function openAir(u, sun, lit = 1, k = 1) {
-  const c = u.uSH.value;
-  const E = [1.75 * lit * k, 1.44 * lit * k, 1.07 * lit * k];
-  c[0].set(0.27 * k + E[0] * 0.25, 0.19 * k + E[1] * 0.25, 0.155 * k + E[2] * 0.25);
-  c[1].set(E[0], E[1], E[2]).multiplyScalar(sun.x * 0.6);
-  c[2].set(E[0], E[1], E[2]).multiplyScalar(sun.y * 0.6);
-  c[3].set(E[0], E[1], E[2]).multiplyScalar(sun.z * 0.6);
-  // the cloud above is a little brighter than the cloud below
-  c[2].x += 0.1 * k;
-  c[2].y += 0.075 * k;
-  c[2].z += 0.055 * k;
-  u.uRim.value.setRGB(0.22 * k, 0.145 * k, 0.1 * k);
-  return u;
-}
 const SUN = new THREE.Vector3(0.44, 0.34, -0.83).normalize();
 /** What the dust shader needs. bd: the backdrop the ship is seen against, so that its haze is the colour of that sky. */
 function makeAir(G, o) {
-  return { uHaze: { value: 0 }, uToSky: o.bd ? { value: o.bd.toSky } : { value: new THREE.Matrix3() }, tSky: { value: bakeSky(G.engine.renderer, G.engine.tier).texture } };
+  return { uHaze: { value: 0 }, uToSky: o.bd ? { value: o.bd.toSky } : { value: new THREE.Matrix3() }, tSky: bakeSky(G.engine.renderer, G.engine.tier).u };
 }
 
 export function makeShip(G, kind, o = {}) {
@@ -407,6 +393,30 @@ function rest({ G, s, o, hullMat, extra, tag }) {
     set();
     return q;
   });
+}
+
+/**
+ * A whole ship as one geometry, for people who bring their own shader: position, normal, uv, color, aMat (rough, metal,
+ * glow, age) and aPart (0 hull, -1 port wing, 1 starboard wing). Wings are in place, as if spread; the hinge is at
+ * SHIPS[kind].parts.wingR.at. Yours to dispose.
+ */
+export function shipGeometry(kind, o = {}) {
+  const S = SHIPS[kind];
+  const b = new ShipBuilder({ fine: !!o.fine });
+  const marks = [];
+  for (const [name, p] of Object.entries(S.parts)) {
+    if (p.mat || (p.when && !p.when({ crew: false, ...o }))) continue;
+    const from = b.bucket().nv;
+    const [x, y, z] = p.at || [0, 0, 0];
+    b.at({ x, y, z }, () => p.fn(b, o));
+    marks.push([from, b.bucket().nv, name === 'wingL' ? -1 : name === 'wingR' ? 1 : 0]);
+  }
+  const g = b.geometry();
+  const part = new Float32Array(g.attributes.position.count);
+  for (const [i, j, v] of marks) part.fill(v, i, j);
+  g.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
+  g.computeBoundingSphere();
+  return g;
 }
 
 /** Many of one kind, cheaply. Wings (if it has any) flap on their own instances. */

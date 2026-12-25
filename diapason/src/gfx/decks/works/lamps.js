@@ -6,17 +6,17 @@ import { pairs, trios, strut } from './common.js';
 import { place } from './ironwork.js';
 
 /** High-bay lamp: enamelled steel shade, white inside, on a long rod. at = mouth of the shade.
- *  o: drop (rod length), r (0.42), tint ('bottle'), color, power (16), range (15), spill (0.3: how much goes up and sideways), group, flicker, light */
+ *  o: drop (rod length), r (0.42), tint ('bottle'), color, power (16), range (15), spill (0.3: how much goes up and sideways), seg (sides of the shade), group, flicker, light */
 export function highbay(b, o) {
   const r = o.r || 0.42;
-  const seg = o.lod ? 10 : b.detail ? 20 : 14;
+  const seg = o.seg || (o.lod ? 10 : b.detail ? 20 : 14);
   const c = o.color || 0xffe2bd;
   const [x, y, z] = o.at;
   b.at([x, y, z], () => {
-    b.lathe('enamel', { tint: o.tint || 'bottle', gloss: 0.8, seg, crease: 0.9, profile: pairs([r, 0, r * 1.03, 0.012, r * 0.98, r * 0.18, r * 0.72, r * 0.5, r * 0.34, r * 0.72, r * 0.26, r * 0.95]) }); // prettier-ignore
-    b.lathe('enamel', { tint: 'white', gloss: 0.6, seg, crease: 0.9, profile: pairs([r * 0.24, r * 0.74, r * 0.68, r * 0.47, r * 0.94, r * 0.16, r * 0.97, 0.004, r, 0]) }); // prettier-ignore
-    b.lathe('brass', { seg: 10, profile: pairs([r * 0.28, r * 0.93, r * 0.28, r * 1.02, r * 0.18, r * 1.2, 0.03, r * 1.3]) });
-    b.glow('sphere', { at: [0, r * 0.02, 0], r: r * 0.36, tint: c, power: o.glow || 6, seg: o.lod ? 8 : 12, rings: 6, group: o.group, flicker: o.flicker });
+    b.lathe('enamel', { tint: o.tint || 'bottle', gloss: 0.8, seg, crease: 0.9, profile: o.seg ? pairs([r, 0, r * 0.98, r * 0.18, r * 0.72, r * 0.5, r * 0.28, r * 0.93]) : pairs([r, 0, r * 1.03, 0.012, r * 0.98, r * 0.18, r * 0.72, r * 0.5, r * 0.34, r * 0.72, r * 0.26, r * 0.95]) }); // prettier-ignore
+    b.lathe('enamel', { tint: 'white', gloss: 0.6, seg, crease: 0.9, profile: o.seg ? pairs([r * 0.24, r * 0.74, r * 0.68, r * 0.47, r, 0]) : pairs([r * 0.24, r * 0.74, r * 0.68, r * 0.47, r * 0.94, r * 0.16, r * 0.97, 0.004, r, 0]) }); // prettier-ignore
+    b.lathe('brass', { seg: o.seg ? 8 : 10, profile: pairs([r * 0.28, r * 0.93, r * 0.28, r * 1.02, r * 0.18, r * 1.2, 0.03, r * 1.3]) });
+    b.glow('sphere', { at: [0, r * 0.02, 0], r: r * 0.36, tint: c, power: o.glow || 6, seg: o.lod || o.seg ? 8 : 12, rings: o.seg ? 4 : 6, group: o.group, flicker: o.flicker });
     if (o.drop) {
       b.cyl('iron', { at: [0, r * 1.28, 0], r: 0.018, h: o.drop - r * 1.28, tint: 'soot', seg: 5, caps: false, vseg: 6 });
       b.lathe('iron', { at: [0, o.drop - 0.06, 0], tint: 'soot', profile: pairs([0.02, 0, 0.09, 0.03, 0.1, 0.06]), seg: 8 });

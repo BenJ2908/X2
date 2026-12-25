@@ -10,7 +10,7 @@ import * as calm from './calm.js';
 export class Soldier extends Enemy {
   initTimers() {
     super.initTimers();
-    this.spot = null; // the hiding place it has reserved
+    this.nest = null; // the hiding place it has reserved
     this.stay = 3; // how many times it will use it
     this.ran = false; // has fallen back once
     this.shoveAt = 0;
@@ -20,19 +20,19 @@ export class Soldier extends Enemy {
   // ---- places --------------------------------------------------------------------------------
   takeSpot(s) {
     this.leaveSpot();
-    this.spot = s;
+    this.nest = s;
     s.c.by = this;
   }
   leaveSpot() {
-    if (this.spot?.c.by === this) this.spot.c.by = null;
-    this.spot = null;
+    if (this.nest?.c.by === this) this.nest.c.by = null;
+    this.nest = null;
   }
   /** Extra cost of standing at c: room from colleagues, but not too far from a partner. */
   crowd(c) {
     let s = 0;
     for (const o of this.mind.men) {
       if (o === this || o.team !== this.team) continue;
-      const q = o.spot || o.pos;
+      const q = o.nest || o.pos;
       const d = Math.hypot(q.x - c.x, q.z - c.z);
       if (d < 3.4) s += (3.4 - d) * 2.4;
       if (o === this.buddy && d > 3 && d < 8) s -= 2;
@@ -74,7 +74,7 @@ export class Soldier extends Enemy {
       else if (gone > (this.wary ? 5 : 3.5)) yield* this.hunt(gone);
       else if (!this.ran && !this.held && this.hp < this.maxHp * 0.42) yield* this.fallBack();
       else if (this.see && this.dist < 2.7 && this.mind.time > this.shoveAt) yield* this.shove();
-      else if (!this.spot || this.spot.bad || this.spot.uses >= this.stay || this.spot.tooClose) yield* this.settle();
+      else if (!this.nest || this.nest.bad || this.nest.uses >= this.stay || this.nest.tooClose) yield* this.settle();
       else yield* this.peek();
     }
   }
@@ -114,7 +114,7 @@ export class Soldier extends Enemy {
     this.stay = Math.round(rnd(1.6, 4.4));
     M.note?.('cover', this);
     yield* this.dash(spot);
-    if (this.spot !== spot) return undefined;
+    if (this.nest !== spot) return undefined;
     this.watch = true;
     this.crouch = 1;
     if (this.distTo(spot) > 1) spot.bad = true;
@@ -159,7 +159,7 @@ export class Soldier extends Enemy {
   /** Down, a breath, up, shoot, down. */
   *peek() {
     const M = this.mind;
-    const s = this.spot;
+    const s = this.nest;
     const b = this.belief;
     this.crouch = 1;
     this.watch = true;
@@ -188,8 +188,8 @@ export class Soldier extends Enemy {
       this.lower();
       M.done(this, rnd(0.7, 1.5));
     }
-    if (s.step && this.spot === s) yield* this.go(s, { gun: true, near: 0.15, sec: 1.1, direct: true });
-    if (this.spot === s) this.crouch = 1;
+    if (s.step && this.nest === s) yield* this.go(s, { gun: true, near: 0.15, sec: 1.1, direct: true });
+    if (this.nest === s) this.crouch = 1;
     return undefined;
   }
   /** Raise, burst, a beat of follow-through. blind: at where the foe was last. */
@@ -213,7 +213,7 @@ export class Soldier extends Enemy {
   /** Somebody has a clear shot at this hiding place. */
   *flanked() {
     const M = this.mind;
-    this.spot.bad = true;
+    this.nest.bad = true;
     M.note?.('flanked', this);
     M.voice.say(this, 'flanked', PRIO.chatter);
     // shoot back if that is allowed right now, otherwise just go
@@ -256,7 +256,7 @@ export class Soldier extends Enemy {
   }
   *reload() {
     const M = this.mind;
-    if (this.spot && !this.spot.bad) this.crouch = 1;
+    if (this.nest && !this.nest.bad) this.crouch = 1;
     else yield* this.settle();
     this.aiming = false;
     if (chance(0.5)) M.voice.say(this, 'reload', PRIO.news);
@@ -298,7 +298,7 @@ export class Soldier extends Enemy {
     }
     yield 0.5;
     this.shoveAt = M.time + rnd(1.8, 3);
-    if (this.spot) this.spot.bad = true;
+    if (this.nest) this.nest.bad = true;
   }
 
   // ---- lost them -----------------------------------------------------------------------------------------------
@@ -313,7 +313,7 @@ export class Soldier extends Enemy {
     const nearer = M.men.some((o) => o !== this && o.team === this.team && o.foe === this.foe && o.hunting && o.distTo(b.pos) < 30);
     if (nearer && gone < 12) {
       // cover the door
-      if (!this.spot || this.spot.bad) yield* this.settle();
+      if (!this.nest || this.nest.bad) yield* this.settle();
       this.watch = true;
       yield until(() => this.see || this.order, rnd(0.8, 1.6));
       return;
@@ -389,10 +389,10 @@ export class Soldier extends Enemy {
     if (!(yield* this.waitTurn(1.5))) return;
     M.voice.say(this, 'cover', PRIO.news);
     this.crouch = 0;
-    if (this.spot?.step) yield* this.go(this.spot.step, { gun: true, near: 0.15, sec: 1, direct: true });
+    if (this.nest?.step) yield* this.go(this.nest.step, { gun: true, near: 0.15, sec: 1, direct: true });
     yield* this.raise();
     yield* this.burst(Math.min(this.mag, 7), this.gun.gap * 1.25, { miss: true });
-    if (this.spot) this.crouch = 1;
+    if (this.nest) this.crouch = 1;
   }
   /** Something round and polite, over the top of whatever you are behind. */
   *toss() {
@@ -436,8 +436,7 @@ export class Soldier extends Enemy {
     this.watch = true;
     if (this.distTo(s) > 0.55) {
       this.crouch = 0;
-      const far = this.distTo(s) > 4;
-      yield* this.go(s, { run: far, gun: !far, near: 0.25, sec: 5, until: () => this.place !== s });
+      yield* this.dash(s, { near: 0.25, sec: 6, until: () => this.place !== s });
       return;
     }
     this.crouch = l.kneels(this) ? 1 : 0;
@@ -448,7 +447,7 @@ export class Soldier extends Enemy {
     try {
       yield* this.raise(l.presentFor / this.mind.skill.windup, true);
       yield until(() => l.fires(this), 3);
-      yield* this.burst(1);
+      yield* this.burst(1, 0, { dmg: this.gun.volley, sure: 1.5 });
       yield 0.3;
     } finally {
       this.lower();

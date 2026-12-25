@@ -75,13 +75,31 @@ export const stopper = {
       ],
       { ...FELT, n: 12, lo: 7, round0: 0.012, round1: 0.004 },
     );
-    turn(b, 'felt', [[0.0125, 0.39], [0.0115, 0.93], [0, 0.931]], { at: [0, 0.062, 0], tint: C.indigoDark, n: 11, lo: 6 });
+    turn(
+      b,
+      'felt',
+      [
+        [0.0125, 0.39],
+        [0.0115, 0.93],
+        [0, 0.931],
+      ],
+      { at: [0, 0.062, 0], tint: C.indigoDark, n: 11, lo: 6 },
+    );
     // corks strung along the barrel like floats on a line
     for (const f of row(0.44, 0.86, b.fine ? 5 : 4)) cork(b, [[0.0115, f - 0.015], [0.0178, f - 0.011], [0.0195, f], [0.0178, f + 0.011], [0.0115, f + 0.015]], 0.062, { n: 11, lo: 7 }); // prettier-ignore
     cork(b, [[0.0118, 0.918], [0.0205, 0.93], [0.0245, 0.965], [0.0205, 1.005], [0.0128, 1.018], [0.0058, 1.018], [0.0055, 1.0], [0, 1.0]], 0.062); // prettier-ignore
     // the eye: a teal lens in a felt hood
     turn(b, 'felt', [[0.0115, -0.03], [0.0165, -0.03], [0.0165, 0.1], [0.021, 0.125], [0.0185, 0.127], [0.0135, 0.105], [0, 0.104]], { at: [0, 0.118, 0], tint: C.indigoDark, n: 13, lo: 8, crease: 0.6 }); // prettier-ignore
-    turn(b, 'glowing', [[0.0142, 0.113], [0.0085, 0.118], [0, 0.12]], { at: [0, 0.118, 0], tint: TEAL, power: 2.2, n: 12, lo: 7, crease: 1.2 });
+    turn(
+      b,
+      'glowing',
+      [
+        [0.0142, 0.113],
+        [0.0085, 0.118],
+        [0, 0.12],
+      ],
+      { at: [0, 0.118, 0], tint: TEAL, power: 2.2, n: 12, lo: 7, crease: 1.2 },
+    );
     for (const z of [0.0, -0.07]) block(b, 'rubber', [0, 0.0975, z], [0.0115, 0.017, 0.013], { tint: C.cork, bevel: 0.002 });
     cord(b, -0.158, 0.062, 0.0208, 0.0262);
     cord(b, 0.076, 0.0625, 0.0192, 0.0284);
@@ -132,7 +150,17 @@ export const muffler = {
     );
     for (const [f, r] of [[0.166, 0.1155], [0.224, 0.1205]]) band(b, -f + 0.003, 0.055, r, r, 0.006, { mat: 'cloth', tint: C.cork, n: 24, lo: 14 }); // prettier-ignore
     // cork face with sound holes round one teal eye
-    turn(b, 'rubber', [[0.1, 0.29], [0.1, 0.3], [0.036, 0.306], [0.036, 0.3]], { at: [0, 0.055, 0], tint: C.cork, gloss: 1.2, n: 22, lo: 14, crease: 0.5 });
+    turn(
+      b,
+      'rubber',
+      [
+        [0.1, 0.29],
+        [0.1, 0.3],
+        [0.036, 0.306],
+        [0.036, 0.3],
+      ],
+      { at: [0, 0.055, 0], tint: C.cork, gloss: 1.2, n: 22, lo: 14, crease: 0.5 },
+    );
     const holes = b.fine ? 12 : 8;
     for (let i = 0; i < holes; i++) {
       const a = (i / holes) * Math.PI * 2;

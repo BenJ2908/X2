@@ -42,6 +42,10 @@ async function room(name) {
     G.setState('play');
     G.hud.show(true);
   }
+  if (G.mode) {
+    G.mode = null;
+    G.events.emit('mode', null);
+  }
   const [x, z, yaw] = ROOMS[name] || ROOMS.hall;
   G.level.reset();
   G.hud.reset();
@@ -64,35 +68,24 @@ function settle(sec = 0.6) {
   G.draw();
 }
 const foe = (kind, x, z) => G.spawnEnemy(kind, { x, y: 0, z, yaw: 0 }, { alert: false, asleep: true });
+/** Run the hands as well, with these buttons held. */
+function hands(sec, ...held) {
+  for (const b of held) G.input.press(b, true, 'ui');
+  for (let t = 0; t < sec; t += 1 / 30) {
+    G.input.update(1 / 30);
+    G.weapons.update(1 / 30);
+    G.hud.update(1 / 30);
+  }
+}
 /** Put a gun in the player's hands with this much in it. */
-function gun(name = 'carbine', mag, spare) {
+function gun(name = 'carbine', mag, spare = 90) {
   const W = G.weapons;
-  if (!W.ammo) {
-    // the stand-in weapons know nothing about rounds
-    const size = { key: 0, carbine: 28, shutter: 7, bell: 5, reed: 5, chorus: 36 }[name];
-    Object.assign(W, { cur: name, visible: true, list: ['key', 'carbine', 'shutter', name].filter((v, i, l) => l.indexOf(v) === i), grenades: 3 });
-    W.def = () => ({ mag: size });
-    W.up = true;
-    W.fake = { [name]: { mag: mag ?? size, spare: spare ?? 90 } };
-    Object.defineProperty(W, 'ammo', { get: () => W.fake, configurable: true });
-    return;
-  }
-  if (W.fake) {
-    W.cur = name;
-    const size = { key: 0, carbine: 28, shutter: 7, bell: 5, reed: 5, chorus: 36 }[name];
-    W.def = () => ({ mag: size });
-    W.fake = { [name]: { mag: mag ?? size, spare: spare ?? 90 } };
-    return;
-  }
-  if (W.has && W.give) {
-    if (!W.has(name)) W.give(name, 200);
-    W.select?.(name);
-    W.holster(false);
-    for (let i = 0; i < 40; i++) W.update(1 / 30);
-    const a = W.ammo?.[name];
-    if (a && mag !== undefined) a.mag = mag;
-    if (a && spare !== undefined) a.spare = spare;
-  }
+  const list = ['carbine', 'shutter', name].filter((n, i, l) => n !== 'key' && l.indexOf(n) === i);
+  for (const b of ['aim', 'fire', 'sprint']) G.input.press(b, false, 'ui');
+  W.restore({ cur: name, list, ammo: {}, grenades: 3, pouch: true, ring: true });
+  if (W.ammo[name]) Object.assign(W.ammo[name], { mag: mag ?? W.def(name).mag, spare });
+  W.holster(false);
+  hands(1.5);
 }
 
 const STATES = {
@@ -227,10 +220,21 @@ const STATES = {
   async 'aim-scope'() {
     await room('hall');
     gun('reed', 3, 12);
-    G.player.aiming = 1;
-    settle(0.5);
-    G.hud.scope.hidden = false;
-    G.draw();
+    hands(1, 'aim');
+    settle(0.4);
+  },
+  async 'mode-turret'() {
+    await room('dark');
+    gun('carbine');
+    G.mode = { name: 'turret', lock: true, update() {}, dispose() {} };
+    G.weapons.holster(true);
+    G.events.emit('mode', 'turret');
+    G.hud.reticle('turret', { spread: 0.02 });
+    G.hud.objective('Keep the tenders off the hull', 'Aim in front of them. {fire} fires, {aim} looks closer.');
+    G.hud.gauge('heat', { label: 'Barrels', value: 0.46 });
+    G.hud.gauge('tine', { label: 'Tine', value: 0.81 });
+    hands(1.2);
+    settle(0.4);
   },
   async 'look-click'() {
     await room('dark');
@@ -292,6 +296,12 @@ Object.assign(STATES, {
   },
   async 'menu-roster'() {
     campaign();
+    await G.title();
+    G.menus.open('roster');
+  },
+  async 'menu-roster-8'() {
+    campaign();
+    Object.assign(G.save.data, { chapter: 8, unlocked: 8, path: 'loyal' });
     await G.title();
     G.menus.open('roster');
   },

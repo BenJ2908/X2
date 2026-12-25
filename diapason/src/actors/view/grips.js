@@ -41,7 +41,7 @@ export const HOLDS = {
     },
   },
   bell: {
-    hip: { p: [0.112, -0.146, -0.38], r: [1, 6, -1] },
+    hip: { p: [0.134, -0.16, -0.37], r: [1, 3.5, -1] }, // that mouth must not hide what it is pointed at
     run: { p: [0.05, -0.2, -0.3], r: [-14, 34, 10] },
     relief: 0.2,
     reach: 0.6,
@@ -80,8 +80,8 @@ export const HOLDS = {
     },
   },
   key: {
-    hip: { p: [0.16, -0.165, -0.39], r: [52, 16, 14] },
-    run: { p: [0.165, -0.19, -0.36], r: [38, 32, 22] },
+    hip: { p: [0.178, -0.186, -0.375], r: [40, -2, 20] }, // clear of the crosshair
+    run: { p: [0.17, -0.2, -0.36], r: [32, 10, 28] },
     relief: 0.4,
     reach: 0,
     right: {

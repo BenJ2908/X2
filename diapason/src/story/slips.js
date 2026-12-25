@@ -34,7 +34,15 @@ export const SLIPS = {
     hazard: 0.75,
     head: 'Boarders assisted to the floor',
     extras: [AIM, NO_COMPLAINTS],
-    deductions: [LAUNDRY, SOUP, ['Tea, by the lid', 0.05], ['Hitting things with the pitch key', 0.6], ['String nine, first of 400 payments', 1.1], BREAKAGES, CARRIED],
+    deductions: [
+      LAUNDRY,
+      SOUP,
+      ['Tea, by the lid', 0.05],
+      ['Hitting things with the pitch key', 0.6],
+      ['String nine, first of 400 payments', 1.1],
+      BREAKAGES,
+      CARRIED,
+    ],
     remark: {
       good: 'Good ears. Broke a string, but it was the right one. Dunnock.',
       fair: 'Did the job and drank the tea. Dunnock.',
@@ -119,7 +127,11 @@ export const SLIPS = {
       ['Found in your coat pocket. No note', 15],
     ],
     // Two soups.
-    deductions: [['Soup, two', 0.5], ['Door, one', 1.2], ['String nine, balance of 400, now due', 'letter follows']],
+    deductions: [
+      ['Soup, two', 0.5],
+      ['Door, one', 1.2],
+      ['String nine, balance of 400, now due', 'letter follows'],
+    ],
     remark: same('Your badge has been stopped. Please hand it in at the badge office, which shuts at five. Stroud.'),
   },
   w6_loyal: {
@@ -226,7 +238,10 @@ export const SLIPS = {
     hazard: 0.1,
     head: 'Pretend boarders',
     extras: [AIM],
-    deductions: [['Padding, wear to', 0.3], ['Mop', 0.1]],
+    deductions: [
+      ['Padding, wear to', 0.3],
+      ['Mop', 0.1],
+    ],
     remark: {
       good: 'You were very good. It was not real. Training.',
       fair: 'You may come again. Training.',

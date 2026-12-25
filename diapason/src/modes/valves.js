@@ -85,6 +85,7 @@ class Valves {
     this.lock = false;
     this.player = false;
     this.hideHands = true;
+    this.plain = true; // no compass over the board
     [this.done, this.finish] = promise();
     this.hard = G.save?.data?.difficulty ?? 1;
     this.t = 0; // since the mode began
@@ -129,8 +130,9 @@ class Valves {
     let f = (Math.atan(Math.max(H / 2 / d, W / 2 / (a * d))) * 360) / Math.PI;
     if (a < 1) f /= 1.25 - a * 0.25; // the engine widens an upright screen by itself
     const mid = (D.y0 + D.y1) / 2 - 0.02;
-    this.eye = c.point(c.mid, mid + 0.03, D.front + d);
-    this.at = c.point(c.mid, mid, D.front);
+    const x = c.mid - (this.o.lesson && a > 1.2 ? 0.15 : 0); // the notice that explains it hangs in the top left corner
+    this.eye = c.point(x, mid + 0.03, D.front + d);
+    this.at = c.point(x, mid, D.front);
     this.lens = f;
     this.dist = d;
     G.engine.camera.updateMatrixWorld();
@@ -308,7 +310,8 @@ class Valves {
     c.main(false);
     c.sound('bell_plate', c.point(c.clock.x, c.clock.y, 0.1), { vol: 0.8, rate: 1.6, range: 24 });
     this.shake = 0.7;
-    this.G.touch?.buzz?.(120);
+    this.G.input.rumble?.(0.7, 0.4, 220);
+    if (this.late === 1) this.G.hud?.hint?.('Out of time, so the main has tripped. It opens again by itself. Nothing you turned is lost.', 5);
   }
   _late(dt) {
     const c = this.chest;
@@ -372,7 +375,7 @@ class Valves {
     this.G.freeze?.(0.05);
     this.chest.rejoice();
     this.shake = 1;
-    this.G.touch?.buzz?.(60);
+    this.G.input.rumble?.(0.6, 0.6, 400);
     // step back to see the pipes on top of it speak
     const up = this.aspect < 1 ? 0.1 : 0.2;
     const eye = this.eye.clone().addScaledVector(this.plane.normal, Math.min(0.2, 0.14 * this.dist));

@@ -31,7 +31,7 @@ export default {
   lock_idle: [
     ['achterberg', "It's the door with the sky in it.", { radio: true }],
     ['achterberg', "I'll wait. I've got a biscuit. I had a biscuit.", { radio: true }],
-    ['achterberg', 'Are you being sick? People are. There\'s a pocket for it.', { radio: true }],
+    ['achterberg', "Are you being sick? People are. There's a pocket for it.", { radio: true }],
   ],
 
   // ---- first --------------------------------------------------------------------------------------------------------
@@ -74,7 +74,7 @@ export default {
   ],
 
   // Thrown, and still alive.
-  pulse_hit: [
+  pulse_thrown: [
     ['achterberg', 'Forty? Say something. Say a note.', { radio: true }],
     ['forty', 'F sharp.'],
     ['achterberg', "That's not even the note it does. Get up.", { radio: true }],
@@ -150,9 +150,9 @@ export default {
   ],
 
   mast_idle: [
+    ['achterberg', "Up. The mast. It's the only up there is.", { radio: true }],
     ['achterberg', "They're the ones shooting at you, if that helps.", { radio: true }],
     ['achterberg', "Hold your breath and squeeze. Not for long. You've only the one lot.", { radio: true }],
-    ['achterberg', "Up. The mast. It's the only up there is.", { radio: true }],
   ],
 
   mast_good: [

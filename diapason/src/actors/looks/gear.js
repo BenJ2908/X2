@@ -45,7 +45,7 @@ function cup(K, s, o) {
   turned(K, 'leather', [[2.4 * s, -1.5 * s], [3.35 * s, -1.2 * s], [3.45 * s, -0.55 * s], [3.0 * s, -0.2 * s]], { tint: o.pad || 0x2a2522, cap: false, rx: 0.86, seg: K.n(12, 8) });
   turned(K, 'brass', [[0.95 * s, 1.8 * s], [0.95 * s, 2.25 * s], [0.6 * s, 2.45 * s]], { seg: K.n(8, 6) });
 }
-/** Ear defenders on the ears. o: { tint, pad, over (cm above the crown the band clears), back } */
+/** Ear defenders on the ears. o: { tint, pad, over (cm above the crown the band clears), back, band: false (cups only) } */
 export function defenders(K, F, o = {}) {
   const e = F.g.ear;
   const x = sideOf(F, e.y, e.z) + 1.2 + (o.out ?? 0);
@@ -53,6 +53,7 @@ export function defenders(K, F, o = {}) {
   const bone = o.bone ?? I.head;
   K.hangOn(bone, () => {
     K.both(() => K.frameAt(facing([x, e.y, e.z], [1, 0.05, -0.12]), () => cup(K, s, o)));
+    if (o.band === false) return;
     const top = F.g.skullY + F.g.skull[1] + (o.over ?? 0.8);
     const pts = [];
     for (let i = 0; i <= 8; i++) {

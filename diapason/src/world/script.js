@@ -99,8 +99,8 @@ export class Script {
     for (const l of lines) await this.say(...l);
   }
   /** Fire and forget; dropped if someone is already talking. */
-  bark(who, text) {
-    this.G.talk.bark(who, text);
+  bark(who, text, o) {
+    this.G.talk.bark(who, text, o);
   }
   /** Player picks an answer. options: [{ id, text }]. Resolves to the id. */
   choose(prompt, options) {
@@ -121,8 +121,8 @@ export class Script {
     this.until(() => {
       if (this.goal !== goal || i >= lines.length) return true;
       if (this.time > t && !this.G.talk.now && !this.G.talk.choice) {
-        const [who, text] = lines[i++];
-        this.bark(who, text);
+        const [who, text, o] = lines[i++];
+        this.bark(who, text, o);
         t = this.time + every * (1 + i * 0.5);
       }
       return false;

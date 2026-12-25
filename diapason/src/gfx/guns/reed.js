@@ -44,7 +44,15 @@ function tube(b) {
   );
   trigger(b, 0.035, { mat: 'steel', tint: C.nickel, blade: C.nickel });
   turn(b, 'walnut', [[0.0165, 0.18], [0.0165, 0.5], [0.0148, 0.52], [0.0142, 0.72], [0.0128, 0.74], [0.0118, 0.93]], { at: [0, Y, 0], tint: C.ebony, n: 14, lo: 7, crease: 0.9 }); // prettier-ignore
-  for (const [f, r, l] of [[0.176, 0.0208, 0.012], [0.494, 0.0186, 0.009], [0.512, 0.0186, 0.006], [0.716, 0.0162, 0.009], [0.734, 0.0162, 0.006], [0.918, 0.0142, 0.012]]) // prettier-ignore
+  for (const [f, r, l] of [
+    [0.176, 0.0208, 0.012],
+    [0.494, 0.0186, 0.009],
+    [0.512, 0.0186, 0.006],
+    [0.716, 0.0162, 0.009],
+    [0.734, 0.0162, 0.006],
+    [0.918, 0.0142, 0.012],
+  ])
+    // prettier-ignore
     band(b, -f, Y, r, r, l, { mat: 'steel', tint: C.nickel, n: 14, lo: 7 });
   // fore-end
   loft(
@@ -62,7 +70,16 @@ function tube(b) {
 
 /** The cane: a staple, a red thread binding and two blades scraped thin. */
 function cane(b) {
-  turn(b, 'steel', [[0.0108, 0.93], [0.0085, 0.945], [0.0068, 0.975]], { at: [0, Y, 0], tint: C.nickel, n: 12, lo: 6 });
+  turn(
+    b,
+    'steel',
+    [
+      [0.0108, 0.93],
+      [0.0085, 0.945],
+      [0.0068, 0.975],
+    ],
+    { at: [0, Y, 0], tint: C.nickel, n: 12, lo: 6 },
+  );
   const thread = [[0.0066, 0.964]];
   const n = b.fine ? 7 : 2;
   for (let i = 0; i < n; i++) thread.push([0.0084, 0.967 + i * (0.05 / n)], [0.0074, 0.967 + (i + 0.6) * (0.05 / n)]);
@@ -99,7 +116,15 @@ function scope(b) {
     ].map(([r, f]) => [r, -f]),
     { at: [0, SCOPE_Y, 0], tint: C.brass, n: 16, lo: 8 },
   );
-  turn(b, 'leather', [[0.0146, -0.008], [0.0146, 0.122]], { at: [0, SCOPE_Y, 0], tint: C.oxblood, n: 14, lo: 7 });
+  turn(
+    b,
+    'leather',
+    [
+      [0.0146, -0.008],
+      [0.0146, 0.122],
+    ],
+    { at: [0, SCOPE_Y, 0], tint: C.oxblood, n: 14, lo: 7 },
+  );
   turn(
     b,
     'brass',
@@ -118,8 +143,27 @@ function scope(b) {
     ],
     { at: [0, SCOPE_Y, 0], tint: C.brass, n: 16, lo: 8 },
   );
-  turn(b, 'glass', [[0.0184, 0.238], [0.011, 0.2435], [0, 0.2455]], { at: [0, SCOPE_Y, 0], tint: 0x9fd0c4, n: 14, lo: 7 });
-  spindle(b, 'glass', [0, SCOPE_Y, 0.06], [0, SCOPE_Y, 0.0625], [[0.0105, 0], [0, 0.4]], { tint: 0x31464a, n: 12, lo: 6 });
+  turn(
+    b,
+    'glass',
+    [
+      [0.0184, 0.238],
+      [0.011, 0.2435],
+      [0, 0.2455],
+    ],
+    { at: [0, SCOPE_Y, 0], tint: 0x9fd0c4, n: 14, lo: 7 },
+  );
+  spindle(
+    b,
+    'glass',
+    [0, SCOPE_Y, 0.06],
+    [0, SCOPE_Y, 0.0625],
+    [
+      [0.0105, 0],
+      [0, 0.4],
+    ],
+    { tint: 0x31464a, n: 12, lo: 6 },
+  );
   // range drum on the left, and two feet
   spindle(b, 'steel', [-0.013, SCOPE_Y, -0.06], [-0.0295, SCOPE_Y, -0.06], [[0.0075, 0], [0.0075, 0.4], [0.0098, 0.45], [0.0098, 0.95], [0, 1]], { tint: C.nickel, n: 12, lo: 6, crease: 0.4 }); // prettier-ignore
   for (const z of [0.004, -0.128]) {
@@ -141,7 +185,18 @@ function keywork(b) {
 const keyCup = (b) => {
   loft(b, 'steel', [[0, 0, 0, 0.0022, 0.0016, 2.4], [0.007, 0.0105, 0, 0.0026, 0.0014, 2.4], [0.0165, 0.0135, 0, 0.003, 0.0013, 2.4]], { tint: C.nickel, n: 6, lo: 5, round0: 0, round1: 0, ref: [0, 0, 1] }); // prettier-ignore
   spindle(b, 'steel', [0.0195, 0.0108, 0], [0.0195, 0.015, 0], [[0.0076, 0], [0.0084, 0.3], [0.0074, 0.9], [0, 1.1]], { tint: C.nickel, n: 11, lo: 6 }); // prettier-ignore
-  spindle(b, 'leather', [0.0195, 0.0092, 0], [0.0195, 0.011, 0], [[0, 0], [0.0068, 0.05], [0.0068, 1]], { tint: C.cream, n: 9, lo: 5 });
+  spindle(
+    b,
+    'leather',
+    [0.0195, 0.0092, 0],
+    [0.0195, 0.011, 0],
+    [
+      [0, 0],
+      [0.0068, 0.05],
+      [0.0068, 1],
+    ],
+    { tint: C.cream, n: 9, lo: 5 },
+  );
 };
 
 /** Comb of five cane tongues in a nickel clip on the left cheek. */
@@ -150,7 +205,13 @@ const TONGUES = row(-0.026, 0.026, 5);
 function comb(b) {
   const shape = soften([[-0.036, -0.012, 0.004], [0.036, -0.012, 0.004], [0.036, 0.017, 0.003], [-0.036, 0.017, 0.003]], 0.003, 2); // prettier-ignore
   plate(b, 'steel', shape, 0.0088, { x: -0.0012, tint: C.nickel, bevel: 0.0012 });
-  plate(b, 'enamel', shape.map(([f, y]) => [f * 0.84, (y - 0.002) * 0.6 + 0.002]), 0.0006, { x: -0.0058, tint: C.oxblood, bevel: 0 });
+  plate(
+    b,
+    'enamel',
+    shape.map(([f, y]) => [f * 0.84, (y - 0.002) * 0.6 + 0.002]),
+    0.0006,
+    { x: -0.0058, tint: C.oxblood, bevel: 0 },
+  );
 }
 const tongue = (b) => {
   loft(
@@ -167,7 +228,19 @@ const tongue = (b) => {
 
 /** Side bolt: a nickel arm with a black ball. Slides back and turns up. */
 const bolt = (b) => {
-  spindle(b, 'steel', [0, 0, 0.012], [0, 0, -0.03], [[0, 0], [0.0062, 0.02], [0.0062, 1], [0, 1]], { tint: C.nickel, n: 10, lo: 6 });
+  spindle(
+    b,
+    'steel',
+    [0, 0, 0.012],
+    [0, 0, -0.03],
+    [
+      [0, 0],
+      [0.0062, 0.02],
+      [0.0062, 1],
+      [0, 1],
+    ],
+    { tint: C.nickel, n: 10, lo: 6 },
+  );
   rod(b, 'steel', [0.004, 0, 0], [0.028, -0.016, 0.004], 0.0036, { tint: C.nickel, n: 8, lo: 5 });
   ball(b, 'enamel', [0.0325, -0.0195, 0.005], 0.0088, { n: 12, lo: 6, tint: C.lacquer, gloss: 0.4 });
 };

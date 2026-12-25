@@ -26,7 +26,8 @@ export class Flash {
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
-        vertexShader: 'varying vec2 vP; void main() { vP = position.xy * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+        vertexShader:
+          'varying vec2 vP; void main() { vP = position.xy * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
         fragmentShader: /* glsl */ `
           varying vec2 vP; uniform float uK, uTurn; uniform vec3 uShape, uColor;
           void main() {

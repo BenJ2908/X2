@@ -115,7 +115,7 @@ const shutter = {
     G.audio?.play?.('shot_shutter');
     P.vel.addScaledVector(W.dir, P.grounded ? -0.7 : -1.6);
     bang(W, def, 'scatter', { flare: 1.25 });
-    W.after(0.13, () => W.cur === 'shutter' && !W.doing && W.act('pump', null, { rate: def.reload }));
+    W.work('shutter', 'pump', 0.13, { rate: def.reload });
   },
   rest() {},
 };
@@ -155,6 +155,7 @@ const bell = {
       kind: 'bell',
       team: 'player',
       by: P,
+      dmg: def.direct,
       push: 4,
       onEnd: (s, hit) => this.burst(W, s, hit, def),
     });
@@ -197,11 +198,20 @@ const bell = {
     const P = G.player;
     const st = G.save.data.stats;
     const go = (at, k) =>
-      G.combat.blast({ at, r: def.radius * (k < 1 ? 0.85 : 1), dmg: def.dmg * k, push: def.push * k, self: 0.4, kind: 'bell', team: 'player', by: P });
+      G.combat.blast({
+        at,
+        r: def.radius * (k < 1 ? 0.85 : 1),
+        dmg: def.dmg * k,
+        push: def.push * k,
+        self: 0.4,
+        kind: 'bell',
+        team: 'player',
+        by: P,
+      });
     const before = W.landed;
-    if (hit?.actor) hit.actor.hurt({ dmg: def.direct, dir: s.vel.clone().normalize(), from: s.from, at: hit, by: P, team: 'player', kind: 'bell', push: 4, part: hit.part }); // prettier-ignore
     go(s.pos, 1);
-    if (W.landed > before) st.hits++;
+    // one casting is one shot, and one hit at the most: striking somebody squarely has been counted already
+    if (!hit?.actor && W.landed > before) st.hits++;
     W.boom(s.pos, def.radius);
     if (def.echo) {
       const at = s.pos.clone();
@@ -262,12 +272,15 @@ const reed = {
     P.noise = Math.max(P.noise, 44);
     bang(W, def, 'reed', { k: 0.4 + 0.6 * power, flare: power });
     if (W.scoped) W.G.fx?.pulse?.(0.5, 0.5, 0.5);
-    W.after(0.2, () => W.cur === 'reed' && !W.doing && W.ammo.reed.mag > 0 && W.act('bolt'));
+    if (W.ammo.reed.mag > 0) W.work('reed', 'bolt', 0.2);
   },
   /** Through the glass the barrel is out of sight below you. */
   beside(W) {
     const P = W.G.player;
-    return P.eye.clone().addScaledVector(W.dir, 1.2).add(_at.set(0, -0.12, 0));
+    return P.eye
+      .clone()
+      .addScaledVector(W.dir, 1.2)
+      .add(_at.set(0, -0.12, 0));
   },
   rest(W) {
     W.charge = 0;

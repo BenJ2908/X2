@@ -71,7 +71,7 @@ export function strikeKey(b, o = {}) {
   b.tube('leather', { path: [[0, 0.0, 0.126], [0.004, -0.02, 0.135], [0.012, -0.095, 0.128]], r: 0.0035, radial: 5, bend: 0.015, tint: 'oxblood' });
   b.box('enamel', { at: [0.012, -0.15, 0.124], size: [0.03, 0.055, 0.005], tint: o.tint || 'oxblood', gloss: 0.6, bevel: 0.002 });
 }
-/** Hinged cover. Origin on the hinge at the back; it lies toward +z when shut. Turn about x by about -1.9 to open. */
+/** Hinged cover. Origin on the hinge; it lies toward +z when shut (the desk turns that to its right). Turn about x by -1.72 to open. */
 export function strikeCover(b, o = {}) {
   const w = 0.24;
   const d = 0.25;
@@ -99,7 +99,8 @@ export function strikeKnob(b, o = {}) {
 
 /**
  * The whole desk. o: at, ry, dais (default true), live (leave lever, keys, cover and knob out), slot (cards already in, 0..6).
- * Returns frames: keys[2], cover, knob, lever, slot, lamps[6], stand. ~9000 triangles with the dais.
+ * Returns frames: keys[2], cover, knob, lever, yoke, door, rack { slots[6], lamps[6] }, slot, lamps[6], stand. ~11000 triangles with
+ * the dais. The parts that move are put on a live desk by placeDesk() in src/modes/strike.js.
  */
 export function strikeDesk(b, o = {}) {
   const F = {};
@@ -130,9 +131,10 @@ export function strikeDesk(b, o = {}) {
         b.cyl('brass', { at: [s * (G.arm - 0.12), G.slab - 0.005, 0], rot: [0, 0, -s * HALF], r: 0.028, h: 0.08, seg: 10 });
       }
       b.at({ y: G.slab, rx: G.tilt }, () => slab(b, o, F));
+      cupboard(b, o, F);
       F.stand = frameOf(b, [0, 0, 1.0]);
       if (!isModel(b)) {
-        b.wall({ at: [0, 0, 0], size: [G.arm * 2 + 0.1, 1.16, 0.5], noNav: true });
+        b.wall({ at: [0, 0, 0], size: [G.arm * 2 + 0.46, 1.16, 0.5], noNav: true });
         b.wall({ at: [0, 1.16, 0], size: [G.arm * 2 + 0.1, G.top - 1.16, 0.14], noNav: true, see: true, shot: false });
       }
     });
@@ -194,6 +196,43 @@ function fork(b, P, hw, hd) {
   b.mesh('brass', { pos, nor, uv, idx, gloss: 0.72 });
 }
 
+const hiOf = (b) => lod(b, 1, 0);
+
+/** Little brass door under the board. Origin on the hinge at its left edge, face toward +z. Turn about y by -1.9 to open. */
+export function strikeDoor(b) {
+  b.box('brass', { at: [0.1625, -0.099, 0], size: [0.325, 0.198, 0.009], bevel: 0.003, gloss: 1.25 });
+  for (const [x, y, w, h] of [[0.1625, 0.078, 0.29, 0.006], [0.1625, -0.084, 0.29, 0.006], [0.0185, -0.084, 0.006, 0.168], [0.3065, -0.084, 0.006, 0.168]])
+    b.box('brass', { at: [x, y, 0.0045], size: [w, h, 0.004], bevel: 0.0015, gloss: 0.9 });
+  for (const y of [-0.075, 0.045]) b.cyl('brass', { at: [0, y, 0.004], r: 0.0062, h: 0.03, seg: 8, bevel: 0.002 });
+  b.cyl('brass', { at: [0.282, 0, 0.0045], rot: [HALF, 0, 0], r: 0.011, h: 0.006, seg: 12, bevel: 0.002 });
+  b.torus('brass', { at: [0.282, -0.016, 0.0125], rot: [HALF, 0, 0], R: 0.0145, r: 0.0026, seg: 16, tubeSeg: 6 });
+  label(b, 'NOT IN USE', { at: [0.13, 0.012, 0.0068], h: 0.03, w: 0.13, bg: '#f3ead6', fg: '#17130f', px: 60 });
+}
+
+/** The cupboard that hangs under the board: a walnut case, six slits for punched cards, and a door over them. */
+function cupboard(b, o, F) {
+  b.at({ x: 0.225, ry: -HALF }, () => b.extrude('walnut', { shape: [[-0.12, 0.6], [0.2, 0.6], [0.2, 0.868], [-0.12, 0.934]], d: 0.45, bevel: 0.006, crease: 0.5 }));
+  b.box('brass', { at: [0, 0.592, 0.04], size: [0.462, 0.012, 0.33], bevel: 0.004, gloss: 0.8 });
+  b.at({ y: 0.734, z: 0.2 }, () => {
+    b.box('walnut', { at: [0, -0.1, 0], size: [0.325, 0.2, 0.004], tint: 'soot', bevel: 0, skip: 'z-' });
+    for (const [x, y, w, h] of [[0, 0.1005, 0.356, 0.014], [0, -0.1145, 0.356, 0.014], [-0.171, -0.1005, 0.014, 0.201], [0.171, -0.1005, 0.014, 0.201]])
+      b.box('brass', { at: [x, y, 0.004], size: [w, h, 0.016], bevel: 0.004, gloss: 0.8 });
+    F.rack = { slots: [], lamps: [], ...frameOf(b, [0, 0, 0.004]) };
+    for (let i = 0; i < 6; i++) {
+      const y = 0.0725 - i * 0.029;
+      b.box('brass', { at: [-0.012, y - 0.0085, 0.002], size: [0.17, 0.017, 0.005], bevel: 0.002, gloss: 0.8 });
+      b.box('iron', { at: [-0.012, y - 0.0026, 0.0045], size: [0.14, 0.0052, 0.003], tint: 'ink', bevel: 0 });
+      label(b, String(i + 1), { at: [-0.123, y, 0.0045], h: 0.018, w: 0.018, bg: '#f3ead6', fg: '#17130f', px: 40 });
+      F.rack.slots.push(frameOf(b, [-0.012, y, 0.006]));
+      F.rack.lamps.push(frameOf(b, [0.107, y, 0.004]));
+    }
+    b.at({ x: -0.1625, z: 0.0165 }, () => {
+      F.door = frameOf(b, [0, 0, 0], { open: -1.9 });
+      if (!o.live) strikeDoor(b);
+    });
+  });
+}
+
 /** The little desk between the tines, in its own tilted frame: y up out of the board, +z toward the operator. */
 function slab(b, o, F) {
   const { w, d } = G;
@@ -216,7 +255,11 @@ function slab(b, o, F) {
   // two locks, further apart than one person can reach
   F.keys = [];
   for (const s of [-1, 1])
-    b.at({ x: s * 0.43, y: 0.004, z: 0.03 }, () => {
+    b.at({ x: s * 0.79, y: 0.004, z: 0.03 }, () => {
+      // each on a ledge of its own, outside the tine
+      b.box('burl', { at: [0, -0.058, 0], size: [0.165, 0.055, 0.27], bevel: 0.01, gloss: 0.7 });
+      b.box('brass', { at: [0, -0.07, 0], size: [0.176, 0.015, 0.281], bevel: 0.005, gloss: 0.8 });
+      b.box('leather', { at: [0, -0.004, 0], size: [0.147, 0.004, 0.252], tint: 'bottle', bevel: 0.002, skip: 'y-' });
       b.lathe('brass', { profile: [[0.066, 0], [0.066, 0.006], [0.058, 0.014], [0.03, 0.016], [0.024, 0.026], [0.014, 0.027], [0.012, 0.018]], seg: 18, crease: 0.7, gloss: 0.8 });
       b.box('iron', { at: [0, 0.0185, 0], size: [0.006, 0.0016, 0.017], tint: 'ink', bevel: 0 });
       label(b, 'HELD', { at: [-0.0, 0.0, 0.105], rot: [-HALF, 0, 0], h: 0.022, w: 0.07, bg: '#c79a45', fg: '#1b1d1c', px: 60 });
@@ -235,11 +278,15 @@ function slab(b, o, F) {
       F.knob = frameOf(b, [0, 0, 0.008], { travel: 0.06 });
       if (!live) b.at({ z: 0.008 }, () => strikeKnob(b));
     });
-    b.at({ y: 0.017, z: -0.105 }, () => {
-      F.cover = frameOf(b);
+    // hinged at the left, so that it stands clear of the lyre when it is open
+    b.at({ x: -0.125, y: 0.017, z: 0.02, ry: HALF }, () => {
+      F.cover = frameOf(b, [0, 0, 0], { open: -1.72 });
       if (!live) strikeCover(b);
     });
   });
+  // Accounts puts one on everything
+  b.box('brass', { at: [0, -0.06, 0.3165], size: [0.4, 0.042, 0.012], bevel: 0.003, gloss: 0.8 });
+  label(b, 'PLEASE LEAVE THIS DESK AS YOU FOUND IT', { at: [0, -0.039, 0.3235], h: 0.03, w: 0.385, bg: '#c79a45', fg: '#1b1d1c', px: 80 });
   label(b, 'DRAW ONCE', { at: [0, 0.003, 0.196], rot: [-HALF, 0, 0], h: 0.03, w: 0.2, bg: '#c79a45', fg: '#1b1d1c', px: 90 });
   // the slot nobody can explain, with six small lamps that have never been lit
   F.lamps = [];
@@ -256,6 +303,19 @@ function slab(b, o, F) {
       else if (!live) b.sphere(mt(b, 'enamel'), { ...s, tint: 0x9aa8a0, gloss: 0.3 });
     }
   });
+  // the yoke: a horseshoe the lyre's foot lands in when it is pulled right down
+  b.at({ y: 0.004, z: -0.182 }, () => {
+    const Y = [];
+    for (let i = 0; i <= 14; i++) {
+      const a = -0.55 + (i / 14) * (Math.PI + 1.1);
+      Y.push([Math.cos(a) * 0.0385, 0.022, Math.sin(a) * 0.0385]);
+    }
+    b.tube('brass', { path: Y, r: 0.009, radial: hiOf(b) ? 9 : 6, bend: 0, caps: true, gloss: 0.8 });
+    b.tube('brass', { path: Y.map(([x, , z]) => [x, 0.006, z]), r: 0.0085, radial: hiOf(b) ? 8 : 5, bend: 0, caps: true, gloss: 0.8 });
+    b.cyl('leather', { at: [0, 0, 0], r: 0.031, h: 0.003, tint: 'oxblood', seg: 14, bevel: 0.001, caps: 'top' });
+    F.yoke = frameOf(b, [0, 0.003, 0], { r: 0.0295 });
+  });
+  label(b, 'NOTHING TO BE\nPLACED IN THE YOKE', { at: [-0.2, 0.004, -0.182], rot: [-HALF, 0, 0], h: 0.046, w: 0.19, bg: '#f3ead6', fg: '#17130f', px: 60 });
   // lever: a quadrant plate at the back of the board, and the lyre
   b.at({ y: 0.006, z: -d / 2 + 0.005 }, () => {
     b.box('brass', { at: [0, -0.02, 0], size: [0.17, 0.03, 0.09], bevel: 0.008, gloss: 0.8 });
@@ -266,7 +326,7 @@ function slab(b, o, F) {
     });
   });
   // somebody's gloves
-  if (!isModel(b)) gloves(b, { at: [-0.23, 0.005, -0.15], ry: 0.5 });
+  if (!isModel(b)) gloves(b, { at: [-0.42, 0.005, -0.02], ry: 0.5 });
 }
 /** A folded pair of white cotton gloves. */
 export function gloves(b, o) {

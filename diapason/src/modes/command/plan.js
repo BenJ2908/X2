@@ -20,9 +20,9 @@ const TX = 0.27; // middle of a tine
 /** Five batteries, in station space (metres from PIVOT, before she turns). dir and half are the arc; reach its length. */
 export const BATTERIES = [
   { n: 1, word: 'One', side: LEFT, x: -TX - 0.115, y: -0.03, dir: 88 * deg, half: 43 * deg, reach: 0.64 },
-  { n: 2, word: 'Two', side: LEFT, x: -TX - 0.115, y: 0.42, dir: 46 * deg, half: 43 * deg, reach: 0.64 },
+  { n: 2, word: 'Two', side: LEFT, x: -TX - 0.115, y: 0.42, dir: 31 * deg, half: 45 * deg, reach: 0.72 },
   { n: 3, word: 'Three', side: 0, x: 0, y: 0.36, dir: 0, half: 38 * deg, reach: 0.84 },
-  { n: 4, word: 'Four', side: RIGHT, x: TX + 0.115, y: 0.42, dir: -46 * deg, half: 43 * deg, reach: 0.64 },
+  { n: 4, word: 'Four', side: RIGHT, x: TX + 0.115, y: 0.42, dir: -31 * deg, half: 45 * deg, reach: 0.72 },
   { n: 5, word: 'Five', side: RIGHT, x: TX + 0.115, y: -0.03, dir: -88 * deg, half: 43 * deg, reach: 0.64 },
 ];
 
@@ -51,16 +51,16 @@ export const EDGE = 0.1;
  */
 export const SHIPS = {
   moths: { n: 4, hp: 2.5, speed: 0.038, word: 'moths' },
-  bombers: { n: 3, hp: 5, speed: 0.029, word: 'bombers' },
+  bombers: { n: 3, hp: 6.2, speed: 0.029, word: 'bombers' },
   tender: { n: 1, hp: 16, speed: 0.024, word: 'tender' },
-  big: { n: 1, hp: 90, speed: 0.0115, word: 'something big' },
+  big: { n: 1, hp: 72, speed: 0.0115, word: 'something big' },
 };
 
 /** Settings by shift: how hard ships are to turn away, how fast they come, and the Yoke's lamps. */
 export const SHIFTS = [
-  { hp: 0.78, speed: 0.88, yoke: 6, sip: 1.35 },
-  { hp: 1, speed: 1, yoke: 4, sip: 1 },
-  { hp: 1.16, speed: 1.08, yoke: 3, sip: 0.85 },
+  { hp: 0.78, speed: 0.88, yoke: 7, sip: 1.35 },
+  { hp: 1, speed: 1, yoke: 5, sip: 1 },
+  { hp: 1.16, speed: 1.08, yoke: 4, sip: 0.85 },
 ];
 
 /**
@@ -99,7 +99,7 @@ export const PHASES = {
       { at: 48, last: true, from: 'ahead', ships: [[0, 'bombers', 50, 'let', 0.08], [2, 'bombers', -50, 'let', -0.08], [4, 'moths', 86, 'b1', -0.08], [5, 'moths', -86, 'b5', 0.08]] },
     ],
     // where it stops, and how long it sits there
-    stand: { y: 0.66, sec: 24 },
+    stand: { y: 0.76, sec: 26 },
   },
 };
 export const ORDER = ['lesson', 'two', 'let'];

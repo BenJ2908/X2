@@ -14,7 +14,8 @@ const state = {
   winding: false, // reloading
   up: false, // hands are visible and ready
   aiming: 0,
-  scope: false,
+  scoped: false, // eye to the telescope
+  idle: false, // a hands-on mode is running (set by the HUD)
   clappers: 0,
   hasClappers: false,
   ring: 1, // 0..1, ready at 1
@@ -30,9 +31,6 @@ const LABELS = {
   chorus: 'Chorus',
 };
 export const gunLabel = (G, name) => G.weapons?.def?.(name)?.label || LABELS[name] || name || '';
-
-/** The pouch is only drawn once there has been something in it. */
-export const emptyPouch = () => (state.hasClappers = false);
 
 /** Refreshed in place: read it, do not keep it. */
 export function readGun(G) {
@@ -53,9 +51,10 @@ export function readGun(G) {
   s.winding = !!(W?.reloading ?? W?.reload > 0);
   s.up = !!W?.visible;
   s.aiming = G.player?.aiming || 0;
-  s.scope = !!d.scope;
+  s.scoped = !!W?.scoped;
   s.clappers = W?.grenades ?? 0;
-  if (s.clappers > 0) s.hasClappers = true;
+  s.hasClappers = !!W?.hasClappers || s.clappers > 0;
+  s.hasRing = W?.hasRing !== false;
   s.ring = clamp(W?.ringReady ?? 1);
   s.list = Array.isArray(W?.list) ? W.list : [];
   return s;

@@ -146,7 +146,18 @@ function drum(b) {
     const [x, z] = spot(i);
     b.at({ x, z }, () => {
       spindle(b, 'brass', [0, h - 0.0008, 0], [0, h + 0.0022, 0], [[0.0195, 0], [0.0195, 1], [0.0162, 1], [0.0158, 0.2]], { tint: C.brass, n: 14, lo: 7, crease: 0.4 }); // prettier-ignore
-      spindle(b, 'iron', [0, h, 0], [0, h + 0.0004, 0], [[0.0162, 0], [0.0162, 1], [0, 1]], { tint: C.void, n: 10, lo: 6 });
+      spindle(
+        b,
+        'iron',
+        [0, h, 0],
+        [0, h + 0.0004, 0],
+        [
+          [0.0162, 0],
+          [0.0162, 1],
+          [0, 1],
+        ],
+        { tint: C.void, n: 10, lo: 6 },
+      );
     });
   }
 }

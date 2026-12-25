@@ -95,10 +95,7 @@ export const DECKS = {
     'Please stay inside the yellow lines. Please stay out of the red ones. The green ones were left over.',
     'A cutter is not a coat hook. Several cutters have been found with coats on.',
   ],
-  w3: [
-    'This announcement is for Battery Six. It has been written down and is on the slate.',
-    'The funicular is resting. It is a long way up.',
-  ],
+  w3: ['This announcement is for Battery Six. It has been written down and is on the slate.', 'The funicular is resting. It is a long way up.'],
   w4: [
     'The hull is open. The hull is always open. That is what is the matter with it.',
     'Anyone taking the airlock for a lift is asked to let go of the handle.',
@@ -109,10 +106,7 @@ export const DECKS = {
   ],
   w6: ['This is the last announcement on this deck. There is no point.'],
   w7: ['The Gap is closed to pleasure traffic. If you are enjoying yourself, please turn round.'],
-  w8: [
-    'All tuners to their strings. All cups to their shelves. Everybody else, thank you.',
-    'The strike is at six. It will be over by six.',
-  ],
+  w8: ['All tuners to their strings. All cups to their shelves. Everybody else, thank you.', 'The strike is at six. It will be over by six.'],
 };
 
 // ---- the departure board --------------------------------------------------------------------------------------------
@@ -206,7 +200,7 @@ export const PAPERS = {
     'TELESCOPES|Are to be handed in at the badge office.',
   ],
   5: [
-    'CUPS|Everybody has lost a cup. Please do not take somebody else\'s. They have lost one too.',
+    "CUPS|Everybody has lost a cup. Please do not take somebody else's. They have lost one too.",
     'A LETTER E|Found on the floor by the tram stop. It has not come off anything.',
     'WELL DONE|To all who clapped.',
   ],
@@ -258,7 +252,7 @@ export const CROSSWORD = {
   3: ['What is left, once you stop (4)', 'REST', 'WIND'],
   4: ['Silent, shaken up (6)', 'LISTEN', ''],
   5: ['A dune, ice, all over the place (8)', 'AUDIENCE', 'DEMOLISH'],
-  6: ['A pause, in the middle of a line (7)', 'CAESURA', 'ELEVEN'],
+  6: ['A pause, in the middle of a line (7)', 'CAESURA', 'TEATIME'],
   7: ['It says nothing, in the music (5)', 'TACET', 'TACET'],
 };
 
@@ -298,6 +292,7 @@ export const PLATES = {
   choir: 'THIS KEY DOES NOT PLAY',
   engines: 'NO ENGINES\nINDOORS',
   echo: 'THE ECHO\nTHERE IS NOT ONE',
+  cell: 'C 11\nVACANT', // her door in the Echo, and the number on the napkin
   held: 'HELD POST\nNOBODY SENT THIS',
   hut: 'MAINTENANCE\nKEEP THE DOOR SHUT. THERE IS NO AIR EITHER SIDE',
   lee: 'LEE\nWAIT HERE',
@@ -308,7 +303,11 @@ export const PLATES = {
 export const DUTY = {
   sim: { title: 'Simulator', line: 'Pretend to be shot at, for money.', small: 'Medals at five, ten and twenty. No previous bruises necessary.' },
   battery: { title: 'Battery Six, again', line: 'Sprake still has a cold.', small: 'Raiders until you are tired of them. Bring cheese.' },
-  strings: { title: 'String round', line: 'Tune as many as you can before the kettle boils.', small: 'Dunnock will be listening. He will say he was not.' },
+  strings: {
+    title: 'String round',
+    line: 'Tune as many as you can before the kettle boils.',
+    small: 'Dunnock will be listening. He will say he was not.',
+  },
   picket: { title: 'Picket', line: 'Fly round the hoops. Come back.', small: 'Hoops ten, raiders five, bollards nothing. The pilot is to be fed.' },
 };
 

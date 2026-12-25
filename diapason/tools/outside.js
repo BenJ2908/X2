@@ -124,6 +124,22 @@ async function page() {
       engine.scene.add(this.gap_.group);
       return { build: Math.round(performance.now() - t), boxes: this.gap_.colliders.length };
     },
+    /** Sit in the back seat. */
+    async cockpit(o = {}) {
+      const { makeCockpit } = await import('../src/gfx/ships.js');
+      const t = performance.now();
+      this.pit?.dispose();
+      const c = (this.pit = makeCockpit(G, o));
+      engine.vmScene.add(c.root);
+      engine.vmVisible = o.off !== true;
+      engine.vmCamera.near = 0.03;
+      engine.vmCamera.far = 12;
+      engine.vmCamera.fov = o.fov || 74;
+      engine.vmCamera.updateProjectionMatrix();
+      let tris = 0;
+      c.root.traverse((m) => (tris += m.geometry ? (m.geometry.index.count / 3) * (m.count || 1) : 0));
+      return { build: Math.round(performance.now() - t), tris };
+    },
     /** Draw the boxes that can hit you. */
     boxes() {
       const g = new THREE.BoxGeometry(2, 2, 2);
@@ -162,6 +178,7 @@ async function page() {
         engine.mats.time.value += dt;
         (this.title_ || this.bd)?.update(dt);
         this.gap_?.update(dt);
+        this.pit?.update(dt);
       }
     },
     look(yaw, pitch, fov = 74, x = 0, y = 1.7, z = 0) {
@@ -178,7 +195,10 @@ async function page() {
       return { ms: Math.round(performance.now() - t), ...info() };
     },
     draw() {
-      if (this.title_) this.title_.draw();
+      if (this.title_) {
+        this.title_.drawn = 0;
+        this.title_.draw();
+      }
       else engine.render();
       finish();
       return info();
@@ -189,11 +209,34 @@ async function page() {
       this.bd = null;
       engine.backdrop = null;
       const t = performance.now();
+      let longest = 0;
+      let frames = 0;
       this.title_ = new TitleScene(G);
+      while (!this.title_.ready) {
+        const a = performance.now();
+        this.title_.update(1 / 60);
+        longest = Math.max(longest, performance.now() - a);
+        frames++;
+        await new Promise((r) => setTimeout(r, 1));
+      }
       this.title_.update(1 / 60);
       this.title_.draw();
       finish();
-      return { start: Math.round(performance.now() - t), ...info() };
+      return { start: Math.round(performance.now() - t), longest: Math.round(longest), frames, ...info() };
+    },
+    /** Let the title finish itself, then run it on by so many seconds. */
+    async titleOn(sec) {
+      const T = this.title_;
+      while (T.steps) {
+        T.update(1 / 60);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      for (let t = 0; t < sec; t += 0.1) {
+        engine.mats.time.value += 0.1;
+        T.update(0.1);
+      }
+      T.drawn = 0;
+      return { t: T.t, tram: T.tram.root.visible, boat: T.boat.root.visible };
     },
     async ships(kinds) {
       const { shipSheet } = await import('../src/gfx/ships/sheet.js');

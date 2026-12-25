@@ -246,8 +246,38 @@ export const arc = (x, y, r, a, c, n, z = 0) =>
     return [x + Math.cos(t) * r, y + Math.sin(t) * r, z];
   });
 
+/** Both. Soft body through elliptical rings [[y, rx, rz, cx, cz], …] from bottom to top: coats, sacks, cushions. o: seg (8), tint, gloss, at */
+export function loft(b, m, rings, o = {}) {
+  const n = o.seg || 8;
+  const pos = [];
+  const nor = [];
+  const uv = [];
+  const idx = [];
+  rings.forEach(([y, rx, rz, cx = 0, cz = 0], i) => {
+    const lo = rings[Math.max(0, i - 1)];
+    const hi = rings[Math.min(rings.length - 1, i + 1)];
+    for (let k = 0; k <= n; k++) {
+      const a = (TAU * k) / n;
+      const [s, c] = [Math.sin(a), Math.cos(a)];
+      pos.push(cx + s * rx, y, cz + c * rz);
+      const lean = ((hi[1] - lo[1]) * s * s + (hi[2] - lo[2]) * c * c) / (hi[0] - lo[0] || 1);
+      const v = norm([s / Math.max(rx, 0.01), 0, c / Math.max(rz, 0.01)]);
+      nor.push(...norm([v[0], -lean, v[2]]));
+      uv.push((k / n) * (rx + rz) * 3, y);
+      if (i && k) {
+        const q = (i - 1) * (n + 1) + k - 1;
+        idx.push(q, q + 1, q + n + 2, q, q + n + 2, q + n + 1);
+      }
+    }
+  });
+  return b.mesh(mat(b, m), { at: o.at, ry: o.ry, tint: o.tint, gloss: o.gloss, pos, nor, uv, idx });
+}
+
 // ---- small hardware ------------------------------------------------------------------------------------------
-/** Both. Domed rivets at these points, all facing n. Six triangles each. */
+/** Both. Small ball for rail posts and finials, twelve triangles and a soft shine. */
+export const ball = (b, m, at, r, o = {}) =>
+  b.lathe(mat(b, m), { at, seg: o.seg || 6, crease: 1.7, tint: o.tint, profile: pairs([0, -r, r * 1.04, 0, 0, r]) });
+/** Both. Domed rivets at these points, all facing n. Six triangles each (o.sides). */
 export function rivets(b, pts, n, o = {}) {
   const r = o.r || 0.024;
   const h = o.h || r * 0.62;

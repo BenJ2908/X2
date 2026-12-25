@@ -4,7 +4,7 @@ import { wrapAngle } from '../core/util.js';
 import { crispCanvas, el, setClass, setText, motion } from './dom.js';
 import { bearings } from './station.js';
 
-const VIEW = 1.02; // radians either side of centre
+const VIEW = 1.02; // radians either side of centre on a tape 21 ems long
 const BONE = '#f3ead6';
 const DIM = '#b8a883';
 const BRASS = '#d9a441';
@@ -26,9 +26,11 @@ export class Compass {
     this.fs = 16;
     G.events.on('alert', (a) => this.alert(a));
   }
-  scale(fs) {
+  /** wide: length of the tape in ems. A shorter one shows less of the horizon at the same scale. */
+  scale(fs, wide = 21) {
     this.fs = fs;
-    this.cv.fit(Math.round(fs * 21), Math.round(fs * 2.1));
+    this.view = (VIEW * wide) / 21;
+    this.cv.fit(Math.round(fs * wide), Math.round(fs * 2.1));
     this.sig = '';
   }
   reset() {
@@ -71,12 +73,12 @@ export class Compass {
     this.sig = sig;
     const { g, w, h } = this.cv;
     const fs = this.fs;
-    const x = (a) => w / 2 - (a / VIEW) * (w / 2); // left of you is left on the strip
+    const x = (a) => w / 2 - (a / this.view) * (w / 2); // left of you is left on the strip
     this.cv.clear();
     g.fillStyle = DIM;
     const step = 7.5 * DEG;
-    const first = Math.ceil((yaw - VIEW) / step);
-    for (let i = first; i * step < yaw + VIEW; i++) {
+    const first = Math.ceil((yaw - this.view) / step);
+    for (let i = first; i * step < yaw + this.view; i++) {
       const big = i % 6 === 0;
       const mid = i % 2 === 0;
       g.fillRect(Math.round(x(i * step - yaw)), h - (big ? 0.56 : mid ? 0.4 : 0.24) * fs, big ? 2 : 1, h);
@@ -87,15 +89,20 @@ export class Compass {
     g.font = `700 ${fs * 0.78}px "Sofia Sans Semi Condensed","Arial Narrow",sans-serif`;
     if ('letterSpacing' in g) g.letterSpacing = `${fs * 0.07}px`;
     for (const n of this.names) {
-      const a = wrapAngle(n.yaw - yaw);
-      if (Math.abs(a) < VIEW + 0.4) g.fillText(n.text, x(a), h - fs * 1.14);
+      const px = x(wrapAngle(n.yaw - yaw));
+      const half = g.measureText(n.text).width / 2;
+      const room = Math.min(px, w - px) - half; // whole names only: they fade in as they clear the end of the tape
+      if (room < fs * 0.2) continue;
+      g.globalAlpha = Math.min(1, room / fs);
+      g.fillText(n.text, px, h - fs * 1.14);
     }
+    g.globalAlpha = 1;
     for (const m of this.marks) this._mark(g, w, h, fs, wrapAngle(m.yaw - yaw), x, m.kind);
   }
   _mark(g, w, h, fs, a, x, kind) {
     const goal = kind === 'goal';
     const r = fs * (goal ? 0.4 : 0.22);
-    const out = Math.abs(a) > VIEW * 0.95;
+    const out = Math.abs(a) > this.view * 0.95;
     const px = out ? (a > 0 ? r * 1.3 : w - r * 1.3) : x(a);
     const y = h - fs * 0.52;
     g.beginPath();

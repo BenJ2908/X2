@@ -4,7 +4,7 @@ import { LEVELS } from '../../levels/index.js';
 import { esc, make, motion, setClass, setText } from '../dom.js';
 import { emblem } from '../icons.js';
 import { rich } from '../keys.js';
-import { TIPS, VISITOR_TIPS } from '../words.js';
+import TIPS, { VISITORS } from '../../story/tips.js';
 import { vignetteSvg } from './vignettes.js';
 import { stubs } from './parts.js';
 
@@ -13,7 +13,8 @@ const idOf = (info) => Object.keys(LEVELS).find((k) => LEVELS[k] === info);
 let told = Math.floor(Math.random() * 100);
 
 function notice(G, id, visiting) {
-  const list = visiting ? VISITOR_TIPS : TIPS.filter((t) => !t.for || t.for.includes(id));
+  const done = G.save.data.chapter;
+  const list = (visiting ? VISITORS : TIPS).filter((t) => (!t.for || t.for.includes(id)) && (t.after || 0) <= done);
   // notices about this very deck come round twice as often
   const near = list.filter((t) => t.for);
   told++;

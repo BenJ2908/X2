@@ -5,6 +5,7 @@ import { Plan } from '../src/gfx/kit.js';
 import { buildBridge } from '../src/gfx/decks/front/bridge.js';
 import '../src/gfx/decks/front/console.js';
 import { grandStair, medallion, mezzanine } from '../src/gfx/decks/front/hall.js';
+import { shopfront } from '../src/gfx/decks/front/shops.js';
 import { banquette, picture } from '../src/gfx/decks/front/decor.js';
 import { polished } from '../src/gfx/decks/front/util.js';
 import { makeBackdrop } from '../src/gfx/backdrop.js';
@@ -94,6 +95,29 @@ ROOMS.great = {
       medallion(b, { at: [0, 0, -32], r: 3 });
       mezzanine(b, { at: [-10, 0, -35], ry: Math.PI / 2, w: 50, gaps: [[22.6, 25]], ends: [true, true] });
       grandStair(b, { at: [-5.66, 0, -3.2], rise: 4.2, landing: 2.4, open: 'left' });
+    });
+  },
+};
+
+/** Every shop in two facing rows, for close looks. ?room=shops */
+ROOMS.shops = {
+  ambient: [0.03, 0.03, 0.032],
+  build(b, L) {
+    const p = new Plan(b, L);
+    p.room('hall', { x: [-8, 8], z: [-42, 0], h: 7, style: 'great', ceil: 'vault', rise: 3, skirt: { w: 4.2, e: 4.2 } });
+    p.build();
+    b.inCell('hall', () => {
+      const west = [['canteen', 10], ['barber'], ['buns'], ['hats']];
+      const east = [['post'], ['umbrellas'], ['boots'], ['tickets'], ['workbench']];
+      for (const [list, s] of [[west, -1], [east, 1]]) {
+        let z = -0.6;
+        for (const [kind, w = 7.7] of list) {
+          shopfront(b, { at: [s * 8, 0, z - w / 2], ry: (-s * Math.PI) / 2, kind, w });
+          z -= w + 0.3;
+        }
+        mezzanine(b, { at: [s * 8, 0, -21], ry: (-s * Math.PI) / 2, w: 41, lamps: false, every: 8.2 });
+      }
+      shopfront(b, { at: [-8, 0, -38.2], ry: Math.PI / 2, kind: 'stores', w: 5, closed: true, chalk: 'GONE TO THE TINES FOR A BIT' });
     });
   },
 };

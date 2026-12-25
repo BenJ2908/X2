@@ -241,4 +241,3 @@ export function tuningCollar(b, o = {}) {
   b.lathe('steel', { profile: [[r, -0.06], [r + 0.006, -0.055], [r + 0.006, 0.055], [r, 0.06]], seg: 18, crease: 0.8 });
   for (const s of [-1, 1]) b.lathe('brass', { at: [s * (r + 0.004), 0, 0], rot: [0, 0, -s * HALF], profile: [[0.008, 0], [0.008, 0.016], [0.015, 0.02], [0.015, 0.03], [0, 0.034]], seg: 8 });
 }
-export { TAU };

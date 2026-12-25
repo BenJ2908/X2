@@ -111,6 +111,10 @@ export class Game {
     this.music.set?.('title');
     this.hud.show(false);
     this.menus.title();
+    // while they read the poster, fetch the place the first button leads to
+    const job = this._job;
+    const at = this.save.data.at?.level;
+    setTimeout(() => job === this._job && this._ahead(LEVELS[at] ? at : 'w1'), 1500);
   }
   /** Start a campaign from the first Watch. */
   newGame(difficulty = 1) {
@@ -154,7 +158,8 @@ export class Game {
         def = (await info.load()).default;
       } catch (e) {
         console.error('Could not fetch the deck', e);
-        if (job === this._job) this.menus.failed?.(info, () => this.goto(id, beat, o));
+        // browsers may remember that a file failed, so the second time round start the page afresh: the save knows where we were
+        if (job === this._job) this.menus.failed?.(info, () => (o.again ? location.reload() : this.goto(id, beat, { ...o, again: true })));
         return;
       }
       if (job !== this._job) return;
@@ -250,11 +255,17 @@ export class Game {
       this.events.emit('script-error', e);
     });
   }
-  /** Fetch the modes in the background once the first place is up, so starting one never waits on the network. */
+  /** Once a place is up, fetch what comes next in the background, so that nothing later waits on the network. */
   _stock() {
+    const n = Math.min(this.save.data.chapter, WATCHES.length - 1);
+    this._ahead(this.level.id === 'hub' ? WATCHES[n] : 'hub');
     if (this.stocked) return;
     this.stocked = true;
     for (const get of Object.values(MODES)) get().catch(() => (this.stocked = false));
+  }
+  /** Fetch the files of a place without going there. */
+  _ahead(id) {
+    LEVELS[id].load().catch(() => {});
   }
   _quit() {
     this.script?.stop();
@@ -324,7 +335,9 @@ export class Game {
     const d = this.save.data;
     const id = this.level?.id;
     const was = d.rank;
-    if (o.rank !== undefined) d.rank = Math.max(d.rank, o.rank);
+    // an ending prints its rank and its pay but keeps neither: Continue goes back to the desk, where nothing is decided yet
+    if (o.rank !== undefined && !o.ending) d.rank = Math.max(d.rank, o.rank);
+    const rank = o.ending ? (o.rank ?? d.rank) : d.rank;
     const n = WATCHES.indexOf(id) + 1;
     if (n > 0) {
       d.chapter = Math.max(d.chapter, n); // Watches finished
@@ -339,7 +352,7 @@ export class Game {
     this.input.release();
     this.hud.show(false);
     let r = 'next';
-    if (o.slip !== false) r = await this.menus.slip({ ...o, level: id, watch: n, tally: this.tally(), rank: d.rank, promoted: d.rank > was });
+    if (o.slip !== false) r = await this.menus.slip({ ...o, level: id, watch: n, tally: this.tally(), rank, promoted: rank > was });
     this.save.write();
     if (r === 'title' || o.next === 'title') return this.title();
     return this.goto(o.next || 'hub', o.beat || null);

@@ -329,7 +329,15 @@ function sights(b) {
     { tint: C.brass, n: 8, lo: 6, sub: 1 },
   );
   rod(b, 'brass', [0, 0.112, 0.012], [0, SIGHT_Y - 0.0105, 0.012], 0.0028, { tint: C.brass, n: 7, lo: 5 });
-  b.torus('brass', { at: [0, SIGHT_Y, 0.012], rot: [Math.PI / 2, 0, 0], R: 0.0105, r: 0.0017, seg: seg(b, 18, 9), tubeSeg: seg(b, 5, 3), tint: C.brass });
+  b.torus('brass', {
+    at: [0, SIGHT_Y, 0.012],
+    rot: [Math.PI / 2, 0, 0],
+    R: 0.0105,
+    r: 0.0017,
+    seg: seg(b, 18, 9),
+    tubeSeg: seg(b, 5, 3),
+    tint: C.brass,
+  });
   // front: a fork whose tines stand either side of what you are pointing at
   const z = -0.482;
   rod(b, 'steel', [0, 0.092, z], [0, SIGHT_Y - 0.016, z], 0.0024, { tint: C.nickel, n: 7, lo: 5 });

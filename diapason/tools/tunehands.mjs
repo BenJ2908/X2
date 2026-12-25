@@ -1,0 +1,159 @@
+// The tuning mode, looked at and touched. Uses tools/tuneroom.js.
+//   node tools/tunehands.mjs hands [mouse|touch|keys|pad|stick ...]   tunes a string through the browser's own events
+//   node tools/tunehands.mjs look --size 1280x720 --out f.png [--tier low] [--only string,clamped,pipe,round]   chosen moments
+//   node tools/tunehands.mjs leave      restarts half way through every kind and counts what is left behind
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const a = process.argv.slice(2);
+const get = (k, d) => (a.includes('--' + k) ? a[a.indexOf('--' + k) + 1] : d);
+const what = a[0] || 'hands';
+const s = await serve();
+const b = await chromium.launch();
+let bad = 0;
+
+async function open({ size = '960x540', touch = false, tier = 'low', pad = false } = {}) {
+  const [width, height] = size.split('x').map(Number);
+  const c = await b.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => (bad++, console.log('PAGE ERROR', (e.stack || e.message).slice(0, 600))));
+  p.on('console', (m) => m.type() === 'error' && (bad++, console.log('ERROR', m.text().slice(0, 600))));
+  await p.addInitScript(
+    ([q, on]) => {
+      localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: q } }));
+      const pad = { connected: on, mapping: 'standard', id: 'pretend', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      window.pad = pad;
+      navigator.getGamepads = () => (pad.connected ? [pad] : []);
+    },
+    [tier, pad],
+  );
+  await p.goto(`http://127.0.0.1:${s.port}/index.html`);
+  await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });
+  await p.evaluate(async () => {
+    const G = window.diapason;
+    G.manual = true;
+    G.engine.adaptive = false;
+    const { LEVELS } = await import('/src/levels/index.js');
+    const { Bot } = await import('/tools/bot.js');
+    LEVELS.dev = { title: 'dev', sub: 'dev', load: () => import('/tools/tuneroom.js') };
+    window.bot = new Bot(G);
+    window.step = (sec, auto, until) => {
+      const f = until && new Function('G', 'T', `return ${until}`);
+      return G.sim(sec, 1 / 30, (dt) => {
+        if (auto) window.bot.step(dt);
+        return f && f(G, G.mode?.tune);
+      });
+    };
+    window.at = async (beat) => {
+      await G.goto('dev', beat);
+      await window.step(3, false, 'T');
+    };
+  });
+  return p;
+}
+
+// ---- hands ----------------------------------------------------------------------------------------------------------
+/** Tune one string by hand: read how far out it is, as an eye would from the disc, and move accordingly. */
+async function byHand(kind) {
+  const p = await open({ touch: kind === 'touch', size: kind === 'touch' ? '844x390' : '960x540', pad: kind === 'pad' || kind === 'stick' });
+  const cdp = await p.context().newCDPSession(p);
+  await p.evaluate('at("plain")');
+  await p.evaluate('diapason.input.lockRefused = true; diapason.menus.close?.()');
+  const step = (t) => p.evaluate((x) => window.step(x), t);
+  const see = () => p.evaluate(() => { const T = window.diapason.mode?.tune; return T && { c: T.peg.goal, gain: T.s.gain, state: T.state, held: T.held, tol: T.tol }; }); // prettier-ignore
+  let x = 480;
+  let y = 200;
+  let down = false;
+  let t = 0;
+  let best = 0;
+  for (; t < 60; ) {
+    const T = await see();
+    if (!T) break;
+    best = Math.max(best, T.held);
+    const n = T.state === 'work' ? -T.c / T.gain : 0;
+    const go = Math.abs(n) < 1 ? 0 : n;
+    if (kind === 'mouse') {
+      const dx = Math.max(-60, Math.min(60, go * 15));
+      if (x + dx > 900 || x + dx < 60) (x = 480), await p.mouse.move(x, y), await p.evaluate('diapason.input._lx = 0');
+      if (dx) await p.mouse.move((x += dx), y);
+    } else if (kind === 'touch') {
+      const dx = Math.max(-26, Math.min(26, go * 8));
+      const send = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q });
+      if (down && (!dx || x + dx > 800 || x + dx < 40)) await send('touchEnd', []), (down = false);
+      if (dx && !down) (x = dx > 0 ? 300 : 560), await send('touchStart', [{ x, y }]), (down = true);
+      if (dx) await send('touchMove', [{ x: (x += dx), y }]);
+    } else if (kind === 'keys') {
+      const k = go > 0 ? 'KeyD' : 'ArrowLeft';
+      if (go) {
+        await p.keyboard.down(k);
+        await step(Math.abs(go) > 5 ? 0.6 : 0.07);
+        await p.keyboard.up(k);
+      }
+    } else if (kind === 'pad') {
+      const i = go > 0 ? 15 : 14;
+      if (go) {
+        await p.evaluate((q) => ((window.pad.buttons[q].pressed = true), (window.pad.buttons[q].value = 1)), i);
+        await step(0.05);
+        await p.evaluate((q) => ((window.pad.buttons[q].pressed = false), (window.pad.buttons[q].value = 0)), i);
+      }
+    } else await p.evaluate((q) => (window.pad.axes[0] = q), go ? Math.sign(go) * Math.min(1, 0.3 + Math.abs(go) * 0.1) : 0);
+    await step(0.1);
+    t += 0.1;
+  }
+  const r = await p.evaluate(() => window.diapason.level.log?.[0]);
+  const left = await p.evaluate(() => ({ mode: !!window.diapason.mode, layout: window.diapason.touch.name, active: window.diapason.player.active }));
+  const ok = r && !r.helped && !left.mode && left.active && left.layout === 'walk';
+  if (!ok) bad++;
+  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(r), JSON.stringify(left), 'device', await p.evaluate('diapason.input.device'), 'held', best.toFixed(2));
+  await p.context().close();
+}
+
+// ---- look -----------------------------------------------------------------------------------------------------------
+/** [beat, [[label, how long at most, stop when]]] */
+const MOMENTS = {
+  string: ['lesson', [['flat', 9, "T?.state==='work' && T.sec>.7"], ['nearly', 9, 'T?.held>.55'], ['fine', 9, "T?.stage===1 && T.state==='work' && T.sec>0"], ['fine held', 14, 'T?.stage===1 && T.held>.6'], ['true', 9, "T?.state==='sing' && T.st>.3"], ['up', 9, "T?.state==='sing' && T.st>1.35"], ['answer', 9, "T?.state==='sing' && T.st>2.6"], ['after', 9, '!T']]], // prettier-ignore
+  clamped: ['clamped', [['turning', 9, "T?.state==='work' && T.sec>1"], ['fights', 20, 'T?.shudder>.5'], ['slipped', 9, 'T?.dip>.8'], ['looks up', 30, "T?.state==='dead' && T.st>1.5"], ['stopped', 9, "T?.state==='dead' && T.st>2.8"], ['after', 9, '!T']]], // prettier-ignore
+  pipe: ['pipe', [['flat', 9, "T?.state==='work' && T.sec>.9"], ['held', 20, 'T?.held>.6'], ['true', 20, "T?.state==='sing' && T.st>.8"], ['after', 9, '!T']]], // prettier-ignore
+};
+async function look() {
+  const size = get('size', '1280x720');
+  const p = await open({ size, tier: get('tier', 'low') });
+  const cells = [];
+  for (const k of get('only', Object.keys(MOMENTS).join(',')).split(',')) {
+    const [beat, list] = MOMENTS[k];
+    await p.evaluate((q) => window.at(q), beat);
+    for (const [label, sec, until] of list) {
+      await p.evaluate(([x, u]) => window.step(x, true, u), [sec, until]);
+      await p.evaluate('diapason.draw()');
+      await p.waitForFunction("!document.querySelector('.load')", null, { timeout: 5000 }).catch(() => {});
+      cells.push([`${k}: ${label}`, (await p.screenshot({ type: 'jpeg', quality: 88 })).toString('base64')]);
+    }
+  }
+  const [w, h] = size.split('x').map(Number);
+  const n = Number(get('cols', w > h ? 4 : 8));
+  const cw = Math.round(1960 / n);
+  const q = await b.newPage({ viewport: { width: 1960, height: 300 } });
+  await q.setContent(`<body style="margin:0;background:#17130f;color:#f3ead6;font:13px sans-serif;display:grid;grid-template-columns:repeat(${n},${cw}px)">${cells.map(([l, d]) => `<div><img src="data:image/jpeg;base64,${d}" width="${cw - 6}" height="${Math.round(((cw - 6) * h) / w)}"><br>${l}</div>`).join('')}</body>`); // prettier-ignore
+  await q.waitForTimeout(200);
+  await q.screenshot({ path: get('out', '/tmp/tune.png'), fullPage: true });
+  console.log('SHEET', get('out', '/tmp/tune.png'), cells.length);
+}
+
+try {
+  if (what === 'try') {
+    // node tools/tunehands.mjs try beat "until" "expression"
+    const p = await open({ size: get('size', '960x540') });
+    await p.evaluate((q) => window.at(q), a[1]);
+    await p.evaluate((u) => window.step(60, true, u), a[2]);
+    console.log(JSON.stringify(await p.evaluate((x) => new Function('G', 'T', `return ${x}`)(window.diapason, window.diapason.mode?.tune), a[3])));
+  } else if (what === 'look') await look();
+  else if (what === 'hands') for (const k of a.slice(1).length ? a.slice(1) : ['mouse', 'touch', 'keys', 'pad', 'stick']) await byHand(k);
+} catch (e) {
+  bad++;
+  console.log('STOPPED', String(e.message).slice(0, 300));
+}
+await b.close();
+s.close();
+process.exit(bad ? 1 : 0);

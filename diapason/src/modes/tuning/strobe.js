@@ -5,12 +5,12 @@
 //   s.lit[i], s.still[i], s.lamp   brightness of each ring, amber (0) to ivory (1), and the lamp behind all of them
 //   s.shut[i]    how far shutter 0 (outer pair of rings) and 1 (inner pair) have closed, 0..1
 //   s.flat, s.sharp   the two milk-glass globes, 0..1
-//   s.angle      turn of the key, in radians, clockwise
 //   s.face(p)    swivel to look at a point in the world
+//   s.peg        what the key goes on (see grip.js)
 import * as THREE from 'three';
 import { gunMaterial } from '../../gfx/guns/rig.js';
 import { clamp, damp, TAU } from '../../core/util.js';
-import { EYE, KEY, LEAVES, PARK, PEG, R, bridge, column, drum, fork, globe, key, leaf, part } from './shapes.js';
+import { EYE, LEAVES, PARK, PEG, R, bridge, column, drum, fork, globe, leaf, part } from './shapes.js';
 import { SLOTS, discMaterial, plate, printed, printFace } from './face.js';
 
 const SWEEP = TAU - PARK;
@@ -31,7 +31,7 @@ void main() {
 }`;
 
 export class Strobe {
-  /** o: { at, ry, plate, number, side (where the drum stands off the middle, 0.2), step (0.13), scale, column (true) } */
+  /** o: { at, ry, plate, number, x, z (where the drum stands from the mark: 0.2, -0.42), y, step (0.13), scale, column (true) } */
   constructor(L, o) {
     this.L = L;
     this.G = L.G;
@@ -45,17 +45,13 @@ export class Strobe {
     this.shown = [-1, -1];
     this.lamp = 1;
     this.flat = this.sharp = 0;
-    this.angle = 0;
-    this.slide = 1; // the key: 0 on the peg, 1 not there
     this.tick = 1 / 60; // how long a frame lasts here, smoothed
     this.geo = [];
 
     this.u = mats.actorUniforms();
-    this.keyU = { ...this.u, uGlow: { value: 0 } };
     this.room = new THREE.Color(0.5, 0.5, 0.5);
     this.mat = gunMaterial(mats, this.u);
-    this.keyMat = gunMaterial(mats, this.keyU);
-    this.mats = [this.mat, this.keyMat];
+    this.mats = [this.mat];
 
     this.root = new THREE.Group();
     this.root.position.fromArray(o.at);
@@ -65,7 +61,8 @@ export class Strobe {
     L.scene.add(this.root);
     this.root.updateMatrixWorld(true);
     this.relight(true);
-    this.face(this.point(-0.45, EYE + 0.2, 1));
+    this.face(this.point(this.x - 0.42, EYE + 0.24, this.z + 1.15));
+    this.idle();
     this.update(0);
   }
   _mesh(geometry, material, parent) {
@@ -76,14 +73,15 @@ export class Strobe {
   _build(mats) {
     const { o, root, mat } = this;
     const s = o.scale || 1;
-    const x = o.side ?? 0.2;
-    const step = o.step ?? 0.13;
+    const x = (this.x = o.x ?? 0.2);
+    const z = (this.z = o.z ?? -0.42);
+    const step = Math.round((o.step ?? 0.13) * 100) / 100;
     // swivels on the column
     this.swing = new THREE.Group();
-    this.swing.position.set(x, o.y ?? EYE, -0.1);
+    this.swing.position.set(x, o.y ?? EYE, z);
     this.swing.scale.setScalar(s);
     root.add(this.swing);
-    if (o.column !== false) this._mesh(part(`column ${step}`, (b) => column(b, step), 0.014), mat, root).position.set(x, 0, -0.134);
+    if (o.column !== false) this._mesh(part(`column ${step}`, (b) => column(b, step), 0.014), mat, root).position.set(x, 0, z - 0.034);
     this._mesh(part('fork', fork, 0.01), mat, this.swing);
     // tips back on the trunnions
     this.tip = new THREE.Group();
@@ -133,15 +131,10 @@ export class Strobe {
       this._mesh(part('globe', globe, 0), m, this.swing).position.set(sd * R.fork, 0.2355, -0.034);
       return u.uGlow;
     });
-    // the peg and what goes on it
     this.peg = new THREE.Group();
     this.peg.position.set(0, PEG.y, 0.028);
     this.peg.rotation.x = -PEG.pitch;
     this.swing.add(this.peg);
-    this.arbor = new THREE.Group();
-    this.peg.add(this.arbor);
-    this.key = this._mesh(part('key', key, 0.005), this.keyMat, this.arbor);
-    this.key.position.z = 0.012;
   }
 
   /** A point in the stand's own frame, in the world. */
@@ -154,6 +147,15 @@ export class Strobe {
     this.swing.rotation.y = Math.atan2(v.x, v.z);
     this.tip.rotation.x = -Math.atan2(v.y, Math.hypot(v.x, v.z));
     this.root.updateMatrixWorld(true);
+  }
+  /** Nobody at it: the lamp turned down, everything still. */
+  idle() {
+    this.speed.fill(0);
+    this.lit.fill(1);
+    this.still.fill(0);
+    this.shut.fill(0);
+    this.lamp = 0.4;
+    this.flat = this.sharp = 0;
   }
   /** Middle of the drum, in the world. */
   get center() {
@@ -190,7 +192,6 @@ export class Strobe {
     d.uLamp.value = this.lamp;
     this.globes[0].value = 0.08 + this.flat * 2.4;
     this.globes[1].value = 0.08 + this.sharp * 2.4;
-    this.arbor.rotation.z = -this.angle;
     for (const i of [0, 1]) if (this.shut[i] !== this.shown[i]) this._leaves(i);
   }
   /** Fan the leaves out from under the bridge, clockwise. */
@@ -216,10 +217,13 @@ export class Strobe {
 
   dispose() {
     this.root.removeFromParent();
+    const all = this.L.strobes;
+    const i = all?.indexOf(this) ?? -1;
+    if (i >= 0) all.splice(i, 1);
     for (const m of this.mats) m.dispose();
     for (const g of this.geo) g.dispose();
     for (const l of this.leaves) l.dispose();
     this.art.dispose();
   }
 }
-export { EYE, KEY, PEG, R };
+export { EYE, PEG, R };

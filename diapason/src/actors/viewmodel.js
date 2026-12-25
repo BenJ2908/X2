@@ -103,7 +103,18 @@ export class ViewModel {
     r.list = [];
     for (const [name, bone] of Object.entries(r.parts)) {
       const h = bone.parent;
-      const n = { name, bone, pos: h.position, q: h.quaternion, parent: GUNS[kind].parts[name].parent, cp: V(), cq: Q(), wp: V(), wq: Q(), moved: false };
+      const n = {
+        name,
+        bone,
+        pos: h.position,
+        q: h.quaternion,
+        parent: GUNS[kind].parts[name].parent,
+        cp: V(),
+        cq: Q(),
+        wp: V(),
+        wq: Q(),
+        moved: false,
+      };
       r.rest[name] = n;
       r.list.push(n);
     }

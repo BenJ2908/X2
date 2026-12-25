@@ -202,7 +202,13 @@ function finger(S, f, root, tint) {
       const crease = joint && h < -0.3 ? 0.72 : 1;
       // the thumb wears its leather on the side that faces the fingers
       const paint = thumb ? Math.sin(a - 40 * RAD) : h;
-      return S.v(_v.toArray(), [paint, 1 - (total - s) * 10], t.map((x) => x * crease), GLOVE, w);
+      return S.v(
+        _v.toArray(),
+        [paint, 1 - (total - s) * 10],
+        t.map((x) => x * crease),
+        GLOVE,
+        w,
+      );
     });
   });
   if (thumb) {
@@ -230,7 +236,9 @@ function finger(S, f, root, tint) {
     S.bridge(webs[1], rings[0]);
   } else S.bridge(root, rings[0]);
   for (let i = 0; i < rings.length - 1; i++) S.bridge(rings[i], rings[i + 1]);
-  _v.set(0, -r2 * 0.05, -total).applyQuaternion(R.q).add(R.joint);
+  _v.set(0, -r2 * 0.05, -total)
+    .applyQuaternion(R.q)
+    .add(R.joint);
   S.fan(rings[rings.length - 1], S.v(_v.toArray(), [0.5, 1], tipC, GLOVE, one(b0 + 2)));
 }
 
@@ -263,7 +271,18 @@ function roots(S, last, tint) {
   for (let k = 0; k < 28; k++) S.quad(last[k], ring[k], ring[(k + 1) % 28], last[(k + 1) % 28]);
   return [0, 1, 2, 3].map((i) => {
     const c = i * 3;
-    return [top[c], top[c + 1], top[c + 2], top[c + 3], i === 3 ? right : web[i], bot[c + 3], bot[c + 2], bot[c + 1], bot[c], i === 0 ? left : web[i - 1]];
+    return [
+      top[c],
+      top[c + 1],
+      top[c + 2],
+      top[c + 3],
+      i === 3 ? right : web[i],
+      bot[c + 3],
+      bot[c + 2],
+      bot[c + 1],
+      bot[c],
+      i === 0 ? left : web[i - 1],
+    ];
   });
 }
 
@@ -279,7 +298,13 @@ function sleeve(S) {
       const crease = fold * (Math.sin(a * 3 + z * 61) * 0.6 + Math.sin(a * 5 - z * 97) * 0.4);
       const x = Math.cos(a) * (rx + crease);
       const y = Math.sin(a) * (ry + crease);
-      return S.v([x, y, z], [(k / n) * 1.1, z * 3.4], mix(tint, [0.02, 0.03, 0.03], clamp(-crease * 90)), mat, z < 0.03 ? two(FOREARM, 0.8, HAND) : one(FOREARM));
+      return S.v(
+        [x, y, z],
+        [(k / n) * 1.1, z * 3.4],
+        mix(tint, [0.02, 0.03, 0.03], clamp(-crease * 90)),
+        mat,
+        z < 0.03 ? two(FOREARM, 0.8, HAND) : one(FOREARM),
+      );
     });
   const rows = [
     ring(0.034, 0.03, 0.026, 0, mix(cuff, [0, 0, 0], 0.7), CLOTH),
@@ -287,7 +312,12 @@ function sleeve(S) {
     ring(0.0095, 0.0358, 0.0318, 0, pipe, PIPING),
     ring(0.0115, 0.0385, 0.0345, 0, pipe, PIPING),
   ];
-  const band = [ring(0.0115, 0.0382, 0.0342, 0, cuff, CLOTH), ring(0.032, 0.0402, 0.0362, 0.0004, cuff, CLOTH), ring(0.058, 0.0418, 0.0378, 0.0004, cuff, CLOTH), ring(0.0605, 0.0402, 0.0362, 0, mix(cuff, [0, 0, 0], 0.4), CLOTH)];
+  const band = [
+    ring(0.0115, 0.0382, 0.0342, 0, cuff, CLOTH),
+    ring(0.032, 0.0402, 0.0362, 0.0004, cuff, CLOTH),
+    ring(0.058, 0.0418, 0.0378, 0.0004, cuff, CLOTH),
+    ring(0.0605, 0.0402, 0.0362, 0, mix(cuff, [0, 0, 0], 0.4), CLOTH),
+  ];
   const arm = [
     ring(0.0585, 0.0392, 0.0352, 0, mix(cloth, [0, 0, 0], 0.45), CLOTH),
     ring(0.074, 0.0412, 0.0372, 0.0016, cloth, CLOTH),
@@ -311,7 +341,10 @@ function button(S, z, a, r, rx, ry) {
   const ring = (k, h) =>
     Array.from({ length: 8 }, (_, i) => {
       const q = (i / 8) * Math.PI * 2;
-      const p = new THREE.Vector3(...c).addScaledVector(T, Math.cos(q) * r * k).addScaledVector(B, Math.sin(q) * r * k).addScaledVector(N, h);
+      const p = new THREE.Vector3(...c)
+        .addScaledVector(T, Math.cos(q) * r * k)
+        .addScaledVector(B, Math.sin(q) * r * k)
+        .addScaledVector(N, h);
       return S.v(p.toArray(), [0, 0], brass, METAL, one(FOREARM));
     });
   const A = ring(1, -0.001).reverse();
@@ -339,7 +372,9 @@ function strap(S, bracer) {
         two(HAND, 0.55, FOREARM),
       );
     });
-  const rows = bracer ? [ring(0.0075, -0.002), ring(0.0085, 0.0016), ring(-0.0005, 0.0024), ring(-0.0095, 0.0016), ring(-0.0105, -0.002)] : [ring(0.006, -0.002), ring(0.0055, 0.0013), ring(-0.0055, 0.0013), ring(-0.006, -0.002)];
+  const rows = bracer
+    ? [ring(0.0075, -0.002), ring(0.0085, 0.0016), ring(-0.0005, 0.0024), ring(-0.0095, 0.0016), ring(-0.0105, -0.002)]
+    : [ring(0.006, -0.002), ring(0.0055, 0.0013), ring(-0.0055, 0.0013), ring(-0.006, -0.002)];
   for (let i = 0; i < rows.length - 1; i++) S.bridge(rows[i], rows[i + 1]);
 }
 

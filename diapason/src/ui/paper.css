@@ -760,7 +760,24 @@
     padding-inline: 1.4em;
   }
   .incident dl {
-    padding-bottom: 3em;
+    width: 100%;
+    padding-bottom: 3.4em;
+  }
+  .incident .in-stamp {
+    bottom: 0.3em;
+  }
+  .score .in-stamp {
+    top: 4.6em;
+    font-size: 1em;
+  }
+  .cr-roll {
+    bottom: 4.6em;
+  }
+  .credits > .stubs {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.6em 0.8em calc(0.6em + var(--sb));
   }
 }
 html[data-reduce] .menu * {

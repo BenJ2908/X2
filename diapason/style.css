@@ -224,6 +224,7 @@ em {
 .k-touch,
 .k:has(> .ic:only-child) {
   vertical-align: -0.36em;
+  margin-block: -0.3em; /* taller than a line of print: do not push the next line away or lie on it */
 }
 .k-mouse .ic {
   width: 1.36em;
@@ -363,6 +364,12 @@ em {
   color: var(--dim-p);
 }
 @media (orientation: portrait) {
+  #boot {
+    grid-template-rows: auto 1fr;
+  }
+  #boot .band {
+    order: -1;
+  }
   .band {
     display: block;
     text-align: center;

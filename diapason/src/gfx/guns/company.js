@@ -20,7 +20,15 @@ function pipe(b, x, y, r, f0, len, tint = C.gilt) {
     ],
     { at: [x, y, 0], tint, n: 13, lo: 8, crease: 0.5 },
   );
-  turn(b, 'iron', [[r * 0.75, f0 + len - r * 2.2], [0, f0 + len - r * 2.19]], { at: [x, y, 0], tint: C.void, n: 10, lo: 6 });
+  turn(
+    b,
+    'iron',
+    [
+      [r * 0.75, f0 + len - r * 2.2],
+      [0, f0 + len - r * 2.19],
+    ],
+    { at: [x, y, 0], tint: C.void, n: 10, lo: 6 },
+  );
   block(b, 'iron', [x, y + r * 0.95, -f0 - r * 3.6], [r * 1.2, r * 0.22, r * 0.9], { tint: C.void, bevel: 0 });
 }
 
@@ -107,10 +115,28 @@ export const mortar = {
       { at: [0, 0.095, 0], tint: C.copper, n: 26, lo: 16, crease: 1.1 },
     );
     turn(b, 'brass', [[0.127, 0.222], [0.1345, 0.225], [0.1345, 0.244], [0.128, 0.247]], { at: [0, 0.095, 0], tint: C.gilt, n: 26, lo: 16, crease: 0.4 }); // prettier-ignore
-    turn(b, 'leather', [[0.128, 0.2465], [0.12, 0.249], [0.066, 0.2505], [0.066, 0.24]], { at: [0, 0.095, 0], tint: C.cream, n: 26, lo: 16, crease: 0.5 });
+    turn(
+      b,
+      'leather',
+      [
+        [0.128, 0.2465],
+        [0.12, 0.249],
+        [0.066, 0.2505],
+        [0.066, 0.24],
+      ],
+      { at: [0, 0.095, 0], tint: C.cream, n: 26, lo: 16, crease: 0.5 },
+    );
     // short barrel through the head
     turn(b, 'brass', [[0.062, 0.235], [0.0595, 0.262], [0.0595, 0.345], [0.067, 0.352], [0.067, 0.368], [0.054, 0.37], [0.052, 0.29], [0, 0.289]], { at: [0, 0.095, 0], tint: C.brass, n: 20, lo: 12, crease: 0.5 }); // prettier-ignore
-    turn(b, 'iron', [[0.0525, 0.292], [0, 0.2925]], { at: [0, 0.095, 0], tint: C.void, n: 14, lo: 9 });
+    turn(
+      b,
+      'iron',
+      [
+        [0.0525, 0.292],
+        [0, 0.2925],
+      ],
+      { at: [0, 0.095, 0], tint: C.void, n: 14, lo: 9 },
+    );
     // tuning rods
     const rods = b.fine ? 8 : 6;
     for (let i = 0; i < rods; i++) {
@@ -120,7 +146,8 @@ export const mortar = {
       ball(b, 'brass', at(0.1405, 0.24), 0.0072, { tint: C.gilt, n: 8, lo: 5, rings: 5 });
     }
     // carrying handle over the top, and red wool where the strap runs
-    for (const z of [-0.075, -0.185]) rod(b, 'brass', [-0.012, 0.2 - (z + 0.13) * 0.16, z], [-0.02, 0.243, z], 0.0052, { tint: C.brass, n: 7, lo: 5 });
+    for (const z of [-0.075, -0.185])
+      rod(b, 'brass', [-0.012, 0.2 - (z + 0.13) * 0.16, z], [-0.02, 0.243, z], 0.0052, { tint: C.brass, n: 7, lo: 5 });
     spindle(b, 'leather', [-0.02, 0.243, -0.07], [-0.02, 0.243, -0.19], [[0, 0], [0.0125, 0.02], [0.0142, 0.3], [0.0142, 0.7], [0.0125, 0.98], [0, 1]], { tint: C.oxide, n: 11, lo: 7 }); // prettier-ignore
     band(b, 0.215, 0.0745, 0.0222, 0.0315, 0.016, { p: 2.5 });
     pad(b, [[0, 0.075, 0.302, 0.023, 0.038, 2.6], [0, 0.075, 0.318, 0.0235, 0.039, 2.6]], C.oxide); // prettier-ignore

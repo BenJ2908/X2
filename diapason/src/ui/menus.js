@@ -137,10 +137,13 @@ export class Menus {
   async slip(o) {
     const { save } = this.G;
     const pay = reckon(this.G, o);
-    save.data.scrip += pay.total;
-    const { accuracy, kills, deaths, time } = pay.tally;
-    save.data.slips[o.level] = { total: Math.max(pay.earned, save.data.slips[o.level]?.total || 0), accuracy, kills, deaths, time };
-    save.write();
+    if (!o.ending) {
+      // an ending is shown and not kept: the player may go back to the desk and choose again
+      const { accuracy, kills, deaths, time } = pay.tally;
+      save.data.scrip += pay.total;
+      save.data.slips[o.level] = { total: Math.max(pay.earned, save.data.slips[o.level]?.total || 0), accuracy, kills, deaths, time };
+      save.write();
+    }
     const r = await new Promise((ok) => this.show(slipScreen(this, o, pay, ok)));
     if (r !== 'title') this.G.input.capture();
     if (!o.ending && !o.credits) return r;

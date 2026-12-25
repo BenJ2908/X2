@@ -1,10 +1,10 @@
 // On-screen information during play. This file owns the parts and hands each one what it needs;
 // what they look like is in hud.css. See docs/ARCHITECTURE.md for the calls the rest of the game makes.
 import { clamp, damp } from '../core/util.js';
-import { el, setClass, setHidden, setHtml, setText } from './dom.js';
+import { el, setClass, setHidden, setHtml, setText, setVar } from './dom.js';
 import { icon, mouseIcon } from './icons.js';
 import { keycap } from './keys.js';
-import { emptyPouch, readGun } from './gunstate.js';
+import { readGun } from './gunstate.js';
 import { Dial } from './dial.js';
 import { Rack } from './rack.js';
 import { Reticle } from './reticle.js';
@@ -17,26 +17,28 @@ import { Touch } from './touch.js';
 export class Hud {
   constructor(G, ui) {
     this.G = G;
+    this.scope = el('div', { class: 'h-scope', html: SCOPE, hidden: true }); // lies under the thumbs' buttons
     this.el = el('div', { class: 'hud' });
-    ui.append(this.el);
+    ui.append(this.scope, this.el);
+    this.power = this.scope.querySelector('text');
     this.figuresFirst = el('div', { class: 'h-under' });
     this.el.append(this.figuresFirst);
     this.compass = new Compass(G, this.el);
     this.marks = new Markers(G, this.figuresFirst, this.compass);
     this.ret = new Reticle(G, this.el);
-    this.scope = el('div', { class: 'h-scope', html: SCOPE, hidden: true });
-    this.el.append(this.scope);
     this.status = el('div', { class: 'h-status' });
     this.el.append(this.status);
     this.dial = new Dial(G, this.status);
     this.gauges = new Gauges(G, this.status);
     this.rack = new Rack(G, this.el);
+    this.cols = el('div', { class: 'h-cols' }); // left and right; one above the other on an upright phone
+    this.el.append(this.cols);
     this.left = el('div', { class: 'h-left' });
-    this.el.append(this.left);
+    this.cols.append(this.left);
     this.duty = new Duty(G, this.left);
     this.tip = new Hint(G, this.left);
     this.right = el('div', { class: 'h-right' });
-    this.el.append(this.right);
+    this.cols.append(this.right);
     this.clock = new Timer(G, this.right);
     this.chits = new Toasts(G, this.right);
     this.jamb = new Boss(G, this.compass.el);
@@ -56,11 +58,14 @@ export class Hud {
     this.dryT = 0;
     this.heartT = 0;
     G.events.on('hit', (e) => this._landed(e));
-    G.events.on('device', () => this.relabel());
+    G.events.on('device', () => (this.relabel(), this.measure()));
     G.events.on('settings', () => this.relabel());
     G.events.on('state', (e) => this._state(e.now));
     G.events.on('checkpoint', () => this._kept());
-    G.events.on('mode', (name) => this.touch.mode(name));
+    G.events.on('mode', (name) => {
+      this.touch.mode(name);
+      if (!name) this.reticle(null); // whatever a mode asked for goes with it
+    });
     addEventListener('resize', () => this.measure());
     this.measure();
     this.show(false);
@@ -75,7 +80,8 @@ export class Hud {
     this.fs = fs;
     document.documentElement.style.setProperty('--fs', `${fs}px`);
     this.ret.scale(clamp(fs / 16, 0.86, 2));
-    this.compass.scale(fs);
+    // on a phone the strip gives way to the duty ticket, or has a line to itself
+    this.compass.scale(fs, this.G.input.device !== 'touch' ? 21 : H > W ? 19 : 13);
     this.marks.scale(fs);
     this.touch.measure();
   }
@@ -94,19 +100,21 @@ export class Hud {
   show(on) {
     this.on = !!on;
     setHidden(this.el, !on);
+    if (!on) setHidden(this.scope, true);
     this.touch.refresh();
   }
   reset() {
     this.marks.reset();
     this.compass.reset();
     for (const p of [this.duty, this.tip, this.chits, this.clock, this.jamb, this.gauges, this.ret, this.dial, this.rack]) p.reset();
+    this.gauge('', null);
+    this.boss(null);
     this.prompt(null);
     this.letterbox(false);
     this.ret.set(null);
     this.hurtV = 0;
     this._hurtUniform(0);
     this.touch.release();
-    emptyPouch();
   }
   objective(text, note) {
     this.duty.set(text, note);
@@ -143,12 +151,14 @@ export class Hud {
   }
   boss(name, frac) {
     this.jamb.set(name, frac);
+    setClass(this.el, 'bossed', !!name);
   }
   timer(label, sec) {
     this.clock.set(label, sec);
   }
   gauge(id, o) {
     this.gauges.set(id, o);
+    setVar(this.el, '--ga', String(this.gauges.map.size));
   }
   letterbox(on, skippable = true) {
     this.bars.set(on, skippable);
@@ -170,9 +180,13 @@ export class Hud {
     const P = G.player;
     const gun = readGun(G);
     this.scene = !!G.cineCam;
-    gun.scoped = gun.scope && gun.aiming > 0.82 && gun.up;
+    // hands on something that is not a gun: no crosshair, and no dial unless the mode says it matters (mode.dial)
+    const hands = !!G.mode && G.mode.player !== true;
+    gun.idle = hands;
+    setClass(this.el, 'hands', hands && !G.mode.dial);
     setHidden(this.scope, !gun.scoped);
     setClass(this.el, 'scoped', gun.scoped);
+    if (gun.scoped) this._power(gun);
     this._aimedAt(dt, gun);
     this.ret.update(dt, gun, !!P.focus && this.using, this.hot);
     this.dial.update(dt);
@@ -191,6 +205,7 @@ export class Hud {
     const I = G.input;
     setHidden(this.lookAt, !(I.device === 'mouse' && !I.locked && !I.lockRefused && !G.manual && G.wantsLock()));
     setClass(this.el, 'out', !P.active && !G.mode);
+    setClass(this.el, 'plain', !!G.mode?.plain); // a mode with its own things to look at: no compass, no wind dial
     this.touch.update(dt, gun, this);
   }
   draw() {
@@ -242,6 +257,15 @@ export class Hud {
     }
     setHidden(this.note, !key || !this.G.player.active);
   }
+  /** The maker's plate under the telescope: which reed, and how much closer. */
+  _power(gun) {
+    const fov = this.G.weapons.zoomFov;
+    if (fov === this.fov) return;
+    this.fov = fov;
+    const half = Math.PI / 360;
+    const times = Math.tan((this.G.settings.fov || 78) * half) / Math.tan((fov || 78) * half);
+    setText(this.power, `${gun.label.toUpperCase()}   x${times.toFixed(times < 10 ? 1 : 0)}`);
+  }
   /** Say so when progress is saved, but not every other minute. */
   _kept() {
     const now = this.G.real;
@@ -263,5 +287,5 @@ const SCOPE = `
     <path class="sc-hair" d="M-92 0H-7M7 0H92M0 7V92M0 -92V-40"/>
     <path class="sc-mark" d="M-24 -3.4V3.4M-48 -4.6V4.6M-72 -3.4V3.4M24 -3.4V3.4M48 -4.6V4.6M72 -3.4V3.4M-6 18H6M-4.6 32H4.6M-3.4 48H3.4M-2.4 66H2.4"/>
     <circle class="sc-dot" r="1.1"/>
-    <text x="0" y="-80">LONG REED</text>
+    <text x="0" y="106"></text>
   </svg>`;

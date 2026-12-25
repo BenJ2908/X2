@@ -13,7 +13,7 @@ export default [
   { text: 'You can run for about nine seconds. Then you can walk, like everybody else.' },
   { text: 'If a brass plate says RING ME, stand in front of it and press {ring}. It means it.' },
   { text: 'A teal line is a Stopper making up its mind. When the line goes bright and stops moving, you should start.' },
-  { text: 'Three good Rings will break a Muffler\'s quilt. So will a clapper or two. Asking has not worked.' },
+  { text: "Three good Rings will break a Muffler's quilt. So will a pocketful of clappers. Asking has not worked." },
   { text: 'A Timpanist walks its drums towards you. The safest place to stand is where the last one landed.' },
   { text: 'A Damper takes the sound out of a room. It has one eye, and it does not like being shot in it.' },
   { text: 'Vergers fire together, on the beat. Between beats is a good time to be somewhere else.' },
@@ -60,7 +60,7 @@ export default [
 
   { text: 'Keep the hum even in both ears and you are in the middle of the Gap.', for: ['w7'] },
   { text: 'The hammers keep time. Watch them meet once before you try to be between them.', for: ['w7'] },
-  { text: 'The tines are sixty kilometres long and have never got out of anybody\'s way.', for: ['w7'] },
+  { text: "The tines are sixty kilometres long and have never got out of anybody's way.", for: ['w7'] },
 
   { text: 'The lung breathes in for four seconds and out for five. Move with it, and hold on against it.', for: ['w8'] },
   { text: 'When the pipes in the Choir warm up, stand in a niche. They were put there for people.', for: ['w8'] },

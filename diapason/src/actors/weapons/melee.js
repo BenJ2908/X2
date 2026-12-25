@@ -4,8 +4,14 @@ import { clamp } from '../../core/util.js';
 
 const _d = new THREE.Vector3();
 const _p = new THREE.Vector3();
-/** Where the head of the key passes: yaw and pitch from the middle, the middle first so that it wins a tie. */
-const SWEEP = [[0, 0], [0.16, 0], [-0.16, 0], [0, -0.22], [0.34, -0.04], [-0.34, -0.04], [0, 0.18], [0.5, -0.08], [-0.5, -0.08]]; // prettier-ignore
+/**
+ * Where the head of the key passes: yaw and pitch from the middle, the middle first so that it wins a tie.
+ * The last few reach down, for sleepers slumped over their desks and for things that crawl.
+ */
+const SWEEP = [
+  [0, 0], [0.16, 0], [-0.16, 0], [0, -0.22], [0.34, -0.04], [-0.34, -0.04], [0, 0.18], [0.5, -0.08], [-0.5, -0.08],
+  [0, -0.42], [0.22, -0.36], [-0.22, -0.36], [0, -0.66], [0.3, -0.62], [-0.3, -0.62], [0, -0.95],
+]; // prettier-ignore
 
 /** Step into someone who is just out of reach. */
 export function lunge(G) {

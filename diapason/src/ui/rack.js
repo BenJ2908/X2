@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 import { keycap } from './keys.js';
 import { gunLabel } from './gunstate.js';
 
+const PIPES = 18; // the chorus has no rounds: its rank of pipes fills with heat instead
 const FORK = 'M20 6v27a14 14 0 0 0 28 0V6h-7v27a7 7 0 0 1-14 0V6z M30.6 46.4h6.8V62h-6.8z M34 60.6a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8z';
 
 export class Rack {
@@ -58,7 +59,8 @@ export class Rack {
     this.gun = gun.name;
     this.size = gun.size;
     this.shown = gun.mag;
-    const n = gun.uses === 'pins' ? Math.min(gun.size, 60) : 0;
+    this.warm = -1;
+    const n = gun.uses === 'pins' ? Math.min(gun.size, 60) : gun.uses === 'heat' ? PIPES : 0;
     this.per = n ? gun.size / n : 1; // rounds per pin when there are too many to draw
     this.pins.className = `r-pins p-${gun.name}`;
     setVar(this.pins, '--n', n);
@@ -70,7 +72,7 @@ export class Rack {
       }),
     );
     this.list = [...this.pins.children];
-    this.list.forEach((e, i) => setClass(e, 'gone', i >= Math.ceil(gun.mag / this.per)));
+    if (gun.uses === 'pins') this.list.forEach((e, i) => setClass(e, 'gone', i >= Math.ceil(gun.mag / this.per)));
     setText(this.name, gun.label);
     setClass(this.plate, 'bare', gun.uses === 'none');
     motion(this.G, this.plate, [{ transform: 'translateY(.5em)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.5,.4,1)' });
@@ -86,8 +88,8 @@ export class Rack {
       setClass(this.plate, 'thin', gun.mag > 0 && gun.mag <= gun.size * 0.25);
     } else {
       setText(this.count, '');
-      setText(this.spare, '');
-      setClass(this.plate, 'dry', false);
+      setText(this.spare, gun.uses === 'heat' ? this._heat(gun) : '');
+      setClass(this.plate, 'dry', gun.uses === 'heat' && gun.heat > 0.72);
       setClass(this.plate, 'thin', false);
     }
     this._slots(gun);
@@ -108,6 +110,15 @@ export class Rack {
       setVar(e, '--d', filling ? `${((i - was) * 260) / Math.max(1, now - was)}ms` : '0ms');
       setClass(e, 'gone', !filling);
     }
+  }
+  /** Fill the pipes as far as the thing is hot, and say so in a word. */
+  _heat(gun) {
+    const n = Math.round(gun.heat * PIPES);
+    if (n !== this.warm) {
+      this.warm = n;
+      this.list.forEach((e, i) => setClass(e, 'lit', i < n));
+    }
+    return gun.winding ? 'Venting' : gun.heat > 0.72 ? 'Hot' : gun.heat > 0.3 ? 'Warm' : 'Cool';
   }
   _slots(gun) {
     const key = gun.list.join() + gun.name;

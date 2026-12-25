@@ -311,4 +311,3 @@ export function trumpetClock(b, o) {
   });
   return f;
 }
-export { shine };

@@ -28,8 +28,9 @@ export class Voice {
     this.waiting = null; // an order or a warning that could not get a word in
   }
 
-  linesFor(team, event) {
-    const b = BARKS[team];
+  /** What e would say about it: a kind with words of its own (officers) uses those, everybody else speaks for their side. */
+  linesFor(e, event) {
+    const b = BARKS[e.kind] || BARKS[e.team];
     if (!b) return null;
     if (b[event]?.length) return b[event];
     for (const k of LIKE[event] || []) if (b[k]?.length) return b[k];
@@ -48,7 +49,7 @@ export class Voice {
       if (prio >= PRIO.order && G.talk.now?.bark) this.waiting = { e, event, prio, till: M.time + 1.2 };
       return false;
     }
-    const lines = this.linesFor(e.team, event);
+    const lines = this.linesFor(e, event);
     if (!lines) return false;
     const was = this.last.get(event);
     const from = Math.floor(Math.random() * lines.length);

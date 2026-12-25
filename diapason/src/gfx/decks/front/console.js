@@ -151,4 +151,3 @@ export function bowlLamp(b, o) {
     if (o.light !== false) b.light({ at: [0, -d + r * 0.85, 0], color: 0xffdcae, power: o.power || 9, range: o.range || 11, size: r, clear: r + 0.15, group: o.group });
   });
 }
-export { HALF, splitWall };

@@ -1,6 +1,6 @@
 // The Vergers. Lacquered helmets with a crest of organ pipes, oxide greatcoats, and underneath somebody whose shift ends at six.
 import { I } from '../body/rig.js';
-import { TAU, lerp } from '../../core/util.js';
+import { TAU } from '../../core/util.js';
 import { ease, hump } from './shape.js';
 import { sideOf } from './head.js';
 import { edge, shell, tress } from './hair.js';
@@ -203,7 +203,7 @@ export function timpanist(seed = 0) {
     solid: true,
     cloth: { stiff: 1.4 },
     manner: { stoop: 0.2, sway: 1.9, width: 1.5, toes: 0.3, elbows: 0.5, bounce: 1.2, heavy: 1.6, tempo: 0.8 },
-    tank: true,
+    spots: drumSpots,
     build(K, rig, W, F) {
       const t = rig.t;
       const { B } = greatcoat(K, rig, W, { hem: 0.36, trunk: { chest: 0.075, belly: 0.05, deep: 1.32, wide: 1.2, waist: 1.04 }, skirt: { gap: 0.32 } });
@@ -224,7 +224,6 @@ export function timpanist(seed = 0) {
       strap(K, W.trunk, B, [[-0.62, 4.2], [0, 4.0], [0.62, 4.2]], 0.045, 'leather', HIDE, { off: 0.026, thick: 0.008 });
       patch(K, W.trunk, B, 0, 4.0, 0.07, 0.07, 0.014, 'brass', null, { off: 0.03, r: 0.02 });
       K.hangOn(I.chest, () => drums(K, rig));
-      void F;
     },
   };
 }
@@ -264,4 +263,3 @@ export function drumSpots(rig) {
     box: { bone: I.chest, at: [0, at[1] - r * 0.2, -at[2]], h: [at[0] + r * 1.05, r * 0.72, r * 1.05] },
   };
 }
-export { lerp };

@@ -26,8 +26,8 @@ export const SKILL = [
     react: 1.6, // multiplies reaction times
     windup: 1.35, // multiplies every telegraph
     rest: 1.55, // multiplies the pause after an attack
-    settle: 4, // seconds in the open before their aim is as good as it gets
-    aim: 0.4, // that best: how many shots are aimed true at close range
+    settle: 3.4, // seconds in the open before their aim is as good as it gets
+    aim: 0.46, // that best: how many shots are aimed true at close range
     grace: 2.4, // seconds after first contact in which nobody is aimed at truly
     lead: 0.35, // how much of your movement they allow for
     flank: 19, // seconds between tries
@@ -291,11 +291,11 @@ export class Mind {
     e.asks = kind;
     return false;
   }
-  /** Take a turn at once if there is room for one (a volley is one decision, not three). */
-  take(e, kind = 'gun') {
+  /** Take a turn at once if there is room for one (a volley is one decision, not three). more: this many above the limit will do. */
+  take(e, kind = 'gun', more = 0) {
     if (e.token) return e.token === kind;
     if (e.foe?.isPlayer) {
-      if (this.turns[kind].length >= this.limit(kind)) return false;
+      if (this.turns[kind].length >= this.limit(kind) + more) return false;
       this.turns[kind].push(e);
       this.lastTurn[kind] = this.time;
     }
@@ -461,6 +461,8 @@ export class Mind {
     this.G.audio?.at?.('alarm', at, { range: 90 });
     this.G.events.emit('alarm', { actor: e, at });
     this.stirUp(e, 70);
+    // nobody sleeps through that, though some take longer over it than others
+    for (const o of this.men) if (o.asleep && o.team === e.team && o.distTo(at) < 45) o.later(rnd(1, 3.5), () => o.rouse(at));
   }
   /** When the last of them gives up looking, the lamps go back to how they were. */
   _standDown() {

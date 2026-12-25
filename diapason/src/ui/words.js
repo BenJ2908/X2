@@ -10,44 +10,7 @@ export const SHIFTS = [
 ];
 
 /** What the loading ticket says while you wait. `for` limits a notice to certain decks. */
-export const TIPS = [
-  { text: '{ring} rings the pitch key. It staggers anything close, and for a few seconds you hear people through walls.' },
-  { text: 'Your vest mends itself if nothing hits you for a few seconds. Your wind does not.' },
-  { text: 'Heads count double. This is a matter of acoustics.' },
-  { text: 'Hold {sprint} to run. You cannot run, aim and be careful.' },
-  { text: '{crouch} makes you smaller and a good deal quieter.' },
-  { text: 'Hold {aim} to steady the gun. The gap in the crosshair is how much it wanders.' },
-  { text: '{melee} strikes with the key. From behind, once is enough.' },
-  { text: '{reload} before you need to, not after.' },
-  { text: '{map} shows your duty again, if you were not listening.' },
-  { text: 'Lost? The brass diamond on the bearing strip is where you are supposed to be.' },
-  { text: 'Every deck has one brass punched card that is not on the inventory. Accounts would rather you had not seen it.' },
-  { text: 'Nobody is hurt. They are out cold for an hour and there is a form.' },
-  { text: 'Staff are reminded that whistling on the String Deck is a disciplinary matter. The strings join in.' },
-  { text: 'Breakages are taken from your pay. So is soup.' },
-  { text: 'Would whoever has borrowed the B flat please return it.' },
-  { text: 'Strings are tuned from below. Do not stand where the string would like to be.', for: ['w1'] },
-  { text: 'A shutter keeps the turns you have given it. Let go if you must, and come back.', for: ['w2'] },
-  { text: 'Aim ahead of a moving boat. The shot has further to go than you think.', for: ['w3', 'w7'] },
-  { text: 'Barrels get hot. Short bursts, and they will still be barrels at the end.', for: ['w3'] },
-  { text: 'Air is refilled at the posts. Hold {use}. You have about two minutes between them.', for: ['w4'] },
-  { text: 'When the lamps on the plating run toward you, get behind something bent.', for: ['w4'] },
-  { text: 'There is only so much wind on the bridge. What the guns have, the shutters do not.', for: ['w5'] },
-  { text: 'Foam swallows footsteps. Plate does not.', for: ['w6'] },
-  { text: 'Sound does not carry in the Echo. Yours does.', for: ['w6'] },
-  { text: 'The Bellows breathes in for four seconds and out for five. Walk with it.', for: ['w8'] },
-];
 
-/** The same, for people who are only here to look. */
-export const VISITOR_TIPS = [
-  { text: 'Everything on the walls works. Hold or press {use} and find out.' },
-  { text: 'The small organ in the Great is in tune on weekdays.' },
-  { text: 'Visitors may not be shot at. If it happens, tell someone.' },
-  { text: 'You may run. {sprint} is the key for it. Nobody will be pleased.' },
-  { text: 'If you are lost, that is the Echo. If you are not lost, it is still the Echo.' },
-  { text: 'Please do not lean on the strings.' },
-  { text: '{pause} hands the pass back.' },
-];
 
 /** How the incident form describes what put you on the floor. Keyed by hit.kind. */
 export const INCIDENTS = {
@@ -171,8 +134,13 @@ export const CREDITS = [
       ['Sofia Sans Semi Condensed, the small print', 'Lettersoup, SIL Open Font License'],
     ],
   },
-  { h: '', lines: ['Nobody was hurt in the making of this station.', 'Would whoever has borrowed the B flat please return it.'] },
 ];
+/** The foot of the programme. After a strike nobody is in the mood; after the mute the B flat has turned up. */
+export const LAST_LINES = {
+  '': ['Nobody was hurt in the making of this station.', 'Would whoever has borrowed the B flat please return it.'],
+  strike: [],
+  mute: ['Nobody was hurt in the making of this station.', 'The B flat is no longer missing. Please leave it where it is.'],
+};
 
 /** First words of the programme after each ending. */
 export const LAST_WORDS = {

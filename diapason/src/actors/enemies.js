@@ -34,7 +34,7 @@ import { makeBody } from './bodies.js';
  * near / want / far   distances it likes to keep         soldier  takes orders from the squad
  * pairs, drilled      works in twos, falls into line     sleeper  a key from behind puts it down at once
  * poise               damage in one go that staggers it  charge   what it throws (hazards.throwCharge)
- * gun                 { kind, dmg, speed, gap, burst:[a,b], mag, ready: seconds of warning before it fires, glint }
+ * gun                 { kind, dmg, volley: dmg when fired by numbers, speed, gap, burst:[a,b], mag, ready: seconds of warning before it fires, glint }
  */
 export const KINDS = {
   hush: {
@@ -60,7 +60,7 @@ export const KINDS = {
     brain: Verger,
     name: 'Verger',
     team: 'verger',
-    hp: 75,
+    hp: 90,
     walk: 1.6,
     run: 4.9,
     near: 7,
@@ -70,7 +70,7 @@ export const KINDS = {
     soldier: true,
     drilled: true,
     sleeper: true,
-    gun: { kind: 'verger', dmg: 12, speed: 40, gap: 0.34, burst: [1, 2], mag: 8, ready: 0.6, glint: 0.34 },
+    gun: { kind: 'verger', dmg: 12, volley: 17, speed: 40, gap: 0.34, burst: [1, 2], mag: 8, ready: 0.6, glint: 0.34 },
   },
   officer: {
     brain: Officer,

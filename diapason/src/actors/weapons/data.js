@@ -11,7 +11,16 @@ export const ORDER = ['carbine', 'shutter', 'bell', 'reed', 'chorus'];
  * aimIn  seconds to bring it up to the eye     zoom   degrees taken off the view when it is there
  */
 export const DEFS = {
-  key: { label: 'Pitch key', mag: 0, quiet: true, dmg: 45, reach: 2.35, aimIn: 0.2, zoom: 0, spread: { hip: 0, aim: 0, bloom: 0, most: 0, move: 0, back: 8 } },
+  key: {
+    label: 'Pitch key',
+    mag: 0,
+    quiet: true,
+    dmg: 45,
+    reach: 2.35,
+    aimIn: 0.2,
+    zoom: 0,
+    spread: { hip: 0, aim: 0, bloom: 0, most: 0, move: 0, back: 8 },
+  },
   carbine: {
     label: 'Pressure carbine',
     mag: 28,
@@ -121,7 +130,12 @@ export const UPGRADES = {
   carbine: {
     name: 'Pressure carbine',
     tiers: [
-      { name: 'Long cylinder', line: 'Thirty-six to the cylinder instead of twenty-eight.', price: 11, fx: { mag: 36, spare: 144, most: 252, pick: 36 } },
+      {
+        name: 'Long cylinder',
+        line: 'Thirty-six to the cylinder instead of twenty-eight.',
+        price: 11,
+        fx: { mag: 36, spare: 144, most: 252, pick: 36 },
+      },
       { name: 'Oiled valves', line: 'A fifth quicker, and a third less kick.', price: 20, fx: { rate: 10.2, steady: 0.66 } },
       { name: 'Octave coupler', line: 'Every fourth shot sounds twice, and counts twice.', price: 34, fx: { octave: 4 } },
     ],
@@ -130,7 +144,12 @@ export const UPGRADES = {
     name: 'Shutter gun',
     tiers: [
       { name: 'Waxed slide', line: 'Pumps and loads a third faster.', price: 11, fx: { rate: 1.55, reload: 1.34 } },
-      { name: 'Narrow louvres', line: 'Keeps the shot together, and keeps it going.', price: 20, fx: { cone: [0.045, 0.031], falloff: [9, 28, 0.3] } },
+      {
+        name: 'Narrow louvres',
+        line: 'Keeps the shot together, and keeps it going.',
+        price: 20,
+        fx: { cone: [0.045, 0.031], falloff: [9, 28, 0.3] },
+      },
       { name: 'Full stop', line: 'Fourteen pellets to the shell instead of ten.', price: 34, fx: { pellets: 14 } },
     ],
   },

@@ -145,7 +145,7 @@ export class Reticle {
     const { G } = this;
     const P = G.player;
     const f = this.force;
-    const kind = f ? f.kind : gun.up && gun.name && !gun.scoped ? (SHAPES[gun.name] ? gun.name : 'carbine') : gun.scoped ? 'none' : 'dot';
+    const kind = f ? f.kind : gun.idle ? 'none' : gun.up && gun.name && !gun.scoped ? (SHAPES[gun.name] ? gun.name : 'carbine') : gun.scoped ? 'none' : 'dot';
     if (kind !== this.kind) {
       this.kind = kind;
       this.show = 0;

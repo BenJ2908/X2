@@ -1,9 +1,7 @@
 // THE STRING HALL. Glazed brick, riveted oxide iron, and cables as thick as oaks that come out of a pit and leave through the roof.
 import { STYLES, face, rail, sign, floorSign, gauge, beacon } from '../../kit.js';
 import { TAU, makeRng } from '../../../core/util.js';
-import {
-  strut, post, ibeam, rivets, bolts, spaced, ringPts, gear, rope, chain, wear, lane, floorWithHoles, curvedSign, pairs, trios, isModel, mat,
-} from './common.js'; // prettier-ignore
+import { bolts, chain, curvedSign, floorWithHoles, gear, ibeam, isModel, lane, mat, pairs, post, rect, ringPts, rivets, rope, section, spaced, strut, trios, wear } from './common.js'; // prettier-ignore
 import { place, platedColumn, girder, guard, flywheel, runsOf } from './ironwork.js';
 import { highbay, haloRing } from './lamps.js';
 
@@ -62,7 +60,7 @@ STYLES.strings = {
         const x = s.x0 + (L * i) / n;
         if ((i === 0 && s.x0 > 0.01) || (i === n && s.x1 < w.len - 0.01)) continue;
         const px = Math.min(w.len - cw * 0.8, Math.max(cw * 0.8, x));
-        if (tall) platedColumn(b, { at: [px, 0, 0.18], h: H - 0.02, w: cw, d: 0.36, back: false, rivetTo: 6 });
+        if (tall) platedColumn(b, { at: [px, 0, 0.18], h: H - 0.02, w: cw, d: 0.36, back: false, rivetTo: 3.2, pitch: 0.42 });
         else pilaster(b, px, H);
       }
       for (let i = 0; i < n; i++) {
@@ -82,9 +80,9 @@ STYLES.strings = {
       }
     }
     for (const y of levels) {
-      rail(b, 'enamel', w, y - 0.42, pairs([0, 0, 0.17, 0, 0.17, 0.04, 0.05, 0.04, 0.05, 0.3, 0.17, 0.3, 0.17, 0.34, 0, 0.34]), { tint: 'oxide', crease: 0.2, gap: 0.02 }); // prettier-ignore
+      rail(b, 'enamel', w, y - 0.42, pairs([0, 0, 0.17, 0, 0.17, 0.04, 0.05, 0.04, 0.05, 0.3, 0.17, 0.3, 0.17, 0.34, 0, 0.34]), { tint: 'oxide', crease: 0.2, gap: 0.02, seg: 3 }); // prettier-ignore
     }
-    if (tall) rail(b, 'enamel', w, H - 0.7, pairs([0, 0, 0.12, 0, 0.12, 0.1, 0.24, 0.24, 0.24, 0.34, 0.4, 0.5, 0.4, 0.7]), { tint: 'oxide', crease: 0.2, gap: 0.02 });
+    if (tall) rail(b, 'enamel', w, H - 0.7, pairs([0, 0, 0.12, 0, 0.12, 0.1, 0.24, 0.24, 0.24, 0.34, 0.4, 0.5, 0.4, 0.7]), { tint: 'oxide', crease: 0.2, gap: 0.02, seg: 4 });
     else rail(b, 'enamel', w, H - 0.3, pairs([0, 0, 0.14, 0, 0.14, 0.05, 0.05, 0.05, 0.05, 0.3]), { tint: 'oxide', crease: 0.2, gap: 0.02 });
   },
   ceiling(b, r) {
@@ -101,11 +99,11 @@ STYLES.strings = {
       if (r.girders !== false)
         for (let i = 0; i <= n; i++) {
           const q = Math.min(L - 0.2, Math.max(0.2, (L * i) / n));
-          if (tall) girder(b, [q, -1.72, -W / 2 + 0.3], [q, -1.72, W / 2 - 0.3], { h: 1.7, w: 0.4, pitch: 1.7, solid: false });
+          if (tall) girder(b, [q, -1.72, -W / 2 + 0.3], [q, -1.72, W / 2 - 0.3], { h: 1.7, w: 0.4, pitch: 2.1, seg: 3.4, single: true, solid: false });
           else ibeam(b, [q, -0.13, -W / 2], [q, -0.13, W / 2], { d: 0.26, w: 0.14 });
         }
       if (tall)
-        for (const s of [-0.36, -0.12, 0.12, 0.36]) ibeam(b, [0, -0.14, W * s], [L, -0.14, W * s], { d: 0.28, w: 0.16, seg: 2.4, tint: 'rust' });
+        for (const s of [-0.36, -0.12, 0.12, 0.36]) ibeam(b, [0, -0.14, W * s], [L, -0.14, W * s], { d: 0.28, w: 0.16, seg: 4.4, tint: 'rust' });
     });
   },
   lamps(b, r, { rng }) {
@@ -122,7 +120,7 @@ STYLES.strings = {
       for (const s of W > 9 ? [-0.32, 0.32] : [0]) {
         const px = alongZ ? cx + W * s : r.x[0] + t;
         const pz = alongZ ? r.z[0] + t : cz + W * s;
-        highbay(b, { at: [px, r.y + y, pz], drop: r.h - y - (tall ? 0.2 : 0), r: tall ? 0.46 : 0.28, color: LAMP, power: r.lamp ?? (tall ? 30 : 7), range: tall ? 17 : 9, angle: tall ? 1.05 : 1.35, spill: tall ? 0.16 : 0.25, flicker: rng.chance(0.05) ? 0.4 : 0 }); // prettier-ignore
+        highbay(b, { at: [px, r.y + y, pz], seg: tall ? 12 : 0, drop: r.h - y - (tall ? 0.2 : 0), r: tall ? 0.46 : 0.28, color: LAMP, power: r.lamp ?? (tall ? 30 : 7), range: tall ? 17 : 9, angle: tall ? 1.05 : 1.35, spill: tall ? 0.16 : 0.25, flicker: rng.chance(0.05) ? 0.4 : 0 }); // prettier-ignore
       }
       if (i % 3 === 1) {
         const px = alongZ ? r.x[0] + 0.5 : r.x[0] + t;
@@ -150,8 +148,8 @@ function windMain(b, x, y0, y1, rng) {
   for (let i = 0; i < 3; i++) {
     const r = [0.085, 0.055, 0.04][i];
     const px = x + [-0.17, 0.03, 0.17][i];
-    b.tube(i === 2 ? 'brass' : 'enamel', { path: trios([px, y0, -0.2, px, y0, 0.16, px, y1, 0.16]), r, tint: t[i], bend: 0.15, radial: i ? 8 : 10, seg: 1.8 });
-    b.lathe(i === 2 ? 'brass' : 'iron', { at: [px, y0, 0.0], rot: [Math.PI / 2, 0, 0], tint: i === 2 ? null : 'soot', profile: pairs([r * 1.7, 0, r * 1.7, 0.03, r * 1.05, 0.04]), seg: 10 }); // prettier-ignore
+    b.tube(i === 2 ? 'brass' : 'enamel', { path: trios([px, y0, -0.2, px, y0, 0.16, px, y1, 0.16]), r, tint: t[i], bend: 0.15, radial: i ? 6 : 8, seg: 2.2 });
+    b.lathe(i === 2 ? 'brass' : 'iron', { at: [px, y0, 0.0], rot: [Math.PI / 2, 0, 0], tint: i === 2 ? null : 'soot', profile: pairs([r * 1.7, 0, r * 1.7, 0.03, r * 1.05, 0.04]), seg: 8 }); // prettier-ignore
   }
   for (let y = y0 + 0.7; y < y1 - 0.2; y += 1.5) {
     strut(b, 'iron', [x - 0.3, y, 0.255], [x + 0.26, y, 0.255], { w: 0.05, t: 0.016, up: [0, 0, 1], tint: 'soot', caps: true });
@@ -165,7 +163,7 @@ function gaugeBoard(b, x, y, rng) {
   sign(b, rng.pick(['UPPER WIND · LOWER WIND', 'PULL · PUSH', 'NOW · WHAT IT SHOULD BE', 'GOOD · LESS GOOD']), { at: [x, y + 0.03, 0.037], h: 0.07, w: 0.62, style: 'small' }); // prettier-ignore
 }
 
-/** Tall arched light: milk glass with a lamp room behind it. In a wall frame. at = bottom centre. o: w, h, power (1 = usual), color, seed */
+/** Tall arched light: milk glass with a lamp room behind it. In a wall frame. at = bottom centre. o: w, h, power (1 = usual), color, seed, near (bevels, for one at eye level) */
 export function archLight(b, o) {
   const { w, h } = o;
   const r = w / 2;
@@ -187,7 +185,7 @@ export function archLight(b, o) {
       b.glow('quad', { p: trios([-a, y0, 0.02, a, y0, 0.02, e, y1, 0.02, -e, y1, 0.02]), tint: c, power: (o.glow || 1.15) * pw, nu: 1, nv: 1 });
     }
     // surround: brick on edge, standing out from the wall
-    const n = b.detail ? 12 : 8;
+    const n = o.near ? 12 : 8;
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const t = Math.PI - (Math.PI * i) / n;
@@ -199,8 +197,8 @@ export function archLight(b, o) {
       pts.push([Math.cos(t) * r, ys + Math.sin(t) * r]);
     }
     pts.push([-r, -0.02], [-r - 0.26, -0.02]);
-    b.extrude('brick', { shape: pts.reverse(), d: 0.16, tint: 'bottle', bevel: 0.02, back: false });
-    b.box('enamel', { at: [0, -0.16, 0.13], size: [w + 0.8, 0.15, 0.27], tint: 'cream', bevel: 0.03, skip: 'z-' });
+    b.extrude('brick', { shape: pts.reverse(), d: 0.16, tint: 'bottle', bevel: o.near ? 0.02 : 0, back: false });
+    b.box('enamel', { at: [0, -0.16, 0.13], size: [w + 0.8, 0.15, 0.27], tint: 'cream', bevel: o.near ? 0.03 : 0, skip: 'z-' });
     // glazing bars
     const bar = { w: 0.05, t: 0.05, up: [0, 0, 1], tint: 'soot' };
     const cols = Math.max(2, Math.round(w / 0.62));
@@ -222,12 +220,18 @@ export function string(b, o) {
   const r = o.r || 0.3;
   const up = o.up ?? 24;
   const down = o.down ?? 24;
-  const strands = r > 0.4 ? 9 : r > 0.24 ? 8 : r > 0.13 ? 7 : 6;
-  const pitch = Math.max(3.2, r * 14);
+  const strands = r > 0.4 ? 8 : r > 0.13 ? 7 : 6;
+  const pitch = Math.max(4.4, r * 14);
   b.at(place(o), () => {
-    const lit = Math.min(down, 9);
-    rope(b, [0, -lit, 0], [0, up + 0.3, 0], { r, strands, pitch, mark: o.mark ?? 'oxide', tint: o.tint, seg: r < 0.13 ? 0.62 : 0.46 });
-    if (down > lit) rope(b, [0, -down, 0], [0, -lit, 0], { r, strands, pitch, mark: o.mark ?? 'oxide', tint: o.tint, seg: 0.95, step: 2, phase: -((down / pitch) % 1) * TAU + ((lit / pitch) % 1) * TAU, per: 3 }); // prettier-ignore
+    // three lengths of the same twist: fine by the walkways, coarser up in the roof and down in the dark
+    const piece = (y0, y1, per, seg, step) =>
+      y1 - y0 > 0.01 && rope(b, [0, y0, 0], [0, y1, 0], { r, strands, pitch, mark: o.mark ?? 'oxide', tint: o.tint, per, seg, step, phase: (((y0 + 100) / pitch) % 1) * TAU });
+    const lo = -Math.min(down, 3.4);
+    const hi = up > 13 ? up * 0.42 + 0.06 : up + 0.3;
+    const thin = r < 0.18;
+    piece(lo, hi, b.detail && r > 0.36 ? 4 : 3, thin ? 0.85 : 0.62, 1.6);
+    piece(hi, up + 0.3, 2, thin ? 1.2 : 0.95, 2.4);
+    piece(-down, lo, 2, 1.3, 2.8);
     // bands: brass at the working height, then every so often
     const band = (y, h, k = 1.06) =>
       b.lathe('brass', { at: [0, y, 0], profile: pairs([r * k, 0, r * k + 0.018, 0.012, r * k + 0.018, h * 0.34, r * k + 0.034, h * 0.42, r * k + 0.034, h * 0.58, r * k + 0.018, h * 0.66, r * k + 0.018, h - 0.012, r * k, h]), seg: Math.round(12 + r * 18) }); // prettier-ignore
@@ -240,7 +244,10 @@ export function string(b, o) {
         sign(b, String(o.n), { at: [0, 0, r * 1.06 + 0.055], w: s * 1.05, h: s, style: 'small', bg: '#1f4a3f', fg: '#ece2c9' });
       });
     }
-    for (let y = up * 0.42; y < up - 2; y += up * 0.24) band(y, Math.max(0.12, r * 0.45));
+    for (let y = up * 0.42; y < up - 2; y += up * 0.24) {
+      const h = Math.max(0.12, r * 0.45);
+      b.lathe('brass', { at: [0, y, 0], profile: pairs([r * 1.05, 0, r * 1.06 + 0.03, h * 0.22, r * 1.06 + 0.03, h * 0.78, r * 1.05, h]), seg: Math.round(9 + r * 14), crease: 0.4 });
+    }
     if (o.collar !== false) roofCollar(b, { at: [0, up, 0], r, halo: o.halo });
     if (o.solid !== false) b.wall({ at: [0, -Math.min(down, 3), 0], size: [r * 1.72, up + Math.min(down, 3), r * 1.72] });
   });
@@ -250,9 +257,9 @@ export function roofCollar(b, o) {
   const r = o.r;
   const R = r * 1.25 + 0.16;
   b.at(place(o), () => {
-    b.lathe('iron', { tint: 'soot', profile: pairs([R, -0.52, R + 0.1, -0.5, R + 0.13, -0.42, R + 0.13, -0.3, R + 0.2, -0.22, R + 0.56, -0.12, R + 0.6, -0.08, R + 0.6, 0]), seg: 22 }); // prettier-ignore
-    b.lathe('iron', { tint: 'soot', profile: pairs([R, 0.4, R, -0.52]), seg: 18 });
-    if (b.detail) bolts(b, ringPts([0, -0.1, 0], R + 0.46, [0, -1, 0], 8), [0, -1, 0], { r: 0.035 });
+    b.lathe('iron', { tint: 'soot', profile: pairs([R, -0.52, R + 0.1, -0.5, R + 0.13, -0.42, R + 0.13, -0.3, R + 0.2, -0.22, R + 0.56, -0.12, R + 0.6, -0.08, R + 0.6, 0]), seg: 16 }); // prettier-ignore
+    b.lathe('iron', { tint: 'soot', profile: pairs([R, 0.4, R, -0.52]), seg: 12 });
+    rivets(b, ringPts([0, -0.12, 0], R + 0.5, [0, -1, 0], 8), [0, -1, 0], { r: 0.05, h: 0.05, mat: 'steel' });
     haloRing(b, { at: [0, -0.28, 0], r: R - 0.13, w: 0.12, power: o.halo ?? 26, color: 0xffe0b0, glow: 7, light: o.halo !== 0 });
   });
 }
@@ -267,13 +274,13 @@ export function stringGuide(b, o) {
       const a = s * (R + 0.28);
       ibeam(b, [-span / 2, -0.3, a], [span / 2, -0.3, a], { d: 0.44, w: 0.24, tint: 'oxide' });
     }
-    b.lathe('iron', { at: [0, -0.24, 0], tint: 'ink', profile: pairs([R, 0, R + 0.2, 0, R + 0.24, 0.05, R + 0.24, 0.2, R + 0.2, 0.25, R, 0.25, R, 0]), seg: 22, crease: 0.3 }); // prettier-ignore
+    b.lathe('iron', { at: [0, -0.24, 0], tint: 'ink', profile: pairs([R, 0, R + 0.2, 0, R + 0.24, 0.05, R + 0.24, 0.2, R + 0.2, 0.25, R, 0.25, R, 0]), seg: 12, crease: 0.3 }); // prettier-ignore
     for (let i = 0; i < 4; i++)
       b.at({ ry: (i * Math.PI) / 2 + Math.PI / 4 }, () => {
         const k = 0.1 + r * 0.1;
-        for (const s of [-1, 1]) b.box('iron', { at: [s * (r * 0.5 + 0.05), 0.0, r + k + 0.03], size: [0.05, 0.24, 0.24], tint: 'ink', bevel: 0.012, skip: 'y-' });
+        for (const s of [-1, 1]) b.box('iron', { at: [s * (r * 0.5 + 0.05), 0.0, r + k + 0.03], size: [0.05, 0.24, 0.24], tint: 'ink', bevel: 0, skip: 'y-' });
         b.at({ y: 0.15, z: r + k + 0.02, rz: Math.PI / 2 }, () =>
-          b.lathe('brass', { at: [0, -r * 0.5, 0], profile: pairs([0, 0, k, 0.01, k * 0.8, r * 0.5, k, r - 0.01, 0, r]), seg: 12, crease: 1 }),
+          b.lathe('brass', { at: [0, -r * 0.5, 0], profile: pairs([0, 0, k, 0.01, k * 0.8, r * 0.5, k, r - 0.01, 0, r]), seg: 8, crease: 1 }),
         );
       });
     for (const s of [-1, 1]) {
@@ -320,12 +327,16 @@ export function pit(b, o) {
       rail(b, 'enamel', { segs: [{ x0: 0, x1: len, y0: 0 }], cuts: [], len }, -0.62, pairs([0, 0, 0.05, 0, 0.05, 0.16, 0, 0.16]), { tint: 'cream', crease: 0.3 });
       ys.forEach((v, i) => {
         const k = Math.pow(0.86, i);
-        ibeam(b, [0, -v - 0.1, 0.1], [len, -v - 0.1, 0.1], { d: 0.32 * (0.6 + 0.4 * k), w: 0.22, seg: 2.4, tint: i > 4 ? 'rust' : 'oxide' });
+        const d = 0.32 * (0.6 + 0.4 * k);
+        if (i < 2) ibeam(b, [0, -v - 0.1, 0.1], [len, -v - 0.1, 0.1], { d, w: 0.22, seg: 2.4, tint: 'oxide' });
+        else section(b, 'enamel', [0, -v - 0.1, 0.1], [len, -v - 0.1, 0.1], rect(0.22, d), { seg: 4.4, tint: i > 4 ? 'rust' : 'oxide', skip: [0] });
         const n = Math.max(2, Math.round(len / 3));
         for (let j = 0; j < n; j++) {
           const x = (len * (j + 0.5)) / n;
-          const fine = i < 3;
-          b.glow('sphere', { at: [x, -v - 0.42, 0.2], r: 0.085 * (0.55 + 0.45 * k), tint: LAMP, power: 5 * (0.45 + 0.55 * k), seg: fine ? 6 : 4, rings: fine ? 4 : 3 });
+          const q = 0.085 * (0.55 + 0.45 * k);
+          const w = { tint: LAMP, power: 5 * (0.45 + 0.55 * k) };
+          if (i < 1) b.glow('sphere', { ...w, at: [x, -v - 0.42, 0.2], r: q, seg: 6, rings: 4 });
+          else b.glow('quad', { ...w, p: trios([x - q, -v - 0.42, 0.3, x + q, -v - 0.42, 0.3, x + q, -v - 0.42 + q * 1.5, 0.3 - q * 1.5, x - q, -v - 0.42 + q * 1.5, 0.3 - q * 1.5]), nu: 1, nv: 1 }); // a glint, tipped up at whoever looks in
           if (i < 4 && j % 3 === (i + wi) % 3) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: (o.lamp ?? 3) * k, range: 7, size: 0.2, clear: 0.6 });
         }
       });
@@ -381,7 +392,7 @@ export function capstanHead(b, o = {}) {
     b.at({ ry: (TAU * i) / ribs }, () =>
       b.extrude('enamel', { tint, at: [0, 0.39, -0.06], shape: pairs([0.8, 0.05, 1.4, 0.05, 1.36, 0.16, 1.06, 0.36, 0.98, 0.6, 1.04, 0.86, 1.22, 1.04, 0.8, 1.06]), d: 0.12, bevel: 0.02 }), // prettier-ignore
     );
-  for (let i = 0; i < 4; i++) b.torus(mat(b, 'strand'), { at: [0, 0.88 + i * 0.105, 0], R: 1.05 + Math.abs(i - 1.5) * 0.02, r: 0.056, seg, tubeSeg: 7 });
+  for (let i = 0; i < 4; i++) b.torus(mat(b, 'strand'), { at: [0, 0.88 + i * 0.105, 0], R: 1.05 + Math.abs(i - 1.5) * 0.02, r: 0.056, seg: Math.round(seg * 0.8), tubeSeg: 5 });
   b.lathe('iron', { at: [0, 1.48, 0], tint: 'ink', seg, crease: 0.5, profile: pairs([1.2, 0, 1.36, 0.05, 1.36, 0.34, 1.26, 0.42, 0.9, 0.44]) });
   b.lathe('brass', { at: [0, 1.9, 0], seg, crease: 0.8, profile: pairs([0.94, 0, 0.94, 0.04, 0.8, 0.1, 0.42, 0.17, 0.2, 0.19, 0.2, 0.25, 0.1, 0.29, 0, 0.29]) }); // prettier-ignore
   const n = 10;

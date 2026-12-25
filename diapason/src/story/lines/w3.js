@@ -181,7 +181,7 @@ export default {
   tenders_dark_3: [['obuya', "Reedham's out. That's five hundred and twelve. There's a school.", { radio: true }]],
 
   // Every tender stopped, every street still lit.
-  tenders_good: [
+  tenders_lit: [
     ['obuya', "All the lamps are still on. I've counted. Every one.", { radio: true }],
     ['bao', 'WHAT DID PLOT SAY?'],
     ['forty', '[a thumb]'],

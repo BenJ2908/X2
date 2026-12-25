@@ -241,11 +241,11 @@ class Tally {
       think: +(n.think / Math.max(1, n.frames)).toFixed(3),
       worst: +n.worst.toFixed(1),
       men: n.crowd,
-      ...this.notes,
+      stuck: this.notes.stuck || 0,
       by: this.by,
     };
-    delete r.shot;
-    delete r.fighting;
+    for (const k of ['shot', 'fighting', 'cover', 'warned']) delete this.notes[k];
+    r.notes = this.notes;
     results.push(r);
     console.log(`[arena] ${JSON.stringify(r)}`);
     if (cfg().acts) console.log(`[acts] ${Object.entries(this.acts).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')} | put down while ${JSON.stringify(this.ends)}`);
@@ -273,8 +273,8 @@ function report(c) {
   console.log(
     `[arena] ${c.mix} diff ${c.diff}: won ${results.filter((r) => r.won).length}/${results.length}, ` +
       `clear ${avg((r) => r.sec)} s, taken ${avg((r) => r.dpm)}/min (lowest ${avg((r) => r.low)} of 150), shots ${avg((r) => r.shots)}, aimed ${avg((r) => r.aimed)}, hit rate ${avg((r) => r.rate)}, ` +
-      `in sight ${avg((r) => r.seen)}, open ${avg((r) => r.open)}% (max ${Math.max(...results.map((r) => r.openMax))} s), flanks ${avg((r) => r.flank)}, ` +
-      `round ${avg((r) => r.round)}, push ${avg((r) => r.push)}, bound ${avg((r) => r.bound)}, lob ${avg((r) => r.lob)}, stuck ${avg((r) => r.stuck)}, ` +
+      `in sight ${avg((r) => r.seen)}, open ${avg((r) => r.open)}% (max ${Math.max(...results.map((r) => r.openMax))} s), stuck ${avg((r) => r.stuck)}, ` +
+      `${[...new Set(results.flatMap((r) => Object.keys(r.notes)))].filter((n) => n !== 'stuck').map((n) => `${n} ${avg((r) => r.notes[n])}`).join(' ')}, ` +
       `think ${avg((r) => r.think)} ms (worst ${Math.max(...results.map((r) => r.worst))})`,
   );
 }
@@ -332,7 +332,7 @@ function drawPlan(g, x0, y0, w, h) {
   for (const e of L.mind?.men || []) {
     const color = INK[e.kind] || '#fff';
     if (e.path) line([e.pos, ...e.path.slice(e.pathI)], '#777', [2, 3]);
-    if (e.spot) line([e.pos, e.spot], color, [1, 3]);
+    if (e.nest) line([e.pos, e.nest], color, [1, 3]);
     if (e.aiming && e.belief) line([e.pos, e.belief.pos], '#ffffff66');
     man(e, color, `${e.id % 100}${e.token ? '*' : ''}${e.pos.y > 1.5 ? '^' : ''} ${e.errand?.type || ''} ${e.act}${e.clear ? '' : e.see ? ' ~' : ' ?'}`);
   }

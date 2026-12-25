@@ -1,7 +1,7 @@
 // Structure for the working decks: columns, girders, guard rails, galleries, stairs, ladders.
 // Long things take their two ends (p, q); standing things take { at, ry }. All of it is static.
 import { TAU } from '../../../core/util.js';
-import { section, strut, post, ibeam, iShape, rivets, spaced, pairs, trios, rect } from './common.js';
+import { ball, section, strut, post, ibeam, iShape, rivets, spaced, pairs, trios, rect } from './common.js';
 
 export const place = (o) => ({ x: o.at?.[0] || 0, y: o.at?.[1] || 0, z: o.at?.[2] || 0, ry: o.ry || 0 });
 /** Run fn with local x pointing from p to q (level); fn gets the length. */
@@ -23,16 +23,26 @@ export function lacedColumn(b, o) {
     const t = 0.035;
     const f = Math.min(0.15, w * 0.3);
     const c = pairs([w / 2 - f, -d / 2, w / 2, -d / 2, w / 2, d / 2, w / 2 - f, d / 2, w / 2 - f, d / 2 - t, w / 2 - t, d / 2 - t, w / 2 - t, -d / 2 + t, w / 2 - f, -d / 2 + t]); // prettier-ignore
-    section(b, 'enamel', [0, y0, 0], [0, h, 0], c, { tint });
-    section(b, 'enamel', [0, y0, 0], [0, h, 0], c.map((k) => [-k[0], k[1]]).reverse(), { tint });
+    // above six metres nobody counts the bars
+    const near = Math.min(h, h > 9 ? 6 : h);
+    for (const [from, to, seg] of [[y0, near], [near, h, 3.2]]) // prettier-ignore
+      if (to - from > 0.01) {
+        section(b, 'enamel', [0, from, 0], [0, to, 0], c, { tint, seg });
+        section(b, 'enamel', [0, from, 0], [0, to, 0], c.map((k) => [-k[0], k[1]]).reverse(), { tint, seg });
+      }
     const pitch = o.pitch || w * 1.25;
-    const n = Math.max(2, Math.round((h - y0 - 0.5) / pitch));
+    const ys = [y0 + 0.2];
+    const low = Math.max(2, Math.round((near - y0 - 0.4) / pitch));
+    for (let i = 1; i <= low; i++) ys.push(y0 + 0.2 + ((near - y0 - (near < h ? 0.2 : 0.4)) * i) / low);
+    const high = near < h ? Math.max(1, Math.round((h - near - 0.2) / (pitch * 2.1))) : 0;
+    for (let i = 1; i <= high; i++) ys.push(near + ((h - near - 0.2) * i) / high);
+    const n = ys.length - 1;
     const x = w / 2 - f * 0.5;
     const pts = [];
     for (const s of o.back === false ? [1] : [1, -1])
       for (let i = 0; i < n; i++) {
-        const a = y0 + 0.2 + ((h - y0 - 0.4) * i) / n;
-        const e = y0 + 0.2 + ((h - y0 - 0.4) * (i + 1)) / n;
+        const a = ys[i];
+        const e = ys[i + 1];
         const k = (i % 2 ? -1 : 1) * s;
         strut(b, 'enamel', [-k * x, a, s * (d / 2 + 0.008)], [k * x, e, s * (d / 2 + 0.008)], { w: 0.085, t: 0.016, up: [0, 0, s], tint });
         if (a < (o.rivetTo ?? 4)) pts.push([[-k * x, a + 0.02, s * (d / 2 + 0.016)], s]);
@@ -54,17 +64,20 @@ export function platedColumn(b, o) {
     if (y0) castFoot(b, w, d, o.footTint);
     const back = o.back !== false;
     const s0 = iShape(d, w, 0.04, w * 0.42);
-    section(b, 'enamel', [0, y0, 0], [0, h, 0], s0, { tint, skip: back ? [] : [0, 1, 11] });
+    const near = h > 9 ? 6 : h;
+    for (const [from, to, seg] of [[y0, near], [near, h, 3.4]]) if (to - from > 0.01) section(b, 'enamel', [0, from, 0], [0, to, 0], s0, { tint, seg, skip: back ? [] : [0, 1, 11] }); // prettier-ignore
     // angles that tie plate to web: a second, narrower step gives the edge its double line
     for (const s of back ? [1, -1] : [1]) {
-      section(b, 'enamel', [0, y0, s * (d / 2 + 0.012)], [0, h, s * (d / 2 + 0.012)], rect(w * 0.56, 0.026), { tint, skip: s > 0 ? [0] : [2] });
+      section(b, 'enamel', [0, y0, s * (d / 2 + 0.012)], [0, h, s * (d / 2 + 0.012)], rect(w * 0.56, 0.026), { tint, seg: h > 9 ? 2.4 : undefined, skip: s > 0 ? [0] : [2] });
       const pts = [];
+      const up = [];
       for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) {
         const lim = Math.min(h - 0.2, o.rivetTo ?? 5);
         pts.push(...spaced([x, y0 + 0.14, s * (d / 2)], [x, lim, s * (d / 2)], o.pitch || 0.3));
-        if (lim < h - 1) pts.push(...spaced([x, lim + 0.6, s * (d / 2)], [x, h - 0.3, s * (d / 2)], 0.9));
+        if (lim < h - 1) up.push(...spaced([x, lim + 0.8, s * (d / 2)], [x, h - 0.3, s * (d / 2)], 2));
       }
       rivets(b, pts, [0, 0, s], { tint });
+      if (up.length) rivets(b, up, [0, 0, s], { tint, sides: 4 });
     }
     if (o.solid !== false) b.wall({ size: [w, h, d] });
   });
@@ -78,7 +91,7 @@ function castFoot(b, w, d, tint = 'ink') {
 }
 
 // ---- girders ------------------------------------------------------------------------------------------------
-/** Lattice girder between two points on its underside. o: h (1.4), w (0.34), tint, pitch (= h), rivet (detail near the eye), solid (true) */
+/** Lattice girder between two points on its underside. o: h (1.4), w (0.34), tint, pitch (= h), rivet (detail near the eye), seg (length of a chord piece), solid (true) */
 export function girder(b, p, q, o = {}) {
   const h = o.h || 1.4;
   const w = o.w || 0.34;
@@ -89,8 +102,8 @@ export function girder(b, p, q, o = {}) {
     const top = pairs([-w / 2, -0.03, -k, -0.03, -k, -e, k, -e, k, -0.03, w / 2, -0.03, w / 2, 0, -w / 2, 0]);
     const bot = pairs([-w / 2, 0, w / 2, 0, w / 2, 0.03, k, 0.03, k, e, -k, e, -k, 0.03, -w / 2, 0.03]);
     const caps = o.caps ? true : undefined;
-    section(b, 'enamel', [0, h, 0], [L, h, 0], top, { tint, caps });
-    section(b, 'enamel', [0, 0, 0], [L, 0, 0], bot, { tint, caps });
+    section(b, 'enamel', [0, h, 0], [L, h, 0], top, { tint, caps, seg: o.seg });
+    section(b, 'enamel', [0, 0, 0], [L, 0, 0], bot, { tint, caps, seg: o.seg });
     const n = Math.max(1, Math.round(L / (o.pitch || h)));
     const y0 = e * 0.55;
     const y1 = h - e * 0.55;
@@ -158,10 +171,10 @@ export function guard(b, pts, y, o = {}) {
       const last = o.loop || i < n - 1 ? m - 1 : m;
       for (let k = 0; k <= last; k++) {
         post(b, 'enamel', [k * s, 0, 0], [k * s, h, 0], { w: 0.05, t: 0.036, tint });
-        strut(b, 'iron', [k * s, 0.012, -0.075], [k * s, 0.012, 0.075], { w: 0.12, t: 0.024, up: [0, 1, 0], tint: 'soot', caps: true });
-        if (o.balls !== false && b.detail) b.sphere('brass', { at: [k * s, h - 0.012, 0], r: 0.042, seg: 8, rings: 5 });
+        strut(b, 'iron', [k * s, 0.012, -0.075], [k * s, 0.012, 0.075], { w: 0.12, t: 0.024, up: [0, 1, 0], tint: 'soot', caps: true, skip: [0] });
+        if (o.balls !== false && b.detail) ball(b, 'brass', [k * s, h, 0], 0.043);
       }
-      b.tube(top === 'brass' ? 'brass' : top, { path: trios([0, h, 0, L, h, 0]), r: 0.028, tint: top === 'brass' ? null : o.topTint || tint, radial: 8 });
+      b.tube(top === 'brass' ? 'brass' : top, { path: trios([0, h, 0, L, h, 0]), r: 0.028, tint: top === 'brass' ? null : o.topTint || tint, radial: 6 });
       strut(b, 'steel', [0, 0.06, 0], [L, 0.06, 0], { w: 0.12, t: 0.012, up: [0, 0, 1], seg: 1.6 });
       const lo = 0.17;
       const hi = h - 0.14;
@@ -173,10 +186,10 @@ export function guard(b, pts, y, o = {}) {
         const a = k * s;
         const c = a + s;
         if (infill === 'cross') {
-          strut(b, 'enamel', [a, lo, 0.006], [c, hi, 0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint });
-          strut(b, 'enamel', [a, hi, -0.006], [c, lo, -0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint });
+          strut(b, 'enamel', [a, lo, 0.006], [c, hi, 0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint, skip: [1, 3] });
+          strut(b, 'enamel', [a, hi, -0.006], [c, lo, -0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint, skip: [1, 3] });
           if (b.detail)
-            b.lathe('brass', { at: [(a + c) / 2, (lo + hi) / 2, 0], rot: [Math.PI / 2, 0, 0], profile: pairs([0, -0.022, 0.05, -0.014, 0.05, 0.014, 0, 0.022]), seg: 8 }); // prettier-ignore
+            for (const e of [-1, 1]) rivets(b, [[(a + c) / 2, (lo + hi) / 2, e * 0.012]], [0, 0, e], { mat: 'brass', r: 0.05, h: 0.014 }); // prettier-ignore
         } else if (infill === 'lines') {
           for (const f of [0.35, 0.68]) strut(b, 'enamel', [a, lo + (hi - lo) * f, 0], [c, lo + (hi - lo) * f, 0], { w: 0.018, t: 0.018, tint });
         } else if (infill === 'hoops') {
@@ -411,12 +424,12 @@ export function flywheel(b, o) {
   const t = o.rim || r * 0.07;
   b.at({ ...place(o), rx: o.rx || 0 }, () => {
     b.at({ rx: Math.PI / 2 }, () => {
-      b.torus('enamel', { at: [0, 0, 0], R: r - t, r: t, tint, seg: Math.round(14 + r * 10), tubeSeg: 7 });
-      b.lathe('iron', { tint: 'soot', profile: pairs([0, -t * 1.7, t * 2.2, -t * 1.7, t * 2.4, -t * 1.2, t * 2.4, t * 1.2, t * 2.2, t * 1.7, 0, t * 1.7]), seg: 14 }); // prettier-ignore
+      b.torus('enamel', { at: [0, 0, 0], R: r - t, r: t, tint, seg: Math.round(12 + r * 9), tubeSeg: 5 });
+      b.lathe('iron', { tint: 'soot', profile: pairs([0, -t * 1.7, t * 2.2, -t * 1.7, t * 2.4, -t * 1.2, t * 2.4, t * 1.2, t * 2.2, t * 1.7, 0, t * 1.7]), seg: 9 }); // prettier-ignore
     });
     for (let i = 0; i < n; i++) {
       const a = (TAU * i) / n;
-      post(b, 'enamel', [Math.cos(a) * t * 2, Math.sin(a) * t * 2, 0], [Math.cos(a) * (r - t), Math.sin(a) * (r - t), 0], { w: t * 0.8, t: t * 1.1, up: [0, 0, 1], tint }); // prettier-ignore
+      strut(b, 'enamel', [Math.cos(a) * t * 2, Math.sin(a) * t * 2, 0], [Math.cos(a) * (r - t), Math.sin(a) * (r - t), 0], { w: t * 0.8, t: t * 1.1, up: [0, 0, 1], tint }); // prettier-ignore
     }
   });
 }

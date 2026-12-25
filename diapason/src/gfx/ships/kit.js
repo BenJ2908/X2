@@ -96,6 +96,11 @@ if ( uHaze > 0.0 ) {
 }
 `;
 
+/** Out in the dust there is no such thing as a black shadow: whatever faces away from the sun still faces a bright cloud. */
+export const cloudlight = (s) => {
+  s.fragmentShader = s.fragmentShader.replace('vec3 bk_ = max( vec3( 0.0 ),', 'vec3 bk_ = max( uSH[0] * .34,');
+};
+
 /** The actor material, plus age. plate: [width, height] of a sheet in metres; scale shrinks the wear for very big ships. */
 export function shipMaterial(G, u, o = {}) {
   const m = G.engine.mats.actor(u, { env: o.env, side: o.side });
@@ -104,6 +109,7 @@ export function shipMaterial(G, u, o = {}) {
   const air = o.air; // { uHaze, uToSky, tSky }: only for things that will be seen through dust
   m.onBeforeCompile = (s, r) => {
     inner(s, r);
+    cloudlight(s);
     s.uniforms.uPlate = plate;
     if (air) Object.assign(s.uniforms, air);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSuv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuv = uv;');
@@ -229,7 +235,8 @@ export function skin(b, mat, sections, o = {}) {
   for (const end of o.ends || []) {
     const row = P[end ? P.length - 1 : 0];
     const base = pos.length / 3;
-    const c = row.reduce((s, p) => s.map((v, j) => v + p[j] / row.length), [0, 0, 0]);
+    // half a hull is closed by half a lid: the middle of its open edge, not of its outline
+    const c = closed ? row.reduce((s, p) => s.map((v, j) => v + p[j] / row.length), [0, 0, 0]) : row[0].map((v, j) => (v + row[n][j]) / 2);
     const nz = end ? 1 : -1;
     for (const p of [c, ...row]) {
       pos.push(...p);

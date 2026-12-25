@@ -61,7 +61,11 @@ export const GOODS = {
       ],
       { tint: C.cream, n: 20, lo: 16, crease: 0.5, gloss: 0.6 },
     );
-    for (const [y, h, tint] of [[0.0635, 0.007, C.green], [0.0745, 0.0022, C.green], [0.08, 0.0052, C.lacquer]]) {
+    for (const [y, h, tint] of [
+      [0.0635, 0.007, C.green],
+      [0.0745, 0.0022, C.green],
+      [0.08, 0.0052, C.lacquer],
+    ]) {
       const r = tint === C.lacquer ? 0.0431 : 0.0405;
       spindle(b, 'enamel', [0, y, 0], [0, y + h, 0], [[r, 0], [r, 1]], { tint, n: 20, lo: 16, crease: 0.4, gloss: 0.6 }); // prettier-ignore
     }
@@ -87,7 +91,10 @@ export function halo(b) {
 }
 /** A four-pointed glint a metre across, facing +z. */
 export function glint(b) {
-  for (const [w, h] of [[0.5, 0.045], [0.045, 0.5]]) {
+  for (const [w, h] of [
+    [0.5, 0.045],
+    [0.045, 0.5],
+  ]) {
     const shape = [[w, 0], [0, h], [-w, 0], [0, -h]]; // prettier-ignore
     b.extrude('glowing', { shape, d: 0.002, bevel: 0, center: true, at: [0, 0, w > h ? 0 : 0.004], tint: 0xffffff, power: 5 });
   }

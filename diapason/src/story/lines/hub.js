@@ -88,7 +88,7 @@ export default {
 
   // Every evening, on every speaker aboard. People stop walking. Then he plays.
   ambry_1: [
-    ['ambry', "Good evening, everybody. This is Ambry.", { radio: true }],
+    ['ambry', 'Good evening, everybody. This is Ambry.', { radio: true }],
     ['ambry', "I'm told we lost a string today, and nobody else. This is a short piece for a long string.", { radio: true }],
   ],
   ambry_2: [
@@ -156,7 +156,7 @@ export default {
   pell_4: [
     ['forty', "What's in the tin?"],
     ['pell', 'Biscuits.', { hold: 1.5 }],
-    ['pell', "Birthday cards. From our Ines. She went to Tacet, nine years back. It was for the lake."],
+    ['pell', 'Birthday cards. From our Ines. She went to Tacet, nine years back. It was for the lake.'],
     ['forty', 'How many cards?'],
     ['pell', 'Nine.', { hold: 1.8 }],
     ['forty', "It's been empty for six."],
@@ -164,7 +164,7 @@ export default {
     ['pell', "You've not seen that tin, duck."],
   ],
   pell_5: [
-    ['pell', 'Seven o\'clock last night, every cup I own got up and walked.'],
+    ['pell', "Seven o'clock last night, every cup I own got up and walked."],
     ['forty', 'That was me.'],
     ['pell', 'Was it.', { hold: 1.2 }],
     ['pell', "I've put them on the low shelf. They've not got so far to go."],
@@ -305,7 +305,7 @@ export default {
     ['forty', 'A.'],
     ['dunnock', "That's not ringing. That's just here."],
   ],
-  // The morning after the scope. Sets told_dunnock. Forty has not mentioned a lake.
+  // The morning after the scope. Forty has not mentioned a lake.
   dunnock_4: {
     prompt: 'How was it, outside?',
     options: [
@@ -325,13 +325,13 @@ export default {
   dunnock_5: [
     ['dunnock', 'I felt that in Four.'],
     ['forty', 'I turned the key.'],
-    ['dunnock', "I know. I expect you did it nicely.", { hold: 1.2 }],
+    ['dunnock', 'I know. I expect you did it nicely.', { hold: 1.2 }],
     ['dunnock', 'Did it come true?'],
     ['forty', 'Yes.'],
     ['dunnock', "That's all I ever ask.", { hold: 1.5 }],
   ],
   dunnock_6_dissent: [
-    ['dunnock', "She used to come and sit by Nine with her lunch. When Nine was new."],
+    ['dunnock', 'She used to come and sit by Nine with her lunch. When Nine was new.'],
     ['forty', 'Did you know she was down there?'],
     ['dunnock', "I knew she'd gone. I didn't ask where. I'm good at that.", { hold: 1.5 }],
     ['dunnock', 'She says I hum.'],
@@ -364,7 +364,7 @@ export default {
   // Three cards in the player's pocket, and then six.
   dunnock_if_cards_3: [['dunnock', "You clink when you walk. I'm only saying what other people might."]],
   dunnock_if_cards_6: [
-    ['dunnock', "How many of those have you got now?"],
+    ['dunnock', 'How many of those have you got now?'],
     ['forty', 'Six.'],
     ['dunnock', "She'll have done eight. She never could leave a thing at seven.", { hold: 1 }],
   ],
@@ -381,7 +381,7 @@ export default {
     ['achterberg', "You've not done this before, have you."],
   ],
   achterberg_2: [
-    ['achterberg', "Four weeks. Grounded. For the engine, the curtain, the rail, and something called tone."],
+    ['achterberg', 'Four weeks. Grounded. For the engine, the curtain, the rail, and something called tone.'],
     ['forty', 'Did you say it was an emergency?'],
     ['achterberg', "I did. She said, 'And what was the pie?'"],
   ],
@@ -390,7 +390,7 @@ export default {
     ['forty', 'Talk to who?'],
     ['achterberg', 'Some poor soul on the hull. All day.'],
     ['forty', "I'm on the hull today."],
-    ['achterberg', "Oh, marvellous. Bring a pencil."],
+    ['achterberg', 'Oh, marvellous. Bring a pencil.'],
   ],
   // The morning after the scope. She cannot stop.
   achterberg_4: [
@@ -436,7 +436,7 @@ export default {
   stroud_0: [['stroud', 'Visitors may go anywhere that has a handrail.']],
   stroud_1: [
     ['stroud', 'I have nine statements about string nine. Eight of them say that you hit it.'],
-    ['forty', 'Who says I didn\'t?'],
+    ['forty', "Who says I didn't?"],
     ['stroud', "Mr Dunnock. He has put 'wear'.", { hold: 0.8 }],
     ['stroud', 'I have accepted it.'],
   ],
@@ -518,7 +518,7 @@ export default {
     ['obuya', "I'll be by the trolleys at one. It's soup. It's Thursday. Please."],
   ],
   obuya_6_dissent: [
-    ['obuya', "It went up two in the night."],
+    ['obuya', 'It went up two in the night.'],
     ['forty', 'What is it?'],
     ['obuya', "I think it's babies.", { hold: 2 }],
     ['obuya', "I'd only thought of it as a number. I hadn't thought of it as going up."],
@@ -529,7 +529,7 @@ export default {
     ['obuya', "I'd like it back, please.", { hold: 2 }],
   ],
   obuya_7_dissent: [
-    ['obuya', "I think he knows it was me on the telephone. He asked after my mother."],
+    ['obuya', 'I think he knows it was me on the telephone. He asked after my mother.'],
     ['forty', 'What did you say?'],
     ['obuya', 'I said she was well. He said yes, she was.', { hold: 1.5 }],
   ],
@@ -599,7 +599,7 @@ export default {
     ['hone', 'None of ours.'],
   ],
   hone_5: [
-    ['hone', 'I had the razor out when it went. Seven o\'clock. I was halfway across a man.'],
+    ['hone', "I had the razor out when it went. Seven o'clock. I was halfway across a man."],
     ['forty', 'Was he all right?'],
     ['hone', 'He tipped very well.'],
   ],
@@ -633,9 +633,7 @@ export default {
     ['forty', 'Since when?'],
     ['averill', "Six years in April. Nobody ever said cancelled. I can't put cancelled if nobody's said."],
   ],
-  averill_2: [
-    ['averill', "People say, is the Tacet ferry late? I say no. Late is when it comes."],
-  ],
+  averill_2: [['averill', 'People say, is the Tacet ferry late? I say no. Late is when it comes.']],
   averill_3: [
     ['averill', "Somebody's handed in a suit. Blue felt, one eye. Very small."],
     ['forty', 'How small?'],
@@ -657,7 +655,7 @@ export default {
   averill_7: [
     ['averill', "I've oiled gate one. That's the Tacet gate."],
     ['forty', 'What for?'],
-    ['averill', "Well. It squeaked.", { hold: 1.5 }],
+    ['averill', 'Well. It squeaked.', { hold: 1.5 }],
   ],
   averill_again: [
     ['averill', 'Nine minutes. Eight, now, with you talking.'],
@@ -761,7 +759,7 @@ export default {
   ],
   // She wrote the letter in the records room. Three small questions, and three answers.
   nine_6: [
-    ['nine', "I wrote you a letter. Nobody wrote back, so I came."],
+    ['nine', 'I wrote you a letter. Nobody wrote back, so I came.'],
     ['forty', 'What was it about?'],
     ['nine', "It's a project. It's due today. I've only got three questions."],
   ],
@@ -773,7 +771,7 @@ export default {
     ],
     replies: {
       strings: [
-        ['nine', "What are they for?"],
+        ['nine', 'What are they for?'],
         ['forty', "I'm finding out."],
       ],
       key: [
@@ -814,7 +812,7 @@ export default {
 
   // One morning only, the day after the proving, at the counter with the last of the fish.
   wicks_5: [
-    ['wicks', "It was a bit dry. The fish, on Tacet. People think I was complaining."],
+    ['wicks', 'It was a bit dry. The fish, on Tacet. People think I was complaining.'],
     ['wicks', "I'd have gone back.", { hold: 1.5 }],
   ],
 
@@ -823,7 +821,7 @@ export default {
   // Off-duty crew on the concourse. One line as the player goes by, no more than one a minute.
   chatter_1: [
     ['crew', "They've put a new one on strings. Broke a string."],
-    ['crew', 'I only came here for a year. That was my mother\'s idea, and she only came for a year.'],
+    ['crew', "I only came here for a year. That was my mother's idea, and she only came for a year."],
   ],
   chatter_2: [
     ['crew', 'Somebody dropped a cutter. A whole one. On the floor.'],
@@ -852,7 +850,5 @@ export default {
 
   // ---- visitor's pass -----------------------------------------------------------------------------------------------
 
-  tour: [
-    ['tannoy', 'Welcome to the Great. Everything here is for sale except the chandeliers. We have had to say so.'],
-  ],
+  tour: [['tannoy', 'Welcome to the Great. Everything here is for sale except the chandeliers. We have had to say so.']],
 };

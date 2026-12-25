@@ -156,7 +156,17 @@ const pin = (b) => {
 /** A shell looks like the draw-stop of an organ: ivory face, walnut shank, brass foot. Built pointing up from its foot. */
 export function shell(b) {
   spindle(b, 'brass', [0, 0, 0], [0, 0.016, 0], [[0, 0], [0.0112, 0.02], [0.0112, 0.2], [0.0098, 0.26], [0.0098, 1]], { tint: C.brass, n: 12, lo: 6 }); // prettier-ignore
-  spindle(b, 'walnut', [0, 0.016, 0], [0, 0.043, 0], [[0.0094, 0], [0.0094, 1]], { tint: C.oxide, n: 12, lo: 6 });
+  spindle(
+    b,
+    'walnut',
+    [0, 0.016, 0],
+    [0, 0.043, 0],
+    [
+      [0.0094, 0],
+      [0.0094, 1],
+    ],
+    { tint: C.oxide, n: 12, lo: 6 },
+  );
   spindle(b, 'enamel', [0, 0.043, 0], [0, 0.05, 0], [[0.0102, 0], [0.0102, 0.6], [0.0085, 1], [0, 1.1]], { tint: C.ivory, n: 12, lo: 6, gloss: 0.5 }); // prettier-ignore
 }
 

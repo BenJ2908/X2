@@ -52,7 +52,10 @@ function pipes(b) {
     block(b, 'iron', [x, Y + r * 0.93, Z1 - 0.044], [r * 1.25, 0.0022, 0.0085], { bevel: 0, tint: C.void });
     if (b.fine) block(b, 'brass', [x, Y + r * 1.02, Z1 - 0.0505], [r * 1.35, 0.0016, 0.0042], { bevel: 0.0005, tint: C.brass });
   }
-  for (const [f, n] of [[0.2, 7], [0.302, 5]]) {
+  for (const [f, n] of [
+    [0.2, 7],
+    [0.302, 5],
+  ]) {
     // stays get shorter as the pipes run out
     const a = PIPES[0].x - 0.012;
     const c = PIPES[n - 1].x + 0.012;
@@ -79,7 +82,19 @@ function keyboard(b) {
 const fold = (b) => slabZ(b, 'leather', 0.0715, 0.0245, 0.0052, C.oxblood);
 const board = (b) => {
   slabZ(b, 'walnut', 0.0765, 0.0285, 0.008, C.walnut);
-  spindle(b, 'brass', [0, 0, 0.004], [0, 0, 0.0085], [[0.0165, 0], [0.0165, 0.5], [0.011, 1], [0, 1]], { tint: C.brass, n: 14, lo: 7 });
+  spindle(
+    b,
+    'brass',
+    [0, 0, 0.004],
+    [0, 0, 0.0085],
+    [
+      [0.0165, 0],
+      [0.0165, 0.5],
+      [0.011, 1],
+      [0, 1],
+    ],
+    { tint: C.brass, n: 14, lo: 7 },
+  );
 };
 function slabZ(b, mat, w, h, d, tint) {
   const shape = soften([[-w, -h, 0.008], [w, -h, 0.008], [w, h, 0.008], [-w, h, 0.008]], 0.008, 2); // prettier-ignore

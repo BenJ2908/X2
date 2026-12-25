@@ -146,7 +146,7 @@ STYLES.pedal = {
       }
       if (!tall) return;
       const glass = r.laylight === 0 ? 0 : 2.3; // half the width of the lay-light
-      vault(b, L, curve, d / 2 + 0.015, glass);
+      tileVault(b, L, curve, d / 2 + 0.015, glass);
       const yc = top + d / 2 + 0.05;
       if (glass) layLight(b, L, at, yc, glass, r.laylight ?? 150);
       // backbone, slung under the crown
@@ -205,10 +205,11 @@ const MOTTOES = [
   'IT IS NOT ALIVE.\nBE POLITE ANYWAY',
 ];
 
-/** White tile shell just behind the ribs, in the frame of STYLES.pedal.ceiling. off = how far behind their centre line, gap = half-width left open at the crown. */
-function vault(b, L, curve, off, gap) {
+/** Tiled shell over a curve { sp, at(t) => [out from the middle, height] } (see whaleCurve and barrel), in a frame with x along the room, z across, y up from the floor.
+ *  off = how far outside the curve it lies, gap = half-width left open at the crown. o: tint, mat ('tile'), seg (2: along) */
+export function tileVault(b, L, curve, off, gap, o = {}) {
   const rows = b.detail ? 14 : 10;
-  const nx = Math.max(1, Math.round(L / (b.detail ? 2 : 2.8)));
+  const nx = Math.max(1, Math.round(L / ((o.seg || 2) * (b.detail ? 1 : 1.4))));
   for (const s of [-1, 1]) {
     const line = [];
     for (let j = 0; j <= rows; j++) {
@@ -243,7 +244,7 @@ function vault(b, L, curve, off, gap) {
         }
       }
     });
-    b.mesh('tile', { ...g, tint: 0xe6eae0 });
+    b.mesh(o.mat || 'tile', { ...g, tint: o.tint ?? 0xe6eae0 });
   }
 }
 /** Milk glass along the crown, in iron bars. */

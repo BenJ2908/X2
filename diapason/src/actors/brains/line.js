@@ -24,25 +24,45 @@ export class Line {
     this.volleys = 0;
     this.lost = 0;
     this.stale = true;
+    this.tryAt = 0; // when to look for room again
   }
-  /** Twice a second: everyone who can stand in the line right now. */
+  /** Twice a second: everyone who belongs in the line. Newcomers fall in at the ends; nobody else has to move for them. */
   muster(l, b) {
     this.b = b;
-    let same = l.length === this.men.length;
-    for (const e of l) if (!this.men.includes(e)) same = false;
-    if (same) return;
-    this.men = l.slice();
-    this.stale = true;
-    if (this.men.length < 2) this.placed = false;
+    for (const e of this.men.slice()) if (!l.includes(e)) this.drop(e);
+    for (const e of l) {
+      if (this.men.includes(e)) continue;
+      this.men.push(e);
+      if (!this.placed) this.stale = true;
+      else if (this.word === 'rest' || this.word === 'form') this._join(e);
+    }
   }
+  /** One gone. The rest stay where they are: a gap is less trouble than a drill in the middle of a fight. */
   drop(e) {
     const i = this.men.indexOf(e);
     if (i < 0) return;
     this.men.splice(i, 1);
     this.slots.delete(e);
     this.up = this.up.filter((x) => x !== e);
-    this.stale = true;
     if (this.men.length < 2) this.placed = false;
+  }
+  _join(e) {
+    const nav = this.M.L.nav;
+    const sx = Math.cos(this.yaw);
+    const sz = -Math.sin(this.yaw);
+    let lo = null;
+    let hi = null;
+    for (const s of this.slots.values()) {
+      const k = s.x * sx + s.z * sz;
+      if (!lo || k < lo.k) lo = { s, k };
+      if (!hi || k > hi.k) hi = { s, k };
+    }
+    if (!lo) return void (this.stale = true);
+    const ends = [[lo.s, -APART], [hi.s, APART]].sort((p, q) => e.distTo(p[0]) - e.distTo(q[0]));
+    for (const [s, k] of ends) {
+      const n = nav.node(s.x + sx * k, s.y, s.z + sz * k, 0.7);
+      if (n && nav.straight(nav.node(s.x, s.y, s.z, 0.7), n)) return void this.slots.set(e, { x: n.x, y: n.y, z: n.z, low: !s.low });
+    }
   }
   get on() {
     return this.placed && this.men.length >= 2;
@@ -76,8 +96,8 @@ export class Line {
     const c = this._centre();
     const off = Math.abs(angleDelta(this.yaw, Math.atan2(-(b.pos.x - c.x), -(b.pos.z - c.z))));
     const d = Math.hypot(b.pos.x - c.x, b.pos.z - c.z);
-    if (this.stale || !this.placed || (this.word === 'rest' && (off > 0.8 || this.lost > 2.2 || d > 19))) {
-      if (M.think()) this._place(c, d);
+    if (this.stale || !this.placed || (this.word === 'rest' && (off > 0.8 || this.lost > 2.2 || d > 25))) {
+      if (M.time > this.tryAt && M.think()) this._place(c, d);
       return;
     }
     switch (this.word) {
@@ -85,11 +105,12 @@ export class Line {
       case 'step': {
         let there = 0;
         for (const e of this.men) if (e.distTo(this.slots.get(e) || e.pos) < 0.7) there++;
-        if (there >= this.men.length * 0.7 || this.t > (this.word === 'form' ? 4 : 2.2)) this._say('rest', -0.5);
+        // two who are ready may as well start; the rest will be along
+        if (there >= Math.max(2, this.men.length * 0.45) || this.t > (this.word === 'form' ? 3.5 : 2.2)) this._say('rest', 0.7);
         break;
       }
       case 'rest':
-        if (this.t > 1.5 * M.skill.rest && this.lost < 1) this._present();
+        if (this.t > 1.05 * M.skill.rest && this.lost < 1) this._present();
         break;
       case 'present':
         if (this.t >= this.presentFor + 0.12) this._say('fire');
@@ -99,7 +120,7 @@ export class Line {
         this._say('rest');
         for (const e of this.up) M.done(e, 0.5);
         this.up = [];
-        if (d > 11 && this.volleys % 2 === 0) this._step();
+        if (d > 11) this._step();
         break;
       default:
     }
@@ -132,7 +153,7 @@ export class Line {
     able.sort((p, q) => (p.lastVolley || 0) - (q.lastVolley || 0));
     this.up = [];
     for (const e of able) {
-      if (!M.take(e, 'gun')) break;
+      if (!M.take(e, 'gun', 1)) break; // a volley may be one gun stronger: it is the easiest attack there is to see coming
       e.lastVolley = this.volleys + 1;
       this.up.push(e);
     }
@@ -179,7 +200,7 @@ export class Line {
     this.deep = n > 4;
     const files = this.deep ? Math.ceil(n / 2) : n;
     const at = Math.atan2(c.x - b.pos.x, c.z - b.pos.z);
-    const want = clamp(this.lost > 2 ? d - 5 : d, 7.5, 14);
+    const want = clamp(this.lost > 2 ? d - 5 : d, 7.5, 18);
     let best = null;
     let bs = -1e9;
     for (const da of [0, 0.4, -0.4, 0.8, -0.8])
@@ -199,6 +220,7 @@ export class Line {
       this.placed = false; // no room to be a line: they fight as individuals until there is
       this.slots.clear();
       this.stale = true;
+      this.tryAt = M.time + 0.9;
       return;
     }
     this.yaw = best.yaw;
@@ -229,7 +251,7 @@ export class Line {
       const px = x + rx * k * APART + Math.sin(yaw) * rank * BACK;
       const pz = z + rz * k * APART + Math.cos(yaw) * rank * BACK;
       const s = nav.node(px, mid.y, pz, 0.7);
-      if (!s || s.c !== me.c || slots.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < 0.9)) {
+      if (!s || s.c !== me.c || slots.some((q) => q && Math.hypot(q.x - s.x, q.z - s.z) < 0.9)) {
         slots.push(null);
         continue;
       }

@@ -24,11 +24,11 @@ export class Stopper extends Soldier {
       if (!this.foe || !b?.known) return this.become(this.wary ? 'searching' : 'unaware');
       const gone = b.ago(M.time);
       if (this.see && this.dist < 2.7 && M.time > this.shoveAt) yield* this.shove();
-      else if (!this.spot || this.spot.bad || this.spot.uses > 0 || (this.see && this.dist < 8 && !this.held)) yield* this.perch();
+      else if (!this.nest || this.nest.bad || this.nest.uses > 0 || (this.see && this.dist < 8 && !this.held)) yield* this.perch();
       else if (gone > 9) {
         if (this.wary) return this.become('searching');
         b.told(this.foe.pos, M.time, 4);
-        this.spot.uses++;
+        this.nest.uses++;
       } else yield* this.shoot();
     }
   }
@@ -36,7 +36,7 @@ export class Stopper extends Soldier {
   *perch() {
     const M = this.mind;
     const b = this.belief;
-    const was = this.spot;
+    const was = this.nest;
     this.leaveSpot();
     yield until(() => M.think(), 0.6);
     const far = this.dist < 9;
@@ -59,7 +59,7 @@ export class Stopper extends Soldier {
   }
   *shoot() {
     const M = this.mind;
-    const s = this.spot;
+    const s = this.nest;
     yield rnd(0.5, 1.2) * M.skill.rest;
     if (!(yield* this.waitTurn(4, 'big'))) return;
     try {
@@ -76,7 +76,7 @@ export class Stopper extends Soldier {
       if (this.sung) this.sung.stop?.(0.1);
       this.sung = null;
     }
-    if (s.step && this.spot === s) yield* this.go(s, { gun: true, near: 0.15, sec: 1.1, direct: true });
+    if (s.step && this.nest === s) yield* this.go(s, { gun: true, near: 0.15, sec: 1.1, direct: true });
   }
   /** The line. True if it fired. */
   *sight() {

@@ -30,7 +30,7 @@ export function reckon(G, o) {
   const less = fill(slip.deductions, tally, -1);
   const earned = Math.max(0, sum(rows) + sum(less));
   // a Watch worked again pays only what it earns beyond the last time
-  const before = Math.min(earned, d.slips[o.level]?.total || 0);
+  const before = o.ending ? 0 : Math.min(earned, d.slips[o.level]?.total || 0); // an ending is never paid, only printed
   if (before) less.push({ label: 'Paid on a previous slip', v: -before });
   const remark = slip.remark?.[grade(tally)] || slip.remark?.fair || '';
   return { slip, tally, rows, less, earned, total: Math.round((earned - before) * 100) / 100, remark };
@@ -93,6 +93,7 @@ export function slipScreen(M, o, pay, done) {
   const well = page.querySelector('.sl-well');
   const held = page.querySelector('.till-held b');
   const keys = page.querySelector('.till-keys');
+  if (o.ending) page.querySelector('.till-held').remove(); // nothing changes hands, so there is nothing to count
   const had = G.save.data.scrip - pay.total;
   const queue = lines(o, pay);
   let t = 0.55;
@@ -126,10 +127,8 @@ export function slipScreen(M, o, pay, done) {
     });
     if (o.promoted) stampIt();
     const end = (r) => () => done(r);
-    keys.append(
-      stub({ label: 'Carry on', main: true, go: end('next') }),
-      stub({ label: 'Leave', line: 'To the title. Your place is kept.', go: end('title') }),
-    );
+    keys.append(stub({ label: 'Carry on', main: true, go: end('next') }));
+    if (!o.ending) keys.append(stub({ label: 'Leave', line: 'To the title. Your place is kept.', go: end('title') }));
     motion(G, keys, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.2,.4,1)' });
     M.focus(keys.firstElementChild, true);
   };

@@ -47,7 +47,7 @@ export default {
   tram_bflat: [['fipple', '[nothing at all, very carefully]']],
 
   // The car stops and the doors open.
-  tram_stop: [
+  tram_doors: [
     ['tannoy', 'The Yoke. This is the Yoke. Everyone works here.'],
     ['fipple', '[three quick notes: go on, I am right behind you]'],
   ],
@@ -316,7 +316,7 @@ export default {
   ],
 
   // A run of good shooting.
-  shift_good: [
+  shift_choir: [
     ['dunnock', 'Where did you learn to shoot like that?'],
     ['forty', 'Choir practice.'],
   ],

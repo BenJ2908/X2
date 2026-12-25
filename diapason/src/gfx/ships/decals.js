@@ -1,5 +1,6 @@
 // Paint that says something: numbers, crests, tallies. One small sheet, drawn once, shared by the whole fleet.
 import * as THREE from 'three';
+import { cloudlight } from './kit.js';
 
 const S = 1024;
 // name: [x, y, w, h] in sixteenths of the sheet
@@ -22,6 +23,9 @@ const CELLS = {
   stripes: [6, 6, 4, 2],
   height: [10, 5, 6, 3],
   dials: [0, 8, 16, 4],
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`d${i}`, [(i % 4) * 2, i < 4 ? 8 : 10, 2, 2]])),
+  balance: [8.48, 8.4, 7.04, 1.36],
+  tally: [8.48, 10.24, 3.2, 1.44],
   chart: [0, 12, 6, 4],
   photo: [6, 12, 2, 2],
   form: [8, 12, 3, 4],
@@ -329,6 +333,7 @@ export function decalSheet() {
 
 /** Stick a decal to a surface: fn(s, t) gives a point for s, t in 0..1 (left to right, bottom to top as you read it). */
 export function stick(b, name, fn, o = {}) {
+  const tint = o.tint ?? 0xffffff;
   const [u0, v0, u1, v1] = cell(name);
   const [n, m] = o.grid || [4, 3];
   const [pos, nor, uv, idx] = [[], [], [], []];
@@ -353,7 +358,7 @@ export function stick(b, name, fn, o = {}) {
       const k = j * w + i;
       idx.push(k, k + 1, k + w + 1, k, k + w + 1, k + w);
     }
-  b.mesh('enamel', { pos, nor, uv, idx, rawUV: true, tint: 0xffffff, wear: 0, gloss: 1.5 });
+  b.mesh('enamel', { pos, nor, uv, idx, rawUV: true, tint, wear: 0, gloss: 1.5 });
 }
 
 /** The fleet's paint, lit like the hull under it. */
@@ -364,6 +369,11 @@ export function decalMaterial(G, u, env) {
   m.depthWrite = false;
   m.polygonOffset = true;
   m.polygonOffsetFactor = m.polygonOffsetUnits = -2;
+  const inner = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    inner(s, r);
+    cloudlight(s);
+  };
   const key = m.customProgramCacheKey.bind(m);
   m.customProgramCacheKey = () => `${key()}|decal`;
   m.name = 'decals';

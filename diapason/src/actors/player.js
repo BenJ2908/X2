@@ -106,7 +106,7 @@ export class Player {
     }
     if (this._lastHurt > 4.5 && this.shield < this.maxShield) this.shield = Math.min(this.maxShield, this.shield + dt * 16);
     if (this.lookFree) {
-      const z = lerp(1, 0.52, this.aiming);
+      const z = lerp(1, 0.52, this.aiming) * (this.lookK ?? 1); // lookK: telescope and thumb help, set by weapons.js
       this.yaw = wrapAngle(this.yaw - I.look.x * z);
       this.pitch = clamp(this.pitch - I.look.y * z, -1.5, 1.5);
     }

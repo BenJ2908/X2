@@ -195,8 +195,8 @@ function blankShadow() {
 /** Uniforms shared by everything in one backdrop. */
 export function cityUniforms(G, sky) {
   return {
-    tSky: { value: sky.texture },
-    uFogLod: { value: Math.log2(sky.size) - 4.2 },
+    tSky: sky.u,
+    uFogLod: sky.lod,
     uFog: { value: 1 / 430 },
     uToSky: { value: new THREE.Matrix3() }, // from the scene's axes to the sky's
     uSun: { value: SUN },

@@ -42,7 +42,7 @@ function pairUp(men) {
 function drill(M, team, men, b) {
   const groups = new Map();
   for (const e of men) {
-    if (!e.spec.drilled || e.held || e.order) continue;
+    if (!e.spec.drilled || e.held) continue;
     const g = e.group || team;
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(e);

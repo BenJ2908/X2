@@ -84,7 +84,7 @@ export function* wake(e) {
   e.asleep = false;
   e.mind.voice.say(e, 'wake', PRIO.news);
   e.aware = Math.max(e.aware, 0.45);
-  e.become('curious');
+  e.become(e.mind.alarmed ? 'searching' : 'curious');
 }
 
 /** Two or more with the same `chat` stand about and talk. The one who arrived first keeps the conversation going. */
@@ -110,7 +110,7 @@ function* converse(e, mates) {
   const M = e.mind;
   const G = e.G;
   const all = [e, ...mates];
-  const lines = e.o.lines || M.voice.linesFor(e.team, 'chat') || [];
+  const lines = e.o.lines || M.voice.linesFor(e, 'chat') || [];
   const near = () => G.player.active && e.distTo(G.player.pos) < EAVESDROP;
   yield rnd(0.5, 2);
   let i = 0;

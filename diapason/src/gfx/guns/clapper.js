@@ -36,8 +36,27 @@ export const clapper = {
     ring: {
       at: [0, 0.0575, 0],
       build(b) {
-        b.torus('steel', { at: [0, 0.0135, 0], rot: [Math.PI / 2, 0, 0], R: 0.0125, r: 0.0017, seg: seg(b, 16, 8), tubeSeg: seg(b, 5, 3), tint: C.nickel });
-        spindle(b, 'steel', [0, -0.006, 0], [0, 0.002, 0], [[0.0035, 0], [0.0035, 1], [0, 1.2]], { tint: C.nickel, n: 8, lo: 5 });
+        b.torus('steel', {
+          at: [0, 0.0135, 0],
+          rot: [Math.PI / 2, 0, 0],
+          R: 0.0125,
+          r: 0.0017,
+          seg: seg(b, 16, 8),
+          tubeSeg: seg(b, 5, 3),
+          tint: C.nickel,
+        });
+        spindle(
+          b,
+          'steel',
+          [0, -0.006, 0],
+          [0, 0.002, 0],
+          [
+            [0.0035, 0],
+            [0.0035, 1],
+            [0, 1.2],
+          ],
+          { tint: C.nickel, n: 8, lo: 5 },
+        );
       },
     },
   },

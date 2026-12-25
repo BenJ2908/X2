@@ -14,13 +14,16 @@ const RAD = Math.PI / 180;
 const LAMPS = 3;
 /** Everything that was tuned by playing hundreds of games (tools/command-sim.mjs can change these from the outside). */
 export const RULES = {
-  shot: 9, // seconds between shots for one measure of wind
+  shot: 4.2, // seconds between shots for one measure of wind
   fly: 0.32, // seconds a shot is in the air
   mend: 24, // seconds a lamp takes with one measure
-  pry: 34, // and a tender
-  sip: 5.2, // seconds between the lamps a tender drinks
+  pry: 30, // and a tender
+  sip: 6, // seconds between the lamps a tender drinks
   swing: 0.0095, // radians a second she turns for each measure
+  curve: 1.4, // wind likes to go one way: half of it does well under half the work
 };
+/** What w measures are worth, still counted in twelfths. */
+export const force = (w) => MEASURES * Math.pow(w / MEASURES, RULES.curve);
 const CONE = 25 * RAD; // half of what the big one faces
 export const FACE = { half: CONE, reach: 0.95 };
 export const BREATH = 9; // seconds to choose
@@ -500,7 +503,7 @@ export class Battle {
   rate(b) {
     b.faced = this.facing(b.at.x, b.at.y);
     if (b.faced) return 0;
-    return (this.wind[0] / RULES.shot) * (b.lamps / LAMPS) * (1 - this.closed(b.side));
+    return (force(this.wind[0]) / RULES.shot) * (b.lamps / LAMPS) * (1 - this.closed(b.side));
   }
   _fire(b, dt) {
     const r = (b.rate = this.rate(b));
@@ -608,7 +611,7 @@ export class Battle {
     }
     if (!m || !this.wind[2]) return;
     if (this.facing(m.at.x, m.at.y)) return;
-    this.work += (dt * this.wind[2]) / (m.tender ? RULES.pry : RULES.mend);
+    this.work += (dt * force(this.wind[2])) / (m.tender ? RULES.pry : RULES.mend);
     if (this.work < 1) return;
     this.work = 0;
     if (m.tender) {
@@ -648,7 +651,7 @@ export class Battle {
       this._think = 0.5;
       T.want = this._heading();
     }
-    const top = RULES.swing * this.wind[3];
+    const top = RULES.swing * force(this.wind[3]);
     const v = clamp((T.want - T.now) * 1.6, -top, top);
     T.v += (v - T.v) * Math.min(1, dt * 2.2);
     T.now = clamp(T.now + T.v * dt, -TURN, TURN);

@@ -90,7 +90,11 @@ export function occlude(g, o = {}) {
         const u = p / n;
         const v = q / n;
         const w = 1 - u - v;
-        mark(pos[a] * w + pos[b] * u + pos[c] * v, pos[a + 1] * w + pos[b + 1] * u + pos[c + 1] * v, pos[a + 2] * w + pos[b + 2] * u + pos[c + 2] * v);
+        mark(
+          pos[a] * w + pos[b] * u + pos[c] * v,
+          pos[a + 1] * w + pos[b + 1] * u + pos[c + 1] * v,
+          pos[a + 2] * w + pos[b + 2] * u + pos[c + 2] * v,
+        );
       }
   }
   const DIRS = sphere(26);
@@ -226,7 +230,10 @@ export function gunMaterial(mats, u) {
       .replace('#ifdef DISSOLVE', `${DETAIL}\n#ifdef DISSOLVE`)
       .replace('float roughnessFactor = clamp( vMat.x *', 'float roughnessFactor = clamp( finR_ * vMat.x *')
       .replace('float metalnessFactor = vMat.y;', 'float metalnessFactor = max( vMat.y, wear_ );')
-      .replace(/if \( vMat\.w > 0\.01 \) \{\s*#include <normal_fragment_maps>\s*\}/, `if ( vMat.w > 0.01 ) {\n${'#include <normal_fragment_maps>'}\n}\n${RELIEF.replace('#include <normal_fragment_maps>', '')}`);
+      .replace(
+        /if \( vMat\.w > 0\.01 \) \{\s*#include <normal_fragment_maps>\s*\}/,
+        `if ( vMat.w > 0.01 ) {\n${'#include <normal_fragment_maps>'}\n}\n${RELIEF.replace('#include <normal_fragment_maps>', '')}`,
+      );
   };
   m.customProgramCacheKey = () => 'gun';
   return m;

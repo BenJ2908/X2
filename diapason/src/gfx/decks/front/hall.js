@@ -109,6 +109,7 @@ export function trumpetPier(b, x, h, o = {}) {
     }
     const foot = y0 ? y0 : 0.36;
     const m = HALL.mouth;
+    if (o.corbel) b.lathe('brass', { at: [0, y0 - 0.02, zc], arc: A, profile: [[0, -0.16], [r * 0.5, -0.1], [r * 1.1, 0], [r * 1.1, 0.05], [r, 0.07]], seg, crease: 0.8 });
     if (!y0) {
       b.box('terrazzo', { at: [0, 0, 0.13], size: [0.88, 0.3, 0.44], tint: 'slate', bevel: 0.035, skip: 'z- y-' });
       b.lathe('brass', { at: [0, 0.3, zc], arc: A, profile: [[r * 1.1, 0], [r * 1.0, 0.03], [r * 0.62, 0.06]], seg });
@@ -197,11 +198,21 @@ export function lunette(b, o) {
 
 // ---- the style ------------------------------------------------------------------------------------------------
 /**
- * New room options: skirt { e: 4.2 } leaves the wall flat up to that height where shops or a mezzanine stand in front of it;
+ * New room options: skirt { e: 4.2 } or { e: [[z0, z1, 3.6], ...] } leaves the wall flat up to that height
+ * where shops or a mezzanine stand in front of it;
  * glass: [tint for the first long side, tint for the other] for the clerestory (null: none); cross: false for a plain floor;
  * stave: false for no brass lines down the middle; notes: false; openEnds: 'n' leaves out the vault's end wall over a window;
+ * lampEvery: metres between chandeliers (two bays);
  * mouth, bell, foot: light powers for the columns' mouths, their bells, and the troughs under the reeds.
  */
+/** What stands in front of a wall, as [x0, x1, height] along it. room.skirt[side] is a height, or [[from, to, height], ...] in world coordinates. */
+function leaning(r, w) {
+  const q = r.skirt?.[w.side];
+  if (!q) return [];
+  if (typeof q === 'number') return [[0, w.len, q]];
+  const along = { n: (v) => v - r.x[0], s: (v) => r.x[1] - v, e: (v) => v - r.z[0], w: (v) => r.z[1] - v }[w.side];
+  return q.map(([a, c, h]) => [...[along(a), along(c)].sort((m, n) => m - n), h]);
+}
 const GREAT = {
   surf: 'stone',
   floor(b, r) {
@@ -249,25 +260,35 @@ const GREAT = {
     const H = w.h;
     const tall = isTall(H);
     const S = friezeAt(H);
-    const skirt = room.skirt?.[w.side] || 0;
-    const zone = (mat, lo, hi, o) => {
+    const lean = leaning(room, w);
+    const skirtAt = (x) => Math.max(0, ...lean.map(([a, c, h]) => (x > a - 0.02 && x < c + 0.02 ? h : 0)));
+    const zone = (mat, lo, hi, o, from = 0, to = w.len) => {
       for (const s of w.segs) {
         const a = Math.max(lo, s.y0);
         const c = Math.min(hi, s.y1);
-        if (c - a > 0.01) face(b, mat, s.x0, s.x1, a, c, o);
+        const x0 = Math.max(from, s.x0);
+        const x1 = Math.min(to, s.x1);
+        if (c - a > 0.01 && x1 - x0 > 0.01) face(b, mat, x0, x1, a, c, o);
       }
     };
-    const low = Math.max(skirt, DADO);
-    if (skirt) zone('enamel', 0, skirt, { tint: 'deepgreen', seg: 3 });
-    else zone('tile', 0, DADO, { tint: 'bottle', gloss: 0.8 });
-    if (S > low) zone('enamel', low, S, { tint: 0x5b7a6d, gloss: 0.9 });
+    const stops = [...new Set([0, w.len, ...lean.flatMap((q) => [Math.max(0, q[0]), Math.min(w.len, q[1])])])].sort((p, q) => p - q);
+    for (let i = 1; i < stops.length; i++) {
+      const [from, to] = [stops[i - 1], stops[i]];
+      if (to - from < 0.02) continue;
+      const skirt = skirtAt((from + to) / 2);
+      const low = Math.max(skirt, DADO);
+      if (S > low) zone('enamel', low, S, { tint: 0x5b7a6d, gloss: 0.9 }, from, to);
+      if (skirt) {
+        zone('enamel', 0, skirt, { tint: 'deepgreen', seg: 3 }, from, to);
+        continue;
+      }
+      zone('tile', 0, DADO, { tint: 'bottle', gloss: 0.8 }, from, to);
+      rail(b, 'terrazzo', w, 0, [[0.09, 0], [0.09, 0.2], [0.05, 0.25], [0, 0.25]], { tint: 'slate', seg: 2, from, to });
+      rail(b, 'brass', w, DADO - 0.05, [[0, 0], [0.05, 0.015], [0.065, 0.045], [0.05, 0.075], [0, 0.1]], { crease: 1, seg: 2.6, from, to });
+    }
     zone('enamel', S, S + FRIEZE, { tint: 'oxblood', gloss: 0.8, seg: 2 });
     zone('enamel', S + FRIEZE, H, { tint: tall ? 0xd6c6a4 : 'cream' });
-    if (!skirt) {
-      rail(b, 'terrazzo', w, 0, [[0.09, 0], [0.09, 0.2], [0.05, 0.25], [0, 0.25]], { tint: 'slate', seg: 2 });
-      rail(b, 'brass', w, DADO - 0.05, [[0, 0], [0.05, 0.015], [0.065, 0.045], [0.05, 0.075], [0, 0.1]], { crease: 1, seg: 2.6 });
-    }
-    if (S > skirt) rail(b, 'enamel', w, S, [[0, -0.1], [0.05, -0.08], [0.1, -0.01], [0.1, 0.03], [0, 0.045]], { tint: 'cream', crease: 0.6, seg: 2.2 });
+    if (S > Math.min(w.len, ...stops.slice(1).map((x, i) => skirtAt((x + stops[i]) / 2)))) rail(b, 'enamel', w, S, [[0, -0.1], [0.05, -0.08], [0.1, -0.01], [0.1, 0.03], [0, 0.045]], { tint: 'cream', crease: 0.6, seg: 2.2 });
     rail(b, 'brass', w, S + FRIEZE - 0.05, [[0, 0], [0.03, 0.012], [0.03, 0.05], [0, 0.062]], { seg: 3 });
     rail(b, 'enamel', w, H - 0.5, [[0, 0], [0.09, 0.05], [0.09, 0.09], [0.24, 0.17], [0.34, 0.2], [0.34, 0.3], [0.3, 0.35], [0.08, 0.37], [0.08, 0.5]], { tint: 'cream', crease: 0.5, seg: 2 });
     rail(b, 'brass', w, H - 0.5, [[0.34, 0.215], [0.352, 0.22], [0.352, 0.28], [0.34, 0.285]], { crease: 1.2, seg: 4 });
@@ -276,13 +297,17 @@ const GREAT = {
     // which clerestory colour: the two long sides differ, so the hall has a warm side and a cool side
     const cool = w.side === 'w' || w.side === 'n';
     const glass = room.glass === undefined ? [0x4f97a8, 0xe08a42] : room.glass;
-    for (const s of w.full) {
+    // over a wide opening the bays carry on, standing on brackets
+    const over = w.segs.filter((s) => !s.full && s.y0 > 0.5 && s.y1 > H - 0.05 && H - s.y0 > 1.4);
+    for (const s of [...w.full, ...over]) {
+      const lift = s.full ? 0 : s.y0;
       const L = s.x1 - s.x0;
       const n = Math.max(1, Math.round(L / bay));
       for (let i = 0; i < n; i++) {
         const a = s.x0 + (L * i) / n;
         const c = s.x0 + (L * (i + 1)) / n;
         const mid = (a + c) / 2;
+        const skirt = Math.max(lift, skirtAt(mid));
         if (c - a < 1.1) continue;
         if (!skirt && S - DADO > 0.9) {
           // tops follow a swag, as they would in a case front
@@ -294,11 +319,11 @@ const GREAT = {
           reeds(b, a + 0.56, c - 0.56, DADO + 0.12, (t) => lo + (hi - lo) * Math.pow(Math.abs(2 * t - 1), 1.6), { gilt: 4, mouth: DADO + 0.52 });
         }
         if (!skirt) for (const q of [0.33, 0.67]) panel(b, a + (c - a) * q, 0.4, (c - a) * 0.27, 0.8);
-        sign(b, 'loop', { style: 'frieze', at: [mid, S + 0.09, 0], w: c - a - 0.9, h: FRIEZE - 0.18, px: 120, gloss: 0.7 });
+        if (S > lift - 0.05) sign(b, 'loop', { style: 'frieze', at: [mid, S + 0.09, 0], w: c - a - 0.9, h: FRIEZE - 0.18, px: 120, gloss: 0.7 });
         const y0 = S + FRIEZE + 0.24;
         const y1 = H - 0.68;
         const ww = Math.min(c - a - 1.5, 2.5, (y1 - y0) * 2);
-        if (tall && glass && ww > 1 && y1 - y0 > 0.8) {
+        if (tall && glass && ww > 1 && y1 - y0 > 0.8 && y0 > lift) {
           const g = glass[cool ? 0 : 1];
           const f = cool ? [0xc6e6e4, g, 0xd4ecea] : [0xffd79a, g, 0xffe6bf];
           if (g) lunette(b, { x: mid, y0, y1, w: ww, colors: f, power: cool ? 0.85 : 1.15, color: cool ? 0x9fd0da : 0xffc083, light: cool ? 6 : 4 });
@@ -306,8 +331,9 @@ const GREAT = {
       }
       for (let i = 0; i <= n; i++) {
         const x = s.x0 + (L * i) / n;
-        if ((i === 0 && s.x0 < 0.01) || (i === n && s.x1 > w.len - 0.01)) continue;
-        trumpetPier(b, x, H, { y0: skirt, mouth: room.mouth, bell: room.bell ?? (room.ceil === 'vault' ? 26 : 9) });
+        if ((i === 0 && s.x0 < 0.01) || (i === n && s.x1 > w.len - 0.01) || (lift && (i === 0 || i === n))) continue;
+        const y0 = lift ? S + FRIEZE + 0.04 : Math.max(skirtAt(x - 0.3), skirtAt(x + 0.3));
+        trumpetPier(b, x, H, { y0, corbel: !!lift, mouth: room.mouth, bell: room.bell ?? (room.ceil === 'vault' ? 26 : 9) });
       }
     }
     if (room.strip !== false && !w.cuts.some((c) => c.y1 > H - 0.3)) {
@@ -328,9 +354,10 @@ const GREAT = {
   },
 
   lamps(b, r) {
+    if (r.lamp === false) return;
     const alongZ = r.d >= r.w;
     const L = alongZ ? r.d : r.w;
-    const n = Math.max(1, Math.round(L / ((r.bay || 4) * 2)));
+    const n = Math.max(1, Math.round(L / (r.lampEvery || (r.bay || 4) * 2)));
     for (let i = 0; i < n; i++) {
       const t = ((i + 0.5) / n) * L;
       const p = alongZ ? [(r.x[0] + r.x[1]) / 2, 0, r.z[0] + t] : [r.x[0] + t, 0, (r.z[0] + r.z[1]) / 2];
@@ -484,15 +511,16 @@ function note(b, x, y, gone) {
 }
 
 /** Chandelier: a brass crown with twelve reeds of milk glass and a trumpet hanging out of the bottom. About 900 triangles. */
-export function crownLamp(b, o) {
+export const crownLamp = (b, o) => polished(b, () => crownLamp_(b, o));
+function crownLamp_(b, o) {
   const r = o.r || 0.95;
-  const n = o.n || 12;
+  const n = o.n || lod(b, 12, 9);
   const g = o.group;
   b.at([o.at[0], o.at[1] - o.drop, o.at[2]], () => {
     b.cyl('brass', { at: [0, 0.3, 0], r: 0.028, h: Math.max(0.2, o.drop - 0.3), seg: 6, caps: false });
     b.lathe('brass', { at: [0, o.drop - 0.06, 0], profile: [[0.03, 0], [0.16, 0.04], [0.18, 0.06]], seg: 10 });
     const s = lod(b, 26, 18);
-    b.lathe('brass', { profile: [[r - 0.012, 0], [r + 0.014, 0.012], [r + 0.014, 0.12], [r - 0.012, 0.13], [r - 0.012, 0]], seg: s, crease: 0.9 });
+    b.lathe('brass', { profile: [[r - 0.012, 0], [r + 0.014, 0.0], [r + 0.014, 0.12], [r - 0.012, 0.12], [r - 0.012, 0]], seg: s, crease: 0.4 });
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * TAU + 0.2;
       b.tube('brass', { path: [[0, 0.62, 0], [Math.sin(a) * r * 0.45, 0.42, Math.cos(a) * r * 0.45], [Math.sin(a) * r, 0.07, Math.cos(a) * r]], r: 0.013, radial: 5, bend: 0.18, seg: 1 });
@@ -501,8 +529,8 @@ export function crownLamp(b, o) {
       const a = (i / n) * TAU;
       const h = 0.36 + 0.12 * Math.cos(a * 3);
       const at = [Math.sin(a) * r, 0.1, Math.cos(a) * r];
-      b.glow('lathe', { at, profile: [[0.03, 0], [0.052, 0.05], [0.052, h], [0, h + 0.05]], seg: 6, crease: 1.2, tint: 0xffe6c2, power: o.glow || 2.6, group: g });
-      b.lathe('brass', { at: [at[0], -0.03, at[2]], profile: [[0, 0], [0.03, 0.03], [0.06, 0.13], [0.056, 0.16]], seg: 6, crease: 1.2 });
+      b.glow('lathe', { at, profile: [[0.045, 0], [0.055, h], [0, h + 0.05]], seg: 6, crease: 1.2, tint: 0xffe6c2, power: o.glow || 2.6, group: g });
+      b.lathe('brass', { at: [at[0], -0.03, at[2]], profile: [[0, 0], [0.062, 0.14]], seg: 6, crease: 1.2 });
     }
     b.lathe('brass', { profile: [[0.23, -0.42], [0.2, -0.36], [0.08, -0.2], [0.045, 0], [0.05, 0.3], [0.09, 0.42], [0.09, 0.5], [0.028, 0.62]], seg: lod(b, 12, 9), crease: 1.1 });
     b.glow('lathe', { at: [0, -0.4, 0], rot: [Math.PI, 0, 0], profile: [[0.205, 0], [0.12, 0.035], [0, 0.05]], seg: 10, crease: 1.2, tint: 0xffe6c2, power: 3.2, group: g });
@@ -521,7 +549,8 @@ export function crownLamp(b, o) {
  * Terrazzo compass with the note at its centre, laid on any floor. o: at, r (3), ry, words [far, right, near, left], motto.
  * Far is -z. About 900 triangles at r 3.
  */
-export function medallion(b, o) {
+export const medallion = (b, o) => polished(b, () => medallion_(b, o));
+function medallion_(b, o) {
   const r = o.r || 3;
   const W = o.words || ['TINES', 'STARBOARD', 'YOKE', 'PORT'];
   b.at({ x: o.at[0], y: o.at[1], z: o.at[2], ry: o.ry || 0 }, () => {
@@ -594,7 +623,8 @@ export function parapet(b, o) {
  * o: at, ry, w (length), d (3), y (4.2 floor height), every (4, column spacing), gaps [[x0, x1], ...] openings in the parapet
  * for stairs, ends [left, right] close the ends, lamps (true), columns (true). About 95 triangles a metre.
  */
-export function mezzanine(b, o) {
+export const mezzanine = (b, o) => polished(b, () => mezzanine_(b, o));
+function mezzanine_(b, o) {
   const d = o.d || 3;
   const y = o.y || 4.2;
   const w = o.w;
@@ -608,8 +638,9 @@ export function mezzanine(b, o) {
     flat('brass', x0, x1, d - 0.565, d - 0.535, y + 0.003, { seg: 4, gloss: 0.7 });
     b.quad('enamel', { tint: 0xe9dcc0, p: [[x0, y - T, 0], [x1, y - T, 0], [x1, y - T, d], [x0, y - T, d]], seg: 1.3 });
     const n = Math.max(1, Math.round(w / (o.every || 4)));
-    for (let i = 0; i <= n; i++) {
-      const x = Math.min(x1 - 0.12, Math.max(x0 + 0.12, x0 + (w * i) / n));
+    const posts = o.posts || spread(n + 1, (i) => Math.min(x1 - 0.12, Math.max(x0 + 0.12, x0 + (w * i) / n)));
+    const lamps = Array.isArray(o.lamps) ? o.lamps : o.lamps === false ? [] : spread(n, (i) => x0 + (w * (i + 0.5)) / n);
+    for (const x of posts) {
       b.box('enamel', { at: [x, y - T - 0.2, d / 2], size: [0.2, 0.22, d - 0.02], tint: 'oxide', bevel: 0.014, skip: 'y+', seg: 1.6 });
       if (o.columns !== false) {
         const r = 0.085;
@@ -620,12 +651,11 @@ export function mezzanine(b, o) {
         b.lathe('brass', { at: [x, y - T - 0.72, d - 0.2], profile: [[r, 0], [r + 0.02, 0.01], [r + 0.02, 0.06], [r, 0.07], [r * 1.1, 0.24], [0.2, 0.5], [0.21, 0.52]], seg: s, crease: 0.8 });
         b._solidCyl(x, 0, d - 0.2, 0.17, y - T, { surf: 'metal' });
       }
-      if (o.lamps !== false && i < n) {
-        const lx = x0 + (w * (i + 0.5)) / n;
-        b.glow('lathe', { at: [lx, y - T - 0.12, d * 0.62], profile: [[0, 0], [0.1, 0.015], [0.17, 0.07], [0.19, 0.12]], seg: lod(b, 14, 9), crease: 1.2, tint: 0xffe4bc, power: 2.2, group: o.group });
-        b.lathe('brass', { at: [lx, y - T - 0.05, d * 0.62], profile: [[0.19, 0], [0.215, 0.015], [0.22, 0.05]], seg: lod(b, 14, 9) });
-        b.light({ at: [lx, y - T - 0.35, d * 0.62], color: 0xffd9a8, power: o.power ?? 5, range: 7, size: 0.2, clear: 0.4, group: o.group });
-      }
+    }
+    for (const lx of lamps) {
+      b.glow('lathe', { at: [lx, y - T - 0.12, d * 0.62], profile: [[0, 0], [0.1, 0.015], [0.17, 0.07], [0.19, 0.12]], seg: lod(b, 14, 9), crease: 1.2, tint: 0xffe4bc, power: 2.2, group: o.group });
+      b.lathe('brass', { at: [lx, y - T - 0.05, d * 0.62], profile: [[0.19, 0], [0.215, 0.015], [0.22, 0.05]], seg: lod(b, 14, 9) });
+      b.light({ at: [lx, y - T - 0.35, d * 0.62], color: 0xffd9a8, power: o.power ?? 5, range: 7, size: 0.2, clear: 0.4, group: o.group });
     }
     b.wall({ at: [0, y - T, d / 2], size: [w, T, d], surf: 'stone' });
     b.at({ y, z: d }, () => {
@@ -648,7 +678,8 @@ export function mezzanine(b, o) {
  * o: at, ry, w (2.4), rise (4.2), run (rise * 1.62), carpet (true),
  *    landing: depth of a platform at the top (0), open: 'left' | 'right' | 'far' the side of it that has no parapet. About 60 triangles a step.
  */
-export function grandStair(b, o) {
+export const grandStair = (b, o) => polished(b, () => grandStair_(b, o));
+function grandStair_(b, o) {
   const w = o.w || 2.4;
   const rise = o.rise || 4.2;
   const n = Math.max(3, Math.round(rise / 0.172));

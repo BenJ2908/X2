@@ -445,7 +445,7 @@ export function petal(b) {
       for (let k = 0; k < n; k++) {
         const q = i * (n + 1) + k;
         const f = [q, q + n + 1, q + n + 2, q, q + n + 2, q + 1];
-        if (inside) f.reverse();
+        if (!inside) f.reverse();
         idx.push(...f);
       }
     b.mesh(inside ? 'cloth' : 'leather', { pos, nor, uv, idx, tint: inside ? C.indigoHi : C.cork, gloss: inside ? 1 : 1.7 });

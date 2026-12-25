@@ -49,13 +49,13 @@ export class Sheet {
   }
 }
 
-function lines(g, text, x, y, w, h, font, max = 1) {
+function lines(g, text, x, y, w, h, font, max = 1, weight = '') {
   const l = String(text).split('\n');
   let s = Math.min(h / (l.length * 1.02), h * max);
-  g.font = `${s}px ${font}`;
+  g.font = `${weight}${s}px ${font}`;
   const widest = Math.max(...l.map((t) => g.measureText(t).width));
   s *= Math.min(1, w / widest);
-  g.font = `${s}px ${font}`;
+  g.font = `${weight}${s}px ${font}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   l.forEach((t, i) => g.fillText(t, x, y + (i - (l.length - 1) / 2) * s * 1.02 + s * 0.05));
@@ -70,9 +70,18 @@ const plate = (bg, fg, edge) => (text) => (g, w, h) => {
   g.fillStyle = fg;
   lines(g, text, w / 2, h / 2, w - h * 0.42, h * 0.72, SIGN, 0.56);
 };
-/** Green plate for the customers, bone plate for the people who only think they are. */
+/** Green plate for the customers. */
 export const namePlate = plate(GREEN, BONE);
-export const otherPlate = plate(BONE, RED, INK);
+/** Bone plate for the people who only think they are: small, so in the plainest letters there are. */
+export const otherPlate = (text) => (g, w, h) => {
+  g.fillStyle = BONE;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = RED;
+  g.lineWidth = h * 0.05;
+  g.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h * 0.88);
+  g.fillStyle = INK;
+  lines(g, text, w / 2, h / 2, w - h * 0.3, h * 0.78, HAND, 0.62, '800 ');
+};
 
 /** Pressure dial. mark: where the green begins (0..1 on the scale of the needle, see NEEDLE). */
 export const dial = (mark, text) => (g, w) => {

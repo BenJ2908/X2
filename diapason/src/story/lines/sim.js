@@ -16,7 +16,7 @@ export default {
     ['tannoy', 'Here they come. They are from a cupboard.'],
     ['tannoy', 'These next ones have been told you are easy.'],
     ['tannoy', 'More are coming. We have a great deal of padding.'],
-    ['tannoy', 'This was Mr Pocock\'s favourite one. Mr Pocock no longer visits.'],
+    ['tannoy', "This was Mr Pocock's favourite one. Mr Pocock no longer visits."],
     ['tannoy', 'If you are enjoying this, there is a form.'],
     ['tannoy', 'These have come up from the laundry. Please be quick.'],
   ],
@@ -25,7 +25,7 @@ export default {
   rebuild: [
     ['tannoy', 'The room is about to become another room. Please stand on something that is staying.'],
     ['tannoy', 'We have moved the walls. We think it looks bigger.'],
-    ['tannoy', 'This one is based on somebody\'s kitchen.'],
+    ['tannoy', "This one is based on somebody's kitchen."],
   ],
 
   // Every third wave a hatch opens, and it is Pell with a trolley.
@@ -39,9 +39,7 @@ export default {
   // Medals: five waves, ten, twenty.
   medal_5: [['tannoy', 'Five. You have been awarded a small medal. It is on a ribbon. The ribbon must be returned.']],
   medal_10: [['tannoy', 'Ten. You have been awarded a medium medal. It is the small medal, held closer.']],
-  medal_20: [
-    ['tannoy', 'Twenty. Nobody has done twenty. There is no recording for twenty. This is the one for fire.'],
-  ],
+  medal_20: [['tannoy', 'Twenty. Nobody has done twenty. There is no recording for twenty. This is the one for fire.']],
 
   good: [
     ['tannoy', 'Very good. That one had a family. It did not. It is felt.'],
@@ -59,9 +57,7 @@ export default {
   ],
 
   // Knocked out.
-  out: [
-    ['tannoy', 'That is the end of the simulation. Please lie where you are. Somebody will come round with a mop.'],
-  ],
+  out: [['tannoy', 'That is the end of the simulation. Please lie where you are. Somebody will come round with a mop.']],
   // On the way out, on the score.
   best: [['tannoy', 'That is your best score. It has been written on the wall. Somebody will be asked to clean it off.']],
 };

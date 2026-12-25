@@ -24,7 +24,7 @@ export class Talk {
     return new Promise((ok) => {
       const c = CAST[who] || { name: who };
       const actor = this.G.level?.actors.find((a) => a.who === who && !a.down);
-      const words = text.replace(/\[.*?\]/g, '').trim();
+      const words = c.voice === 'whistle' ? text : text.replace(/\[.*?\]/g, '').trim();
       const v = words ? this.G.audio?.voice?.(who, words, { at: o.radio ? null : actor, radio: o.radio }) : null;
       const read = Math.max(1.5, 0.75 + text.length * 0.05);
       const dur = Math.max(read, v?.dur || 0) * (o.quick ? 0.8 : 1) + (o.hold || 0);
@@ -34,12 +34,12 @@ export class Talk {
     });
   }
   /** Something shouted in passing. Dropped if anyone is talking or if they said it a moment ago. */
-  bark(who, text) {
+  bark(who, text, o = {}) {
     if (this.now || this.fast) return false;
     const t = this.G.time;
     if ((this.recent.get(text) ?? -1e9) > t - 25) return false;
     this.recent.set(text, t);
-    this.line(who, text, { bark: true, quick: true });
+    this.line(who, text, { ...o, bark: true, quick: true });
     return true;
   }
   /** Let the player answer. options: [{ id, text }] */

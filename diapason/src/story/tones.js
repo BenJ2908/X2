@@ -55,7 +55,7 @@ export default [
     title: 'In the organ bench',
     log: [
       ['caesura', "He won't look in here. It's only old music, and he knows it all."],
-      ['caesura', "I played it to him on Tuesday, on this. Our note, and then the other one on top."],
+      ['caesura', 'I played it to him on Tuesday, on this. Our note, and then the other one on top.'],
       ['caesura', 'He cried. He asked me to do it again. Then he shut the lid.', { hold: 1.2 }],
       ['caesura', 'And he asked me what sort of room I would like.', { hold: 1 }],
       ['caesura', 'I said a quiet one. I thought he meant for the holidays.'],
@@ -67,7 +67,7 @@ export default [
     title: 'Filed under C',
     log: [
       ['caesura', "I've filed myself. I thought I'd save them the trouble."],
-      ['caesura', "This morning at six there were forty-one worlds singing. At one minute past there were forty.", { hold: 1 }],
+      ['caesura', 'This morning at six there were forty-one worlds singing. At one minute past there were forty.', { hold: 1 }],
       ['caesura', "It was Tacet. They've stopped so that they can hear. I'd told them where to listen."],
       ['caesura', "There's to be a meeting about what's wrong with them. I'm on the list, under Any Other Business."],
     ],
@@ -80,7 +80,7 @@ export default [
       ['caesura', "I've gone past my stop twice. It's nice in here. They never did mend the heater."],
       ['caesura', "Captain Stroud telephoned. I'm to be arrested tomorrow, and she wanted to know if ten was convenient."],
       ['caesura', "I said ten was fine. I don't know why. I was having my hair cut at ten.", { hold: 1 }],
-      ['caesura', "I shall leave this on the seat. Somebody always finds things on trams."],
+      ['caesura', 'I shall leave this on the seat. Somebody always finds things on trams.'],
     ],
   },
   {

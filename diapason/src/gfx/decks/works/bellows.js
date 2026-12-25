@@ -86,7 +86,7 @@ export function pleats(b, o) {
   shaded(b, pick(b, 'leather'), { pos, nor, uv, idx, shade, tint: o.tint || 'oxblood', gloss: o.gloss });
   return { H, E, F };
 }
-/** Both. A hoop that follows a footprint: shape [[out, up], …] seen in section, walked bottom to top on its outside. */
+/** Both. A hoop that follows a footprint: shape [[out, up], …] seen in section, walked bottom to top on its outside. o: tint, gloss, open (do not join the ends) */
 export function hoop(b, m, F, y, shape, o = {}) {
   const pos = [];
   const nor = [];
@@ -101,7 +101,7 @@ export function hoop(b, m, F, y, shape, o = {}) {
     const no = (q[1] - p[1]) / l;
     const nu = -(q[0] - p[0]) / l;
     const base = pos.length / 3;
-    for (let k = 0; k <= K; k++) {
+    for (let k = 0; k <= (o.open ? K - 1 : K); k++) {
       const c = F[k % K];
       const u = k === K ? F[K - 1].s + Math.hypot(F[0].x - F[K - 1].x, F[0].z - F[K - 1].z) : c.s;
       for (const [e, v] of [[p, v0], [q, v0 + l]]) { // prettier-ignore
@@ -276,7 +276,7 @@ export function buildLung(b, L, name, o) {
                 floodlight(b, { at: long ? [v, 0, u] : [u, 0, v], ry, tilt: 1.22, power: o.floods ?? 48, range: h * 1.5, angle: 0.62, r: 0.24, color: o.floodColor || 0xffdcb4 }); // prettier-ignore
               }
       const g = big ? 1.4 : 0.2;
-      b.wall({ size: [w + g, base + h * low, d + g], noBake: true, surf: 'soft' });
+      b.wall({ size: [w + g, base + h * low, d + g], noBake: true, surf: 'leather' });
       if (Math.min(w, d) > 2.4) b.wall({ size: [w - 1.6, base + H0, d - 1.6], ghost: true });
       else b.wall({ size: [w * 0.7, base + H0, d * 0.7], ghost: true });
     }),

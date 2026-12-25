@@ -188,7 +188,20 @@ export function faceField(g) {
     if (y < -2) d = smin(d, stick(ax, y, z, 0, -5, neck.z + 1.2, 0, -21, neck.z - 0.7, neck.r * 0.86, neck.r * 1.08), 2.6);
     return d;
   };
-  return { g, field, base, bare, my, cy, zt, zb, m0, lipY, front: (x, y) => front(field, x, y) };
+  return {
+    g,
+    field,
+    base,
+    bare,
+    my,
+    cy,
+    zt,
+    zb,
+    m0,
+    lipY,
+    front: (x, y) => front(field, x, y),
+    reach: (d) => lastHit(bare, [0, 3, -1.2], d, 26), // how far out the skull goes, seen from where hair and hats are drawn from
+  };
 }
 
 const COLS = [0, 4, 8.5, 12.5, -1, 23, 30, 38, 48, 61, 78, 104, 140, 180];

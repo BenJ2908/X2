@@ -176,7 +176,7 @@ export default {
     ['achterberg', 'A cutter.'],
     ['forty', 'Whose?'],
     ['achterberg', "Not that one. That one's mine. Next one along."],
-    ['forty', "Whose is that?"],
+    ['forty', 'Whose is that?'],
     ['achterberg', "Mine. But there's eleven payments left on it."],
   ],
 
@@ -215,7 +215,7 @@ export default {
   close_three: [['achterberg', "That's three! Hold on to something that's bolted down!", { radio: true }]],
 
   close_idle: [
-    ['achterberg', "The clamps, Forty! The three things that are stopping me!", { radio: true }],
+    ['achterberg', 'The clamps, Forty! The three things that are stopping me!', { radio: true }],
     ['achterberg', 'The paint is coming off! It was a nice colour!', { radio: true }],
     ['wicks', "That's my fire curtain! That's what that was!"],
   ],
@@ -264,6 +264,6 @@ export default {
 
   tour: [
     ['tannoy', 'Welcome to Swell Deck. Visitors may work the crane. Visitors may not drop anything they could not buy.'],
-    ['wicks', "You break it, I never had it.", { radio: true }],
+    ['wicks', 'You break it, I never had it.', { radio: true }],
   ],
 };

@@ -3,13 +3,44 @@ import { Sculpt, paintOver } from './looks/shape.js';
 import { makeRig } from './body/rig.js';
 import { buildHead } from './looks/head.js';
 import { weights } from './looks/parts.js';
-import * as NAMED from './looks/named.js';
+import { achterberg, ambry, caesura, dunnock, obuya, pell, stroud } from './looks/named.js';
+import { clerk, cook, gunner, medic, pilot, rigger, tuner } from './looks/crew.js';
+import { officer, timpanist, verger } from './looks/company.js';
+import { hush, muffler, stopper } from './looks/quiet.js';
 
-const NAMES = ['dunnock', 'pell', 'achterberg', 'stroud', 'ambry', 'obuya', 'caesura'];
 /** Every look by name: fn(seed) -> definition. */
-export const LOOKS = Object.fromEntries(NAMES.map((n) => [n, NAMED[n]]));
+export const LOOKS = {
+  ...{ dunnock, pell, achterberg, stroud, ambry, obuya, caesura },
+  ...{ tuner, gunner, clerk, rigger, cook, pilot, medic },
+  ...{ verger, officer, timpanist },
+  ...{ hush, stopper, muffler },
+};
+export const JOBS = ['tuner', 'gunner', 'clerk', 'rigger', 'cook', 'pilot', 'medic'];
+/** How many different people wear a look. Everything else comes in one. */
+export const SEEDS = { tuner: 4, gunner: 4, clerk: 4, rigger: 4, cook: 3, pilot: 4, medic: 4, verger: 3, officer: 2, timpanist: 2 };
+
+/** People with a name in story/cast.js but no sculpture of their own: which look, and who is wearing it. */
+export const ALSO = {
+  mabbutt: ['tuner', 3],
+  teale: ['tuner', 1],
+  wicks: ['clerk', 3],
+  threlkeld: ['gunner', 0],
+  merriweather: ['gunner', 1],
+  bao: ['gunner', 2],
+  helm: ['pilot', 1],
+  signals: ['clerk', 2],
+  wind: ['clerk', 1],
+  hone: ['clerk', 0],
+  averill: ['medic', 2],
+  cobb: ['verger', 1],
+  lightowler: ['verger', 2],
+  pruett: ['officer', 1],
+  nine: ['hush', 0],
+  quiet: ['hush', 0],
+};
 
 const cache = new Map();
+const turn = new WeakMap(); // level -> { look: how many have been handed out }
 
 /** Sculpt a definition. Returns { model, rig, head, def }. */
 export function sculpt(def, detail) {
@@ -29,12 +60,35 @@ export function getLook(name, seed = 0, detail = 1) {
   let look = cache.get(key);
   if (!look) {
     const s = sculpt(make(seed), detail);
-    look = { ...s, geometry: paintOver(s.model, s.def.paints), tris: s.model.tris, name };
+    look = { ...s, model: null, geometry: paintOver(s.model, s.def.paints), tris: s.model.tris, verts: s.model.verts, name, seed };
     cache.set(key, look);
   }
   return look;
 }
-/** The look for a new body: resolves nicknames, picks a face for people who have not been given one. */
-export function castLook(G, name, o, detail) {
-  return getLook(LOOKS[name] ? name : 'dunnock', o.seed ?? 0, detail);
+/** Somebody has to be next: 0, 1, 2… per level and look, from the top again when a level restarts. */
+function next(L, name) {
+  if (!L) return 0;
+  let t = turn.get(L);
+  if (!t || !L.actors?.length) turn.set(L, (t = {}));
+  const n = t[name] ?? 0;
+  t[name] = n + 1;
+  return n;
+}
+/**
+ * The look for a new body. name: a look, a name from ALSO, or 'crew' for anybody. o.seed picks who; left out, people take turns.
+ * Returns the near sculpture with `far`, the plainer one for the distance, or null if nobody goes by that name.
+ */
+export function castLook(G, name, o = {}, detail = 1) {
+  const L = G.level;
+  let [look, seed] = ALSO[name] || [name, undefined];
+  if (o.seed !== undefined) seed = o.seed;
+  if (!LOOKS[look]) {
+    if (look !== 'crew') console.warn(`No look called "${name}"; sending one of the crew`);
+    look = JOBS[next(L, 'crew') % JOBS.length];
+  }
+  const n = SEEDS[look] || 1;
+  const s = (seed ?? next(L, look)) % n;
+  const near = getLook(look, s, detail);
+  if (detail && near.far === undefined) near.far = getLook(look, s, 0).geometry;
+  return near;
 }

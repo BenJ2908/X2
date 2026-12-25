@@ -228,7 +228,7 @@ export function makeOttava(G, sky, o = {}) {
   const un = {
     tFace: { value: paintFace(G.engine.renderer, G.engine.tier).texture },
     tRing: { value: rings },
-    tSky: { value: sky.texture },
+    tSky: sky.u,
     uC: { value: c },
     uU: { value: u },
     uV: { value: v },
@@ -252,7 +252,7 @@ export function makeTacet(G, sky, o = {}) {
   const R = Math.sin(o.size || 0.03);
   const un = {
     tN: { value: dustVolume() },
-    tSky: { value: sky.texture },
+    tSky: sky.u,
     uC: { value: c },
     uU: { value: u },
     uV: { value: v },

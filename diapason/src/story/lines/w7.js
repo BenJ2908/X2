@@ -16,7 +16,7 @@ export default {
   ],
 
   // Deckhands, as the player runs past them. None of them will stop you. She owes them all money.
-  scramble_deck_dissent: [
+  scramble_walk_dissent: [
     ['crew', 'Go on, go on. She owes me nineteen.'],
     ['crew', "They went left! Not you. I'm telling them."],
     ['crew', "If she gets arrested I'll never see that twelve."],
@@ -26,7 +26,7 @@ export default {
   // Past the stores counter.
   scramble_wicks_dissent: [
     ['wicks', "I haven't seen anybody. I'm counting washers."],
-    ['wicks', "If you happen to be there, she still owes me forty."],
+    ['wicks', 'If you happen to be there, she still owes me forty.'],
   ],
 
   // Up on the rail, at the cutter. It has been mended by somebody very careful.
@@ -42,7 +42,7 @@ export default {
 
   scramble_idle_dissent: [
     ['achterberg', "I can see you. If I can see you, that's not hiding.", { radio: true }],
-    ['achterberg', 'Take your time. I\'ll just sit here in the getaway.', { radio: true }],
+    ['achterberg', "Take your time. I'll just sit here in the getaway.", { radio: true }],
     ['achterberg', 'Rail four. It goes one, two, three, and then it gets exciting.', { radio: true }],
   ],
 
@@ -76,7 +76,7 @@ export default {
 
   fly_idle: [
     ['achterberg', "It's a cutter, not a balcony."],
-    ['achterberg', "I once waited this long for a pie, and that had to be baked."],
+    ['achterberg', 'I once waited this long for a pie, and that had to be baked.'],
     ['achterberg', 'Forward is the pointed end.'],
   ],
   fly_close: [
@@ -93,7 +93,7 @@ export default {
   fly_good: [
     ['achterberg', 'Oh, that was nice. I hated that.'],
     ['achterberg', "Who taught you to do that? Don't say it was me."],
-    ['achterberg', "I take it back about the string. I've taken that back twice now."],
+    ['achterberg', "That's one of mine, that is. I invented that. You did it better."],
   ],
 
   // A dead tram, turning over in the dark, with one of its rings snapped. The tone card is inside.
@@ -171,7 +171,7 @@ export default {
   ],
   couplers_done_loyal: [
     ['ambry', "That's the last of them. You are good to me.", { radio: true }],
-    ['quiet', "Well. We tried the door. Thank you for not being rude about it.", { radio: true, hold: 1 }],
+    ['quiet', 'Well. We tried the door. Thank you for not being rude about it.', { radio: true, hold: 1 }],
   ],
   // All four are gone. Offer it again.
   couplers_again_loyal: [

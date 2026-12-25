@@ -64,7 +64,7 @@ export class Enemy extends Actor {
     this.tall = this.height;
     this.mind = mindOf(G);
     this.post = { x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0 };
-    this.route = o.patrol?.length ? o.patrol.map((p) => (p.at ? { ...markOf(G, p.at), ...p, at: undefined } : markOf(G, p))) : null;
+    this.route = o.patrol?.length ? o.patrol.map((p) => this._stop(p)) : null;
     this.held = this._hold(o.hold);
     this.asleep = !!o.asleep;
     /** Came on shift quietly, so it can go back to being quiet. */
@@ -121,6 +121,10 @@ export class Enemy extends Actor {
     this.timers = [];
     this.entering = false;
     this.shook = 0;
+  }
+  /** One place on its round: a mark, or { at: mark, wait, clip }. (A string has an `at` of its own, so look at the type first.) */
+  _stop(p) {
+    return typeof p === 'object' && p.at ? { ...markOf(this.G, p.at), ...p } : markOf(this.G, p);
   }
   _hold(h) {
     if (h === undefined || h === null || h === false) return null;
@@ -202,7 +206,7 @@ export class Enemy extends Actor {
       if (was === 'arriving') return; // clocked on, rather than calmed down
       this._tell();
       this.G.events.emit('calmed', { actor: this });
-    } else if (state === 'searching') this.aware = Math.max(this.aware, 0.5);
+    } else if (state === 'searching') this.aware = was === 'fighting' ? 0.6 : Math.max(this.aware, 0.5);
     this.mind.note?.(state, this);
   }
 
@@ -318,7 +322,7 @@ export class Enemy extends Actor {
       if (this.aware > floor) this.aware = Math.max(floor, this.aware - dt * 0.16);
     }
     this._tell();
-    if (this.aware >= 1) this.spot();
+    if (see && this.aware >= 1) this.spot();
     else if (this.aware > 0.4 && this.state === 'unaware') this.become('curious');
   }
   /** Keep the HUD informed of who is getting suspicious. */
@@ -354,10 +358,7 @@ export class Enemy extends Actor {
     if (this.down || this.state === 'arriving' || this.spec.deaf) return;
     if (this.asleep) {
       this.stir = (this.stir || 0) + loud * { shot: 0.9, shout: 0.6, thud: 0.2, step: 0.035 }[kind];
-      if (this.stir > 1) {
-        this._follow(pos, 1);
-        this.job.start('wake', calm.wake(this));
-      }
+      if (this.stir > 1) this.rouse(pos);
       return;
     }
     const foe = by && by.team && this.G.combat.hostile(this.team, by.team);
@@ -379,6 +380,12 @@ export class Enemy extends Actor {
     }
     this._tell();
   }
+  /** Wake it up. It sits a moment, says something, and goes to look at p. */
+  rouse(p) {
+    if (!this.asleep || this.down || this.job.name === 'wake') return;
+    this._follow(p, 1);
+    this.job.start('wake', calm.wake(this));
+  }
   /** A colleague asleep on the floor at this time of day. */
   _lookForFallen() {
     if (this.found || this.machine) return;
@@ -391,6 +398,8 @@ export class Enemy extends Actor {
       if (off > 1.1 || !this.L.phys.sees(e.x, e.y, e.z, a.pos.x, a.pos.y + 0.35, a.pos.z)) continue;
       a.foundBy = this;
       this.found = a;
+      this._follow(a.pos, 1);
+      this.become('searching'); // first, so that a rising suspicion does not interrupt it half way
       this.job.start('found', calm.found(this, a));
       return;
     }
@@ -483,14 +492,14 @@ export class Enemy extends Actor {
       yield 0.32;
       this.crouch = 0;
     }
-    if (this.o.from && this.o.from !== 'breach') {
+    const wake = !this.asleep && (this.o.alert ?? !this.wary);
+    if (this.o.from && this.o.from !== 'breach' && wake) {
       // through the door first; after that, whoever sees the foe stops walking and starts fighting
       const { x, z } = this.pos;
       const inside = () => this.see && (this.dist < 8 || (this.dist < 30 && Math.hypot(this.pos.x - x, this.pos.z - z) > 3.5));
       yield* this.go(this.post, { run: this.o.pace !== 'walk', near: 0.8, sec: 25, until: inside });
     }
-    const wake = !this.asleep && (this.o.alert ?? !this.wary);
-    if (!wake) return this.become('unaware');
+    if (!wake) return this.become('unaware'); // and strolls to its post, if it is not there yet
     if (!this.foe) this.foe = this._pickFoe();
     if (!this.foe) return this.become('unaware');
     this.belief = this.mind.belief(this.team, this.foe);
@@ -607,7 +616,8 @@ export class Enemy extends Actor {
     this.pose('alert');
     this.sound('notice', { range: 30 });
     yield rnd(0.16, 0.36) * M.skill.react;
-    M.voice.say(this, this.o.arrest ? 'halt' : 'spot', PRIO.order);
+    if (this.o.arrest) M.voice.say(this, 'halt', PRIO.warning);
+    else M.voice.say(this, 'spot', PRIO.order);
     M.shout(this, this.belief);
     yield rnd(0.28, 0.6) * M.skill.react;
   }
@@ -676,7 +686,7 @@ export class Enemy extends Actor {
   }
   /**
    * One shot at where the foe is, or is believed to be. o: { miss: wide on purpose, along: 0..1 through the burst, dmg, speed, kind,
-   * look, r, push }. A burst walks on to somebody who keeps going the same way: the first goes behind them, the last does not.
+   * look, r, push, sure: multiplies its aim }. A burst walks on to somebody who keeps going the same way: the first goes behind them, the last does not.
    */
   shot(o = {}) {
     const G = this.G;
@@ -696,7 +706,7 @@ export class Enemy extends Actor {
       _at.x += v.x * lead;
       _at.z += v.z * lead;
     }
-    const sure = !o.miss && Math.random() < M.aim(this, d);
+    const sure = !o.miss && Math.random() < M.aim(this, d) * (o.sure || 1);
     if (!sure) this._wide(from, _at, d);
     _dir.subVectors(_at, from).normalize();
     if (g.mag) this.mag--;

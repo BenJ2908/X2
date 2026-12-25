@@ -35,8 +35,9 @@ export const C = {
 const FWD = [-Math.PI / 2, 0, 0]; // turns a lathe so its profile runs forward
 const SIDE = [0, Math.PI / 2, 0]; // turns an outline so x means forward
 
-/** Pick a segment count: `hi` for the gun in your hands, `lo` for one across the room. */
-export const seg = (b, hi, lo = Math.max(5, Math.round(hi * 0.45))) => (b.fine ? hi : lo);
+/** Pick a segment count: `hi` for the gun in your hands, `lo` for one across the room. ROUND is the dial for all of them at once. */
+const ROUND = 0.86;
+export const seg = (b, hi, lo = Math.max(5, Math.round(hi * 0.45))) => (b.fine ? (hi < 10 ? hi : Math.round(hi * ROUND)) : lo);
 
 /** Turned piece along the barrel. profile: [[radius, forward], ...] from back to front, relative to `at`. */
 export function turn(b, mat, profile, o = {}) {

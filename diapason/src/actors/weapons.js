@@ -285,6 +285,10 @@ export class Weapons {
   after(sec, fn) {
     this.timers.push({ t: sec, fn });
   }
+  /** Work the action once the kick has gone out of a shot, unless the gun is being put away or is busy with something else. */
+  work(gun, clip, sec, o) {
+    this.after(sec, () => this.cur === gun && !this.next && !this.doing && this.act(clip, null, o));
+  }
 
   // ---- changing guns ------------------------------------------------------------------------------------------------
   /** Bring up another gun. o.show: turn it over first, as you would with something new. */
@@ -342,6 +346,7 @@ export class Weapons {
     const able = this.up && !this.stowed && P.active && !P.dead && !P.frozen;
     this._point(P);
     if (able && !G.talk?.choice) this._buttons(G.input);
+    if (!this.vm.clip) this.doing = null; // hands that have been given something else are not busy any more
     this._swap();
     this._obey(dt, able);
     this._aim(dt, able, P);

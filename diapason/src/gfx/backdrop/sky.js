@@ -109,31 +109,66 @@ void main(){
   gl_FragColor = c;
 }`;
 
-let baked = null;
-/** Cube of the dust: rgb light, a how much shows through. Baked once per page and shared by every view. */
-export function bakeSky(renderer, tier) {
-  if (baked) return baked;
-  const low = tier.name === 'low';
-  const size = low ? 256 : tier.name === 'medium' ? 512 : 768;
+// One cube for the whole game, handed out as one shared uniform, so that a sharper one can take its place while a picture
+// is up: { texture, size, done, u, lod }.
+const sky = { texture: null, size: 0, done: false, u: { value: null }, lod: { value: 3.8 } };
+let job = null;
+
+/** Draw a shader on all six walls of a cube, one wall for each step. */
+function* paint(renderer, target, frag, uniforms) {
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms, vertexShader: DIRS, fragmentShader: frag });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
+  const scene = new THREE.Scene();
+  scene.add(box);
+  const rig = new THREE.CubeCamera(0.1, 10, target);
+  rig.coordinateSystem = renderer.coordinateSystem;
+  rig.updateCoordinateSystem();
+  rig.updateMatrixWorld();
+  const mips = target.texture.generateMipmaps;
+  for (let i = 0; i < 6; i++) {
+    const was = renderer.getRenderTarget();
+    target.texture.generateMipmaps = mips && i === 5;
+    renderer.setRenderTarget(target, i);
+    renderer.render(scene, rig.children[i]);
+    renderer.setRenderTarget(was);
+    if (i < 5) yield;
+  }
+  target.texture.generateMipmaps = mips;
+  box.geometry.dispose();
+  mat.dispose();
+}
+function* bake(renderer, size, steps) {
   const opts = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter };
   const raw = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearFilter, generateMipmaps: false });
   const rt = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
-  const pass = (frag, uniforms, target) => {
-    const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms, vertexShader: DIRS, fragmentShader: frag });
-    const box = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
-    const scene = new THREE.Scene();
-    scene.add(box);
-    new THREE.CubeCamera(0.1, 10, target).update(renderer, scene);
-    box.geometry.dispose();
-    mat.dispose();
-  };
-  const was = renderer.getRenderTarget();
-  pass(MARCH, { tN: { value: dustVolume() }, uSun: { value: SUN }, uSteps: { value: low ? 34 : 56 } }, raw);
-  pass(SETTLE, { tIn: { value: raw.texture }, uSun: { value: SUN }, uPx: { value: 2 / size }, uRays: { value: 1.6 } }, rt);
-  renderer.setRenderTarget(was);
+  yield* paint(renderer, raw, MARCH, { tN: { value: dustVolume() }, uSun: { value: SUN }, uSteps: { value: steps } });
+  yield;
+  yield* paint(renderer, rt, SETTLE, { tIn: { value: raw.texture }, uSun: { value: SUN }, uPx: { value: 2 / size }, uRays: { value: 1.6 } });
   raw.dispose();
-  baked = { texture: rt.texture, size };
-  return baked;
+  const old = sky.rt;
+  Object.assign(sky, { rt, texture: rt.texture, size });
+  sky.u.value = rt.texture;
+  sky.lod.value = Math.log2(size) - 4.2; // how soft the sky is where dust takes its colour from it
+  old?.dispose();
+}
+
+/** One wall's worth of work on the sharp sky. True when it is finished. */
+export function refineSky(renderer, tier) {
+  if (sky.done) return true;
+  const low = tier.name === 'low';
+  job ||= bake(renderer, low ? 256 : tier.name === 'medium' ? 512 : 768, low ? 34 : 56);
+  sky.done = !!job.next().done;
+  return sky.done;
+}
+/** Cube of the dust: rgb light, a how much shows through. Baked once per page and shared by every view. */
+export function bakeSky(renderer, tier) {
+  while (!refineSky(renderer, tier));
+  return sky;
+}
+/** A soft one in a quarter of the time, for whoever cannot wait. Call refineSky() now and then afterwards. */
+export function quickSky(renderer) {
+  if (!sky.texture) for (const _ of bake(renderer, 128, 28));
+  return sky;
 }
 
 let env = null;
@@ -184,9 +219,9 @@ void main(){
 }`;
 
 /** The dome every view draws first. */
-export function makeDome(G) {
-  const sky = bakeSky(G.engine.renderer, G.engine.tier);
-  const u = { tSky: { value: sky.texture }, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
+export function makeDome(G, quick) {
+  const sky = (quick ? quickSky : bakeSky)(G.engine.renderer, G.engine.tier);
+  const u = { tSky: sky.u, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(2, 2, 2),
     new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT, fragmentShader: DOME_FRAG }),

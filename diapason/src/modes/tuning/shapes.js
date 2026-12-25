@@ -21,7 +21,7 @@ export const R = {
   rim: 0.224, // outside edge of the brass
   fork: 0.252, // middle of a tine
 };
-export const PEG = { y: -0.316, z: 0.056, pitch: 0.13 }; // where the key goes on, and how far it is tipped up toward you
+export const PEG = { y: -0.316, z: 0.056, pitch: 0.17 }; // where the key goes on, and how far it is tipped up toward you
 export const KEY = { s: 1.14, socket: 0.0996, bar: 0.262 }; // how much bigger than the one on your belt; its own measurements
 /** Leaves of the two shutters: how many, and the radii they cover. The top 18 degrees are under the bridge. */
 export const LEAVES = [

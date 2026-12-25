@@ -16,6 +16,7 @@
   stroke-width: 1.9;
 }
 html[data-state='pause'] .hud,
+html[data-state='pause'] .h-scope,
 html[data-state='dead'] .hud > :not(.h-under) {
   visibility: hidden;
 }
@@ -38,13 +39,23 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .out .h-ret {
   visibility: hidden;
 }
-.h-scope:not([hidden]) ~ .h-compass,
 .scoped .h-compass {
   visibility: hidden;
 }
+.hands .h-dial {
+  display: none;
+}
+.plain .h-compass,
+.plain .h-dial,
+.plain .h-rack {
+  visibility: hidden;
+}
 .h-scope {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
   --r: 42vmin;
 }
 .sc-mask {
@@ -64,6 +75,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   width: calc(var(--r) * 2.08);
   height: calc(var(--r) * 2.08);
   transform: translate(-50%, -50%);
+  overflow: visible;
   fill: none;
 }
 .sc-rim {
@@ -86,9 +98,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
   fill: var(--oxide);
 }
 .sc-glass text {
-  fill: var(--ink);
-  font: 700 4.6px var(--text);
+  fill: var(--dim);
+  font: 700 5.4px var(--text);
   letter-spacing: 0.9px;
+  white-space: pre;
   text-anchor: middle;
 }
 
@@ -332,7 +345,15 @@ html[data-state='dead'] .hud > :not(.h-under) {
 /* chorus: a facade of pipes, tallest at the sides */
 .p-chorus i {
   height: calc(0.75em + 1.1em * var(--u));
+  background: var(--line);
+  transition: background 0.12s;
   clip-path: polygon(0 0, 100% 0, 100% 68%, 82% 74%, 100% 80%, 100% 100%, 0 100%, 0 80%, 18% 74%, 0 68%);
+}
+.p-chorus i.lit {
+  background: var(--brass);
+}
+.dry .p-chorus i.lit {
+  background: #f0623f;
 }
 .r-rail {
   grid-area: r;
@@ -384,6 +405,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .r-count b {
   display: block;
   font: 400 2.35em/0.95 var(--title);
+}
+.r-count b:empty {
+  display: none;
 }
 .r-count span {
   font-size: 0.95em;
@@ -573,6 +597,12 @@ html[data-state='dead'] .hud > :not(.h-under) {
 }
 
 /* ---- top left: duty and notices ---- */
+.h-cols {
+  display: contents;
+}
+.h-left :is(p, span, small, div):has(> .k) {
+  line-height: 1.62; /* room for a key in the line */
+}
 .h-left {
   position: absolute;
   left: 0;
@@ -793,6 +823,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   transform: translate(-50%, 0);
   display: flex;
   align-items: center;
+  width: max-content;
   max-width: min(30em, calc(100% - 2em));
 }
 .pr-key {
@@ -902,7 +933,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   left: 50%;
   bottom: calc(1.3em + var(--sb));
   transform: translateX(-50%);
-  width: min(42em, calc(100% - 50.5em)); /* between the dial and the rack */
+  width: min(42em, calc(100% - 53em)); /* between the dial and the rack */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1297,6 +1328,24 @@ html[data-state='dead'] .hud > :not(.h-under) {
   .r-plate {
     min-width: 12.5em;
   }
+  .h-gauges {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 0.5em); /* over the dial: the rack needs the width */
+  }
+  .hands .h-gauges {
+    bottom: 0;
+  }
+  .h-boss {
+    top: 15.5em; /* under the clock and the chits */
+  }
+  .c-place {
+    position: absolute;
+    left: 50%;
+    top: 34vh;
+    margin: 0;
+    transform: translateX(-50%);
+  }
 }
 
 /* ---- touch: instruments go to the top, thumbs have the bottom ---- */
@@ -1312,13 +1361,33 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud[data-device='touch'] .h-left {
   top: calc(0.7em + var(--st));
   padding-left: calc(var(--edge) + var(--sl) + 6.4em);
-  width: calc(min(24em, 38%) + var(--sl));
+  width: calc(50% - 8.7em); /* up to the compass */
 }
 .hud[data-device='touch'] .h-gauges {
   position: absolute;
   top: calc(100% + 0.5em);
+  bottom: auto;
   left: 0;
   flex-direction: column;
+}
+.hud.hands[data-device='touch'] .h-gauges {
+  top: 0; /* no dial, so they have its corner */
+}
+/* sideways, a column no wider than the dial, so that the duty ticket can be as long as it likes */
+@media (orientation: landscape) {
+  .hud[data-device='touch'] .gauge {
+    width: 6.1em;
+    padding: 0.4em 0.6em 0.5em;
+    grid-template: 'l v' auto 's s' auto / minmax(0, 1fr) auto;
+  }
+  .hud[data-device='touch'] .ga-i {
+    display: none;
+  }
+  .hud[data-device='touch'] .ga-l {
+    overflow: hidden;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 }
 .hud[data-device='touch'] .h-rack {
   top: calc(0.7em + var(--st));
@@ -1327,7 +1396,8 @@ html[data-state='dead'] .hud > :not(.h-under) {
   transform-origin: 100% 0;
 }
 .hud[data-device='touch'] .h-rack.away {
-  transform: translateY(-130%);
+  transform: none;
+  visibility: hidden; /* it lives beside the break button, so there is nowhere to slide to */
 }
 .hud[data-device='touch'] .r-disc {
   display: none;
@@ -1361,35 +1431,73 @@ html[data-state='dead'] .hud > :not(.h-under) {
   pointer-events: auto;
   min-height: 48px;
 }
-.hud[data-device='touch'] .c-tape {
-  max-width: 30vw;
-  object-fit: cover;
+.hud.scene[data-device='touch'] .h-talk {
+  width: min(42em, calc(100% - 2em));
+  bottom: calc(11vh + 0.8em);
 }
+/* held upright: the strip and the break button, then dial and rounds, then paper, one piece under another */
 @media (orientation: portrait) {
   .hud[data-device='touch'] .h-compass {
     top: calc(0.7em + var(--st));
-    left: calc(50% - 20px);
+    left: calc(50% - 24px);
+  }
+  .hud[data-device='touch'] .c-place {
+    position: absolute;
+    left: calc(50% + 24px);
+    top: 34vh;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+  .hud[data-device='touch']:has(.h-hint:not([hidden]), .h-toasts > *) .c-place {
+    opacity: 0; /* one piece of paper at a time */
   }
   .hud[data-device='touch'] .h-status {
     top: calc(4em + var(--st));
-  }
-  .hud[data-device='touch'] .h-left {
-    top: calc(4em + var(--st));
-    width: calc(70% + var(--sl));
   }
   .hud[data-device='touch'] .h-rack {
     top: calc(4em + var(--st));
     right: calc(var(--edge) + var(--sr));
   }
+  .hud[data-device='touch'] .h-cols {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(10.4em + var(--ga, 0) * 2.75em + var(--st));
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+  }
+  .hud.bossed[data-device='touch'] .h-cols {
+    padding-top: 4.6em;
+  }
+  .hud[data-device='touch'] .h-left,
   .hud[data-device='touch'] .h-right {
-    top: calc(7.6em + var(--st));
+    position: static;
+    width: auto;
+    padding-left: calc(var(--edge) + var(--sl));
+    padding-right: calc(var(--edge) + var(--sr));
+  }
+  .hud[data-device='touch'] .h-timer {
+    position: absolute;
+    right: calc(var(--edge) + var(--sr));
+    bottom: calc(100% + 0.5em);
+  }
+  .hud[data-device='touch'] .h-boss {
+    left: calc(50% + 24px);
+    top: calc(14.6em + var(--ga, 0) * 3.72em);
+    font-size: 0.74em;
   }
   .hud[data-device='touch'] .h-talk {
     width: calc(100% - 1.6em);
-    bottom: calc(24em + var(--sb));
+    top: calc(50% + 2em); /* under the crosshair, over the thumbs */
+    bottom: auto;
+  }
+  .hud.scene[data-device='touch'] .h-talk {
+    top: auto;
+    bottom: calc(11vh + 0.8em);
   }
   .hud[data-device='touch'] .h-prompt {
-    top: 44%;
+    top: 39%;
   }
 }
 
