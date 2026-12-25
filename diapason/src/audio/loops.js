@@ -152,9 +152,10 @@ export class Loop {
       s.pos.y = this.pos.y;
       s.pos.z = this.pos.z;
       if (look) s.want = A.ears.hidden(s.pos) * s.walls;
-    } else if (Math.abs(s.now.gain - this.vol) > 0.003) {
-      s.now.gain = this.vol;
-      s.g.gain.setTargetAtTime(this.vol, A.ctx.currentTime, 0.04);
+    } else {
+      const t = A.ctx.currentTime;
+      if (Math.abs(s.now.gain - this.vol) > 0.003) s.g.gain.setTargetAtTime((s.now.gain = this.vol), t, 0.04);
+      if (s.pan.pan && Math.abs(s.now.pan - this.pan) > 0.01) s.pan.pan.setTargetAtTime((s.now.pan = this.pan), t, 0.05);
     }
     s.vol = this.vol;
     this._tune(d, dt);

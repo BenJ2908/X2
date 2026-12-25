@@ -159,3 +159,30 @@ void main(){
   vec3 eye = vW - cameraPosition; float dist = length(eye); vec3 ray = eye/dist;
   gl_FragColor = vec4(inDust(vC.rgb*(uSunC*.5 + skyAt(-ray, 6.0)*(uAmb + .4)), ray, dist, 1.0)*vC.a, vC.a);
 }`;
+
+// ---- streets -------------------------------------------------------------------------------------------------------
+// aTag: which street, how far along it, 0 wall 1 window 2 slates 3 somebody asleep, seed
+export const STREET_VERT = /* glsl */ `
+attribute vec4 aTag; varying vec3 vP, vN, vO; varying vec4 vT;
+void main(){
+  vO = position; vT = aTag; vec4 w = modelMatrix*vec4(position, 1.0); vP = w.xyz; vN = normalize(mat3(modelMatrix)*normal);
+  gl_Position = projectionMatrix*viewMatrix*w;
+}`;
+export const STREET_FRAG = /* glsl */ `
+varying vec3 vP, vN, vO; varying vec4 vT;
+uniform vec3 uSun, uSunC, uLit; uniform float uAmb, uNow; uniform sampler2D tNoise;
+${AIR}
+${HAZE}
+void main(){
+  vec3 eye = vP - cameraPosition; float dist = length(eye); vec3 ray = eye/dist, N = normalize(vN);
+  float kind = floor(vT.z + .5), n = texture2D(tNoise, vO.xy*.021 + vO.z*.017).g;
+  vec3 alb = kind > 1.5 && kind < 2.5 ? vec3(.17,.07,.05) : vec3(.42,.33,.24); alb *= .6 + .8*n;
+  vec3 c = alb*(uSunC*max(dot(N, uSun), 0.0)*.9 + skyAt(N, 6.0)*(uAmb + .25));
+  if (kind > .5 && kind < 1.5){
+    // it goes out from the far end, and each lamp thinks about it first
+    float left = vT.x < .5 ? uLit.x : vT.x < 1.5 ? uLit.y : uLit.z, d = left - vT.y*.98 - .01;
+    float on = d > .05 ? 1.0 : d > 0.0 ? step(.45, fract(sin(floor(uNow*17.0) + vT.w*91.0)*437.5)) : 0.0;
+    c = mix(skyAt(reflect(ray, N), 5.0)*.10, mix(vec3(3.4,1.75,.62), vec3(3.0,2.3,1.3), vT.w)*(.75 + .5*vT.w), on);
+  } else if (kind > 2.5) c = skyAt(reflect(ray, N), 5.0)*.12;
+  gl_FragColor = vec4(inDust(c, ray, dist, .8), 1.0);
+}`;

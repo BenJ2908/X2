@@ -48,7 +48,7 @@ export function makeLooks(G, bd) {
   const sheets = station && dustSheets(G, u);
   if (sheets) scene.add(sheets.mesh);
   let ghosts = null;
-  let [ring, still, note, amp, phase, stuck] = [0, 0, 0, 1, 0, 0];
+  let [ring, still, note, amp, phase, stuck, put] = [0, 0, 0, 1, 0, 0, 0]; // put: where somebody last left the hammers
   const warp = u.uWarp.value;
 
   /** Two exposures of the same tines, one at each end of the swing, sharing the pixels between them. */
@@ -64,7 +64,7 @@ export function makeLooks(G, bd) {
     const swing = note < hit ? smooth(clamp(note / hit)) ** 2 : 1 - 0.72 * smooth(clamp((note - hit) / 0.1));
     const late = Math.max(0, stuck - 0.36);
     const halt = 0.6 * smooth(clamp(stuck / 0.36)) ** 2 + 0.05 * Math.sin(late * 95) * Math.exp(-late * 15);
-    if (station) station.setHammer(on ? swing * lerp(0.35, 1, amp) : halt);
+    if (station) station.setHammer(on ? swing * lerp(0.35, 1, amp) : stuck ? halt : put);
     ring = on ? smooth(clamp((note - hit) / 0.03)) * (1 - 0.65 * clamp((note - 0.7) / 0.3)) * amp : 0;
     if (on) exposures();
     if (ghosts) {
@@ -108,6 +108,11 @@ export function makeLooks(G, bd) {
     jam(k) {
       stuck = clamp(k);
       apply();
+    },
+    /** Takes effect at once, and is where they go back to when the Note is over. */
+    hammer(k) {
+      put = k;
+      station?.setHammer(k);
     },
     exposures,
     /** How much of the ordinary drift goes on: it dies away as the station holds its breath. */

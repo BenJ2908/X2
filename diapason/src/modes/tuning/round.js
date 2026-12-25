@@ -28,7 +28,9 @@ function wheels(b) {
     b.lathe('brass', { ...lap, at: [0, y + 0.12, 0], profile: [[R + 0.2, 0], [R + 0.212, 0.008], [R + 0.212, 0.02], [R + 0.2, 0.028]] });
     b.lathe('iron', { at: [0, y - 0.03, 0], tint: 'ink', seg: 22, crease: 0.5, profile: [[0.24, 0], [0.24, 0.05], [0.2, 0.07], [0.2, 0.15], [0.24, 0.17], [0.24, 0.22], [0.1, 0.24]] }); // prettier-ignore
     for (let i = 0; i < N; i++)
-      b.at({ ry: (TAU * (i + 0.5)) / N }, () => b.box('enamel', { at: [0, y + 0.045, (R + 0.06) / 2], size: [0.085, 0.075, R - 0.3], tint, bevel: 0.016 }));
+      b.at({ ry: (TAU * (i + 0.5)) / N }, () => {
+        b.box('enamel', { at: [0, y + 0.045, (R + 0.06) / 2], size: [0.085, 0.075, R - 0.3], tint, bevel: 0.016 });
+      });
   }
   b.lathe('iron', { tint: 'ink', seg: 20, crease: 0.4, profile: [[0.1, 0.1], [0.1, 0.5], [0.085, 0.55], [0.085, 1.0], [0.11, 1.03], [0.11, 1.09], [0.085, 1.12], [0.085, TOP]] }); // prettier-ignore
   b.lathe('brass', { at: [0, TOP + 0.24, 0], seg: 20, crease: 0.6, profile: [[0.12, 0], [0.13, 0.03], [0.09, 0.07], [0.03, 0.1], [0.045, 0.14], [0.03, 0.18], [0, 0.19]] }); // prettier-ignore
@@ -138,9 +140,11 @@ export class Carousel {
     this.root.updateMatrixWorld(true);
     this.list = THICK.map((r, i) => {
       const a = (TAU * i) / N;
-      const c = new Cable(L, { at: [Math.sin(a) * R, 0, Math.cos(a) * R], ry: a, r, up: TOP + 0.12, down: -LOW, node: LOW, roof: TOP, waves: 2, parent: this.turn, bare: true, wire: i < 4 ? 0xc07a48 : 0xc9c4b8 });
+      const size = { r, up: TOP + 0.12, down: -LOW, node: LOW, roof: TOP, waves: 2 };
+      const look = { bare: true, wire: i < 4 ? 0xc07a48 : 0xc9c4b8 };
+      const c = new Cable(L, { at: [Math.sin(a) * R, 0, Math.cos(a) * R], ry: a, parent: this.turn, ...size, ...look });
       L.add(c);
-      return { cable: c, n: i + 1, hz: noteFor(i + 1) * (i > 4 ? 1 : 1) };
+      return { cable: c, n: i + 1, hz: noteFor(i + 1) };
     });
     // a lamp over each, lit when it is done
     const globe = new THREE.SphereGeometry(0.034, 16, 12);

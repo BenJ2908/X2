@@ -320,7 +320,8 @@ export class FX {
     this.sample(pos.x + n.x * 0.1, pos.y + n.y * 0.1, pos.z + n.z * 0.1);
     this.seenAt = -1;
     const h = { x: pos.x, y: pos.y, z: pos.z, nx: n.x, ny: n.y, nz: n.z, wait: 0 };
-    this.mark(id, h, size ? size / 2 / MARKS[id].size : 1, o.glow ? glow(rgb(o.glow), 2) : null, 3, o.life ?? 24);
+    const hot = o.glow ? glow(rgb(o.glow), 2) : id === 'figure' ? glow(C.brass, 1.2) : null;
+    this.mark(id, h, size ? size / 2 / MARKS[id].size : 1, hot, 3, o.life ?? 24);
   }
   /** A puff or two. o: { n, size or r (metres), life, color, rise, soft, dir, alpha } */
   smoke(pos, o = NONE) {

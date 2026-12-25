@@ -16,7 +16,7 @@ export default {
     p.room('duct', { x: [9, 15.4], z: [7.4, 8.8], h: 1.4, style: 'duct', reverb: 'room' });
     p.link('platform', 'punch', { w: 2.4, h: 2.7, at: 3, trim: 'bottle' });
     p.link('punch', 'crib', { w: 2.2, h: 2.4, at: -1, trim: 'bottle' });
-    p.link('punch', 'duct', { w: 1.1, h: 1.1, at: 10.5, trim: 'mustard' });
+    p.link('punch', 'duct', { w: 1.1, h: 1.3, at: 10.5, trim: 'mustard' });
     p.cut('platform', 'n', { at: -4, w: 3.6, h: 4.4, y0: 0, kind: 'louvre' });
     L.cell('tram', { box: [-5.1, -0.6, -5.1, -2.0, 4, 7.1], sky: true, reverb: 'room' });
     p.build();
@@ -54,12 +54,12 @@ export default {
   },
   lab(G, L) {
     const door = new W.TramDoors(L, { at: TRAM_AT, id: 'tram' });
-    new W.TramStraps(L, { at: TRAM_AT });
+    const straps = new W.TramStraps(L, { at: TRAM_AT });
     const crib = new W.Shutter(L, { at: [15.36, 0, -1], ry: -Math.PI / 2, w: 2.2, h: 2.4, id: 'crib' });
     const clock = new W.PunchClock(L, { at: [6.44, 0, -1.2], ry: Math.PI / 2 });
     const [x, y, z] = W.lockerAt(9, 12);
-    new W.Hinged(L, { at: [9.6 + x, y, -6.98 + z], w: 0.45, h: 1.84, build: (b) => W.lockerDoor(b), label: 'Open your locker', open: 0.0 });
-    window.WK = { door, crib, clock };
+    const locker = new W.Hinged(L, { at: [9.6 + x, y, -6.98 + z], w: 0.45, h: 1.84, build: (b) => W.lockerDoor(b), label: 'Open your locker', open: 0.0 });
+    window.WK = { door, crib, clock, straps, locker };
     door.set(globalThis.__open ?? 1);
     crib.set(globalThis.__crib ?? 0.62);
   },
@@ -97,3 +97,8 @@ export const samples = [
   ['cribCounter', (b) => W.cribCounter(b, {}), { az: 0.4, el: 0.3 }],
   ['ductHatch', (b) => W.ductHatch(b, {}), { az: 0.4 }],
 ];
+
+export const walks = [
+  ['tram to platform, punch hall, crib', [[-3.57, 0, 1], [-1, 1], [2, 3], [8, 3], [12.6, -1], [17, -1]]],
+  ['duct, crouched', [[10.5, 0, 5.4], [10.5, 8.1], [14.4, 8.1]], { low: true }],
+]; // prettier-ignore

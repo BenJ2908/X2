@@ -53,14 +53,16 @@ void main() {
   bool mote = iG.w < 0.0;
   if ( mote ) { // dust that hangs in the air for good and turns over in the light now and then
     float s = uTime * iB.x;
-    p = iA.xyz + vec3( sin( s + seed * 50.0 ) + 0.4 * sin( s * 2.7 + seed * 9.0 ), 0.8 * sin( s * 0.7 + seed * 31.0 ), cos( s * 0.9 + seed * 77.0 ) ) * iB.y;
+    p = iA.xyz + vec3( sin( s + seed * 50.0 ) + 0.4 * sin( s * 2.7 + seed * 9.0 ), 0.8 * sin( s * 0.7 + seed * 31.0 ),
+      cos( s * 0.9 + seed * 77.0 ) ) * iB.y;
     size = iC.x;
     float flip = 0.5 + 0.5 * sin( uTime * ( 0.7 + seed * 1.6 ) + seed * 90.0 );
     alpha *= ( 0.25 + 0.75 * flip * flip * flip ) * smoothstep( 0.0, 1.5, t );
   } else {
     p = travel( iA.xyz, iB.xyz, iC.z, iC.w, t, iG.x, iG.y, iG.w, v, rest );
     float w = iG.z * smoothstep( 0.0, 0.7, t ) * ( 1.0 - rest );
-    p += w * vec3( sin( t * ( 2.1 + seed * 1.7 ) + seed * 40.0 ), 0.3 * sin( t * ( 4.2 + seed ) + seed * 17.0 ), cos( t * ( 1.7 + seed * 2.1 ) + seed * 73.0 ) );
+    p += w * vec3( sin( t * ( 2.1 + seed * 1.7 ) + seed * 40.0 ), 0.3 * sin( t * ( 4.2 + seed ) + seed * 17.0 ),
+      cos( t * ( 1.7 + seed * 2.1 ) + seed * 73.0 ) );
     size = mix( iC.x, iC.y, 1.0 - pow( 1.0 - k, iH.z ) );
     alpha *= smoothstep( 0.0, max( iH.x, 0.001 ), k ) * ( 1.0 - smoothstep( iH.y, 1.0, k ) );
     turn += iF.z * min( t, iG.y );

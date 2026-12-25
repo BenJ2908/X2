@@ -269,8 +269,7 @@ export class Kettle extends NPC {
     this.after = was;
     const at = { x: q.x, y: high ? (f ?? this.pos.y) : q.y, z: q.z, yaw: q.yaw };
     const there = await this.goToMark(at, { run: true, near: 0.12, ...o, alt: high ? q.y : undefined });
-    if (this.gone) return new Promise(() => {});
-    if (!there) return false;
+    if (!there || this.gone) return false;
     if (o.emote !== null) this.emote(o.emote || 'proud', o.sec);
     this.back = o.stay === true ? 0 : (o.stay ?? 1.5) || 0.01;
     return true;

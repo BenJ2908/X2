@@ -42,7 +42,7 @@ export class Life {
   }
 
   /** A knock from `dir` (body space: x right, z back) of strength k at a body part. */
-  knock(x, y, z, k, part) {
+  knock(x, z, k, part) {
     const h = this.hit;
     const side = Math.random() < 0.5 ? -1 : 1;
     if (part === 'head') {
@@ -66,7 +66,6 @@ export class Life {
     h[8][1] += z * 0.7 * k;
     h[9][1] += (2.5 + Math.random() * 2) * k; // arms fly out
     h[10][1] += side * 3 * k;
-    void y;
     this.blinkT = 0;
     this.stress = 1;
     this.flash = Math.min(1, 0.5 + k * 0.5);

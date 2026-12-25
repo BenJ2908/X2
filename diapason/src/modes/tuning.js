@@ -422,7 +422,13 @@ class Tuning {
   _true() {
     const { audio, input, fx, hud } = this.G;
     this.perfect = this.clean && !this.helper && !this.misses && !this.over;
-    this.result = { cents: Math.round(this.peg.cents * 100) / 100, time: Math.round(this.sec * 10) / 10, perfect: this.perfect, misses: this.misses, helped: !!this.helper };
+    this.result = {
+      cents: Math.round(this.peg.cents * 100) / 100,
+      time: Math.round(this.sec * 10) / 10,
+      perfect: this.perfect,
+      misses: this.misses,
+      helped: !!this.helper,
+    };
     this.say('true', this.result);
     this.o.round?.scored(this.result);
     this._hint('off');
@@ -435,6 +441,7 @@ class Tuning {
     fx?.quake?.(0.3);
     this.rig.song();
     this.sung = 1;
+    this.puffs = 0;
     this.to('sing');
   }
   sing(dt) {
@@ -504,15 +511,24 @@ class Tuning {
       r.done = true;
       this.G.fx?.smoke?.(r, { n: 2, size: 0.2 + 0.1 * this.rng(), life: 1.9, rise: -0.16, soft: true, alpha: 0.42, color: 0xd8c49a });
     }
+    // and off the string itself, where the wave goes by and where it meets the roof
+    const c = this.rig.cable;
+    const up = c?.up || 0;
+    const next = [2.6, 5, 8, up - 0.4][this.puffs];
+    if (c?.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
+      const top = ++this.puffs > 3;
+      const o = { n: top ? 5 : 2, size: top ? 0.5 : 0.24, life: top ? 3 : 1.8, rise: top ? -0.55 : -0.2, soft: true, alpha: 0.4, color: 0xd8c49a };
+      this.G.fx?.smoke?.(c.point(Math.min(next, up - 0.4), v), o);
+    }
     if (this.o.quick) return;
     const NOTES = [2, 1.5, 3, 1.122, 2.67];
     for (let i = 0; i < NOTES.length; i++)
       if (this.crossed(0.75 + i * 0.33)) {
         const all = this.others;
-        const c = all.length ? all[i % all.length] : null;
-        if (c) (c.rest = Math.max(c.rest, 0.4)), (c.calm = this.t + 3 + i * 0.3);
+        const far = all.length ? all[i % all.length] : null;
+        if (far) (far.rest = Math.max(far.rest, 0.4)), (far.calm = this.t + 3 + i * 0.3);
         v.copy(this.rig.spot);
-        if (c) v.copy(c.foot).setY(v.y + 2);
+        if (far) v.copy(far.foot).setY(v.y + 2);
         else v.x += (i % 2 ? 1 : -1) * (3 + i);
         this.G.audio.at?.(this.rig.tone, v, { vol: 0.5 - i * 0.05, rate: (this.hz / this.rig.base) * NOTES[i], range: 70 });
       }
@@ -578,7 +594,8 @@ class Tuning {
     const how = d === 'touch' ? w.drag : `${w.turn}: ${d === 'pad' ? '{move}' : '{look} or {sr}'}`;
     if (this.o.lesson) {
       if (this.sec < 0.2) this._hint('turn', `The pattern runs left: the ${w.it} is flat. ${how}`, 14);
-      if (this.sec > 0.5 && c * this.way > 0 && c < 0 && c > -this.tol * 2.1 && !this.stage) this._hint('slow', 'Slowing down. Gently now, until it stands still.', 5);
+      const close = this.sec > 0.5 && this.way < 0 && c < 0 && c > -this.tol * 2.1;
+      if (close && !this.stage) this._hint('slow', 'Slowing down. Gently now, until it stands still.', 5);
       if (inside && this.held > 0.12) this._hint('hold', 'There. Hold it still until the ring closes.', 5);
       if (!inside && this.held > 0.1 && this.told.has('hold')) this._hint('creep', 'It creeps. Follow it.', 4);
       if (this.stage && c > this.tol && !this.over) this._hint('sharp', w.high, 6);
@@ -611,7 +628,8 @@ class Tuning {
     this.beat = (this.beat + Math.abs(apart) * dt) % 1;
     this.wob = Math.cos(this.beat * TAU) / (1 + Math.abs(apart) * 0.16);
     const loud = this.mute || this.state === 'next' ? 0 : this.state === 'sing' ? 0.2 : this.state === 'go' ? 0 : 0.13;
-    this.voice.set(this.o.clamped ? apart * (1 + 0.1 * this.rng() * (this.shudder || 0)) : apart, loud, this.stage || this.state === 'sing' ? 0.75 : 0.3);
+    const rough = this.o.clamped ? 1 + 0.1 * this.rng() * (this.shudder || 0) : 1;
+    this.voice.set(apart * rough, loud, this.stage || this.state === 'sing' ? 0.75 : 0.3);
   }
   _show(dt) {
     const S = this.rig.strobe;
@@ -760,7 +778,10 @@ export function stand(b, o) {
     b.wall({ at: [0.2, 0.13, -0.45], size: [0.46, 1.5, 0.4], noBake: true });
   });
 }
-/** In build(): what the building keeps of a string that will be put there with placeString(): the collar in the roof and the thing you bump into. o: { at, r, up } */
+/**
+ * In build(): what the building keeps of a string that will be put there with placeString(): the collar in the roof and the thing
+ * you bump into. o: { at, r, up }
+ */
 export function stringHole(b, o) {
   const [x, y, z] = o.at;
   const r = o.r || 0.3;

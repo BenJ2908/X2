@@ -107,4 +107,3 @@ export class Layers {
   }
 }
 const NONE = {};
-export { ARM };

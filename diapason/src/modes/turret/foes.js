@@ -359,7 +359,7 @@ export class Dart extends Foe {
     }
     if (d < 11 || this.t > 3) {
       this.away = true;
-      this.T.harm('dart', this.pos, 0.065);
+      this.T.harm('dart', this.pos, 0.08);
     }
   }
   fell(at) {
@@ -466,8 +466,8 @@ export class Tender extends Foe {
     this.pos.copy(bearing(e.from));
     this.was.copy(this.pos);
     this.speed = (e.speed || 60) * T.fly;
-    this.scale = 3.7;
-    this.r = 14;
+    this.scale = 5;
+    this.r = 17;
     this.hp = this.full = Math.round((e.hp || 30) * T.tough);
     this.points = 500;
     this.threat = 0.75;
@@ -480,13 +480,13 @@ export class Tender extends Foe {
   meets(b, slack, at) {
     // three balls in a row do for a whale
     d3.set(0, 0, 1).applyQuaternion(this.q);
-    for (const k of [0, -21, 19]) {
+    for (const k of [0, -28, 25]) {
       this.pos.addScaledVector(d3, k);
       this.was.addScaledVector(d3, k);
       const d = this.near(b, at);
       this.pos.addScaledVector(d3, -k);
       this.was.addScaledVector(d3, -k);
-      if (d < (k > 0 ? 8 : 12) + slack) return 'hit';
+      if (d < (k > 0 ? 11 : 16) + slack) return 'hit';
     }
     return null;
   }
@@ -513,6 +513,14 @@ export class Tender extends Foe {
     const T = this.T;
     this.vel.set(0, 0, 0);
     this.pos.lerp(this.post, 1 - Math.exp(-2 * dt));
+    // side on, like a cow at a trough
+    m1.lookAt(ZERO, d1.set(this.post.z, 0, -this.post.x), UP);
+    this.q.slerp(q1.setFromRotationMatrix(m1), 1 - Math.exp(-1.1 * dt));
+    if ((this.sip = (this.sip || 0) - dt) <= 0) {
+      this.sip = 0.14;
+      d2.set((T.rng() - 0.5) * 46, -26, 0).applyQuaternion(this.q).add(this.pos);
+      T.sky.puff(5, d2, (this.pos.x - d2.x) * 0.8, 24, (this.pos.z - d2.z) * 0.8, 0.9, 5, 3, 1, 0.75, 0.35, 3);
+    }
     this.breath = 0.09 * Math.sin(this.t * 3);
     this.glow = 1.6 + Math.sin(this.t * 6) * 0.5;
     this.lit = Math.max(0, this.lit - dt / T.drink);
@@ -543,6 +551,15 @@ export class Tender extends Foe {
   }
   sink(dt) {
     super.sink(dt, { fall: 7, sec: 6, quick: 1.1, drag: 0.4 });
+  }
+  draw() {
+    super.draw();
+    if (!this.alive || !this.latched || this.fed !== undefined) return;
+    for (const k of [-30, -6, 20]) {
+      d1.set(0, -8, k).applyQuaternion(this.q).add(this.pos);
+      d2.set(0, -30, k * 1.35).applyQuaternion(this.q).add(this.pos);
+      this.T.sky.wire(d1, d2, 1.1, 0.45, 0.42, 0.62);
+    }
   }
   update(dt) {
     super.update(dt);

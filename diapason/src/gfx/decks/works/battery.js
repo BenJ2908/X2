@@ -10,7 +10,7 @@ const RIB = 0x7c3a2c;
 const SHELL = pairs([0, 0, 0.052, 0, 0.056, 0.01, 0.05, 0.03, 0.05, 0.34, 0.036, 0.42, 0.036, 0.46, 0.03, 0.5, 0, 0.56]); // the same round the gun-house keeps
 
 // ---- the style ------------------------------------------------------------------------------------------------------------------
-/** Low rooms with cream shoulders and oxide ribs. Room options read by this style: rib (2.4 between ribs), cove (0.9: radius of the shoulders; 0 square), dado (tint of the tile), tint (paint above), floor ('lino' | 'tread'), holes ([[x0, z0, x1, z1], …] in the floor), lamp (power of the caged lamps, 4), lampEvery (4.8), shaft (true: a tall room; tile all the way up, no shoulders, girts, lamps on the long walls every 4 m) */
+/** Low rooms with cream shoulders and oxide ribs. Room options read by this style: rib (2.4 between ribs), cove (0.9: radius of the shoulders; 0 square), dado (tint of the tile), tint (paint above), floor ('lino' | 'tread'), holes ([[x0, z0, x1, z1], …] in the floor), lamp (power of the caged lamps, 4; 2.2 on the walls of a shaft), lampEvery (4.8), shaft (true: a tall room; tile all the way up, no shoulders, oxide girts, lamps on the long walls every 4 m) */
 STYLES.battery = {
   surf: 'tile',
   floor(b, r) {
@@ -39,7 +39,10 @@ STYLES.battery = {
         const c = Math.min(s.y1, y1);
         if (c - a > 0.01) face(b, m, s.x0, s.x1, a, c, { tint, seg: 1, gloss: 0.9 });
       };
-      if (room.shaft) lay('tile', 0, H, 0xd8d2bd);
+      if (room.shaft) {
+        lay('tile', 0, 2.6, lo);
+        lay('tile', 2.6, H, 0xd8d2bd);
+      }
       else {
         lay('tile', 0, D, lo);
         lay('panel', D, long && cove ? H - cove : H, up);
@@ -53,7 +56,7 @@ STYLES.battery = {
       if (room.shaft) {
         for (let y = 2.6; y < H - 0.4; y += 2.6) section(b, 'enamel', [s.x0, y, 0.05], [s.x1, y, 0.05], rect(0.1, 0.14), { tint: RIB, seg: 2 });
         if (long) for (let y = 2.0, i = 0; y < H; y += 4, i++) b.at({ x: (s.x0 + s.x1) / 2 + (i % 2 ? 0.7 : -0.7) }, () => {
-          caged(b, { at: [0, y, 0.0], wall: true, power: room.lamp ?? 4 });
+          caged(b, { at: [0, y, 0], wall: true, power: room.lamp ?? 2.2 });
         }); // prettier-ignore
       }
     }
@@ -84,6 +87,7 @@ STYLES.battery = {
       for (let i = 0; i <= m; i++) {
         const x = Math.min(L - 0.07, Math.max(0.07, (L * i) / m));
         bend(b, 'enamel', P.map(([z, y]) => [x, y, z]), [-1, 0, 0], pairs([0.07, 0, 0.07, -0.1, -0.07, -0.1, -0.07, 0]).reverse(), { tint: RIB, seg: 1.2, skip: [3] }); // prettier-ignore
+        if (cove) for (const e of [-1, 1]) b.box('enamel', { at: [x, H - cove - 0.2, e * (h - 0.07)], size: [0.2, 0.22, 0.14], tint: RIB, bevel: 0.03 });
       }
     });
   },
@@ -371,27 +375,30 @@ export function feedStand(b, o = {}) {
 export const FUNI = { slope: Math.atan(0.5), terraces: 3, deep: 1.6, rise: 0.8, w: 2.6, h: 2.25, door: 1.1 };
 /** Where terrace i's floor is in the car's own frame: [z of its middle, y]. The car climbs toward -z; terrace 0 is the lowest. */
 const terrace = (i) => [FUNI.deep * (1 - i), FUNI.rise * i];
-/** Colliders of a funicularCar, for a Mover's `cols` (Funicular uses them). */
+const AISLE = 0.46; // half the width of the way up the middle
+/** Colliders of a funicularCar, for a Mover's `cols`. The one with `tilt` is the ramp up the middle: Mover cannot lean a box by itself, so Funicular does it. */
 export function funicularCols() {
-  const { deep, rise, w, terraces: n } = FUNI;
+  const { deep, rise, w, slope, terraces: n } = FUNI;
   const cols = [];
   const box = (x, y, z, sx, sy, sz, o) => cols.push({ c: [x, y, z], h: [sx / 2, sy / 2, sz / 2], ...o });
+  const bench = w / 2 - AISLE;
+  const top = rise * (n - 1);
+  const end = (n * deep) / 2;
+  box(0, -0.1, end - deep / 4 + 0.1, w, 0.2, deep / 2 + 0.2, { surf: 'metal' });
+  box(0, top - 0.1, -end + deep / 4 - 0.1, w, 0.2, deep / 2 + 0.2, { surf: 'metal' });
+  box(0, top / 2 - 0.05 * Math.cos(slope), -0.05 * Math.sin(slope), AISLE * 2 + 0.1, 0.1, ((n - 1) * deep) / Math.cos(slope) + 0.04, { surf: 'metal', tilt: slope });
   for (let i = 0; i < n; i++) {
     const [z, y] = terrace(i);
-    box(0, y - 0.1, z, w, 0.2, deep, { surf: 'metal' });
-    if (i) box(0, y - 0.6, z + deep / 2 + 0.2, w, 0.2, 0.4, { surf: 'metal' }); // the half step up to it
-    for (const s of [-1, 1]) box(s * 0.83, y + 0.25, z - 0.36, 0.76, 0.5, 0.5, { surf: 'leather' });
     for (const s of [-1, 1]) {
+      box(s * (AISLE + bench / 2 + 0.03), y + 0.4, z, bench - 0.06, 1.0, deep, { surf: 'leather' });
       box(s * (w / 2), y + 0.45, z, 0.08, 0.9 + rise, deep, {});
       box(s * (w / 2), y + 1.6, z, 0.08, 1.4, deep, { see: true, surf: 'glass' });
     }
   }
-  const [z0, y0] = terrace(0);
-  const [z1, y1] = terrace(n - 1);
   const side = w / 2 - FUNI.door / 2;
   for (const [z, y] of [
-    [z0 + deep / 2, y0],
-    [z1 - deep / 2, y1],
+    [end, 0],
+    [-end, top],
   ])
     for (const s of [-1, 1]) {
       box(s * (w / 2 - side / 2), y + 0.45, z, side, 0.9, 0.08, {});
@@ -399,7 +406,7 @@ export function funicularCols() {
     }
   return cols;
 }
-/** Both. Funicular car: three terraces like a small theatre, benches on each, windows that lean with the hill, a way out at the bottom end (z +2.4, floor 0) and at the top end (z -2.4, floor +1.6). It climbs toward -z; origin at the level of its lowest terrace, in the middle of its length. o: tint ('oxblood'), glass (true) */
+/** Both. Funicular car: three terraces like a small theatre, benches on each, windows that lean with the hill, a way out at the bottom end (z +2.4, floor 0) and at the top end (z -2.4, floor +1.6). It climbs toward -z; origin at the level of its lowest terrace, in the middle of its length. o: tint ('oxblood'), glass (true), solid (true; static only) */
 export function funicularCar(b, o = {}) {
   const { deep, rise, w, terraces: n, slope } = FUNI;
   const paint = tone(b, o.tint || 'oxblood');
@@ -434,19 +441,28 @@ export function funicularCar(b, o = {}) {
     b.quad('enamel', { tint: paint, seg: 2, p: [at(p, zA + 0.1, 0), at(q, zA + 0.1, 0), at(q, -zA - 0.1, 0), at(p, -zA - 0.1, 0)] });
     b.quad('enamel', { tint: cream, seg: 1.2, p: [at(q, zA, 0.05), at(p, zA, 0.05), at(p, -zA, 0.05), at(q, -zA, 0.05)] });
   }
+  // up the middle a ramp with cleats, at the slope of the hill; the benches stand on terraces either side of it
+  const tread = mat(b, 'tread');
+  const top = rise * (n - 1);
+  const half = zA - deep / 2; // where the ramp starts and ends
+  for (const [z, fy] of [[zA - deep / 4, 0], [-zA + deep / 4, top]]) b.box(tread, { at: [0, fy - 0.05, z], size: [AISLE * 2, 0.05, deep / 2], bevel: 0.006 }); // prettier-ignore
+  b.at({ y: 0, z: half, rx: slope }, () => {
+    const run = (half * 2) / Math.cos(slope);
+    b.box(tread, { at: [0, -0.05, -run / 2], size: [AISLE * 2, 0.05, run], bevel: 0.006, seg: 0.9 });
+    for (let k = 0; k < 11; k++) b.box('brass', { at: [0, 0, -0.12 - (k * (run - 0.24)) / 10], size: [AISLE * 2 - 0.08, 0.014, 0.035], bevel: 0.004, skip: 'y-' });
+    for (const s of [-1, 1]) b.box(wood, { at: [s * (AISLE + 0.025), -0.44, -run / 2], size: [0.05, 0.56, run + 0.1], bevel: 0.01 });
+  });
+  const bw = x - 0.05 - AISLE - 0.05; // width of a terrace
   for (let i = 0; i < n; i++) {
     const [z, fy] = terrace(i);
-    b.box(mat(b, 'tread'), { at: [0, fy - 0.05, z], size: [w - 0.1, 0.05, deep], bevel: 0.006, seg: 0.9 });
-    b.box('brass', { at: [0, fy - 0.045, z + deep / 2 - 0.01], size: [w - 0.12, 0.05, 0.03], bevel: 0.006 });
-    if (i) {
-      b.box(mat(b, 'tread'), { at: [0, fy - rise / 2 - 0.05, z + deep / 2 + 0.2], size: [w - 0.1, 0.05, 0.4], bevel: 0.006 });
-      for (const [yy, zz] of [[fy - rise / 2, z + deep / 2 + 0.001], [fy - rise, z + deep / 2 + 0.399]]) b.quad(wood, { nu: 3, nv: 1, p: trios([-x + 0.05, yy, zz, x - 0.05, yy, zz, x - 0.05, yy + rise / 2 - 0.05, zz, -x + 0.05, yy + rise / 2 - 0.05, zz]) }); // prettier-ignore
-    }
-    // a bench each side of the way up, facing downhill
     for (const s of [-1, 1]) {
-      b.box('leather', { at: [s * 0.83, fy + 0.4, z - 0.34], size: [0.76, 0.1, 0.44], tint: tone(b, 'bottle'), bevel: 0.03 });
-      b.box('leather', { at: [s * 0.83, fy + 0.52, z - 0.58], rot: [-0.16, 0, 0], size: [0.76, 0.46, 0.09], tint: tone(b, 'bottle'), bevel: 0.03 });
-      b.box('iron', { at: [s * 0.83, fy, z - 0.36], size: [0.6, 0.4, 0.06], tint: 'ink', bevel: 0.01 });
+      const m = s * (AISLE + 0.05 + bw / 2);
+      b.box(tread, { at: [m, fy - 0.05, z], size: [bw, 0.05, deep], bevel: 0.006, seg: 0.9 });
+      b.box('brass', { at: [m, fy - 0.045, z + deep / 2 - 0.01], size: [bw - 0.02, 0.05, 0.03], bevel: 0.006 });
+      if (i) b.quad(wood, { nu: 2, nv: 1, p: trios([m - bw / 2, fy - rise, z + deep / 2, m + bw / 2, fy - rise, z + deep / 2, m + bw / 2, fy - 0.05, z + deep / 2, m - bw / 2, fy - 0.05, z + deep / 2]) }); // prettier-ignore
+      b.box('leather', { at: [m, fy + 0.4, z - 0.34], size: [bw - 0.02, 0.1, 0.44], tint: tone(b, 'bottle'), bevel: 0.03 });
+      b.box('leather', { at: [m, fy + 0.52, z - 0.58], rot: [-0.16, 0, 0], size: [bw - 0.02, 0.46, 0.09], tint: tone(b, 'bottle'), bevel: 0.03 });
+      b.box('iron', { at: [m, fy, z - 0.36], size: [bw - 0.2, 0.4, 0.06], tint: 'ink', bevel: 0.01 });
     }
     b.box('brass', { at: [0, y(z) + 2.6, z], size: [0.34, 0.05, 0.16], bevel: 0.012 });
     if (isModel(b)) b.box('glowing', { at: [0, y(z) + 2.56, z], size: [0.28, 0.04, 0.11], tint: 0xffd9a0, power: 5, bevel: 0 });
@@ -475,9 +491,14 @@ export function funicularCar(b, o = {}) {
       }
       b.box('enamel', { at: [0, 2.05, -0.03], size: [w, 0.62, 0.06], tint: cream, bevel: 0.012 });
       b.box('brass', { at: [0, -0.02, -0.03], size: [q * 2, 0.024, 0.1], bevel: 0.006 });
+      b.lathe('brass', { at: [0, 2.36, 0], rot: [Math.PI / 2, 0, 0], seg: 16, crease: 0.8, profile: pairs([0.05, 0, 0.17, 0.01, 0.16, 0.05, 0.09, 0.09, 0.03, 0.1, 0.03, 0.125, 0, 0.13]) });
+      for (const v of [2.09, 2.6]) b.box('brass', { at: [0, v, 0.004], size: [w - 0.1, 0.02, 0.014], bevel: 0.004 });
       for (const v of [-0.3, 2.62]) b.box('enamel', { at: [0, v, -0.03], size: [q * 2 + 0.2, v < 0 ? 0.27 : 0.12, 0.05], tint: paint, bevel: 0.01 });
     });
   }
+  if (!isModel(b) && o.solid !== false)
+    for (const k of funicularCols())
+      b.at({ x: k.c[0], y: k.c[1], z: k.c[2], rx: k.tilt || 0 }, () => b.wall({ at: [0, -k.h[1], 0], size: k.h.map((v) => v * 2), see: k.see, surf: k.surf, noBake: true }));
   // what it runs on
   const wheel = (z) => b.at({ y: y(z) - 0.42, z, rx: 0 }, () => {
     for (const s of [-1, 1]) b.lathe('steel', { at: [s * 0.86, 0, 0], rot: [0, 0, (s * Math.PI) / 2], seg: 14, crease: 0.4, profile: pairs([0, -0.05, 0.19, -0.05, 0.19, 0.02, 0.23, 0.025, 0.23, 0.05, 0, 0.05]) });
@@ -516,6 +537,7 @@ export class Funicular {
     this.shift = { top: 0, bottom: 0 };
     const at = this.where(this.k);
     this.car = new Mover(L, { at, ry: this.ry, build: (b) => funicularCar(b, o), cols: funicularCols() });
+    this.lean();
     this.gates = {};
     for (const end of ['top', 'bottom'])
       this.gates[end] = new Mover(L, { at: this.gateAt(end, this.k), ry: this.ry, build: funicularGate, cols: [{ c: [0, 0.6, 0], h: [FUNI.door / 2, 0.6, 0.03], see: true, shot: false }] }); // prettier-ignore
@@ -524,6 +546,27 @@ export class Funicular {
       this.gates[o.open].pos.fromArray(this.gateAt(o.open, this.k));
       this.gates[o.open]._place();
     }
+  }
+  /** Mover keeps every box upright. The ramp up the middle has to lean, wherever the car goes. */
+  lean() {
+    const base = this.car._place.bind(this.car);
+    const [s, c] = [Math.sin(this.ry), Math.cos(this.ry)];
+    const list = funicularCols();
+    this.car._place = () => {
+      base();
+      list.forEach((q, i) => {
+        if (!q.tilt) return;
+        const [u, v] = [Math.cos(q.tilt), Math.sin(q.tilt)];
+        const k = this.car.cols[i];
+        k.ax = [
+          [c, 0, -s],
+          [s * v, u, c * v],
+          [s * u, -v, c * u],
+        ];
+        this.L.phys.touch(k);
+      });
+    };
+    this.car._place();
   }
   /** Turn a point of the car's own frame into the world, with the car at k. */
   spot(k, x, y, z) {
@@ -585,26 +628,28 @@ export function funicularWay(b, o = {}) {
       for (let i = 1; i < M / 4.5; i++) b.lathe('iron', { at: [0.09, -0.05, a - i * 4.5], rot: [0, 0, Math.PI / 2], tint: 'ink', seg: 10, profile: pairs([0.1, 0, 0.06, 0.04, 0.06, 0.14, 0.1, 0.18]) });
       slab(b, 'plate', -2.1, 3.3, c, a, -0.66, { tint: 0x8c867a, seg: 2 });
       const R = [[-2.1, -0.66], [-2.1, 2.3], [-1.6, 3.35], [-0.5, 3.85], [1.0, 3.85], [2.4, 3.35], [3.3, 2.3], [3.3, -0.66]]; // prettier-ignore
-      const m = Math.max(1, Math.round(M / (o.hoop || 5)));
+      const m = Math.max(1, Math.round((L + 2.4) / (o.hoop || 5)));
       for (let i = 0; i <= m; i++) {
-        const z = a - 0.1 - ((M - 0.2) * i) / m;
+        const z = 0.4 - ((L + 2.4) * i) / m;
         bend(b, 'enamel', R.map((p) => [p[0], p[1], z]), [0, 0, 1], pairs([-0.1, 0, -0.1, -0.2, 0.1, -0.2, 0.1, 0]), { tint: RIB, seg: 9 }); // prettier-ignore
         if (i === m) break;
-        const lz = z - M / m / 2;
+        const lz = z - (L + 2.4) / m / 2;
         const s = open > 0 ? -1 : 1;
         const lx = s < 0 ? -2.04 : 3.24;
         b.box('iron', { at: [lx, 1.9, lz], size: [0.1, 0.16, 0.42], tint: 'ink', bevel: 0.02 });
         b.glow('box', { at: [lx - s * 0.05, 1.93, lz], size: [0.04, 0.1, 0.34], tint: 0xffc987, power: 6 });
         b.light({ at: [lx - s * 0.5, 2.0, lz], color: 0xffc987, power: o.power ?? 4, range: 8, size: 0.3 });
       }
-      R.forEach((p, i) => {
-        const q = R[i + 1];
-        if (!q) return;
-        const cx = (p[0] + q[0]) / 2 - 0.6;
-        if (open && Math.sign(cx) === open && p[1] + q[1] > 1) return; // left open to the sky
+      // the skin is cut off upright at both ends, so that it meets the stations' walls and does not lean into them
+      const [cs, sn] = [Math.cos(FUNI.slope), Math.sin(FUNI.slope)];
+      const end = (y, z) => (z - y * sn) / cs;
+      for (let i = 0; i + 1 < R.length; i++) {
+        const [p, q] = [R[i], R[i + 1]];
         const lo = p[1] < 0 || q[1] < 0;
-        b.quad(lo ? 'plate' : 'panel', { tint: lo ? 0x9c9484 : 0xcfc3a6, seg: 2, p: trios([q[0], q[1], a, p[0], p[1], a, p[0], p[1], c, q[0], q[1], c]) });
-      });
+        if (open && !lo && Math.sign((p[0] + q[0]) / 2 - 0.6) === open) continue; // left open to the sky
+        const [A, C] = [2.36, -run - 2.36];
+        b.quad(lo ? 'plate' : 'panel', { tint: lo ? 0x9c9484 : 0xcfc3a6, seg: 2, p: trios([q[0], q[1], end(q[1], A), p[0], p[1], end(p[1], A), p[0], p[1], end(p[1], C), q[0], q[1], end(q[1], C)]) });
+      }
       if (o.stairs !== false) {
         const steps = Math.round((M * Math.sin(FUNI.slope)) / 0.2);
         for (let i = 0; i < steps; i++) b.at({ x: 2.45, y: -0.6, z: a - (M * (i + 0.5)) / steps, rx: -FUNI.slope }, () => b.box('tread', { size: [1.1, 0.05, 0.36], bevel: 0.008 }));

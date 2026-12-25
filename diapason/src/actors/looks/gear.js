@@ -10,7 +10,9 @@ import { folds, skirt } from './parts.js';
 /** Frame whose z axis points along n and whose y axis is as close to `up` as it can be. */
 export function facing(p, n, up = [0, 1, 0]) {
   const z = V(...n).normalize();
-  const x = V(...up).cross(z).normalize();
+  const x = V(...up)
+    .cross(z)
+    .normalize();
   if (x.lengthSq() < 0.5) x.set(1, 0, 0);
   return new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z).setPosition(...p);
 }
@@ -18,8 +20,20 @@ const circle = (n, r, z, rx = 1) => Array.from({ length: n + 1 }, (_, i) => [Mat
 /** Turned shape along the frame's z axis: rows [[radius, z], …]. */
 export function turned(K, mat, rows, o = {}) {
   const n = o.seg ?? K.n(12, 8);
-  K.grid(mat, rows.map(([r, z]) => circle(n, r, z, o.rx)), { wrap: true, tint: o.tint, gloss: o.gloss, weave: o.weave, paint: o.paint });
-  if (o.cap !== false) K.cap(o.capMat || mat, circle(n, ...rows.at(-1), o.rx), [0, 0, 1], { tint: o.capTint ?? o.tint, end: 1, dome: o.dome ?? 0, gloss: o.capGloss ?? o.gloss, power: o.power, shade: o.capShade });
+  K.grid(
+    mat,
+    rows.map(([r, z]) => circle(n, r, z, o.rx)),
+    { wrap: true, tint: o.tint, gloss: o.gloss, weave: o.weave, paint: o.paint },
+  );
+  if (o.cap !== false)
+    K.cap(o.capMat || mat, circle(n, ...rows.at(-1), o.rx), [0, 0, 1], {
+      tint: o.capTint ?? o.tint,
+      end: 1,
+      dome: o.dome ?? 0,
+      gloss: o.capGloss ?? o.gloss,
+      power: o.power,
+      shade: o.capShade,
+    });
   if (o.back) K.cap(mat, circle(n, ...rows[0], o.rx), [0, 0, -1], { tint: o.tint, end: 0 });
 }
 /** Thin ring (spectacle rims, hoops) in the frame's xy plane. */
@@ -41,9 +55,39 @@ export function ring(K, mat, r, thick, o = {}) {
 // ---- on the head (centimetres) ---------------------------------------------------------------------------------
 /** One cup of a pair of ear defenders, looking outwards along the frame's z. */
 function cup(K, s, o) {
-  turned(K, 'enamel', [[3.0 * s, -0.7 * s], [3.15 * s, 0.1 * s], [3.0 * s, 1.1 * s], [2.35 * s, 1.75 * s], [1.3 * s, 1.95 * s]], { tint: o.tint || '@cups', gloss: 0.9, rx: 0.86, seg: K.n(12, 8) });
-  turned(K, 'leather', [[2.4 * s, -1.5 * s], [3.35 * s, -1.2 * s], [3.45 * s, -0.55 * s], [3.0 * s, -0.2 * s]], { tint: o.pad || 0x2a2522, cap: false, rx: 0.86, seg: K.n(12, 8) });
-  turned(K, 'brass', [[0.95 * s, 1.8 * s], [0.95 * s, 2.25 * s], [0.6 * s, 2.45 * s]], { seg: K.n(8, 6) });
+  turned(
+    K,
+    'enamel',
+    [
+      [3.0 * s, -0.7 * s],
+      [3.15 * s, 0.1 * s],
+      [3.0 * s, 1.1 * s],
+      [2.35 * s, 1.75 * s],
+      [1.3 * s, 1.95 * s],
+    ],
+    { tint: o.tint || '@cups', gloss: 0.9, rx: 0.86, seg: K.n(12, 8) },
+  );
+  turned(
+    K,
+    'leather',
+    [
+      [2.4 * s, -1.5 * s],
+      [3.35 * s, -1.2 * s],
+      [3.45 * s, -0.55 * s],
+      [3.0 * s, -0.2 * s],
+    ],
+    { tint: o.pad || 0x2a2522, cap: false, rx: 0.86, seg: K.n(12, 8) },
+  );
+  turned(
+    K,
+    'brass',
+    [
+      [0.95 * s, 1.8 * s],
+      [0.95 * s, 2.25 * s],
+      [0.6 * s, 2.45 * s],
+    ],
+    { seg: K.n(8, 6) },
+  );
 }
 /** Ear defenders on the ears. o: { tint, pad, over (cm above the crown the band clears), back, band: false (cups only) } */
 export function defenders(K, F, o = {}) {
@@ -75,9 +119,25 @@ export function specs(K, F, o = {}) {
     K.both(() => {
       K.frameAt(facing([x, y, z], [0.12, -0.05, 1]), () => ring(K, mat, r, 0.17, { tint: o.tint, gloss: 0.8 }));
       const ex = sideOf(F, F.g.ear.y + 1.6, F.g.ear.z + 1) + 0.25;
-      tress(K, [[x + r, y + 0.5, z - 0.3, 0.14], [ex - 0.2, y + 0.7, z - 4, 0.13], [ex + 0.35, y + 0.6, F.g.ear.z + 0.6, 0.13]], { mat, tint: o.tint, cols: 4 });
+      tress(
+        K,
+        [
+          [x + r, y + 0.5, z - 0.3, 0.14],
+          [ex - 0.2, y + 0.7, z - 4, 0.13],
+          [ex + 0.35, y + 0.6, F.g.ear.z + 0.6, 0.13],
+        ],
+        { mat, tint: o.tint, cols: 4 },
+      );
     });
-    tress(K, [[-(x - r) - 0.1, y + 0.7, z, 0.15], [0, y + 1.15, z + 0.25, 0.15], [x - r + 0.1, y + 0.7, z, 0.15]], { mat, tint: o.tint, cols: 4 });
+    tress(
+      K,
+      [
+        [-(x - r) - 0.1, y + 0.7, z, 0.15],
+        [0, y + 1.15, z + 0.25, 0.15],
+        [x - r + 0.1, y + 0.7, z, 0.15],
+      ],
+      { mat, tint: o.tint, cols: 4 },
+    );
   });
 }
 /** Flying goggles pushed up on the forehead (or hair). o: { y, z, tilt, strap } */
@@ -87,11 +147,37 @@ export function goggles(K, F, o = {}) {
   K.hangOn(I.head, () => {
     K.both(() =>
       K.frameAt(facing([2.75, y, z - 0.5], [0.22, o.tilt ?? 0.42, 1]), () => {
-        turned(K, 'leather', [[2.5, -1.4], [2.95, -0.5], [2.75, 0.2]], { tint: 0x3a2a22, cap: false, rx: 1.08 });
-        turned(K, 'brass', [[2.6, 0.0], [2.7, 0.65], [2.35, 0.9], [2.1, 0.62]], { rx: 1.08, capMat: 'glass', capTint: 0x3d5a52, dome: 0.5, capGloss: 1 });
+        turned(
+          K,
+          'leather',
+          [
+            [2.5, -1.4],
+            [2.95, -0.5],
+            [2.75, 0.2],
+          ],
+          { tint: 0x3a2a22, cap: false, rx: 1.08 },
+        );
+        turned(
+          K,
+          'brass',
+          [
+            [2.6, 0.0],
+            [2.7, 0.65],
+            [2.35, 0.9],
+            [2.1, 0.62],
+          ],
+          { rx: 1.08, capMat: 'glass', capTint: 0x3d5a52, dome: 0.5, capGloss: 1 },
+        );
       }),
     );
-    tress(K, [[-0.6, y, z + 0.1, 0.3], [0.6, y, z + 0.1, 0.3]], { mat: 'brass', cols: 5 });
+    tress(
+      K,
+      [
+        [-0.6, y, z + 0.1, 0.3],
+        [0.6, y, z + 0.1, 0.3],
+      ],
+      { mat: 'brass', cols: 5 },
+    );
     const pts = [];
     for (let i = 0; i <= 10; i++) {
       const a = 0.42 + ((TAU - 0.84) * i) / 10;
@@ -118,7 +204,18 @@ export function headset(K, F, o = {}) {
   const x = sideOf(F, e.y, e.z) + 0.9;
   K.hangOn(I.head, () => {
     K.frameAt(facing([x, e.y, e.z], [1, 0, -0.1]), () => cup(K, 0.8, { tint: o.tint || '@cups' }));
-    K.frameAt(facing([-x + 0.3, e.y + 2.5, e.z], [-1, 0, -0.1]), () => turned(K, 'leather', [[1.5, -1], [1.7, -0.2], [1.2, 0.3]], { tint: 0x2a2522, seg: 7 }));
+    K.frameAt(facing([-x + 0.3, e.y + 2.5, e.z], [-1, 0, -0.1]), () =>
+      turned(
+        K,
+        'leather',
+        [
+          [1.5, -1],
+          [1.7, -0.2],
+          [1.2, 0.3],
+        ],
+        { tint: 0x2a2522, seg: 7 },
+      ),
+    );
     const top = F.g.skullY + F.g.skull[1] + (o.over ?? 0.7);
     const pts = [];
     for (let i = 0; i <= 8; i++) {
@@ -127,8 +224,25 @@ export function headset(K, F, o = {}) {
     }
     tress(K, pts, { mat: 'steel', cols: 4, tint: 0x8c8a84, caps: [true, true], front: [0, 0, 1] });
     const m = F.my;
-    tress(K, [[x + 0.9, e.y - 1, e.z + 1, 0.2], [x + 0.2, m + 1, 3.5, 0.16], [x - 2.6, m - 0.2, 8.3, 0.15], [2.9, m - 0.5, F.m0 + 0.9, 0.15]], { mat: 'steel', tint: 0x5a5854, cols: 4, sub: 2 });
-    tress(K, [[3.5, m - 0.5, F.m0 + 0.7, 0.5], [2.5, m - 0.5, F.m0 + 1.2, 0.62], [1.7, m - 0.5, F.m0 + 1.35, 0.45]], { mat: 'cloth', tint: 0x25231f, cols: 6 });
+    tress(
+      K,
+      [
+        [x + 0.9, e.y - 1, e.z + 1, 0.2],
+        [x + 0.2, m + 1, 3.5, 0.16],
+        [x - 2.6, m - 0.2, 8.3, 0.15],
+        [2.9, m - 0.5, F.m0 + 0.9, 0.15],
+      ],
+      { mat: 'steel', tint: 0x5a5854, cols: 4, sub: 2 },
+    );
+    tress(
+      K,
+      [
+        [3.5, m - 0.5, F.m0 + 0.7, 0.5],
+        [2.5, m - 0.5, F.m0 + 1.2, 0.62],
+        [1.7, m - 0.5, F.m0 + 1.35, 0.45],
+      ],
+      { mat: 'cloth', tint: 0x25231f, cols: 6 },
+    );
   });
 }
 
@@ -148,7 +262,18 @@ export function collar(K, rig, W, o = {}) {
     { at: [0, y + h, -0.022], w: r * fl, f: r * fl, k: r * fl * 1.04, sub: 1, tip: (o.lean ?? 0.12) * 1.5 },
   ];
   K.hangOn(o.weights || W.trunk, () => {
-    K.loft(o.mat || 'cloth', keys, { flat: true, arc, cols: o.cols ?? K.n(16, 10), tint: o.tint, lip: [0, o.lip ?? 0.007], lipDeep: 0.6, gloss: o.gloss, weave: o.weave, push: o.push, paint: o.paint });
+    K.loft(o.mat || 'cloth', keys, {
+      flat: true,
+      arc,
+      cols: o.cols ?? K.n(16, 10),
+      tint: o.tint,
+      lip: [0, o.lip ?? 0.007],
+      lipDeep: 0.6,
+      gloss: o.gloss,
+      weave: o.weave,
+      push: o.push,
+      paint: o.paint,
+    });
   });
   return keys;
 }
@@ -211,7 +336,15 @@ export function panel(K, W, L, o) {
     }
     P.push(row);
   }
-  K.hangOn(W, () => K.grid(o.mat || 'cloth', P, { tint: o.tint, gloss: o.gloss, weave: o.weave, flip: !!o.flip, paint: (r, c) => (r === 0 || c === 0 || r === nr + 2 || c === nc + 2 ? 0.55 : (o.paint?.(c / nc, r / nr) ?? 1)) }));
+  K.hangOn(W, () =>
+    K.grid(o.mat || 'cloth', P, {
+      tint: o.tint,
+      gloss: o.gloss,
+      weave: o.weave,
+      flip: !!o.flip,
+      paint: (r, c) => (r === 0 || c === 0 || r === nr + 2 || c === nc + 2 ? 0.55 : (o.paint?.(c / nc, r / nr) ?? 1)),
+    }),
+  );
 }
 /** The lower half of an apron: a panel of skirt over the front. o: as skirt(), wide = half angle */
 export const apron = (K, rig, W, o) =>
@@ -242,8 +375,25 @@ export function cape(K, rig, W, o) {
   const ripple = (a, tt) => folds(a, o.n ?? 6, 2) * (o.fold ?? 0.014) * ease(1.5, 5, tt);
   K.hangOn(o.weights || W.tail, () => {
     const cols = o.cols ?? K.n(14, 8);
-    K.loft(o.mat || 'cloth', keys(0), { flat: true, arc: o.arc, cols, tint: o.tint, lip: [0, 0.007], push: ripple, gloss: o.gloss, weave: o.weave, paint: (a, tt) => 0.86 + 0.14 * (0.5 + folds(a, o.n ?? 6, 2) * 0.5) + (o.trim && tt > 4.7 ? -0.2 : 0) });
-    K.loft(o.mat || 'cloth', keys(-0.007), { flat: true, flip: true, arc: o.arc, cols: Math.round(cols * 0.7), tint: o.lining || o.tint, push: ripple });
+    K.loft(o.mat || 'cloth', keys(0), {
+      flat: true,
+      arc: o.arc,
+      cols,
+      tint: o.tint,
+      lip: [0, 0.007],
+      push: ripple,
+      gloss: o.gloss,
+      weave: o.weave,
+      paint: (a, tt) => 0.86 + 0.14 * (0.5 + folds(a, o.n ?? 6, 2) * 0.5) + (o.trim && tt > 4.7 ? -0.2 : 0),
+    });
+    K.loft(o.mat || 'cloth', keys(-0.007), {
+      flat: true,
+      flip: true,
+      arc: o.arc,
+      cols: Math.round(cols * 0.7),
+      tint: o.lining || o.tint,
+      push: ripple,
+    });
   });
 }
 /** A hanging tool on a strap or belt: anything built round the origin, z out. */
@@ -251,4 +401,3 @@ export const hang = (K, W, L, a, t, off, fn, spin = 0) => {
   const { p, m } = L.place(a, t, off, spin);
   K.pin(W, p, () => K.frameAt(m, fn));
 };
-export { circle };

@@ -34,6 +34,7 @@ export class Leg {
     this.lamps = new Lamps();
     this.wires = new Wires();
     this.group = new THREE.Group();
+    this.passes = []; // { x, y, z, r }: openings the boat goes through; the air says so
     this.group.add(this.gap.group);
     plan.pieces.forEach((p) => (p.inst = new p.type(F, p, this)));
     for (const p of plan.pieces) {

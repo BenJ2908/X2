@@ -286,4 +286,3 @@ export class Skin extends THREE.SkinnedMesh {
     THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
   }
 }
-export { I, NB };

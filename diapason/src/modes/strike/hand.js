@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { makeArms, lerpPose, POSES } from '../../gfx/hands.js';
 import { gunMaterial } from '../../gfx/guns/rig.js';
 import { handQuat } from '../../actors/view/tracks.js';
-import { clamp, smooth } from '../../core/util.js';
+import { turnTo } from '../../actors/body/skeleton.js';
+import { clamp, damp, smooth } from '../../core/util.js';
 
 const V = () => new THREE.Vector3();
 const P = (...a) => Float32Array.from(a.flat());
@@ -208,6 +209,63 @@ function face(f, p, out) {
   _e.addScaledVector(_z, -_e.dot(_z)).normalize();
   _s.crossVectors(_e, _z);
   return out.setFromRotationMatrix(_m.makeBasis(_s, _e, _z));
+}
+
+/**
+ * Somebody who is really standing there puts their own left hand on a key. A body lets a shield say where its left arm goes;
+ * this is a shield that weighs nothing. on: what the hand is on (+z out of the board).
+ */
+export class Lent {
+  static find(L, who) {
+    const a = L.actors?.find((q) => q.who === who && q.body?.sk && q.body.tL && !q.body.shield);
+    return a ? a.body : null;
+  }
+  constructor(body, on) {
+    this.b = body;
+    this.on = on;
+    this.k = 0;
+    this.to = 0;
+    this.roll = 0; // which way round the key is, 0..1
+    this.hand = new Float32Array(3);
+    this.grip = { w: 0, R: new Float32Array(9) };
+    this.stray = null;
+    body.shield = this;
+  }
+  take() {
+    this.to = 1;
+  }
+  leave() {
+    this.to = 0;
+  }
+  update() {}
+  place(dt) {
+    const { b, hand, grip } = this;
+    this.k = damp(this.k, this.to, 3.6, dt);
+    const S = b.limbs.L;
+    this.on.updateWorldMatrix(true, false);
+    b.root.updateMatrixWorld();
+    // out of the board, and which way the fingers and the palm face, all in the body's own space
+    _m.copy(b.root.matrixWorld).invert().multiply(this.on.matrixWorld);
+    _z.set(0, 0, 1).transformDirection(_m);
+    const a = 0.9 - 1.8 * this.roll;
+    _x.set(Math.cos(a), Math.sin(a) * 0.6, 0).transformDirection(_m);
+    _y.copy(_z).multiplyScalar(-0.82).addScaledVector(_s.set(0, 0.57, 0).transformDirection(_m), 0.57).normalize();
+    _x.addScaledVector(_y, -_x.dot(_y)).normalize();
+    _s.set(0, 0, 0.108).applyMatrix4(_m).addScaledVector(_y, -0.135); // the wrist, a hand's length behind the bow of the key
+    const k = smooth(this.k);
+    hand[0] = b.tL[0] + (_s.x - b.tL[0]) * k;
+    hand[1] = b.tL[1] + (_s.y - b.tL[1]) * k;
+    hand[2] = b.tL[2] + (_s.z - b.tL[2]) * k;
+    turnTo(grip.R, 0, _y.x, _y.y, _y.z, _x.x, _x.y, _x.z, S.handRest);
+    grip.w = k;
+  }
+  drop() {}
+  hit() {}
+  break() {}
+  lie() {}
+  dispose() {
+    if (this.b.shield === this) this.b.shield = null;
+  }
 }
 
 /** White cotton gloves, a line of shirt cuff, evening black. */

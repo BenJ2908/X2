@@ -1,5 +1,6 @@
 // Things people do with their arms, faces and seats, as functions that write into a pose.
-//   CLIPS[name] = { dur (seconds, 0 = until told otherwise), base (replaces standing: sitting, sleeping…), feet (owns the feet), in (fade), fn(P, b, t, u) }
+//   CLIPS[name] = { dur (seconds, 0 = until told otherwise), base (replaces standing: sitting, sleeping…), feet (owns the feet),
+//     in (fade), fn(P, b, t, u) }
 // b is the puppet: b.hand(P, side, x, y, f, o) puts a wrist somewhere in the body's space (metres for a 1.76 m person, right, up, forward).
 import { ARM, C, LEG, bell, snap, soft } from './pose.js';
 
@@ -134,7 +135,12 @@ export const CLIPS = {
       for (const s of [-1, 1]) {
         const burst = soft(0.25, 0.6, 0.5 + 0.5 * wob(t, 0.9, 1.7, s));
         const tap = max(0, sin(t * (17 + s * 2) + s)) * burst;
-        b.hand(P, s, s * (0.12 + 0.05 * wob(t, 1.3, 2.9, s * 3)), y + 0.012 * tap, 0.37 + 0.03 * wob(t, 1.9, 0.8, s), { abs: true, twist: 1.35, bend: 0.12 - 0.12 * tap, swing: 0.3 });
+        b.hand(P, s, s * (0.12 + 0.05 * wob(t, 1.3, 2.9, s * 3)), y + 0.012 * tap, 0.37 + 0.03 * wob(t, 1.9, 0.8, s), {
+          abs: true,
+          twist: 1.35,
+          bend: 0.12 - 0.12 * tap,
+          swing: 0.3,
+        });
         const o = s > 0 ? ARM : 0;
         P[C.curlL + o] = 0.42 + 0.2 * sin(t * 13 + s) * burst;
         P[C.indexL + o] = 0.35 + 0.3 * tap;
@@ -203,7 +209,12 @@ export const CLIPS = {
       const s = b.armed ? -1 : b.propHand || 1;
       const o = s > 0 ? ARM : 0;
       const k = b.t;
-      b.hand(P, s, s * lerp(0.17, 0.075, up) * k, lerp(1.06 * k, b.chinH - 0.045 + 0.02 * tip, up), lerp(0.27, 0.2, up) * k, { scaled: true, twist: 0.05, tilt: 0.1 + 0.55 * tip, swing: 0.3 + 0.35 * tip });
+      b.hand(P, s, s * lerp(0.17, 0.075, up) * k, lerp(1.06 * k, b.chinH - 0.045 + 0.02 * tip, up), lerp(0.27, 0.2, up) * k, {
+        scaled: true,
+        twist: 0.05,
+        tilt: 0.1 + 0.55 * tip,
+        swing: 0.3 + 0.35 * tip,
+      });
       grip(P, s, 'cup');
       P[C.thumbL + o] = 0.6;
       P[C.hdBow] -= 0.24 * tip;
@@ -231,7 +242,13 @@ export const CLIPS = {
     fn(P, b, t, u) {
       const s = b.free;
       const e = snap(min(1, u * 7), 1.1) * (1 - soft(0.82, 1, u));
-      b.hand(P, s, s * lerp(0.24, 0.115, e), lerp(1.0, b.eyeH + 0.045, e), lerp(0.1, 0.13, e), { scaled: true, twist: 1.0, bend: -0.05, tilt: 0.12, swing: 0.75 });
+      b.hand(P, s, s * lerp(0.24, 0.115, e), lerp(1.0, b.eyeH + 0.045, e), lerp(0.1, 0.13, e), {
+        scaled: true,
+        twist: 1.0,
+        bend: -0.05,
+        tilt: 0.12,
+        swing: 0.75,
+      });
       grip(P, s, 'flat');
       P[C.spBow] -= 0.05;
       P[C.chBow] -= 0.06;
@@ -245,7 +262,11 @@ export const CLIPS = {
       const s = b.free;
       const e = snap(min(1, u * 5), 1.6);
       const a = b.pointYaw * 0.8; // toward whatever is being looked at
-      b.hand(P, s, s * 0.17 - sin(a) * 0.5 * e, lerp(1.1, 1.45, e) + b.pointBow * -0.4, 0.12 + 0.5 * e * cos(a), { twist: 0.9, bend: -0.05, swing: 0.2 });
+      b.hand(P, s, s * 0.17 - sin(a) * 0.5 * e, lerp(1.1, 1.45, e) + b.pointBow * -0.4, 0.12 + 0.5 * e * cos(a), {
+        twist: 0.9,
+        bend: -0.05,
+        swing: 0.2,
+      });
       grip(P, s, 'point');
       P[C.chYaw] += 0.18 * s * e + a * 0.3;
       P[C.spBow] += 0.05 * e;
@@ -529,7 +550,12 @@ export function habit(P, b, t, k) {
   } else if (m.clasp) {
     for (const s of [-1, 1])
       b.arms(P, s, k, () => {
-        b.hand(P, s, s * 0.055, b.hipH + 0.13 + s * 0.012, max(0.2 * b.t, b.front + 0.045 * b.t), { scaled: true, twist: 0.7, bend: 0.35, swing: 0.25 });
+        b.hand(P, s, s * 0.055, b.hipH + 0.13 + s * 0.012, max(0.2 * b.t, b.front + 0.045 * b.t), {
+          scaled: true,
+          twist: 0.7,
+          bend: 0.35,
+          swing: 0.25,
+        });
         grip(P, s, 'cup');
       });
   } else if (m.hip) {

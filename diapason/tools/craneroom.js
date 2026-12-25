@@ -121,6 +121,8 @@ export default {
     beat('away', { rail: AWAY, lesson: true }),
     beat('visitors', { free: true }, false),
     { id: 'end', at: 'start', run: (S) => S.end({ next: null, rank: 1, notes: [['Dropped', 1]] }) },
+    // after the end, so only --beat idle gets here: an empty room to try things in
+    { id: 'idle', at: 'start', run: (S) => S.wait(1e6) },
   ],
 };
 

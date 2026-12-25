@@ -75,6 +75,7 @@ export function makeHandles(m) {
     pull: new Pull({
       rate: 0.6,
       loose: 24,
+      drag: 44,
       load: (x) => 1.5 + 19 * Math.cos(1.72 * x),
       onEnd(e, v) {
         play('glass_note', e ? 0.12 : 0.1 + 0.2 * clamp(v), e ? 0.62 : 0.8, glass.base);
@@ -126,7 +127,7 @@ export function makeHandles(m) {
       rate: 0.34,
       slow: 0.72,
       loose: 95,
-      drag: 40,
+      drag: 105, // it will not be hurried
       ticks: 12,
       load: (x) => (7 + 31 * Math.pow(clamp(x), 1.5)) * hard,
       catches: [{ id: 'over', at: 0.88, w: 0.085, f: 15, give: 4.4, lock: true }],
@@ -158,6 +159,7 @@ export function makeHandles(m) {
       rate: 0.42,
       slow: 0.55,
       loose: 30,
+      drag: 48,
       ticks: 9,
       load: (x) => (x < 0.52 ? 3 : 3 + 50 * (x - 0.52)) * hard,
       catches: [{ id: 'mouth', at: 0.54, w: 0.05, f: 10 }, { id: 'in', at: 0.87, w: 0.09, f: 17, give: 4, lock: true }],
@@ -239,7 +241,7 @@ export function makeHandles(m) {
       rate: 0.36,
       slow: 0.5,
       loose: 40,
-      drag: 36,
+      drag: 78,
       ticks: 10,
       load: (x) => (x < 0.5 ? 6 + 34 * x : -12) * hard,
       catches: [{ id: 'out', at: 0.05, w: 0.05, f: 14 }, { id: 'over', at: 0.5, w: 0.16, f: 18, give: 1.2, lock: true }],

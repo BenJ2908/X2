@@ -459,9 +459,13 @@ flat varying vec4 vHi, vLo;
 float hash2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 /** A form from Accounts: ruled lines, a heading, a stamp. */
 vec3 printed( vec2 p, float seed ) {
-  vec3 c = vec3( 0.80, 0.74, 0.62 );
+  vec3 c = vec3( 0.76, 0.68, 0.53 );
+  // the frame round the form: without it a loose sheet disappears against a cream floor
+  vec2 q = min( p, 1.0 - p );
+  c *= mix( 0.42, 1.0, smoothstep( 0.02, 0.032, min( q.x, q.y * 1.4 ) ) );
   float row = floor( p.y * 15.0 ), f = fract( p.y * 15.0 );
-  float ink = step( 0.32, f ) * step( f, 0.68 ) * step( 0.1, p.x ) * step( p.x, 0.25 + 0.65 * hash2( vec2( row, seed ) ) ) * step( 0.3, hash2( vec2( floor( p.x * 26.0 ), row + seed ) ) );
+  float ink = step( 0.32, f ) * step( f, 0.68 ) * step( 0.1, p.x ) * step( p.x, 0.25 + 0.65 * hash2( vec2( row, seed ) ) );
+  ink *= step( 0.3, hash2( vec2( floor( p.x * 26.0 ), row + seed ) ) );
   ink *= step( row, 11.0 ) * step( 1.0, row );
   float head = step( 0.86, p.y ) * step( p.y, 0.93 ) * step( 0.1, p.x ) * step( p.x, 0.62 );
   c = mix( c, vec3( 0.07, 0.06, 0.06 ), max( ink * 0.75, head ) );

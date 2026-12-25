@@ -30,7 +30,7 @@ function marks(L) {
   m('in', -6.8, F, 44.6, E);
   m('desk', DESK[0] - 1.35, F, DESK[2], E);
   m('dunnock', DESK[0] + 0.95, F, DESK[2] - 0.1, W);
-  m('locker', 1.62, F, 48.4, Math.PI);
+  m('locker', -0.91, F, 48.3, Math.PI);
   m('plate', 2.7, F, 41.7, E);
   m('crib', 3.2, F, 39.2, E);
   m('rack', 8.9, F, 39.2, E);
@@ -46,6 +46,28 @@ function marks(L) {
   m('gantry', -1, GANTRY.y, GANTRY.z, Math.PI);
   m('gantrydoor', HIGH.west.x - 1.3, HIGH.west.y, HIGH.west.z, E);
   m('topdoor', HIGH.east.x + 1.3, HIGH.east.y, HIGH.east.z, W);
+  // Dunnock
+  m('d-plate', 3.3, F, 43.4, 0.5);
+  m('d-doors', 1.7, F, 37.2, 0.2);
+  m('d-landing', -1.9, F, 32.8, 0);
+  m('d-four', 7.7, 0, 17.7, 0.9);
+  m('d-seven', -6.9, 5, -4.6, -0.6);
+  m('d-nine', 7.9, 0, -13.9, 0.6);
+  m('d-crib', 3.0, F, 43.4, 0.2);
+  // the shift
+  m('crew-a0', -0.8, F, 36.8, 0);
+  m('crew-b0', 0.8, F, 37.4, 0);
+  m('crew-a', -9.4, 0, 24, 0);
+  m('crew-b', 9.2, 0, 27.2, 0);
+  m('top-a', 6.6, 10, 16, 0.6);
+  m('top-b', 6.6, 10, 21, 0.6);
+  m('top-c', 6.6, 10, 9, 0.6);
+  m('duct-a', -8.6, 0, 6.6, Math.PI);
+  m('duct-b', 8.6, 0, 6.6, Math.PI);
+  m('duct-c', -11.6, 0, 4, Math.PI);
+  m('duct-d', 11.6, 0, 4, Math.PI);
+  m('snap', 7.4, 0, -11.5, 0.9);
+  m('round-door', 5, 0, 29, Math.PI);
   L.zone('hall', [-15, -2, -35, 15, 24, 35]);
   L.zone('offices', [-4.5, F - 0.2, 35.7, 10.2, F + 4, 49.7]);
   L.zone('duct', [-6.4, -1.7, -1.62, 6.4, -0.3, 0.8]);

@@ -19,11 +19,11 @@
 //   rest     from, at, order, open, hp                the Long Rest: order is the lids, 1 to 6 from the bow
 import { makeRng } from '../../core/util.js';
 
-/** The streets that can be seen from the gun, by the names the lines use. `i` is the backdrop's number for the district. */
+/** The streets that can be seen from the gun, by the names the lines use. `i` is the backdrop's number for the district, `at` where a tender drinks. */
 export const STREETS = {
-  candlewick: { i: 8, name: 'Candlewick', at: [-46, 0, 760] },
-  tallow: { i: 10, name: 'Tallow Street', at: [44, 0, 820] },
-  reedham: { i: 9, name: 'Reedham', at: [-3, 0, 540] },
+  candlewick: { i: 8, name: 'Candlewick', at: [-46, 3, 640] },
+  tallow: { i: 10, name: 'Tallow Street', at: [44, 3, 680] },
+  reedham: { i: 9, name: 'Reedham', at: [-3, 4, 540] },
 };
 
 /** Three practice drogues. Nothing here can hurt anybody. */

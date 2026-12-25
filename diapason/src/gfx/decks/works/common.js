@@ -797,3 +797,13 @@ export function floorWithHoles(b, m, r, holes, y, o = {}) {
   }
   return list;
 }
+/** Invisible slope to walk up, its surface running from p (foot, middle) to q (top, middle), w wide. People's feet climb 0.14 m and no more, so every step higher than that needs one. o: surf, over (0.05: how far it goes on at both ends) */
+export function ramp(b, p, q, w, o = {}) {
+  const [dx, dy, dz] = sub(q, p);
+  const flat = Math.hypot(dx, dz);
+  const e = o.over ?? 0.05;
+  b.at({ x: p[0], y: p[1], z: p[2], ry: Math.atan2(dx, dz), rx: -Math.atan2(dy, flat) }, () => {
+    const L = Math.hypot(flat, dy);
+    b.wall({ at: [0, -0.1, L / 2], size: [w, 0.1, L + e * 2], surf: o.surf || 'metal', noBake: true });
+  });
+}

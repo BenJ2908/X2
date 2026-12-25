@@ -206,7 +206,7 @@ export const messTable = bright((b, o) => {
     each(Math.round(w / 0.62), (i, t) => {
       const x = (t - 0.5) * (w - 0.6);
       const s = (i + S) % 2 ? 1 : -1;
-      if ((i + S) % 3 !== 2) b.at({ x, y, z: s * 0.2, ry: i }, () => plates(b, { n: 1, r: 0.12 }));
+      if ((i + S) % 3 !== 2) b.at({ x, y, z: s * 0.2, ry: i }, () => plates(b, { n: 1, r: 0.12, tint: 0x9fb0a0 }));
       cup(b, { at: [x + 0.2, y, s * 0.14], ry: i * 2.1 });
       if ((i + S) % 3 === 1) b.box('steel', { at: [x - 0.17, y, s * 0.22], ry: 0.1, size: [0.02, 0.006, 0.19], bevel: 0 });
     });
@@ -597,7 +597,7 @@ export function organKey(b, o = {}) {
  * A small organ to practise on: one keyboard of three octaves from C, six stops, thirteen pipes, a treadle. Back at z = 0, 1.7 wide, 2.35 high.
  * o: at, ry, h (2.35), live (leave out keys and stops), bench (true), stops (six names).
  * Returns { keys: [{ ...frame, black, note }] (37, note = semitones above the bottom C), stops: [{ ...frame, name, travel }], pipes: [frame at each
- * mouth, low to high], treadle, music, stand, seat }. Keys: organKey(mb, { black }). Stops: stopKnob(mb, { text }). (3.4k, 4.6k)
+ * mouth, low to high], treadle, music, stand, seat }. Keys: organKey(mb, { black }). Stops: stopKnob(mb, { out, face }). (2.8k, 4k)
  */
 export const practiceOrgan = bright((b, o) => {
   const W = 1.7;
@@ -673,7 +673,7 @@ export const practiceOrgan = bright((b, o) => {
   }
   F.seat = frameOf(b, [0, 0.545, 1.1]);
   F.stand = frameOf(b, [0, 0, 1.55]);
-  b.light({ at: [0, y + 0.62, 0.9], color: 0xffd6a0, power: 1.4, range: 3, size: 0.12, clear: 0.14 });
+  b.light({ at: [0, y + 0.66, 0.95], color: 0xffd6a0, power: 0.85, range: 3, size: 0.2, clear: 0.14 });
   b.wall({ at: [0, 0, 0.34], size: [W, 1.2, 0.68], surf: 'wood' });
   b.wall({ at: [0, 1.2, 0.24], size: [W, H - 1.2, 0.44], noNav: true, surf: 'wood' });
   return F;

@@ -17,7 +17,10 @@ const SWEEP = TAU - PARK;
 const m4 = new THREE.Matrix4();
 const v = new THREE.Vector3();
 const GLASS_VERT = /* glsl */ `
-varying vec3 vN, vV; void main() { vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+varying vec3 vN, vV; void main() {
+  vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vN = normalMatrix * normal;
+  vV = -mv.xyz; gl_Position = projectionMatrix * mv;
+}`;
 // two bent window reflections and a brighter rim: all that anyone notices about a clean glass
 const GLASS_FRAG = /* glsl */ `
 uniform vec3 uRoom; varying vec3 vN, vV;
@@ -43,7 +46,7 @@ export class Strobe {
     this.still = [0, 0, 0, 0];
     this.shut = [0, 0];
     this.shown = [-1, -1];
-    this.lamp = 1;
+    this.lamp = 0.4;
     this.flat = this.sharp = 0;
     this.tick = 1 / 60; // how long a frame lasts here, smoothed
     this.geo = [];
@@ -152,14 +155,25 @@ export class Strobe {
   print(plate, number) {
     printFace(plate, number, this.art);
   }
-  /** Nobody at it: the lamp turned down, everything still. */
-  idle() {
+  /** Nobody at it: over a second or so the lamp goes down and everything stops. good: this string is true, so both globes stay lit. */
+  idle(good = false) {
     this.speed.fill(0);
-    this.lit.fill(1);
-    this.still.fill(0);
-    this.shut.fill(0);
-    this.lamp = 0.4;
-    this.flat = this.sharp = 0;
+    this.alone = { lamp: good ? 0.75 : 0.4, globe: good ? 0.42 : 0 };
+  }
+  /** Somebody is: from here on they say what it shows. */
+  wake() {
+    this.alone = null;
+  }
+  _settle(dt) {
+    const { lamp, globe } = this.alone;
+    this.lamp = damp(this.lamp, lamp, 2.2, dt);
+    this.flat = damp(this.flat, globe, 2.2, dt);
+    this.sharp = damp(this.sharp, globe, 2.2, dt);
+    for (let i = 0; i < 4; i++) {
+      this.lit[i] = damp(this.lit[i], 1, 3, dt);
+      this.still[i] = damp(this.still[i], 0, 1.5, dt);
+    }
+    for (const i of [0, 1]) if (this.shut[i]) this.shut[i] = this.shut[i] < 0.004 ? 0 : damp(this.shut[i], 0, 6, dt);
   }
   /** Middle of the drum, in the world. */
   get center() {
@@ -182,6 +196,7 @@ export class Strobe {
 
   update(dt) {
     if ((this.wait -= dt) <= 0) this.relight();
+    if (this.alone) this._settle(dt);
     if (dt > 0) this.tick = damp(this.tick, clamp(dt, 1 / 144, 1 / 15), 3, dt);
     const d = this.disc.uniforms;
     const top = 0.36 / this.tick; // faster than this and the eye would see it run backwards

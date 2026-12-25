@@ -16,15 +16,15 @@ export default {
   build(b, L) {
     const p = new Plan(b, L);
     p.room('hull', {
-      x: [-85, 85], z: [-85, 85], h: 42, style: 'hull', ceil: 'none', sky: true, reverb: 'hull', holes: [...TRENCH, [-3.5, 76, 3.5, 82]],
+      x: [-85, 85], z: [-85, 85], h: 42, style: 'hull', ceil: 'none', sky: true, reverb: 'hull', holes: TRENCH,
       numbers: [{ text: '4', at: [-8, 30], h: 16 }, { text: '07', at: [8, -42], h: 13, tint: 'oxblood', ry: 0.3 }], near: [[0, 66, 12], [-8, 50, 10]],
     }); // prettier-ignore
     p.build();
     b.inCell('hull', () => {
       W.lockHouse(b, { at: [0, 0, 82], ry: Math.PI });
       W.shutterFrame(b, { at: [0, 0, 82.4], ry: Math.PI, w: 2.4, h: 2.5, look: 'blast' });
-      W.trench(b, TRENCH[0], { planks: [30, 60], steps: 'lo' });
-      W.trench(b, TRENCH[1], { planks: [30], steps: 'hi' });
+      W.trench(b, TRENCH[0], { planks: [30, 60], steps: 'lo', gaps: [{ side: 's', at: 23.6, w: 3.2 }] });
+      W.trench(b, TRENCH[1], { planks: [30], steps: 'hi', gaps: [{ side: 'n' }] });
       [[-9, 56, 1], [7, 26, 2], [-14, 2, 3], [10, -30, 4], [-34, -34, 5]].forEach(([x, z, n]) => W.lee(b, { at: [x, 0, z], ry: 0, n }));
       for (const [x, z, len] of [[-22, 44, 12], [18, 52, 9], [0, 12, 12], [-34, 10, 15], [32, 4, 12], [-6, -8, 9], [36, -34, 15]]) W.ventRidge(b, { at: [x, 0, z], len });
       W.ventRidge(b, { at: [-46, 0, 40], ry: Math.PI / 2, len: 18, h: 2.3, w: 3 });
@@ -63,3 +63,13 @@ export const samples = [
   ['signalMast', (b) => W.signalMast(b, {}), { az: 0.6, el: 0.05 }],
   ['lockHouse', (b) => W.lockHouse(b, {}), { az: 0.4 }],
 ];
+
+export const walks = [
+  ['out of the lock', [[0, 0, 79.5], [0, 66]]],
+  ['down into the long trench and along', [[-64, 0, -18.3], [-55, -18.3], [10, -18.3], [23.6, -18.3], [23.6, 10]]],
+  ['up out of the cross trench', [[23.6, -2.2, 20], [23.6, 43]]],
+  ['footbridge over the trench', [[-30, 0, -13], [-30, -24]]],
+  ['up the mast', [[2.1, 0, -53], [2.1, -56], [2.1, -59.9], [5.9, -59.9], [5.9, -56.1], [2.1, -56.1], [2.1, -59.9], [5.9, -59.9], [5.9, -56.1], [2.4, -56.1], [2.4, -58]]],
+  ['into a lee', [[-9, 0, 60], [-9, 56.2]]],
+  ['into the hut', [[-36.4, 0, 61.2], [-38, 58]]],
+]; // prettier-ignore

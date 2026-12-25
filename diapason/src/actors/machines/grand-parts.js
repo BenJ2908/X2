@@ -91,8 +91,17 @@ export function slat(b, { w, h, t = 0.034 }) {
   for (const y of [0, h]) b.cyl('brass', { at: [0, y - 0.018, 0], r: 0.013, h: 0.036, seg: 8, bevel: 0, tint: TINT.brass });
 }
 
-/** Leather lung lying on its side: a pleated bag that swells toward -z, coals showing between the pleats. */
-export function lung(b, { w, h, d, pleats = 5 }) {
+/** Hotter toward the tip. */
+const FIRE = [
+  { tint: [0.8, 0.1, 0.01], power: 1 },
+  { tint: [1, 0.24, 0.03], power: 1.5 },
+  { tint: [1, 0.42, 0.1], power: 2.2 },
+];
+/**
+ * Lung lying on its side: a pleated bag that swells toward -z, with leather bands. There is a fire in it and it shows through
+ * the skin, and on the wall behind it (`back`: width and height), so that an open chest is a lit window from any distance.
+ */
+export function lung(b, { w, h, d, pleats = 5, back }) {
   const out = [-Math.PI / 2, 0, 0];
   const flat = (p) => {
     p.x *= w;
@@ -105,14 +114,16 @@ export function lung(b, { w, h, d, pleats = 5 }) {
     line.push([r * 0.86, t * d - 0.02], [r, t * d + d / pleats / 2]);
   }
   line.push([0.12, d * 1.16], [0, d * 1.18]);
+  const cuts = [0, 4, 8, line.length - 1];
   b.bend(flat, () => {
-    b.lathe('leather', { rot: out, profile: line, seg: 22, vseg: 99, crease: 0.4, tint: [0.16, 0.036, 0.022], gloss: 0.9 });
-    for (let i = 1; i <= pleats; i++) {
-      const [r, y] = line[i * 2];
-      b.lathe('glowing', { rot: out, profile: [[r + 0.004, y - 0.02], [r + 0.022, y], [r + 0.004, y + 0.02]], seg: 22, vseg: 99, crease: 1.4, tint: [1, 0.33, 0.07], power: 5 }); // prettier-ignore
+    FIRE.forEach((f, i) => b.lathe('glowing', { rot: out, profile: line.slice(cuts[i], cuts[i + 1] + 1), seg: 22, vseg: 99, crease: 0.4, gloss: 0.9, ...f })); // prettier-ignore
+    for (let i = 0; i <= pleats; i++) {
+      const [r, y] = line[i * 2 + 1];
+      b.lathe('leather', { rot: out, profile: [[r - 0.012, y - 0.024], [r + 0.012, y], [r - 0.012, y + 0.024]], seg: 22, vseg: 99, crease: 1.4, tint: [0.09, 0.02, 0.013] }); // prettier-ignore
     }
     b.lathe('brass', { rot: out, at: [0, 0, -d * 1.16], profile: [[0, 0], [0.15, 0], [0.15, 0.025], [0.05, 0.05], [0, 0.05]], seg: 14, crease: 0.6, tint: TINT.brass }); // prettier-ignore
   });
+  b.box('glowing', { at: [0, 0, -0.04], size: [...back, 0.01], center: true, bevel: 0, skip: 'z+ x- x+ y- y+', tint: [0.75, 0.075, 0.008], power: 0.9 });
 }
 
 /** Turned walnut column hanging down -y from the origin, with gilded rings. */

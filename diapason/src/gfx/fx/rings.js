@@ -78,7 +78,8 @@ void main() {
     float dash = smoothstep( 0.30, 0.27, tick );
     float outer = smoothstep( w * 1.1, w * 0.7, abs( r - R ) ) * dash;
     float rim = smoothstep( w * 0.7, w * 0.35, abs( r - vMore.w ) );
-    float cross_ = smoothstep( w * 0.6, w * 0.3, min( abs( vP.x ), abs( vP.y ) ) ) * smoothstep( vMore.w * 1.25, vMore.w * 1.2, r ) * smoothstep( vMore.w * 0.62, vMore.w * 0.67, r );
+    float cross_ = smoothstep( w * 0.6, w * 0.3, min( abs( vP.x ), abs( vP.y ) ) );
+    cross_ *= smoothstep( vMore.w * 1.25, vMore.w * 1.2, r ) * smoothstep( vMore.w * 0.62, vMore.w * 0.67, r );
     float fill = smoothstep( vMore.w, vMore.w * 0.2, r ) * ( 0.10 + 0.25 * k * k );
     float on = smoothstep( 0.0, 0.08, k );
     float hot = mix( 0.75, 1.7, k * k );

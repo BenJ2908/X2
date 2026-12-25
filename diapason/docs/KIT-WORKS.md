@@ -13,8 +13,11 @@ import { string, capstan, Shutter } from '../gfx/decks/works.js';   // importing
 - **Classes** move. Make them after the level has loaded (in `setup`), in the same place as their static part. `to(v, seconds)` returns a promise, `set(v)` is at once, `open` is where it is now.
 - Sizes are width x height x depth in metres. Triangle counts are for the medium tier; low is 15 to 40 per cent less.
 - A door class with an `id` can be named in `L.portal(a, b, box, id)`: what lies behind it is not drawn while it is shut.
+- **Steps.** The player's feet climb 0.14 m. Anything higher needs a ramp under it or a jump. Everything here that looks like stairs already walks as a ramp; for your own steps use `ramp(b, foot, top, width)`. The bots' path grid climbs 0.42 m, so a robot may walk where a person cannot.
+- **Openings.** A person is 1.78 m high and 0.72 m wide, crouching 1.12 m high.
 - To see any of it: `node tools/shot.mjs --mod ../tools/works-strings.js --cam a:0,1.7,34,0,0.1` (also `works-hangar works-pedal works-echo works-yoke works-hull works-battery works-choir`). Those files are also the longest examples there are.
 - `node tools/works-check.mjs --mod ../tools/works-yoke.js --wind --cells` counts triangles and finds faces that are inside out. It works on any level module.
+- `node tools/works-walk.mjs --mod ../tools/works-hull.js` walks a person along the routes in the module's `walks` list, with the real colliders and the player's own footwork, in Node, in a second or two, and says where they get stuck. It works on any level module that exports `walks: [[name, [[x, y, z], [x, z], …], { low: true }], …]`. Every stair, bridge, trench and ramp in this document has been walked with it.
 
 ## The Yoke: tram, platform, punch hall, tool crib (Watch 1)
 
@@ -118,7 +121,7 @@ await doors.to(1, 1.6);
 ### Ducts and tunnel mouths
 
 - **Room style `duct`** (`style: 'duct'`). Low riveted duct, to be crawled through. Rooms 1.3 to 1.6 m wide and 1.25 to 1.5 m high. Room options: ring (1.2 between joints), lamp (1.6; one every `lampEvery` = 4 m), tint, pipe (false: no pipe along the floor)
-- **`ductHatch`** · 2.6 x 1.4 x 0.3 m, 652 tris. Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.1), text, grille (1: which side it leans on; 0 none)
+- **`ductHatch`** · 2.6 x 1.6 x 0.3 m, 688 tris. Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.3; a crouching person is 1.12 high, so never under 1.2), text, grille (1: which side it leans on; 0 none)
   `ductHatch(b, { at: [10.5, 0, 6.98], ry: Math.PI });`
 - **`tunnelMouth`** · 3.9 x 6.9 x 0.5 m, 1,506 tris. Iron surround for the mouth of a tram tunnel, lamps all the way round it. at = middle of the opening at platform height, facing +z. o: w (3.6), h (4.4), below (1.5: how far it goes down past the platform), lamps (0xffb765), text
   `tunnelMouth(b, { at: [-4, 0, -12.98], text: 'OTTAVA PIER' });`
@@ -370,7 +373,7 @@ Give every trench to the room as a hole and then to `trench()` as the same recta
 - **Room style `hull`** (`style: 'hull'`). Room options read by this style (use ceil: 'none', sky: true): everything hullField takes, and parapet (a turned-up edge 1.1 m high on walls that are not bare). It has no lamps: use sunShadow and lampPost.
 - **`hullField`** · 12.0 x 0.3 x 12.0 m, 5,481 tris (12 x 12). Overlapping plates, each row lapped over the next like a slate roof. r = [x0, z0, x1, z1]; they fall toward +z, the lip facing that way. You walk at height y. o: plate ([4, 3.2]: across, down), holes ([[x0, z0, x1, z1], …]: trenches, ridges, houses), numbers ([{ text, at: [x, z], h (10), ry, tint ('cream') }]), seed, tints, loose (0.03: share of plates that have lifted), gone (0.012: share that are missing), seg (2.2: split the plates this finely where lamps shine on them), near ([[x, z, r], …]: places that get rivets), solid (true)
   `hullField(b, [-40, -40, 40, 40], 0, { holes: [[-3, -10, 3, 10]], numbers: [{ text: '7', at: [12, 0], h: 10 }] });   // the style does this from the room's options`
-- **`trench`** · 16.0 x 2.8 x 3.9 m, 3,258 tris (16 m). A trench: walls, grating, pipes, small lamps, steps up at both ends. Fills [x0, z0, x1, z1]; give hullField the same rectangle as a hole. Runs along its longer side. 2 to 4 m wide is right. o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power (3), pipes (true)
+- **`trench`** · 16.0 x 2.8 x 3.9 m, 3,258 tris (16 m). A trench: walls, grating, pipes, small lamps, steps up at both ends. Fills [x0, z0, x1, z1]; give hullField the same rectangle as a hole. Runs along its longer side. 2 to 4 m wide is right. o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power (3), pipes (true), gaps ([{ side: 'nesw', at, w }, …]: where another trench of the same depth joins; at is the coordinate of its middle. For one of the two ends only the side matters: that end is left open) 'lo' is the end with the smaller coordinate, and planks are measured from it.
   `trench(b, [-60, -20, 40, -16.6], { planks: [30, 60], steps: 'lo' });`
 - **`ventRidge`** · 12.1 x 1.6 x 2.2 m, 560 tris (12 m). Long vent with sloping louvres and warm breath inside: cover to the chest or over your head. at = floor in the middle, runs along local x. o: len (12), h (1.45), w (2.2), glow (0.8), tint
   `ventRidge(b, { at: [-22, 0, 44], len: 12 });`
@@ -400,8 +403,161 @@ Give every trench to the room as a hole and then to `trench()` as the same recta
 - **`hullHut`** · 4.5 x 3.9 x 4.0 m, 2,884 tris. Riveted hut for whoever drew the short straw: curved roof, porthole, stove, shelf with a mug on it, bunk. Walk in at +z. at = floor in the middle. o: w (4), d (3.2), text
   `hullHut(b, { at: [-38, 0, 58], ry: 0.5 });`
 - **`MAST`**. Where things are on a signalMast, in its own frame: middle of the platform, the rack for the long reed, where you stand to look out.
-- **`signalMast`** · 6.6 x 31.1 x 6.6 m, 17,220 tris. Signal mast: lattice tower with stairs winding up inside it to a platform, a pole with arms above that. 5.4 m square at the foot; the first stair starts at +z on the left (x = -1.9). at = foot in the middle. o: h (22), tint, lamps (true), arms ([0.5, -0.4, 0.9]: angles of the semaphore arms)
+- **`signalMast`** · 6.6 x 31.1 x 6.6 m, 17,288 tris. Signal mast: lattice tower with stairs winding up inside it to a platform, a pole with arms above that. 5.4 m square at the foot; the first stair starts at +z on the left (x = -1.9). at = foot in the middle. o: h (22), tint, lamps (true), arms ([0.5, -0.4, 0.9]: angles of the semaphore arms)
   `signalMast(b, { at: [4, 0, -58] });`
 - **`lockHouse`** · 7.1 x 4.5 x 6.2 m, 818 tris. The block the airlock comes out of: rounded plate house with a doorway in its +z face for a Shutter({ look: 'blast' }) or a level's own passage. Hollow: put a room inside it. at = sill in the middle of the front. o: w (7), h (4.4), d (6), door ([2.4, 2.5]), n ('4')
   `lockHouse(b, { at: [0, 0, 82], ry: Math.PI });`
+
+## Battery Six: funicular, mess, hoist shaft (Watch 3)
+
+Cream rooms with rounded shoulders and oxide ribs, a chequered floor, bottle-green tile: the same tile as the gun-house. Test level: `tools/works-battery.js` (37,000 triangles at medium).
+Atmosphere: `ambient: [0.018, 0.017, 0.016]`, `fog: { color: [0.05, 0.04, 0.03], density: 0.006 }`.
+
+The **gun-house** itself is not in this kit. It is `gunHouse(b, L, { at, yaw, name, door })` in `src/modes/turret/house.js`, and it keeps the same shells as `roundRack` and `Hoist`.
+
+**The ride.** The bottom platform's edge is 2.4 m in front of the car's origin, the top platform's edge is at `[0, len / 2 + 1.6, -len - 2.4]` from it (for `ry: 0`). Cut both station walls with `p.cut(room, side, { at, w: 2.8, h: 3, y0: 0, kind: 'louvre' })` and put the way between them in a cell of its own with `sky: true`:
+
+```js
+L.cell('tine', { box: [-3, -4, -2.4, 4, 18.6, 26.4], sky: true });
+L.portal('low', 'tine', [-1.4, 0, 26, 1.4, 3, 26.8]);
+b.inCell('tine', () => funicularWay(b, { at: [0, 0, 24], len: 24 }));            // open: 1 leaves the right-hand side open to the sky, going up
+// setup
+const car = new Funicular(L, { at: [0, 0, 24], len: 24, open: 'bottom' });
+await car.gate('bottom', 0);  await car.ride(1, 14);  await car.gate('top', 1);  // whoever is inside is carried along
+```
+
+**The shaft.** `style: 'battery', shaft: true` with `holes: [[-0.8, -22, 0.8, -21.35]]` where the chains go through the floor; `hoistFrame` and `Hoist` with the same `at, ry, down, up`; `feedStand` with a `Lever` from `world/toys.js` at `[0, 1.05, 0.16]` in its frame. The tone card's ledge: a `platform` with `legs: 0` part of the way up `ironStairs`.
+
+### Mess, hoist, funicular
+
+- **Room style `battery`** (`style: 'battery'`). Low rooms with cream shoulders and oxide ribs. Room options read by this style: rib (2.4 between ribs), cove (0.9: radius of the shoulders; 0 square), dado (tint of the tile), tint (paint above), floor ('lino' | 'tread'), holes ([[x0, z0, x1, z1], …] in the floor), lamp (power of the caged lamps, 4; 2.2 on the walls of a shaft), lampEvery (4.8), shaft (true: a tall room; tile all the way up, no shoulders, oxide girts, lamps on the long walls every 4 m)
+- **`round`** · 0.1 x 0.6 x 0.1 m, 160 tris. Both. One round for the twin gun, standing on its base: brass, 0.56 tall. o: at, seg (10)
+  `round(b, { at: [1, 0.9, 0] });`
+- **`roundRack`** · 1.7 x 1.9 x 0.4 m, 2,600 tris (1.6 m, 2 rows). Rack of rounds against a wall. o: w (1.6), rows (1), gone (0.2: share already used), seed
+  `roundRack(b, { at: [-3.58, 0, -8.6], ry: Math.PI / 2, w: 1.9 });`
+- **`gunnersTable`** · 2.6 x 1.0 x 1.9 m, 1,298 tris. Long mess table under a chequered cloth, two benches, three mugs, a slate for people who cannot hear each other. at = floor in the middle, runs along local x. o: w (2.6), benches (true)
+  `gunnersTable(b, { at: [0.2, 0, -10.8], ry: Math.PI / 2 });`
+- **`bunkRack`** · 2.3 x 2.4 x 0.9 m, 1,070 tris. Bunks in a steel frame with a curtain on each: one drawn, with boots sticking out of it. Backs onto a wall. at = floor at the wall. o: tiers (2), sleeper (0: which tier has the boots; false: nobody), tint (curtains)
+  `bunkRack(b, { at: [-3.58, 0, -12.6], ry: Math.PI / 2 });`
+- **`messStove`** · 0.7 x 2.6 x 0.7 m, 1,198 tris. Pot-bellied stove with the kettle on it. at = floor. o: pipe (2.6: how high the flue goes; 0 none), power (3)
+  `messStove(b, { at: [3.05, 0, -13.9], pipe: 3.05 });`
+- **`scoreBoard`** · 1.9 x 1.3 x 0.1 m, 180 tris. Chalk board where the battery keeps score. at = bottom centre on the wall. o: w (1.8), h (1.1), rows: [[what, how many], …]
+  `scoreBoard(b, { at: [3.58, 1.32, -10.6], ry: -Math.PI / 2 });`
+- **`HOIST`**. Sizes of the ammunition hoist: distance between the two chains, and how far apart its cradles hang.
+- **`hoistFrame`** · 1.8 x 4.0 x 1.2 m, 1,714 tris (15 m). Endless chain hoist, everything that stays still: two guide rails, wheels at both ends, a trough at the loading height. Runs up a wall behind it. at = floor of the hoist room in the middle of the hoist, front toward +z. o: down (10: how far it goes below), up (5: how far above), table (true: the loading trough), text. new Hoist(L, { at, ry, down, up }) sets it going.
+  `hoistFrame(b, HOIST_AT);   // HOIST_AT = { at: [0, 0, -21.9], down: 9, up: 9.4 }`
+- **`hoistCradle`** · 1.1 x 0.2 x 0.2 m, 556 tris. Model. One cradle of the hoist with two rounds lying in it. Origin between the chains. o: full (true)
+  `new Mover(L, { at, build: (b) => hoistCradle(b) });   // Hoist does this for you`
+- **`class Hoist`**. The hoist running: cradles going up in front and down again behind. new Hoist(L, { at, ry, down, up }) with the numbers given to hoistFrame. speed (0.9 m/s; 0 stops it) · jam() stops it with a jerk and leaves it shuddering · free() starts it again · jammed · height(i): where cradle i is.
+  `const hoist = new Hoist(L, HOIST_AT);  hoist.jam();  …  hoist.free();`
+- **`feedStand`** · 0.6 x 1.5 x 0.6 m, 472 tris. Pedestal for the lever that frees the feed; hang a toys.js Lever on it at [0, 1.05, 0.16]. at = floor, front +z. o: text
+  `feedStand(b, { at: [-2.1, 0, -20.4], ry: Math.PI / 2 });`
+- **`FUNI`**. Sizes of the funicular: slope (radians), terraces with their depth and rise, width, room above each terrace, width of the way out at either end. The car is terraces x deep long: 2.4 m either way from its origin, and its top terrace is 1.6 m above its lowest.
+- **`funicularCols`**. Colliders of a funicularCar, for a Mover's `cols`. The one with `tilt` is the ramp up the middle: Mover cannot lean a box by itself, so Funicular does it.
+  `cols: funicularCols()`
+- **`funicularCar`** · 2.7 x 5.6 x 5.1 m, 5,482 tris. Both. Funicular car: three terraces like a small theatre, benches on each, windows that lean with the hill, a way out at the bottom end (z +2.4, floor 0) and at the top end (z -2.4, floor +1.6). It climbs toward -z; origin at the level of its lowest terrace, in the middle of its length. o: tint ('oxblood'), glass (true), solid (true; static only)
+  `funicularCar(b, { at: [0, 0, 24] });   // standing still; Funicular makes the one that moves`
+- **`funicularGate`** · 1.1 x 1.0 x 0.1 m, 728 tris. Model. Folding gate for the end of the car or of a platform: brass lattice, 1.1 m wide. Origin at the floor in the middle, facing +z.
+  `new Mover(L, { at, build: funicularGate });   // Funicular does this for you`
+- **`class Funicular`**. The car on its way. new Funicular(L, { at, ry, len, tint, open }) with the at, ry and len given to funicularWay; open: which gate starts open ('top', 'bottom' or none). ride(k, seconds, ease) goes to a point along the way (0 bottom, 1 top) and returns a promise; whoever stands in the car is carried · gate(end, v, seconds) opens (1) or shuts (0) 'top' or 'bottom' · k: where it is · floor(end): [x, y, z] just outside the open end
+  `const car = new Funicular(L, { at: [0, 0, 24], len: 24, open: 'bottom' });  await car.ride(1, 14);`
+- **`funicularWay`** · 5.4 x 20.1 x 31.3 m, 7,258 tris (24 m). The way it runs on, one straight slope: rails, sleepers, cable, a stair beside it, iron hoops with lamps, and a skin of plate that leaves the sky open on one side. at = where the car's origin is at the bottom station (the bottom platform's level, 2.4 m in from its edge); it climbs toward local -z, half a metre for every metre, and ends at the edge of a platform at [0, len / 2 + 1.6, -len - 2.4]. Nobody walks on it; it has no colliders. o: len (30: measured along the level), open (1: which side sees out, -1 the other, 0 closed), hoop (5 between hoops), power (4), stairs (true)
+  `funicularWay(b, { at: [0, 0, 24], len: 24 });`
+
+## The Choir (Watch 8)
+
+Eight rows of horns on walnut steps, from finger size to 2.9 m, all looking at whoever comes in; one 6 m across at the far end. Test level: `tools/works-choir.js` (228,000 triangles at medium, 186,000 at low; the eight stands of horns are 161,000 of them, and nearly all of it is in view from the door).
+Atmosphere: `ambient: [0.014, 0.013, 0.012]`, `fog: { color: [0.055, 0.036, 0.022], density: 0.009 }`, `reverb: 'hall'`. A bay is 11 m: 8.4 m of `choirTiers` and a 2.6 m `choirPier`.
+
+```js
+throats.push(...choirTiers(b, { at: [2.95, 0, z], ry: -Math.PI / 2, len: 8.4, turn: 0.45, seed: 3 }));      // right-hand side; the left one has ry: Math.PI / 2, turn: -0.45
+choirPier(b, { at: [2.95, 0, z - 5.5], ry: -Math.PI / 2, depth: 9.95 });
+// setup, every 40 s
+const tone = new ChoirTone(L, { throats, dir: [0, 0, 1] });       // rolls from the great horn toward the door
+const safe = PIERS.map(nicheOf);
+await tone.roll(5, (front) => { if (Math.abs(front - player.pos.z) < 0.6 && !safe.some((f) => f(player.pos.x, player.pos.z))) player.hurt(…); });
+```
+
+### Horns, piers, the aisle, the tone
+
+- **Room style `choir`** (`style: 'choir'`). A long nave. Room options read by this style: bay (11: distance between the cream ribs), aisle (5.8: width of the pale floor in the middle), runner (2.2: width of the carpet; 0 none), dado (3.2: height of the walnut), tint (paint above it), lamp (26: hidden lamps that wash the walls; 0 none), rise (0.16 of the width: height of the vault)
+- **`horn`** · 0.1 x 0.1 x 0.1 m, 38 tris (r 0.055 (static)); 336 tris (r 0.36); 1,016 tris (r 1.45). Both. One resonator, its mouth at the origin facing +z. o: r (0.5: radius of the mouth), len (1.35 r), kind ('cream' | 'brass'), full (true: the underside is there too), neck (true: a pipe that bends down behind it; how far, in metres)
+  `horn(b, { at: undefined, r: 0.5, neck: true });   // place it with b.at({ x, y, z, ry, rx }, () => horn(b, …))`
+- **`RANKS`**. The rows of a stand, front to back: r mouth radius, d depth of the step, h how far it steps up.
+- **`ranksSize`**. Depth of a stand with these rows, and the height of its last step.
+- **`choirTiers`** · 8.6 x 8.1 x 10.9 m, 20,170 tris (8.4 m, 8 rows); 12,408 tris (8.4 m, 5 rows). A stand of horns: walnut steps going up and back, eight rows from finger size to 2.9 m across. at = floor in the middle of its front edge, facing +z. o: len (8.4), rows (RANKS, or a few of them: RANKS.slice(0, 5) is 3.3 m deep and 2 m high), turn (0.4: radians they all look aside, toward whoever comes in), lamps (3.2 between footlights; 0 none), power (7), brass (0.16: share of brass ones), seed, hush (0: share left out) Returns the throats [x, y, z, nx, ny, nz, r] in the world: keep them for ChoirTone.
+  `throats.push(...choirTiers(b, { at: [-2.95, 0, 4.6], ry: Math.PI / 2, turn: -0.45 }));`
+- **`greatHorn`** · 9.0 x 9.8 x 11.5 m, 6,626 tris. The great one: 6 m across the mouth, on a walnut dais, with lamps going down its throat until you cannot see them. at = floor under the mouth, facing +z. o: r (3), y (height of its middle, r + 0.75), power (60), text
+  `greatHorn(b, { at: [0, 0, -38.6] });`
+- **`nicheOf`**. The place in a pier that is out of the sound: inside(o)(x, z) says whether a point is in the niche of choirPier(b, o).
+  `const safe = PIERS.map(nicheOf);  safe.some((f) => f(player.pos.x, player.pos.z))`
+- **`choirPier`** · 2.8 x 13.1 x 9.1 m, 2,798 tris. Pier between two stands of horns: a niche lined with buttoned leather at the bottom, a sheaf of cream pipes above. at = floor in the middle of its front, facing +z. o: w (2.6), depth (9), h (13), text (false: none), lamp (5)
+  `choirPier(b, { at: [2.95, 0, -0.9], ry: -Math.PI / 2, depth: 9.95 });`
+- **`conductorStand`** · 4.7 x 2.0 x 4.4 m, 2,366 tris. Where the conductor would stand: a round podium up four steps, a brass rail on the far side, a desk with the score. at = floor in the middle, the steps are toward +z. o: r (1.7), text
+  `conductorStand(b, { at: [0, 0, -28.4] });`
+- **`tuningRail`** · 1.2 x 0.2 x 10.1 m, 340 tris (10 m). Pair of brass rails let into the floor for the tuning trolley. p, q = its ends [x, y, z]. o: gauge (0.9)
+  `tuningRail(b, [2.2, 0, 20], [2.2, 0, -21]);`
+- **`tuningTrolley`** · 1.2 x 2.0 x 1.8 m, 3,788 tris. Both. The tuner's trolley: a deck on four flanged wheels, a ladder to a high seat, a rack of forks and a mallet. Origin on the floor in the middle, runs along z. Chest-high cover. o: solid (true; static only)
+  `tuningTrolley(b, { at: [-2.2, 0, 1.6] });   // or new Mover(L, { at, build: (b) => tuningTrolley(b) })`
+- **`velvetRope`** · 4.3 x 1.0 x 0.3 m, 1,800 tris (3 posts). Brass posts with red velvet rope between them, which nobody needs. pts: [[x, z], …] on the floor. o: y, sag (0.26), solid (false)
+  `velvetRope(b, [[-1.35, 19], [-1.35, 17], [-1.35, 15]]);`
+- **`choirShell`** · 3.0 x 4.0 x 3.1 m, 1,192 tris. Sound shell that hangs over the aisle on three wires: a cream dish with its lamp hidden above the rim. at = the point on the ceiling it hangs from. o: drop (4), r (1.5), power (70: down the aisle), up (10: on the vault)
+  `choirShell(b, { at: [0, 16.9, 4.6], drop: 6 });`
+- **`chorusCase`** · 1.4 x 1.6 x 0.6 m, 920 tris. Case for the chorus: walnut on brass legs, buttoned velvet, two pegs to hang it on. at = floor, faces +z. o: door (true; false leaves a hole for caseDoor), text. The weapon goes at [0, 1.12, 0].
+  `chorusCase(b, { at: [-9.6, 0, -33], ry: Math.PI / 2, door: false });`
+- **`CASE`**. Size of the case's glass door, for Hinged.
+- **`caseDoor`** · 1.1 x 0.6 x 0.1 m, 226 tris. Both. The case's glass door in a walnut frame. Origin at its sill, in the middle, facing +z.
+  `new Hinged(L, { at: [x, CASE.sill, z], w: CASE.w, h: CASE.h, build: caseDoor, label: 'Open the case' });`
+- **`class ChoirTone`**. The warm-up tone: light running through every throat in the room, rank after rank. new ChoirTone(L, { throats (all that choirTiers returned), dir ([0, 0, 1]: the way it travels), width (7 m behind the front), color, power (3), glow ({ at: [x, y], power, range }: a real light that rides on the front; false none) }) run(k): 0 before the first, 1 past the last · roll(seconds, onMove(front)) plays it once and returns a promise · front: where it is now, along dir (metres; compare with the player's position · dir)
+  `const tone = new ChoirTone(L, { throats });  await tone.roll(5, (front) => check(front));`
+
+## Building blocks
+
+What the decks are made of. Useful when a level needs one odd thing. **Both** means static or model.
+
+### Shapes and surfaces
+
+- **`tone`**. A tint that looks the same on moving things as on the walls: static surfaces carry a texture that darkens them, models do not.
+- **`rect`**. Rectangle, optionally with cut corners. For section().
+- **`iShape`**. I-beam: d deep, w across the flanges.
+- **`cShape`**. Channel lying on its back: open side up. w across, d deep, wall t.
+- **`section`**. Both. A bar of constant section from p to q. shape: [[side, up], …] counter-clockwise looking along the bar. o: up (which way is up for the section), seg, caps, tint, gloss, smooth (round the corners' shading), skip:[edge numbers]
+  `section(b, 'enamel', [0, 0, 0], [0, 4, 0], rect(0.1, 0.2), { tint: 'oxide' });`
+- **`strut`**. Both. Flat bar between two points: w across, t thick, flat face toward `up`. Eight triangles.
+  `strut(b, 'iron', [0, 0, 0], [1, 2, 0], { w: 0.1, t: 0.05 });`
+- **`ibeam`**. Both. I-beam from p to q. d deep, w wide.
+  `ibeam(b, [0, 0, 0], [0, 6, 0], { d: 0.4, w: 0.2 });`
+- **`bend`**. Both. A section swept along a polyline that lies in one plane (normal n), corners mitred and soft. shape: [[along n, outward], …] as for section(). Outward is to the right of travel when you look against n. o: tint, gloss, seg, caps
+  `bend(b, 'enamel', [[0, 0, 0], [0, 3, 0], [2, 4, 0]], [0, 0, 1], rect(0.1, 0.2), { tint: 'oxide' });`
+- **`arc`**. Points of an arc in the xy plane: centre [x, y], radius, from angle a to angle c (radians). z fixed.
+- **`loft`**. Both. Soft body through elliptical rings [[y, rx, rz, cx, cz], …] from bottom to top: coats, sacks, cushions. o: seg (8), tint, gloss, at
+  `loft(b, 'cloth', [[0, 0.2, 0.15], [0.3, 0.24, 0.2], [0.6, 0.05, 0.05]], { tint: 'ochre' });   // a sack`
+- **`ball`**. Both. Small ball for rail posts and finials, twelve triangles and a soft shine.
+- **`rivets`**. Both. Domed rivets at these points, all facing n. Six triangles each (o.sides).
+  `rivets(b, spaced([-2, 1, 0.01], [2, 1, 0.01], 0.3), [0, 0, 1], { r: 0.02, tint: 'cream' });`
+- **`spaced`**. Evenly spaced points from p to q, both ends included.
+  `for (const [x] of spaced([-4, 0, 0], [4, 0, 0], 1.4)) post(b, …);`
+- **`ringPts`**. Points on a circle in the plane facing n.
+- **`bolts`**. Both. Six-sided bolt heads with a washer, facing +y of a frame turned to n. For things seen up close.
+  `bolts(b, ringPts([0, 0.05, 0], 0.19, [0, 1, 0], 4), [0, 1, 0], { r: 0.02 });`
+- **`gear`**. Both. Wheel or gear blank with teeth, lying flat (axis y). teeth: 'ratchet' | 'gear'. Origin at its underside.
+  `gear(b, 'iron', { r: 0.8, h: 0.12, n: 24, teeth: 'gear', tint: 'soot' });`
+- **`chain`**. Both. Chain between two points, drawn as alternating flat links. Keep it short: 28 triangles a link.
+  `chain(b, [0, 2.6, 0.1], [0, 1.35, 0.1], { r: 0.02, pitch: 0.11 });`
+- **`rope`**. Both. Twisted rope or cable from p to q; strands stand proud. Vertical runs only need p and q. o: r, strands (6), pitch (metres per turn), mat ('strand'), tint, mark (tint of one painted strand), seg (radians per ring)
+  `rope(b, [0, 0, 0], [0, 5, 0], { r: 0.05 });`
+- **`shaded`**. Both. Like b.mesh, with a brightness per vertex (o.shade, 0..1: dark in the folds, bright on the crowns) and, if you like, a gloss per vertex (o.shine).
+  `shaded(b, 'leather', { pos, nor, idx, shade, tint: 'oxblood' });`
+- **`wetSlab`**. Flat floor with wet places in it: dull where dry, a mirror where not. Same frame as slab(). o: tint, gloss (1 dry), wet (0..1 share of the floor, or a function (x, z) giving 0..1), seg
+  `wetSlab(b, 'tile', -3, 3, -5, 5, 0, { wet: 0.3 });`
+- **`bulk`**. Collider for something whose visible surface is inside the box: you bump into the box, but the shadow comes from a smaller core, so the outside of the thing stays lit. o: like b.wall, plus core (metres taken off each side and the top, 0.25)
+  `bulk(b, { at: [0, 0, 0], size: [2.5, 1.45, 0.9], core: 0.2 });`
+- **`wear`**. A mark somebody left. kind: runs | blot | wet | hands | scuffs | tally | chalk. Stands on +z like a sign; flat:true lays it on the floor. o: at, ry, w, h, fg, text (chalk), gloss (0.1 makes a blot look wet), v (pick another drawing)
+  `wear(b, 'hands', { at: [1.2, 0.9, 0.003], w: 0.8, h: 0.4 });   // in a wall frame`
+- **`curvedSign`**. Lettering wrapped round something cylindrical. at = on the axis, at the bottom of the lettering; ry = the way it faces. o: r, h, w (measured round the curve), style …
+  `curvedSign(b, 'B FLAT', { at: [0, 1.4, 0], ry: 0, r: 0.3, h: 0.14, w: 0.5, style: 'stencil' });`
+- **`floorWithHoles`**. Floor with rectangular holes [[x0, z0, x1, z1], …]; also adds the colliders unless solid:false.
+  `floorWithHoles(b, 'tread', [-4, -4, 4, 4], [[-1, -1, 1, 1]], 0, { seg: 1 });`
+- **`ramp`**. Invisible slope to walk up, its surface running from p (foot, middle) to q (top, middle), w wide. People's feet climb 0.14 m and no more, so every step higher than that needs one. o: surf, over (0.05: how far it goes on at both ends)
+  `ramp(b, [0, 0, 2], [0, 0.6, 0.6], 1.4);`
 

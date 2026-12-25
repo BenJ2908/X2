@@ -72,7 +72,8 @@ export class StringRig {
     this.lift = false;
     this.tone = 'string_pluck';
     this.base = 110;
-    this.strobe = o.strobe || (L.strobes || []).find((s) => near(s.root.position, m, 0.7)) || standStrobe(L, { at: [m.x, m.y, m.z], ry: m.yaw, plate: o.plate, number: o.number });
+    this.strobe = o.strobe || (L.strobes || []).find((s) => near(s.root.position, m, 0.7));
+    this.strobe ||= standStrobe(L, { at: [m.x, m.y, m.z], ry: m.yaw, plate: o.plate, number: o.number });
     const root = this.strobe.root;
     this.mat = root.matrixWorld;
     this.reach = o.reach || 1.9;
@@ -81,7 +82,8 @@ export class StringRig {
     if (!this.cable) {
       // one of the building's strings: put a sheath over it that can move
       const roof = L.phys?.ray?.(m.x, m.y + 2.2, m.z, 0, 1, 0, 60);
-      this.cable = L.add(new Cable(L, { at: [p.x, m.y, p.z], ry: m.yaw, r: (o.r || 0.34) * 1.035, up: o.up || (roof ? 2.2 + roof.t : 18), sheath: true }));
+      const up = o.up || (roof ? 2.2 + roof.t : 18);
+      this.cable = L.add(new Cable(L, { at: [p.x, m.y, p.z], ry: m.yaw, r: (o.r || 0.34) * 1.035, up, sheath: true }));
       ready(L, this.cable.root);
     }
     this.grip = handsOf(L);
@@ -92,6 +94,7 @@ export class StringRig {
     return out.set(x, y, z).applyMatrix4(this.mat);
   }
   begin() {
+    this.strobe.wake();
     this.grip.to(this.strobe.peg, 'tee');
   }
   shot(tall) {
@@ -123,7 +126,7 @@ export class StringRig {
   /** Leave everything as it should stand when nobody is there. rest: how much the string goes on humming. */
   end(rest) {
     this.grip.leave();
-    this.strobe.idle();
+    this.strobe.idle(rest !== undefined);
     this.cable.sing?.(0, 0);
     if (rest !== undefined) this.cable.rest = rest;
   }
@@ -138,7 +141,7 @@ export class StringRig {
  * the pipe itself, and the key is a hammer: tap the collar down and the pipe is shorter and sharper.
  */
 const SMALL = 0.52;
-const AT = [0.265, -0.235, 0.075]; // where the small drum hangs, from the middle of the collar
+const AT = [-0.255, -0.2, 0.075]; // where the small drum hangs, from the middle of the collar: left, for the key comes from the right
 export class PipeRig {
   constructor(L, f, o) {
     this.L = L;
@@ -153,8 +156,9 @@ export class PipeRig {
     this.root.rotation.y = f.ry || 0;
     this.root.updateMatrixWorld(true);
     this.mat = this.root.matrixWorld;
-    this.strobe = L.add(new Strobe(L, { at: [f.x, f.y, f.z], ry: f.ry, plate: o.plate, number: o.number, x: AT[0], y: AT[1], z: AT[2], scale: SMALL, column: false }));
-    this.strobe.face(this.at(0.1, 0.02, 0.9));
+    const small = { x: AT[0], y: AT[1], z: AT[2], scale: SMALL, column: false };
+    this.strobe = L.add(new Strobe(L, { at: [f.x, f.y, f.z], ry: f.ry, plate: o.plate, number: o.number, ...small }));
+    this.strobe.face(this.at(-0.04, 0.04, 0.9));
     const r = f.r || 0.075;
     const m = (this.skin = gunMaterial(mats, this.strobe.u));
     m.envMap = this.strobe.mat.envMap;
@@ -176,20 +180,21 @@ export class PipeRig {
     return out.set(x, y, z).applyMatrix4(this.mat);
   }
   begin() {
+    this.strobe.wake();
     this.grip.to(this.hand, 'tap');
   }
   stand() {
-    return this.at(0.12, 1.66 - (this.f.y - 0), 0.95).setY(this.f.y - 1.9);
+    return this.at(-0.06, 0, 0.95).setY(this.f.y - 1.9);
   }
   get yaw() {
     return this.f.ry || 0;
   }
   shot(tall) {
-    if (tall) return { pos: this.at(0.15, 0.1, 1.06), look: this.at(0.13, -0.12, 0), fov: 52 };
-    return { pos: this.at(0.0, 0.08, 0.84), look: this.at(0.13, -0.12, 0), fov: 44 };
+    if (tall) return { pos: this.at(-0.1, 0.12, 1.12), look: this.at(-0.1, -0.1, 0), fov: 57 };
+    return { pos: this.at(-0.03, 0.08, 0.84), look: this.at(-0.06, -0.09, 0), fov: 44 };
   }
   up(h, tall) {
-    return { pos: this.at(0.3, -0.05, 1.05), look: this.at(-0.05, 0.42, 0), fov: tall ? 66 : 56 };
+    return { pos: this.at(-0.3, -0.05, 1.05), look: this.at(0.05, 0.4, 0), fov: tall ? 66 : 56 };
   }
   get level() {
     return 999;
@@ -206,9 +211,9 @@ export class PipeRig {
     this.hand.position.set((this.f.r || 0.075) + 0.018, this.y + k * (0.082 + 0.05 * (1 - Math.min(1, Math.abs(s.tap) * 1.6))), 0.035);
     this.grip.update(dt, s);
   }
-  end() {
+  end(rest) {
     this.grip.leave();
-    this.strobe.idle();
+    this.strobe.idle(rest !== undefined);
     this.breath?.stop?.();
   }
   height(p) {
@@ -219,8 +224,10 @@ export class PipeRig {
 function bracket(b, r) {
   const y = AT[1] - 0.316 * SMALL;
   const o = { tint: C.brass, seg: 30, crease: 0.5 };
-  b.lathe('brass', { ...o, at: [0, y - 0.02, 0], profile: [[r + 0.001, 0], [r + 0.009, 0.002], [r + 0.011, 0.02], [r + 0.009, 0.038], [r + 0.001, 0.04]] });
-  block(b, 'brass', [r + 0.014, y, 0.012], [0.03, 0.036, 0.04], { tint: C.gilt, bevel: 0.004 });
-  rod(b, 'brass', [r + 0.02, y, 0.012], [AT[0] - 0.02, y, AT[2] - 0.02], 0.0085, { n: 14, tint: C.gilt });
-  b.cyl('brass', { at: [r + 0.03, y + 0.018, 0.012], r: 0.008, h: 0.026, seg: 12, bevel: 0.002, tint: C.gilt });
+  const band = [[r + 0.001, 0], [r + 0.009, 0.002], [r + 0.011, 0.02], [r + 0.009, 0.038], [r + 0.001, 0.04]]; // prettier-ignore
+  b.lathe('brass', { ...o, at: [0, y - 0.02, 0], profile: band });
+  const s = Math.sign(AT[0]);
+  block(b, 'brass', [s * (r + 0.014), y, 0.012], [0.03, 0.036, 0.04], { tint: C.gilt, bevel: 0.004 });
+  rod(b, 'brass', [s * (r + 0.02), y, 0.012], [AT[0] - s * 0.02, y, AT[2] - 0.02], 0.0085, { n: 14, tint: C.gilt });
+  b.cyl('brass', { at: [s * (r + 0.03), y + 0.018, 0.012], r: 0.008, h: 0.026, seg: 12, bevel: 0.002, tint: C.gilt });
 }

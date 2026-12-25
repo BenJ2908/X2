@@ -136,10 +136,8 @@ export function makeBackdrop(G, L, o = {}) {
       const far = Math.min(160, V.len || 600);
       u.uRun.value.set(V.at[2] - far * (1 - k), 5, k > 0 ? 1 : 0);
     },
-    /** 0 at rest, 1 is felt on brass. */
-    setHammer(k) {
-      station?.setHammer(k);
-    },
+    /** 0 at rest, 1 is felt on brass, a little below 0 leans back out of the way. They stay where you put them. */
+    setHammer: looks.hammer,
     /** 1 when somebody is looking through a scope: the night side of Tacet turns out to have streets. */
     setScope(k) {
       tacet.u.uScope.value = k;

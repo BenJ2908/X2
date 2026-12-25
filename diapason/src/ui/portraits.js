@@ -104,6 +104,7 @@ function model(at, yaw) {
 function posePerson(body, at, turn = 0.4) {
   const a = model(at, Math.PI + turn);
   body.setHeld(null);
+  if (body.shield) body.shield.mesh.visible = false; // or that is all there is to see
   body.root.position.copy(at);
   body.root.rotation.y = a.yaw;
   body.life.blinkIn = 99;
@@ -134,7 +135,7 @@ function poseMachine(body, at) {
   body.root.updateMatrixWorld(true);
   const box = _b.makeEmpty();
   // the solid parts only: not its shadow, its steam or its lamp
-  body.root.traverse((o) => o.isMesh && o.visible && o.material.name === 'actor' && box.expandByObject(o));
+  body.root.traverse((o) => o.isMesh && o.visible && o.material.name === 'actor' && box.expandByObject(o, true));
   const span = Math.max(box.max.y - box.min.y, box.max.x - box.min.x) * 1.04;
   return { x: (box.max.x + box.min.x) / 2 - at.x, y: (box.max.y + box.min.y) / 2, z: (box.max.z + box.min.z) / 2 - at.z, span };
 }

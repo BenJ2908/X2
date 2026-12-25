@@ -213,7 +213,17 @@ export class Music {
   }
   /** A pipe that has not been made yet speaks as soon as it has, if the key is still down. */
   _press(k) {
-    if (!k.voice) k.voice = this.voices.play({ stop: k.stop, m: k.midi, t: this.ctx.currentTime, d: 40, v: k.vel * 0.5, r: 0.16, out: this.topWet });
+    if (!k.voice)
+      k.voice = this.voices.play({
+        stop: k.stop,
+        m: k.midi,
+        t: this.ctx.currentTime,
+        d: 40,
+        v: k.vel * 0.5,
+        r: 0.16,
+        cents: k.cents,
+        out: this.topWet,
+      });
   }
   noteOff(midi, stop = 'principal') {
     const key = `${stop}/${midi}`;

@@ -17,10 +17,10 @@ void main(){
   float seam = smoothstep(.05, .0, abs(fract(y*3.5) - .5) - .44); c *= 1.0 - .35*seam;
   // three rows of courteous little windows
   float row = floor(y*7.0), u = fract(a*14.0/6.2832*2.0 + row*.37), v = fract(y*7.0); float on = step(abs(row + 1.0), 1.5)*step(.36, u)*step(u, .64)*step(.40, v)*step(v, .60);
-  c += vec3(.62,.46,1.5)*on*(1.1 + .5*sin(uTime*2.0 + a*3.0));
+  c += vec3(.62,.46,1.5)*on*(1.9 + .5*sin(uTime*2.0 + a*3.0));
   // the mouth is underneath, and it is open when it feeds
   float m = smoothstep(-.62, -.90, y); c += vec3(.75,.42,1.9)*m*uFeed*(1.2 + .5*sin(uTime*7.0 - length(vO.xz)*16.0));
-  c = mix(c, vec3(.33,.20,.18), 1.0 - exp(-pow(far*.0021, 1.4)));
+  c = mix(c, vec3(.33,.20,.18), 1.0 - exp(-pow(far*.0016, 1.4)));
   gl_FragColor = vec4(c, uK);
 }`;
 
@@ -54,7 +54,7 @@ export class Outside {
     this.sky = B.scene || L.scene;
     this.sky.add(this.points);
     this.volley = 0;
-    // the big one, eight hundred metres across the shoulders
+    // the big one, three kilometres across the shoulders
     const geo = new THREE.SphereGeometry(1, 40, 22);
     const mat = new THREE.ShaderMaterial({
       name: 'bigone',
@@ -64,8 +64,8 @@ export class Outside {
       fragmentShader: BIG_FRAG,
     });
     this.big = new THREE.Mesh(geo, mat);
-    this.big.scale.set(7.6, 4.4, 7.6);
-    this.big.position.set(0, 26, -330);
+    this.big.scale.set(17, 9.5, 17);
+    this.big.position.set(0, 40, -260);
     this.big.visible = false;
     this.big.renderOrder = 8;
     this.sky.add(this.big);
@@ -87,9 +87,9 @@ export class Outside {
     u.uFeed.value = damp(u.uFeed.value, here && c.state === 'open' ? 1 : 0, 2, dt);
     const f = here && c.state === 'open' ? c.food : null;
     // over the district it was given: root to tip is 40 to 300 along
-    const x = f?.side ? f.side * 17 : 0;
-    const y = f?.side ? 15 : 24;
-    const z = f?.side ? -(70 + f.k * 42) : -300;
+    const x = f?.side ? f.side * 15 : 0;
+    const y = f?.side ? 19 : 31;
+    const z = f?.side ? -(78 + f.k * 22) : -190;
     if (!here) m.position.y += dt * 5;
     else {
       m.position.x = damp(m.position.x, x, 1.5, dt);

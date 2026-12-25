@@ -124,6 +124,7 @@ class Command {
     this.targets = this._targets();
     this.fit();
     this.place(1.5);
+    this.desk.rise = 0; // it comes up once you are leaning over
     G.hud.prompt?.(null);
     G.audio.need?.(['stop', 'stop_push', 'tick', 'lock_on', 'switch', 'turret_fire', 'explosion_far', 'shutter_big', 'power_down', 'power_up', 'latch', 'clamp_release', 'bell_plate', 'goal_done', 'denied', 'glass_note', 'paper', 'card_chime', 'notice']); // prettier-ignore
     this.play('switch', 0.5);
@@ -156,12 +157,15 @@ class Command {
     this.T.root.updateMatrixWorld(true);
     this.looking = 'down';
     this.T.quiet = false;
+    this.desk.rise = 1;
     return this.view.to(this._world(this.F.pos), this._world(this.F.look), this.F.fov, sec);
   }
   /** Look up at the window for a moment; nothing moves on the table while you do. */
   glance(sec = 2.6) {
     this.looking = 'up';
     this.T.quiet = true;
+    this.desk.rise = 0;
+    this._let();
     const up = this.F.upright;
     this.view.to(this._world(v.set(0, up ? 1.75 : 1.5, up ? 2.5 : 2.2)), this._world(w.set(0, up ? -0.5 : 0.35, -6)), up ? 74 : 60, 0.9);
     this.emit('glance', { sec });

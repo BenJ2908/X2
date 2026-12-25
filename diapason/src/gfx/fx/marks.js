@@ -48,7 +48,7 @@ export const MARKS = {
   craze: { cell: CELL.crack, size: 0.17, pale: [0.2, 0.18, 0.16], dark: 0.3, alpha: 0.95 },
   scuff: { cell: CELL.scuff, size: 0.11, pale: [0.09, 0.085, 0.08], dark: 0.2, alpha: 0.8 },
   felt: { cell: CELL.nap, size: 0.11, pale: [0.14, 0.13, 0.31], dark: 0.3, alpha: 1 },
-  figure: { cell: CELL.figure, size: 0.3, pale: [0.09, 0.07, 0.05], dark: 0.4, alpha: 0.7 },
+  figure: { cell: CELL.figure, size: 0.3, pale: [0.09, 0.05, 0.02], dark: 0.4, alpha: 1 },
   burn: { cell: CELL.burn, size: 0.3, pale: [0.1, 0.085, 0.07], dark: 0.2, alpha: 0.75 },
 };
 

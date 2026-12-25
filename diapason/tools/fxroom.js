@@ -259,6 +259,24 @@ Object.assign(SCENES, {
     at: [0.1, 0.3, 0.7, 1.2, 1.9, 2.7],
     go: (k) => k.fx.chladni(k.p(0, 0.2, 0.4), 2.2, 3),
   },
+  emitters: {
+    cam: [0, 1.7, 3.2, 0, 0.02, 74],
+    at: [1, 2.5],
+    go(k) {
+      const kinds = ['steam', 'smoke', 'drip', 'dust', 'sparks', 'felt', 'paper', 'notes'];
+      const more = { drip: { rate: 3 }, dust: { size: 0.3 }, sparks: { rate: 3 }, felt: { size: 0.3 } };
+      const high = { drip: 2.6, dust: 4.4 };
+      kinds.forEach((n, i) => k.fx.emitter(n, k.p(-3.5 + i, high[n] ?? 1.3, -1.5), V(0, 1, 0.2), more[n] || {}));
+    },
+  },
+  decals: {
+    cam: [0, 1.5, -1.3, 0, -1, 74],
+    at: [0.2, 2],
+    go(k) {
+      const kinds = ['dent', 'chip', 'split', 'crack', 'craze', 'scuff', 'felt', 'figure', 'burn'];
+      kinds.forEach((n, i) => k.fx.decal(n, k.p(-1.2 + (i % 5) * 0.6, 0, -2 - Math.floor(i / 5) * 0.75), V(0, 1, 0), 0.5));
+    },
+  },
   helpers: {
     cam: MID,
     at: [0.03, 0.1, 0.2, 0.35, 0.6, 1],

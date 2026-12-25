@@ -1,10 +1,10 @@
 // Test level for src/modes/tuning.js: a slice of the String Hall with two stands, and an organ pipe in a side room.
-//   node tools/play.mjs --mod ../../tools/tuneroom.js [--beat lesson|plain|clamped|pipe|clock] [--job strings]
-//   node tools/shot.mjs --mod ../tools/tuneroom.js --out dir --tier low --size 1280x720 --cam still:1
+//   node tools/play.mjs --mod ../../tools/tuneroom.js [--beat lesson|plain|quick|clamped|clock|pipe] [--job strings]
+//   node tools/tunehands.mjs look|hands|leave|try      pictures of the mode, real hands, restarts half way
 import { Plan, crate, sign } from '../src/gfx/kit.js';
 import { cableDrum, capstan, pit, rosinBarrel, string, stringGuide } from '../src/gfx/decks/works.js';
 import { tuningPipe } from '../src/gfx/decks/front/organ.js';
-import { placeStrobe, placeString, stand, stringHole, stringRound } from '../src/modes/tuning.js';
+import { placeRound, placeStrobe, placeString, stand, stringHole, stringRound } from '../src/modes/tuning.js';
 
 const H = 18;
 const PIT = [-5, -16, 5, -1];
@@ -53,9 +53,13 @@ const level = {
     L.mark('round', -4.6, 0, 6.6, Math.PI / 2);
     L.mark('pipe', 1.4, 0, 18.2, -0.6);
   },
-  async setup(S, L) {
-    placeString(L, { at: [0, 0, -1.9], r: 0.34, n: 4, up: H });
-    placeStrobe(L, { at: 'string4', string: 4 });
+  setup(S, L) {
+    place(L);
+  },
+  /** For tools/shot.mjs: the hall as it stands. The mode itself is photographed with tools/tunehands.mjs look. */
+  lab(G, L) {
+    place(L).sing(0.8);
+    placeRound(L, 'round');
   },
   jobs: { strings: (S, L) => stringRound(S, L, 'round', { seconds: S.args.seconds }) },
   beats: [
@@ -69,6 +73,11 @@ const level = {
     { id: 'round', at: 'round', run: (S, L) => stringRound(S, L, 'round', { seconds: 30 }) },
   ],
 };
+/** What a level puts there in setup(): a string that can move, and the instrument in front of it. */
+function place(L) {
+  placeStrobe(L, { at: 'string4', string: 4 });
+  return placeString(L, { at: [0, 0, -1.9], r: 0.34, n: 4, up: H });
+}
 /** Run the mode once and write down what it said. */
 async function tune(S, L, o) {
   const heard = [];

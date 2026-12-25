@@ -66,11 +66,16 @@ float fxPlate( vec3 p, vec3 n, out float grain ) {
 `;
 /** Goes just before the lights are added up; `diffuseColor`, `roughnessFactor`, `metalnessFactor` and `normal` can still change. */
 export const WAVE_MAIN = /* glsl */ `
-if ( uWaveN > 0 ) { float shade_ = 1.0; totalEmissiveRadiance += fxWaves( -vViewPosition, diffuseColor.rgb, normal, shade_ ); diffuseColor.rgb *= shade_; }
+if ( uWaveN > 0 ) {
+  float shade_ = 1.0;
+  totalEmissiveRadiance += fxWaves( -vViewPosition, diffuseColor.rgb, normal, shade_ );
+  diffuseColor.rgb *= shade_;
+}
 `;
 export const PLATE_MAIN = /* glsl */ `
 if ( uPlateK.z > 0.0 ) { float g_, d_ = fxPlate( vWP, normalize( vWN ), g_ );
-  if ( d_ > 0.0 ) { diffuseColor.rgb = mix( diffuseColor.rgb, uPlateC.rgb * ( 0.3 + g_ * g_ * 1.9 ), d_ ); roughnessFactor = mix( roughnessFactor, 0.42, d_ ); metalnessFactor = mix( metalnessFactor, 0.35, d_ ); } }
+  if ( d_ > 0.0 ) { diffuseColor.rgb = mix( diffuseColor.rgb, uPlateC.rgb * ( 0.3 + g_ * g_ * 1.9 ), d_ );
+    roughnessFactor = mix( roughnessFactor, 0.42, d_ ); metalnessFactor = mix( metalnessFactor, 0.35, d_ ); } }
 `;
 
 /** Numbers that make handsome Chladni figures: waves one way, waves the other way, and how they are mixed. */
@@ -109,7 +114,8 @@ export class Surface {
     this.turn = 0;
   }
   /**
-   * Send a wave out from a point. o: { r0, r, life, ease (1 even, 2.4 bursts), color, w (crest), tail (wake), waves (crests in the wake), push, shade }
+   * Send a wave out from a point. o: { r0, r, life, ease (1 even, 2.4 bursts), color, w (crest),
+   * tail (wake), waves (crests in the wake), push, shade }
    * delay: seconds before it starts.
    */
   wave(x, y, z, o, delay = 0) {

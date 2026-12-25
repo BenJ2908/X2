@@ -10,8 +10,9 @@
 //   Turn a key while somebody turns the other and counts, lift the glass, draw the stop, pull the lever. Then forty seconds in
 //   which nobody has to do anything. It resolves a second too long after the note has gone. About a minute and a half in all.
 //   partner  who counts (a name from src/story/cast.js), or null: then the other key is turned already
-//   shoulder { x, y, z } in the desk's axes (x along it, y from the top of the steps, z toward the operator) where the partner's
-//            sleeve goes. Stand the person at about (1.3, 0, 0.55), facing the desk. Default (1.08, 1.4, 0.5)
+//            Have them stand at (1.24, 0, 0.44) in the desk's axes (x along it, y from the top of the steps, z toward the
+//            operator), facing the desk (yaw 0.75), and they put their own hand on the other key. With nobody there, a white glove
+//            on a black sleeve does it, from shoulder: { x, y, z }, default (1.08, 1.4, 0.5)
 //   count    the three things that are said, default ['One.', 'Two.', 'Three.']
 //   lesson   two short hints, the first time
 //   on       { step(name), count(n), again(drops), idle(n) }  names: key glass stop lever charge note over. For the author's lines:
@@ -32,7 +33,7 @@ import * as THREE from 'three';
 import { Cursor, promise } from './common.js';
 import { clamp, damp, smooth } from '../core/util.js';
 import { placeDesk } from './strike/desk.js';
-import { Hands } from './strike/hand.js';
+import { Hands, Lent } from './strike/hand.js';
 import { makeHandles, tip } from './strike/handles.js';
 import { Eyes } from './strike/look.js';
 import { Room } from './strike/room.js';
@@ -213,7 +214,13 @@ class Proving extends Work {
     else this.desk.s.keys[1] = this.desk.s.locks[1] = 1;
     this.run();
   }
+  /** Whoever stands beside the desk puts their own hand on the other key; with nobody there, a white glove and a black sleeve do. */
   _partner() {
+    const body = Lent.find(this.L, this.o.partner || 'ambry');
+    if (body) {
+      this.other = new Lent(body, this.desk.keys[1].base);
+      return;
+    }
     const at = this.o.shoulder || { x: 1.08, y: 1.4, z: 0.5 };
     const p = this.desk.point(at.x, at.y, at.z);
     const h = (this.other = new Hands(this.G, this.L, { dress: true, shoulder: { left: p, right: p } }));
@@ -323,6 +330,7 @@ class Proving extends Work {
     this._words();
     this._aims();
     this._frame(dt);
+    if (this.other) this.other.roll = desk.s.keys[1];
     this.other?.update(dt);
     desk.glow(desk.s.locks, 0, all.key.idle ? 1 : 0, dt);
     desk.glow(desk.s.locks, 1, all.key.idle || !this.other ? 1 : 0, dt);
@@ -553,11 +561,12 @@ class Final extends Work {
     this.G.input.rumble?.(0.15, 0.4, 60);
     this.o.on?.card?.(i);
     card.pull.drop();
+    this.h = null;
     this.gripped = false;
+    this.free = 0;
     this.hands.leave('right', 0.4);
     if (i === 5) {
       card.on = false;
-      this.h = null;
       lyre.on = true;
       lyre.pull.top = 1;
       this.unlocked = this.t + 1.6;
@@ -566,8 +575,7 @@ class Final extends Work {
     card.i++;
     card.pull.set(0);
     for (const c of card.pull.catches) c.past = false;
-    this.again = this.t + 0.75;
-    if (card.i >= this.cards) this.h = null;
+    this.again = this.t + 0.7;
   }
   // ---- between walking about and taking hold -------------------------------------------------------------------------------------
   sit(h) {

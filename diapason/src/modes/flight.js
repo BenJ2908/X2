@@ -80,6 +80,7 @@ export const MEDALS = [
 ];
 const TICK = [0.6, 1, 1.5]; // how much everything hurts, by difficulty
 const DUST = [0.62, 0.37, 0.235];
+const POSTS = ['bollardL', 'bollardR'];
 const V = new THREE.Vector3();
 const W = new THREE.Vector3();
 const ready = new WeakMap();
@@ -511,7 +512,7 @@ class Flight {
     this.stats.hits++;
     this.said.idle = 0;
     this.sight.hit(big);
-    t.hit(dmg, p, big);
+    t.hit(dmg * (1 + 0.8 * this.mercy), p, big);
   }
   downed(f) {
     this.stats.down++;
@@ -557,10 +558,20 @@ class Flight {
       this.snd.one('near_miss', { vol: 0.9, pan: side * 0.7, rate: 1 + Math.random() * 0.2, gap: 0.25 });
       this._say('near', 15);
     } else if (boat.nerve < 0.35) this.wasNear = false;
+    // the air says when we go through something
+    const { x, y, z } = boat.pos;
+    const from = this.lastZ - z < 40 ? this.lastZ : z;
+    this.lastZ = z;
+    for (const q of this.leg.passes) {
+      if (q.z > from || q.z <= z || Math.hypot(q.x - x, q.y - y) > q.r) continue;
+      this.snd.pass(0, 0.75);
+      this.eye.shake(0.16);
+    }
     // the marker posts are only rope and tin, but somebody has to put them back
-    for (const name of ['bollardL', 'bollardR'])
+    for (const name of POSTS)
       for (const i of this.herds.kinds.get(name)?.items || []) {
-        if (i.leg !== this.leg || i.hit || Math.abs(i.z - boat.pos.z) > 9) continue;
+        if (i.leg !== this.leg || i.hit || Math.abs(i.z - z) > 9) continue;
+        if (i.z <= from && i.z > z && Math.abs(i.x - x) < 90) this.snd.pass(i.x > x ? 0.85 : -0.85, 0.3 * (1.1 - Math.abs(i.x - x) / 90));
         if (Math.hypot(i.x - boat.pos.x, i.y - boat.pos.y) > 6.5) continue;
         i.hit = true;
         i.on = false;

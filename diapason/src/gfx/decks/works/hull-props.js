@@ -176,7 +176,7 @@ export function limpetWheel(b) {
 
 // ---- the hut -----------------------------------------------------------------------------------------------------------------------
 /** Where the mug stands in a hullHut, in the hut's own frame. */
-export const HUT_MUG = [1.18, 0.985, -0.98];
+export const HUT_MUG = [1.18, 0.985, -1.2];
 /** Riveted hut for whoever drew the short straw: curved roof, porthole, stove, shelf with a mug on it, bunk. Walk in at +z. at = floor in the middle. o: w (4), d (3.2), text */
 export function hullHut(b, o) {
   const w = o.w || 4;
@@ -257,7 +257,7 @@ export function hullHut(b, o) {
 
 // ---- the mast -----------------------------------------------------------------------------------------------------------------------
 /** Where things are on a signalMast, in its own frame: middle of the platform, the rack for the long reed, where you stand to look out. */
-export const MAST = { top: 22, deck: [0, 22, 0], rack: [-1.9, 22, -1.72], look: [0, 22, -1.6] };
+export const MAST = { top: 22, deck: [0, 22, 0], rack: [-1.9, 23.03, -2.62], look: [0, 22, -1.6] };
 /** Signal mast: lattice tower with stairs winding up inside it to a platform, a pole with arms above that. 5.4 m square at the foot; the first stair starts at +z on the left (x = -1.9). at = foot in the middle. o: h (22), tint, lamps (true), arms ([0.5, -0.4, 0.9]: angles of the semaphore arms) */
 export function signalMast(b, o = {}) {
   const h = o.h || MAST.top;
@@ -266,12 +266,12 @@ export function signalMast(b, o = {}) {
   const turns = Math.round(h / 2.75);
   const rise = h / turns;
   b.at(place(o), () => {
-    b.box('hull', { at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.3, S * 2 + 1.2], tint: COLD, bevel: 0.06, skip: 'y-', seg: 2 });
-    b.wall({ at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.3, S * 2 + 1.2] });
+    b.box('hull', { at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.22, S * 2 + 1.2], tint: COLD, bevel: 0.05, skip: 'y-', seg: 2 });
+    b.wall({ at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.22, S * 2 + 1.2] });
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
         section(b, 'enamel', [sx * S, 0.1, sz * S], [sx * S, h, sz * S], pairs([-0.13, -0.13, 0.13, -0.13, 0.13, -0.09, -0.09, -0.09, -0.09, 0.13, -0.13, 0.13]).map((p) => [p[0] * -sx, p[1] * -sz]).reverse(), { tint, seg: 2.75, up: [0, 0, 1], ...(sx * sz > 0 ? {} : { flip: true }) }); // prettier-ignore
-        b.box('iron', { at: [sx * S, 0.18, sz * S], size: [0.6, 0.1, 0.6], tint: 'soot', bevel: 0.02 });
+        b.box('iron', { at: [sx * S, 0.1, sz * S], size: [0.6, 0.1, 0.6], tint: 'soot', bevel: 0.02 });
         b.wall({ at: [sx * S, 0, sz * S], size: [0.26, h, 0.26], noBake: true });
       }
     // bracing on every face, open at the foot of the stair
@@ -289,12 +289,12 @@ export function signalMast(b, o = {}) {
     const c = S - 0.8; // middle of the landings
     const run = c * 2 - w;
     for (let k = 0; k < turns; k++)
-      b.at({ ry: (-k * Math.PI) / 2, y: 0.2 + k * rise - (k ? 0 : 0) }, () => {
-        const dy = k === turns - 1 ? rise - 0.2 : rise;
+      b.at({ ry: (-k * Math.PI) / 2, y: k ? k * rise + 0.12 : 0.12 }, () => {
+        const dy = k === turns - 1 ? rise - 0.12 : rise;
         ironStairs(b, { at: [-c, 0, c - w / 2], rise: dy, run, w, tint, rail: 'lines', rails: 'right' });
         if (k === turns - 1) return;
         b.box('tread', { at: [-c, dy - 0.05, -c], size: [w + 0.3, 0.05, w + 0.3], bevel: 0.01 });
-        b.wall({ at: [-c, dy - 0.2, -c], size: [w + 0.3, 0.2, w + 0.3], noBake: true });
+        b.wall({ at: [-c, dy - 0.2, -c - 0.075], size: [w + 0.3, 0.2, w + 0.15], noBake: true }); // starts where the stair ends, or it would be a kerb
         guard(b, [[-c - w / 2 - 0.1, -c + w / 2], [-c - w / 2 - 0.1, -c - w / 2 - 0.1], [-c + w / 2, -c - w / 2 - 0.1]], dy, { infill: 'lines', tint, balls: false }); // prettier-ignore
         guard(b, [[-c - w / 2 - 0.1, c], [-c - w / 2 - 0.1, -c]], 0.9, { infill: 'none', tint, balls: false, h: 1.6 });
       });
@@ -341,7 +341,7 @@ export function signalMast(b, o = {}) {
         b.glow('sphere', { at: [0, 3.29, 0.36], r: 0.08, tint: 0xffd9a0, power: 8, seg: 8, rings: 5 });
       }
       // a rack with one hook
-      b.at({ x: MAST.rack[0], z: MAST.rack[2] - 0.9 }, () => {
+      b.at({ x: MAST.rack[0], z: MAST.rack[2] }, () => {
         b.box('walnut', { at: [0, 0, 0], size: [1.7, 0.08, 0.34], bevel: 0.016 });
         for (const s of [-1, 1]) {
           b.box('walnut', { at: [s * 0.6, 0.06, 0], size: [0.08, 0.95, 0.12], bevel: 0.012 });
@@ -368,9 +368,9 @@ export function lockHouse(b, o = {}) {
     const c = 0.7; // chamfered shoulders
     const face = pairs([-x, -0.1, -dw / 2, -0.1, -dw / 2, dh, dw / 2, dh, dw / 2, -0.1, x, -0.1, x, h - c, x - c, h, -x + c, h, -x, h - c]);
     b.extrude('hull', { at: [0, 0, -t], shape: face, d: t, tint: 0xc9bea6, bevel: 0.04 });
-    const side = (p, q, ox, oy) => section(b, 'hull', [p[0], p[1], -d], [p[0], p[1], -t], pairs([0, 0, 0.1, 0]), { skip: [0, 1], up: [ox, oy, 0] }) && b.quad('hull', { tint: COLD, seg: 1.8, p: trios([p[0], p[1], -t, p[0], p[1], -d, q[0], q[1], -d, q[0], q[1], -t]) });
+    const side = (p, q) => b.quad('hull', { tint: COLD, seg: 1.8, p: trios([p[0], p[1], -t, p[0], p[1], -d, q[0], q[1], -d, q[0], q[1], -t]) });
     const ring = pairs([x, -0.1, x, h - c, x - c, h, -x + c, h, -x, h - c, -x, -0.1]);
-    for (let i = 0; i < 5; i++) side(ring[i], ring[i + 1], 0, 1);
+    for (let i = 0; i < 5; i++) side(ring[i], ring[i + 1]);
     b.quad('hull', { tint: COLD, seg: 1.8, p: trios([x, -0.1, -d, -x, -0.1, -d, -x, h - c, -d, x, h - c, -d]) });
     b.quad('hull', { tint: COLD, seg: 1.8, p: trios([x, h - c, -d, -x, h - c, -d, -x + c, h, -d, x - c, h, -d]) });
     for (let k = 1; k < 3; k++) for (let i = 0; i < 5; i++) strut(b, 'hull', [ring[i][0], ring[i][1], -d * (k / 3)], [ring[i + 1][0], ring[i + 1][1], -d * (k / 3)], { w: 0.22, t: 0.1, up: norm2(ring[i], ring[i + 1]), tint: 0x9a9486, caps: true, seg: 2 });

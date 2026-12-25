@@ -16,6 +16,7 @@ const hear = (name, info = {}) => {
   for (const s of [globalThis.snapOn?.[name] ?? []].flat()) (globalThis.snaps ||= []).push((G?.time || 0) + s);
   // `window.handsOff = true`: nobody fires, to see what happens to people who do not
   if (name === 'seated' && globalThis.handsOff) G.mode.auto = () => {};
+  globalThis.onGun?.(name, info, G.mode?.T);
   if (['hit', 'peel', 'glint', 'enter', 'swallow'].includes(name)) return;
   const text = JSON.stringify(info, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v?.isVector3 ? undefined : v));
   console.log(`[gun ${(G?.time || 0).toFixed(1)}] ${name} ${text}`);

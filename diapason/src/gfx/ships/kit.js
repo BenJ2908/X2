@@ -127,7 +127,8 @@ export function shipMaterial(G, u, o = {}) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec2 vSuv; uniform vec4 uPlate;${air ? 'uniform float uHaze; uniform mat3 uToSky; uniform samplerCube tSky;' : ''}`,
+        `#include <common>\nvarying vec2 vSuv; uniform vec4 uPlate;
+        ${air ? 'uniform float uHaze; uniform mat3 uToSky; uniform samplerCube tSky;' : ''}`,
       )
       .replace('vMat.w > 0.01', '( vMat.w > .01 && vMat.w < 1.5 ) || vMat.w > 3.95')
       .replace('#include <clearcoat_normal_fragment_begin>', `${AGE}#include <clearcoat_normal_fragment_begin>`)

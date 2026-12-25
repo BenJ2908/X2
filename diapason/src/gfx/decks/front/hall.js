@@ -237,7 +237,7 @@ export function lunette(b, o) {
  * where shops or a mezzanine stand in front of it;
  * glass: [tint for the first long side, tint for the other] for the clerestory (null: none); cross: false for a plain floor;
  * stave: false for no brass lines down the middle; notes: false; openEnds: 'n' leaves out the vault's end wall over a window;
- * lampEvery: metres between chandeliers (two bays);
+ * lampEvery: metres between chandeliers (two bays), or lampsAt: a list of world z (x in a hall that runs east);
  * mouth, bell, foot: light powers for the columns' mouths, their bells, and the troughs under the reeds.
  */
 /** What stands in front of a wall, as [x0, x1, height] along it. room.skirt[side] is a height, or [[from, to, height], ...] in world coordinates. */
@@ -411,12 +411,12 @@ const GREAT = {
     const alongZ = r.d >= r.w;
     const L = alongZ ? r.d : r.w;
     const n = Math.max(1, Math.round(L / (r.lampEvery || (r.bay || 4) * 2)));
-    for (let i = 0; i < n; i++) {
-      const t = ((i + 0.5) / n) * L;
-      const p = alongZ ? [(r.x[0] + r.x[1]) / 2, 0, r.z[0] + t] : [r.x[0] + t, 0, (r.z[0] + r.z[1]) / 2];
+    const from = alongZ ? r.z[0] : r.x[0];
+    for (const t of r.lampsAt || Array.from({ length: n }, (_, i) => from + ((i + 0.5) / n) * L)) {
+      const p = alongZ ? [(r.x[0] + r.x[1]) / 2, 0, t] : [t, 0, (r.z[0] + r.z[1]) / 2];
       crownLamp(b, { at: [p[0], r.y + r.top - 0.05, p[2]], drop: r.top - (r.lampY || Math.min(r.h - 1.2, 5.4)), power: r.lamp ?? 13, r: r.lampR });
       beacon(b, {
-        at: alongZ ? [r.x[0] + 0.4, r.y + r.h - 0.55, r.z[0] + t] : [r.x[0] + t, r.y + r.h - 0.55, r.z[0] + 0.4], up: true, power: 14, range: 16,
+        at: alongZ ? [r.x[0] + 0.4, r.y + r.h - 0.55, t] : [t, r.y + r.h - 0.55, r.z[0] + 0.4], up: true, power: 14, range: 16,
       });
     }
   },

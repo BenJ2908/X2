@@ -77,7 +77,7 @@ export function buildGrand(rb) {
     for (let o = 0; o < OCTAVES; o++)
       for (let h = 0; h < 2; h++) rb.on(`k${m}${o}${h}`, (b) => octave(b, { w: octaveWidth(m), depth: ROW.depth, half: h }));
   CHESTS.forEach((c, i) => {
-    const size = i === 1 ? { w: 0.8, h: 0.6, d: 0.24, pleats: 4 } : { w: 0.86, h: 1.24, d: 0.2, pleats: 5 };
+    const size = i === 1 ? { w: 0.8, h: 0.6, d: 0.24, pleats: 4, back: [0.9, 0.66] } : { w: 0.86, h: 1.24, d: 0.2, pleats: 5, back: [0.9, 1.4] };
     rb.on(`lung${i}`, (b) => lung(b, size));
     for (let k = 0; k < c.n; k++) rb.on(`lv${i}${k}`, (b) => slat(b, { w: slatWidth(c), h: c.y1 - c.y0 - 0.04 }));
   });

@@ -117,7 +117,7 @@ export class Shots {
     const { boat, G } = F;
     this.side = -this.side;
     X.set(this.side * 1.0, -1.7, -4.9).applyQuaternion(boat.q).add(boat.pos);
-    const help = { mouse: 0.028, pad: 0.06, touch: 0.085 }[I.device] ?? 0.03;
+    const help = F.helm.arrows > 0 ? 0.06 : ({ mouse: 0.028, pad: 0.06, touch: 0.085 }[I.device] ?? 0.03);
     const on = this.best && this.err < help * (1 + F.mercy * 0.6) * (F.diff === 0 ? 1.5 : 1);
     if (on) D.copy(this.leadPos).sub(X).normalize();
     else D.copy(boat.aim).multiplyScalar(700).add(boat.pos).sub(X).normalize();

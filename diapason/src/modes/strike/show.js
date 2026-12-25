@@ -135,7 +135,7 @@ class Show {
   // ---- the ending in which somebody turns the key ------------------------------------------------------------------------
   strike() {
     const { bd } = this;
-    if (bd) this.moon = new Moon(this.G, this.L);
+    if (bd) this.moon = this.desk?.moon || (this.mine = new Moon(this.G, this.L));
     this.say(1.9, 'strike_note', 1, 0.5);
     this.say(1.9, 'door_heavy', 0.6, 0.4);
     this.hum(2.4, 'string_hum', (t) => ({ vol: 0.55 * hump(t, 2.4, 11, 20, 27), rate: 0.5 * Math.pow(2, 2.6 * ramp(t, 3, 19)) }));
@@ -149,7 +149,7 @@ class Show {
     this.frame = (t) => {
       const n = t < 1.9 ? 0.06 * ramp(t, 0.4, 1.9) : lerp(0.06, 1, Math.pow(ramp(t, 1.9, 17), 0.75));
       if (bd) {
-        bd.strike(t > 29 ? 0 : n, 1 - 0.98 * ease(t, 20, 28.6));
+        bd.strike(t > 29 ? 0 : n, 1 - 0.68 * ease(t, 9, 14.5) - 0.3 * ease(t, 20, 28.6)); // the dust thins, so that you can see
         // the light bends, and brings it near enough to see the streets
         const lens = 1 + 1.35 * ease(t, 7, 16) - 0.35 * ease(t, 24, 34);
         bd.tacetEnd?.(t < 23.5 ? 0 : 0.3 + 0.7 * ramp(t, 23.5, 34));
@@ -204,7 +204,7 @@ class Show {
   // ---- the ending in which it listens ---------------------------------------------------------------------------------------
   turn() {
     const { bd } = this;
-    if (bd) this.moon = new Moon(this.G, this.L);
+    if (bd) this.moon = this.desk?.moon || (this.mine = new Moon(this.G, this.L));
     this.say(0.3, 'tines_still', 0.9);
     this.look(1.4, 'window', 4.5);
     this.let(1.6);
@@ -240,7 +240,8 @@ class Show {
       bd.scene.remove(this.rock.group);
       this.rock.dispose?.();
     }
-    this.moon?.dispose();
+    this.moon?.set({});
+    this.mine?.dispose();
     this.hands?.dispose();
     if (this.own) {
       this.G.hud.letterbox?.(false);

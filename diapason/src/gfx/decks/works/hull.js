@@ -1,7 +1,7 @@
 // OUTSIDE. A roof of steel slates a kilometre long, laid by people who thought nobody would ever walk on it.
 import { STYLES } from '../../kit.js';
 import { makeRng } from '../../../core/util.js';
-import { bolts, cutRects, pairs, section, slab, strut, trios } from './common.js';
+import { bolts, cutRects, pairs, ramp, section, slab, strut, trios } from './common.js';
 import { place } from './ironwork.js';
 
 const LIP = 0.11; // how far one plate stands proud of the next
@@ -190,7 +190,9 @@ STYLES.hull = {
 // ---- things that stand on it or go down into it ------------------------------------------------------------------------------------
 /**
  * A trench: walls, grating, pipes, small lamps, steps up at both ends. Fills [x0, z0, x1, z1]; give hullField the same rectangle as a hole. Runs along its longer side. 2 to 4 m wide is right.
- * o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power (3), pipes (true)
+ * o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power (3), pipes (true),
+ * gaps ([{ side: 'nesw', at, w }, …]: where another trench of the same depth joins; at is the coordinate of its middle. For one of the two ends only the side matters: that end is left open)
+ * 'lo' is the end with the smaller coordinate, and planks are measured from it.
  */
 export function trench(b, r, o = {}) {
   const y = o.y || 0;
@@ -198,7 +200,7 @@ export function trench(b, r, o = {}) {
   const alongX = r[2] - r[0] > r[3] - r[1];
   const L = alongX ? r[2] - r[0] : r[3] - r[1];
   const W = alongX ? r[3] - r[1] : r[2] - r[0];
-  b.at({ x: (r[0] + r[2]) / 2, y, z: (r[1] + r[3]) / 2, ry: alongX ? 0 : Math.PI / 2 }, () => {
+  b.at({ x: (r[0] + r[2]) / 2, y, z: (r[1] + r[3]) / 2, ry: alongX ? 0 : -Math.PI / 2 }, () => {
     const h = W / 2;
     const l = L / 2;
     const n = Math.max(1, Math.round(L / 4));
@@ -206,20 +208,32 @@ export function trench(b, r, o = {}) {
     b.quad('iron', { tint: 'ink', nu: 1, nv: 1, p: trios([-l, -D - 0.35, h, l, -D - 0.35, h, l, -D - 0.35, -h, -l, -D - 0.35, -h]) });
     b.wall({ at: [0, -D - 0.4, 0], size: [L, 0.4, W], surf: 'grate' });
     const every = o.lamps || 8;
+    const mid = alongX ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2;
+    const gaps = (s) => (o.gaps || []).filter((g) => g.side === (alongX ? (s < 0 ? 'n' : 's') : s < 0 ? 'e' : 'w')).map((g) => [g.at - mid - g.w / 2, g.at - mid + g.w / 2]);
     for (const s of [-1, 1])
       b.at({ z: s * h, ry: s > 0 ? Math.PI : 0 }, () => {
-        b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([-l, -D - 0.35, 0, l, -D - 0.35, 0, l, -0.02, 0, -l, -0.02, 0]) });
-        section(b, 'hull', [-l, 0, 0], [l, 0, 0], pairs([-0.22, -0.02, 0.05, -0.02, 0.05, 0.1, 0.0, 0.15, -0.16, 0.15, -0.22, 0.1]), { tint: COLD[2], seg: 3, caps: true });
-        for (let i = 0; i <= n; i++) b.box('iron', { at: [Math.min(l - 0.07, Math.max(-l + 0.07, -l + (L * i) / n)), -D, 0.04], size: [0.14, D, 0.08], tint: 'slate', bevel: 0.01, skip: 'z- y- y+' });
-        b.wall({ at: [0, -D - 0.4, -0.2], size: [L + 0.4, D + 0.4, 0.4] });
+        // everything on a wall is measured in the wall's own direction, which runs backwards on one side
+        const cut = gaps(s).map(([p, q]) => (s > 0 ? [-q, -p] : [p, q])).sort((p, q) => p[0] - q[0]); // prettier-ignore
+        const spans = [];
+        let from = -l;
+        for (const [p, q] of [...cut, [l, l]]) {
+          if (p - from > 0.05) spans.push([from, p]);
+          from = q;
+        }
+        const clear = (x) => !cut.some(([p, q]) => x > p - 0.2 && x < q + 0.2);
+        for (const [p, q] of spans) b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([p, -D - 0.35, 0, q, -D - 0.35, 0, q, -0.02, 0, p, -0.02, 0]) });
+        for (const [p, q] of spans) section(b, 'hull', [p, 0, 0], [q, 0, 0], pairs([-0.22, -0.02, 0.05, -0.02, 0.05, 0.1, 0.0, 0.15, -0.16, 0.15, -0.22, 0.1]), { tint: COLD[2], seg: 3, caps: true });
+        for (let i = 0; i <= n; i++) if (clear(-l + (L * i) / n)) b.box('iron', { at: [Math.min(l - 0.07, Math.max(-l + 0.07, -l + (L * i) / n)), -D, 0.04], size: [0.14, D, 0.08], tint: 'slate', bevel: 0.01, skip: 'z- y- y+' });
+        for (const [p, q] of spans) b.wall({ at: [(p + q) / 2, -D - 0.4, -0.2], size: [q - p + (cut.length ? 0 : 0.4), D + 0.4, 0.4] });
         const pipes = o.pipes === false ? [] : s > 0 ? [[-0.5, 0.11, 'oxide'], [-0.8, 0.07, 'cream']] : [[-0.42, 0.06, 'bottle'], [-1.7, 0.13, 'slate']]; // prettier-ignore
         for (const [py, pr, t] of pipes) {
-          b.tube('enamel', { path: trios([-l, py, 0.12 + pr, l, py, 0.12 + pr]), r: pr, radial: b.detail ? 8 : 6, seg: 2.4, tint: t });
-          for (let i = 0; i < n; i++) b.lathe('iron', { at: [-l + (L * (i + 0.5)) / n - 0.04, py, 0.12 + pr], rot: [0, 0, -Math.PI / 2], tint: 'ink', seg: 8, profile: pairs([pr, 0, pr + 0.03, 0, pr + 0.03, 0.08, pr, 0.08]) });
+          for (const [p, q] of spans) b.tube('enamel', { path: trios([p, py, 0.12 + pr, q, py, 0.12 + pr]), r: pr, radial: b.detail ? 8 : 6, seg: 2.4, tint: t });
+          for (let i = 0; i < n; i++) if (clear(-l + (L * (i + 0.5)) / n)) b.lathe('iron', { at: [-l + (L * (i + 0.5)) / n - 0.04, py, 0.12 + pr], rot: [0, 0, -Math.PI / 2], tint: 'ink', seg: 8, profile: pairs([pr, 0, pr + 0.03, 0, pr + 0.03, 0.08, pr, 0.08]) });
         }
         if (s < 0) return;
         for (let i = 0; i < Math.max(1, Math.round(L / every)); i++) {
           const x = -l + ((i + 0.5) * L) / Math.max(1, Math.round(L / every)) + 0.6;
+          if (!clear(x)) continue;
           b.box('iron', { at: [x, -1.32, 0.05], size: [0.34, 0.16, 0.1], tint: 'ink', bevel: 0.02, skip: 'z-' });
           b.glow('box', { at: [x, -1.285, 0.1], size: [0.26, 0.09, 0.03], tint: 0xffb56a, power: 5 });
           b.light({ at: [x, -1.24, 0.4], color: 0xffb56a, power: o.power ?? 3, range: 7, size: 0.2 });
@@ -227,6 +241,8 @@ export function trench(b, r, o = {}) {
       });
     for (const s of [-1, 1])
       b.at({ x: s * l, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => {
+        const end = alongX ? (s < 0 ? 'w' : 'e') : s < 0 ? 'n' : 's';
+        if ((o.gaps || []).some((g) => g.side === end)) return;
         b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([-h, -D - 0.35, 0, h, -D - 0.35, 0, h, -0.02, 0, -h, -0.02, 0]) });
         b.wall({ at: [0, -D - 0.4, -0.2], size: [W, D + 0.4, 0.4] });
         if (!(o.steps === undefined || o.steps === 'both' || (o.steps === 'lo') === s < 0) || o.steps === false) return;
@@ -236,8 +252,9 @@ export function trench(b, r, o = {}) {
           const top = -(D * i) / m;
           b.box('tread', { at: [0, top - 0.06, (i - 0.5) * 0.42], size: [w, 0.06, 0.46], bevel: 0.012 });
           b.box('brass', { at: [0, top - 0.05, i * 0.42 + 0.02], size: [w, 0.045, 0.02], bevel: 0.004 });
-          b.wall({ at: [0, -D, (i - 0.5) * 0.42], size: [w, D + top, 0.42], noBake: true });
+          b.wall({ at: [0, -D, (i - 0.5) * 0.42], size: [w, D + top - 0.24, 0.42], noBake: true });
         }
+        ramp(b, [0, -D, m * 0.42], [0, 0, -0.02], w, { surf: 'grate' });
         for (const e of [-1, 1]) strut(b, 'enamel', [e * (w / 2 + 0.03), -D + 0.05, m * 0.42 - 0.2], [e * (w / 2 + 0.03), -0.12, 0.1], { w: 0.05, t: 0.3, tint: 'mustard' });
       });
     for (const x of o.planks || []) {

@@ -45,7 +45,9 @@ void main(){
   }
   float fr = smoothstep(0.0, .55, creep), fern = .55 + .45*smoothstep(.30, .02, abs(n3.r - .5)) + .5*(n2.b - .4);
   float ice = fr*(.42 + .5*fern); c += vec3(.66,.80,.84)*ice*(.38 + .5*n2.g)*uLight; a = a + ice*.86*(1.0 - a);
-  c += vec3(.95,.97,.92)*(crack*(.55 + .4*n3.g) + white*.7)*uLight; a = max(a, max(crack*.35, white*.6));
+  // a crack is a dark line or a bright one, by how it happens to face
+  float cr = min(1.0, crack)*.9; c = c*(1.0 - cr) + mix(vec3(.10,.07,.07), vec3(1.0,.97,.90)*uLight, smoothstep(.40, .60, n2.g))*cr; a = max(a, cr);
+  c += vec3(.95,.97,.92)*white*.7*uLight; a = max(a, white*.6);
   gl_FragColor = vec4(c, a);
 }`;
 

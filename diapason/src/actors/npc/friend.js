@@ -190,7 +190,7 @@ export class Fighter {
       n.job.stop();
       this.job.start('fight', this._battle());
     }
-    if (n.aiming && this.foe) this._aim();
+    if (n.aiming && this.foe) n._level(this.foe);
     this.job.step(dt);
     return this.job.on;
   }
@@ -334,13 +334,6 @@ export class Fighter {
     const e = this.n.eye;
     const p = this.foe.pos;
     return this.n.L.phys.sees(e.x, e.y, e.z, p.x, p.y + this.foe.height * 0.7, p.z);
-  }
-  _aim() {
-    const { n, foe } = this;
-    const e = n.eye;
-    foe.center(_to);
-    n.turnTo(foe.pos);
-    n.body.aim?.(Math.atan2(e.x - _to.x, e.z - _to.z), Math.atan2(_to.y - e.y, Math.hypot(_to.x - e.x, _to.z - e.z)));
   }
   _shot() {
     const { n, G, arm } = this;

@@ -45,7 +45,7 @@ export default {
       // side galleries at +5, carried on laced columns, with a stair on each side
       for (const s of [-1, 1]) {
         for (let i = 0; i < 7; i++) lacedColumn(b, { at: [s * 7.7, 0, -29 + i * 9.6], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2 });
-        const at = s > 0 ? 20.4 : 45.4; // metres from the south end where the stair platform joins
+        const at = s > 0 ? 20.4 : 47.9; // metres from the south end where the stair platform joins
         gallery(b, [s * 7.4, 5, 33], [s * 7.4, 5, -33], { side: s > 0 ? -1 : 1, brackets: 9.6, wallRail: [[at, at + 1.6]], ends: 'both', gaps: s ? [[20.7, 22.9]] : [] });
         platform(b, { at: [s * 9.5, 5, 33 - at - 0.8], size: [4.2, 1.6], rails: 'n' + (s > 0 ? 'e' : 'w') });
         ironStairs(b, { at: [s * 10.8, 0, 33 - at + 6.75], rise: 5, w: 1.5 });
@@ -117,3 +117,11 @@ export const samples = [
   ['uplight', (b) => uplight(b, { power: 2 }), { el: 0.5 }],
   ['rope 3 m', (b) => rope(b, [-1.5, 1, 0], [1.5, 1, 0], { r: 0.08 })],
 ];
+
+export const walks = [
+  ['stairs to the gallery, east', [[10.8, 0, 22.5], [10.8, 11.8], [6.3, 11.8], [6.3, -20]]],
+  ['stairs to the gallery, west', [[-12.6, 0, -4], [-12.4, -6.6], [-10.8, -7.6], [-10.8, -15.7], [-6.3, -15.7], [-6.3, 20]]],
+  ['bridge over the pit, low', [[-7.5, 0, 11.2], [7.5, 11.2]]],
+  ['bridge over the pit, high', [[-6.3, 5, 8], [-6.3, 11.2], [6.3, 11.2]]],
+  ['hall to crib', [[9, 0, 30], [9, 33.6], [0, 33.8], [0, 40]]],
+]; // prettier-ignore

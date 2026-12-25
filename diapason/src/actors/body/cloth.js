@@ -45,12 +45,13 @@ export class Cloth {
       const f = Math.atan2(R[o + 7], R[o + 4]);
       const out = Math.asin(clamp(-R[o + 1] * s, -1, 1));
       // cloth is pushed by the leg on its own side, trails when walking, and lies on the lap when sitting (+ = hem forward)
-      let want = lean - vf * 0.035;
+      const hang = lean - vf * 0.035;
       const leg = f + lean;
-      if (front > 0) want = Math.max(want, leg * 0.94 + 0.02);
-      else want = Math.min(want, leg * 0.92 + 0.12) * (1 - seat) + (leg * 0.75) * seat;
+      const near = front > 0 ? leg * 0.96 + 0.045 : Math.min(leg, this._calf(sk, thigh) + lean) * 0.94 + 0.09;
+      const want = front > 0 ? Math.max(hang, near) : Math.min(hang, near) * (1 - seat) + leg * 0.75 * seat;
       this._gather(sk, bone, front > 0 ? soft(0.7, 1.35, f) : seat);
-      const side = Math.max(0, out - 0.05) * 0.8 - vx * s * 0.03;
+      const wide = Math.max(0, out - 0.03) * 0.95;
+      const side = wide - vx * s * 0.03;
       const n = Math.max(1, Math.ceil(step / 0.02));
       const e = step / n;
       for (let q = 0; q < n; q++) {
@@ -59,10 +60,28 @@ export class Cloth {
         this.vr[i] += ((side - this.roll[i]) * k - this.vr[i] * drag) * e;
         this.roll[i] += this.vr[i] * e;
       }
+      // cloth may swing away from a leg, but a leg does not go through it
+      if (front > 0 ? this.bow[i] < near : this.bow[i] > near && seat < 0.3) {
+        this.bow[i] = near;
+        this.vb[i] = 0;
+      }
+      if (this.roll[i] < wide) {
+        this.roll[i] = wide;
+        this.vr[i] = Math.max(0, this.vr[i]);
+      }
       sk.place(bone);
       // a panel lifts at its hem: turning about its top, front ones forward
       turnFrom(R, bone, I.hips, -this.bow[i], 0, -this.roll[i] * s);
     });
+  }
+
+  /** How far forward the ankle is, seen from the hip: a heel kicked up behind pushes a long coat before it. */
+  _calf(sk, thigh) {
+    if ((this.hem ?? 1) > this.rig.T2 * 0.8) return 9;
+    const { P } = sk;
+    const a = thigh * 3;
+    const b = (thigh === I.thighL ? I.footL : I.footR) * 3;
+    return Math.atan2(P[a + 2] - P[b + 2], Math.max(0.05, P[a + 1] - P[b + 1]));
   }
 
   /** A long coat does not stick out past the knees of somebody sitting: it bunches up on the way. */

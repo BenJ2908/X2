@@ -1,6 +1,6 @@
 // Is the music right in the real game, with a real sound card clock? Plays a level in headless Chromium, watches the notes
 // being laid down, then pauses, hides the tab, changes the music in every direction, and prints what happened.
-//   node tools/score-live.mjs [level] [--sec 6] [--quick]     (--quick: no tour of the crossings)
+//   node tools/score-live.mjs [level] [--sec 6] [--quick | --freeze]     (--quick: no tour of the crossings; --freeze: only the frozen page)
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 
@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const a = process.argv.slice(2);
 const id = a[0]?.startsWith('--') ? 'w1' : (a[0] ?? 'w1');
 const sec = a.includes('--sec') ? +a[a.indexOf('--sec') + 1] : 6;
-const quick = a.includes('--quick');
+const quick = a.includes('--quick') || a.includes('--freeze');
 const s = await serve();
 const b = await chromium.launch({ args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] });
 const p = await b.newPage({ viewport: { width: 480, height: 270 } });
@@ -125,6 +125,42 @@ for (const name of states) {
   r = await look();
   const quiet = ['silence', 'dead', 'stealth'].includes(name);
   check(`${from} to ${name}`, r.name === name && r.n > n0 && (quiet || r.db > -75) && r.decks <= 3, `after ${took} s ${JSON.stringify(r)}`);
+}
+
+// ---- the page freezes, as it does while a level is built: whatever should still be sounding must be there afterwards ----
+for (const [name, bar] of [
+  ['calm', 1],
+  ['hub', 1],
+  ['tense', 1],
+]) {
+  await p.evaluate(() => (window.diapason.music.set('silence', { now: true }), null));
+  await wait(2500);
+  await p.evaluate(
+    async ([name, bar]) => {
+      const M = window.diapason.music;
+      M.set(name, { now: true, bar });
+      for (const t = performance.now(); performance.now() - t < 20000 && !M.tones.has(M._score(name).needs);)
+        await new Promise((ok) => setTimeout(ok, 40));
+      for (const t = performance.now(); performance.now() - t < 5000;);
+    },
+    [name, bar],
+  );
+  await wait(500);
+  const heard = []; // one bar's worth: a dance tune is silent between its notes
+  for (let k = 0; k < 13; k++) {
+    r = await look();
+    heard.push(r.db);
+    await wait(100);
+  }
+  const loud = heard.filter((v) => v > -50).length;
+  check(`${name} is still there after a freeze of five seconds`, loud >= 9, `loud in ${loud} of 13 looks: ${heard.join(' ')}`);
+}
+
+if (a.includes('--freeze')) {
+  await b.close();
+  s.close();
+  console.log(bad ? `${bad} things wrong` : 'all well');
+  process.exit(bad ? 1 : 0);
 }
 
 // ---- pause, and hiding the tab ----

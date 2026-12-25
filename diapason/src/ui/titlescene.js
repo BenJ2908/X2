@@ -25,6 +25,11 @@ export class TitleScene {
     this.stage = new THREE.Scene();
     this.t = 0;
     this.drawn = 0;
+    this.called = 0;
+    this.heavy = 0; // milliseconds of slow pictures lately
+    this.since = 0; // game steps since the last picture
+    this.still = false; // true once this has become a photograph
+    this.shot = ''; // what the picture on the canvas was made with
     this.ready = false;
     this.steps = this._build();
     this.p = new THREE.Vector3();
@@ -49,7 +54,9 @@ export class TitleScene {
     for (let i = 0; i < 20; i++) yield;
     while (!refineSky(renderer, tier)) for (let i = 0; i < 5; i++) yield;
     skyEnv(G);
+    this.sharp = true;
     yield;
+    if (this.still) return; // nobody will see them move
     decalSheet();
     yield;
     const o = { outside: true, fine: false };
@@ -88,10 +95,14 @@ export class TitleScene {
         s.value.then(() => (this.waiting = false));
       }
     }
+    this.since++;
     if (!this.ready) return;
-    this.t += dt;
-    this.bd.update(dt);
+    if (!this.still) {
+      this.t += dt;
+      this.bd.update(dt);
+    }
     this._look();
+    if (this.still) return;
     if (this.sail !== undefined) this._traffic(dt);
   }
 
@@ -162,10 +173,23 @@ export class TitleScene {
     this.turn = true;
     if (!this.ready) return;
     const e = this.G.engine;
-    // half the frames are enough for something this slow, and a phone would like the rest of them back
     const now = performance.now();
+    const wait = now - this.called;
+    // no picture for a while means slow, unless the game went on without one (another page was in front) or stopped (a hidden tab)
+    const slow = this.called && this.since < 4 && wait < 5000;
+    this.called = now;
+    this.since = 0;
+    // a machine that can only just manage this has better things to do: after a few slow seconds the view becomes a photograph
+    if (wait < 100) this.heavy = Math.max(0, this.heavy - wait * 2);
+    else if (slow) this.heavy += Math.min(wait, 1500);
+    if (this.heavy > 4000) this.still = true;
+    // a photograph is taken again only for a finished sky, or when a new size has wiped the canvas
+    const shot = `${this.w} ${this.h} ${e.canvas.width} ${e.canvas.height} ${!!this.sharp}`;
+    if (this.still && shot === this.shot) return;
+    // half the frames are enough for something this slow, and a phone would like the rest of them back
     if (e.tier.name === 'low' && now - this.drawn < 24) return;
     this.drawn = now;
+    this.shot = shot;
     e.scene = this.stage;
     e.backdrop = this.bd;
     e.render();

@@ -33,6 +33,7 @@ export default {
       W.velvetRope(b, [[1.35, 19], [1.35, 17], [1.35, 15]]); // prettier-ignore
       W.velvetRope(b, [[-3.4, -33.6], [-1.6, -32.9], [0.2, -32.7], [2, -33], [3.6, -33.8]]); // prettier-ignore
       W.chorusCase(b, CASE);
+      W.choirShell(b, { at: [0, 16.9, -30], drop: 6.6, r: 2.4, power: 90 });
       W.haze(b, L, BAYS.map((z, i) => ({ at: [0, 10.3 - (i % 2) * 1.2, z], r: 0.9, r2: 3.4, h: 9, k: 0.05 })));
       sign(b, 'THE CHOIR IS NOT TO BE\nJOINED IN WITH.', { at: [2.6, 1.6, 23.98], ry: Math.PI, h: 0.46, w: 1.6, style: 'plate' });
     });
@@ -60,3 +61,10 @@ export const samples = [
   ['chorusCase', (b) => W.chorusCase(b), { az: 0.4 }],
   ['caseDoor (model)', (b) => W.caseDoor(b), { model: true }],
 ];
+
+export const walks = [
+  ['up the podium', [[0, 0, -23.5], [0, -28.2]]],
+  ['up the dais', [[0, 0, -31], [0, -35.6]]],
+  ['down the aisle', [[0, 0, 27], [0, 23], [0, -23]]],
+  ['into a niche', [[0, 0, 10], [3.8, 10.1]]],
+]; // prettier-ignore

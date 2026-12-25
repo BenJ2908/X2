@@ -371,11 +371,13 @@ export const BURSTS = {
   },
 
   /** Somebody lands, or something heavy is put down: dust pushed out from under it. */
-  dust(fx, x, y, z, r) {
-    fx.p.scale = 0.55 + r * 0.25;
+  dust(fx, x, y, z, r, o) {
+    fx.p.scale = r < 0.4 ? r * 1.6 : 0.55 + r * 0.25; // down to a puff off a valve seat
+    fx.p.tint(o.color ? o.color.map((c, i) => c / C.dust[i]) : null);
     gust(fx, x, y + 0.1, z, r * 1.5, 0.6, 2.6, 0.8);
     skirt(fx, x, y + 0.1, z, r, 9, 1.8 + r * 2, P.dust);
     leapUp(fx, x, y + 0.1, z, r * 1.2, 0.22, 2.4, 10, 1.3, [P.leap, P.grit]);
+    fx.p.tint(null);
   },
 
   /** A quilted shield gives up: the felt comes off it in one slow, ridiculous cloud. dir: which way it was pushed. */

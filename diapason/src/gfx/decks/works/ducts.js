@@ -54,10 +54,10 @@ STYLES.duct = {
     }
   },
 };
-/** Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.1), text, grille (1: which side it leans on; 0 none) */
+/** Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.3; a crouching person is 1.12 high, so never under 1.2), text, grille (1: which side it leans on; 0 none) */
 export function ductHatch(b, o) {
   const w = o.w || 1.1;
-  const h = o.h || 1.1;
+  const h = o.h || 1.3;
   b.at(place(o), () => {
     for (const s of [-1, 1]) b.box('steel', { at: [s * (w / 2 + 0.05), -0.02, 0.03], size: [0.1, h + 0.12, 0.06], tint: 'mustard', bevel: 0.014, skip: 'z-' });
     b.box('steel', { at: [0, h, 0.03], size: [w, 0.1, 0.058], tint: 'mustard', bevel: 0.014, skip: 'z- x- x+' });

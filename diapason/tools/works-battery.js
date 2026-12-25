@@ -44,9 +44,9 @@ export default {
       W.feedStand(b, { at: [-2.1, Y, -20.4], ry: Math.PI / 2 });
       W.lockerBay(b, { ...BAY, first: 1, gap: [2] });
       W.roundRack(b, { at: [2.78, Y, -20.2], ry: -Math.PI / 2, w: 1.7, rows: 2 });
-      W.ironStairs(b, { at: [-2.05, Y, -15.9], ry: Math.PI, rise: 3.2, w: 1 });
-      W.platform(b, { at: [0, Y + 3.2, -20.75], size: [5.4, 1.1], rails: 's' });
-      sign(b, 'HOIST', { at: [0, Y + 2.75, -21.97], h: 0.36, w: 1.2, style: 'stencil' });
+      W.ironStairs(b, { at: [-2.05, Y, -16.8], rise: 3.2, run: 3.4, w: 1 });
+      W.platform(b, { at: [0, Y + 3.2, -20.75], size: [5.4, 1.1], rails: 's', gaps: { s: [[0.1, 1.2]] } });
+      sign(b, 'HOIST', { at: [1.9, Y + 1.9, -21.97], h: 0.36, w: 1.2, style: 'stencil' });
       crate(b, { at: [1.2, Y, -16.2], ry: 0.5, size: [0.8, 0.7, 0.8], label: 'LIDS' });
     });
     L.mark('start', 0, 0, 30, 0);
@@ -77,3 +77,14 @@ export const samples = [
   ['funicularGate (model)', (b) => W.funicularGate(b), { model: true, az: 0.4 }],
   ['funicularWay 24 m', (b) => W.funicularWay(b, { len: 24 }), { az: 0.9, el: 0.4 }],
 ];
+
+export const walks = [
+  ['bottom platform into the car', [[0, 0, 30], [0, 25.6], [0, 23.6], [0, 22.1]]],
+  ['mess, shaft, up to the landing', [[0, 13.6, -4], [0, -7.4], [2.3, -9], [2.3, -12.6], [0, -14.2], [0, -16.2], [-1.6, -16.1], [-2.05, -16.2], [-2.05, -20.7], [1.5, -20.7]]],
+]; // prettier-ignore
+/** The car standing at the bottom, for tools/works-walk.mjs. */
+export const extra = () =>
+  W.funicularCols().map((k) => {
+    const [u, v] = [Math.cos(k.tilt || 0), Math.sin(k.tilt || 0)];
+    return { type: 'box', c: k.c.map((q, i) => q + CAR[i]), h: k.h, ax: [[1, 0, 0], [0, u, v], [0, -v, u]], see: k.see, surf: k.surf }; // prettier-ignore
+  });

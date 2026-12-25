@@ -109,7 +109,7 @@ ROOMS.hub = {
     });
     // two doors off the hall, as in docs/KIT-FRONT.md
     const E = Math.PI / 2;
-    p.room('bunk', { x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', lampPower: 4, dress(q) {
+    p.room('bunk', { x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', bay: 4, lampPower: 4, dress(q) {
       C.bunk(q, { at: [12.9, 0, -37.2], tiers: 1 });
       C.shelfOfThings(q, { at: [14, 0, -34.8], ry: -E, w: 1.2, ys: [1.5], things: ['jar', 'book', 'cup'] });
       corkBoard(q, { at: [12.2, 1.2, -33.4], ry: Math.PI, w: 1.2, h: 0.8 });
@@ -188,6 +188,7 @@ ROOMS.crew = {
       ['mess', 4.5], ['bunks', 12.1], ['office', -2.9], ['practice', 17.2],
     ]) p.link(r, 'way', { at, w: 1.1, h: 2.1, style: 'service' });
     p.build();
+    for (const [n, x, z] of [['way', 6, 1.6], ['mess', 4.6, -1.2], ['bunks', 11.4, -1.2], ['office', -4.6, -1.4], ['practice', 16.2, -1.2]]) L.mark(n, x, 0, z);
     function mess(q) {
       C.messTable(q, { at: [3.1, 0, -2.9], seed: 0 });
       C.messTable(q, { at: [6.2, 0, -2.9], seed: 1 });

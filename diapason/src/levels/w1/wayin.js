@@ -228,7 +228,7 @@ async function plate(S, L, W) {
   const at = { x: BELL[0] - 0.2, y: F + 1.6, z: BELL[2] };
   W.dunnock.goToMark('d-plate');
   const talk = S.talk(T.punch_ring);
-  S.objective('Ring the bell-plate by the crib.', L.marks.get('plate'), { up: 1.6, note: '' });
+  S.objective('Ring the bell-plate by the crib.', at, { kind: 'ring', up: 0.6 });
   S.nag(T.punch_ring_idle, 16);
   let rung = false;
   W.bell.onRung = () => (rung = true);
@@ -240,7 +240,6 @@ async function plate(S, L, W) {
         told = true;
         S.hint('{ring} Ring the key', 30);
       }
-      if (S.G.player.god && near(P.pos, at, 3) && !P.bot) P.bot = true;
       return rung;
     },
     { ring: at },

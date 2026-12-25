@@ -85,3 +85,9 @@ export const samples = [
   ['guardDesk', (b) => guardDesk(b), { az: 0.5, el: 0.3 }],
   ['pathLamp', (b) => pathLamp(b), { az: 0.5 }],
 ];
+
+export const walks = [
+  ['desk to the deep cell', [[3, 0.1, 17], [3.4, 12], [0, 10.5], [0, -12], [0, -16], [0, -24]]],
+  ['spoke to records', [[0, 0.1, 6], [0, 0], [3.4, 0]]],
+  ['spoke to guard room', [[0, 0.1, 6], [0, 1.6], [-3.4, 1.6]]],
+]; // prettier-ignore

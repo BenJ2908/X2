@@ -57,7 +57,14 @@ export class Shield {
     P[0] = lerp(ASIDE[0], UP[0], u) + b.sk.P[0];
     P[1] = Math.max(lerp(ASIDE[1], UP[1], u) + low * 0.75 + bob, 0.78);
     P[2] = -lerp(ASIDE[2], UP[2], u) + b.sk.P[2] + this.kick * 0.1;
-    turnFrom(R, 0, -1, -lerp(ASIDE[4], UP[4], u) - this.kick * 0.22, lerp(ASIDE[3], UP[3], u) + this.kick * 0.1, lerp(ASIDE[5], UP[5], u) + g.walk * 0.03 * Math.sin(g.phase * 6.283));
+    turnFrom(
+      R,
+      0,
+      -1,
+      -lerp(ASIDE[4], UP[4], u) - this.kick * 0.22,
+      lerp(ASIDE[3], UP[3], u) + this.kick * 0.1,
+      lerp(ASIDE[5], UP[5], u) + g.walk * 0.03 * Math.sin(g.phase * 6.283),
+    );
     // the hand closes round the rope behind it
     const S = b.limbs.L;
     for (let k = 0; k < 3; k++) {

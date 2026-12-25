@@ -1,6 +1,7 @@
 // Test level for src/modes/strike.js: the strike desk on its dais, a stage to stand it on and the real view down the Gap.
 //   node tools/play.mjs --mod ../../tools/strikeroom.js --sec 260 [--beat proving|alone|final|pipe|few|show|away] [--pick mute]
 //   node tools/shot.mjs --mod ../tools/strikeroom.js --out /tmp/x --cam front:0,2.1,-12.3,0,-0.3
+//   the beat 'show' stages one ending by itself: globalThis.kind = 'strike' | 'mute' | 'turn', globalThis.from = 0..1 to begin half way
 //   ?room=bridge on the module path builds the whole bridge instead of the small stage.
 import { buildBridge } from '../src/gfx/decks/front/bridge.js';
 import { strikeDesk } from '../src/gfx/decks/front/strike.js';
@@ -50,6 +51,7 @@ export default {
     L.backdrop = makeBackdrop(L.G, L, { view: 'bridge', rock: true });
     L.desk = BRIDGE ? buildBridge(b, L, { live: true }).strike : stage(b, L);
     L.mark('start', 0, 0, -9.5, 0);
+    L.mark('beside', 1.24, 0.45, -13.56, 0.75); // where whoever has the other key stands
   },
   setup(S, L) {
     placeDesk(L.G, L, L.desk, { as: 'shut', tea: true });
@@ -60,7 +62,7 @@ export default {
     { id: 'final', at: 'start', run: (S) => work(S, { final: true, cards: 6 }) },
     { id: 'pipe', at: 'start', run: (S) => work(S, { final: true, cards: 6, jam: 'pipe' }) },
     { id: 'few', at: 'start', run: (S) => work(S, { final: true, cards: 2 }) },
-    { id: 'show', at: 'start', run: (S) => show(S, new URLSearchParams(where).get('kind') || 'strike') },
+    { id: 'show', at: 'start', run: (S) => show(S, globalThis.kind || where.get('kind') || 'strike') },
     { id: 'away', at: 'start', run: away },
   ],
   /** The desk by itself, for photographs: window.at(key 0..1, glass, stop, lever, door, cards, jam, turn). */
@@ -78,6 +80,7 @@ async function work(S, o) {
   const at = (x) => said.push(`${x}@${(G.time - t).toFixed(1)}`);
   const on = { step: at, count: (n) => at(`${n}`), again: (n) => said.push(`again ${n}`), card: (i) => said.push(`card ${i}`), few: (n) => said.push(`few ${n}`) };
   if (L.backdrop.rock) L.backdrop.rock.group.visible = !o.final;
+  if (o.partner) S.npc(o.partner, 'beside');
   const how = await S.mode('strike', { ...o, on });
   console.log(`[strike] ${JSON.stringify(how)} after ${(G.time - t).toFixed(1)}s: ${said.join(' ')}`);
   if (o.final) await stage_(S, how);
@@ -86,7 +89,7 @@ async function work(S, o) {
 /** How a level would stage an ending. */
 async function stage_(S, how) {
   const show = strikeShow(S.G, S.L, how);
-  let t = 0;
+  let t = (globalThis.from || 0) * show.sec;
   const run = S.L.add({ update: (dt) => show.set((t += dt) / show.sec) });
   await S.until(() => t >= show.sec);
   S.L.remove(run);

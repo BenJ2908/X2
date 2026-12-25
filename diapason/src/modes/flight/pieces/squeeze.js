@@ -28,6 +28,7 @@ export class Squeeze extends Piece {
     const half = w + 132;
     for (const { z } of this.hs) {
       const zp = z + 84;
+      leg.passes.push({ x: 0, y: Y, z: zp, r: 140 });
       g.paint(K.plate, 0, rng(), 0);
       for (const s of [-1, 1]) {
         const m = WIN[0] + (half - WIN[0]) / 2;

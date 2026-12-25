@@ -382,8 +382,7 @@ class Turret {
   /** One street's lamps, 0 to 1. */
   light(i, k) {
     this.lamps.set(i, k);
-    const shiver = k > 0 && k < 1 && !this.G.settings.reduce ? 0.75 + 0.25 * Math.sin(this.t * 31) * Math.sin(this.t * 17) : 1;
-    this.sky.bd.setDistrict?.(i, k * shiver);
+    this.six.light(i, k);
   }
   /** It let go in time: they come back, a few at once. */
   relight(i, k) {
@@ -888,7 +887,7 @@ class Turret {
     sky.begin(0);
     sky.end();
     this.marks.clear();
-    for (const s of Object.values(STREETS)) sky.bd.setDistrict?.(s.i, this.lamps.get(s.i) > 0.5 ? 1 : 0);
+    for (const [id, s] of Object.entries(STREETS)) this.six.light(s.i, this.lost.has(id) ? 0 : 1);
     mount.manned = false;
     mount.held = false;
     mount.jam = mount.clink = null;

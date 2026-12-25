@@ -215,7 +215,8 @@ export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, ins
       const t = 1 - (0.5 * i) / RIBS.length;
       rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng);
       if (kind === 'case' && inside) pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 8 ? 1 : 0);
-      if (outside && i && i < 20 && side >= near && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 6 ? 1 : 0);
+      const cleared = bare && side > 0 && z0 > bare && z1 < bare; // the battery's own stretch of roof is the level's to furnish
+      if (outside && i && i < 20 && side >= near && !cleared) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 6 ? 1 : 0);
     }
   }
   // the bend: swells outward like the shoulder of a real fork

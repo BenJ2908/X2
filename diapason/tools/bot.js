@@ -214,6 +214,12 @@ export class Bot {
         if (d < 1.7) this.aimAt({ x: at.x, y: at.y, z: at.z }, dt);
         if (d > 0.9) this.walkTo(at, dt, d >= 1.7);
       } else this.walkTo(at, dt, !urgent);
+      // a plate to be rung at: stop short of it, look at it, ring
+      if (goal.kind === 'ring' && d < 2.6) {
+        I.vmove.x = I.vmove.y = 0;
+        this.ringT = (this.ringT || 0) + dt;
+        if (this.ringT > 0.7 && G.weapons.ringReady >= 1) this.ringT = I.tap('ring') || 0;
+      }
       if (d > 14 && !urgent) I.press('sprint', true, 'bot');
       if (this.still > 1.5) I.tap('jump');
       return;

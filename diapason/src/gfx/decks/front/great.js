@@ -64,7 +64,7 @@ export function concourse(p, o = {}) {
     bare: 'n',
     openEnds: 'n',
     bay: 4.8,
-    lampEvery: 12,
+    lampsAt: [-12, -24, -48, -60, -72, -84], // the departure board has the place of the third
     lamp: 15 * dim,
     strip: dim,
     foot: 2.6 * dim,
@@ -144,13 +144,15 @@ function dress(b, L, o, F, dim) {
     const q = P[i % P.length];
     F.posters.push(posterFrame(b, { at: [s * (10 - (s > 0 ? 0.3 : 0.02)), y, z], ry: -s * HALF, text: q.text, art: q.art, w: 1.05, h: 1.5 }));
   };
-  Object.values(ROW).forEach(([side, z, w = 7.7], i) => {
-    // the end walls of the shops that stand by themselves
-    if (side !== 'e' || !P.length) return;
-    for (const s of [-1, 1]) {
+  // the end walls of the shops that stand by themselves, and the two ends of the row under the gallery
+  const ENDS = { boots: [1], umbrellas: [-1] };
+  Object.entries(ROW).forEach(([kind, [side, z, w = 7.7]], i) => {
+    if (!P.length || o.shops?.[kind] === false) return;
+    for (const s of side === 'e' ? [-1, 1] : ENDS[kind] || []) {
       const q = P[(i + (s > 0 ? 2 : 0)) % P.length];
       F.posters.push(posterFrame(b, {
-        at: [8.75, 1.3, z + s * (w / 2 + 0.004)], ry: s > 0 ? 0 : Math.PI, text: q.text, art: q.art, w: 1.05, h: 1.5, lamp: false,
+        at: [side === 'e' ? 8.75 : -8.75, 1.3, z + s * (w / 2 + 0.004)], ry: s > 0 ? 0 : Math.PI,
+        text: q.text, art: q.art, w: 1.05, h: 1.5, lamp: false,
       }));
     }
   });

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { gunMaterial, RigBuilder } from '../../gfx/guns/rig.js';
 import { clamp, damp } from '../../core/util.js';
 import * as M from './models.js';
+import { Moon } from './outside.js';
 import { Tea } from './room.js';
 
 const AMBER = [0x7a4a1c, 11];
@@ -55,6 +56,7 @@ export class Desk {
     if (o.tea) this.tea = new Tea(this);
     this.apply();
     this._light();
+    this._warm();
   }
   /** A point in the desk's own axes, in the world. */
   point(x, y, z, out = V()) {
@@ -190,12 +192,29 @@ export class Desk {
     this.apply();
     return this;
   }
+  /** Two frames of a proving nobody can see, while the loading card is up: whatever the endings need is compiled by then. */
+  _warm() {
+    const bd = this.L.backdrop;
+    if (!bd?.strike || !bd.tacet) return;
+    this.moon = new Moon(this.G, this.L);
+    this.fresh = 3;
+    bd.strike(0.1, 0.02);
+    bd.listen?.(0.01);
+  }
+  _cool() {
+    const bd = this.L.backdrop;
+    bd.strike(0);
+    bd.listen?.(0);
+    bd.setHammer?.(0);
+    this.moon.set({});
+  }
   _light() {
     const p = this.center;
     this.L.light(this.u, p.x, p.y + 0.15, p.z);
   }
   update(dt) {
     this.t += dt;
+    if (this.fresh && !--this.fresh) this._cool();
     this.relight -= dt;
     if (this.relight <= 0) {
       this.relight = 0.1;
@@ -255,6 +274,7 @@ export class Desk {
     this.last?.hands?.dispose();
     this.last = null;
     this.tea?.dispose();
+    this.moon?.dispose();
     for (const g of [...this.own, this.glassGeo, this.lampGeo]) g.dispose();
     for (const m of [this.mat, this.ink, this.glassMat]) m.dispose();
     M.release();

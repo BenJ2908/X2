@@ -66,19 +66,17 @@ export function faceField(g) {
   const { skull, eye, brow, nose, mouth, chin, cheek, neck, age } = g;
   const L = g.long;
   // cross-sections of the face block by height: half width, front, back, squareness
-  const sec = curve(
-    [
-      [-13.4 - L, 2.4 * g.jaw, 7.2, 4.4, 2],
-      [-12.2 - L, 3.4 * g.jaw, 7.8, 3.2, 2.2],
-      [-10.4 - L, 4.9 * g.jaw, 8.1, 1.6, g.square],
-      [-7.9 - L * 0.5, 6.0 * g.jaw, 8.3, -0.4, g.square],
-      [-5.2, 6.65 * g.width, 8.2, -1.6, 2.3],
-      [-2.4, 7.1 * g.width, 8.2, -2.0, 2.2],
-      [0.2, 7.15 * g.width, 8.25, -2.0, 2.15],
-      [2.6, 7.2, 8.6, -2, 2.15],
-      [6, 7.0, 8.0, -2, 2.1],
-    ],
-  );
+  const sec = curve([
+    [-13.4 - L, 2.4 * g.jaw, 7.2, 4.4, 2],
+    [-12.2 - L, 3.4 * g.jaw, 7.8, 3.2, 2.2],
+    [-10.4 - L, 4.9 * g.jaw, 8.1, 1.6, g.square],
+    [-7.9 - L * 0.5, 6.0 * g.jaw, 8.3, -0.4, g.square],
+    [-5.2, 6.65 * g.width, 8.2, -1.6, 2.3],
+    [-2.4, 7.1 * g.width, 8.2, -2.0, 2.2],
+    [0.2, 7.15 * g.width, 8.25, -2.0, 2.15],
+    [2.6, 7.2, 8.6, -2, 2.15],
+    [6, 7.0, 8.0, -2, 2.1],
+  ]);
   const y0 = -13.2 - L;
   const y1 = 5.4;
   const N = 200;
@@ -146,7 +144,11 @@ export function faceField(g) {
     let d = carved(x, y, z);
     // brow ridge
     if (y > -4 && z > 2) {
-      d = smin(d, stick(ax, y, z, 0.5, brow.y - 0.3, zb - 0.75 + brow.out, brow.x, brow.y - brow.drop, zb - 2.3 + brow.out * 0.6, brow.r, brow.r * 0.8), 0.9);
+      d = smin(
+        d,
+        stick(ax, y, z, 0.5, brow.y - 0.3, zb - 0.75 + brow.out, brow.x, brow.y - brow.drop, zb - 2.3 + brow.out * 0.6, brow.r, brow.r * 0.8),
+        0.9,
+      );
       // sockets
       d = smax(d, -egg(ax, y, z, eye.x + 0.1, eye.y - 0.05, eye.z + 2.4, 2.65, 1.85, 2.3), 0.75);
     }
@@ -154,7 +156,8 @@ export function faceField(g) {
     if (z > 5 && y < 4 && ax < 5) {
       const ny = nose.root;
       let q = stick(ax, y, z, 0, ny, zb - 0.95, 0, nose.tip + 0.35, zt - nose.ball, nose.bridge, nose.ball * 0.86);
-      if (nose.hump) q = smin(q, egg(ax, y, z, 0, lerp(ny, nose.tip, 0.42), lerp(zb - 0.9, zt - nose.ball, 0.42) + 0.3, 0.62, 1.5, 0.62 + nose.hump), 0.7);
+      if (nose.hump)
+        q = smin(q, egg(ax, y, z, 0, lerp(ny, nose.tip, 0.42), lerp(zb - 0.9, zt - nose.ball, 0.42) + 0.3, 0.62, 1.5, 0.62 + nose.hump), 0.7);
       q = smin(q, stick(ax, y, z, 0, nose.tip + 1.0, zt - 2.6, 0, nose.tip - 0.2, zt - 1.9, nose.w * 0.55, nose.w * 0.72), 0.9);
       q = smin(q, ball(ax, y, z, 0, nose.tip + 0.15 + nose.up, zt - nose.ball, nose.ball), 0.55);
       q = smin(q, egg(ax, y, z, nose.w * 0.86, nose.tip - 0.05, zt - 2.35, 0.78, 0.82, 1.15), 0.4);
@@ -304,7 +307,13 @@ function skinOver(K, F, style) {
   const { g, field } = F;
   const corner = Math.atan2(g.mouth.w, F.front(g.mouth.w, F.my)) / RAD;
   const half = (K.fine ? COLS : COLS_LOW).map((a) => (a === -1 ? corner : a));
-  const cols = [...half.slice(1).reverse().map((a) => -a), ...half];
+  const cols = [
+    ...half
+      .slice(1)
+      .reverse()
+      .map((a) => -a),
+    ...half,
+  ];
   const list = rows(F).filter((r) => K.fine || r.lo);
   const P = list.map((r) =>
     cols.map((deg) => {
@@ -331,7 +340,9 @@ function skinOver(K, F, style) {
       const stub = (style.stubble || 0) * ease(-4.6, -7.2, y + (ax > 4 ? -0.8 : 0)) * ease(-13.5, -11.5, y) * ease(-1, 2, z);
       if (stub > 0.02) K.mix('@stubble', stub);
       else {
-        const rosy = Math.max(hump(ax, 4.6, 2.8) * hump(y, -3.4, 2.8) * ease(2, 6, z), hump(ax, 0, 2.2) * hump(y, n.tip, 1.8) * ease(8, 10.5, z)) * (style.blush ?? 0.5);
+        const rosy =
+          Math.max(hump(ax, 4.6, 2.8) * hump(y, -3.4, 2.8) * ease(2, 6, z), hump(ax, 0, 2.2) * hump(y, n.tip, 1.8) * ease(8, 10.5, z)) *
+          (style.blush ?? 0.5);
         const tired = hump(ax, g.eye.x, 2.2) * hump(y, g.eye.y - 1.7, 1.5) * (0.25 + (style.tired || 0));
         if (rosy > tired) K.mix('@blush', rosy);
         else if (tired > 0.02) K.mix('@shadow', tired);
@@ -376,7 +387,9 @@ function lips(K, F, style) {
         return [x, y, q + off * (0.35 + 0.65 * t) - (shy || 0)];
       }),
     );
-    K.hangOn(bone, () => K.grid('skin', P, { tint, flip: true, gloss: style.lipGloss ?? 0.75, paint: (r) => (r === rows_.length - 1 && bone === I.head ? 0.75 : 1) }));
+    K.hangOn(bone, () =>
+      K.grid('skin', P, { tint, flip: true, gloss: style.lipGloss ?? 0.75, paint: (r) => (r === rows_.length - 1 && bone === I.head ? 0.75 : 1) }),
+    );
   };
   const bow = (u) => 1 - 0.16 * hump(Math.abs(u), 0, 0.22) + 0.08 * hump(Math.abs(u), 0.26, 0.2);
   strip(
@@ -434,9 +447,7 @@ function mouthInside(K, F, ctx, style) {
       },
     });
   });
-  K.hangOn(I.jaw, () =>
-    K.sphere('skin', { at: [0, my - 1.75, F.m0 - 3.1], r: 1.35, sy: 0.55, rings: 3, seg: 6, tint: '@tongue', from: 0 }),
-  );
+  K.hangOn(I.jaw, () => K.sphere('skin', { at: [0, my - 1.75, F.m0 - 3.1], r: 1.35, sy: 0.55, rings: 3, seg: 6, tint: '@tongue', from: 0 }));
 }
 
 /** Eyeball with painted iris, and two lids that follow its curve. Built for the left, mirrored for the right. */
@@ -472,7 +483,6 @@ function eye(K, F, style, side) {
   if (K.fine || style.glint !== false) {
     const g = 0.42;
     const a0 = side > 0 ? -0.75 : 0.75;
-    const c = pt(g, a0, R + 0.035);
     K.hangOn(I.head, () => {
       const m = 6;
       const ring = Array.from({ length: m + 1 }, (_, i) => {
@@ -480,7 +490,6 @@ function eye(K, F, style, side) {
         return pt(g + Math.cos(a) * 0.085, a0 + (Math.sin(a) * 0.085) / Math.sin(g), R + 0.03);
       });
       K.cap('glowing', ring, [0, 0, 1], { tint: '@glint', power: 0.9, end: 1 });
-      void c;
     });
   }
   // lids are bands of a slightly larger ball, hinged on the line through both eyes
@@ -525,9 +534,17 @@ function brow(K, F, o) {
   const keys = [0, 0.3, 0.68, 1].map((t) => {
     const x = lerp(x0, x1, t);
     const yy = y + (o.rise ?? 0.35) * Math.sin(t * 2.3) - (o.drop ?? 0.5) * t * t;
-    return { at: [x, yy, F.front(x, yy) - 0.12], w: h * [0.72, 1.05, 0.85, 0.22][Math.round(t * 3)], f: (o.thick ?? 0.42) * [0.8, 1, 0.8, 0.4][Math.round(t * 3)], n: 2.4, sub: K.fine ? 2 : 1 };
+    return {
+      at: [x, yy, F.front(x, yy) - 0.12],
+      w: h * [0.72, 1.05, 0.85, 0.22][Math.round(t * 3)],
+      f: (o.thick ?? 0.42) * [0.8, 1, 0.8, 0.4][Math.round(t * 3)],
+      n: 2.4,
+      sub: K.fine ? 2 : 1,
+    };
   });
-  K.hangOn(I.browL, () => K.loft(o.mat || 'skin', keys, { cols: K.n(6, 4), arc: [-Math.PI / 2, Math.PI / 2], tint: o.tint || '@brow', caps: [true, true] }));
+  K.hangOn(I.browL, () =>
+    K.loft(o.mat || 'skin', keys, { cols: K.n(6, 4), arc: [-Math.PI / 2, Math.PI / 2], tint: o.tint || '@brow', caps: [true, true] }),
+  );
 }
 
 /** An ear: a dished disc with a rolled rim and a lobe, set on the slope of the head and flaring out behind. */

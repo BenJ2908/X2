@@ -5,11 +5,14 @@ import { ModelBuilder } from '../../gfx/builder.js';
 import * as D from '../../gfx/decks/works.js';
 import { GUNS } from '../../gfx/guns.js';
 import { placeString, placeStrobe } from '../../modes/tuning.js';
+import { spawnPickup } from '../../actors/pickups.js';
 import { Breach } from '../../world/breach.js';
 import { placeCard } from '../../world/card.js';
 import { Mover } from '../../world/mover.js';
 import { clamp } from '../../core/util.js';
 import { BELL, CAN, KETTLE, LOCKERS, RACK } from './arrival.js';
+import { people } from './people.js';
+import { Ride } from './ride.js';
 import { CRIB, F, H, HIGH, PUNCH, TRAM_AT, YOKE, stringAt } from './map.js';
 
 const E = -Math.PI / 2;
@@ -33,6 +36,8 @@ export function hang(S, L) {
   W.breach = new Breach(S, L, 'north');
   W.gun = carbine(L);
   W.tram = { doors: new D.TramDoors(L, { at: TRAM_AT, id: 'tram' }), straps: new D.TramStraps(L, { at: TRAM_AT }), can: oilCan(L) };
+  W.ride = new Ride(L, W);
+  people(S, L, W);
   W.card = placeCard(S, L, [3.14, 0.8, -1.05], { ry: 0.5, onFound: () => W.onCard?.() });
   return W;
 }
@@ -145,7 +150,7 @@ class Kettle {
       this.t = 0.16;
       fx?.smoke?.(this.spout, { n: 1, size: 0.07 + this.k * 0.12, life: 1.1, rise: 0.5 + this.k * 0.8, color: 0xe8eef0, alpha: 0.16 + this.k * 0.3 });
     }
-    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('kettle', this.spout, { vol: 0.1, range: 16 });
+    if (this.k > 0.72 && !this.loop) this.loop = audio?.loop?.('w1:kettle', 'kettle', this.spout, { vol: 0.1, range: 16 });
     this.loop?.set?.({ vol: clamp((this.k - 0.7) * 2.4) * 0.55, rate: 0.9 + this.k * 0.08 });
     if (this.k < 0.62 && this.loop) this.quiet();
   }
@@ -213,5 +218,5 @@ const STOCK = [
   ['carbine', 9.6, 0, -21.6], ['clapper', 0.2, 0, 1.5], ['tea', 7, 5, -20.2],
 ]; // prettier-ignore
 export function stock(G) {
-  for (const [kind, x, y, z] of STOCK) G.spawnPickup?.(kind, { x, y, z }, { still: true });
+  for (const [kind, x, y, z] of STOCK) spawnPickup(G, { x, y, z }, kind);
 }

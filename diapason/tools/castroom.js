@@ -89,4 +89,39 @@ export default {
   lab(G, L) {
     bench(G, L);
   },
+  /** To walk about in: the whole company along the walls, and then some of them in earnest. */
+  setup(S, L) {
+    const names = Object.keys(LOOKS);
+    names.forEach((n, i) => put(S.G, L, n, (i - (names.length - 1) / 2) * 0.95, -5.8, Math.PI, { pose: i % 3 === 1 ? 'talk' : null }));
+  },
+  beats: [
+    {
+      id: 'company',
+      at: 'start',
+      async run(S) {
+        S.objective('Say hello to everybody');
+        await S.wait(12);
+        S.done();
+      },
+    },
+    {
+      id: 'brawl',
+      at: 'start',
+      async run(S) {
+        S.issue('key');
+        S.issue('carbine');
+        S.spawn(
+          'one',
+          ['verger', 'officer', 'timpanist'].map((k, i) => [k, { x: -6 + i * 6, y: 0, z: -3.5, yaw: Math.PI }]),
+        );
+        await S.clear('one', { text: 'The Vergers' });
+        S.spawn(
+          'two',
+          ['hush', 'stopper', 'muffler'].map((k, i) => [k, { x: -6 + i * 6, y: 0, z: -3.5, yaw: Math.PI }]),
+        );
+        await S.clear('two', { text: 'The Quiet' });
+        S.end({ next: 'title' });
+      },
+    },
+  ],
 };

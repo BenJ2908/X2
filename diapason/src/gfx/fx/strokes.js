@@ -10,6 +10,7 @@ const VERT = /* glsl */ `
 attribute vec2 corner;
 attribute vec4 iA, iB, iC, iD, iE;
 varying vec4 vAt;
+varying vec3 vFade;
 flat varying vec4 vHow, vC1, vC2, vMore;
 ${COMMON}
 void main() {
@@ -43,16 +44,18 @@ void main() {
   vAt = vec4( corner.x < 0.0 ? s0 : s1, corner.y, corner.x < 0.0 ? -w : seen + w, w );
   vHow = vec4( iC.y, iC.z, t, t / life );
   vMore = vec4( whole, iC.w, iE.w, seen );
-  float near = smoothstep( 0.1, 0.55, d );
-  float fog = 1.0 - fogAt( d );
-  vC1 = vec4( iD.rgb * fog, iD.w );
-  vC2 = vec4( iE.rgb * fog, thin * mix( near, 1.0, step( 8.0, iC.y ) * step( iC.y, 9.5 ) ) );
+  float near = smoothstep( 0.25, 1.1, d );
+  // these differ from end to end, so they must not be flat: a stroke going past your ear would show a seam
+  vFade = vec3( thin, mix( near, 1.0, step( 8.0, iC.y ) * step( iC.y, 9.5 ) ), 1.0 - fogAt( d ) );
+  vC1 = iD;
+  vC2 = vec4( iE.rgb, 1.0 );
   gl_Position = projectionMatrix * vec4( p, 1.0 );
 }`;
 
 const FRAG = /* glsl */ `
 uniform sampler2D uNoise;
 varying vec4 vAt;
+varying vec3 vFade;
 flat varying vec4 vHow, vC1, vC2, vMore;
 #define PI 3.14159265
 #define TAU 6.2831853
@@ -218,7 +221,8 @@ void main() {
     a = hair * ends * 0.7;
   }
   a = clamp( a, 0.0, 1.0 ) * vC1.a;
-  float show = vC2.a;
+  float show = vFade.x * vFade.y;
+  c *= vFade.z;
   if ( a * show < 0.002 && max( c.r, max( c.g, c.b ) ) * show < 0.002 ) discard;
   gl_FragColor = vec4( max( c, vec3( 0.0 ) ) * show, a * show );
 }`;

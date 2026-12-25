@@ -1,5 +1,6 @@
 // One piece of music being played: where it has got to, what it has still to write, and its own small mixing desk.
 // Times called `t` are music time (seconds on the Music clock). M.when(t) turns them into the sound card's time.
+import { STOPS } from './tones.js';
 
 /** Heat each layer of a fight waits for before it joins in. */
 export const LAYERS = [0, 0.34, 0.68];
@@ -219,9 +220,18 @@ export class Deck {
       this.i++;
       const seat = this.seats[e.k];
       if (!this._in(seat, e, this.pass)) continue;
-      if (t < M.t - 0.12) continue; // the page was asleep: do not pour out what was missed
-      this.sound(e, t, e.d);
+      if (t < M.t - 0.12) this._missed(e, t);
+      else this.sound(e, t, e.d);
     }
+  }
+  /**
+   * The page was asleep when this note was due (building a level can take seconds). Do not pour out everything that was
+   * missed, but a pipe that ought to be speaking by now joins in softly. Without this there is silence until the next chord.
+   */
+  _missed(e, t) {
+    const { M } = this;
+    const left = Math.min(t + e.d, this.until) - M.t;
+    if (left > 0.4 && [].concat(this.seats[e.k].tr.i).every((stop) => STOPS[stop].loop)) this.sound(e, M.t + 0.02, left, 0.15);
   }
   sound(e, t, d, a) {
     const { M } = this;

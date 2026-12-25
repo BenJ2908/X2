@@ -27,6 +27,11 @@ export class Sound {
     this.busy.set(name, now);
     this.A?.play?.(name, o);
   }
+  /** Something large goes by, or we go by it. pan -1 left, 1 right, 0 all round. */
+  pass(pan, vol) {
+    const s = clamp(this.F.boat.speed / 262);
+    this.A?.play?.('near_miss', { vol: vol * (0.35 + 0.65 * s), pan, rate: 0.55 + 0.4 * s + Math.random() * 0.08 });
+  }
   at(name, pos, o = {}) {
     this.A?.at?.(name, pos, { range: 2400, ref: 70, walls: 0, ...o });
   }

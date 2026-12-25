@@ -5,6 +5,7 @@ import { Marks } from './marks.js';
 import { FLEETS, casting, copyOf } from './models.js';
 import { Mount } from './mount.js';
 import { Sky } from './sky.js';
+import { Streets } from './streets.js';
 import { STREETS } from './waves.js';
 
 export class Battery {
@@ -18,12 +19,18 @@ export class Battery {
       this.sky.fleet(name, copyOf(casting(`sky ${name}`, make)), max, opt);
     }
     this.marks = new Marks(L.G, L);
-    for (const s of Object.values(STREETS)) this.sky.bd.setDistrict?.(s.i, 1);
+    this.streets = new Streets(this.sky);
+    for (const s of Object.values(STREETS)) this.light(s.i, 1);
     // one of everything in the first picture, which is drawn behind the loading card
     this.sky.warm(true);
     this.cold = 3;
     if (o.rest) this.addRest();
     L.add(this);
+  }
+  /** District i has k (0 to 1) of its lamps: the terrace the gunner can see, and that stretch of the tine behind it. */
+  light(i, k) {
+    this.streets.light(i, k);
+    this.sky.bd.setDistrict?.(i, k);
   }
   addRest() {
     if (this.rest) return this.rest;
@@ -55,6 +62,7 @@ export class Battery {
     this.mount.dispose();
     this.marks.dispose();
     this.rest?.dispose();
+    this.streets.dispose();
     this.sky.dispose();
   }
 }

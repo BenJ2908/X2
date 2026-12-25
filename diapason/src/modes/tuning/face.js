@@ -206,7 +206,10 @@ export const SLOTS = [48, 36, 24, 16];
 
 const VERT = /* glsl */ `
 varying vec2 vP; varying vec3 vV;
-void main() { vP = position.xy / ${R.disc.toFixed(4)}; vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+void main() {
+  vP = position.xy / ${R.disc.toFixed(4)}; vec4 mv = modelViewMatrix * vec4( position, 1.0 );
+  vV = -mv.xyz; gl_Position = projectionMatrix * mv;
+}`;
 // A square wave seen through a moving shutter: the box filter of the pattern, worked out exactly. The same sum smooths the
 // edges when a slot is only a few pixels wide.
 const FRAG = /* glsl */ `

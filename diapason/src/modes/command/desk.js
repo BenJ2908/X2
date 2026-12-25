@@ -29,7 +29,7 @@ const col = new THREE.Color();
 function board(b) {
   b.box('walnut', { at: [0, -0.32, -0.02], size: [WIDE, 0.64, 0.036], bevel: 0.012, tint: 0xb98a62 });
   for (const [x, y, w, h] of [[0, 0.312, WIDE + 0.008, 0.014], [0, -0.326, WIDE + 0.008, 0.014], [-WIDE / 2, -0.32, 0.014, 0.64], [WIDE / 2, -0.32, 0.014, 0.64]]) // prettier-ignore
-    b.box('brass', { at: [x, y, -0.018], size: [w, h, 0.044], bevel: 0.004, gloss: 0.8 });
+    b.box('brass', { at: [x, y, -0.018], size: [w, h, 0.044], bevel: 0.004, gloss: 2, tint: 0xa8854c });
   for (const sx of [-1, 1]) for (const sy of [-0.302, 0.292]) b.sphere('brass', { at: [sx * 0.302, sy - 0.006, -0.002], r: 0.006, seg: 8, rings: 4, sz: 0.5 });
   for (let k = 0; k < 4; k++) {
     const x = cx(k);
@@ -140,7 +140,7 @@ export class Desk {
   /** Returns how many notches went by, for the noise. */
   update(dt, wind) {
     this.t += dt;
-    this.up = damp(this.up, this.rise, 5.5, dt);
+    this.up = damp(this.up, this.rise, this.rise ? 5.5 : 8, dt);
     this.root.visible = this.up > 0.004;
     this.root.position.copy(this.home.p).addScaledVector(this.home.down, 1 - this.up);
     this.root.updateMatrixWorld();
@@ -222,8 +222,8 @@ export { USES };
 export function frame(W, H) {
   const a = W / H;
   const upright = a < 1.08;
-  const P0 = upright ? [0, 2.36, 1.5] : [0, 1.36, 1.86];
-  const T0 = upright ? [0, 0, 0.62] : [-0.37, 0, 0.13];
+  const P0 = upright ? [0, 2.4, 1.46] : [0, 1.36, 1.86];
+  const T0 = upright ? [0, 0, 0.67] : [-0.37, 0, 0.13];
   // hold the width of the view, so that narrower windows step back and never cut the chart
   const base = upright ? 0.418 : Math.tan((26 * Math.PI) / 180) * 1.72;
   const tan = upright ? base / a : a < 1.72 ? base / a : Math.tan((26 * Math.PI) / 180);
@@ -235,7 +235,7 @@ export function frame(W, H) {
   const k = H / 2 / tan; // pixels to a metre, one metre off
   const w = upright ? Math.min(W * 0.9, H * 0.36) : Math.min(W * 0.272, H * 0.54);
   const mx = upright ? W / 2 : w / 2 + Math.max(18, W * 0.026);
-  const my = upright ? H - w / 2 - H * 0.125 : H - w / 2 - Math.max(14, H * 0.045);
+  const my = upright ? H - w / 2 - H * 0.018 : H - w / 2 - Math.max(14, H * 0.045);
   const d = upright ? 1.7 : 1.2;
   const dir = f.clone().addScaledVector(r, (mx - W / 2) / k).addScaledVector(u, (H / 2 - my) / k);
   const p = pos.clone().addScaledVector(dir, d);

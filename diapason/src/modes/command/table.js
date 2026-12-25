@@ -30,7 +30,7 @@ const PACK = {
 };
 const ROOM = { moths: 28, bombers: 24, tender: 6, big: 1 };
 /** People round the table with a rake: bearing they stand at. */
-const HANDS = [0.86, -0.86, 1.72, -1.72];
+const HANDS = [0.86, -0.86, 1.72, -2.2];
 
 const m4 = new THREE.Matrix4();
 const q4 = new THREE.Quaternion();
@@ -655,7 +655,8 @@ export class Table {
       f.want = f.hold > 0 || q?.tender || this.hover === q || this.hint === q ? 1 : 0;
       if (!this.b || this.quiet) f.want = 0;
       f.up = damp(f.up, f.want, 9, dt);
-      const at = q ? q.at : d;
+      // it leans in over the gap between the tines, where there is nothing to cover up
+      const at = this.b ? this.b.out(d.x - d.side * 0.03, d.y, _at) : _at;
       const up = f.up * (f.tone ? 0.075 : 0.115);
       if (f.up < 0.03) {
         this.flags.hide(i);
@@ -663,9 +664,9 @@ export class Table {
         return;
       }
       any++;
-      const x = at.x + d.side * 0.045;
+      const x = at.x;
       this.poles.setMatrixAt(i, m4.makeScale(1, up + 0.02, 1).setPosition(x, 0, -at.y));
-      _c.set(x, up + 0.03, -at.y).addScaledVector(_a, d.side * w * f.up);
+      _c.set(x, up + 0.03, -at.y).addScaledVector(_a, -d.side * w * f.up);
       _d.copy(_a).multiplyScalar(w * f.up);
       _e.copy(_b).multiplyScalar(w * 0.247 * f.up);
       const flap = 0.86 + 0.08 * Math.sin(this.t * 3 + i);
@@ -691,6 +692,7 @@ export class Table {
 const NONE = [];
 const _n = { moths: 0, bombers: 0, tender: 0, big: 0 };
 const _xy = [0, 0];
+const _at = { x: 0, y: 0 };
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 const _c = new THREE.Vector3();

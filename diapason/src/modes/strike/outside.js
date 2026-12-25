@@ -53,6 +53,7 @@ export class Moon {
     this.mesh.renderOrder = -79; // straight after the moon itself
     bd.scene.add(this.mesh);
   }
+  /** With nothing in it, there is nothing to see. */
   set({ lens = 1, ext = this.was.ext, lit = 0, out = 0, white = 0, win = 0 }) {
     const { u, t, was } = this;
     t.uR.value = was.R * lens;
@@ -62,6 +63,7 @@ export class Moon {
     u.uOut.value = out;
     u.uWhite.value = white;
     u.uWin.value = win;
+    this.mesh.visible = lit > 0 || white > 0 || win > 0;
   }
   update(dt) {
     this.u.uTime.value = (this.u.uTime.value + dt) % 600;

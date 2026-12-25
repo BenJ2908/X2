@@ -1,7 +1,7 @@
 // THE CHOIR, where the Note is made: ranks of cream and brass horns on walnut tiers, like a congregation that has turned round to see who came in.
 import * as THREE from 'three';
 import { STYLES, face, rail, sign, floorSign } from '../../kit.js';
-import { isModel, mat, pairs, post, rect, section, slab, spaced, strut, tone, trios } from './common.js';
+import { isModel, mat, pairs, post, ramp, rect, section, slab, spaced, strut, tone, trios } from './common.js';
 import { place } from './ironwork.js';
 
 const hash = (n) => ((Math.sin(n * 127.1) * 43758.5453) % 1 + 1) % 1;
@@ -12,7 +12,7 @@ const MOUTH = 0x9a3325; // inside a horn, one third of the way down
 const DARK = 0x2a0d0a; // and at the bottom
 
 // ---- the style ------------------------------------------------------------------------------------------------------------------
-/** A long nave. Room options read by this style: bay (11: distance between the cream ribs), aisle (5.8: width of the pale floor in the middle), runner (2.2: width of the carpet; 0 none), dado (3.2: height of the walnut), tint (paint above it), rise (0.16 of the width: height of the vault) */
+/** A long nave. Room options read by this style: bay (11: distance between the cream ribs), aisle (5.8: width of the pale floor in the middle), runner (2.2: width of the carpet; 0 none), dado (3.2: height of the walnut), tint (paint above it), lamp (26: hidden lamps that wash the walls; 0 none), rise (0.16 of the width: height of the vault) */
 STYLES.choir = {
   surf: 'stone',
   floor(b, r) {
@@ -84,7 +84,31 @@ STYLES.choir = {
       }
     });
   },
-  lamps() {},
+  /** Hidden lamps on top of the walnut, washing the fins and the vault from below. */
+  lamps(b, r) {
+    const long = r.d >= r.w;
+    const D = Math.min(r.dado ?? 3.2, r.h);
+    if (D >= r.h || r.lamp === 0) return;
+    const [a0, a1] = long ? r.z : r.x;
+    const n = Math.max(1, Math.round((a1 - a0) / (r.bay || 11)));
+    const power = r.lamp ?? 26;
+    const wash = (x, z, dx, dz, p) => b.light({ type: 'spot', at: [x + dx * 0.75, r.y + D + 0.3, z + dz * 0.75], dir: [-dx * 0.16, 1, -dz * 0.16], angle: 1.0, soft: 0.8, color: 0xffc48c, power: p, range: r.h * 1.1, size: 0.7 }); // prettier-ignore
+    for (let i = 0; i < n; i++) {
+      const u = a0 + ((a1 - a0) * (i + 0.5)) / n;
+      for (const s of [0, 1]) {
+        const d = s ? -1 : 1;
+        if (long) wash(r.x[s], u, d, 0, power);
+        else wash(u, r.z[s], 0, d, power);
+      }
+    }
+    // the two ends
+    const c = long ? (r.x[0] + r.x[1]) / 2 : (r.z[0] + r.z[1]) / 2;
+    for (const s of [0, 1]) for (const e of [-0.28, 0.28]) {
+      const w = c + e * (long ? r.w : r.d);
+      if (long) wash(w, r.z[s], 0, s ? -1 : 1, power * 0.8);
+      else wash(r.x[s], w, s ? -1 : 1, 0, power * 0.8);
+    } // prettier-ignore
+  },
 };
 
 // ---- one horn ---------------------------------------------------------------------------------------------------------------------
@@ -92,7 +116,7 @@ const FLARE = (t) => 0.13 + 0.87 * t ** 2.7;
 /** How finely a horn of mouth radius r is cut: segments round, then where along its length the rings are, outside and inside. */
 function cut(b, r, full) {
   const k = b.detail ? 1 : 0.75;
-  const [seg, out, ins] = r < 0.07 ? [6, [0.3, 1], [1, 0.55, 0]] : r < 0.2 ? [8, [0, 0.72, 1], [1, 0.62, 0]] : r < 0.5 ? [13, [0, 0.55, 0.85, 1], [1, 0.86, 0.6, 0]] : r < 1.2 ? [19, [0, 0.45, 0.7, 0.87, 1], [1, 0.9, 0.74, 0.5, 0]] : [28, [0, 0.35, 0.6, 0.76, 0.89, 1], [1, 0.92, 0.8, 0.64, 0.42, 0]]; // prettier-ignore
+  const [seg, out, ins] = r < 0.07 ? [7, [0.3, 1], [1, 0.55, 0]] : r < 0.2 ? [r < 0.12 ? 8 : 11, [0, 0.72, 1], [1, 0.62, 0]] : r < 0.5 ? [13, [0, 0.55, 0.85, 1], [1, 0.86, 0.6, 0]] : r < 1.2 ? [19, [0, 0.45, 0.7, 0.87, 1], [1, 0.9, 0.74, 0.5, 0]] : [28, [0, 0.35, 0.6, 0.76, 0.89, 1], [1, 0.92, 0.8, 0.64, 0.42, 0]]; // prettier-ignore
   return { seg: Math.max(6, Math.round(seg * k)), out, ins, arc: full || r > 1.2 ? undefined : [Math.PI / 2, Math.PI * 1.5] };
 }
 /** Both. One resonator, its mouth at the origin facing +z. o: r (0.5: radius of the mouth), len (1.35 r), kind ('cream' | 'brass'), full (true: the underside is there too), neck (true: a pipe that bends down behind it; how far, in metres) */
@@ -237,9 +261,9 @@ export function greatHorn(b, o = {}) {
       for (let i = 0; i < 7; i++) {
         const k = 0.62 * 0.72 ** i;
         const [q, z] = at(k, 0);
-        b.glow('torus', { at: [0, 0, z], rot, R: q * 0.96, r: 0.02 + 0.012 * k, tint: i ? 0xff9a4a : 0xffc88a, power: 7 - i * 0.6, seg: 28, tubeSeg: 5 });
+        b.glow('torus', { at: [0, 0, z], rot, R: q * 0.96, r: 0.02 + 0.012 * k, tint: i ? 0xff9a4a : 0xffc88a, power: 5 - i * 0.4, seg: 28, tubeSeg: 5 });
       }
-      b.light({ at: [0, 0, -D * 0.34], color: 0xff9a52, power: (o.power ?? 60) * 0.45, range: 7, size: 0.5, noShadow: true });
+      b.light({ at: [0, 0, -D * 0.34], color: 0xff9a52, power: (o.power ?? 60) * 0.2, range: 7, size: 0.5, noShadow: true });
       b.light({ type: 'spot', at: [0, 0, -0.3], dir: [0, -0.16, 1], angle: 1.1, soft: 0.6, color: 0xffb070, power: o.power ?? 60, range: 26, size: 1.2 });
       b.tube('enamel', { path: trios([0, 0, -D + 0.05, 0, 0, -D - 1.4, 0, 6, -D - 1.4]), r: r * 0.15, radial: 16, bend: 1.1, seg: 1.5, tint: CREAM });
       b.lathe('brass', { at: [0, 0, -D - 0.1], rot, seg: 20, crease: 0.6, profile: pairs([r * 0.152, -0.3, r * 0.2, -0.24, r * 0.2, 0.14, r * 0.152, 0.2]) });
@@ -249,8 +273,9 @@ export function greatHorn(b, o = {}) {
       const q = r + 1.5 - i * 0.42;
       b.lathe('walnut', { at: [0, i * 0.2, -0.6], arc: [-Math.PI / 2, Math.PI / 2], seg: 24, crease: 0.4, tint: 0xe8c8a4, profile: pairs([q, 0, q, 0.17, q - 0.02, 0.2, 0, 0.2]) });
       b.at({ z: -0.6 }, () => nosing(b, q, i * 0.2 + 0.184, [-Math.PI / 2, Math.PI / 2], 24));
-      for (const [x, w] of [[0, 2 * q * 0.72], [0, 2 * q * 0.94]]) b.wall({ at: [x, i * 0.2, -0.6 + (w > q * 1.6 ? q * 0.18 : q * 0.36)], size: [w, 0.2, w > q * 1.6 ? q * 0.36 : q * 0.72], surf: 'wood' }); // prettier-ignore
     }
+    b._solidCyl(0, 0, -0.6, r + 0.66, 0.6, { surf: 'wood' });
+    for (const e of [-0.9, -0.45, 0, 0.45, 0.9]) ramp(b, [Math.sin(e) * (r + 1.95), 0, Math.cos(e) * (r + 1.95) - 0.6], [Math.sin(e) * (r + 0.6), 0.6, Math.cos(e) * (r + 0.6) - 0.6], 1.9, { surf: 'wood' });
     for (const s of [-1, 1]) {
       const [q, z] = at(0.72, 0.06);
       strut(b, 'iron', [s * 0.5, 0.6, z - 0.2], [s * q * 0.66, y - q * 0.75, z], { w: 0.2, t: 0.12, tint: 'ink' });
@@ -283,14 +308,15 @@ export function choirPier(b, o = {}) {
   const id = 1.7;
   const top = 3.1;
   const wood = { tint: 0xe8c8a4 };
+  const iu = iw / 2 - 0.012; // the leather stands clear of the wood
   b.at(place(o), () => {
     for (const s of [-1, 1]) {
       b.box('walnut', { at: [s * (iw / 2 + 0.125), 0, -id / 2 - 0.05], size: [0.25, top - 0.2, id + 0.1], bevel: 0.03, ...wood });
       b.box('brass', { at: [s * (iw / 2 + 0.125), 0.95, 0.004], size: [0.16, 0.5, 0.012], bevel: 0.005 });
-      b.quad('tufted', { tint: 0x8a2a20, seg: 0.6, p: s < 0 ? trios([-iw / 2, 0.1, 0, -iw / 2, 0.1, -id, -iw / 2, ih, -id, -iw / 2, ih, 0]) : trios([iw / 2, 0.1, -id, iw / 2, 0.1, 0, iw / 2, ih, 0, iw / 2, ih, -id]) }); // prettier-ignore
+      b.quad('tufted', { tint: 0x8a2a20, seg: 0.6, p: s < 0 ? trios([-iu, 0.1, -0.05, -iu, 0.1, -id, -iu, ih, -id, -iu, ih, -0.05]) : trios([iu, 0.1, -id, iu, 0.1, -0.05, iu, ih, -0.05, iu, ih, -id]) }); // prettier-ignore
     }
     b.box('walnut', { at: [0, 0, -id - 0.1], size: [w, top - 0.2, 0.2], bevel: 0.02, ...wood });
-    b.quad('tufted', { tint: 0x8a2a20, seg: 0.6, p: trios([-iw / 2, 0.1, -id + 0.004, iw / 2, 0.1, -id + 0.004, iw / 2, ih, -id + 0.004, -iw / 2, ih, -id + 0.004]) });
+    b.quad('tufted', { tint: 0x8a2a20, seg: 0.6, p: trios([-iu, 0.1, -id + 0.012, iu, 0.1, -id + 0.012, iu, ih, -id + 0.012, -iu, ih, -id + 0.012]) });
     b.box('walnut', { at: [0, ih, -id / 2 - 0.05], size: [iw + 0.02, top - ih - 0.2, id + 0.06], bevel: 0.02, ...wood });
     b.box('walnut', { at: [0, top - 0.2, -id / 2 - 0.1], size: [w + 0.2, 0.2, id + 0.4], bevel: 0.05, ...wood });
     b.box('brass', { at: [0, top - 0.25, 0.02], size: [w + 0.06, 0.05, 0.04], bevel: 0.01 });
@@ -333,10 +359,10 @@ export function conductorStand(b, o = {}) {
       const arc = i === n - 1 ? [0, Math.PI * 2] : [-1.05, 1.05];
       b.lathe('walnut', { at: [0, i === n - 1 ? 0 : i * h, 0], arc, seg: i === n - 1 ? 30 : 12, crease: 0.4, tint: 0xe8c8a4, vseg: 0.8, profile: i === n - 1 ? pairs([r, 0, r, n * h - 0.03, r - 0.02, n * h, 0, n * h]) : pairs([q, i ? -h : 0, q, h - 0.03, q - 0.02, h, r - 0.1, h]) }); // prettier-ignore
       nosing(b, q, (i + 1) * h - 0.016, arc, i === n - 1 ? 30 : 12);
-      if (i < n - 1) b.wall({ at: [0, 0, q * 0.45], size: [q * 1.35, (i + 1) * h, q * 0.9], surf: 'wood' });
     }
-    b.wall({ size: [r * 2, n * h, r * 1.1], surf: 'wood' });
-    b.wall({ size: [r * 1.4, n * h, r * 1.8], surf: 'wood' });
+    b._solidCyl(0, 0, 0, r, n * h, { surf: 'wood' });
+    const foot = r + (n - 1) * 0.34 + 0.3;
+    for (const e of [-0.7, 0, 0.7]) ramp(b, [Math.sin(e) * foot, 0, Math.cos(e) * foot], [Math.sin(e) * (r - 0.1), n * h, Math.cos(e) * (r - 0.1)], r * 0.9, { surf: 'wood' });
     b.at({ y: n * h }, () => {
       b.lathe('carpet', { seg: 26, profile: pairs([r - 0.16, 0, r - 0.17, 0.012, 0, 0.012]), tint: 0x7a1f1a });
       const pts = [];
@@ -365,7 +391,7 @@ export function tuningRail(b, p, q, o = {}) {
   const L = Math.hypot(q[0] - p[0], q[2] - p[2]);
   b.at({ x: p[0], y: p[1], z: p[2], ry: Math.atan2(q[0] - p[0], q[2] - p[2]) }, () => {
     for (const s of [-1, 1]) section(b, 'brass', [s * g, 0, 0], [s * g, 0, L], pairs([-0.03, -0.01, 0.03, -0.01, 0.022, 0.016, -0.022, 0.016]), { skip: [0], seg: 2 });
-    for (const z of [0, L]) b.box('iron', { at: [0, 0, z], size: [g * 2 + 0.26, 0.16, 0.12], tint: 'ink', bevel: 0.02, solid: true });
+    for (const z of [0, L]) b.box('enamel', { at: [0, 0, z], size: [g * 2 + 0.26, 0.16, 0.12], tint: 'mustard', bevel: 0.02, solid: true });
     for (const z of [0, L]) for (const s of [-1, 1]) b.lathe('rubber', { at: [s * g, 0.1, z + (z ? -0.06 : 0.06)], rot: [z ? -Math.PI / 2 : Math.PI / 2, 0, 0], tint: 'soot', seg: 8, profile: pairs([0.05, 0, 0.05, 0.05, 0.02, 0.07, 0, 0.07]) }); // prettier-ignore
   });
 }
@@ -430,7 +456,7 @@ export function velvetRope(b, pts, o = {}) {
     b.tube('cloth', { path, r: 0.026, radial: 7, bend: 0.2, tint: 0x8f1f1c });
   }
 }
-/** Sound shell that hangs over the aisle on three wires: a cream dish with its lamp hidden above the rim. at = the point on the ceiling it hangs from. o: drop (4), r (1.5), power (26: down the aisle), up (10: on the vault) */
+/** Sound shell that hangs over the aisle on three wires: a cream dish with its lamp hidden above the rim. at = the point on the ceiling it hangs from. o: drop (4), r (1.5), power (70: down the aisle), up (10: on the vault) */
 export function choirShell(b, o) {
   const r = o.r || 1.5;
   b.at({ x: o.at[0], y: o.at[1] - (o.drop || 4), z: o.at[2] }, () => {
@@ -445,7 +471,7 @@ export function choirShell(b, o) {
       strut(b, 'steel', [Math.sin(a) * r, 0.06, Math.cos(a) * r], [Math.sin(a) * 0.1, (o.drop || 4) - 0.02, Math.cos(a) * 0.1], { w: 0.012, t: 0.012, seg: 9 });
     }
     b.lathe('brass', { at: [0, (o.drop || 4) - 0.08, 0], seg: 12, profile: pairs([0, 0, 0.16, 0.02, 0.18, 0.08]) });
-    b.light({ type: 'spot', at: [0, -0.55, 0], dir: [0, -1, 0], angle: 0.95, soft: 0.6, color: 0xffe0b4, power: o.power ?? 26, range: 16, size: 0.4 });
+    b.light({ type: 'spot', at: [0, -0.55, 0], dir: [0, -1, 0], angle: 0.95, soft: 0.6, color: 0xffe0b4, power: o.power ?? 70, range: 16, size: 0.4 });
     b.light({ type: 'spot', at: [0, 0.3, 0], dir: [0, 1, 0], angle: 1.3, soft: 0.6, color: 0xffd9a8, power: o.up ?? 10, range: 14, size: 1.2, noShadow: true });
   });
 }
@@ -462,7 +488,7 @@ export function chorusCase(b, o = {}) {
     const [a, z] = [w / 2 - 0.08, -d / 2 + 0.044];
     b.quad('tufted', { tint: 0x7a1f1a, nu: 3, nv: 2, p: trios([-a, y0, z, a, y0, z, a, y0 + h, z, -a, y0 + h, z]) });
     for (const x of [-0.24, 0.24]) b.tube('brass', { path: trios([x, y0 + 0.3, z, x, y0 + 0.3, z + 0.16, x, y0 + 0.36, z + 0.19]), r: 0.014, radial: 6, bend: 0.03 });
-    b.glow('box', { at: [0, y0 + h - 0.03, 0.12], size: [w - 0.3, 0.02, 0.04], tint: 0xffe0b0, power: 8 });
+    b.glow('box', { at: [0, y0 + h - 0.03, 0.12], size: [w - 0.3, 0.02, 0.04], tint: 0xffe0b0, power: 4 });
     b.light({ at: [0, y0 + h - 0.12, 0.1], color: 0xffe0b0, power: 3, range: 3, size: 0.2 });
     if (o.door !== false) b.at({ y: y0 + 0.07, z: d / 2 - 0.02 }, () => caseDoor(b));
     sign(b, o.text || 'FOR A CHORUS. NOT FOR A SOLO.', { at: [0, 0.635, d / 2 + 0.004], h: 0.09, w: 0.9, style: 'plate' });

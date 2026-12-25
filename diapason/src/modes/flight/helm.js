@@ -2,7 +2,7 @@
 //   mouse   look to steer · fire · hold aim to lock, let go to throw · W or Shift boost · S or C brake · A D slide · V outside
 //   keys    arrows steer · Space fires · F locks
 //   pad     left stick steers (so does the right) · RT fire · LT lock · A or L3 boost · B brake · bumpers slide · Y outside
-//   touch   left thumb steers, dragging looks · buttons for fire, lock, boost, brake
+//   touch   left thumb steers, dragging looks · buttons for fire, boost, brake · touch Lock once: it throws by itself
 import { clamp, damp } from '../../core/util.js';
 
 const RATE = 1.75; // radians a second at full stick
@@ -33,6 +33,8 @@ export class Helm {
       y = I.move.y;
       if (pad) side = (I.down('grenade') ? 1 : 0) - (I.down('ring') ? 1 : 0);
     }
+    // arrow keys are a blunter tool than a mouse, and get the help a stick gets
+    this.arrows = I.look.x || I.look.y || !keys ? 0 : x || y ? 2.5 : Math.max(0, (this.arrows || 0) - dt);
     if (I.invert) y = -y;
     const soft = keys ? 7 : 16; // keys come up to full deflection; a stick is already where the thumb put it
     this.sx = damp(this.sx, x, soft, dt);
@@ -47,6 +49,14 @@ export class Helm {
     if (c.brake) c.boost = 0;
     c.fire = I.down('fire') || (keys && jump);
     c.lock = I.down('aim') || (!pad && I.down('ring'));
+    // the Lock button on the glass stays down until it is touched again: let it go for them once the rings have closed
+    if (c.lock && I.device === 'touch' && this.F.shots.lockK >= 1) {
+      this.full = (this.full || 0) + dt;
+      if (this.full > 0.22) {
+        c.lock = false;
+        G.touch?._latch?.(false);
+      }
+    } else this.full = 0;
     c.use = I.down('use');
     c.view = I.hit('melee') || (pad && I.hit('next'));
     return c;

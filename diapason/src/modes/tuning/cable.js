@@ -24,7 +24,8 @@ ${MOVE}
 uniform vec2 uSwing; uniform vec3 uTall[ ${STOPS * 4} ];
 varying vec3 vS0, vS1, vS2, vS3;`;
 const VERT_MAIN = /* glsl */ `
-float q_ = clamp( position.y / uY.w, 0.0, 1.0 ) * ${(STOPS - 1).toFixed(1)}; int i_ = int( min( floor( q_ ), ${(STOPS - 2).toFixed(1)} ) ); float f_ = q_ - float( i_ );
+float q_ = clamp( position.y / uY.w, 0.0, 1.0 ) * ${(STOPS - 1).toFixed(1)};
+int i_ = int( min( floor( q_ ), ${(STOPS - 2).toFixed(1)} ) ); float f_ = q_ - float( i_ );
 float pit_ = 1.0 - .8 * clamp( - position.y / 7.0, 0.0, 1.0 );
 vS0 = mix( uTall[ i_ * 4 ], uTall[ i_ * 4 + 4 ], f_ ) * pit_; vS1 = mix( uTall[ i_ * 4 + 1 ], uTall[ i_ * 4 + 5 ], f_ ) * pit_;
 vS2 = mix( uTall[ i_ * 4 + 2 ], uTall[ i_ * 4 + 6 ], f_ ) * pit_; vS3 = mix( uTall[ i_ * 4 + 3 ], uTall[ i_ * 4 + 7 ], f_ ) * pit_;
@@ -158,7 +159,10 @@ export class Cable {
     const down = o.down ?? 9;
     const t = mats.gen.get('strand');
     add(
-      (b) => rope(b, [0, -down, 0], [0, up + (o.bare ? 0 : 0.3), 0], { r, strands: S, pitch, mark: o.wire ? null : (o.mark ?? 'oxide'), tint: o.wire, seg: r < 0.13 ? 0.62 : 0.46 }),
+      (b) => {
+        const mark = o.wire ? null : (o.mark ?? 'oxide');
+        rope(b, [0, -down, 0], [0, up + (o.bare ? 0 : 0.3), 0], { r, strands: S, pitch, mark, tint: o.wire, seg: r < 0.13 ? 0.62 : 0.46 });
+      },
       RECIPES.strand?.tile || 0.5,
       (m) => ((m.map = o.wire ? null : t.map), (m.normalMap = t.normalMap)),
     );
@@ -222,7 +226,9 @@ export class Cable {
     m.onBeforeCompile = (s, r) => {
       was.call(m, s, r);
       Object.assign(s.uniforms, this.u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}`).replace('vOP = position;', `vOP = position;\n${VERT_MAIN}`);
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
+        .replace('vOP = position;', `vOP = position;\n${VERT_MAIN}`);
       s.fragmentShader = s.fragmentShader
         .replace('uniform vec3 uSH[4];', 'varying vec3 vS0, vS1, vS2, vS3; uniform vec2 uLay; uniform float uClock, uShine, uRun, uFront;')
         .replace(/uSH\[\s*(\d)\s*\]/g, 'vS$1')

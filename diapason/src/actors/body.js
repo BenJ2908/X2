@@ -161,7 +161,7 @@ export class Body {
     const s = Math.sin(this.yaw);
     const x = d ? c * d.x - s * d.z : 0;
     const z = d ? s * d.x + c * d.z : 0.6;
-    this.life.knock(x, d?.y || 0, z, clamp(0.45 + dmg / 40, 0.5, 1.5) * (this.def.solid ? 0.45 : 1), hit.part);
+    this.life.knock(x, z, clamp(0.45 + dmg / 40, 0.5, 1.5) * (this.def.solid ? 0.45 : 1), hit.part);
   }
   rayHit(actor, o, d, max) {
     this.yaw = actor.yaw;
@@ -509,6 +509,13 @@ export class Body {
     this.heldMat?.dispose();
     this.root.removeFromParent();
   }
+}
+let sample = null;
+/** For G.warmers: one suit with a gun in its hand, which is every shader a person can ask for. Kept from level to level. */
+export function warmPeople(G, L) {
+  Shadows.of(L);
+  sample ??= new Body(G, 'hush', { seed: 0, shadow: false });
+  return [sample.root];
 }
 const TRUNK = [I.hips, I.spine, I.chest];
 const AUTO = { auto: true };

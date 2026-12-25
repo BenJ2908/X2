@@ -28,6 +28,8 @@
 //   booth     mark, its name or [x, y, z, yaw]: where the player stands, looking the way of its yaw. Left out: where he is now
 //   zone      [box, …]: a drop that lands in one counts, whoever is there. One box on its own will do
 //   targets   () => actors: who is to be dropped on. Left out: every enemy still standing within 9 m of the line of the rail
+//   posts     true: those who ran from the shadow drift back to where they stood, so there is always another chance. false: they
+//             go wherever their own heads take them
 //   drops     1: how many good ones it takes        reload   2: seconds before the next one is fetched after a drop
 //   lesson    true: say once what the levers do     blast    8: how far off people are knocked down (m)
 //   free      true: for visitors. Nothing counts, everything may be dropped, step back whenever you like with {use} held or {crouch}
@@ -307,7 +309,7 @@ class Drop {
     const before = this._targets().filter((a) => !out(a));
     const down = this._crush(at, before);
     const inZone = this._inZone(at);
-    const hit = down > 0 || inZone;
+    const hit = down > 0 || inZone || (!this.o.zone && !this.met && !before.length); // an empty deck: any drop will do
     this.down += down;
     if (hit) this.hits++;
     this.G.freeze?.(0.07);
@@ -415,20 +417,40 @@ class Drop {
     const c = this.crane;
     if (this.watchT > 0 || c.state !== 'hung' || this.state === 'in') return;
     this.watchT = 0.25;
-    const patience = [3.2, 2, 1.2][this.hard] ?? 2;
+    // everybody gets a little slower to believe it
+    const patience = ([3.2, 2, 1.2][this.hard] ?? 2) * (1 + 0.2 * Math.min(5, this.drops - this.hits));
+    let left = 0;
     for (const a of this._targets()) {
-      if (out(a) || !a.job?.start) continue;
+      if (out(a)) continue;
+      left++;
+      if (!a.job?.start) continue;
       let s = this.seen.get(a);
-      if (!s) this.seen.set(a, (s = { t: 0, nerve: 0.75 + Math.random() * 0.7 }));
+      if (!s) this.seen.set(a, (s = { t: 0, nerve: 0.75 + Math.random() * 0.7, home: this._under(a.pos) ? a.pos.clone() : null, off: 0 }));
+      this._habit(a, s);
       const k = c.shade(a.pos);
       s.t = k > 0.3 ? s.t + 0.25 * k : Math.max(0, s.t - 0.15);
       if (s.t < patience * s.nerve || s.busy > this.t) continue;
       s.t = 0;
       s.busy = this.t + 6;
-      this._scatter(a);
+      this._scatter(a, s.home);
     }
+    this.met = Math.max(this.met || 0, left);
+    // somebody else has seen to them all: nothing left to do up here
+    if (!left && this.met && !this.o.zone && !this.o.free && this.state === 'work') this._go({});
   }
-  _scatter(a) {
+  _under(p) {
+    return Math.abs(this.crane.along(p)[1]) < this.crane.load.half[1] + 1;
+  }
+  /** People go back to where they were, once it seems to have been nothing. */
+  _habit(a, s) {
+    if (this.o.posts === false || !s.home || a.spec?.solid) return;
+    s.off = a.pos.distanceTo(s.home) > 3.5 && this.t > (s.busy || 0) ? s.off + 0.25 : 0;
+    if (s.off < 4.5) return;
+    s.off = 0;
+    s.busy = this.t + 4;
+    a.job.start('shadow', back(a, s.home));
+  }
+  _scatter(a, home) {
     const c = this.crane;
     const [x, z] = c.along(a.pos);
     const side = Math.sign(z - c.at.z) || (Math.random() < 0.5 ? 1 : -1);
@@ -436,7 +458,7 @@ class Drop {
     away.y = a.pos.y;
     this.G.audio?.at?.('notice', a.pos, { vol: 0.7 });
     this.o.onNotice?.(a);
-    a.job.start('shadow', run(a, away));
+    a.job.start('shadow', run(a, away, this.o.posts === false ? null : home));
   }
   /** It is on its way: those who are under it look up, and think about it. */
   _gasp() {
@@ -494,9 +516,11 @@ class Drop {
     }
     const goal = clamp(this.goal, 0, c.len);
     const e = goal - c.s;
-    const err = goal - c.predict();
-    const x = clamp(e * 0.24 - c.swing.x * 0.8, -1, 1);
-    return { x: Math.abs(x) < 0.05 ? 0 : x, go: Math.abs(err) < 0.7 && Math.abs(e) < 5 };
+    // as fast as can still be stopped in time, and a little against the swing
+    const want = Math.sign(e) * Math.min(VMAX, Math.sqrt(3.6 * Math.abs(e))) - c.swing.v * 1.5;
+    const x = clamp((want - c.v) * 0.6, -1, 1);
+    const near = 0.6 + Math.max(0, this.idle - 8) * 0.12; // and less particular as time goes by
+    return { x: Math.abs(x) < 0.12 ? 0 : x, go: Math.abs(goal - c.predict()) < near && Math.abs(e) < 8 };
   }
   /** Where along the rail a drop does the most good. */
   _best() {
@@ -524,6 +548,7 @@ class Drop {
     if (this.o.free && this.drops >= 2) return void I.press('use', true, 'bot');
     const s = this._steer(1.2);
     const x = s.x * this.right;
+    if (!this.o.free && !this.o.zone && !this._targets().some((a) => !out(a) && this._under(a.pos)) && this.idle < 12) s.go = false; // wait for them
     if (Math.abs(x) > 0.12) I.press(this.across ? (x > 0 ? 'sr' : 'sl') : x > 0 ? 'fwd' : 'back', true, 'bot');
     if (s.go && this.pull <= 0) I.press('fire', true, 'bot');
   }
@@ -552,11 +577,15 @@ const out = (a) => !!(a.down || a.dead);
 const smoothUp = (k) => clamp(k) * clamp(k);
 
 /** Look up; think; run, and stay away for a while. */
-function* run(a, to) {
+function* run(a, to, home) {
   a.stop?.();
   yield 0.45;
   if (a.go) yield* a.go(to, { run: true, near: 0.9, sec: 2.6 });
   yield 1.2 + Math.random() * 1.6;
+  if (home) yield* back(a, home);
+}
+function* back(a, home) {
+  if (a.go) yield* a.go(home, { near: 0.8, sec: 7 });
 }
 function* stare(a) {
   a.stop?.();

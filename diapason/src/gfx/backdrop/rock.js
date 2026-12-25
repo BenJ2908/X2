@@ -186,32 +186,33 @@ void main(){
 }`;
 const ROCK_FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
-uniform sampler3D tN; uniform vec3 uSun, uSunC, uBite[3]; uniform float uK, uBump; uniform mat3 uOut; varying vec3 vP, vN, vO, vA;
+uniform sampler3D tN; uniform vec3 uSun, uSunC; uniform vec4 uBite[PITS]; uniform float uK, uBump; uniform mat3 uOut; varying vec3 vP, vN, vO, vA;
 ${AIR}
 ${FIGURE}
 void main(){
   vec3 ray = vP - cameraPosition, N = normalize(vN); float dist = length(ray); ray /= dist;
   vec4 n1 = texture(tN, vO*.42 + .2), n2 = texture(tN, vO*1.55 + .6), n3 = texture(tN, vO*5.1);
   // pocks, in the shape of the ground and in its colour
-  float px = length(fwidth(vO)), f2 = smoothstep(.075, .02, px), f3 = smoothstep(.02, .005, px), skin = vA.x; n2 = mix(vec4(.5), n2, f2);
+  float px = length(fwidth(vO)), f2 = smoothstep(.030, .006, px), f3 = smoothstep(.007, .002, px), skin = vA.x; n2 = mix(vec4(.5), n2, f2);
     n3 = mix(vec4(.45), n3, f3);
-  float h = n2.a*.15 - smoothstep(.40, .86, n2.g)*.085 + n3.r*.026 - smoothstep(.42, .8, n3.g)*.020;
-  // three old wounds, big enough to see from a desk fifty kilometres away
-  for (int i = 0; i < 3; i++){ float w = i == 0 ? .52 : i == 1 ? .40 : .33, q = length(normalize(vO) - uBite[i])/w + (n2.b - .5)*.12;
-    h += skin*(q < 1.0 ? -.15*w*(1.0 - q*q*q) : .07*w*exp(-(q - 1.0)*(q - 1.0)*30.0)); }
+  float h = n2.a*.07 - smoothstep(.40, .86, n2.g)*.055 + n3.r*.026 - smoothstep(.42, .8, n3.g)*.020;
+  // old wounds, some of them big enough to see from a desk forty kilometres away
+  vec3 way = normalize(vO);
+  for (int i = 0; i < PITS; i++){ float w = uBite[i].w, q = length(way - uBite[i].xyz)/w + (n1.r - .5)*.10;
+    h += skin*(q < 1.0 ? -.21*w*(1.0 - q*q*q*q) : .085*w*exp(-(q - 1.0)*(q - 1.0)*22.0)); }
   h *= mix(.35, 1.0, skin);
   vec3 dx = dFdx(vP), dy = dFdy(vP), a = cross(dy, N), b = cross(N, dx); float det = dot(dx, a);
   vec3 g = sign(det)*(dFdx(h)*a + dFdy(h)*b); N = normalize(abs(det)*N - g*uBump);
-  vec3 pink = mix(vec3(.43,.150,.118), vec3(.74,.38,.31), smoothstep(.34, .66, n1.a*.6 + n2.b*.4));
-    pink = mix(pink, vec3(.25,.085,.075), smoothstep(.42, .85, n2.g)*.65);
-  pink = mix(pink, vec3(.86,.62,.52), smoothstep(.62, .80, n1.r*.6 + n3.b*.4)*.5);
+  vec3 pink = mix(vec3(.47,.165,.165), vec3(.82,.44,.43), smoothstep(.34, .66, n1.a*.6 + n2.b*.4));
+    pink = mix(pink, vec3(.27,.085,.095), smoothstep(.42, .85, n2.g)*.65);
+  pink = mix(pink, vec3(.93,.70,.66), smoothstep(.62, .80, n1.r*.6 + n3.b*.4)*.5);
   vec3 fresh = mix(vec3(.90,.60,.48), vec3(.98,.82,.69), n2.b)*(.80 + .35*n3.r), alb = mix(fresh, pink, skin);
   // sand creeps to the still places while the rest of it hums
   float f = figure(uOut*normalize(vO)), sand = exp(-f*f*(26.0 + 40.0*smoothstep(.05, .30, uK)))*smoothstep(.02, .22, uK)*skin*(.5 + .8*n3.g);
   alb = mix(alb, vec3(1.0,.86,.72), clamp(sand, 0.0, 1.0)*.9); alb = mix(alb, vec3(1.0,.74,.60), vA.z*.7);
-  float nl = max(dot(N, uSun), 0.0); vec3 amb = skyAt(N, 6.0)*.62 + skyAt(-ray, 6.0)*.26;
+  float nl = max(dot(N, uSun), 0.0); vec3 amb = skyAt(N, 6.0)*.62 + skyAt(-ray, 6.0)*.26 + vec3(.05,.036,.05);
   vec3 c = alb*(uSunC*nl*.92 + amb) + uSunC*pow(1.0 - max(dot(-ray, N), 0.0), 3.0)*pow(max(dot(ray, uSun), 0.0), 3.0)*alb*.22;
-  gl_FragColor = vec4(throughDust(c, ray, dist*.42), 1.0);
+  gl_FragColor = vec4(throughDust(c, ray, dist*.32), 1.0);
 }`;
 const CLOUD_VERT = /* glsl */ `
 uniform float uR, uWide; varying vec3 vP;
@@ -304,10 +305,14 @@ export function makeRock(G, o = {}) {
   group.position.fromArray(o.at || [0, 0.6, -400]);
   const shared = { tSky: u.tSky, uFogLod: u.uFogLod, uFog: u.uFog, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uTime: u.uTime,
     tN: { value: dustVolume() } };
+  const pits = BITES.map(([d, w]) => new THREE.Vector4(...d, w * 0.92));
+  for (let i = 0; i < 16; i++) pits.push(new THREE.Vector4(...unit(add(spread(16, i), [rng() - 0.5, rng() - 0.5, rng() - 0.5], 0.7)),
+    0.07 + 0.17 * rng() ** 2));
   const ru = { ...shared, uK: { value: 0 }, uCalm: { value: G.settings?.reduce ? 0.3 : 1 }, uBump: { value: r * 0.8 },
-    uBite: { value: BITES.slice(0, 3).map((b) => new THREE.Vector3(...b[0])) }, uIn: { value: new THREE.Matrix3() },
+    uBite: { value: pits }, uIn: { value: new THREE.Matrix3() },
     uOut: { value: new THREE.Matrix3() } };
-  const rock = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'rock', uniforms: ru, vertexShader: ROCK_VERT, fragmentShader: ROCK_FRAG }));
+  const rock = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'rock', defines: { PITS: pits.length }, uniforms: ru, vertexShader: ROCK_VERT,
+    fragmentShader: ROCK_FRAG }));
   rock.name = 'rock';
   rock.scale.setScalar(r);
   rock.quaternion.setFromEuler(new THREE.Euler(0.35, 0.7, 0.2));

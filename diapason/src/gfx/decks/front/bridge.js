@@ -219,8 +219,9 @@ export function buildBridge(b, L, o = {}) {
       F.wind = stationDesk(b, { kind: 'wind', r: R[1] + 0.02, a: 0.46, y: H[2], live, len: 8.6 });
       F.strike = strikeDesk(b, { live, slot: o.slot });
     });
-    F.plot = plotTable(b, { at: [0, H[1], 1.1] });
-    F.plot.stand = frameOf(b, [0, H[1], 3.1]);
+    // clear of the middle steps, which come down behind it: there has to be room to walk round
+    F.plot = plotTable(b, { at: [0, H[1], 0] });
+    F.plot.stand = frameOf(b, [0, H[1], 1.8]);
     if (o.orrery !== false) F.orrery = orrery(b, { at: [0, 11.5, 3.7], up: 4.95, pitch: 0.36, live });
     if (o.organ !== false) F.organ = organConsole(b, { at: [-8.6, H[3], 18.6], ry: 0.3, live });
     F.pipe = tuningPipe(b, { at: [-11.6, H[3], 17.4], ry: 0.7, live });
@@ -278,7 +279,7 @@ function marks(L, F, pre, at, pt) {
   m('crew.guns', ...pt(0.98, 13.6, H[1]), 0.98);
   m('crew.signals', ...pt(-0.62, 20.6, H[2]), -0.62);
   m('crew.wind', ...pt(0.3, 20.6, H[2]), 0.3);
-  m('crew.plot', -1.75, H[1], 0.7, -1.5);
+  m('crew.plot', -1.75, H[1], -0.3, -1.5);
   m('ambry', -4.2, H[3], 16.4, 0.2);
   m('stroud', 3.6, H[3], 20.4, 0.4);
   // fight: way in from the galleries, cover on every tier

@@ -19,6 +19,7 @@ const VERGERS = new Set(['verger', 'officer', 'timpanist', 'stroud', 'ambry']);
 const VOICES = ['clarinet', 'bassoon', 'oboe', 'cornet'];
 const HANDS_FREE = new Set(['idle', 'sit', 'lean', 'watch', 'drink']);
 const _head = new THREE.Vector3();
+const _aim = new THREE.Vector3();
 
 /** People who are not in story/cast.js get an entry while the game runs, so that their lines have a name and a voice. */
 function introduce(who, look, o) {
@@ -88,6 +89,7 @@ export class NPC extends Actor {
    * Resolves with true on arrival, false if another order came first. Never hangs: somebody who cannot get there is put there.
    */
   goToMark(mark, o = {}) {
+    if (this.gone) return Promise.resolve(false);
     this._finish(false);
     this._drop();
     return new Promise((ok) => {
@@ -103,7 +105,7 @@ export class NPC extends Actor {
   /** Go ahead of the player to a mark, waiting whenever they fall behind. Resolves when both are there. */
   lead(mark, o = {}) {
     const p = this.goToMark(mark, o);
-    this.errand.lead = { wait: o.wait ?? 7, back: o.back ?? 4, holding: false, waved: 0 };
+    if (this.errand) this.errand.lead = { wait: o.wait ?? 7, back: o.back ?? 4, holding: false, waved: 0 };
     return p;
   }
   /** Walk away and leave the level once out of sight. */
@@ -206,16 +208,31 @@ export class NPC extends Actor {
     if (T.choice || (T.now && !T.now.bark) || this.G.cineCam || this.G.player.frozen) return false;
     return !this.fighter?.busy;
   }
-  /** Put it somewhere at once. */
-  warp(p, yaw = p.yaw) {
-    this.stop();
+  /** Put it somewhere at once: a mark, a point or an actor. That is its place from now on. */
+  warp(mark, yaw) {
+    const p = placeOf(this.G, mark);
+    this._drop();
     this.slide = null;
     this.fixed = false;
     this.pos.set(p.x, p.y, p.z);
     this.vel.set(0, 0, 0);
     this.grounded = false;
-    if (yaw !== undefined) this.yaw = this.wantYaw = yaw;
+    this.yaw = this.wantYaw = yaw ?? p.yaw ?? this.yaw;
+    this.place = this._here();
     return this;
+  }
+  /** Hold its gun on something (a point, an actor, the player with true) without firing; null lowers it. */
+  aimAt(target) {
+    this.target = target === true ? this.G.player : target || null;
+    this.aiming = !!this.target;
+    return this;
+  }
+  /** Turn to a target and point the gun at the middle of it. */
+  _level(t) {
+    const e = this.eye;
+    const p = t.center ? t.center(_aim) : _aim.copy(t.eye || t.pos || t);
+    this.turnTo(p);
+    this.body.aim?.(Math.atan2(e.x - p.x, e.z - p.z), Math.atan2(p.y - e.y, Math.hypot(p.x - e.x, p.z - e.z)));
   }
 
   // ---- every frame ------------------------------------------------------------------------------------------------
@@ -234,6 +251,7 @@ export class NPC extends Actor {
       return;
     }
     if (this.slide) return;
+    if (this.target) this._level(this.target);
     if (this.errand) return this._run(dt);
     if (this.chatting) return this._listen();
     if (this.fighter?.step(dt)) return;
@@ -385,7 +403,7 @@ export class NPC extends Actor {
         return;
       }
     } else this.offT = 0;
-    if (!this.doing?.social || this.o.glance === false) return;
+    if (!this.doing?.social || this.o.glance === false || this.target) return;
     if (this.gl.near > 0.8) this.turnTo(P);
     else if (this.gl.near <= 0 && place.yaw !== undefined) this.turnTo(place.yaw);
   }

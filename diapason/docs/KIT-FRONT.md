@@ -73,7 +73,7 @@ export default {
 | `helm.bubble` `{ range }` | spirit level; slide along x, −range to range | `bubble(mb)` |
 | `signals.lamps[3]` | red, amber, green | `lens(mb, { r, tint })` |
 | `signals.keys[3]` `{ w, d }` | rock about x | `signalKey(mb, { tint })` |
-| `wind.stops[12]` `{ name, travel }` | pull along z by `travel`. Names: Lark Gale Draught Sigh Kettle Gust Yawn Bellow Breeze Squall Puff Lull | `stopKnob(mb, { text })` |
+| `wind.stops[12]` `{ name, travel }` | pull along z by `travel`. Names: Lark Gale Draught Sigh Kettle Gust Yawn Bellow Breeze Squall Puff Lull | `stopKnob(mb, { out, face })` |
 | `wind.card` `{ w, h }` | where the card lies | |
 | `guns.dials[5]` `{ r }`, `guns.levers[5]` | needle about z; lever about x | `needle(mb, { r })`, `lever(mb, {})` |
 | `plot.chart`, `plot.r` | middle of the lit glass, +y out of it | the battle, see `src/modes/command.js` |
@@ -163,6 +163,7 @@ p.build();
 ```
 
 Free wall for doors (`GREAT_FREE`): port z −71 to −81; starboard z −1 to −7.6, −17.4 to −23.4, −33.2 to −37.6, −78 to −95. Doors up to 3.4 m high fit under the pipes' frieze.
+The stretch from −17.4 to −23.4 is right beside the workbench: a long narrow room behind it makes a range.
 
 | Option | Default | |
 |---|---|---|
@@ -182,7 +183,8 @@ Frames: `lifts[3] { door, dial, call, car, stand }`, `duty { cards[4], stand }`,
 Marks: `g.window g.middle g.lifts g.lift.0..2 g.duty g.notice g.tram g.stair.s g.stair.n g.mezz.s g.mezz.mid g.mezz.n g.telescope g.kiosk g.lost`, and for each shop
 `g.<kind>` (customer) and `g.<kind>.in` (whoever serves).
 
-Cost: 165k triangles on low with everything open and nobody in it, 27 draw calls, one cell. Leave the seats out (`seats: false`) to save 9k.
+Cost: 161k, 210k triangles with everything open and nobody in it, 27 draw calls, one cell (so all of it is drawn from anywhere in the hall). `seats: false` saves 10k, 20k.
+The real view outside (`makeBackdrop(..., { view: 'gap' })`) adds about 120k and 45 draw calls on low when the window is in sight.
 The hall alone (20 × 48 m, vaulted) is 53k, 78k; a low flat side hall in the same style, 8 × 20 m, is 15k, 21k.
 
 ### The departure board
@@ -206,7 +208,7 @@ tram.root.position.set(q.x, q.y, q.z);  tram.root.quaternion.fromArray(q.q);  L.
 ### Style `great`
 
 A nave with organ pipes for walls. Two long sides, one warm, one cool. Works from 5 m to 14 m high (`ceil: 'vault', rise`), and low and flat for side halls.
-Room options: `bay` (4), `rise`, `lampEvery`, `lamp` (13; false for none), `lampY`, `lampR`, `strip`, `mouth`, `bell`, `foot` (powers of the lamps in the pipes), `glass: [cool, warm] | null` (colours of the half-round windows),
+Room options: `bay` (4), `rise`, `lampEvery` or `lampsAt: [z, ...]`, `lamp` (13; false for none), `lampY`, `lampR`, `strip`, `mouth`, `bell`, `foot` (powers of the lamps in the pipes), `glass: [cool, warm] | null` (colours of the half-round windows),
 `cross`, `stave`, `notes` (floor and ceiling ornament), `openEnds: 'n'` (no vault wall over a window), and
 **`skirt`**: `{ w: 4.2 }` or `{ e: [[z0, z1, 3.7], ...] }` keeps the lower wall flat where a shop, stair or board stands against it.
 
@@ -272,7 +274,7 @@ p.room('mess', { x: [10.5, 19.5], z: [-20, -13.4], h: 2.9, style: 'crew', scheme
 | Room option | Default | |
 |---|---|---|
 | `scheme` | `'green'` | tiles, band, wall colour, skirting and lamps together: `green cream rose blue` |
-| `bay` | 2.4 | metres between ribs |
+| `bay` | 2.4 | metres between ribs. There is one in the middle of a 4 m wall unless you say `bay: 4`, and shelves and pictures want to hang between them |
 | `dado` | 1.3 | height of the tiles |
 | `lampPower`, `lampEvery`, `lampDrop`, `lampAt` | 6, 2.9, | one row of lamps down the long way; `lampAt` is the row's x (or z) when it should not be the middle; `lamp: 'none'` for none |
 | `pipes`, `border` | true | the two pipes under the ceiling; the plain edge round the lino |
@@ -292,7 +294,7 @@ Wall things (*w*) have their back at `at` with +z into the room. The rest stand 
 | `bentChair(b, { at, ry, tint })` -> seat | works in a ModelBuilder too, if one has to be kicked over | 420, 960 |
 | `sofa(b, { at, ry, w, tint, throw, whole })` *w* | three legs and four books. -> `{ seats }` | 1.5k, 2.3k |
 | `officeDesk(b, { at, ry, w, type, phone, chair, text, lamp, seed })` | you sit on the +z side; `text` is in the typewriter. -> `{ stand, paper, phone, seat }` | 2.2k, 3.9k |
-| `filingCabinet(b, { at, ry, drawers, open, tint, label, top })` *w* | `open` is the number of the drawer that is out, from the top. -> `{ drawers }` | 210, 430 |
+| `filingCabinet(b, { at, ry, drawers, open, tint, label, top })` *w* | `open` is the drawer that is out, 0 at the top. -> `{ drawers }` | 210, 430 |
 | `stove(b, { at, ry, h, lit, pot })` *w* | `h` is the ceiling the flue goes to. -> `{ kettle, door, stand }` | 1.3k, 1.7k |
 | `sink(b, { at, ry, w, mirror })` *w* | -> `{ tap, stand }` | 1.2k, 1.5k |
 | `radiator(b, { at, ry, w, h, tint, socks })` *w* | | 530, 850 |
@@ -328,12 +330,12 @@ this.keys = this.organ.keys.map((f) => {
 // down: keys[i].rotateX(0.06), and back up with rotateX(-0.06)
 ```
 A key is 36 mm wide and 0.2 deep, so for the mouse and for touch take the key whose frame is nearest to where the ray meets the plane through `keys[0]` with normal `up`.
-Stops: `stopKnob(mb, { text })` at each `stops[i]`, pulled along its z by `travel`. Leave `live` out and everything is simply built.
+Stops: `stopKnob(mb, { out, face })` at each `stops[i]`, pulled along its z by `travel`. Leave `live` out and everything is simply built.
 
 ### Your bunk
 
 ```js
-p.room('bunk', { x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', lampPower: 4, dress(b, r) {
+p.room('bunk', { x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', bay: 4, lampPower: 4, dress(b, r) {
   this.bed = bunk(b, { at: [12.9, 0, -37.2], tiers: 1 });            // '40-117 / ONE PERSON ONLY' is on it already
   shelfOfThings(b, { at: [14, 0, -34.8], ry: -Math.PI / 2, w: 1.2, ys: [1.5], things: n > 2 ? ['jar', 'book', 'cup'] : ['cup'] });
   corkBoard(b, { at: [12.2, 1.2, -33.4], ry: Math.PI, w: 1.2, h: 0.8, items: mementoes(n) });
@@ -385,7 +387,7 @@ All stand on `at` (tops of tables, shelves, floors) and have no colliders, excep
 | `balcony` `frieze` `check` `tools` | ornament used by the pieces above |
 
 `px` is print size in pixels a metre: 230 for things you read from a step away, less for things you only see. All the signs of a level share one sheet of 1024 px on low and medium; when it fills up, print gets smaller by itself.
-The concourse uses about four fifths of a sheet, the bridge with its antechamber about three quarters, so give a level that adds many posters of its own small ones.
+The concourse with two small rooms off it uses about two thirds of a sheet, the bridge with its antechamber about three quarters, so keep further posters small.
 
 **Surfaces** (material names for the builder and `face`): `parquet`, `burl` (veneer), `tufted` (buttoned leather), `lino` (checker), `gilt` (polished brass; `polished()` uses it).
 

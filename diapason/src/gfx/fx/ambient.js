@@ -133,14 +133,12 @@ const EMIT = {
     fx.say('drip', e.x, fx.floor, e.z, 0.25, 0.2);
   },
   dust(fx, e, dt) {
-    let n = due(e, dt, e.rate ?? 9);
+    // a crack in the ceiling that never quite stops running. size: half the length of the crack
+    let n = due(e, dt, e.rate ?? 2.5);
     if (!n) return;
     fx.at(e.x, e.y - 0.05, e.z);
-    for (; n > 0; n--) {
-      const s = e.size;
-      fx.p.put(P.fall, e.x + rnd(-s, s), e.y - 0.03, e.z + rnd(-s, s), 0, rnd(-0.4, 0), 0);
-      if (Math.random() < 0.15) fx.p.put(P.veil, e.x + rnd(-s, s), e.y - 0.1, e.z + rnd(-s, s), 0, -0.3, 0);
-    }
+    fx.p.scale = 0.8;
+    for (; n > 0; n--) pour(fx.p, e.x + rnd(-e.size, e.size), e.y, e.z + rnd(-0.1, 0.1));
   },
   sparks(fx, e, dt) {
     if ((e.wait -= dt) > 0) return;

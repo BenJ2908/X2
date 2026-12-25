@@ -14,10 +14,12 @@ import { Combat } from './actors/combat.js';
 import { Weapons } from './actors/weapons.js';
 import { spawnEnemy, warmEnemies } from './actors/enemies.js';
 import { spawnNPC, warmNPCs } from './actors/npc.js';
+import { warmPeople } from './actors/body.js';
 import { Audio } from './audio/audio.js';
 import { Music } from './audio/music.js';
 import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
+import { warmPortraits } from './ui/portraits.js';
 import { Talk } from './story/talk.js';
 import { Cine } from './story/cine.js';
 import { LEVELS, MODES, WATCHES } from './levels/index.js';
@@ -53,6 +55,7 @@ export class Game {
     this.warmers = []; // fn(G, L) -> [Object3D]: samples of things that will appear later, so their shaders are ready
     this.warmers.push(warmEnemies);
     this.warmers.push(warmNPCs);
+    this.warmers.push(warmPeople, warmPortraits);
     this.applySettings();
     this.events.on('died', (hit) => this._died(hit));
     addEventListener('resize', () => this.engine.resize());

@@ -21,7 +21,9 @@ export function curve(keys) {
     for (let i = 0; i < n; i++) {
       if (i === 0) tan[i][k] = d[0] || 0;
       else if (i === n - 1) tan[i][k] = d[n - 2];
-      else tan[i][k] = d[i - 1] * d[i] <= 0 ? 0 : (3 * d[i - 1] * d[i]) / (d[i - 1] + d[i] + Math.max(d[i - 1], d[i], -d[i - 1], -d[i]) * Math.sign(d[i]));
+      else
+        tan[i][k] =
+          d[i - 1] * d[i] <= 0 ? 0 : (3 * d[i - 1] * d[i]) / (d[i - 1] + d[i] + Math.max(d[i - 1], d[i], -d[i - 1], -d[i]) * Math.sign(d[i]));
     }
   }
   return (t, k = 0) => {
@@ -653,4 +655,4 @@ function soften(b, a, e, size, ao, strength) {
     ao[i] *= 1 - strength * (1 - (all ? lit / all : 1));
   }
 }
-export { V, MODEL_MATS };
+export { V };

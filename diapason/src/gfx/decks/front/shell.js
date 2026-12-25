@@ -222,8 +222,11 @@ export function flight(b, k, a, half) {
     const A = Math.atan2(y1 - y0, L);
     spoke(b, a, r - L, () => {
       b.at({ ry: PI }, () => {
-        b.wall({ at: [0, (y1 - y0) / 2 - 0.1 * Math.cos(A), -L / 2], rot: [A, 0, 0], size: [w, 0.1, Math.hypot(L, y1 - y0) + 0.1], surf: 'cloth' });
-        b.wall({ at: [0, 0, -L * 0.64], size: [w, (y1 - y0) * 0.4, L * 0.66], noNav: true });
+        // it runs on a hand's width under both floors, so that there is no crack at the lip for a foot or the nav grid to find
+        b.wall({
+          at: [0, (y1 - y0) / 2 - 0.1 * Math.cos(A) - 0.02, -L / 2], rot: [A, 0, 0], size: [w, 0.1, Math.hypot(L, y1 - y0) + 0.3], surf: 'cloth',
+        });
+        b.wall({ at: [0, 0, -L * 0.64], size: [w, (y1 - y0) * 0.27, L * 0.66], noNav: true });
       });
     }, y0);
   });

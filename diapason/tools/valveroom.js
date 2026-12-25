@@ -51,6 +51,8 @@ export default {
         S.end({ next: null, rank: 1, notes: [['Proved', 1]] });
       },
     },
+    // after the end, so only --beat idle gets here: an empty room to try things in
+    { id: 'idle', at: 'start', run: (S) => S.wait(1e6) },
   ],
   lab(G, L) {
     window.lab_chest = (name = 'hard', o = {}) => {

@@ -32,6 +32,7 @@ const DO = {
       for (const a of [-1, 1]) g.box([x, y + a * (top + 3), z], [w * 2 + 12, 6, 7]);
       g.paint(K.brass, 0, leg.rng(), 0);
       for (const a of [-1, 1]) for (const b of [-1, 1]) g.box([x + a * (w + 1), y + b * (top + 1), z], [13, 13, 11]);
+      leg.passes.push({ x, y, z, r: w * 1.1 });
       // it hangs from the walls, like everything else
       const side = x > 0 ? 1 : -1;
       g.paint(K.dark, 0, leg.rng(), 0);

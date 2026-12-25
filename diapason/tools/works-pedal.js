@@ -53,3 +53,9 @@ export const samples = [
   ['whaleRib 20 x 16', (b) => whaleRib(b, { x: 0, w: 20, h: 16 }), { az: 1.2 }],
   ['puddle', (b) => puddle(b, { w: 2, h: 1.4 }), { el: 0.7 }],
 ];
+
+export const walks = [
+  ['stairs to the gallery', [[16.2, 0, 21.4], [16.2, 9], [19, 9], [19, -20]]],
+  ['through a wind trunk', [[9.6, 0.2, -7], [17.6, -7]]],
+  ['hall to ante', [[0, 0, 26], [0, 36]]],
+]; // prettier-ignore

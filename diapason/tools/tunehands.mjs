@@ -162,6 +162,7 @@ async function leave() {
       const during = await p.evaluate(() => !!window.diapason.mode);
       await p.evaluate(async () => {
         const G = window.diapason;
+        window.old = G.mode;
         await G.restart();
         await window.step(0.2);
         G.draw();
@@ -170,20 +171,54 @@ async function leave() {
         const G = window.diapason;
         const m = G.engine.renderer.info.memory;
         const on = [...G.events.map.values()].reduce((a, q) => a + q.size, 0);
-        return { geo: m.geometries, tex: m.textures, prog: G.engine.renderer.info.programs.length, things: G.level.things.length, on, mode: !!G.mode, layout: G.touch.name, active: G.player.active, timer: G.hud.clock.text, kids: G.level.scene.children.length }; // prettier-ignore
+        return { geo: m.geometries, tex: m.textures, prog: G.engine.renderer.info.programs.length, things: G.level.things.length, on, mode: !!G.mode, same: !!G.mode && G.mode === window.old, layout: G.touch.name, active: G.player.active, timer: G.hud.clock.text, kids: G.level.scene.children.length }; // prettier-ignore
       });
       seen.push({ during, ...r });
     }
     const a = seen[1];
     const z = seen[3];
-    const ok = seen.every((q) => q.during && !q.mode && q.active && !q.timer) && ['geo', 'tex', 'things', 'on', 'kids'].every((k) => z[k] <= a[k]);
+    // a level may have started the next one by now; what matters is that it is not the old one
+    const ok = seen.every((q) => q.during && !q.same && (q.mode || (q.active && !q.timer && q.layout === 'walk'))) && ['geo', 'tex', 'things', 'on', 'kids'].every((k) => z[k] <= a[k]);
     if (!ok) bad++;
     console.log(ok ? 'ok  ' : 'FAIL', beat.padEnd(8), JSON.stringify(a), ok ? '' : JSON.stringify(z));
   }
 }
 
+// ---- small things ---------------------------------------------------------------------------------------------------
+/** Somebody who cannot do it at all is offered help and gets it. Pausing silences it, and nothing moves meanwhile. */
+async function rest() {
+  const p = await open({ size: '480x270' });
+  const say = (ok, name, r) => (ok || bad++, console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(8), JSON.stringify(r)));
+  await p.evaluate('at("plain")');
+  const help = await p.evaluate(async () => {
+    window.bot.o.wild = true;
+    await window.step(80, true, 'T?.offered');
+    const T = window.diapason.mode?.tune;
+    const at = { misses: T?.misses, sec: Math.round(T?.sec), prompt: document.querySelector('.prompt, #prompt')?.textContent?.trim() };
+    window.bot.o.wild = false;
+    await window.step(30, true, '!T');
+    return { ...at, r: window.diapason.level.log?.[0] };
+  });
+  say(help.r?.helped === true && help.misses === 3, 'help', help);
+  await p.evaluate('at("plain")');
+  const pause = await p.evaluate(async () => {
+    const G = window.diapason;
+    await window.step(3, true, "T?.state==='work' && T.sec>1");
+    const T = G.mode.tune;
+    const was = T.sec;
+    G.pause();
+    await window.step(2);
+    const during = { state: G.state, moved: T.sec - was, quiet: T.voice.out?.gain?.value ?? null };
+    G.resume?.();
+    await window.step(30, true, '!T');
+    return { ...during, after: G.state, r: G.level.log?.at(-1) };
+  });
+  say(pause.moved === 0 && !!pause.r && pause.after === 'play', 'pause', pause);
+}
+
 try {
   if (what === 'leave') await leave();
+  else if (what === 'rest') await rest();
   else if (what === 'try') {
     // node tools/tunehands.mjs try beat "until" "expression"
     const p = await open({ size: get('size', '960x540') });

@@ -92,3 +92,9 @@ export const samples = [
   ['floorDrain', (b) => floorDrain(b, { size: [2, 0.4] }), { el: 0.8 }],
   ['deckLamps 7 m', (b) => deckLamps(b, [[-3.5, 0], [3.5, 0]], {}), { el: 0.4 }], // prettier-ignore
 ];
+
+export const walks = [
+  ['stairs to the gallery', [[27.6, 0, 36], [27.6, 25], [29.9, 25], [29.9, -30]]],
+  ['boarding steps', [[-15.2, 0, 12], [-11.6, 12]]],
+  ['deck to lobby', [[0, 0, 40], [0, 56]]],
+]; // prettier-ignore

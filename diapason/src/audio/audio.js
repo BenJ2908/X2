@@ -50,6 +50,8 @@ export class Audio {
     this.cell = null;
     this.slow = 1;
     this.tick = 0;
+    this.stood = -1;
+    this.stuck = 0;
     this.at_ = { x: 0, y: 0, z: 0 };
     G?.events?.on?.('state', (e) => this._state(e));
     this._listen();
@@ -105,9 +107,33 @@ export class Audio {
     this._scene();
     if (!this.lent) {
       ctx.resume?.().catch(() => {});
+      this._stayAwake(ctx);
       this.bank.fill(FIRST);
     }
     this.G?.events?.emit?.('sound-on', ctx);
+  }
+  /**
+   * After half a minute of perfect silence (a slow loading screen will do) Chrome closes the output, and when the next sound opens
+   * it again the clock may never start. So there is always a whisper, 140 dB below anything.
+   */
+  _stayAwake(ctx) {
+    const k = ctx.createConstantSource?.();
+    if (!k) return;
+    k.offset.value = 1e-7;
+    k.connect(ctx.destination);
+    k.start();
+  }
+  /** A clock that stands still all the same (headphones pulled out, a laptop waking up) is stopped and started. */
+  _watch(dt) {
+    const t = this.ctx.currentTime;
+    this.stuck = t === this.stood ? this.stuck + dt : 0;
+    this.stood = t;
+    if (this.stuck < 2 || this.lent) return;
+    this.stuck = -6; // and give it time before trying again
+    const c = this.ctx;
+    c.suspend?.()
+      .then(() => !document.hidden && c.resume())
+      .catch(() => {});
   }
   /** Is there a clock to schedule against? */
   get live() {
@@ -302,6 +328,7 @@ export class Audio {
   update(dt) {
     this.speech.clock(dt);
     if (!this.live) return;
+    this._watch(dt);
     const G = this.G;
     const L = G.level;
     const E = this.ears;

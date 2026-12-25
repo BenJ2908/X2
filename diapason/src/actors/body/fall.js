@@ -33,7 +33,23 @@ const TONE = {
 const TRUNK = [I.hips, I.spine, I.chest];
 const PANELS = [I.skFL, I.skFR, I.skBL, I.skBR];
 const HEMS = [0, 1, 0, 2, 1, 3, 2, 3]; // which hems are neighbours
-const HOLLOW = [...TRUNK, ...PANELS, I.head, I.armL, I.elbL, I.foreL, I.wristL, I.armR, I.elbR, I.foreR, I.wristR, I.thighL, I.shinL, I.thighR, I.shinR];
+const HOLLOW = [
+  ...TRUNK,
+  ...PANELS,
+  I.head,
+  I.armL,
+  I.elbL,
+  I.foreL,
+  I.wristL,
+  I.armR,
+  I.elbR,
+  I.foreR,
+  I.wristR,
+  I.thighL,
+  I.shinL,
+  I.thighR,
+  I.shinR,
+];
 
 /** [strength, holds until, gone by] */
 const left = (c, t) => (c ? c[0] * (1 - soft(c[1], c[2], t)) : 0);
@@ -79,7 +95,9 @@ export class Fall extends Frame {
     this.x = new Float64Array(N * 3);
     this.p = new Float64Array(N * 3);
     this.rest = new Float64Array(N * 3);
-    this.fat = Float64Array.from(FAT, (r, i) => (i === HD ? rig.c * 10 : r * t * (i < SL ? (b.def.bulk ?? 1) ** 0.6 : i > HD ? (b.def.limbs ?? 1) : 1)));
+    this.fat = Float64Array.from(FAT, (r, i) =>
+      i === HD ? rig.c * 10 : r * t * (i < SL ? (b.def.bulk ?? 1) ** 0.6 : i > HD ? (b.def.limbs ?? 1) : 1),
+    );
     this.fy = new Float64Array(N).fill(0);
     this.touch = new Uint8Array(N);
     this.front = [0, 0, -1];
@@ -108,9 +126,18 @@ export class Fall extends Frame {
     const mid = (i, j, k) => (R[i * 3 + k] + R[j * 3 + k]) / 2;
     const v = (f) => [0, 1, 2].map(f);
     this.hipMid = v((k) => mid(HL, HR, k));
-    this.hipAxes = restAxes(v((k) => R[W * 3 + k] - this.hipMid[k]), [1, 0, 0]);
-    this.chestAxes = restAxes(v((k) => mid(SL, SR, k) - R[W * 3 + k]), [1, 0, 0]);
-    this.headAxes = restAxes(v((k) => this.eye[k] - rig.B[I.neck * 3 + k]), [1, 0, 0]);
+    this.hipAxes = restAxes(
+      v((k) => R[W * 3 + k] - this.hipMid[k]),
+      [1, 0, 0],
+    );
+    this.chestAxes = restAxes(
+      v((k) => mid(SL, SR, k) - R[W * 3 + k]),
+      [1, 0, 0],
+    );
+    this.headAxes = restAxes(
+      v((k) => this.eye[k] - rig.B[I.neck * 3 + k]),
+      [1, 0, 0],
+    );
   }
   _rods() {
     const far = (P, a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
@@ -125,7 +152,12 @@ export class Fall extends Frame {
       this.lim[i + 3] = LIMITS[i + 3] * d;
     }
     this.lazy = [0.93 * far(this.rest, HL, FL), 0.9 * far(this.rest, HR, FR)];
-    this.tone = Object.entries(TONE).map(([name, list]) => ({ name, list, len: Float64Array.from({ length: list.length / 2 }, (_, i) => far(this.x, list[i * 2], list[i * 2 + 1])), s: 0 }));
+    this.tone = Object.entries(TONE).map(([name, list]) => ({
+      name,
+      list,
+      len: Float64Array.from({ length: list.length / 2 }, (_, i) => far(this.x, list[i * 2], list[i * 2 + 1])),
+      s: 0,
+    }));
   }
   /** Give points a speed on top of what they have, metres a second. */
   kick(list, x, y, z) {
@@ -227,7 +259,9 @@ export class Fall extends Frame {
     const up = left(K.up, t) * H * H;
     if (up) this._upright(up);
     const cl = left(K.clutch, t) * H * H;
-    if (cl) for (const i of [NL, NR]) for (let k = 0; k < 3; k++) x[i * 3 + k] += (x[W * 3 + k] + (k === 2 ? -0.16 : k ? 0 : i === NL ? -0.05 : 0.05) - x[i * 3 + k]) * cl;
+    if (cl)
+      for (const i of [NL, NR])
+        for (let k = 0; k < 3; k++) x[i * 3 + k] += (x[W * 3 + k] + (k === 2 ? -0.16 : k ? 0 : i === NL ? -0.05 : 0.05) - x[i * 3 + k]) * cl;
     for (const q of this.tone) q.s = left(K[q.name], t);
     this._heavy();
     for (let j = 0; j < 5; j++) {
@@ -291,11 +325,12 @@ export class Fall extends Frame {
       const most = long * k * 0.62;
       const least = long * k * 0.16;
       const s = d > most ? (d - most) / d / 2 : d < least ? (d - least) / d / 2 : 0;
-      if (s) for (let j = 0; j < 3; j++) {
-        const m = (hem[c + j] - hem[a + j]) * s;
-        hem[a + j] += m;
-        hem[c + j] -= m;
-      }
+      if (s)
+        for (let j = 0; j < 3; j++) {
+          const m = (hem[c + j] - hem[a + j]) * s;
+          hem[a + j] += m;
+          hem[c + j] -= m;
+        }
     }
     for (let i = 0; i < 4; i++) {
       this._pivot(i, _v3);
@@ -606,7 +641,8 @@ export class Fall extends Frame {
       _u[j] = at(W, j) - _m[j];
     }
     axes(R, I.hips, this.hipAxes);
-    for (let j = 0; j < 3; j++) P[j] = _m[j] + (R[j * 3] * (B[0] - this.hipMid[0]) + R[j * 3 + 1] * (B[1] - this.hipMid[1]) + R[j * 3 + 2] * (B[2] - this.hipMid[2])) * k;
+    for (let j = 0; j < 3; j++)
+      P[j] = _m[j] + (R[j * 3] * (B[0] - this.hipMid[0]) + R[j * 3 + 1] * (B[1] - this.hipMid[1]) + R[j * 3 + 2] * (B[2] - this.hipMid[2])) * k;
     for (let j = 0; j < 3; j++) {
       _r[j] = x[SR * 3 + j] - x[SL * 3 + j];
       _u[j] = (at(SL, j) + at(SR, j)) / 2 - at(W, j);

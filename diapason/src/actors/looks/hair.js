@@ -14,12 +14,14 @@ export const edge = (keys) => {
 };
 const dirOf = (a, e) => [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
 /** Is the skin at this point under a shell with that edge? (with a margin in degrees) */
-export const under = (rim, margin = 7) => (x, y, z) => {
-  const dx = x - O[0];
-  const dy = y - O[1];
-  const dz = z - O[2];
-  return Math.atan2(dy, Math.hypot(dx, dz)) / RAD > rim(Math.atan2(dx, dz)) + margin;
-};
+export const under =
+  (rim, margin = 7) =>
+  (x, y, z) => {
+    const dx = x - O[0];
+    const dy = y - O[1];
+    const dz = z - O[2];
+    return Math.atan2(dy, Math.hypot(dx, dz)) / RAD > rim(Math.atan2(dx, dz)) + margin;
+  };
 
 /**
  * A shell grown over the skull. o:
@@ -175,7 +177,14 @@ export const tuft = (K, F, pts, o = {}) =>
       tress(
         K,
         pts.map(([x, y, r, lift = 0.3]) => [x, y, F.front(x, y) + lift, r, r * (o.deep ?? 0.8)]),
-        { sub: K.fine ? 2 : 1, cols: K.n(8, 5), front: [0, 0, 1], push: (a, t) => Math.sin(a * 5 + t * 2) * 0.06, paint: (a, t) => 0.86 + 0.2 * Math.sin(a * 5 + t * 2), ...o },
+        {
+          sub: K.fine ? 2 : 1,
+          cols: K.n(8, 5),
+          front: [0, 0, 1],
+          push: (a, t) => Math.sin(a * 5 + t * 2) * 0.06,
+          paint: (a, t) => 0.86 + 0.2 * Math.sin(a * 5 + t * 2),
+          ...o,
+        },
       ),
     ),
   );
@@ -212,4 +221,4 @@ export function whiskers(K, F, o) {
     }),
   );
 }
-export { RAD, O as SKULL, clamp, ease, egg, hump, smin };
+export { egg, smin };
