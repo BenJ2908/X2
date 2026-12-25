@@ -29,8 +29,10 @@ Object.assign(RECIPES, {
     relief: 0.008,
     body: `
     float a = uv.x*9.0 + uv.y*2.0; float f = abs(fract(a)-.5)*2.0; float w = sqrt(max(0.0,1.0-f*f));
-    float big = fbm(uv, vec2(2.0),5), fine = fbm(uv, vec2(60.0),3), run = fbm(uv, vec2(9.0,2.0),4); float grease = smoothstep(.44,.74,big*.55+run*.45);
-    s.alb = mix(vec3(.055,.048,.042), vec3(.47,.455,.43), smoothstep(.15,.85,w))*mix(.8,1.12,fine); s.alb = mix(s.alb, vec3(.12,.092,.068), grease*.62);
+    float big = fbm(uv, vec2(2.0),5), fine = fbm(uv, vec2(60.0),3), run = fbm(uv, vec2(9.0,2.0),4);
+    float grease = smoothstep(.44,.74,big*.55+run*.45);
+    s.alb = mix(vec3(.055,.048,.042), vec3(.47,.455,.43), smoothstep(.15,.85,w))*mix(.8,1.12,fine);
+    s.alb = mix(s.alb, vec3(.12,.092,.068), grease*.62);
     float rust = smoothstep(.66,.84,fbm(uv+.4,vec2(6.0),5)); s.alb = mix(s.alb, vec3(.30,.145,.07), rust*.5);
     s.h = w; s.r = mix(.36,.62,1.0-w) + grease*.12 + rust*.2; s.m = .88*(1.0-rust*.6); s.ao = mix(.35,1.0,w);`,
   },
@@ -40,12 +42,15 @@ Object.assign(RECIPES, {
     relief: 0.003,
     body: `
     vec2 p = uv*vec2(20.0,24.0); float bd = 9.0; vec2 bi = vec2(0.0), bq = vec2(0.0);
-    for (int k = 0; k < 2; k++) { float j = floor(p.y)+float(k); float off = .5*mod(j,2.0); float i = floor(p.x-off+.5); vec2 q = vec2((p.x-i-off)*.05, (p.y-j)*.0416667);
+    for (int k = 0; k < 2; k++) { float j = floor(p.y)+float(k); float off = .5*mod(j,2.0); float i = floor(p.x-off+.5);
+    vec2 q = vec2((p.x-i-off)*.05, (p.y-j)*.0416667);
       vec2 a = abs(q); float d = max(a.x, a.x*.5+a.y*.866); if (d < bd) { bd = d; bi = vec2(mod(i,20.0), mod(j,24.0)); bq = q; } }
     float id = hash(bi+7.0), id2 = hash(bi*2.0+31.0); float grout = smoothstep(.0222,.0240,bd), pillow = smoothstep(.013,.0225,bd);
     float big = fbm(uv, vec2(3.0),5), fine = fbm(uv, vec2(50.0),3); float dirt = smoothstep(.48,.80,big);
-    s.alb = vec3(.80,.795,.765)*mix(.84,1.06,id)*mix(.97,1.03,fine); s.alb = mix(s.alb, s.alb*vec3(.74,.70,.60), dirt*.7); s.alb = mix(s.alb, vec3(.20,.185,.16)*mix(.7,1.2,fine), grout);
-    s.h = .8-pillow*.12-grout*.5+(id-.5)*.10+(bq.x*(id-.5)+bq.y*(id2-.5))*6.0; s.r = mix(.13+fine*.07+dirt*.14, .92, grout); s.m = 0.0; s.ao = 1.0-grout*.45;`,
+    s.alb = vec3(.80,.795,.765)*mix(.84,1.06,id)*mix(.97,1.03,fine); s.alb = mix(s.alb, s.alb*vec3(.74,.70,.60), dirt*.7);
+    s.alb = mix(s.alb, vec3(.20,.185,.16)*mix(.7,1.2,fine), grout);
+    s.h = .8-pillow*.12-grout*.5+(id-.5)*.10+(bq.x*(id-.5)+bq.y*(id2-.5))*6.0; s.r = mix(.13+fine*.07+dirt*.14, .92, grout);
+    s.m = 0.0; s.ao = 1.0-grout*.45;`,
   },
   // Woven wire, five centimetre squares. Alpha tested, like the grating.
   mesh: {
@@ -62,14 +67,24 @@ Object.assign(RECIPES, {
 });
 
 export const isModel = (b) => b instanceof ModelBuilder;
-const SWAP = { panel: 'enamel', tread: 'steel', strand: 'steel', corrugated: 'enamel', foam: 'felt', tile: 'enamel', brick: 'enamel', mosaic: 'enamel', grate: 'steel' };
+const SWAP = {
+  panel: 'enamel',
+  tread: 'steel',
+  strand: 'steel',
+  corrugated: 'enamel',
+  foam: 'felt',
+  tile: 'enamel',
+  brick: 'enamel',
+  mosaic: 'enamel',
+  grate: 'steel',
+};
 /** Material name that this builder can take: moving things have a shorter list. */
 export const mat = (b, m) => (isModel(b) ? SWAP[m] || m : m);
 /** A tint that looks the same on moving things as on the walls: static surfaces carry a texture that darkens them, models do not. */
 export const tone = (b, tint, k = 0.62) => {
   if (!isModel(b)) return tint;
   const c = typeof tint === 'number' ? tint : (PALETTE[tint] ?? 0x808080);
-  const f = (v) => Math.round((((v / 255) ** 2.2 * k) ** (1 / 2.2)) * 255);
+  const f = (v) => Math.round(((v / 255) ** 2.2 * k) ** (1 / 2.2) * 255);
   return (f(c >> 16) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
 };
 
@@ -97,7 +112,24 @@ const norm = (p) => {
 /** Rectangle, optionally with cut corners. For section(). */
 export const rect = (w, h, c = 0) =>
   c
-    ? pairs([-w / 2 + c, -h / 2, w / 2 - c, -h / 2, w / 2, -h / 2 + c, w / 2, h / 2 - c, w / 2 - c, h / 2, -w / 2 + c, h / 2, -w / 2, h / 2 - c, -w / 2, -h / 2 + c]) // prettier-ignore
+    ? pairs([
+        -w / 2 + c,
+        -h / 2,
+        w / 2 - c,
+        -h / 2,
+        w / 2,
+        -h / 2 + c,
+        w / 2,
+        h / 2 - c,
+        w / 2 - c,
+        h / 2,
+        -w / 2 + c,
+        h / 2,
+        -w / 2,
+        h / 2 - c,
+        -w / 2,
+        -h / 2 + c,
+      ])
     : pairs([-w / 2, -h / 2, w / 2, -h / 2, w / 2, h / 2, -w / 2, h / 2]);
 /** I-beam: d deep, w across the flanges. */
 export const iShape = (d, w, tf = d * 0.09, tw = d * 0.06) => {
@@ -190,7 +222,8 @@ export const post = (b, m, p, q, o = {}) => {
 /** Both. I-beam from p to q. d deep, w wide. */
 export const ibeam = (b, p, q, o = {}) => section(b, o.mat || 'enamel', p, q, iShape(o.d || 0.4, o.w || 0.2, o.tf, o.tw), { tint: 'oxide', ...o });
 
-/** Both. A section swept along a polyline that lies in one plane (normal n), corners mitred and soft. shape: [[along n, outward], …] as for section().
+/** Both. A section swept along a polyline that lies in one plane (normal n), corners mitred and soft. shape: [[along n, outward], …] as for
+ * section().
  *  Outward is to the right of travel when you look against n. o: tint, gloss, seg, caps */
 export function bend(b, m, pts, n, shape, o = {}) {
   const N = norm(n);
@@ -353,7 +386,14 @@ export function bolts(b, pts, n, o = {}) {
   const rx = Math.acos(Math.max(-1, Math.min(1, N[1])));
   const ry = Math.atan2(N[0], N[2]);
   for (const p of pts)
-    b.lathe(o.mat || 'steel', { at: p, rot: [rx, ry, 0], tint: o.tint, profile: pairs([r * 1.45, 0, r * 1.45, r * 0.2, r, r * 0.22, r, r * 0.85, r * 0.8, r, 0, r]), seg: 6, crease: 0.3 }); // prettier-ignore
+    b.lathe(o.mat || 'steel', {
+      at: p,
+      rot: [rx, ry, 0],
+      tint: o.tint,
+      profile: pairs([r * 1.45, 0, r * 1.45, r * 0.2, r, r * 0.22, r, r * 0.85, r * 0.8, r, 0, r]),
+      seg: 6,
+      crease: 0.3,
+    });
 }
 /** Both. Wheel or gear blank with teeth, lying flat (axis y). teeth: 'ratchet' | 'gear'. Origin at its underside. */
 export function gear(b, m, o) {
@@ -406,7 +446,12 @@ export function chain(b, p, q, o = {}) {
     for (const s of [-1, 1]) {
       const k = r * 0.62 * s;
       const x = [m[0] + w[0] * k, m[1] + w[1] * k, m[2] + w[2] * k];
-      strut(b, o.mat || 'iron', [x[0] - t[0] * e, x[1] - t[1] * e, x[2] - t[2] * e], [x[0] + t[0] * e, x[1] + t[1] * e, x[2] + t[2] * e], { w: r * 0.42, t: r * 0.42, up: w, tint: o.tint || 'soot' }); // prettier-ignore
+      strut(b, o.mat || 'iron', [x[0] - t[0] * e, x[1] - t[1] * e, x[2] - t[2] * e], [x[0] + t[0] * e, x[1] + t[1] * e, x[2] + t[2] * e], {
+        w: r * 0.42,
+        t: r * 0.42,
+        up: w,
+        tint: o.tint || 'soot',
+      });
     }
   }
 }
@@ -468,7 +513,8 @@ export function rope(b, p, q, o = {}) {
   }
 }
 
-/** Both. Like b.mesh, with a brightness per vertex (o.shade, 0..1: dark in the folds, bright on the crowns) and, if you like, a gloss per vertex (o.shine). */
+/** Both. Like b.mesh, with a brightness per vertex (o.shade, 0..1: dark in the folds, bright on the crowns) and, if you like, a gloss per vertex
+ * (o.shine). */
 export function shaded(b, m, o) {
   const k = b._begin(mat(b, m), o);
   const base = k.nv;
@@ -480,7 +526,17 @@ export function shaded(b, m, o) {
     b._cr = c[0] * s;
     b._cg = c[1] * s;
     b._cb = c[2] * s;
-    b._v(k, o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2], o.nor[i * 3], o.nor[i * 3 + 1], o.nor[i * 3 + 2], o.uv ? o.uv[i * 2] : 0, o.uv ? o.uv[i * 2 + 1] : 0);
+    b._v(
+      k,
+      o.pos[i * 3],
+      o.pos[i * 3 + 1],
+      o.pos[i * 3 + 2],
+      o.nor[i * 3],
+      o.nor[i * 3 + 1],
+      o.nor[i * 3 + 2],
+      o.uv ? o.uv[i * 2] : 0,
+      o.uv ? o.uv[i * 2 + 1] : 0,
+    );
   }
   [b._cr, b._cg, b._cb] = c;
   for (let i = 0; i < o.idx.length; i += 3) k.tri(base + o.idx[i], base + o.idx[i + 1], base + o.idx[i + 2]);
@@ -493,7 +549,8 @@ export function patchy(x, z, k = 1) {
   const f = (a, c) => Math.sin(a * 0.71 * k + 1.3 * Math.sin(c * 0.43 * k + 0.7)) + Math.sin(c * 0.83 * k + 1.7 * Math.sin(a * 0.31 * k + 2.1));
   return 0.5 + 0.17 * f(x, z) + 0.08 * f(z * 2.3 + 4, x * 2.1 - 7);
 }
-/** Flat floor with wet places in it: dull where dry, a mirror where not. Same frame as slab(). o: tint, gloss (1 dry), wet (0..1 share of the floor, or a function (x, z) giving 0..1), seg */
+/** Flat floor with wet places in it: dull where dry, a mirror where not. Same frame as slab(). o: tint, gloss (1 dry), wet (0..1 share of the
+ * floor, or a function (x, z) giving 0..1), seg */
 export function wetSlab(b, m, x0, x1, z0, z1, y, o = {}) {
   const seg = o.seg || b.defaultSeg;
   const nu = Math.max(1, Math.round((x1 - x0) / seg));
@@ -691,7 +748,8 @@ export function wear(b, kind, o) {
   return b.quad('decal', { at: o.at, ry: o.ry, rot: o.rot, gloss: o.gloss ?? 1.2, tint: o.tint, p, uv01: uv });
 }
 
-/** Lettering wrapped round something cylindrical. at = on the axis, at the bottom of the lettering; ry = the way it faces. o: r, h, w (measured round the curve), style … */
+/** Lettering wrapped round something cylindrical. at = on the axis, at the bottom of the lettering; ry = the way it faces. o: r, h, w (measured
+ * round the curve), style … */
 export function curvedSign(b, text, o) {
   if (isModel(b)) return b;
   const h = o.h || 0.2;
@@ -793,11 +851,13 @@ export function floorWithHoles(b, m, r, holes, y, o = {}) {
   const list = cutRects(r, holes);
   for (const q of list) {
     slab(b, m, q[0], q[2], q[1], q[3], y, o);
-    if (o.solid !== false) b.wall({ at: [(q[0] + q[2]) / 2, y - 0.4, (q[1] + q[3]) / 2], size: [q[2] - q[0], 0.4, q[3] - q[1]], surf: o.surf || 'metal' });
+    if (o.solid !== false)
+      b.wall({ at: [(q[0] + q[2]) / 2, y - 0.4, (q[1] + q[3]) / 2], size: [q[2] - q[0], 0.4, q[3] - q[1]], surf: o.surf || 'metal' });
   }
   return list;
 }
-/** Invisible slope to walk up, its surface running from p (foot, middle) to q (top, middle), w wide. People's feet climb 0.14 m and no more, so every step higher than that needs one. o: surf, over (0.05: how far it goes on at both ends) */
+/** Invisible slope to walk up, its surface running from p (foot, middle) to q (top, middle), w wide. People's feet climb 0.14 m and no more, so
+ * every step higher than that needs one. o: surf, over (0.05: how far it goes on at both ends) */
 export function ramp(b, p, q, w, o = {}) {
   const [dx, dy, dz] = sub(q, p);
   const flat = Math.hypot(dx, dz);

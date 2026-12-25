@@ -56,6 +56,9 @@ export class Foes {
   }
   /** o: { how: 'pass'|'swoop', ox, oy, a, hp, body (a makeShip of its own), stay } */
   spawn(kind, o = {}) {
+    // the first of a new lot is worth a remark; the rest are only more of them
+    if (!o.body && kind !== 'bomber' && !this.left && this.F.time - (this.came ?? -99) > 14) this.F.event('company', { kind });
+    this.came = this.F.time;
     const { F } = this;
     const k = { ...KINDS[kind], ...o.k };
     let i = -1;

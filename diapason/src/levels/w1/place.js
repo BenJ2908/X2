@@ -3,7 +3,7 @@ import { Plan } from '../../gfx/kit.js';
 import { breachPoint } from '../../world/breach.js';
 import { hall, hallRooms } from './hall.js';
 import { offices, officeRooms } from './arrival.js';
-import { BREACH, DESK, F, GANTRY, HIGH, TRAM_AT, stringAt } from './map.js';
+import { BREACH, CRIB, DESK, F, GANTRY, H, HIGH, PUNCH, TRAM_AT, YOKE, stringAt } from './map.js';
 
 export function build(b, L) {
   const p = new Plan(b, L);
@@ -13,6 +13,16 @@ export function build(b, L) {
   hall(b, L);
   offices(b, L);
   breachPoint(b, L, 'north', { cell: 'north', at: BREACH, ry: 0 });
+  // where feet can go: the rooms, the thickness of the walls between them, and down as far as the mouths of the duct
+  L.navBoxes = [
+    [-15, -1.2, -35, 15, H, 35],
+    [YOKE.x[0], F, YOKE.z[0], YOKE.x[1], F + 6.2, YOKE.z[1]],
+    [PUNCH.x[0], F, PUNCH.z[0], PUNCH.x[1], F + 4.2, PUNCH.z[1]],
+    [CRIB.x[0], F, CRIB.z[0], CRIB.x[1], F + 3.2, CRIB.z[1]],
+    [YOKE.x[1], F, YOKE.door - 1, PUNCH.x[0], F + 2.4, YOKE.door + 1],
+    [PUNCH.x[1], F, CRIB.door - 1, CRIB.x[0], F + 2.4, CRIB.door + 1],
+    [-1.6, F, 35, 1.6, F + 2.6, PUNCH.z[0]],
+  ];
   marks(L);
 }
 
@@ -28,7 +38,7 @@ function marks(L) {
   m('alight', -11.4, F, 50, E);
   m('clock', -6.6, F, 47.6, E);
   m('in', -6.8, F, 44.6, E);
-  m('desk', DESK[0] - 1.35, F, DESK[2], E);
+  m('desk', DESK[0] - 1.2, F, DESK[2] - 0.25, E);
   m('dunnock', DESK[0] + 0.95, F, DESK[2] - 0.1, W);
   m('locker', -0.91, F, 48.3, Math.PI);
   m('plate', 2.7, F, 41.7, E);
@@ -37,10 +47,10 @@ function marks(L) {
   m('doors', 0, F, 37.6, 0);
   // the hall
   m('landing', 0, F, 33.2, 0);
-  m('string4', 6, 0, 15.8, W);
-  m('string7', -5.5, 5, -7, E);
-  m('string9', 6, 0, -16, W);
-  m('round', 11.2, 0, 27.6, 0.35);
+  m('string4', 6.13, 0, 15.8, W);
+  m('string7', -5.63, 5, -7, E);
+  m('string9', 6.13, 0, -16, W);
+  m('round', 2.9, 0, 28.6, W);
   m('ductwest', -9.9, 0, 0, E);
   m('ducteast', 9.9, 0, 0, W);
   m('gantry', -1, GANTRY.y, GANTRY.z, Math.PI);

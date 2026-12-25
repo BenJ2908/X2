@@ -212,6 +212,7 @@ class Tuning {
     this.view.update(dt);
   }
   _ask(dt) {
+    if (this.numb > 0) return (this.numb -= dt), 0;
     const d = this.peg.ask(this.G.input, dt, this.rig.lift);
     if (Math.abs(d) > 1e-4) this.lastAsk = this.t;
     // there is a stop at the slack end
@@ -248,7 +249,9 @@ class Tuning {
     if (inside !== this.inside) this._edge(inside, c);
     if (inside) {
       const good = Math.abs(c) < this.tol * 0.45 ? 1.3 : 1;
-      this.held = Math.min(1, this.held + (dt / s.hold) * good);
+      // only while it is as good as still: sweeping through it closes nothing
+      const calm = clamp(1.6 - Math.abs(p.v) / this.tol);
+      this.held = Math.min(1, this.held + (dt / s.hold) * good * calm);
       if (this.held > this.lurch && this.drift > 0.65 && !this.helper) this._lurches();
       if (this.held >= 1) return this._closed();
     } else if (this.held > 0) {
@@ -339,21 +342,21 @@ class Tuning {
   }
 
   // ---- something is holding it -------------------------------------------------------------------------------------
-  /** It comes most of the way, then it fights, then it slips; each time sooner, until the key says nothing at all. */
+  /** It very nearly comes, then it fights, groans, holds, and throws the key back. Each time sooner. */
   _fight(dt, c) {
     const p = this.peg;
     const n = this.slips || 0;
-    const from = [-19, -26, -33][n] ?? -40;
-    const push = clamp((c - from) / 9);
-    p.heavy = 1 + push * 2.6 + n * 0.35;
+    const from = [-16, -23, -30][n] ?? -36;
+    const push = clamp((c - from) / 10);
+    p.heavy = 1.15 + push * 2.8 + n * 0.3;
     this.shudder = push * (0.6 + 0.4 * n);
     if (push > 0 && p.moving) p.base -= push * 5 * dt;
-    this.strain = push > 0.35 ? (this.strain || 0) + dt : Math.max(0, (this.strain || 0) - dt);
+    this.strain = push > 0.3 ? (this.strain || 0) + dt : Math.max(0, (this.strain || 0) - dt);
     if (this.strain > 0.15 && !this.groaned) {
       this.groaned = true;
       this.G.audio.at?.('string_fray', this.rig.spot, { vol: 0.5, rate: 0.62 });
     }
-    if (this.strain > 0.75 || push >= 1) {
+    if (this.strain > 1.15) {
       const { audio, input, fx } = this.G;
       this.slips = n + 1;
       this.strain = 0;
@@ -365,6 +368,7 @@ class Tuning {
       fx?.quake?.(0.08);
       p.kick(5);
       p.base = -(46 + 5 * n) - p.pull;
+      this.numb = 0.6; // it has jumped out of their hands
       this.dip = 1;
       this.rig.grip.jolt = 2;
       this.say('slip', { n: this.slips, why: 'clamp' });
@@ -408,7 +412,7 @@ class Tuning {
     this.away = damp(this.away, this.st > 0.6 ? 1 : 0, 3, dt);
     if (this.st > 3.1) {
       if (spot) this._face(v.fromArray(spot));
-      this._leave({ clamped: true, time: this.sec }, 0.9);
+      this._leave({ clamped: true, time: Math.round(this.sec * 10) / 10 }, 0.9);
     }
   }
   /** Leave the player looking at a point. */
@@ -491,8 +495,9 @@ class Tuning {
     this.to('work');
   }
   /** That is the kettle. */
-  boiled() {
+  boiled(dt) {
     const c = this.o.round;
+    this.away = damp(this.away, 1, 4, dt);
     if (!this.was) {
       this.mute = true;
       this.sung = 0;
@@ -517,7 +522,7 @@ class Tuning {
     const next = [2.6, 5, 8, up - 0.4][this.puffs];
     if (c?.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
       const top = ++this.puffs > 3;
-      const o = { n: top ? 5 : 2, size: top ? 0.5 : 0.24, life: top ? 3 : 1.8, rise: top ? -0.55 : -0.2, soft: true, alpha: 0.4, color: 0xd8c49a };
+      const o = { n: top ? 7 : 3, size: top ? 1.1 : 0.42, life: top ? 3.2 : 2, rise: top ? -0.7 : -0.3, soft: true, alpha: 0.5, color: 0xe6d2a8 };
       this.G.fx?.smoke?.(c.point(Math.min(next, up - 0.4), v), o);
     }
     if (this.o.quick) return;

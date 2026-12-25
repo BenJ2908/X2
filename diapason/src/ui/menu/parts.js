@@ -31,7 +31,9 @@ export function jamb(o) {
  * o: { label, line, go, main }
  */
 export function stub(o) {
-  const e = make(`<button type="button" class="stub ${o.main ? 'main' : ''}"><b>${esc(o.label)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`);
+  const e = make(
+    `<button type="button" class="stub ${o.main ? 'main' : ''}"><b>${esc(o.label)}</b>${o.line ? `<small>${esc(o.line)}</small>` : ''}</button>`,
+  );
   e.addEventListener('click', o.go);
   return e;
 }

@@ -25,8 +25,23 @@ export default {
       W.shutterFrame(b, { at: [0, 0, 82.4], ry: Math.PI, w: 2.4, h: 2.5, look: 'blast' });
       W.trench(b, TRENCH[0], { planks: [30, 60], steps: 'lo', gaps: [{ side: 's', at: 23.6, w: 3.2 }] });
       W.trench(b, TRENCH[1], { planks: [30], steps: 'hi', gaps: [{ side: 'n' }] });
-      [[-9, 56, 1], [7, 26, 2], [-14, 2, 3], [10, -30, 4], [-34, -34, 5]].forEach(([x, z, n]) => W.lee(b, { at: [x, 0, z], ry: 0, n }));
-      for (const [x, z, len] of [[-22, 44, 12], [18, 52, 9], [0, 12, 12], [-34, 10, 15], [32, 4, 12], [-6, -8, 9], [36, -34, 15]]) W.ventRidge(b, { at: [x, 0, z], len });
+      [
+        [-9, 56, 1],
+        [7, 26, 2],
+        [-14, 2, 3],
+        [10, -30, 4],
+        [-34, -34, 5],
+      ].forEach(([x, z, n]) => W.lee(b, { at: [x, 0, z], ry: 0, n }));
+      for (const [x, z, len] of [
+        [-22, 44, 12],
+        [18, 52, 9],
+        [0, 12, 12],
+        [-34, 10, 15],
+        [32, 4, 12],
+        [-6, -8, 9],
+        [36, -34, 15],
+      ])
+        W.ventRidge(b, { at: [x, 0, z], len });
       W.ventRidge(b, { at: [-46, 0, 40], ry: Math.PI / 2, len: 18, h: 2.3, w: 3 });
       W.radiatorFins(b, { at: [44, 0, 30], ry: 0.5, w: 14, h: 9 });
       W.radiatorFins(b, { at: [-52, 0, -44], w: 18, h: 11, d: 4 });
@@ -35,8 +50,25 @@ export default {
       for (const l of LAMPS) W.lampPost(b, l);
       W.airPost(b, { at: [4.6, 0, 70], ry: Math.PI });
       W.airPost(b, { at: [-1, 0, -48] });
-      W.lifeline(b, [[-2, 70], [-2, 40], [-11, 20], [-11, -10]], 0);
-      W.lifeline(b, [[2.6, 70], [6, 40], [6, -44]], 0);
+      W.lifeline(
+        b,
+        [
+          [-2, 70],
+          [-2, 40],
+          [-11, 20],
+          [-11, -10],
+        ],
+        0,
+      );
+      W.lifeline(
+        b,
+        [
+          [2.6, 70],
+          [6, 40],
+          [6, -44],
+        ],
+        0,
+      );
     });
     L.mark('start', 0, 0, 74, 0);
   },
@@ -45,7 +77,7 @@ export default {
     run.run(0.62);
     window.WK = { run };
   },
-}; // prettier-ignore
+};
 
 export const samples = [
   ['hullField 12 x 12', (b) => W.hullField(b, [-6, -6, 6, 6], 0, { near: [[0, 0, 9]], numbers: [{ text: '8', at: [0, 0], h: 9 }] }), { el: 0.7 }],

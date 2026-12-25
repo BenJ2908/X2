@@ -225,10 +225,10 @@ async function locker(S, L, W) {
 
 async function plate(S, L, W) {
   const P = S.G.player;
-  const at = { x: BELL[0] - 0.2, y: F + 1.6, z: BELL[2] };
+  const at = { x: BELL[0] - 0.45, y: F, z: BELL[2] };
   W.dunnock.goToMark('d-plate');
   const talk = S.talk(T.punch_ring);
-  S.objective('Ring the bell-plate by the crib.', at, { kind: 'ring', up: 0.6 });
+  S.objective('Ring the bell-plate by the crib.', at, { kind: 'ring', up: 2.2 });
   S.nag(T.punch_ring_idle, 16);
   let rung = false;
   W.bell.onRung = () => (rung = true);

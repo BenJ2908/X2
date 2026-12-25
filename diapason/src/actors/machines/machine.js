@@ -245,7 +245,9 @@ function rayBall(x, y, z, r, d, max) {
 function rayBox(M, s, o, d, max) {
   _m.copy(M).invert();
   _o.set(o.x, o.y, o.z).applyMatrix4(_m);
-  _d.set(o.x + d.x, o.y + d.y, o.z + d.z).applyMatrix4(_m).sub(_o); // not normalised, so t stays in metres when a joint is squashed
+  _d.set(o.x + d.x, o.y + d.y, o.z + d.z)
+    .applyMatrix4(_m)
+    .sub(_o); // not normalised, so t stays in metres when a joint is squashed
   const O = [_o.x - s.a[0], _o.y - s.a[1], _o.z - s.a[2]];
   const D = [_d.x, _d.y, _d.z];
   let t0 = 0;

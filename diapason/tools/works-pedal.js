@@ -1,7 +1,8 @@
 // The Bellows, as a level author might build it.
 import { Plan, floorSign } from '../src/gfx/kit.js';
 import {
-  buildLung, Lung, bellows, floodlight, windTrunk, palletValve, palletDisc, pressureDial, dialHand, speakingTubes, puddle, floorDrain, gallery, ironStairs, platform, whaleRib,
+  buildLung, Lung, bellows, floodlight, windTrunk, palletValve, palletDisc, pressureDial, dialHand, speakingTubes, puddle, floorDrain,
+  gallery, ironStairs, platform, whaleRib,
 } from '../src/gfx/decks/works.js'; // prettier-ignore
 
 export default {
@@ -15,7 +16,18 @@ export default {
     p.link('bellows', 'ante', { w: 2.6, h: 2.8 });
     p.build();
     buildLung(b, L, 'lung', { cell: 'bellows', at: [0, 0, -7], w: 13, d: 17, h: 26, pleats: 14, base: 2 });
-    for (const s of [-1, 1]) buildLung(b, L, s < 0 ? 'feeder1' : 'feeder2', { cell: 'bellows', at: [s * 10.6, 0, 13], w: 2.6, d: 4, h: 4, pleats: 7, base: 0.5, low: 0.35, tint: 0x7a3a34 });
+    for (const s of [-1, 1])
+      buildLung(b, L, s < 0 ? 'feeder1' : 'feeder2', {
+        cell: 'bellows',
+        at: [s * 10.6, 0, 13],
+        w: 2.6,
+        d: 4,
+        h: 4,
+        pleats: 7,
+        base: 0.5,
+        low: 0.35,
+        tint: 0x7a3a34,
+      });
     b.inCell('bellows', () => {
       windTrunk(b, { at: [8.6, 0, -7], ry: -Math.PI / 2, len: 10.6 });
       windTrunk(b, { at: [-8.6, 0, -7], ry: Math.PI / 2, len: 10.6 });
@@ -34,7 +46,11 @@ export default {
     L.mark('start', 0, 0, 38, 0);
   },
   lab(G, L) {
-    window.lungs = [new Lung(L, 'lung').breathe(), new Lung(L, 'feeder1').breathe({ in: 1.2, out: 1.4 }), new Lung(L, 'feeder2').breathe({ in: 1.2, out: 1.4, phase: 0.5 })];
+    window.lungs = [
+      new Lung(L, 'lung').breathe(),
+      new Lung(L, 'feeder1').breathe({ in: 1.2, out: 1.4 }),
+      new Lung(L, 'feeder2').breathe({ in: 1.2, out: 1.4, phase: 0.5 }),
+    ];
   },
 };
 

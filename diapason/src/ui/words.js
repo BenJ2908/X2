@@ -11,10 +11,17 @@ export const SHIFTS = [
 
 /** How the incident form describes what put you on the floor. Keyed by hit.kind. */
 export const INCIDENTS = {
-  fall: ['You left the deck without using the stairs.', 'The railings on this deck are not ornamental.', 'Gravity on this station is supplied free of charge.'],
+  fall: [
+    'You left the deck without using the stairs.',
+    'The railings on this deck are not ornamental.',
+    'Gravity on this station is supplied free of charge.',
+  ],
   air: ['Air is issued at the posts. You passed some.', 'You were found blue. The suit has been returned to stores.'],
   hush: ['You were asked to lie down, and in the end you did.', 'An empty suit got the better of you. It happens.'],
-  stopper: ['Somebody a long way off had been waiting for you to stand still.', 'A Stopper. You will not have heard it. That is the point of them.'],
+  stopper: [
+    'Somebody a long way off had been waiting for you to stand still.',
+    'A Stopper. You will not have heard it. That is the point of them.',
+  ],
   tick: ['Something small jumped on you and went off.', 'It was the size of a teapot. We have written “teapot” on the form.'],
   mine: ['The item marked DO NOT TOUCH was touched.', 'You were standing next to a mine. It has been noted.'],
   verger: ['The Vergers would like it known that they asked twice.', 'You have been cautioned, at some speed.'],
@@ -27,7 +34,10 @@ export const INCIDENTS = {
   clapper: ['Clappers are to be thrown away from the thrower.'],
   pulse: ['The proving pulse runs to a timetable. The timetable was on the wall.'],
   strike: ['You were in front of it.'],
-  crash: ['The cutter has been returned in more pieces than it was issued.', 'Mind the walls. They are sixty kilometres long and were there first.'],
+  crash: [
+    'The cutter has been returned in more pieces than it was issued.',
+    'Mind the walls. They are sixty kilometres long and were there first.',
+  ],
   turret: ['The battery was knocked off its mounting with you inside it.'],
   '': ['You were found on the floor by a colleague, who stepped over you to finish the shift.', 'You have had an hour off. It was not a rest.'],
 };

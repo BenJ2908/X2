@@ -120,20 +120,34 @@ export class Coupler extends Piece {
       const wall = d > 0 ? d : Math.max(0.01, -d - 5) * (-d > 5 ? 1 : -1); // 5 m of wall
       return dz > 0 ? Math.hypot(dz, Math.max(0, Math.min(Math.abs(wall), 60))) : d > 0 ? d : wall;
     } }); // prettier-ignore
-    this.plug = leg.solids.shape({ z0: this.face + 6, z1: this.face - 30, kind: 'plug', sdf: (x, yy, z) => (inside(x, yy) > -1 ? z - this.face - 4 : 50) });
+    // a brass bell for a mouth, so that it takes you in instead of knocking your teeth out
+    g.paint(K.brass, 0, 0.5, 0).lathe([0, y, z0], [0, 0, 1], BELL.map(([h, r]) => [r, h]).reverse(), { seg: 32 });
+    g.paint(K.trim, 0, 0.4, 0).lathe([0, y, z0], [0, 0, 1], [...BELL.map(([h, r]) => [r + 3, h]), [BELL.at(-1)[1] + 3, 79], [BELL.at(-1)[1], 79]], { seg: 32 }); // prettier-ignore
+    for (let i = 0; i < 20; i++) {
+      const t = (i / 20) * Math.PI * 2;
+      leg.lamp([Math.cos(t) * 76, y + Math.sin(t) * 76, z0 + 81], i % 2 ? LAMP.RED : LAMP.CREAM, 13, 3.4);
+    }
+    leg.solids.shape({ z0: z0 + 80, z1: z0, kind: 'bell', sdf: (x, yy, z) => {
+      const h = clamp(z - z0, 0, 76);
+      let i = 1;
+      while (i < BELL.length - 1 && BELL[i][0] < h) i++;
+      const [p, q] = [BELL[i - 1], BELL[i]];
+      const slope = (q[1] - p[1]) / (q[0] - p[0]);
+      const d = (p[1] + (h - p[0]) * slope - Math.hypot(x, yy - y)) / Math.hypot(1, slope);
+      const wall = d > 0 ? d : d < -4 ? -d - 4 : -0.1;
+      return Math.hypot(Math.max(0, z - z0 - 78, z0 - z), Math.max(wall, 0)) || wall;
+    } }); // prettier-ignore
+    // the fans are only lath: fly into one and it costs you, and it
     this.fans = [z0 - 24, z0 - 150].map((z, i) => {
       const it = F.herds.add('fan', { x: 0, y, z, leg, far: 2600, roll: i });
-      const s = leg.solids.shape({ z0: z + 3, z1: z - 3, kind: 'fan', sdf: (x, yy, zz) => {
+      const near = (x, yy) => {
         const r = Math.hypot(x, yy - y);
-        if (r > 27) return 60;
-        const dz = Math.abs(zz - z) - 1.2;
-        let a = (Math.atan2(yy - y, x) - it.roll) % ((Math.PI * 2) / 3);
-        if (a < 0) a += (Math.PI * 2) / 3;
-        a = Math.min(a, (Math.PI * 2) / 3 - a); // from the middle of the nearest blade
-        const d = r < 5 ? r - 5 : r * Math.sin(Math.max(0, Math.min(a - 0.34, 1.2))) || -1;
-        return dz > 0 ? Math.hypot(dz, Math.max(d, 0)) : d;
-      } }); // prettier-ignore
-      return { it, s, w: i ? -0.55 : 0.75 };
+        let t = (Math.atan2(yy - y, x) - it.roll) % ((Math.PI * 2) / 3);
+        if (t < 0) t += (Math.PI * 2) / 3;
+        t = Math.min(t, (Math.PI * 2) / 3 - t); // from the middle of the nearest blade
+        return r < 5 ? 0 : r * Math.sin(clamp(t - 0.34, 0, 1.2));
+      };
+      return { it, near, w: i ? -0.55 : 0.75, was: 0 };
     });
   }
   // ---- coming in ----------------------------------------------------------------------------------------------------
@@ -182,8 +196,8 @@ export class Coupler extends Piece {
     if (this.arms) this._sweep(dt);
     if (this.fans) for (const f of this.fans) f.it.roll += f.w * dt * (this.state === 'whole' ? 1 - Math.min(0.4, this.kind * 0.12) : 0.2);
     if (this.p.guard) this._watch(dt);
+    else if (!F.busy) this._touch();
     if (this.state === 'going') this._come_apart(dt);
-    void F;
   }
   _lid(dt) {
     for (const c of this.clamps) {
@@ -250,6 +264,23 @@ export class Coupler extends Piece {
       h.c[1] = this.axle[1] + this.up * 1;
     });
   }
+  /** Flown into: a blade of a fan, or the cap itself. A bow made of bronze is good for something. */
+  _touch() {
+    const { F } = this;
+    const { boat } = F;
+    for (const f of this.fans || []) {
+      if (f.it.on && f.was > f.it.z && boat.pos.z <= f.it.z && Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE && f.near(boat.pos.x, boat.pos.y) < 1.8) {
+        f.it.on = false;
+        F.clip(boat.pos, 0.16);
+        F.debris.burst(boat.pos, 5, 40, 0.35, V.copy(boat.vel).multiplyScalar(0.8));
+      }
+      f.was = boat.pos.z;
+    }
+    if (this.state !== 'whole' || !this.target.on) return;
+    if (boat.pos.distanceTo(this.target.pos) > 14 && !(this.fans && boat.pos.z < this.face + 14 && Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE)) return;
+    F.clip(boat.pos, 0.3);
+    this._go();
+  }
   _cap(dmg, at) {
     const { F } = this;
     if (this.state !== 'whole') return;
@@ -266,8 +297,6 @@ export class Coupler extends Piece {
     this.part = 0;
     this._arm(this.target, false);
     this.cap.on = false;
-    if (this.plug) this.plug.on = false;
-    for (const f of this.fans || []) f.s.on = false;
     this.drum.on = false;
     if (this.shut) this.shut.on = false;
     const p = V.copy(this.target.pos);
@@ -428,7 +457,7 @@ export class Coupler extends Piece {
     P.c.brake = left > 430;
     P.to.set(0, this.y, boat.pos.z - 120);
     // go for the gap in the next fan
-    const f = this.fans.find((q) => q.it.z < boat.pos.z - 4);
+    const f = this.fans.find((q) => q.it.on && q.it.z < boat.pos.z - 4);
     if (f && boat.pos.z - f.it.z < 170) {
       const wait = (boat.pos.z - f.it.z) / Math.max(boat.speed, 40);
       const a = f.it.roll + f.w * wait + Math.PI / 3;
@@ -445,6 +474,7 @@ export class Coupler extends Piece {
   }
 }
 const TINY = new THREE.Vector3();
+const BELL = [[0, 26], [14, 28], [30, 33], [46, 42], [60, 55], [70, 67], [76, 74]]; // prettier-ignore
 const FELT = [0.42, 0.4, 0.6];
 const LESSON = {
   clamps: 'Knock off the four clamps, then the red cap. {fire}',

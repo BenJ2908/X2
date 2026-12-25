@@ -77,7 +77,10 @@ export class Duty {
     if (this.out > 0) return;
     this.out = 0;
     this.text = null;
-    const a = motion(this.G, this.card, [{ transform: 'none' }, { transform: 'translateX(-108%)' }], { duration: 260, easing: 'cubic-bezier(.6,0,.9,.4)' });
+    const a = motion(this.G, this.card, [{ transform: 'none' }, { transform: 'translateX(-108%)' }], {
+      duration: 260,
+      easing: 'cubic-bezier(.6,0,.9,.4)',
+    });
     const gone = () => !this.text && setHidden(this.el, true);
     if (a) a.onfinish = gone;
     else gone();
@@ -115,10 +118,18 @@ export class Prompt {
     locked = !!locked;
     if (this.el._hidden !== false) {
       setHidden(this.el, false);
-      motion(this.G, this.el, [{ transform: 'translate(-50%,.4em)', opacity: 0 }, { transform: 'translate(-50%,0)', opacity: 1 }], {
-        duration: 130,
-        easing: 'ease-out',
-      });
+      motion(
+        this.G,
+        this.el,
+        [
+          { transform: 'translate(-50%,.4em)', opacity: 0 },
+          { transform: 'translate(-50%,0)', opacity: 1 },
+        ],
+        {
+          duration: 130,
+          easing: 'ease-out',
+        },
+      );
     }
     const mode = locked ? 'lock' : k >= 0 ? 'hold' : 'press';
     if (mode !== this.mode || text !== this.said) {
@@ -131,7 +142,12 @@ export class Prompt {
       this.relabel();
     }
     if (locked && this.G.input.hit('use'))
-      motion(this.G, this.el, [0, -6, 5, -3, 0].map((x) => ({ transform: `translate(calc(-50% + ${x}px),0)` })), { duration: 220 });
+      motion(
+        this.G,
+        this.el,
+        [0, -6, 5, -3, 0].map((x) => ({ transform: `translate(calc(-50% + ${x}px),0)` })),
+        { duration: 220 },
+      );
     const v = k < 0 ? 0 : Math.round(clamp(k) * 100);
     if (v !== this.k) setVar(this.fill, 'stroke-dashoffset', String(100 - (this.k = v)));
   }
@@ -160,7 +176,10 @@ export class Hint {
     motion(
       this.G,
       this.el.firstElementChild,
-      [{ transform: 'translateX(-1.4em) rotate(-2.2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+      [
+        { transform: 'translateX(-1.4em) rotate(-2.2deg)', opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ],
       { duration: 300, easing: SPRING },
     );
   }
@@ -243,7 +262,15 @@ export class Boss {
     }
     if (this.el._hidden !== false) {
       setHidden(this.el, false);
-      motion(this.G, this.el, [{ transform: 'translate(-50%,-1em)', opacity: 0 }, { transform: 'translate(-50%,0)', opacity: 1 }], { duration: 420, easing: SPRING });
+      motion(
+        this.G,
+        this.el,
+        [
+          { transform: 'translate(-50%,-1em)', opacity: 0 },
+          { transform: 'translate(-50%,0)', opacity: 1 },
+        ],
+        { duration: 420, easing: SPRING },
+      );
       this.stops.forEach((s, i) => setVar(s, '--d', `${i * 34}ms`));
     }
     setText(this.name, name);
@@ -253,7 +280,12 @@ export class Boss {
       if (this.n > n) {
         this.stops.forEach((s) => setVar(s, '--d', '0ms'));
         this.G.audio?.play?.('stop_push', { vol: 0.6 });
-        motion(this.G, this.jamb, [0, -4, 3, -2, 0].map((y) => ({ transform: `translateY(${y}px)` })), { duration: 200 });
+        motion(
+          this.G,
+          this.jamb,
+          [0, -4, 3, -2, 0].map((y) => ({ transform: `translateY(${y}px)` })),
+          { duration: 200 },
+        );
       }
       this.stops.forEach((s, i) => setClass(s, 'in', i >= n));
       this.n = n;
@@ -292,7 +324,8 @@ export class Timer {
     if (t === this.text) return;
     const was = this.text;
     this.text = t;
-    if (was.length !== t.length) this.digits.innerHTML = [...t].map((c) => (c === ':' ? '<i class="tm-c">:</i>' : `<i class="flap">${c}</i>`)).join('');
+    if (was.length !== t.length)
+      this.digits.innerHTML = [...t].map((c) => (c === ':' ? '<i class="tm-c">:</i>' : `<i class="flap">${c}</i>`)).join('');
     else
       [...t].forEach((c, i) => {
         if (c === was[i]) return;
@@ -333,7 +366,15 @@ export class Gauges {
       this.el.append(e);
       g = { e, l: e.querySelector('.ga-l'), v: e.querySelector('.ga-v'), s: e.querySelector('.ga-s') };
       this.map.set(id, g);
-      motion(this.G, e, [{ transform: 'translateX(-1em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: SPRING });
+      motion(
+        this.G,
+        e,
+        [
+          { transform: 'translateX(-1em)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 240, easing: SPRING },
+      );
     }
     const v = Math.round(clamp(o.value ?? 0) * 100);
     setText(g.l, o.label || id);

@@ -318,7 +318,9 @@ export async function stringRound(S, L, marks, o = {}) {
   const m = typeof at === 'string' ? L.marks.get(at) : at;
   const c = L.carousel || placeRound(L, m);
   c.reset(o.seconds || KETTLE);
-  S.hint('Tune as many as you can before the kettle boils. Clean work, never past true, keeps it waiting.', 9);
+  // time to look at it and read the rules; the clock starts with the first string
+  S.hint('Tune as many as you can before the kettle boils. Clean work, never past true, keeps it waiting.', 5);
+  await S.wait(3);
   await S.mode('tuning', { at: m, string: c.now.n, round: c, partials: 1, quick: true, reach: 1.9 });
   const n = c.score;
   const medal = MEDALS.find(([, k]) => n >= k)?.[0];

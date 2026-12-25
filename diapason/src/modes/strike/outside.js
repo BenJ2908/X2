@@ -34,7 +34,7 @@ void main(){
   on *= 1.0 - .8*step(order - .035, uOut)*step(uOut, order)*step(.5, fract(uTime*7.0 + r.w)); // one last flicker
   vec3 c = mix(vec3(1.0, .64, .30), vec3(1.0, .88, .66), r.w)*lamps(q - m, .30 + .15*r.w, r, px)*on*night*disc*uLit*3.4;
   c += vec3(1.0, .94, .84)*uWhite*(6.0*exp(-rc*rc*2.2) + 1.6*exp(-rc*1.5))*smoothstep(uWide/uR, uWide/uR*.35, rc);
-  float w = length(q - uWinAt), z = px*1.25; c += vec3(1.0, .74, .40)*uWin*(exp(-w*w/(z*z))*7.0 + .22*exp(-w*w/(z*z*34.0)) + .035*exp(-w*w*26.0));
+  float w = length(q - uWinAt), z = px*1.25; c += vec3(1.0, .74, .40)*uWin*(exp(-w*w/(z*z))*9.0 + .34*exp(-w*w/(z*z*40.0)) + .05*exp(-w*w*22.0));
   gl_FragColor = vec4(c, 0.0);
 }`;
 

@@ -188,7 +188,11 @@ export class Tick extends Machine {
     k.glow = damp(k.glow, want, 16, dt);
     this.u.uGlow.value = k.glow;
     j.eye.scale.setScalar(1 + 0.1 * c + 0.08 * this.flash);
-    j.eye.rotation.set(clamp(this.look.pitch, -0.4, 0.5) * (this.aimed > 0 ? 1 : 0) - this.pitch.x * 0.25, noise1(this.t * 0.7, 4) * 0.25 * (1 - c), 0);
+    j.eye.rotation.set(
+      clamp(this.look.pitch, -0.4, 0.5) * (this.aimed > 0 ? 1 : 0) - this.pitch.x * 0.25,
+      noise1(this.t * 0.7, 4) * 0.25 * (1 - c),
+      0,
+    );
   }
 
   // ---- when it goes ------------------------------------------------------------------------

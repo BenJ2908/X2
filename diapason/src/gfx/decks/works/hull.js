@@ -95,9 +95,12 @@ function clip(P, r) {
 
 // ---- the slates ---------------------------------------------------------------------------------------------------------------
 /**
- * Overlapping plates, each row lapped over the next like a slate roof. r = [x0, z0, x1, z1]; they fall toward +z, the lip facing that way. You walk at height y.
- * o: plate ([4, 3.2]: across, down), holes ([[x0, z0, x1, z1], …]: trenches, ridges, houses), numbers ([{ text, at: [x, z], h (10), ry, tint ('cream') }]), seed, tints, loose (0.03: share of plates that have lifted),
- *    gone (0.012: share that are missing), seg (2.2: split the plates this finely where lamps shine on them), near ([[x, z, r], …]: places that get rivets), solid (true)
+ * Overlapping plates, each row lapped over the next like a slate roof. r = [x0, z0, x1, z1]; they fall toward +z, the lip facing that way. You
+ * walk at height y.
+ * o: plate ([4, 3.2]: across, down), holes ([[x0, z0, x1, z1], …]: trenches, ridges, houses), numbers ([{ text, at: [x, z], h (10), ry, tint
+ * ('cream') }]), seed, tints, loose (0.03: share of plates that have lifted),
+ *    gone (0.012: share that are missing), seg (2.2: split the plates this finely where lamps shine on them), near ([[x, z, r], …]: places that
+ *    get rivets), solid (true)
  */
 export function hullField(b, r, y = 0, o = {}) {
   const [W, D] = o.plate || [4, 3.2];
@@ -137,8 +140,10 @@ export function hullField(b, r, y = 0, o = {}) {
       const here = marks.filter((m) => m.box[0] < c && m.box[2] > a && m.box[1] < z1 && m.box[3] > z0);
       if (luck < (o.gone ?? 0.012) && !here.length && c - a > 2) {
         // somebody has had this one away: the battens show
-        for (const e of [0.25, 0.75]) strut(b, 'iron', [a, y - 0.09, z0 + d * e], [c, y - 0.09, z0 + d * e], { w: 0.12, t: 0.07, tint: 'soot', seg: 2 });
-        for (const e of [0.2, 0.5, 0.8]) strut(b, 'iron', [a + (c - a) * e, y - 0.055, z0], [a + (c - a) * e, y - 0.055, z1], { w: 0.09, t: 0.03, tint: 'rust', seg: 2 });
+        for (const e of [0.25, 0.75])
+          strut(b, 'iron', [a, y - 0.09, z0 + d * e], [c, y - 0.09, z0 + d * e], { w: 0.12, t: 0.07, tint: 'soot', seg: 2 });
+        for (const e of [0.2, 0.5, 0.8])
+          strut(b, 'iron', [a + (c - a) * e, y - 0.055, z0], [a + (c - a) * e, y - 0.055, z1], { w: 0.09, t: 0.03, tint: 'rust', seg: 2 });
         continue;
       }
       const hi = (z) => y + TOP - LIP + ((LIP + up + lift) * (z - z0)) / d;
@@ -158,18 +163,27 @@ export function hullField(b, r, y = 0, o = {}) {
             const Q = clip(P, [x0, za, x1, zb]);
             if (!Q || rng() < 0.03) continue;
             const pos = Q.flatMap((p) => [p[0], hi(p[1]) + 0.007, p[1]]);
-            b.mesh('enamel', { pos, nor: Q.flatMap(() => [0, 1, 0]), uv: Q.flatMap((p) => [p[0], -p[1]]), idx: Q.slice(2).flatMap((_, j) => [0, j + 1, j + 2]), tint: n.tint || 'cream', gloss: 0.7 });
+            b.mesh('enamel', {
+              pos,
+              nor: Q.flatMap(() => [0, 1, 0]),
+              uv: Q.flatMap((p) => [p[0], -p[1]]),
+              idx: Q.slice(2).flatMap((_, j) => [0, j + 1, j + 2]),
+              tint: n.tint || 'cream',
+              gloss: 0.7,
+            });
           }
       }
       if (b.detail && o.near?.some(([nx, nz, nr]) => Math.hypot((a + c) / 2 - nx, z1 - nz) < nr) && !lift) {
         const pts = [];
-        for (let x = a + 0.18; x < c - 0.1; x += 0.52) if (!holes.some((h) => x > h[0] && x < h[2] && z1 - 0.14 > h[1] && z1 - 0.14 < h[3])) pts.push([x, hi(z1 - 0.14), z1 - 0.14]);
+        for (let x = a + 0.18; x < c - 0.1; x += 0.52)
+          if (!holes.some((h) => x > h[0] && x < h[2] && z1 - 0.14 > h[1] && z1 - 0.14 < h[3])) pts.push([x, hi(z1 - 0.14), z1 - 0.14]);
         bolts(b, pts, [0, 1, 0], { r: 0.022, tint: 'slate' });
       }
     }
   }
 }
-/** Room options read by this style (use ceil: 'none', sky: true): everything hullField takes, and parapet (a turned-up edge 1.1 m high on walls that are not bare). It has no lamps: use sunShadow and lampPost. */
+/** Room options read by this style (use ceil: 'none', sky: true): everything hullField takes, and parapet (a turned-up edge 1.1 m high on walls
+ * that are not bare). It has no lamps: use sunShadow and lampPost. */
 STYLES.hull = {
   surf: 'metal',
   floor(b, r) {
@@ -179,8 +193,21 @@ STYLES.hull = {
     if (room.parapet === false) return;
     const L = w.len / 2;
     for (const s of w.full) {
-      section(b, 'hull', [s.x0, 0, 0], [s.x1, 0, 0], pairs([-0.12, -0.2, 0.05, -0.2, 0.05, 0.7, 0.16, 1.02, 0.16, 1.1, -0.12, 1.1]), { tint: COLD[1], seg: 3 });
-      for (let x = Math.ceil((s.x0 + 0.1) / 4) * 4; x < Math.min(L, s.x1) - 0.1; x += 4) b.extrude('hull', { at: [x - 0.04, 0, 0.05], ry: -Math.PI / 2, shape: pairs([-0.4, 0, 0, 0, 0, 0.7]).map((p) => [-p[0], p[1]]).reverse(), d: 0.08, bevel: 0, tint: COLD[2] }); // prettier-ignore
+      section(b, 'hull', [s.x0, 0, 0], [s.x1, 0, 0], pairs([-0.12, -0.2, 0.05, -0.2, 0.05, 0.7, 0.16, 1.02, 0.16, 1.1, -0.12, 1.1]), {
+        tint: COLD[1],
+        seg: 3,
+      });
+      for (let x = Math.ceil((s.x0 + 0.1) / 4) * 4; x < Math.min(L, s.x1) - 0.1; x += 4)
+        b.extrude('hull', {
+          at: [x - 0.04, 0, 0.05],
+          ry: -Math.PI / 2,
+          shape: pairs([-0.4, 0, 0, 0, 0, 0.7])
+            .map((p) => [-p[0], p[1]])
+            .reverse(),
+          d: 0.08,
+          bevel: 0,
+          tint: COLD[2],
+        });
     }
   },
   ceiling() {},
@@ -189,9 +216,12 @@ STYLES.hull = {
 
 // ---- things that stand on it or go down into it ------------------------------------------------------------------------------------
 /**
- * A trench: walls, grating, pipes, small lamps, steps up at both ends. Fills [x0, z0, x1, z1]; give hullField the same rectangle as a hole. Runs along its longer side. 2 to 4 m wide is right.
- * o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power (3), pipes (true),
- * gaps ([{ side: 'nesw', at, w }, …]: where another trench of the same depth joins; at is the coordinate of its middle. For one of the two ends only the side matters: that end is left open)
+ * A trench: walls, grating, pipes, small lamps, steps up at both ends. Fills [x0, z0, x1, z1]; give hullField the same rectangle as a hole. Runs
+ * along its longer side. 2 to 4 m wide is right.
+ * o: y (0), depth (2.2), steps ('both' | 'lo' | 'hi' | false), planks ([distance along it, …]: footbridges 1.4 m wide), lamps (every 8 m), power
+ * (3), pipes (true),
+ * gaps ([{ side: 'nesw', at, w }, …]: where another trench of the same depth joins; at is the coordinate of its middle. For one of the two ends
+ * only the side matters: that end is left open)
  * 'lo' is the end with the smaller coordinate, and planks are measured from it.
  */
 export function trench(b, r, o = {}) {
@@ -209,7 +239,10 @@ export function trench(b, r, o = {}) {
     b.wall({ at: [0, -D - 0.4, 0], size: [L, 0.4, W], surf: 'grate' });
     const every = o.lamps || 8;
     const mid = alongX ? (r[0] + r[2]) / 2 : (r[1] + r[3]) / 2;
-    const gaps = (s) => (o.gaps || []).filter((g) => g.side === (alongX ? (s < 0 ? 'n' : 's') : s < 0 ? 'e' : 'w')).map((g) => [g.at - mid - g.w / 2, g.at - mid + g.w / 2]);
+    const gaps = (s) =>
+      (o.gaps || [])
+        .filter((g) => g.side === (alongX ? (s < 0 ? 'n' : 's') : s < 0 ? 'e' : 'w'))
+        .map((g) => [g.at - mid - g.w / 2, g.at - mid + g.w / 2]);
     for (const s of [-1, 1])
       b.at({ z: s * h, ry: s > 0 ? Math.PI : 0 }, () => {
         // everything on a wall is measured in the wall's own direction, which runs backwards on one side
@@ -221,14 +254,48 @@ export function trench(b, r, o = {}) {
           from = q;
         }
         const clear = (x) => !cut.some(([p, q]) => x > p - 0.2 && x < q + 0.2);
-        for (const [p, q] of spans) b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([p, -D - 0.35, 0, q, -D - 0.35, 0, q, -0.02, 0, p, -0.02, 0]) });
-        for (const [p, q] of spans) section(b, 'hull', [p, 0, 0], [q, 0, 0], pairs([-0.22, -0.02, 0.05, -0.02, 0.05, 0.1, 0.0, 0.15, -0.16, 0.15, -0.22, 0.1]), { tint: COLD[2], seg: 3, caps: true });
-        for (let i = 0; i <= n; i++) if (clear(-l + (L * i) / n)) b.box('iron', { at: [Math.min(l - 0.07, Math.max(-l + 0.07, -l + (L * i) / n)), -D, 0.04], size: [0.14, D, 0.08], tint: 'slate', bevel: 0.01, skip: 'z- y- y+' });
+        for (const [p, q] of spans)
+          b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([p, -D - 0.35, 0, q, -D - 0.35, 0, q, -0.02, 0, p, -0.02, 0]) });
+        for (const [p, q] of spans)
+          section(b, 'hull', [p, 0, 0], [q, 0, 0], pairs([-0.22, -0.02, 0.05, -0.02, 0.05, 0.1, 0.0, 0.15, -0.16, 0.15, -0.22, 0.1]), {
+            tint: COLD[2],
+            seg: 3,
+            caps: true,
+          });
+        for (let i = 0; i <= n; i++)
+          if (clear(-l + (L * i) / n))
+            b.box('iron', {
+              at: [Math.min(l - 0.07, Math.max(-l + 0.07, -l + (L * i) / n)), -D, 0.04],
+              size: [0.14, D, 0.08],
+              tint: 'slate',
+              bevel: 0.01,
+              skip: 'z- y- y+',
+            });
         for (const [p, q] of spans) b.wall({ at: [(p + q) / 2, -D - 0.4, -0.2], size: [q - p + (cut.length ? 0 : 0.4), D + 0.4, 0.4] });
-        const pipes = o.pipes === false ? [] : s > 0 ? [[-0.5, 0.11, 'oxide'], [-0.8, 0.07, 'cream']] : [[-0.42, 0.06, 'bottle'], [-1.7, 0.13, 'slate']]; // prettier-ignore
+        const pipes =
+          o.pipes === false
+            ? []
+            : s > 0
+              ? [
+                  [-0.5, 0.11, 'oxide'],
+                  [-0.8, 0.07, 'cream'],
+                ]
+              : [
+                  [-0.42, 0.06, 'bottle'],
+                  [-1.7, 0.13, 'slate'],
+                ];
         for (const [py, pr, t] of pipes) {
-          for (const [p, q] of spans) b.tube('enamel', { path: trios([p, py, 0.12 + pr, q, py, 0.12 + pr]), r: pr, radial: b.detail ? 8 : 6, seg: 2.4, tint: t });
-          for (let i = 0; i < n; i++) if (clear(-l + (L * (i + 0.5)) / n)) b.lathe('iron', { at: [-l + (L * (i + 0.5)) / n - 0.04, py, 0.12 + pr], rot: [0, 0, -Math.PI / 2], tint: 'ink', seg: 8, profile: pairs([pr, 0, pr + 0.03, 0, pr + 0.03, 0.08, pr, 0.08]) });
+          for (const [p, q] of spans)
+            b.tube('enamel', { path: trios([p, py, 0.12 + pr, q, py, 0.12 + pr]), r: pr, radial: b.detail ? 8 : 6, seg: 2.4, tint: t });
+          for (let i = 0; i < n; i++)
+            if (clear(-l + (L * (i + 0.5)) / n))
+              b.lathe('iron', {
+                at: [-l + (L * (i + 0.5)) / n - 0.04, py, 0.12 + pr],
+                rot: [0, 0, -Math.PI / 2],
+                tint: 'ink',
+                seg: 8,
+                profile: pairs([pr, 0, pr + 0.03, 0, pr + 0.03, 0.08, pr, 0.08]),
+              });
         }
         if (s < 0) return;
         for (let i = 0; i < Math.max(1, Math.round(L / every)); i++) {
@@ -255,7 +322,8 @@ export function trench(b, r, o = {}) {
           b.wall({ at: [0, -D, (i - 0.5) * 0.42], size: [w, D + top - 0.24, 0.42], noBake: true });
         }
         ramp(b, [0, -D, m * 0.42], [0, 0, -0.02], w, { surf: 'grate' });
-        for (const e of [-1, 1]) strut(b, 'enamel', [e * (w / 2 + 0.03), -D + 0.05, m * 0.42 - 0.2], [e * (w / 2 + 0.03), -0.12, 0.1], { w: 0.05, t: 0.3, tint: 'mustard' });
+        for (const e of [-1, 1])
+          strut(b, 'enamel', [e * (w / 2 + 0.03), -D + 0.05, m * 0.42 - 0.2], [e * (w / 2 + 0.03), -0.12, 0.1], { w: 0.05, t: 0.3, tint: 'mustard' });
       });
     for (const x of o.planks || []) {
       b.box('tread', { at: [x - l, 0.12, 0], size: [1.4, 0.06, W + 0.7], bevel: 0.01, seg: 1.4 });
@@ -264,7 +332,8 @@ export function trench(b, r, o = {}) {
     }
   });
 }
-/** Long vent with sloping louvres and warm breath inside: cover to the chest or over your head. at = floor in the middle, runs along local x. o: len (12), h (1.45), w (2.2), glow (0.8), tint */
+/** Long vent with sloping louvres and warm breath inside: cover to the chest or over your head. at = floor in the middle, runs along local x. o:
+ * len (12), h (1.45), w (2.2), glow (0.8), tint */
 export function ventRidge(b, o) {
   const L = o.len || 12;
   const h = o.h || 1.45;
@@ -278,23 +347,75 @@ export function ventRidge(b, o) {
     const lean = (w / 2 - 0.12 - top) / (h - 0.5);
     for (const s of [-1, 1]) {
       const z = (y) => s * (w / 2 - 0.12 - (y - 0.28) * lean);
-      const P = trios([-l + 0.1, 0.28, z(0.28) - s * 0.16, l - 0.1, 0.28, z(0.28) - s * 0.16, l - 0.1, h - 0.2, z(h - 0.2) - s * 0.16, -l + 0.1, h - 0.2, z(h - 0.2) - s * 0.16]);
+      const P = trios([
+        -l + 0.1,
+        0.28,
+        z(0.28) - s * 0.16,
+        l - 0.1,
+        0.28,
+        z(0.28) - s * 0.16,
+        l - 0.1,
+        h - 0.2,
+        z(h - 0.2) - s * 0.16,
+        -l + 0.1,
+        h - 0.2,
+        z(h - 0.2) - s * 0.16,
+      ]);
       b.glow('quad', { p: s > 0 ? P : [P[1], P[0], P[3], P[2]], nu: 1, nv: 1, tint: 0xff7a2e, power: o.glow ?? 0.8 });
       for (let i = 0; i < n; i++) {
         const y = 0.36 + ((h - 0.62) * (i + 0.4)) / n;
-        strut(b, 'hull', [-l + 0.1, y, z(y) - s * 0.02], [l - 0.1, y, z(y) - s * 0.02], { w: 0.25, t: 0.03, up: [0, 0.72, s * 0.7], tint: t, seg: 3 });
+        strut(b, 'hull', [-l + 0.1, y, z(y) - s * 0.02], [l - 0.1, y, z(y) - s * 0.02], {
+          w: 0.25,
+          t: 0.03,
+          up: [0, 0.72, s * 0.7],
+          tint: t,
+          seg: 3,
+        });
       }
       const m = Math.max(1, Math.round(L / 3));
-      for (let i = 0; i <= m; i++) strut(b, 'hull', [-l + 0.12 + ((L - 0.24) * i) / m, 0.24, z(0.24) + s * 0.03], [-l + 0.12 + ((L - 0.24) * i) / m, h - 0.14, z(h - 0.14) + s * 0.03], { w: 0.16, t: 0.08, up: [0, 0, s], tint: COLD[2] });
+      for (let i = 0; i <= m; i++)
+        strut(
+          b,
+          'hull',
+          [-l + 0.12 + ((L - 0.24) * i) / m, 0.24, z(0.24) + s * 0.03],
+          [-l + 0.12 + ((L - 0.24) * i) / m, h - 0.14, z(h - 0.14) + s * 0.03],
+          { w: 0.16, t: 0.08, up: [0, 0, s], tint: COLD[2] },
+        );
     }
-    section(b, 'hull', [-l - 0.06, h - 0.2, 0], [l + 0.06, h - 0.2, 0], pairs([-top - 0.16, 0, top + 0.16, 0, top + 0.18, 0.06, top * 0.7, 0.18, 0, 0.22, -top * 0.7, 0.18, -top - 0.18, 0.06]), { tint: t, smooth: true, caps: true, seg: 2.4 });
-    for (const s of [-1, 1]) b.extrude('hull', { at: [s * (l - 0.04) - 0.04, 0, 0], ry: Math.PI / 2, shape: pairs([-w / 2 + 0.06, 0.2, w / 2 - 0.06, 0.2, top + 0.06, h - 0.18, -top - 0.06, h - 0.18]), d: 0.08, tint: COLD[2], bevel: 0.012 });
-    for (const s of [-1, 1]) b.light({ at: [0, 0.8, s * (w / 2 + 0.3)], type: 'tube', to: [l * 0.8, 0.8, s * (w / 2 + 0.3)], color: 0xff7a2e, power: 1.2, range: 3.5, size: 0.4, noShadow: true });
+    section(
+      b,
+      'hull',
+      [-l - 0.06, h - 0.2, 0],
+      [l + 0.06, h - 0.2, 0],
+      pairs([-top - 0.16, 0, top + 0.16, 0, top + 0.18, 0.06, top * 0.7, 0.18, 0, 0.22, -top * 0.7, 0.18, -top - 0.18, 0.06]),
+      { tint: t, smooth: true, caps: true, seg: 2.4 },
+    );
+    for (const s of [-1, 1])
+      b.extrude('hull', {
+        at: [s * (l - 0.04) - 0.04, 0, 0],
+        ry: Math.PI / 2,
+        shape: pairs([-w / 2 + 0.06, 0.2, w / 2 - 0.06, 0.2, top + 0.06, h - 0.18, -top - 0.06, h - 0.18]),
+        d: 0.08,
+        tint: COLD[2],
+        bevel: 0.012,
+      });
+    for (const s of [-1, 1])
+      b.light({
+        at: [0, 0.8, s * (w / 2 + 0.3)],
+        type: 'tube',
+        to: [l * 0.8, 0.8, s * (w / 2 + 0.3)],
+        color: 0xff7a2e,
+        power: 1.2,
+        range: 3.5,
+        size: 0.4,
+        noShadow: true,
+      });
     b.wall({ at: [0, -0.1, 0], size: [L, 0.38, w] });
     b.wall({ at: [0, 0, 0], size: [L, h, w * 0.78] });
   });
 }
-/** Radiator: tall fins standing on edge, too close together to walk between. at = floor in the middle, fins stand across local x. o: w (12), h (7), d (3), pitch (0.75), tint, hot (true: their feet glow) */
+/** Radiator: tall fins standing on edge, too close together to walk between. at = floor in the middle, fins stand across local x. o: w (12), h (7),
+ * d (3), pitch (0.75), tint, hot (true: their feet glow) */
 export function radiatorFins(b, o) {
   const w = o.w || 12;
   const h = o.h || 7;
@@ -305,12 +426,30 @@ export function radiatorFins(b, o) {
     for (let i = 0; i < n; i++) {
       const x = w * (-0.5 + (i + 0.5) / n);
       const q = 1 - 0.1 * ((i * 7) % 3);
-      b.extrude('plate', { at: [x - 0.025, 0.55, 0], ry: Math.PI / 2, shape: pairs([-d / 2, 0, d / 2, 0, d / 2, (h - 1.2) * q, d / 2 - 0.5, (h - 0.55) * q, -d / 2 + 0.5, (h - 0.55) * q, -d / 2, (h - 1.2) * q]), d: 0.05, tint: o.tint ?? 0xe6e0d2, bevel: 0 });
+      b.extrude('plate', {
+        at: [x - 0.025, 0.55, 0],
+        ry: Math.PI / 2,
+        shape: pairs([-d / 2, 0, d / 2, 0, d / 2, (h - 1.2) * q, d / 2 - 0.5, (h - 0.55) * q, -d / 2 + 0.5, (h - 0.55) * q, -d / 2, (h - 1.2) * q]),
+        d: 0.05,
+        tint: o.tint ?? 0xe6e0d2,
+        bevel: 0,
+      });
     }
-    for (const y of [0.32, 0.6].map((k) => 0.5 + h * k)) for (const s of [-1, 1]) b.tube('steel', { path: trios([-w / 2, y, s * (d / 2 - 0.35), w / 2, y, s * (d / 2 - 0.35)]), r: 0.07, radial: 7, seg: 3 });
+    for (const y of [0.32, 0.6].map((k) => 0.5 + h * k))
+      for (const s of [-1, 1])
+        b.tube('steel', { path: trios([-w / 2, y, s * (d / 2 - 0.35), w / 2, y, s * (d / 2 - 0.35)]), r: 0.07, radial: 7, seg: 3 });
     if (o.hot !== false) {
       for (const s of [-1, 1]) b.glow('box', { at: [0, 0.6, s * (d / 2 + 0.02)], size: [w, 0.05, 0.05], tint: 0xff6a2a, power: 2.2 });
-      b.light({ type: 'tube', at: [-w * 0.4, 0.9, d / 2 + 0.8], to: [w * 0.4, 0.9, d / 2 + 0.8], color: 0xff6a2a, power: 3, range: 7, size: 0.5, noShadow: true });
+      b.light({
+        type: 'tube',
+        at: [-w * 0.4, 0.9, d / 2 + 0.8],
+        to: [w * 0.4, 0.9, d / 2 + 0.8],
+        color: 0xff6a2a,
+        power: 3,
+        range: 7,
+        size: 0.5,
+        noShadow: true,
+      });
     }
     b.wall({ at: [0, -0.1, 0], size: [w + 0.6, 0.7, d + 0.5] });
     b.wall({ at: [0, 0.6, 0], size: [w, h - 1, d], noNav: true });

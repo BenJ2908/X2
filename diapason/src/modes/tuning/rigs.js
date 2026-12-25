@@ -190,7 +190,7 @@ export class PipeRig {
     return this.f.ry || 0;
   }
   shot(tall) {
-    if (tall) return { pos: this.at(-0.1, 0.12, 1.12), look: this.at(-0.1, -0.1, 0), fov: 57 };
+    if (tall) return { pos: this.at(-0.075, 0.12, 1.2), look: this.at(-0.075, -0.1, 0), fov: 59 };
     return { pos: this.at(-0.03, 0.08, 0.84), look: this.at(-0.06, -0.09, 0), fov: 44 };
   }
   up(h, tall) {

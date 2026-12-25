@@ -20,7 +20,14 @@ export function lockerDoor(b, o = {}) {
   const tint = tone(b, o.tint || 'bottle');
   b.box('enamel', { at: [0, 0.01, 0.0], size: [w, h, 0.02], tint, bevel: 0.007 });
   b.box('enamel', { at: [0, 0.1, 0.012], size: [w - 0.1, 1.02, 0.012], tint, bevel: 0.006, skip: 'z-' });
-  for (let k = 0; k < 4; k++) strut(b, 'enamel', [-0.12, 1.62 + k * 0.045, 0.012], [0.12, 1.62 + k * 0.045, 0.012], { w: 0.03, t: 0.012, up: [0, -0.6, 0.8], tint: 'ink', skip: [0] });
+  for (let k = 0; k < 4; k++)
+    strut(b, 'enamel', [-0.12, 1.62 + k * 0.045, 0.012], [0.12, 1.62 + k * 0.045, 0.012], {
+      w: 0.03,
+      t: 0.012,
+      up: [0, -0.6, 0.8],
+      tint: 'ink',
+      skip: [0],
+    });
   b.box('brass', { at: [w * 0.36, 0.94, 0.013], size: [0.034, 0.15, 0.012], bevel: 0.004, skip: 'z-' });
   strut(b, 'brass', [w * 0.36, 1.05, 0.034], [w * 0.36, 0.97, 0.05], { w: 0.018, t: 0.012, up: [0, 0, 1], caps: true });
   b.box('brass', { at: [0, 1.36, 0.01], size: [0.17, 0.14, 0.012], bevel: 0.004, skip: 'z-' });
@@ -28,7 +35,8 @@ export function lockerDoor(b, o = {}) {
   if (o.n !== undefined) sign(b, String(o.n), { at: [0, 1.375, 0.0135], h: 0.11, w: 0.14, style: 'small' });
   if (o.name) sign(b, o.name, { at: [0, 1.235, 0.0075], h: 0.075, w: 0.24, style: 'small' });
 }
-/** Lockers in a row, backs to the wall. o: at (floor at the wall), ry, n (6), first (1), tint, open: { 37: 1.2 } (angle), gap: [40] (no door: hang one with Hinged at lockerAt(i, n)),
+/** Lockers in a row, backs to the wall. o: at (floor at the wall), ry, n (6), first (1), tint, open: { 37: 1.2 } (angle), gap: [40] (no door: hang
+ * one with Hinged at lockerAt(i, n)),
  *  names: { 38: 'O. PELL' }, coats: { 40: 'mustard' } (seen in open ones) */
 export function lockerBay(b, o) {
   const n = o.n || 6;
@@ -43,7 +51,14 @@ export function lockerBay(b, o) {
     for (let i = 0; i <= n; i++) {
       const x = (i - n / 2) * LW;
       const seen = i === 0 || i === n || open(i) || open(i - 1);
-      b.box('enamel', { at: [x, PLINTH, seen ? LD / 2 : LD - 0.03], size: [0.02, LH, seen ? LD - 0.01 : 0.05], tint, bevel: 0, skip: 'y- y+ z-', seg: seen ? 0.5 : 1.2 });
+      b.box('enamel', {
+        at: [x, PLINTH, seen ? LD / 2 : LD - 0.03],
+        size: [0.02, LH, seen ? LD - 0.01 : 0.05],
+        tint,
+        bevel: 0,
+        skip: 'y- y+ z-',
+        seg: seen ? 0.5 : 1.2,
+      });
     }
     for (let i = 0; i < n; i++) {
       const [x, y, z] = lockerAt(i, n);
@@ -73,8 +88,33 @@ export function hangingCoat(b, o = {}) {
   const l = o.long || 0.95;
   const tint = o.tint || 'mustard';
   b.at(place(o), () => {
-    loft(b, 'cloth', [[-l, 0.18, 0.11, 0.01, 0], [-l + 0.02, 0.185, 0.115], [-l * 0.55, 0.15, 0.09], [-0.2, 0.17, 0.085], [-0.09, 0.13, 0.07], [-0.02, 0.05, 0.045], [0.0, 0.01, 0.01]], { tint, seg: 9 }); // prettier-ignore
-    for (const s of [-1, 1]) loft(b, 'cloth', [[-0.68, 0.045, 0.05, s * 0.21], [-0.66, 0.05, 0.055, s * 0.21], [-0.3, 0.055, 0.06, s * 0.185], [-0.13, 0.05, 0.055, s * 0.13], [-0.08, 0.01, 0.02, s * 0.1]], { tint, seg: 6 }); // prettier-ignore
+    loft(
+      b,
+      'cloth',
+      [
+        [-l, 0.18, 0.11, 0.01, 0],
+        [-l + 0.02, 0.185, 0.115],
+        [-l * 0.55, 0.15, 0.09],
+        [-0.2, 0.17, 0.085],
+        [-0.09, 0.13, 0.07],
+        [-0.02, 0.05, 0.045],
+        [0.0, 0.01, 0.01],
+      ],
+      { tint, seg: 9 },
+    );
+    for (const s of [-1, 1])
+      loft(
+        b,
+        'cloth',
+        [
+          [-0.68, 0.045, 0.05, s * 0.21],
+          [-0.66, 0.05, 0.055, s * 0.21],
+          [-0.3, 0.055, 0.06, s * 0.185],
+          [-0.13, 0.05, 0.055, s * 0.13],
+          [-0.08, 0.01, 0.02, s * 0.1],
+        ],
+        { tint, seg: 6 },
+      );
     strut(b, 'cloth', [0, -0.12, 0.076], [0.008, -l + 0.06, 0.112], { w: 0.022, t: 0.006, up: [0, 0, 1], tint: 'ink' });
   });
 }
@@ -86,7 +126,12 @@ export function coatPegs(b, o) {
     b.box('walnut', { at: [0, -0.06, 0.014], size: [w, 0.12, 0.028], bevel: 0.01, skip: 'z-' });
     coats.forEach((c, i) => {
       const x = w * (-0.5 + (i + 0.5) / coats.length);
-      b.lathe('brass', { at: [x, 0, 0.028], rot: [Math.PI / 2 - 0.35, 0, 0], seg: 8, profile: pairs([0.022, 0, 0.012, 0.012, 0.01, 0.07, 0.02, 0.085, 0.014, 0.1, 0, 0.102]) });
+      b.lathe('brass', {
+        at: [x, 0, 0.028],
+        rot: [Math.PI / 2 - 0.35, 0, 0],
+        seg: 8,
+        profile: pairs([0.022, 0, 0.012, 0.012, 0.01, 0.07, 0.02, 0.085, 0.014, 0.1, 0, 0.102]),
+      });
       if (c) hangingCoat(b, { at: [x, 0.02, 0.12], tint: c, ry: ((i * 37) % 7) * 0.03 - 0.1 });
     });
   });
@@ -106,12 +151,21 @@ function cardRack(b, x, head, gaps, rng) {
       for (let k = 0; k < cols; k++) {
         const u = (k - 0.5) * 0.19;
         const y = 0.06 + i * 0.112;
-        if (!gaps(i * cols + k)) b.box('enamel', { at: [u + rng() * 0.004, y + 0.026, 0.066], rot: [-0.13, 0, (rng() - 0.5) * 0.05], size: [0.15, 0.085, 0.003], tint: rng() < 0.2 ? 'mustard' : 'cream', bevel: 0, skip: 'z- y- x- x+' }); // prettier-ignore
+        if (!gaps(i * cols + k))
+          b.box('enamel', {
+            at: [u + rng() * 0.004, y + 0.026, 0.066],
+            rot: [-0.13, 0, (rng() - 0.5) * 0.05],
+            size: [0.15, 0.085, 0.003],
+            tint: rng() < 0.2 ? 'mustard' : 'cream',
+            bevel: 0,
+            skip: 'z- y- x- x+',
+          });
         strut(b, 'walnut', [u - 0.088, y + 0.02, 0.07], [u + 0.088, y + 0.02, 0.07], { w: 0.05, t: 0.014, up: [0, 0.25, 1], skip: [0] });
       }
   });
 }
-/** The clock everybody works for, standing on a cast bracket against a wall. at = floor at the wall. o: racks (true: IN on the left, OUT on the right), text. new PunchClock(L, { at, ry }) gives it its lever and your card. */
+/** The clock everybody works for, standing on a cast bracket against a wall. at = floor at the wall. o: racks (true: IN on the left, OUT on the
+ * right), text. new PunchClock(L, { at, ry }) gives it its lever and your card. */
 export function punchClock(b, o) {
   b.at(place(o), () => {
     const w = 0.5;
@@ -123,14 +177,34 @@ export function punchClock(b, o) {
       b.tube('iron', { path: trios([s * 0.17, 0.5, 0.03, s * 0.17, 0.66, 0.22, s * 0.17, 0.84, 0.3]), r: 0.014, radial: 6, bend: 0.1, tint: 'ink' });
     }
     b.at({ y: 1.7, z: 0.315 }, () => {
-      b.lathe('brass', { rot: [Math.PI / 2, 0, 0], seg: b.detail ? 24 : 16, crease: 0.5, profile: pairs([0.19, 0, 0.2, 0.02, 0.185, 0.035, 0.17, 0.03, 0.166, 0.01]) });
+      b.lathe('brass', {
+        rot: [Math.PI / 2, 0, 0],
+        seg: b.detail ? 24 : 16,
+        crease: 0.5,
+        profile: pairs([0.19, 0, 0.2, 0.02, 0.185, 0.035, 0.17, 0.03, 0.166, 0.01]),
+      });
       b.screen({ at: [0, -0.168, 0.012], size: [0.336, 0.336], kind: 9, tint: 0xffe9c2, power: 4.5 });
     });
     b.box('brass', { at: [0, 0.96, 0.3], size: [0.36, 0.42, 0.018], bevel: 0.006, skip: 'z-' });
     b.box('iron', { at: [SLOT[0], SLOT[1] - 0.02, 0.31], size: [0.2, 0.06, 0.05], tint: 'ink', bevel: 0.012, skip: 'z-' });
     sign(b, o.text || 'CARD FACING YOU.\nYOU FACING THE CARD.', { at: [0, 0.99, 0.3095], h: 0.13, w: 0.3, style: 'note' });
-    rivets(b, [[-0.16, 0.98, 0.31], [0.16, 0.98, 0.31], [-0.16, 1.36, 0.31], [0.16, 1.36, 0.31]], [0, 0, 1], { mat: 'brass', r: 0.012 }); // prettier-ignore
-    b.lathe('brass', { at: [w / 2, 1.24, 0.2], rot: [0, 0, -Math.PI / 2], seg: 12, profile: pairs([0.045, 0, 0.045, 0.012, 0.024, 0.02, 0.024, 0.04]) });
+    rivets(
+      b,
+      [
+        [-0.16, 0.98, 0.31],
+        [0.16, 0.98, 0.31],
+        [-0.16, 1.36, 0.31],
+        [0.16, 1.36, 0.31],
+      ],
+      [0, 0, 1],
+      { mat: 'brass', r: 0.012 },
+    );
+    b.lathe('brass', {
+      at: [w / 2, 1.24, 0.2],
+      rot: [0, 0, -Math.PI / 2],
+      seg: 12,
+      profile: pairs([0.045, 0, 0.045, 0.012, 0.024, 0.02, 0.024, 0.04]),
+    });
     b.light({ at: [0, 1.95, 0.75], color: 0xffe2b4, power: 1.6, range: 3, size: 0.2, noShadow: true });
     if (o.racks !== false) {
       const rng = b.L?.rng || Math.random;
@@ -142,7 +216,8 @@ export function punchClock(b, o) {
   });
 }
 /**
- * The clock's moving parts: Use puts your card in, the lever stamps it, and it goes to the IN rack. new PunchClock(L, { at, ry }) with the same at and ry as punchClock(b).
+ * The clock's moving parts: Use puts your card in, the lever stamps it, and it goes to the IN rack. new PunchClock(L, { at, ry }) with the same
+ * at and ry as punchClock(b).
  * o also: label ('Punch in'), name ('FORTY'), time ('05:51'), when, locked, onPunch(clock). done = a promise for the stamp.
  */
 export class PunchClock extends Toy {
@@ -179,7 +254,11 @@ export class PunchClock extends Toy {
     const up = smooth(clamp((t - 1.2) / 0.3));
     const away = smooth(clamp((t - 1.5) / 0.6));
     this.card.visible = t > 0;
-    this.card.position.set(-0.525 * away, 0.12 - 0.16 * (down - up) - 0.115 * away + Math.sin(away * Math.PI) * 0.05, 0.02 + 0.08 * (1 - down) - 0.262 * away + Math.sin(away * Math.PI) * 0.12);
+    this.card.position.set(
+      -0.525 * away,
+      0.12 - 0.16 * (down - up) - 0.115 * away + Math.sin(away * Math.PI) * 0.05,
+      0.02 + 0.08 * (1 - down) - 0.262 * away + Math.sin(away * Math.PI) * 0.12,
+    );
     this.card.rotation.x = -0.3 * (1 - down) - 0.13 * away;
     const pull = smooth(clamp((t - 0.62) / 0.12)) - smooth(clamp((t - 0.95) / 0.3));
     this.lever.rotation.x = -0.75 + pull * 0.95;
@@ -202,7 +281,12 @@ export class PunchClock extends Toy {
 /** Steel flask, with its lid beside it full of tea. */
 export function teaFlask(b, o = {}) {
   b.at(place(o), () => {
-    b.lathe('enamel', { tint: 'bottle', seg: 12, crease: 0.6, profile: pairs([0, 0, 0.044, 0, 0.047, 0.008, 0.047, 0.2, 0.04, 0.225, 0.028, 0.235]) });
+    b.lathe('enamel', {
+      tint: 'bottle',
+      seg: 12,
+      crease: 0.6,
+      profile: pairs([0, 0, 0.044, 0, 0.047, 0.008, 0.047, 0.2, 0.04, 0.225, 0.028, 0.235]),
+    });
     b.lathe('steel', { seg: 12, crease: 0.6, profile: pairs([0.0475, 0.05, 0.0482, 0.053, 0.0482, 0.06, 0.0475, 0.063]) });
     b.lathe('steel', { at: [0, 0.235, 0], seg: 10, profile: pairs([0.028, 0, 0.028, 0.022, 0.022, 0.026, 0, 0.026]) });
     if (o.lid !== false)
@@ -213,7 +297,8 @@ export function teaFlask(b, o = {}) {
       });
   });
 }
-/** Dunnock's desk: a high walnut table with a green top, nine dials (one for each string), a lamp, the tea. at = floor in the middle; he stands at -z, you at +z. o: lamp (5), dials ([9 values 0..1]), wrong (9) */
+/** Dunnock's desk: a high walnut table with a green top, nine dials (one for each string), a lamp, the tea. at = floor in the middle; he stands at
+ * -z, you at +z. o: lamp (5), dials ([9 values 0..1]), wrong (9) */
 export function dunnockDesk(b, o = {}) {
   const w = 2.1;
   const d = 0.9;
@@ -227,10 +312,19 @@ export function dunnockDesk(b, o = {}) {
       b.box('walnut', { at: [s * (w / 2 - 0.3), 0, -0.03], size: [0.42, 0.08, d - 0.26], bevel: 0, tint: 0x887060, skip: 'y- y+' });
       for (let i = 0; i < 3; i++) {
         b.box('walnut', { at: [s * (w / 2 - 0.3), 0.13 + i * 0.2, 0.32], size: [0.4, 0.17, 0.02], bevel: 0.008, skip: 'z-' });
-        b.lathe('brass', { at: [s * (w / 2 - 0.3), 0.215 + i * 0.2, 0.33], rot: [Math.PI / 2, 0, 0], seg: 8, profile: pairs([0.014, 0, 0.01, 0.012, 0.02, 0.026, 0.012, 0.036, 0, 0.037]) });
+        b.lathe('brass', {
+          at: [s * (w / 2 - 0.3), 0.215 + i * 0.2, 0.33],
+          rot: [Math.PI / 2, 0, 0],
+          seg: 8,
+          profile: pairs([0.014, 0, 0.01, 0.012, 0.02, 0.026, 0.012, 0.036, 0, 0.037]),
+        });
       }
     }
-    b.quad('walnut', { tint: 0xa08c7a, seg: 0.6, p: trios([-w / 2 + 0.53, 0.05, 0.1, w / 2 - 0.53, 0.05, 0.1, w / 2 - 0.53, h - 0.2, 0.1, -w / 2 + 0.53, h - 0.2, 0.1]) });
+    b.quad('walnut', {
+      tint: 0xa08c7a,
+      seg: 0.6,
+      p: trios([-w / 2 + 0.53, 0.05, 0.1, w / 2 - 0.53, 0.05, 0.1, w / 2 - 0.53, h - 0.2, 0.1, -w / 2 + 0.53, h - 0.2, 0.1]),
+    });
     b.at({ z: 0.1 }, () => sign(b, 'DUNNOCK\nFOREMAN, STRINGWORKS', { at: [0, 0.42, 0.001], h: 0.24, w: 0.86, style: 'plate' }));
     // nine dials along the front, tilted to whoever stands behind; the top is a rail for elbows
     const vals = o.dials || [0.5, 0.5, 0.52, 0.31, 0.5, 0.49, 0.68, 0.5, 0.94];
@@ -246,13 +340,23 @@ export function dunnockDesk(b, o = {}) {
     deskLamp(b, o.lamp ?? 5, { at: [-0.62, h + 0.006, -0.02], ry: Math.PI + 0.25 });
     b.at({ x: 0.02, y: h + 0.006, z: -0.12, ry: 0.06 }, () => {
       b.box('leather', { size: [0.62, 0.014, 0.42], tint: 'oxblood', bevel: 0.004, skip: 'y-' });
-      for (const s of [-1, 1]) b.at({ x: s * 0.148, y: 0.014, rz: s * -0.05 }, () => b.box('cloth', { size: [0.285, 0.028, 0.39], tint: 'cream', bevel: 0.01, skip: 'y-' }));
+      for (const s of [-1, 1])
+        b.at({ x: s * 0.148, y: 0.014, rz: s * -0.05 }, () => b.box('cloth', { size: [0.285, 0.028, 0.39], tint: 'cream', bevel: 0.01, skip: 'y-' }));
       strut(b, 'brass', [0.1, 0.05, 0.1], [0.25, 0.052, -0.02], { w: 0.01, t: 0.01, caps: true });
     });
     teaFlask(b, { at: [0.52, h + 0.006, -0.06], ry: 0.5 });
     b.at({ x: 0.84, y: h, z: -0.1, ry: -0.12 }, () => {
-      for (const [i, t] of ['cream', 'mustard', 'cream', 'celadon'].entries()) b.box('cloth', { at: [((i * 7) % 3) * 0.008, 0.004 + i * 0.024, 0], ry: ((i * 5) % 4) * 0.05 - 0.07, size: [0.24, 0.022, 0.32], tint: t, bevel: 0.006, skip: i ? undefined : 'y-' });
-      b.lathe('steel', { at: [0.02, 0.1, 0.02], seg: 10, profile: pairs([0.05, 0, 0.05, 0.008, 0.02, 0.014, 0.012, 0.05, 0.02, 0.07, 0, 0.075]) }); // a stamp, resting
+      for (const [i, t] of ['cream', 'mustard', 'cream', 'celadon'].entries())
+        b.box('cloth', {
+          at: [((i * 7) % 3) * 0.008, 0.004 + i * 0.024, 0],
+          ry: ((i * 5) % 4) * 0.05 - 0.07,
+          size: [0.24, 0.022, 0.32],
+          tint: t,
+          bevel: 0.006,
+          skip: i ? undefined : 'y-',
+        });
+      // a stamp, resting
+      b.lathe('steel', { at: [0.02, 0.1, 0.02], seg: 10, profile: pairs([0.05, 0, 0.05, 0.008, 0.02, 0.014, 0.012, 0.05, 0.02, 0.07, 0, 0.075]) });
     });
     b.at({ x: -0.9, y: h, z: 0.2 }, () => {
       b.box('walnut', { size: [0.12, 0.04, 0.1], bevel: 0.01 });
@@ -301,12 +405,42 @@ export function noticeBoard(b, o = {}) {
 // tools as flat outlines (x, y), hung by the top at the origin; the same outline, fattened, is the painted shadow
 const bar = (w, y0, y1) => pairs([-w, y1, w, y1, w, y0, -w, y0]);
 const TOOLS = {
-  spanner: { m: 'steel', d: 0.012, parts: [bar(0.014, -0.36, -0.07), pairs([-0.014, -0.08, 0.014, -0.08, 0.04, -0.045, 0.034, 0, 0.016, -0.022, -0.016, -0.022, -0.034, 0, -0.04, -0.045]), pairs([-0.03, -0.4, 0.03, -0.4, 0.034, -0.36, 0.014, -0.34, -0.014, -0.34, -0.034, -0.36])] }, // prettier-ignore
-  hammer: { m: 'steel', d: 0.03, parts: [pairs([-0.075, -0.045, 0.05, -0.045, 0.085, -0.02, 0.05, 0, -0.075, 0])], wood: [bar(0.012, -0.36, -0.045)] },
-  fork: { m: 'steel', d: 0.01, parts: [bar(0.008, -0.42, -0.24), pairs([-0.034, -0.24, 0.034, -0.24, 0.034, 0, 0.02, 0, 0.02, -0.21, -0.02, -0.21, -0.02, 0, -0.034, 0])] }, // prettier-ignore
+  spanner: {
+    m: 'steel',
+    d: 0.012,
+    parts: [
+      bar(0.014, -0.36, -0.07),
+      pairs([-0.014, -0.08, 0.014, -0.08, 0.04, -0.045, 0.034, 0, 0.016, -0.022, -0.016, -0.022, -0.034, 0, -0.04, -0.045]),
+      pairs([-0.03, -0.4, 0.03, -0.4, 0.034, -0.36, 0.014, -0.34, -0.014, -0.34, -0.034, -0.36]),
+    ],
+  },
+  hammer: {
+    m: 'steel',
+    d: 0.03,
+    parts: [pairs([-0.075, -0.045, 0.05, -0.045, 0.085, -0.02, 0.05, 0, -0.075, 0])],
+    wood: [bar(0.012, -0.36, -0.045)],
+  },
+  fork: {
+    m: 'steel',
+    d: 0.01,
+    parts: [bar(0.008, -0.42, -0.24), pairs([-0.034, -0.24, 0.034, -0.24, 0.034, 0, 0.02, 0, 0.02, -0.21, -0.02, -0.21, -0.02, 0, -0.034, 0])],
+  },
   mallet: { m: 'leather', d: 0.09, parts: [pairs([-0.07, -0.09, 0.07, -0.09, 0.075, 0, -0.075, 0])], wood: [bar(0.014, -0.4, -0.09)] },
-  pliers: { m: 'iron', d: 0.016, parts: [pairs([-0.022, -0.09, 0.022, -0.09, 0.018, -0.02, 0.004, 0, -0.004, 0, -0.018, -0.02]), pairs([-0.05, -0.27, -0.034, -0.27, 0.014, -0.09, -0.006, -0.07]), pairs([0.034, -0.27, 0.05, -0.27, 0.006, -0.07, -0.014, -0.09])] }, // prettier-ignore
-  crank: { m: 'brass', d: 0.02, parts: [bar(0.012, -0.3, 0), pairs([-0.012, -0.3, 0.13, -0.3, 0.13, -0.275, -0.012, -0.275])], wood: [pairs([0.11, -0.4, 0.14, -0.4, 0.14, -0.3, 0.11, -0.3])] }, // prettier-ignore
+  pliers: {
+    m: 'iron',
+    d: 0.016,
+    parts: [
+      pairs([-0.022, -0.09, 0.022, -0.09, 0.018, -0.02, 0.004, 0, -0.004, 0, -0.018, -0.02]),
+      pairs([-0.05, -0.27, -0.034, -0.27, 0.014, -0.09, -0.006, -0.07]),
+      pairs([0.034, -0.27, 0.05, -0.27, 0.006, -0.07, -0.014, -0.09]),
+    ],
+  },
+  crank: {
+    m: 'brass',
+    d: 0.02,
+    parts: [bar(0.012, -0.3, 0), pairs([-0.012, -0.3, 0.13, -0.3, 0.13, -0.275, -0.012, -0.275])],
+    wood: [pairs([0.11, -0.4, 0.14, -0.4, 0.14, -0.3, 0.11, -0.3])],
+  },
 };
 const fat = (P, k) => {
   const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]);
@@ -315,9 +449,19 @@ const fat = (P, k) => {
 const flat = (b, P, z, tint) => {
   const n = P.length;
   const pos = P.flatMap((p) => [p[0], p[1], z]);
-  b.mesh('enamel', { pos, nor: P.flatMap(() => [0, 0, 1]), uv: P.flat(), idx: P.slice(2).flatMap((_, i) => [0, i + 1, i + 2]).slice(0, (n - 2) * 3), tint, gloss: 0.4 });
+  b.mesh('enamel', {
+    pos,
+    nor: P.flatMap(() => [0, 0, 1]),
+    uv: P.flat(),
+    idx: P.slice(2)
+      .flatMap((_, i) => [0, i + 1, i + 2])
+      .slice(0, (n - 2) * 3),
+    tint,
+    gloss: 0.4,
+  });
 };
-/** Wall of tools, each hung in front of its own painted shadow. at = bottom centre on the wall. o: w (2.4), h (1.5), gone: [slots] (only the shadow is left; [5]), note, tools: [names] */
+/** Wall of tools, each hung in front of its own painted shadow. at = bottom centre on the wall. o: w (2.4), h (1.5), gone: [slots] (only the shadow
+ * is left; [5]), note, tools: [names] */
 export function toolWall(b, o = {}) {
   const w = o.w || 2.4;
   const h = o.h || 1.5;
@@ -381,8 +525,28 @@ export function binShelves(b, o = {}) {
         const bh = e * 0.52;
         const z = d - 0.02 + ((i * 5) % 4) * 0.012;
         b.box('enamel', { at: [x, y, z - 0.14], size: [bw, bh, 0.28], tint: t, bevel: 0.01, skip: 'y- y+ z-' });
-        b.quad('iron', { tint: i % 3 ? 'ink' : 'rust', nu: 1, nv: 1, p: trios([x - bw / 2 + 0.01, y + bh * 0.8, z - 0.01, x + bw / 2 - 0.01, y + bh * 0.8, z - 0.01, x + bw / 2 - 0.01, y + bh * 0.95, z - 0.27, x - bw / 2 + 0.01, y + bh * 0.95, z - 0.27]) });
-        if (b.detail && i % 2 === 0) for (let k = 0; k < 2; k++) b.cyl('steel', { at: [x + (k - 0.5) * 0.08, y + bh * 0.82, z - 0.08 - k * 0.04], rot: [0.5, i, 0.9], r: 0.018, h: 0.05, seg: 6 });
+        b.quad('iron', {
+          tint: i % 3 ? 'ink' : 'rust',
+          nu: 1,
+          nv: 1,
+          p: trios([
+            x - bw / 2 + 0.01,
+            y + bh * 0.8,
+            z - 0.01,
+            x + bw / 2 - 0.01,
+            y + bh * 0.8,
+            z - 0.01,
+            x + bw / 2 - 0.01,
+            y + bh * 0.95,
+            z - 0.27,
+            x - bw / 2 + 0.01,
+            y + bh * 0.95,
+            z - 0.27,
+          ]),
+        });
+        if (b.detail && i % 2 === 0)
+          for (let k = 0; k < 2; k++)
+            b.cyl('steel', { at: [x + (k - 0.5) * 0.08, y + bh * 0.82, z - 0.08 - k * 0.04], rot: [0.5, i, 0.9], r: 0.018, h: 0.05, seg: 6 });
         if (i % 2 === r % 2) sign(b, words[(i >> 1) % words.length], { at: [x, y + bh * 0.22, z + 0.0005], h: 0.055, w: bw * 0.84, style: 'small' });
       }
     }
@@ -406,7 +570,13 @@ export function gunRack(b, o = {}) {
       b.box('brass', { at: [s * 0.38, 0, 0.13], size: [0.085, 0.09, 0.135], bevel: 0.008, skip: 'y-' });
       for (let i = 0; i < n; i++) {
         const y = 0.86 + i * 0.27 - 0.07;
-        b.extrude('walnut', { at: [s * 0.38 - 0.026, y, 0.17], ry: Math.PI / 2, shape: pairs([-0.13, -0.05, 0, -0.05, 0, 0.03, -0.03, 0.0, -0.1, 0.0, -0.13, 0.07]), d: 0.052, bevel: 0.006 });
+        b.extrude('walnut', {
+          at: [s * 0.38 - 0.026, y, 0.17],
+          ry: Math.PI / 2,
+          shape: pairs([-0.13, -0.05, 0, -0.05, 0, 0.03, -0.03, 0.0, -0.1, 0.0, -0.13, 0.07]),
+          d: 0.052,
+          bevel: 0.006,
+        });
         strut(b, 'leather', [s * 0.38, y + 0.004, 0.195], [s * 0.38, y + 0.004, 0.275], { w: 0.056, t: 0.008, tint: 'oxblood', caps: true });
       }
     }
@@ -428,16 +598,30 @@ export function cribCounter(b, o = {}) {
     b.box('enamel', { at: [0, 0.1, 0], size: [w, h - 0.15, d - 0.04], tint: 'bottle', bevel: 0.02, skip: 'y- y+', seg: 0.7 });
     b.box('iron', { size: [w - 0.06, 0.1, d - 0.1], tint: 'ink', bevel: 0, skip: 'y- y+' });
     const n = Math.max(2, Math.round(w / 0.45));
-    for (let i = 0; i < n; i++) b.box('enamel', { at: [w * (-0.5 + (i + 0.5) / n), 0.2, d / 2 - 0.02], size: [w / n - 0.09, h - 0.36, 0.016], tint: 'bottle', bevel: 0.007, skip: 'z-' });
+    for (let i = 0; i < n; i++)
+      b.box('enamel', {
+        at: [w * (-0.5 + (i + 0.5) / n), 0.2, d / 2 - 0.02],
+        size: [w / n - 0.09, h - 0.36, 0.016],
+        tint: 'bottle',
+        bevel: 0.007,
+        skip: 'z-',
+      });
     wear(b, 'scuffs', { at: [0, 0.12, d / 2 - 0.018], w: w * 0.7, h: 0.1 });
     b.at({ x: -0.3, y: h, ry: 0.08 }, () => {
       b.box('leather', { size: [0.5, 0.012, 0.34], tint: 'oxblood', bevel: 0.004, skip: 'y-' });
-      for (const s of [-1, 1]) b.at({ x: s * 0.118, y: 0.012, rz: s * -0.05 }, () => b.box('cloth', { size: [0.226, 0.026, 0.31], tint: 'cream', bevel: 0.009, skip: 'y-' }));
+      for (const s of [-1, 1])
+        b.at({ x: s * 0.118, y: 0.012, rz: s * -0.05 }, () =>
+          b.box('cloth', { size: [0.226, 0.026, 0.31], tint: 'cream', bevel: 0.009, skip: 'y-' }),
+        );
     });
-    b.lathe('brass', { at: [0.45, h, 0.05], seg: 14, profile: pairs([0.055, 0, 0.055, 0.012, 0.05, 0.02, 0.048, 0.04, 0.03, 0.058, 0.008, 0.062, 0.008, 0.074, 0, 0.076]) });
-    if (o.text !== null) sign(b, o.text || 'TOOLS ARE LENT.\nTHUMBS ARE YOUR OWN.', { at: [0, 0.42, d / 2 - 0.0115], h: 0.24, w: 0.9, style: 'plate' });
+    b.lathe('brass', {
+      at: [0.45, h, 0.05],
+      seg: 14,
+      profile: pairs([0.055, 0, 0.055, 0.012, 0.05, 0.02, 0.048, 0.04, 0.03, 0.058, 0.008, 0.062, 0.008, 0.074, 0, 0.076]),
+    });
+    if (o.text !== null)
+      sign(b, o.text || 'TOOLS ARE LENT.\nTHUMBS ARE YOUR OWN.', { at: [0, 0.42, d / 2 - 0.0115], h: 0.24, w: 0.9, style: 'plate' });
     b.wall({ size: [w, h, d], surf: 'wood', noBake: true });
     b.wall({ at: [0, 0.1, 0], size: [w - 0.1, h - 0.25, d - 0.2], ghost: true });
   });
 }
-

@@ -58,7 +58,7 @@ export const SHIPS = {
 
 /** Settings by shift: how hard ships are to turn away, how fast they come, and the Yoke's lamps. */
 export const SHIFTS = [
-  { hp: 0.78, speed: 0.88, yoke: 7, sip: 1.35 },
+  { hp: 0.88, speed: 0.93, yoke: 6, sip: 1.2 },
   { hp: 1, speed: 1, yoke: 5, sip: 1 },
   { hp: 1.16, speed: 1.08, yoke: 4, sip: 0.85 },
 ];

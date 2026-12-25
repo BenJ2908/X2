@@ -145,6 +145,7 @@ export class Drop extends Piece {
         F.flash(0.09);
         F.eye.shake(0.8);
         F.event('out', {});
+        F.G.hud?.place?.('The Gap');
         this.out = this.t;
       }
       set();

@@ -33,12 +33,23 @@ function hinge(k) {
   const a = [k * (wide(y0) - 0.012), y0, -deep(y0) - 0.004];
   const c = [k * (wide(y1) - 0.012), y1, -deep(y1) - 0.004];
   const rot = facing([c[0] - a[0], c[1] - a[1], c[2] - a[2]], [0, 0, 1]);
-  const inv = new THREE.Matrix4().compose(new THREE.Vector3(...a), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'YXZ')), new THREE.Vector3(1, 1, 1)).invert();
+  const inv = new THREE.Matrix4()
+    .compose(new THREE.Vector3(...a), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'YXZ')), new THREE.Vector3(1, 1, 1))
+    .invert();
   const to = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(inv);
   const lo = to(k * 0.002, y0, -deep(y0) - 0.004);
   const hi = to(k * 0.002, y1, -deep(y1) - 0.004);
   const top = to(...c);
-  return { at: a, rot, shape: [[0, 0], [0, top.y], [hi.x, hi.y], [lo.x, lo.y]] };
+  return {
+    at: a,
+    rot,
+    shape: [
+      [0, 0],
+      [0, top.y],
+      [hi.x, hi.y],
+      [lo.x, lo.y],
+    ],
+  };
 }
 const DOOR = { R: hinge(1), L: hinge(-1) };
 
@@ -194,7 +205,8 @@ function plinth(b) {
       ],
     });
   // cap: a small stepped roof
-  const cap = (y, h, w, tint, mat = 'walnut') => b.box(mat, { at: [0, y, 0], size: [w * 2, h, w * 1.84], bevel: 0.007, tint, grain: 'x', gloss: 0.8 });
+  const cap = (y, h, w, tint, mat = 'walnut') =>
+    b.box(mat, { at: [0, y, 0], size: [w * 2, h, w * 1.84], bevel: 0.007, tint, grain: 'x', gloss: 0.8 });
   cap(H - 0.012, 0.016, wide(H) + 0.016, TINT.brass, 'brass');
   cap(H + 0.004, 0.034, wide(H) + 0.03, TINT.walnutDark);
   cap(H + 0.038, 0.022, wide(H) - 0.005, TINT.walnut);
@@ -205,7 +217,16 @@ function works(b) {
   const y0 = 0.4;
   const y1 = H - 0.05;
   const w = (y) => wide(y) - 0.075;
-  const plate = (e, y, dz, o) => b.quad('enamel', { ...o, p: [[e(y), y, z(y) + dz], [-e(y), y, z(y) + dz], [-e(y1), y1, z(y1) + dz], [e(y1), y1, z(y1) + dz]] });
+  const plate = (e, y, dz, o) =>
+    b.quad('enamel', {
+      ...o,
+      p: [
+        [e(y), y, z(y) + dz],
+        [-e(y), y, z(y) + dz],
+        [-e(y1), y1, z(y1) + dz],
+        [e(y1), y1, z(y1) + dz],
+      ],
+    });
   plate((y) => w(y) + 0.008, y0 - 0.014, 0.004, { tint: [0.5, 0.33, 0.12], gloss: 0.6 });
   plate(w, y0, 0, { tint: [0.74, 0.65, 0.45], gloss: 0.6 });
   plate((y) => wide(y) - 0.012, 0.09, 0.02, { tint: CARMINE, gloss: 0.7 });
@@ -215,9 +236,22 @@ function works(b) {
     const y = y0 + 0.035 + ((y1 - y0 - 0.07) * i) / 14;
     const L = i % 4 === 0 ? w(y) * 1.5 : w(y) * 0.8;
     for (const k of [-1, 1])
-      b.box('iron', { at: [k * (0.022 + L / 4), y, z(y) - 0.0015], rot: [tilt, 0, 0], size: [L / 2, 0.0055, 0.002], bevel: 0, skip: 'z+', tint: [0.05, 0.03, 0.02] });
+      b.box('iron', {
+        at: [k * (0.022 + L / 4), y, z(y) - 0.0015],
+        rot: [tilt, 0, 0],
+        size: [L / 2, 0.0055, 0.002],
+        bevel: 0,
+        skip: 'z+',
+        tint: [0.05, 0.03, 0.02],
+      });
   }
-  b.box('iron', { at: [0, y0 + 0.02, z(y0 + 0.3) - 0.004], rot: [tilt, 0, 0], size: [0.016, y1 - y0 - 0.05, 0.002], bevel: 0, tint: [0.03, 0.02, 0.015] });
+  b.box('iron', {
+    at: [0, y0 + 0.02, z(y0 + 0.3) - 0.004],
+    rot: [tilt, 0, 0],
+    size: [0.016, y1 - y0 - 0.05, 0.002],
+    bevel: 0,
+    tint: [0.03, 0.02, 0.015],
+  });
   // two small lamps low down, that wake when it does
   for (const k of [-1, 1]) {
     b.cyl('brass', { at: [k * 0.165, 0.1, -0.16], r: 0.03, h: 0.028, seg: 12, bevel: 0.005, tint: TINT.brass });
@@ -286,11 +320,20 @@ function door(b, shape, k) {
   for (let i = 0; i < 4; i++) {
     const [p, q] = [e[i], e[(i + 1) % 4]];
     const v = [q[0] - p[0], q[1] - p[1], 0];
-    b.box('brass', { at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -0.0125], rot: facing(v, [0, 0, 1]), size: [0.005, Math.hypot(...v), 0.003], center: true, bevel: 0, skip: 'z+', tint: TINT.brass });
+    b.box('brass', {
+      at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -0.0125],
+      rot: facing(v, [0, 0, 1]),
+      size: [0.005, Math.hypot(...v), 0.003],
+      center: true,
+      bevel: 0,
+      skip: 'z+',
+      tint: TINT.brass,
+    });
   }
   const mid = [shape[2][0] * 0.36 + shape[3][0] * 0.56, shape[1][1] * 0.36];
   b.sphere('brass', { at: [mid[0], mid[1], -0.033], r: 0.013, seg: 10, rings: 6, tint: TINT.brass });
-  for (const y of [0.16, 0.5, 0.84]) b.cyl('brass', { at: [0, shape[1][1] * y - 0.03, -0.004], r: 0.0095, h: 0.06, seg: 8, bevel: 0.002, tint: TINT.brass });
+  for (const y of [0.16, 0.5, 0.84])
+    b.cyl('brass', { at: [0, shape[1][1] * y - 0.03, -0.004], r: 0.0095, h: 0.06, seg: 8, bevel: 0.002, tint: TINT.brass });
 }
 
 /** The escape wheel, which is what the ticking is. */
@@ -300,12 +343,24 @@ function wheel(b) {
   for (let i = 0; i < teeth; i++) {
     const a = (TAU * i) / teeth;
     const q = TAU / teeth;
-    s.push([Math.cos(a) * 0.082, Math.sin(a) * 0.082], [Math.cos(a + q * 0.15) * 0.104, Math.sin(a + q * 0.15) * 0.104], [Math.cos(a + q * 0.62) * 0.082, Math.sin(a + q * 0.62) * 0.082]);
+    s.push(
+      [Math.cos(a) * 0.082, Math.sin(a) * 0.082],
+      [Math.cos(a + q * 0.15) * 0.104, Math.sin(a + q * 0.15) * 0.104],
+      [Math.cos(a + q * 0.62) * 0.082, Math.sin(a + q * 0.62) * 0.082],
+    );
   }
   b.extrude('brass', { shape: s, d: 0.012, center: true, bevel: 0.002, tint: TINT.brass });
   for (let i = 0; i < 5; i++) {
     const a = (TAU * i) / 5;
-    b.cyl('iron', { at: [Math.cos(a) * 0.05, Math.sin(a) * 0.05, -0.0075], rot: [-Math.PI / 2, 0, 0], r: 0.018, h: 0.002, seg: 10, bevel: 0, tint: [0.03, 0.02, 0.016] });
+    b.cyl('iron', {
+      at: [Math.cos(a) * 0.05, Math.sin(a) * 0.05, -0.0075],
+      rot: [-Math.PI / 2, 0, 0],
+      r: 0.018,
+      h: 0.002,
+      seg: 10,
+      bevel: 0,
+      tint: [0.03, 0.02, 0.016],
+    });
   }
   b.cyl('steel', { at: [0, 0, 0.02], rot: [-Math.PI / 2, 0, 0], r: 0.014, h: 0.045, seg: 10, bevel: 0.003, tint: TINT.steel });
 }
@@ -363,7 +418,8 @@ function key(b) {
     ],
   });
   // two round wings, like the key of a tin toy
-  for (const k of [-1, 1]) b.torus('brass', { at: [k * 0.092, 0, 0.066], rot: [Math.PI / 2, 0, 0], R: 0.062, r: 0.0145, seg: 22, tubeSeg: 7, tint: TINT.brass });
+  for (const k of [-1, 1])
+    b.torus('brass', { at: [k * 0.092, 0, 0.066], rot: [Math.PI / 2, 0, 0], R: 0.062, r: 0.0145, seg: 22, tubeSeg: 7, tint: TINT.brass });
   b.box('brass', { at: [0, 0, 0.066], size: [0.075, 0.05, 0.022], center: true, bevel: 0.008, tint: TINT.brass });
 }
 
@@ -403,7 +459,14 @@ function arm(b) {
     ],
   });
   if (b.lod >= 1)
-    for (let i = 0; i < 16; i++) b.box('iron', { at: [0, 0.2 + i * 0.056, -0.0052], size: [i % 4 ? 0.012 : 0.02, 0.0035, 0.001], bevel: 0, skip: 'z+', tint: [0.03, 0.03, 0.03] });
+    for (let i = 0; i < 16; i++)
+      b.box('iron', {
+        at: [0, 0.2 + i * 0.056, -0.0052],
+        size: [i % 4 ? 0.012 : 0.02, 0.0035, 0.001],
+        bevel: 0,
+        skip: 'z+',
+        tint: [0.03, 0.03, 0.03],
+      });
   b.lathe('brass', {
     at: [0, REACH + 0.295, 0],
     seg: 12,
@@ -479,10 +542,24 @@ function weight(b) {
     ],
   });
   const lens = (r0, r1, z0, z1, tint, power) =>
-    b.lathe('glowing', { rot: [-Math.PI / 2, 0, 0], at: [0, 0, -0.04], seg: 20, crease: 1.4, gloss: 0.2, tint, power, profile: [[r0, z0], [(r0 + r1) / 2, (z0 + z1) / 2 + 0.002], [r1, z1]] });
+    b.lathe('glowing', {
+      rot: [-Math.PI / 2, 0, 0],
+      at: [0, 0, -0.04],
+      seg: 20,
+      crease: 1.4,
+      gloss: 0.2,
+      tint,
+      power,
+      profile: [
+        [r0, z0],
+        [(r0 + r1) / 2, (z0 + z1) / 2 + 0.002],
+        [r1, z1],
+      ],
+    });
   lens(0.046, 0.026, 0.06, 0.072, [0.5, 0.05, 0.015], 1);
   lens(0.026, 0, 0.072, 0.077, [1, 0.32, 0.07], 2.4);
-  for (const k of [-1, 1]) b.cyl('steel', { at: [k * 0.113, 0.03, -0.002], rot: [0, 0, k * -Math.PI / 2], r: 0.021, h: 0.03, seg: 10, bevel: 0.005, tint: TINT.steel });
+  for (const k of [-1, 1])
+    b.cyl('steel', { at: [k * 0.113, 0.03, -0.002], rot: [0, 0, (k * -Math.PI) / 2], r: 0.021, h: 0.03, seg: 10, bevel: 0.005, tint: TINT.steel });
 }
 
 // ---- legs ------------------------------------------------------------------------------------
@@ -511,7 +588,8 @@ function thigh(b) {
   ])
     b.cyl('brass', { at: [0, y, 0], r, h: 0.026, seg: 14, bevel: 0.007, tint: TINT.brass });
   b.cyl('steel', { at: [-0.046, -L, 0], rot: [0, 0, -Math.PI / 2], r: 0.04, h: 0.092, seg: 16, bevel: 0.006, tint: TINT.gun });
-  for (const k of [-1, 1]) b.cyl('brass', { at: [k * 0.044, -L, 0], rot: [0, 0, k * -Math.PI / 2], r: 0.029, h: 0.012, seg: 14, bevel: 0.004, tint: TINT.brass });
+  for (const k of [-1, 1])
+    b.cyl('brass', { at: [k * 0.044, -L, 0], rot: [0, 0, (k * -Math.PI) / 2], r: 0.029, h: 0.012, seg: 14, bevel: 0.004, tint: TINT.brass });
 }
 function shin(b) {
   const L = SHIN;

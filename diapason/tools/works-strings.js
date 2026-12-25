@@ -2,8 +2,10 @@
 //   node tools/shot.mjs --mod ../tools/works-strings.js --tier low --size 960x540 --out /tmp/x --cam in:0,1.7,33,0,0
 import { Plan, crate, drum, sign } from '../src/gfx/kit.js';
 import {
-  string, stringGuide, roofCollar, pit, capstan, capstanHead, tuningStand, cableDrum, rosinBarrel, bellPlate, bellDisc, forkRack, craneHook, sheave,
-  floorNumber, dangerZone, archLight, gallery, bridge, platform, ironStairs, lacedColumn, platedColumn, girder, guard, bracket, haze, wear, ladder, flywheel,
+  string, stringGuide, roofCollar, pit, capstan, capstanHead, tuningStand, cableDrum, rosinBarrel, bellPlate, bellDisc, forkRack,
+  craneHook, sheave,
+  floorNumber, dangerZone, archLight, gallery, bridge, platform, ironStairs, lacedColumn, platedColumn, girder, guard, bracket, haze,
+  wear, ladder, flywheel,
   highbay, swanLamp, uplight, rope, ibeam,
 } from '../src/gfx/decks/works.js'; // prettier-ignore
 
@@ -46,7 +48,13 @@ export default {
       for (const s of [-1, 1]) {
         for (let i = 0; i < 7; i++) lacedColumn(b, { at: [s * 7.7, 0, -29 + i * 9.6], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2 });
         const at = s > 0 ? 20.4 : 47.9; // metres from the south end where the stair platform joins
-        gallery(b, [s * 7.4, 5, 33], [s * 7.4, 5, -33], { side: s > 0 ? -1 : 1, brackets: 9.6, wallRail: [[at, at + 1.6]], ends: 'both', gaps: s ? [[20.7, 22.9]] : [] });
+        gallery(b, [s * 7.4, 5, 33], [s * 7.4, 5, -33], {
+          side: s > 0 ? -1 : 1,
+          brackets: 9.6,
+          wallRail: [[at, at + 1.6]],
+          ends: 'both',
+          gaps: s ? [[20.7, 22.9]] : [],
+        });
         platform(b, { at: [s * 9.5, 5, 33 - at - 0.8], size: [4.2, 1.6], rails: 'n' + (s > 0 ? 'e' : 'w') });
         ironStairs(b, { at: [s * 10.8, 0, 33 - at + 6.75], rise: 5, w: 1.5 });
       }
@@ -58,7 +66,12 @@ export default {
       cableDrum(b, { at: [-12.4, 0, 30], ry: 0.3, label: 'No. 9 SPARE' });
       cableDrum(b, { at: [-10.4, 0, 30.6], ry: -0.2, r: 0.72, w: 0.7, tint: 'celadon' });
       cableDrum(b, { at: [12.6, 0, 29.4], ry: 1.3, r: 1.2, w: 1.1, tint: 'oxide', label: 'THE BIG ONE' });
-      for (const [x, z, o] of [[12.9, 20.6, true], [13.4, 21.4, false], [12.6, 21.5, false]]) rosinBarrel(b, { at: [x, 0, z], open: o, face: -1.5 }); // prettier-ignore
+      for (const [x, z, o] of [
+        [12.9, 20.6, true],
+        [13.4, 21.4, false],
+        [12.6, 21.5, false],
+      ])
+        rosinBarrel(b, { at: [x, 0, z], open: o, face: -1.5 });
       bellPlate(b, { at: [-6.8, 0, 33.4], ry: Math.PI, sign: 'CRIB' });
       forkRack(b, { at: [9.2, 1.1, 34.98], ry: Math.PI });
       b.at([10.2, 12.5, 14], () => craneHook(b, { drop: 7.6, s: 1.3 }));
@@ -69,7 +82,11 @@ export default {
       drum(b, { at: [13.4, 0, 10.6], label: 'WHALE OIL' });
       ladder(b, { at: [-14.98, 0, 9], ry: Math.PI / 2, h: 9 });
       wear(b, 'blot', { at: [9.2, 0, 20.4], flat: true, w: 2.2, h: 1.6, gloss: 0.1 });
-      haze(b, L, STRINGS.map(([, x, z, r]) => ({ at: [x, H - 0.4, z], r: r * 1.3 + 0.1, r2: 1.6 + r, h: 15, k: 0.13, color: 0xffe0b0 }))); // prettier-ignore
+      haze(
+        b,
+        L,
+        STRINGS.map(([, x, z, r]) => ({ at: [x, H - 0.4, z], r: r * 1.3 + 0.1, r2: 1.6 + r, h: 15, k: 0.13, color: 0xffe0b0 })),
+      );
     });
     b.inCell('crib', () => {
       sign(b, 'STRING HALL', { at: [0, 3.2, 35.72], h: 0.5 });

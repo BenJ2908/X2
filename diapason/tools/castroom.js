@@ -100,7 +100,14 @@ export default {
       at: 'start',
       async run(S) {
         S.objective('Say hello to everybody');
-        await S.wait(12);
+        // one line each, to see the photographs beside the subtitles
+        await S.talk([
+          ['dunnock', 'Morning.'],
+          ['forty', 'Morning.'],
+          ['pell', 'You two look like you want soup.'],
+          ['fipple', '[a hopeful whistle]'],
+          ['quiet', 'We would like some soup. If there is any.'],
+        ]);
         S.done();
       },
     },
@@ -110,15 +117,10 @@ export default {
       async run(S) {
         S.issue('key');
         S.issue('carbine');
-        S.spawn(
-          'one',
-          ['verger', 'officer', 'timpanist'].map((k, i) => [k, { x: -6 + i * 6, y: 0, z: -3.5, yaw: Math.PI }]),
-        );
+        const trio = (kinds) => kinds.map((k, i) => [k, { x: -6 + i * 6, y: 0, z: -3.5, yaw: Math.PI }, { team: 'quiet' }]);
+        S.spawn('one', trio(['verger', 'officer', 'timpanist']));
         await S.clear('one', { text: 'The Vergers' });
-        S.spawn(
-          'two',
-          ['hush', 'stopper', 'muffler'].map((k, i) => [k, { x: -6 + i * 6, y: 0, z: -3.5, yaw: Math.PI }]),
-        );
+        S.spawn('two', trio(['hush', 'stopper', 'muffler']));
         await S.clear('two', { text: 'The Quiet' });
         S.end({ next: 'title' });
       },

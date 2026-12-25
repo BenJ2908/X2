@@ -59,7 +59,12 @@ function cushion(b) {
   b.torus('felt', { at: [0, 0.035, 0], R: 0.197, r: 0.0085, seg: 36, tubeSeg: 6, tint: TINT.feltPale });
   b.torus('felt', { at: [0, -0.04, 0], R: 0.189, r: 0.0085, seg: 26, tubeSeg: 4, tint: TINT.feltDark });
   // the long seam round its middle, and one mended place
-  stitchRing(b, (a) => [Math.sin(a) * (R + 0.0055), 0, Math.cos(a) * (R + 0.0055), Math.sin(a), 0, Math.cos(a)], { len: 0.02, gap: 0.013, w: 0.0036 }, 32);
+  stitchRing(
+    b,
+    (a) => [Math.sin(a) * (R + 0.0055), 0, Math.cos(a) * (R + 0.0055), Math.sin(a), 0, Math.cos(a)],
+    { len: 0.02, gap: 0.013, w: 0.0036 },
+    32,
+  );
   for (const [x, z] of spots.slice(1))
     b.lathe('felt', {
       at: [x, 0.036, z],
@@ -128,8 +133,10 @@ function trap(b) {
   // hinges with their torsion springs, at either side
   for (const k of [-1, 1])
     b.at({ x: k * 0.196, y: -0.055 }, () => {
-      b.cyl('brass', { at: [0, -0.0, 0], rot: [0, 0, k * -Math.PI / 2], r: 0.017, h: 0.034, seg: 14, bevel: 0.003, tint: TINT.brass });
-      b.at({ rz: -Math.PI / 2 }, () => coil(b, { y0: k > 0 ? 0.004 : -0.026, y1: k > 0 ? 0.026 : -0.004, r: 0.0205, wire: 0.0032, turns: 3, per: 7, radial: 4, tint: TINT.steel }));
+      b.cyl('brass', { at: [0, -0.0, 0], rot: [0, 0, (k * -Math.PI) / 2], r: 0.017, h: 0.034, seg: 14, bevel: 0.003, tint: TINT.brass });
+      b.at({ rz: -Math.PI / 2 }, () =>
+        coil(b, { y0: k > 0 ? 0.004 : -0.026, y1: k > 0 ? 0.026 : -0.004, r: 0.0205, wire: 0.0032, turns: 3, per: 7, radial: 4, tint: TINT.steel }),
+      );
     });
 }
 

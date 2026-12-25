@@ -1,8 +1,10 @@
 // Swell Deck, as a level author might build it.
 import { Plan, crate, drum, floorSign } from '../src/gfx/kit.js';
 import {
-  louvreBlade, louvreFrame, LouvreBay, PressureCurtain, swellDial, swellPointer, overheadRail, cutterHanger, gantryCrane, craneTrolley, craneHook, controlBooth,
-  toolChest, fuelCart, cableReel, chocks, boardingSteps, crankStand, windChest, deckLamps, floorDrain, fireHose, rib, gallery, platform, ironStairs, lane, wear,
+  louvreBlade, louvreFrame, LouvreBay, PressureCurtain, swellDial, swellPointer, overheadRail, cutterHanger, gantryCrane, craneTrolley,
+  craneHook, controlBooth,
+  toolChest, fuelCart, cableReel, chocks, boardingSteps, crankStand, windChest, deckLamps, floorDrain, fireHose, rib, gallery, platform,
+  ironStairs, lane, wear,
 } from '../src/gfx/decks/works.js'; // prettier-ignore
 import { Mover } from '../src/world/mover.js';
 
@@ -22,7 +24,18 @@ export default {
     b.inCell('deck', () => {
       BAYS.forEach((x, i) => {
         louvreFrame(b, { at: [x, 0, -50], w: 16, h: 20, n: i + 1 });
-        b.light({ type: 'rect', at: [x, 10, -50.4], dir: [0, -0.12, 1], u: [1, 0, 0], w: 15, h: 18, color: i === 1 ? 0xffb488 : 0xffa27c, power: 620, range: 105, clear: 2.2 });
+        b.light({
+          type: 'rect',
+          at: [x, 10, -50.4],
+          dir: [0, -0.12, 1],
+          u: [1, 0, 0],
+          w: 15,
+          h: 18,
+          color: i === 1 ? 0xffb488 : 0xffa27c,
+          power: 620,
+          range: 105,
+          clear: 2.2,
+        });
       });
       for (const s of [-1, 1]) {
         gallery(b, [s * 31.2, 6, 46], [s * 31.2, 6, -44], { side: [0, 0], w: 2.6, brackets: 10, gaps: [[20, 22]] });
@@ -36,7 +49,22 @@ export default {
       lane(b, [[-7, 44], [-7, -44]], { w: 0.2 }); // prettier-ignore
       lane(b, [[7, 44], [7, -44]], { w: 0.2 }); // prettier-ignore
       lane(b, [[-31, -44.5], [31, -44.5]], { w: 0.5, hazard: true }); // prettier-ignore
-      for (const [x, z] of [[-20, 30], [20, 8], [-20, -14], [20, -34]]) lane(b, [[x - 5, z - 7], [x + 5, z - 7], [x + 5, z + 7], [x - 5, z + 7]], { w: 0.16, loop: true, fg: '#d9a441' }); // prettier-ignore
+      for (const [x, z] of [
+        [-20, 30],
+        [20, 8],
+        [-20, -14],
+        [20, -34],
+      ])
+        lane(
+          b,
+          [
+            [x - 5, z - 7],
+            [x + 5, z - 7],
+            [x + 5, z + 7],
+            [x - 5, z + 7],
+          ],
+          { w: 0.16, loop: true, fg: '#d9a441' },
+        );
       floorSign(b, '4', { at: [0, 0, 26], h: 7, w: 6, style: 'paint', px: 60 });
       floorSign(b, 'KEEP CLEAR\nOR BE CLEARED', { at: [0, 0, -39], h: 2.6, w: 9, style: 'paint' });
       deckLamps(b, [[-7.5, 40], [-7.5, -42]], { pitch: 4 }); // prettier-ignore

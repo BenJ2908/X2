@@ -288,7 +288,14 @@ function cloth(b) {
         for (const k of [-1, 1]) {
           const a = Math.PI - k * 0.016;
           edge = k;
-          b.tube('felt', { path: CAPE.map(([r, y]) => [Math.sin(a) * (r + 0.004), y, Math.cos(a) * (r + 0.004)]), r: 0.0135, bend: 0, radial: 6, seg: 0.2, tint: TINT.feltPale });
+          b.tube('felt', {
+            path: CAPE.map(([r, y]) => [Math.sin(a) * (r + 0.004), y, Math.cos(a) * (r + 0.004)]),
+            r: 0.0135,
+            bend: 0,
+            radial: 6,
+            seg: 0.2,
+            tint: TINT.feltPale,
+          });
         }
         edge = 0;
         needlework(b);
@@ -305,13 +312,15 @@ function needlework(b) {
       }
     return CAPE[CAPE.length - 1][0];
   };
-  const ring = (y, out, o, n) => stitchRing(b, (a) => [Math.sin(a) * (on(y) + out), y, Math.cos(a) * (on(y) + out), Math.sin(a), 0, Math.cos(a)], o, n);
+  const ring = (y, out, o, n) =>
+    stitchRing(b, (a) => [Math.sin(a) * (on(y) + out), y, Math.cos(a) * (on(y) + out), Math.sin(a), 0, Math.cos(a)], o, n);
   ring(-0.18, 0.002, { len: 0.034, gap: 0.028, w: 0.0065 }, 96);
   ring(0.72, 0.002, { len: 0.03, gap: 0.024, w: 0.006 }, 60);
   // long seams, and where it has been let out and mended
   for (const a of [0.42, 2.0, 4.3, 5.86]) {
     const pts = [];
-    for (let y = -0.17; y <= 0.72; y += 0.06) pts.push([Math.sin(a) * (on(y) + 0.002), y, Math.cos(a) * (on(y) + 0.002), Math.sin(a), 0, Math.cos(a)]);
+    for (let y = -0.17; y <= 0.72; y += 0.06)
+      pts.push([Math.sin(a) * (on(y) + 0.002), y, Math.cos(a) * (on(y) + 0.002), Math.sin(a), 0, Math.cos(a)]);
     stitches(b, pts, { len: 0.034, gap: 0.03, w: 0.006 });
   }
   for (const [a, y, w, h] of [
@@ -397,7 +406,12 @@ function canopy(b) {
   }
   b.bend(sag, () => {
     b.lathe('felt', { profile: [...top].reverse(), seg: 64, crease: 1.4, tint: TINT.felt });
-    b.lathe('felt', { profile: top.filter((_, i) => i !== 1 && i !== 3).map(([r, y]) => [r - 0.004, y - 0.014]), seg: 32, crease: 1.4, tint: TINT.feltDark });
+    b.lathe('felt', {
+      profile: top.filter((_, i) => i !== 1 && i !== 3).map(([r, y]) => [r - 0.004, y - 0.014]),
+      seg: 32,
+      crease: 1.4,
+      tint: TINT.feltDark,
+    });
     b.torus('felt', { at: [0, top[7][1] - 0.007, 0], R: 0.498, r: 0.0105, seg: 64, tubeSeg: 5, tint: TINT.feltPale });
     stitchRing(b, (a) => [Math.sin(a) * 0.45, LINE(0.4) + 0.047, Math.cos(a) * 0.45, 0, 1, 0], { len: 0.03, gap: 0.024, w: 0.006 }, 96);
   });

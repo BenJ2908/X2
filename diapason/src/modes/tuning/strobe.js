@@ -189,7 +189,8 @@ export class Strobe {
       if (env) for (const m of this.mats) if (m.envMap !== undefined) m.envMap = env;
     }
     const s = this.u.uSH.value[0];
-    const k = 1.1;
+    // the disc sits deep in its drum: however bright the room, the lamp behind it wins
+    const k = 1.1 * Math.min(1, 0.26 / Math.max(s.x, s.y, s.z, 1e-3));
     this.room.setRGB(s.x * k + 0.05, s.y * k + 0.05, s.z * k + 0.05);
     this.wait = 0.2;
   }

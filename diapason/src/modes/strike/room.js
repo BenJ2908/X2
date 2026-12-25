@@ -9,10 +9,12 @@ uniform float uT, uAmp; uniform vec3 uLight; varying vec2 vP;
 void main(){
   float r = length(vP), a = uAmp;
   // rings standing in the cup, and past a certain loudness the square figure that every liquid finds for itself
-  float w = cos(r*620.0)*cos(uT*21.0) + .6*cos(r*980.0 + 1.0)*cos(uT*34.0);
-  vec2 g = vP*560.0; float sq = cos(g.x)*cos(g.y)*cos(uT*17.0);
-  float h = mix(w, sq*2.2, smoothstep(.45, .85, a))*a*smoothstep(1.0, .8, r) ;
-  vec2 s = vec2(dFdx(h), dFdy(h)); float sl = clamp((s.x*.6 - s.y)*1.6, -1.0, 1.0);
+  float w = cos(r*21.0)*cos(uT*21.0) + .6*cos(r*33.0 + 1.0)*cos(uT*34.0);
+  float k = smoothstep(.45, .85, a), e = smoothstep(1.0, .8, r)*a;
+  float h = w*e*(1.0 - k);
+  vec2 s = vec2(dFdx(h), dFdy(h))/max(length(dFdx(vP)) + length(dFdy(vP)), 1e-4);
+  vec2 g = mat2(.866, .5, -.5, .866)*vP*11.0; float sq = abs(cos(g.x)*cos(g.y))*k*e*(.72 + .28*cos(uT*17.0));
+  float sl = clamp((s.x*.6 - s.y)*.10, -1.0, 1.0) + sq*sq*1.3 - .3*k*e;
   vec3 tea = vec3(.17, .052, .012)*(1.0 - .45*r*r);
   float sheen = smoothstep(.30, .9, vP.y*.7 + .35 + sl*.9);
   vec3 c = tea*(1.0 + 1.6*max(sl, 0.0)) + vec3(1.0, .80, .60)*(.05 + .34*sheen) + vec3(1.0,.9,.75)*pow(max(sl, 0.0), 3.0)*.9;

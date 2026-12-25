@@ -163,6 +163,9 @@ p.build();
 ```
 
 Free wall for doors (`GREAT_FREE`): port z −71 to −81; starboard z −1 to −7.6, −17.4 to −23.4, −33.2 to −37.6, −78 to −95. Doors up to 3.4 m high fit under the pipes' frieze.
+Put a door anywhere in these: the piers keep 0.7 m clear of its edges by themselves.
+**Narrow doors, in any style:** people who walk by themselves use points half a metre apart. A door narrower than 1.2 m needs its middle within
+0.2 m of a half metre (−35.4 is good, −35.25 is not), or nobody but the player finds the way through. From 1.2 m up it does not matter.
 The stretch from −17.4 to −23.4 is right beside the workbench: a long narrow room behind it makes a range.
 
 | Option | Default | |
@@ -172,7 +175,7 @@ The stretch from −17.4 to −23.4 is right beside the workbench: a long narrow
 | `dim` | 1 | brightness of every lamp in the hall |
 | `window` | 1 | light coming in from outside |
 | `bunting` | 0 | strings of flags across the hall |
-| `live` | false | leaves out dial needles, the open lift's doors, the tram gate, the telescope tube |
+| `live` | false | leaves out four parts for the level to hang and move: lift needles `needle(mb, { r: 0.46 })` at `lifts[i].dial` (straight up at 0, turn about z by minus the angle), the open lift's doors `liftLeaf(mb, { side: ±1 })` at `lifts[i].door`, the middle tram gate `gate(mb, -0.7, 0.7, 0)` at `tram.gate` (312 triangles), the tube `telescopeTube(mb)` at `telescope.tube` |
 | `lifts` | | options for `liftBank` |
 | `banners seats marks` | true | |
 | `room` | | more Plan options for the hall (`dress` is called after everything else) |
@@ -203,7 +206,7 @@ On its own: `departureBoard(b, { at, ry, both, hang | legs, title }) -> { faces,
 const tram = makeShip(G, 'tram', {});  const q = F.tram.berth;      // setup
 tram.root.position.set(q.x, q.y, q.z);  tram.root.quaternion.fromArray(q.q);  L.scene.add(tram.root);   // it arrives along its own z
 ```
-(4.8k, 5.2k)
+(4.8k, 5.2k) The platform edge is solid from end to end, the gate included, open or not. Boarding is a use point at `tram.gate` and a cut, not a walk.
 
 ### Style `great`
 

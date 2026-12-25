@@ -21,12 +21,23 @@ export function titleScreen(M) {
   /** Swap what is on the jamb. */
   const turn = (panel, focus = 0) => {
     slot.replaceChildren(panel);
-    motion(G, panel, [{ transform: 'translateX(-1.6em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1,.3,1)' });
+    motion(
+      G,
+      panel,
+      [
+        { transform: 'translateX(-1.6em)', opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 240, easing: 'cubic-bezier(.2,1,.3,1)' },
+    );
     M.focus(panel.querySelectorAll('.stop')[focus]);
   };
   const main = (focus = 0) => {
     screen.onBack = null;
-    turn(mainJamb(M, () => shift()), focus);
+    turn(
+      mainJamb(M, () => shift()),
+      focus,
+    );
   };
   const shift = () => {
     last = [...slot.querySelectorAll('.stop')].indexOf(document.activeElement);

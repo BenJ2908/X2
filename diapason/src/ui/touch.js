@@ -222,7 +222,9 @@ export class Touch {
 
   // ---- buttons ---------------------------------------------------------------------------------------
   _button(a, art, name) {
-    const e = make(`<button type="button" class="tb tb-${a}" aria-label="${name}" hidden><i class="tb-fill"></i>${icon(art)}<b></b><span></span></button>`);
+    const e = make(
+      `<button type="button" class="tb tb-${a}" aria-label="${name}" hidden><i class="tb-fill"></i>${icon(art)}<b></b><span></span></button>`,
+    );
     const b = { e, n: e.querySelector('b'), word: e.querySelector('span'), fill: e.querySelector('.tb-fill'), id: null, offered: true };
     const I = this.G.input;
     const act = a === 'fire2' ? 'fire' : a;

@@ -23,7 +23,12 @@ export function pauseScreen(M) {
     say: 'Clocks have been stopped.',
     rows: [
       { pitch: '8', label: 'Resume', line: 'Back to it.', go: () => G.resume() },
-      { pitch: '4', label: visiting ? 'Start the visit again' : G.side ? 'Start the job again' : 'Restart from checkpoint', line: again, go: () => M.start(() => G.restart()) },
+      {
+        pitch: '4',
+        label: visiting ? 'Start the visit again' : G.side ? 'Start the job again' : 'Restart from checkpoint',
+        line: again,
+        go: () => M.start(() => G.restart()),
+      },
       { pitch: '2', label: 'Settings', line: 'Picture, sound, keys.', go: () => M.open('settings') },
       { pitch: 'II', ...out, go: leave },
     ],
@@ -31,7 +36,15 @@ export function pauseScreen(M) {
   const card = dutyCard(G);
   const page = el('div', { class: 'halt pause' }, panel, card);
   const come = (e, from, duration) =>
-    motion(G, e, [{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration, easing: 'cubic-bezier(.2,1,.3,1)' });
+    motion(
+      G,
+      e,
+      [
+        { transform: from, opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration, easing: 'cubic-bezier(.2,1,.3,1)' },
+    );
   return {
     name: 'pause',
     el: page,
@@ -126,11 +139,7 @@ export function deadScreen(M, hit = {}) {
       motion(
         G,
         sheet,
-        [
-          { transform: 'translateY(70vh) rotate(6deg)' },
-          { transform: 'translateY(-.6em) rotate(-1.4deg)', offset: 0.8 },
-          { transform: 'none' },
-        ],
+        [{ transform: 'translateY(70vh) rotate(6deg)' }, { transform: 'translateY(-.6em) rotate(-1.4deg)', offset: 0.8 }, { transform: 'none' }],
         { duration: 460, easing: 'cubic-bezier(.2,.9,.3,1)' },
       );
       M.focus(page.querySelector('.stub'), true);

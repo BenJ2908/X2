@@ -27,16 +27,54 @@ export function pipe(b, { r, len, coat = [PAINT.cream], seg = 14, mouth = 0.42 }
   const y0 = foot;
   const lip = y0 + mouth;
   // plain metal round the mouth, then the painted coat in bands, each with a gold line under it
-  b.lathe('steel', { profile: [[r, y0], [r, lip]], seg, vseg: 99, tint: metal, gloss: 0.8 });
+  b.lathe('steel', {
+    profile: [
+      [r, y0],
+      [r, lip],
+    ],
+    seg,
+    vseg: 99,
+    tint: metal,
+    gloss: 0.8,
+  });
   const n = coat.length;
   for (let i = 0; i < n; i++) {
     const a = lerp(lip, len, i / n);
     const c = lerp(lip, len, (i + 1) / n);
-    b.lathe('enamel', { profile: [[r, a + 0.024], [r, c]], seg, vseg: 99, tint: coat[i], gloss: 0.85 });
-    b.lathe('brass', { profile: [[r, a], [r + 0.006, a + 0.004], [r + 0.006, a + 0.02], [r, a + 0.024]], seg, vseg: 99, crease: 0.4, tint: PAINT.gilt });
+    b.lathe('enamel', {
+      profile: [
+        [r, a + 0.024],
+        [r, c],
+      ],
+      seg,
+      vseg: 99,
+      tint: coat[i],
+      gloss: 0.85,
+    });
+    b.lathe('brass', {
+      profile: [
+        [r, a],
+        [r + 0.006, a + 0.004],
+        [r + 0.006, a + 0.02],
+        [r, a + 0.024],
+      ],
+      seg,
+      vseg: 99,
+      crease: 0.4,
+      tint: PAINT.gilt,
+    });
   }
   b.lathe('brass', { profile: [[r, len - 0.002], [r + 0.009, len], [r + 0.009, len + 0.03], [r - 0.004, len + 0.034], [r - 0.01, len - 0.05]], seg, vseg: 99, crease: 0.6, tint: PAINT.gilt }); // prettier-ignore
-  b.lathe('enamel', { profile: [[r - 0.004, len + 0.022], [r - 0.012, len - 0.08], [0, len - 0.1]], seg: 9, vseg: 99, tint: PAINT.ebony });
+  b.lathe('enamel', {
+    profile: [
+      [r - 0.004, len + 0.022],
+      [r - 0.012, len - 0.08],
+      [0, len - 0.1],
+    ],
+    seg: 9,
+    vseg: 99,
+    tint: PAINT.ebony,
+  });
   // the mouth: two gilded shields with a black slot between them
   const z = -r - 0.003;
   const w = r * 0.72;
@@ -45,8 +83,16 @@ export function pipe(b, { r, len, coat = [PAINT.cream], seg = 14, mouth = 0.42 }
     b.quad('brass', { p: [p, q, s, s], tint: PAINT.gilt, nu: 1, nv: 1 });
   };
   // corners go round clockwise here because they are looked at from the -z side
-  leaf([[w, y0 + 0.05], [-w, y0 + 0.05], [0, y0 + 0.05 + r * 3.1]]);
-  leaf([[-w, y0 - 0.02], [w, y0 - 0.02], [0, y0 - 0.02 - r * 1.9]]);
+  leaf([
+    [w, y0 + 0.05],
+    [-w, y0 + 0.05],
+    [0, y0 + 0.05 + r * 3.1],
+  ]);
+  leaf([
+    [-w, y0 - 0.02],
+    [w, y0 - 0.02],
+    [0, y0 - 0.02 - r * 1.9],
+  ]);
   b.box('enamel', { at: [0, y0 - 0.018, -r * 0.86], size: [w * 2.02, 0.066, r * 0.3], bevel: 0, tint: PAINT.ebony });
 }
 
@@ -59,10 +105,22 @@ export function trumpet(b, { len = 1.15, r = 0.19 } = {}) {
   // inside of the bell: dark at the bottom, warm when it speaks
   const inner = [[0, len * 0.72], [0.06, len * 0.74], [0.1, len * 0.88], [r * 0.82, len * 0.966], [r - 0.004, len - 0.002]]; // prettier-ignore
   b.lathe('brass', { rot: out, profile: inner, seg: 18, vseg: 99, crease: 1.2, tint: TINT.brassOld });
-  b.sphere('glowing', { rot: out, at: [0, 0, -len * 0.75], r: 0.05, sy: 0.3, from: 0, to: Math.PI / 2, seg: 8, rings: 2, tint: TINT.ember, power: 1.1 });
+  b.sphere('glowing', {
+    rot: out,
+    at: [0, 0, -len * 0.75],
+    r: 0.05,
+    sy: 0.3,
+    from: 0,
+    to: Math.PI / 2,
+    seg: 8,
+    rings: 2,
+    tint: TINT.ember,
+    power: 1.1,
+  });
   // boot, tuning wire and collar
   b.lathe('walnut', { rot: out, at: [0, 0, 0.12], profile: [[0, -0.16], [0.05, -0.16], [0.066, -0.13], [0.066, 0.02], [0.045, 0.06], [0.03, 0.08]], seg: 12, crease: 0.6, tint: PAINT.walnut }); // prettier-ignore
-  for (const q of [0.2, 0.52]) b.torus('brass', { rot: out, at: [0, 0, -len * q], R: lerp(0.038, 0.06, q), r: 0.012, seg: 12, tubeSeg: 5, tint: PAINT.gilt });
+  for (const q of [0.2, 0.52])
+    b.torus('brass', { rot: out, at: [0, 0, -len * q], R: lerp(0.038, 0.06, q), r: 0.012, seg: 12, tubeSeg: 5, tint: PAINT.gilt });
 }
 
 /** One octave of keys, half of them: naturals and sharps whose number is odd or even. Back edge at the origin, fronts at -z. */
@@ -77,7 +135,14 @@ export function octave(b, { w, depth, half }) {
   [1, 2, 4, 5, 6].forEach((i, n) => {
     if (n % 2 !== half) return;
     const x = -w / 2 + i * k;
-    b.box('enamel', { at: [x, 0, -depth * 0.32], size: [k * 0.52, 0.022, depth * 0.62], bevel: b.lod < 1 ? 0 : 0.005, skip: 'y- z+', tint: PAINT.ebony, gloss: 0.4 });
+    b.box('enamel', {
+      at: [x, 0, -depth * 0.32],
+      size: [k * 0.52, 0.022, depth * 0.62],
+      bevel: b.lod < 1 ? 0 : 0.005,
+      skip: 'y- z+',
+      tint: PAINT.ebony,
+      gloss: 0.4,
+    });
   });
 }
 
@@ -87,7 +152,14 @@ export function slat(b, { w, h, t = 0.034 }) {
   const x = w / 2;
   b.extrude('enamel', { rot: [-Math.PI / 2, 0, 0], d: h, bevel: 0.004, tint: PAINT.bottle, gloss: 0.7, crease: 0.9, shape: [[-x, -e * 0.4], [-x * 0.5, -e], [x * 0.5, -e], [x, -e * 0.4], [x, e * 0.4], [x * 0.5, e], [-x * 0.5, e], [-x, e * 0.4]] }); // prettier-ignore
   b.box('brass', { at: [0, h * 0.5, 0], size: [w * 0.34, h * 0.8, t + 0.006], center: true, bevel: 0.002, tint: PAINT.gilt });
-  b.box('enamel', { at: [0, h * 0.5, 0], size: [w * 0.34 - 0.014, h * 0.8 - 0.014, t + 0.01], center: true, bevel: 0.002, tint: PAINT.bottle, gloss: 0.7 });
+  b.box('enamel', {
+    at: [0, h * 0.5, 0],
+    size: [w * 0.34 - 0.014, h * 0.8 - 0.014, t + 0.01],
+    center: true,
+    bevel: 0.002,
+    tint: PAINT.bottle,
+    gloss: 0.7,
+  });
   for (const y of [0, h]) b.cyl('brass', { at: [0, y - 0.018, 0], r: 0.013, h: 0.036, seg: 8, bevel: 0, tint: TINT.brass });
 }
 
@@ -123,7 +195,15 @@ export function lung(b, { w, h, d, pleats = 5, back }) {
     }
     b.lathe('brass', { rot: out, at: [0, 0, -d * 1.16], profile: [[0, 0], [0.15, 0], [0.15, 0.025], [0.05, 0.05], [0, 0.05]], seg: 14, crease: 0.6, tint: TINT.brass }); // prettier-ignore
   });
-  b.box('glowing', { at: [0, 0, -0.04], size: [...back, 0.01], center: true, bevel: 0, skip: 'z+ x- x+ y- y+', tint: [0.75, 0.075, 0.008], power: 0.9 });
+  b.box('glowing', {
+    at: [0, 0, -0.04],
+    size: [...back, 0.01],
+    center: true,
+    bevel: 0,
+    skip: 'z+ x- x+ y- y+',
+    tint: [0.75, 0.075, 0.008],
+    power: 0.9,
+  });
 }
 
 /** Turned walnut column hanging down -y from the origin, with gilded rings. */
@@ -182,7 +262,11 @@ export function scroll(b, { h, d, w, tint = PAINT.walnut }) {
     b.extrude('walnut', { d: w, center: true, bevel: 0.012, crease: 0.9, tint, shape });
     b.extrude('brass', { d: w + 0.012, center: true, bevel: 0.004, crease: 0.9, tint: PAINT.gilt, shape: [...front.map(([x, y]) => [x + 0.004, y]), ...front.map(([x, y]) => [x - 0.022, y]).reverse()] }); // prettier-ignore
   });
-  for (const [x, y, r] of [[0.66, 0.2, 0.17], [0.42, 0.88, 0.12]]) // prettier-ignore
+  for (const [x, y, r] of [
+    [0.66, 0.2, 0.17],
+    [0.42, 0.88, 0.12],
+  ])
+    // prettier-ignore
     for (const s of [-1, 1]) {
       const R = r * h * 0.42;
       b.torus('brass', { at: [s * (w / 2 + 0.004), y * h, -x * d], rot: [0, 0, Math.PI / 2], R, r: 0.012, seg: 16, tubeSeg: 5, tint: PAINT.gilt });

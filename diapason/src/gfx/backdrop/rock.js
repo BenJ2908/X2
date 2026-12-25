@@ -180,6 +180,9 @@ void main(){
   vec3 q = m*(position - aC)*(1.0 - gone)*(1.0 - .015*opened);
   vec3 c = aC*(1.0 + .085*opened*(.6 + .8*fract(s*23.0)) + away*(.5 + .9*fract(s*37.0)));
   c += uIn*vec3(0.0, 0.0, 1.0)*sin(uTime*(39.0 + 17.0*s) + s*40.0)*.010*shake*uCalm;
+  // the tines hold it between them: up, down and along are open, but nothing gets as far as the walls
+  vec3 across = uIn*vec3(1.0, 0.0, 0.0); float side = dot(c, across), over = max(abs(side) - .70, 0.0);
+  c -= across*sign(side)*(over - .26*(1.0 - exp(-over/.26)))*opened;
   vO = position; vA = vec3(aS.y, s, gone);
   vec4 p = modelMatrix*vec4(c + q, 1.0); vP = p.xyz; vN = normalize(mat3(modelMatrix)*(m*normal));
   gl_Position = gone > .995 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix*viewMatrix*p;
@@ -226,14 +229,17 @@ precision highp float; precision highp sampler3D;
 uniform sampler3D tN; uniform vec3 uSun, uSunC, uC; uniform float uR, uWide, uTime, uOutTo, uSheath, uShell, uFill, uLift; varying vec3 vP;
 ${AIR}
 ${FIGURE}
+// the dust stands between the tips, and thins out before the walls would cut it off with a straight edge
+float between(vec3 p){ vec3 w = uC + p*uR - cameraPosition; return smoothstep(1.0, .66, abs(w.x)/max(-w.z, 1.0)/DOOR); }
 float dust(vec3 p){
+  float open = between(p); if (open <= 0.0) return 0.0;
   float s = length(p) + 1e-4, f = figure(p/s), still = exp(-f*f*3.2);
   vec4 n = texture(tN, p*.23 + vec3(0.0, uTime*.0035, 0.0)), m = texture(tN, p*.85 - vec3(uTime*.006, 0.0, 0.0));
   float q = s/uOutTo + (n.b - .5)*.15 + (m.a - .5)*.035, k = 0.0;
   float up = (s - 1.02 - uLift*.35)/(.05 + .22*uLift); k += uSheath*exp(-up*up)*(.06 + 1.5*still);
   k += uShell*pow(.5 + .5*cos(6.28318*(q*3.0 - .02)), 7.0)*smoothstep(1.16, 1.02, q)*smoothstep(.10, .30, q)*(.06 + 1.35*still*still);
   k += uFill*smoothstep(1.05, .35, q);
-  return k*(.04 + 1.6*smoothstep(.30, .74, n.r*.62 + m.g*.46));
+  return k*open*(.04 + 1.6*smoothstep(.30, .74, n.r*.62 + m.g*.46));
 }
 void main(){
   vec3 ro = (cameraPosition - uC)/uR, rd = normalize(vP - cameraPosition);
@@ -323,7 +329,8 @@ export function makeRock(G, o = {}) {
     new THREE.ShaderMaterial({
       name: 'rock dust',
       uniforms: cu,
-      defines: { STEPS: o.steps ?? (G.engine.tier.detail ? 34 : 20) },
+      // DOOR: the opening between the tips, half as wide as this many times its distance from the bridge
+      defines: { STEPS: o.steps ?? (G.engine.tier.detail ? 34 : 20), DOOR: 0.0462 },
       vertexShader: CLOUD_VERT,
       fragmentShader: CLOUD_FRAG,
       transparent: true,

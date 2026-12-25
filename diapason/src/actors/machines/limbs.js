@@ -165,7 +165,19 @@ export class Scrap {
   }
   /** o: { v:[x,y,z], w:[x,y,z] turns in rad/s, len, r: thickness, floor, bounce, onHit } */
   throw(joint, o) {
-    const p = { joint, v: V().fromArray(o.v), w: V().fromArray(o.w || [0, 0, 0]), len: 0, r: 0.02, floor: 0, bounce: 0.36, t: 0, hit: 0, ...o, still: false };
+    const p = {
+      joint,
+      v: V().fromArray(o.v),
+      w: V().fromArray(o.w || [0, 0, 0]),
+      len: 0,
+      r: 0.02,
+      floor: 0,
+      bounce: 0.36,
+      t: 0,
+      hit: 0,
+      ...o,
+      still: false,
+    };
     p.v = V().fromArray(o.v);
     p.w = V().fromArray(o.w || [0, 0, 0]);
     this.list.push(p);

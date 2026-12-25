@@ -258,7 +258,8 @@ function skinWeights(F) {
     const d = line - y;
     const soft = ease(-1.6, 1.8, d);
     const hard = F.side ? (F.side > 0 ? 1 : 0) : d > 0 ? 1 : 0;
-    const j = lerp(hard, soft, ease(w * 0.86, w * 1.7, ax)) * ease(-0.6, 4.2, z);
+    // the two lips part company in the middle and stay together at the corners, where the cheek goes half way
+    const j = lerp(hard, soft, ease(w * 0.4, w * 0.97, ax)) * ease(-0.6, 4.2, z);
     const s = y + Math.max(0, z) * 0.9;
     const n = ease(-8.8, -14.2, s);
     const c = ease(-14.6, -19, y);
@@ -289,7 +290,7 @@ export function buildHead(K, rig, g, style = {}) {
     K.frameAt(M, () => {
       K.hangOn(skin, () => skinOver(K, F, style));
       if (style.mouth !== false) {
-        lips(K, F, style);
+        lips(K, F, ctx, style);
         mouthInside(K, F, ctx, style);
       }
       if (style.eyes !== false) K.both((k, s) => eye(K, F, style, s));
@@ -370,12 +371,18 @@ function skinOver(K, F, style) {
   mk(lipRow, P.length, 1);
 }
 
+/** Hang something on the face as skin of one lip: -1 above the slit, 1 below. */
+function onSide(K, F, ctx, side, make) {
+  F.side = side;
+  K.hangOn(ctx.skin, make);
+  F.side = 0;
+}
 /** Lips are two carved strips let into the face; the lower one goes with the jaw. */
-function lips(K, F, style) {
+function lips(K, F, ctx, style) {
   const { g, field, my, lipY } = F;
   const { w, up, low } = g.mouth;
   const nc = K.n(8, 6);
-  const strip = (rows_, tint, bone) => {
+  const strip = (rows_, tint, side) => {
     const P = rows_.map(([dy, off, shy]) =>
       Array.from({ length: nc + 1 }, (_, i) => {
         const u = (i / nc) * 2 - 1;
@@ -387,9 +394,8 @@ function lips(K, F, style) {
         return [x, y, q + off * (0.35 + 0.65 * t) - (shy || 0)];
       }),
     );
-    K.hangOn(bone, () =>
-      K.grid('skin', P, { tint, flip: true, gloss: style.lipGloss ?? 0.75, paint: (r) => (r === rows_.length - 1 && bone === I.head ? 0.75 : 1) }),
-    );
+    const paint = (r) => (side < 0 && r === rows_.length - 1 ? 0.75 : 1);
+    onSide(K, F, ctx, side, () => K.grid('skin', P, { tint, flip: true, gloss: style.lipGloss ?? 0.75, paint }));
   };
   const bow = (u) => 1 - 0.16 * hump(Math.abs(u), 0, 0.22) + 0.08 * hump(Math.abs(u), 0.26, 0.2);
   strip(
@@ -401,7 +407,7 @@ function lips(K, F, style) {
       [() => 0.1, 0, 0.5],
     ],
     '@lip',
-    I.head,
+    -1,
   );
   strip(
     [
@@ -412,7 +418,7 @@ function lips(K, F, style) {
       [() => -low * 2.05, -0.08],
     ],
     '@lipLow',
-    I.jaw,
+    1,
   );
 }
 
@@ -423,14 +429,8 @@ function mouthInside(K, F, ctx, style) {
   const w = F.g.mouth.w;
   const back = (dy, dz, k) => line.map((p) => [p[0] * k, my + dy, p[2] - dz - 0.4 * (1 - (p[0] / w) ** 2)]);
   const rows_ = [line, back(0.9, 1.3, 0.96), back(0.4, 4.2, 0.7), back(-1.0, 4.0, 0.7), back(-1.3, 1.5, 0.94), line];
-  K.hangOn(
-    (X, Y, Z, out) => {
-      out[0] = I.head;
-      out[1] = 1;
-    },
-    () => K.grid('skin', rows_.slice(0, 3), { tint: '@mouth', flip: false, shade: 1 }),
-  );
-  K.hangOn(I.jaw, () => K.grid('skin', rows_.slice(2), { tint: '@mouth', flip: false }));
+  onSide(K, F, ctx, -1, () => K.grid('skin', rows_.slice(0, 3), { tint: '@mouth' }));
+  onSide(K, F, ctx, 1, () => K.grid('skin', rows_.slice(2), { tint: '@mouth' }));
   if (!K.fine) return;
   // teeth: a curved strip that hides behind the lower lip until the jaw drops
   const n = line.length;

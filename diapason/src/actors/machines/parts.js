@@ -147,7 +147,17 @@ export function glassEye(b, { r = 0.04, power = 1, seg = 22 } = {}) {
   cap(1.002, 0, 0.36, [0.004, 0.03, 0.034], 0.4 * power, 2);
   const spark = (x, y, q, p) => {
     const z = -Math.sqrt(1 - x * x - y * y) * r * 1.01;
-    b.sphere('glowing', { at: [x * r, y * r, z], rot: [-Math.PI / 2 + y, -x, 0], r: q * r, sy: 0.35, from: 0, seg: 9, rings: 3, tint: [0.8, 1, 0.97], power: p });
+    b.sphere('glowing', {
+      at: [x * r, y * r, z],
+      rot: [-Math.PI / 2 + y, -x, 0],
+      r: q * r,
+      sy: 0.35,
+      from: 0,
+      seg: 9,
+      rings: 3,
+      tint: [0.8, 1, 0.97],
+      power: p,
+    });
   };
   spark(-0.33, 0.4, 0.15, 3);
   spark(0, 0, 0.1, 2.2 * power);
@@ -201,7 +211,10 @@ export function band(b, mat, path, { side, w, t = 0.008, tint, gloss, flip = fal
     };
     const m = N.toArray();
     const tilt = (k) => m.map((v, q) => v + S.getComponent(q) * k * 0.4);
-    last.top = strip([-1, 0, 1].map((k) => add(at(k, t), tilt(k))), last.top);
+    last.top = strip(
+      [-1, 0, 1].map((k) => add(at(k, t), tilt(k))),
+      last.top,
+    );
     for (const k of [-1, 1]) {
       const out = S.toArray().map((v) => v * k);
       last[k] = strip([add(at(k, t), out), add(at(k, 0), out)], last[k]);
@@ -218,7 +231,12 @@ export function arch(pts, n = 5) {
     const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
     for (let k = 0; k < n; k++) {
       const t = k / n;
-      out.push(b.map((_, q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3)));
+      out.push(
+        b.map(
+          (_, q) =>
+            0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3),
+        ),
+      );
     }
   }
   out.push(pts[pts.length - 1]);

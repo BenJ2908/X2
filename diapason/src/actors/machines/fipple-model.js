@@ -15,7 +15,8 @@ export function curve(pts, n = 5) {
     const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
     for (let k = 0; k < n; k++) {
       const t = k / n;
-      const f = (q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3);
+      const f = (q) =>
+        0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3);
       out.push([Math.max(0, f(0)), f(1)]);
     }
   }
@@ -167,11 +168,11 @@ function kettle(b) {
     chip(b, az, y, r);
   for (const k of [-1, 1]) {
     b.sphere('brass', { at: [k * 0.158, 0.034, 0], r: 0.018, seg: 12, rings: 7, tint: TINT.brass });
-    b.cyl('brass', { at: [k * 0.172, 0.052, 0], rot: [0, 0, k * -Math.PI / 2], r: 0.0085, h: 0.016, seg: 10, bevel: 0.002, tint: TINT.brassOld });
+    b.cyl('brass', { at: [k * 0.172, 0.052, 0], rot: [0, 0, (k * -Math.PI) / 2], r: 0.0085, h: 0.016, seg: 10, bevel: 0.002, tint: TINT.brassOld });
     // arm sockets
     b.lathe('iron', {
       at: [k * 0.166, ARM.y, ARM.z],
-      rot: [0, 0, k * -Math.PI / 2],
+      rot: [0, 0, (k * -Math.PI) / 2],
       tint: TINT.gun,
       seg: 14,
       profile: [
@@ -328,7 +329,8 @@ function bail(b) {
     arch.push([Math.cos(a) * 0.187, Math.pow(Math.sin(a), 0.78) * 0.188, 0]);
   }
   b.tube('steel', { path: arch, r: 0.0052, bend: 0, radial: 7, tint: TINT.steel });
-  for (const k of [-1, 1]) b.torus('steel', { at: [k * 0.187, 0, 0], rot: [0, 0, Math.PI / 2], R: 0.01, r: 0.0042, seg: 12, tubeSeg: 6, tint: TINT.steel });
+  for (const k of [-1, 1])
+    b.torus('steel', { at: [k * 0.187, 0, 0], rot: [0, 0, Math.PI / 2], R: 0.01, r: 0.0042, seg: 12, tubeSeg: 6, tint: TINT.steel });
   b.lathe('walnut', {
     at: [-0.056, 0.188, 0],
     rot: [0, 0, -Math.PI / 2],
@@ -434,7 +436,16 @@ function spout(rb) {
 }
 
 function tag(b) {
-  for (let i = 0; i < 3; i++) b.torus('brass', { at: [0, -0.007 - i * 0.0105, 0], rot: [Math.PI / 2, i % 2 ? Math.PI / 2 : 0, 0], R: 0.0052, r: 0.0014, seg: 8, tubeSeg: 5, tint: TINT.brass });
+  for (let i = 0; i < 3; i++)
+    b.torus('brass', {
+      at: [0, -0.007 - i * 0.0105, 0],
+      rot: [Math.PI / 2, i % 2 ? Math.PI / 2 : 0, 0],
+      R: 0.0052,
+      r: 0.0014,
+      seg: 8,
+      tubeSeg: 5,
+      tint: TINT.brass,
+    });
   b.extrude('brass', {
     at: [0, -0.092, 0],
     ry: 1.35,
@@ -513,8 +524,7 @@ function arm(rb, s, k) {
   const rod = (b, len, w) => {
     for (const e of [-1, 1]) b.cyl('steel', { at: [e * w, -len, 0], r: 0.0042, h: len, seg: 7, bevel: 0.001, tint: TINT.steel });
   };
-  const disc = (b, y, r, h) =>
-    b.cyl('brass', { at: [-h / 2, y, 0], rot: [0, 0, -Math.PI / 2], r, h, seg: 14, bevel: 0.0025, tint: TINT.brass });
+  const disc = (b, y, r, h) => b.cyl('brass', { at: [-h / 2, y, 0], rot: [0, 0, -Math.PI / 2], r, h, seg: 14, bevel: 0.0025, tint: TINT.brass });
   rb.on(`up${s}`, (b) => {
     rod(b, ARM.up, 0.0088);
     disc(b, 0, 0.0165, 0.03);

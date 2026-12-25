@@ -40,7 +40,8 @@ export function footprint(w, d, r, step = 2, arcs = 4) {
 export const foldDepth = (H, n, full, least) => Math.sqrt(Math.max(0.0001, (full / (2 * n)) ** 2 + least ** 2 - (H / (2 * n)) ** 2));
 
 /**
- * Both. Pleated wall standing on y = 0. o: w, d, h (full height), n (pleats), open (0..1), low (0.5: share of h left when shut), r (corner), fold (least depth), tint, step, arcs, bands
+ * Both. Pleated wall standing on y = 0. o: w, d, h (full height), n (pleats), open (0..1), low (0.5: share of h left when shut), r (corner), fold
+ * (least depth), tint, step, arcs, bands
  * Returns { H, E, F } so that you can put a lid on it.
  */
 export function pleats(b, o) {
@@ -86,7 +87,8 @@ export function pleats(b, o) {
   shaded(b, pick(b, 'leather'), { pos, nor, uv, idx, shade, tint: o.tint || 'oxblood', gloss: o.gloss });
   return { H, E, F };
 }
-/** Both. A hoop that follows a footprint: shape [[out, up], …] seen in section, walked bottom to top on its outside. o: tint, gloss, open (do not join the ends) */
+/** Both. A hoop that follows a footprint: shape [[out, up], …] seen in section, walked bottom to top on its outside. o: tint, gloss, open (do not
+ * join the ends) */
 export function hoop(b, m, F, y, shape, o = {}) {
   const pos = [];
   const nor = [];
@@ -104,7 +106,11 @@ export function hoop(b, m, F, y, shape, o = {}) {
     for (let k = 0; k <= (o.open ? K - 1 : K); k++) {
       const c = F[k % K];
       const u = k === K ? F[K - 1].s + Math.hypot(F[0].x - F[K - 1].x, F[0].z - F[K - 1].z) : c.s;
-      for (const [e, v] of [[p, v0], [q, v0 + l]]) { // prettier-ignore
+      for (const [e, v] of [
+        [p, v0],
+        [q, v0 + l],
+      ]) {
+        // prettier-ignore
         pos.push(c.x + c.nx * e[0], y + e[1], c.z + c.nz * e[0]);
         nor.push(c.nx * no, nu, c.nz * no);
         uv.push(u, v);
@@ -141,7 +147,8 @@ export function board(b, m, F, y, t, out, o = {}) {
   }
 }
 
-/** Both. A whole small bellows: base board, pleats, top board, weights. Origin at the floor in the middle. o: w (1.4), d (1), h (1.4), n (5), open, low, tint, weights (3) */
+/** Both. A whole small bellows: base board, pleats, top board, weights. Origin at the floor in the middle. o: w (1.4), d (1), h (1.4), n (5), open,
+ * low, tint, weights (3) */
 export function bellows(b, o = {}) {
   const w = o.w || 1.4;
   const d = o.d || 1;
@@ -154,7 +161,8 @@ export function bellows(b, o = {}) {
   });
   board(b, 'walnut', F, top + 0.09, 0.08, 0.09, { under: true });
   const k = o.weights ?? 3;
-  for (let i = 0; i < k; i++) b.box('iron', { at: [(i - (k - 1) / 2) * w * 0.26, top + 0.17, 0], size: [w * 0.18, 0.1 + (i % 2) * 0.05, d * 0.5], tint: 'soot', bevel: 0.02 }); // prettier-ignore
+  for (let i = 0; i < k; i++)
+    b.box('iron', { at: [(i - (k - 1) / 2) * w * 0.26, top + 0.17, 0], size: [w * 0.18, 0.1 + (i % 2) * 0.05, d * 0.5], tint: 'soot', bevel: 0.02 });
   return top + 0.17;
 }
 
@@ -162,8 +170,10 @@ export function bellows(b, o = {}) {
 /**
  * Build a breathing bellows of any size. Call from build(), then drive it with new Lung(L, name) once the level has loaded.
  * It lives in a cell of its own so that its leather keeps the light baked onto it while it moves.
- * o: at (floor, centre), ry, cell (the room it stands in), w (9), d (13), h (24 when full), pleats (14), low (0.55: share of h when empty), rest (0.6: the pose the light is baked in),
- *    base (1.5: height of the plinth), tint, frames (an iron hoop every n pleats, 3), posts (true: guide posts at the corners up to `postTop`), weights (true),
+ * o: at (floor, centre), ry, cell (the room it stands in), w (9), d (13), h (24 when full), pleats (14), low (0.55: share of h when empty), rest
+ * (0.6: the pose the light is baked in),
+ *    base (1.5: height of the plinth), tint, frames (an iron hoop every n pleats, 3), posts (true: guide posts at the corners up to `postTop`),
+ *    weights (true),
  *    floods (big ones only; 48: power of the floodlights round the foot, 0 none), floodColor
  */
 export function buildLung(b, L, name, o) {
@@ -178,7 +188,12 @@ export function buildLung(b, L, name, o) {
   const at = o.at || [0, 0, 0];
   const fold = o.fold ?? Math.min(0.75, (h / n) * 0.44);
   const inner = Math.max(0.5, Math.min(w, d) / 2 - 1.2);
-  L.cell(name, { box: [at[0] - inner, at[1] + base, at[2] - inner, at[0] + inner, at[1] + base + h * low, at[2] + inner], nav: false, probe: false, label: name });
+  L.cell(name, {
+    box: [at[0] - inner, at[1] + base, at[2] - inner, at[0] + inner, at[1] + base + h * low, at[2] + inner],
+    nav: false,
+    probe: false,
+    label: name,
+  });
   const reach = Math.hypot(w, d) / 2 + 1.5;
   L.portal(o.cell, name, [at[0] - reach, at[1], at[2] - reach, at[0] + reach, at[1] + base + h + 2, at[2] + reach]);
   const H0 = h * (low + (1 - low) * rest);
@@ -204,10 +219,42 @@ export function buildLung(b, L, name, o) {
           tag(t, 1, () => {
             const k = big ? 1 : 0.35;
             if (frames && j % frames === frames - 1 && big) {
-              hoop(b, 'enamel', F, y, pairs([e - 0.05, -0.17, e + 0.12, -0.17, e + 0.12, -0.13, e + 0.05, -0.12, e + 0.05, 0.12, e + 0.12, 0.13, e + 0.12, 0.17, e - 0.05, 0.17]), { tint: 0x262b2a });
+              hoop(
+                b,
+                'enamel',
+                F,
+                y,
+                pairs([
+                  e - 0.05,
+                  -0.17,
+                  e + 0.12,
+                  -0.17,
+                  e + 0.12,
+                  -0.13,
+                  e + 0.05,
+                  -0.12,
+                  e + 0.05,
+                  0.12,
+                  e + 0.12,
+                  0.13,
+                  e + 0.12,
+                  0.17,
+                  e - 0.05,
+                  0.17,
+                ]),
+                { tint: 0x262b2a },
+              );
               const pts = F.filter((_, i) => i % 2 === 0).map((p) => [p.x + p.nx * (e + 0.05), y, p.z + p.nz * (e + 0.05), p]);
               for (const p of pts) rivets(b, [p.slice(0, 3)], [p[3].nx, 0, p[3].nz], { mat: 'brass', r: 0.045 });
-            } else hoop(b, 'leather', F, y, pairs([e - 0.02 * k, -0.07 * k, e + 0.035 * k, -0.045 * k, e + 0.035 * k, 0.045 * k, e - 0.02 * k, 0.07 * k]), { tint: 0x9a5a48 });
+            } else
+              hoop(
+                b,
+                'leather',
+                F,
+                y,
+                pairs([e - 0.02 * k, -0.07 * k, e + 0.035 * k, -0.045 * k, e + 0.035 * k, 0.045 * k, e - 0.02 * k, 0.07 * k]),
+                { tint: 0x9a5a48 },
+              );
           });
         }
         tag(1, 0, () => {
@@ -219,7 +266,12 @@ export function buildLung(b, L, name, o) {
             for (let i = 0; i < m; i++)
               for (const s of [-1, 0, 1]) {
                 const k = big ? 1 : 0.3;
-                b.box('iron', { at: [w * ((i + 0.5) / m - 0.5) * 0.86, H0 + T, s * d * 0.3], size: [1.1 * k, (0.5 + ((i * 7 + s) % 3) * 0.14) * k, 1.7 * k], tint: 'soot', bevel: 0.08 * k });
+                b.box('iron', {
+                  at: [w * ((i + 0.5) / m - 0.5) * 0.86, H0 + T, s * d * 0.3],
+                  size: [1.1 * k, (0.5 + ((i * 7 + s) % 3) * 0.14) * k, 1.7 * k],
+                  tint: 'soot',
+                  bevel: 0.08 * k,
+                });
               }
           }
           if (big && o.posts !== false)
@@ -227,8 +279,17 @@ export function buildLung(b, L, name, o) {
               for (const sz of [-1, 1]) {
                 const x = sx * (w / 2 + 0.9);
                 const z = sz * (d / 2 + 0.9);
-                strut(b, 'iron', [sx * (w / 2 - 0.4), H0 + 0.24, sz * (d / 2 - 0.4)], [x, H0 + 0.24, z], { w: 0.3, t: 0.16, tint: 'soot', caps: true });
-                b.at({ x, y: H0 + 0.24, z, ry: Math.atan2(sx, sz) }, () => b.at({ rz: Math.PI / 2 }, () => b.lathe('brass', { at: [0, -0.12, 0], profile: pairs([0, 0, 0.2, 0, 0.16, 0.08, 0.16, 0.16, 0.2, 0.24, 0, 0.24]), seg: 12 }))); // prettier-ignore
+                strut(b, 'iron', [sx * (w / 2 - 0.4), H0 + 0.24, sz * (d / 2 - 0.4)], [x, H0 + 0.24, z], {
+                  w: 0.3,
+                  t: 0.16,
+                  tint: 'soot',
+                  caps: true,
+                });
+                b.at({ x, y: H0 + 0.24, z, ry: Math.atan2(sx, sz) }, () =>
+                  b.at({ rz: Math.PI / 2 }, () =>
+                    b.lathe('brass', { at: [0, -0.12, 0], profile: pairs([0, 0, 0.2, 0, 0.16, 0.08, 0.16, 0.16, 0.2, 0.24, 0, 0.24]), seg: 12 }),
+                  ),
+                );
               }
         });
       }),
@@ -254,7 +315,8 @@ export function buildLung(b, L, name, o) {
             b.at({ x, z, ry }, () => {
               b.box('iron', { size: [1, 0.5, 0.8], tint: 'ink', bevel: 0.06, skip: 'y-' });
               for (const e of [-1, 1]) post(b, 'enamel', [e * 0.3, 0.5, 0], [e * 0.3, top, 0], { w: 0.14, t: 0.24, tint: 0x262b2a, seg: 2.6 });
-              for (let y = 1; y < top - 1; y += 1.3) strut(b, 'enamel', [-0.3, y, 0.06], [0.3, y + 0.9, 0.06], { w: 0.08, t: 0.02, up: [0, 0, 1], tint: 0x262b2a });
+              for (let y = 1; y < top - 1; y += 1.3)
+                strut(b, 'enamel', [-0.3, y, 0.06], [0.3, y + 0.9, 0.06], { w: 0.08, t: 0.02, up: [0, 0, 1], tint: 0x262b2a });
               strut(b, 'steel', [0, 0.5, -0.17], [0, top, -0.17], { w: 0.14, t: 0.04, up: [0, 0, 1], seg: 2.6 });
               bolts(b, [[-0.4, 0.5, 0.28], [0.4, 0.5, 0.28]], [0, 1, 0], { r: 0.05 }); // prettier-ignore
               b.wall({ size: [0.9, 6, 0.5] });
@@ -273,7 +335,16 @@ export function buildLung(b, L, name, o) {
                 const v = s * (off + 3.3);
                 const long = off === w / 2;
                 const ry = long ? -s * (Math.PI / 2) : s > 0 ? Math.PI : 0;
-                floodlight(b, { at: long ? [v, 0, u] : [u, 0, v], ry, tilt: 1.22, power: o.floods ?? 48, range: h * 1.5, angle: 0.62, r: 0.24, color: o.floodColor || 0xffdcb4 }); // prettier-ignore
+                floodlight(b, {
+                  at: long ? [v, 0, u] : [u, 0, v],
+                  ry,
+                  tilt: 1.22,
+                  power: o.floods ?? 48,
+                  range: h * 1.5,
+                  angle: 0.62,
+                  r: 0.24,
+                  color: o.floodColor || 0xffdcb4,
+                });
               }
       const g = big ? 1.4 : 0.2;
       b.wall({ size: [w + g, base + h * low, d + g], noBake: true, surf: 'leather' });
@@ -286,7 +357,8 @@ export function buildLung(b, L, name, o) {
 
 /**
  * The breathing itself. new Lung(L, name) after load, for a name given to buildLung.
- * setOpen(0..1) · breathe({ in: 4, out: 5, low: 0.1, high: 1, hold: 0.25, phase, onTurn(dir) }) · stop() · open · flow (-1..1: air moving in is positive) · top (height of its lid)
+ * setOpen(0..1) · breathe({ in: 4, out: 5, low: 0.1, high: 1, hold: 0.25, phase, onTurn(dir) }) · stop() · open · flow (-1..1: air moving in is
+ * positive) · top (height of its lid)
  */
 export class Lung {
   constructor(L, name) {
@@ -355,7 +427,10 @@ export class Lung {
           `#include <beginnormal_vertex>
           if ( abs( aPanel ) > .5 ) objectNormal = normalize( vec3( aFold.x * uFoldA.z, aPanel * uFoldA.w, aFold.y * uFoldA.z ) );`,
         )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += aFold.w * uFoldA.x; transformed.xz += aFold.xy * aFold.z * uFoldA.y;')
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\ntransformed.y += aFold.w * uFoldA.x; transformed.xz += aFold.xy * aFold.z * uFoldA.y;',
+        )
         .replace('vBd = aL1;', 'vBd = aL1; vBk *= mix( uFoldB.x, 1.0, aPanel == 0.0 ? 1.0 : aFold.z * .5 + .5 );');
     };
     m.customProgramCacheKey = () => key + '|fold';

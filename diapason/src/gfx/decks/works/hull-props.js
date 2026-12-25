@@ -9,7 +9,8 @@ const COLD = 0xbdb6a6;
 
 /** Sizes of a lee: stand within x ±1.4 and z -0.75 to 0.5 of its frame and the wave goes over you. */
 export const LEE = { w: 3.4, back: -0.95, front: 0.95, h: 2.5 };
-/** Bent-plate shelter from the proving pulse, open toward +z (away from where the wave comes from). at = floor in the middle. o: n (its number), w (3.4), lamp (3), text (small notice), tint */
+/** Bent-plate shelter from the proving pulse, open toward +z (away from where the wave comes from). at = floor in the middle. o: n (its number), w
+ * (3.4), lamp (3), text (small notice), tint */
 export function lee(b, o) {
   const w = o.w || LEE.w;
   const t = o.tint ?? 0xc8b88e;
@@ -18,24 +19,45 @@ export function lee(b, o) {
     const at = (x) => line.map(([z, y]) => [x, y, z]);
     // plate out of one piece, ribs on its back
     bend(b, 'plate', at(0), [1, 0, 0], rect(w, 0.06), { tint: t, seg: 0.8, caps: false });
-    for (const s of [-1, 0, 1]) bend(b, 'plate', at(s * (w / 2 - 0.12)).map((p) => [p[0], p[1], p[2]]), [1, 0, 0], pairs([-0.05, 0.03, 0.05, 0.03, 0.05, 0.13, -0.05, 0.13]).map((p) => [p[0], p[1]]), { tint: 0x8d6a3c, seg: 1.4 });
+    for (const s of [-1, 0, 1])
+      bend(
+        b,
+        'plate',
+        at(s * (w / 2 - 0.12)).map((p) => [p[0], p[1], p[2]]),
+        [1, 0, 0],
+        pairs([-0.05, 0.03, 0.05, 0.03, 0.05, 0.13, -0.05, 0.13]).map((p) => [p[0], p[1]]),
+        { tint: 0x8d6a3c, seg: 1.4 },
+      );
     for (const s of [-1, 1]) {
       const cheek = pairs([-0.74, 0, 0.42, 0, 0.42, 0.95, 0.1, 1.5, -0.3, 1.9, -0.72, 1.98, -0.9, 1.7, -0.95, 1.2, -0.88, 0.5]);
       b.extrude('plate', { at: [s * (w / 2 - 0.02) - 0.02, 0, 0], ry: -Math.PI / 2, shape: cheek, d: 0.045, tint: t, bevel: 0.01 });
-      b.tube('brass', { path: trios([s * (w / 2 - 0.12), 0.06, 0.46, s * (w / 2 - 0.12), 0.98, 0.46, s * (w / 2 - 0.12), 1.56, 0.12]), r: 0.022, radial: 7, bend: 0.16 });
+      b.tube('brass', {
+        path: trios([s * (w / 2 - 0.12), 0.06, 0.46, s * (w / 2 - 0.12), 0.98, 0.46, s * (w / 2 - 0.12), 1.56, 0.12]),
+        r: 0.022,
+        radial: 7,
+        bend: 0.16,
+      });
       b.wall({ at: [s * (w / 2), 0, -0.22], size: [0.08, 1.8, 1.4], noBake: true });
     }
     // sit, hold on
     b.box('walnut', { at: [0, 0.44, -0.55], size: [w - 0.3, 0.05, 0.4], bevel: 0.016, tint: 0xc0a890, seg: 0.9 });
-    for (const s of [-1, 0, 1]) strut(b, 'iron', [s * (w / 2 - 0.4), 0.42, -0.42], [s * (w / 2 - 0.4), 0.02, -0.76], { w: 0.06, t: 0.03, tint: 'ink' });
-    b.tube('brass', { path: trios([-w / 2 + 0.25, 1.12, -0.93, -w / 2 + 0.25, 1.12, -0.8, w / 2 - 0.25, 1.12, -0.8, w / 2 - 0.25, 1.12, -0.93]), r: 0.02, radial: 7, bend: 0.06 });
+    for (const s of [-1, 0, 1])
+      strut(b, 'iron', [s * (w / 2 - 0.4), 0.42, -0.42], [s * (w / 2 - 0.4), 0.02, -0.76], { w: 0.06, t: 0.03, tint: 'ink' });
+    b.tube('brass', {
+      path: trios([-w / 2 + 0.25, 1.12, -0.93, -w / 2 + 0.25, 1.12, -0.8, w / 2 - 0.25, 1.12, -0.8, w / 2 - 0.25, 1.12, -0.93]),
+      r: 0.02,
+      radial: 7,
+      bend: 0.06,
+    });
     // lamp in the roof, number where you can read it at a run
     b.box('iron', { at: [0, 2.4, 0.05], size: [0.62, 0.07, 0.2], tint: 'ink', bevel: 0.02 });
     b.glow('box', { at: [0, 2.375, 0.05], size: [0.52, 0.03, 0.13], tint: 0xffd48a, power: 6 });
     b.light({ at: [0, 2.2, 0.1], color: 0xffd08a, power: o.lamp ?? 3, range: 6.5, size: 0.25 });
     b.box('enamel', { at: [0, 2.62, 0.86], size: [w * 0.72, 0.42, 0.05], tint: 'ink', bevel: 0.014 });
     sign(b, `LEE ${o.n ?? 1}`, { at: [0, 2.65, 0.8865], h: 0.36, w: w * 0.66, style: 'station', bg: '#e6b34a', fg: '#241c12' });
-    b.at({ z: 0.834, ry: Math.PI }, () => sign(b, `LEE ${o.n ?? 1}`, { at: [0, 2.65, 0], h: 0.36, w: w * 0.66, style: 'station', bg: '#e6b34a', fg: '#241c12' }));
+    b.at({ z: 0.834, ry: Math.PI }, () =>
+      sign(b, `LEE ${o.n ?? 1}`, { at: [0, 2.65, 0], h: 0.36, w: w * 0.66, style: 'station', bg: '#e6b34a', fg: '#241c12' }),
+    );
     sign(b, o.text || 'WAIT HERE FOR THE WAVE.\nIT IS NEVER LATE.', { at: [0.7, 1.36, -0.905], rot: [0.1, 0, 0], h: 0.24, w: 0.8, style: 'note' });
     b.wall({ at: [0, 0, -0.93], size: [w, 2.3, 0.14] });
     b.wall({ at: [0, 2.5, 0.05], size: [w, 0.12, 1.9], noNav: true });
@@ -55,7 +77,11 @@ export function lampPost(b, o) {
     b.glow('cyl', { at: [0, h - 0.25, 0], r: 0.115, h: 0.26, seg: 10, tint: o.color ?? 0xffc060, power: o.idle ?? 0.5 });
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2 + 0.785;
-      strut(b, 'iron', [Math.cos(a) * 0.135, h - 0.27, Math.sin(a) * 0.135], [Math.cos(a) * 0.135, h + 0.02, Math.sin(a) * 0.135], { w: 0.022, t: 0.022, tint: 'ink' });
+      strut(b, 'iron', [Math.cos(a) * 0.135, h - 0.27, Math.sin(a) * 0.135], [Math.cos(a) * 0.135, h + 0.02, Math.sin(a) * 0.135], {
+        w: 0.022,
+        t: 0.022,
+        tint: 'ink',
+      });
     }
     b.lathe('iron', { at: [0, h, 0], tint: 'soot', seg: 10, profile: pairs([0.17, 0, 0.17, 0.03, 0.08, 0.1, 0.03, 0.12, 0.03, 0.18, 0, 0.19]) });
     bolts(b, ringPts([0, 0.05, 0], 0.19, [0, 1, 0], 4, 0.785), [0, 1, 0], { r: 0.02 });
@@ -63,8 +89,10 @@ export function lampPost(b, o) {
   });
 }
 /**
- * Lamps that flash one after another, along the hull and toward you. new LampRun(L, { at: [lampLens(…), …], dir ([0, 0, 1]: the way the flash travels), width (9 m of lamps lit at once), color, power (26) })
- * run(k): k = how far along the line of lamps the flash is, 0 before the first, 1 past the last; anything outside is dark. Drive it with the same number as the backdrop's pulse(k).
+ * Lamps that flash one after another, along the hull and toward you. new LampRun(L, { at: [lampLens(…), …], dir ([0, 0, 1]: the way the flash
+ * travels), width (9 m of lamps lit at once), color, power (26) })
+ * run(k): k = how far along the line of lamps the flash is, 0 before the first, 1 past the last; anything outside is dark. Drive it with the same
+ * number as the backdrop's pulse(k).
  */
 export class LampRun {
   constructor(L, o) {
@@ -116,11 +144,23 @@ export function airPost(b, o) {
   const c = 0x7fe8c8;
   b.at(place(o), () => {
     b.lathe('iron', { tint: 'soot', seg: 12, profile: pairs([0.34, -0.06, 0.34, 0.06, 0.2, 0.12]) });
-    b.lathe('enamel', { tint: 'celadon', seg: 14, crease: 0.5, vseg: 0.6, profile: pairs([0.17, 0.1, 0.17, 1.42, 0.2, 1.46, 0.2, 1.54, 0.15, 1.64, 0.06, 1.7, 0, 1.71]) });
+    b.lathe('enamel', {
+      tint: 'celadon',
+      seg: 14,
+      crease: 0.5,
+      vseg: 0.6,
+      profile: pairs([0.17, 0.1, 0.17, 1.42, 0.2, 1.46, 0.2, 1.54, 0.15, 1.64, 0.06, 1.7, 0, 1.71]),
+    });
     for (const y of [0.34, 1.36]) b.lathe('brass', { at: [0, y, 0], seg: 14, profile: pairs([0.172, 0, 0.186, 0.01, 0.186, 0.035, 0.172, 0.045]) });
     gauge(b, { at: [0, 1.12, 0.165], r: 0.1, value: 0.86, power: 2 });
-    for (let i = 0; i < 3; i++) b.torus('rubber', { at: [0.2, 0.74, 0.02 + i * 0.05], rot: [Math.PI / 2, 0, 0.2], R: 0.17, r: 0.022, tint: 'ink', seg: 14, tubeSeg: 5 });
-    b.lathe('brass', { at: [-0.19, 0.84, 0.05], rot: [0.3, 0, 0], seg: 8, profile: pairs([0, 0, 0.02, 0.01, 0.024, 0.12, 0.05, 0.16, 0.052, 0.2, 0.04, 0.2]) });
+    for (let i = 0; i < 3; i++)
+      b.torus('rubber', { at: [0.2, 0.74, 0.02 + i * 0.05], rot: [Math.PI / 2, 0, 0.2], R: 0.17, r: 0.022, tint: 'ink', seg: 14, tubeSeg: 5 });
+    b.lathe('brass', {
+      at: [-0.19, 0.84, 0.05],
+      rot: [0.3, 0, 0],
+      seg: 8,
+      profile: pairs([0, 0, 0.02, 0.01, 0.024, 0.12, 0.05, 0.16, 0.052, 0.2, 0.04, 0.2]),
+    });
     b.lathe('brass', { at: [0, 1.7, 0], seg: 8, profile: pairs([0.03, 0, 0.03, 0.05, 0.07, 0.06, 0.07, 0.08]) });
     b.glow('sphere', { at: [0, 1.86, 0], r: 0.085, tint: c, power: 7, seg: 10, rings: 6 });
     b.light({ at: [0, 1.95, 0.25], color: c, power: o.power ?? 2, range: 6, size: 0.2, clear: 0.4 });
@@ -146,11 +186,26 @@ export function lifeline(b, pts, y, o = {}) {
     if (!i) return;
     const a = P[i - 1];
     const s = o.sag ?? 0.07;
-    b.tube('steel', { path: [0, 0.25, 0.5, 0.75, 1].map((t) => [a[0] + (p[0] - a[0]) * t, y + h - s * 4 * t * (1 - t), a[1] + (p[1] - a[1]) * t]), r: 0.011, radial: 5, bend: 0, tint: 'cream' });
-    if (o.solid) b.wall({ at: [(a[0] + p[0]) / 2, y, (a[1] + p[1]) / 2], ry: Math.atan2(-(p[1] - a[1]), p[0] - a[0]), size: [Math.hypot(p[0] - a[0], p[1] - a[1]), h, 0.06], see: true, noNav: true, shot: false });
+    b.tube('steel', {
+      path: [0, 0.25, 0.5, 0.75, 1].map((t) => [a[0] + (p[0] - a[0]) * t, y + h - s * 4 * t * (1 - t), a[1] + (p[1] - a[1]) * t]),
+      r: 0.011,
+      radial: 5,
+      bend: 0,
+      tint: 'cream',
+    });
+    if (o.solid)
+      b.wall({
+        at: [(a[0] + p[0]) / 2, y, (a[1] + p[1]) / 2],
+        ry: Math.atan2(-(p[1] - a[1]), p[0] - a[0]),
+        size: [Math.hypot(p[0] - a[0], p[1] - a[1]), h, 0.06],
+        see: true,
+        noNav: true,
+        shot: false,
+      });
   });
 }
-/** Model. The Quiet's limpet mine: a felt cushion on three claws with a tuning fork in its middle, humming the wrong note. Origin on the plate it sits on. o: wheel (true: include the screw that you turn; false to hang limpetWheel on a part of its own at [0, 0.37, 0]), lit (3) */
+/** Model. The Quiet's limpet mine: a felt cushion on three claws with a tuning fork in its middle, humming the wrong note. Origin on the plate it
+ * sits on. o: wheel (true: include the screw that you turn; false to hang limpetWheel on a part of its own at [0, 0.37, 0]), lit (3) */
 export function limpetMine(b, o = {}) {
   const felt = 0x2c3466;
   const cloth = isModel(b) ? 'felt' : 'cloth';
@@ -169,7 +224,8 @@ export function limpetMine(b, o = {}) {
 /** Model. The screw on top of a limpet mine: turn it about y (three turns and it lets go). */
 export function limpetWheel(b) {
   b.torus('brass', { at: [0, 0.05, 0], R: 0.13, r: 0.016, seg: 18, tubeSeg: 6 });
-  for (let i = 0; i < 3; i++) strut(b, 'brass', [0, 0.045, 0], [Math.sin((i * Math.PI * 2) / 3) * 0.13, 0.05, Math.cos((i * Math.PI * 2) / 3) * 0.13], { w: 0.022, t: 0.014 });
+  for (let i = 0; i < 3; i++)
+    strut(b, 'brass', [0, 0.045, 0], [Math.sin((i * Math.PI * 2) / 3) * 0.13, 0.05, Math.cos((i * Math.PI * 2) / 3) * 0.13], { w: 0.022, t: 0.014 });
   b.lathe('brass', { seg: 10, profile: pairs([0.032, 0, 0.032, 0.06, 0.02, 0.075, 0, 0.078]) });
   b.lathe('walnut', { at: [0.13, 0.055, 0], seg: 8, profile: pairs([0.012, 0, 0.02, 0.03, 0.018, 0.07, 0, 0.08]) });
 }
@@ -177,7 +233,8 @@ export function limpetWheel(b) {
 // ---- the hut -----------------------------------------------------------------------------------------------------------------------
 /** Where the mug stands in a hullHut, in the hut's own frame. */
 export const HUT_MUG = [1.18, 0.985, -1.2];
-/** Riveted hut for whoever drew the short straw: curved roof, porthole, stove, shelf with a mug on it, bunk. Walk in at +z. at = floor in the middle. o: w (4), d (3.2), text */
+/** Riveted hut for whoever drew the short straw: curved roof, porthole, stove, shelf with a mug on it, bunk. Walk in at +z. at = floor in the
+ * middle. o: w (4), d (3.2), text */
 export function hullHut(b, o) {
   const w = o.w || 4;
   const d = o.d || 3.2;
@@ -199,9 +256,25 @@ export function hullHut(b, o) {
     skin(trios([dw, 0, z, x, 0, z, x, h + 0.62, z, dw, h + 0.62, z]), [0, 0, 1]);
     skin(trios([-dw, 2.1, z, dw, 2.1, z, dw, h + 0.62, z, -dw, h + 0.62, z]), [0, 0, 1]);
     // roof: one bent sheet with a lip all round
-    const roof = pairs([-x - 0.24, h - 0.02, -x * 0.72, h + 0.36, -x * 0.32, h + 0.58, 0, h + 0.64, x * 0.32, h + 0.58, x * 0.72, h + 0.36, x + 0.24, h - 0.02]).map((p) => [p[0], p[1], 0]);
+    const roof = pairs([
+      -x - 0.24,
+      h - 0.02,
+      -x * 0.72,
+      h + 0.36,
+      -x * 0.32,
+      h + 0.58,
+      0,
+      h + 0.64,
+      x * 0.32,
+      h + 0.58,
+      x * 0.72,
+      h + 0.36,
+      x + 0.24,
+      h - 0.02,
+    ]).map((p) => [p[0], p[1], 0]);
     bend(b, 'hull', roof, [0, 0, -1], rect(d + 0.4, 0.06), { tint: 0xb7b1a2, seg: 1.4, caps: true });
-    for (const s of [-1, 1]) for (const e of [-1, 1]) b.box('hull', { at: [s * x, -0.05, e * z], size: [0.16, h + 0.02, 0.16], tint: 0x7c4636, bevel: 0.03, skip: 'y-' });
+    for (const s of [-1, 1])
+      for (const e of [-1, 1]) b.box('hull', { at: [s * x, -0.05, e * z], size: [0.16, h + 0.02, 0.16], tint: 0x7c4636, bevel: 0.03, skip: 'y-' });
     for (const s of [-1, 1]) b.box('enamel', { at: [s * (dw + 0.05), 0, z], size: [0.1, 2.1, 0.2], tint: 'mustard', bevel: 0.016, skip: 'y-' });
     b.box('enamel', { at: [0, 2.1, z], size: [dw * 2 + 0.2, 0.1, 0.2], tint: 'mustard', bevel: 0.016 });
     b.box('tread', { at: [0, 0.03, 0], size: [w - 0.16, 0.05, d - 0.16], bevel: 0, skip: 'y-', seg: 0.8 });
@@ -209,10 +282,29 @@ export function hullHut(b, o) {
     // porthole, vent pipe, a lamp over the door
     for (const s of [-1, 1])
       b.at({ x: -x - 0.002 + (s < 0 ? 0 : t + 0.004), y: 1.45, ry: (s * Math.PI) / 2, z: 0.1 }, () => {
-        b.lathe('brass', { rot: [Math.PI / 2, 0, 0], seg: 20, crease: 0.5, profile: pairs([0.31, 0, 0.31, 0.025, 0.27, 0.045, 0.235, 0.04, 0.225, 0.0]) });
-        b.glow('cyl', { at: [0, 0, 0.004], rot: [Math.PI / 2, 0, 0], r: 0.23, h: 0.008, seg: 18, tint: s < 0 ? 0xffb868 : 0x1c1610, power: s < 0 ? 1.8 : 0.1 });
+        b.lathe('brass', {
+          rot: [Math.PI / 2, 0, 0],
+          seg: 20,
+          crease: 0.5,
+          profile: pairs([0.31, 0, 0.31, 0.025, 0.27, 0.045, 0.235, 0.04, 0.225, 0.0]),
+        });
+        b.glow('cyl', {
+          at: [0, 0, 0.004],
+          rot: [Math.PI / 2, 0, 0],
+          r: 0.23,
+          h: 0.008,
+          seg: 18,
+          tint: s < 0 ? 0xffb868 : 0x1c1610,
+          power: s < 0 ? 1.8 : 0.1,
+        });
       });
-    b.tube('iron', { path: trios([x * 0.55, h + 0.2, -z * 0.5, x * 0.55, h + 1.3, -z * 0.5, x * 0.55 + 0.4, h + 1.45, -z * 0.5]), r: 0.075, radial: 9, bend: 0.2, tint: 'soot' });
+    b.tube('iron', {
+      path: trios([x * 0.55, h + 0.2, -z * 0.5, x * 0.55, h + 1.3, -z * 0.5, x * 0.55 + 0.4, h + 1.45, -z * 0.5]),
+      r: 0.075,
+      radial: 9,
+      bend: 0.2,
+      tint: 'soot',
+    });
     b.at({ y: h + 0.22, z: z + 0.02 }, () => {
       b.box('iron', { at: [0, 0, 0.06], size: [0.5, 0.05, 0.16], tint: 'ink', bevel: 0.014 });
       b.glow('box', { at: [0, -0.02, 0.07], size: [0.4, 0.03, 0.1], tint: 0xffc987, power: 6 });
@@ -222,14 +314,39 @@ export function hullHut(b, o) {
     // inside
     b.box('walnut', { at: [0.95, 0.9, -z + 0.36], size: [1.8, 0.06, 0.52], bevel: 0.016, seg: 0.5 });
     for (const s of [0.12, 1.78]) b.box('walnut', { at: [s, 0.08, -z + 0.36], size: [0.06, 0.82, 0.46], bevel: 0.01, skip: 'y- y+' });
-    b.lathe('enamel', { at: HUT_MUG.map((v, i) => (i === 1 ? 0.96 : v)), tint: 'cream', seg: 14, crease: 0.6, profile: pairs([0, 0, 0.04, 0, 0.045, 0.01, 0.045, 0.1, 0.04, 0.1, 0.038, 0.03, 0, 0.025]) });
-    b.torus('enamel', { at: [HUT_MUG[0] + 0.055, 1.01, HUT_MUG[2]], rot: [Math.PI / 2, 0, 0], R: 0.026, r: 0.007, tint: 'cream', seg: 10, tubeSeg: 5 });
+    b.lathe('enamel', {
+      at: HUT_MUG.map((v, i) => (i === 1 ? 0.96 : v)),
+      tint: 'cream',
+      seg: 14,
+      crease: 0.6,
+      profile: pairs([0, 0, 0.04, 0, 0.045, 0.01, 0.045, 0.1, 0.04, 0.1, 0.038, 0.03, 0, 0.025]),
+    });
+    b.torus('enamel', {
+      at: [HUT_MUG[0] + 0.055, 1.01, HUT_MUG[2]],
+      rot: [Math.PI / 2, 0, 0],
+      R: 0.026,
+      r: 0.007,
+      tint: 'cream',
+      seg: 10,
+      tubeSeg: 5,
+    });
     b.at({ x: -1.35, z: -z + 0.45 }, () => {
-      b.lathe('iron', { tint: 'soot', seg: 12, crease: 0.5, vseg: 0.3, profile: pairs([0.2, 0.08, 0.27, 0.12, 0.27, 0.72, 0.29, 0.76, 0.24, 0.84, 0.08, 0.88]) });
+      b.lathe('iron', {
+        tint: 'soot',
+        seg: 12,
+        crease: 0.5,
+        vseg: 0.3,
+        profile: pairs([0.2, 0.08, 0.27, 0.12, 0.27, 0.72, 0.29, 0.76, 0.24, 0.84, 0.08, 0.88]),
+      });
       b.glow('box', { at: [0, 0.3, 0.262], size: [0.2, 0.16, 0.02], tint: 0xff7a2c, power: 5 });
       b.light({ at: [0, 0.4, 0.55], color: 0xff8a3c, power: 3.2, range: 4.5, size: 0.2 });
       b.cyl('iron', { at: [0, 0.86, 0], r: 0.06, h: h - 0.5, seg: 9, caps: false, tint: 'soot' });
-      b.lathe('steel', { at: [0.05, 0.87, 0.1], seg: 12, crease: 0.6, profile: pairs([0.0, 0, 0.09, 0.0, 0.1, 0.02, 0.09, 0.11, 0.05, 0.15, 0.012, 0.16, 0.012, 0.18, 0, 0.185]) });
+      b.lathe('steel', {
+        at: [0.05, 0.87, 0.1],
+        seg: 12,
+        crease: 0.6,
+        profile: pairs([0.0, 0, 0.09, 0.0, 0.1, 0.02, 0.09, 0.11, 0.05, 0.15, 0.012, 0.16, 0.012, 0.18, 0, 0.185]),
+      });
       b.wall({ size: [0.56, 0.9, 0.56], noBake: true });
     });
     b.at({ x: -x + 0.42, z: 0.55 }, () => {
@@ -239,7 +356,15 @@ export function hullHut(b, o) {
       b.wall({ size: [0.62, 0.5, 1.5], noBake: true });
     });
     b.box('walnut', { at: [0.9, 1.62, -z + 0.2], size: [1.7, 0.04, 0.22], bevel: 0.01 });
-    for (const [i, c] of ['bottle', 'mustard', 'cream', 'oxide', 'bottle'].entries()) b.box('enamel', { at: [0.25 + i * 0.27, 1.66, -z + 0.2], ry: i * 0.3, size: [0.15, 0.17 + (i % 3) * 0.04, 0.13], tint: c, bevel: 0.02, skip: 'y-' });
+    for (const [i, c] of ['bottle', 'mustard', 'cream', 'oxide', 'bottle'].entries())
+      b.box('enamel', {
+        at: [0.25 + i * 0.27, 1.66, -z + 0.2],
+        ry: i * 0.3,
+        size: [0.15, 0.17 + (i % 3) * 0.04, 0.13],
+        tint: c,
+        bevel: 0.02,
+        skip: 'y-',
+      });
     sign(b, 'DAYS WITHOUT INCIDENT\n4\nDAYS WITHOUT TEA\n4', { at: [0.95, 1.12, -z + t + 0.004], h: 0.38, w: 0.5, style: 'note' });
     b.light({ at: [0.3, 2.1, 0], color: 0xffc27a, power: 3.4, range: 5, size: 0.2 });
     b.lathe('enamel', { at: [0.3, 2.2, 0], tint: 'bottle', seg: 14, crease: 0.9, profile: pairs([0.19, 0, 0.1, 0.12, 0.03, 0.18, 0.012, 0.6]) });
@@ -258,7 +383,9 @@ export function hullHut(b, o) {
 // ---- the mast -----------------------------------------------------------------------------------------------------------------------
 /** Where things are on a signalMast, in its own frame: middle of the platform, the rack for the long reed, where you stand to look out. */
 export const MAST = { top: 22, deck: [0, 22, 0], rack: [-1.9, 23.03, -2.62], look: [0, 22, -1.6] };
-/** Signal mast: lattice tower with stairs winding up inside it to a platform, a pole with arms above that. 5.4 m square at the foot; the first stair starts at +z on the left (x = -1.9). at = foot in the middle. o: h (22), tint, lamps (true), arms ([0.5, -0.4, 0.9]: angles of the semaphore arms) */
+/** Signal mast: lattice tower with stairs winding up inside it to a platform, a pole with arms above that. 5.4 m square at the foot; the first
+ * stair starts at +z on the left (x = -1.9). at = foot in the middle. o: h (22), tint, lamps (true), arms ([0.5, -0.4, 0.9]: angles of the
+ * semaphore arms) */
 export function signalMast(b, o = {}) {
   const h = o.h || MAST.top;
   const tint = o.tint || 'oxide';
@@ -270,7 +397,16 @@ export function signalMast(b, o = {}) {
     b.wall({ at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.22, S * 2 + 1.2] });
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        section(b, 'enamel', [sx * S, 0.1, sz * S], [sx * S, h, sz * S], pairs([-0.13, -0.13, 0.13, -0.13, 0.13, -0.09, -0.09, -0.09, -0.09, 0.13, -0.13, 0.13]).map((p) => [p[0] * -sx, p[1] * -sz]).reverse(), { tint, seg: 2.75, up: [0, 0, 1], ...(sx * sz > 0 ? {} : { flip: true }) }); // prettier-ignore
+        section(
+          b,
+          'enamel',
+          [sx * S, 0.1, sz * S],
+          [sx * S, h, sz * S],
+          pairs([-0.13, -0.13, 0.13, -0.13, 0.13, -0.09, -0.09, -0.09, -0.09, 0.13, -0.13, 0.13])
+            .map((p) => [p[0] * -sx, p[1] * -sz])
+            .reverse(),
+          { tint, seg: 2.75, up: [0, 0, 1], ...(sx * sz > 0 ? {} : { flip: true }) },
+        );
         b.box('iron', { at: [sx * S, 0.1, sz * S], size: [0.6, 0.1, 0.6], tint: 'soot', bevel: 0.02 });
         b.wall({ at: [sx * S, 0, sz * S], size: [0.26, h, 0.26], noBake: true });
       }
@@ -281,7 +417,15 @@ export function signalMast(b, o = {}) {
       for (let f = 0; f < 4; f++)
         b.at({ ry: (f * Math.PI) / 2 }, () => {
           post(b, 'enamel', [-S, y1 - 0.2, S], [S, y1 - 0.2, S], { w: 0.12, t: 0.1, tint });
-          if (k || f % 2) for (const s of [-1, 1]) strut(b, 'enamel', [s * S, y0, S + 0.02 * s], [-s * S, y1 - 0.24, S + 0.02 * s], { w: 0.08, t: 0.014, up: [0, 0, 1], tint, skip: [1, 3] });
+          if (k || f % 2)
+            for (const s of [-1, 1])
+              strut(b, 'enamel', [s * S, y0, S + 0.02 * s], [-s * S, y1 - 0.24, S + 0.02 * s], {
+                w: 0.08,
+                t: 0.014,
+                up: [0, 0, 1],
+                tint,
+                skip: [1, 3],
+              });
         });
     }
     // stairs: one flight per side, a square landing in each corner
@@ -294,9 +438,27 @@ export function signalMast(b, o = {}) {
         ironStairs(b, { at: [-c, 0, c - w / 2], rise: dy, run, w, tint, rail: 'lines', rails: 'right' });
         if (k === turns - 1) return;
         b.box('tread', { at: [-c, dy - 0.05, -c], size: [w + 0.3, 0.05, w + 0.3], bevel: 0.01 });
-        b.wall({ at: [-c, dy - 0.2, -c - 0.075], size: [w + 0.3, 0.2, w + 0.15], noBake: true }); // starts where the stair ends, or it would be a kerb
-        guard(b, [[-c - w / 2 - 0.1, -c + w / 2], [-c - w / 2 - 0.1, -c - w / 2 - 0.1], [-c + w / 2, -c - w / 2 - 0.1]], dy, { infill: 'lines', tint, balls: false }); // prettier-ignore
-        guard(b, [[-c - w / 2 - 0.1, c], [-c - w / 2 - 0.1, -c]], 0.9, { infill: 'none', tint, balls: false, h: 1.6 });
+        // it starts where the stair ends, or it would be a kerb
+        b.wall({ at: [-c, dy - 0.2, -c - 0.075], size: [w + 0.3, 0.2, w + 0.15], noBake: true });
+        guard(
+          b,
+          [
+            [-c - w / 2 - 0.1, -c + w / 2],
+            [-c - w / 2 - 0.1, -c - w / 2 - 0.1],
+            [-c + w / 2, -c - w / 2 - 0.1],
+          ],
+          dy,
+          { infill: 'lines', tint, balls: false },
+        );
+        guard(
+          b,
+          [
+            [-c - w / 2 - 0.1, c],
+            [-c - w / 2 - 0.1, -c],
+          ],
+          0.9,
+          { infill: 'none', tint, balls: false, h: 1.6 },
+        );
       });
     // the deck: the last flight comes up through it
     const f = ((turns - 1) * Math.PI) / 2;
@@ -314,7 +476,16 @@ export function signalMast(b, o = {}) {
           b.quad('grate', { seg: 1.3, p: trios([x0, 0, z1, x1, 0, z1, x1, 0, z0, x0, 0, z0]) });
           b.wall({ at: [(x0 + x1) / 2, -0.14, (z0 + z1) / 2], size: [x1 - x0, 0.14, z1 - z0], noBake: true, surf: 'grate' });
         }
-        guard(b, [[well[2] + 0.04, well[1] + 0.1], [well[2] + 0.04, well[3] + 0.04], [well[0], well[3] + 0.04]], 0, { infill: 'lines', tint, balls: false }); // prettier-ignore
+        guard(
+          b,
+          [
+            [well[2] + 0.04, well[1] + 0.1],
+            [well[2] + 0.04, well[3] + 0.04],
+            [well[0], well[3] + 0.04],
+          ],
+          0,
+          { infill: 'lines', tint, balls: false },
+        );
         guard(b, [[-e, -e], [e, -e], [e, e], [-e, e]], 0, { infill: 'cross', tint, loop: true }); // prettier-ignore
         for (const s of [-1, 1]) {
           section(b, 'enamel', [-e, -0.15, s * e], [e, -0.15, s * e], rect(0.12, 0.28), { tint, caps: true });
@@ -322,15 +493,34 @@ export function signalMast(b, o = {}) {
         }
       });
       // pole, arms and lamps
-      b.lathe('hull', { at: [0, -0.05, 0], tint: BONE, seg: 10, vseg: 2, crease: 0.4, profile: pairs([0.34, 0, 0.3, 0.2, 0.17, 0.4, 0.13, 6.2, 0.08, 8.6, 0, 8.7]) });
+      b.lathe('hull', {
+        at: [0, -0.05, 0],
+        tint: BONE,
+        seg: 10,
+        vseg: 2,
+        crease: 0.4,
+        profile: pairs([0.34, 0, 0.3, 0.2, 0.17, 0.4, 0.13, 6.2, 0.08, 8.6, 0, 8.7]),
+      });
       b.wall({ size: [0.36, 7, 0.36] });
       (o.arms || [0.5, -0.4, 0.9]).forEach((a, i) =>
         b.at({ y: 5.1 + i * 1.2, ry: i * 1.1 }, () => {
           b.lathe('brass', { at: [0, 0, 0.1], rot: [Math.PI / 2, 0, 0], seg: 10, profile: pairs([0.16, 0, 0.16, 0.05, 0.08, 0.09, 0, 0.1]) });
           b.at({ z: 0.17, rz: a }, () => {
-            b.extrude('enamel', { shape: pairs([0.05, -0.05, 1.5, -0.13, 1.72, 0, 1.5, 0.13, 0.05, 0.05]), d: 0.035, tint: ['oxblood', 'mustard', 'cream'][i % 3], bevel: 0.006 });
-            b.extrude('enamel', { at: [0, 0, 0.036], shape: pairs([1.12, -0.108, 1.26, -0.116, 1.26, 0.116, 1.12, 0.108]), d: 0.004, tint: 'ink', bevel: 0 });
-            if (o.lamps !== false) b.glow('sphere', { at: [-0.22, 0, 0.02], r: 0.085, tint: [0xff5a3a, 0xffc050, 0xfff0d0][i % 3], power: 9, seg: 9, rings: 6 });
+            b.extrude('enamel', {
+              shape: pairs([0.05, -0.05, 1.5, -0.13, 1.72, 0, 1.5, 0.13, 0.05, 0.05]),
+              d: 0.035,
+              tint: ['oxblood', 'mustard', 'cream'][i % 3],
+              bevel: 0.006,
+            });
+            b.extrude('enamel', {
+              at: [0, 0, 0.036],
+              shape: pairs([1.12, -0.108, 1.26, -0.116, 1.26, 0.116, 1.12, 0.108]),
+              d: 0.004,
+              tint: 'ink',
+              bevel: 0,
+            });
+            if (o.lamps !== false)
+              b.glow('sphere', { at: [-0.22, 0, 0.02], r: 0.085, tint: [0xff5a3a, 0xffc050, 0xfff0d0][i % 3], power: 9, seg: 9, rings: 6 });
           });
         }),
       );
@@ -356,7 +546,8 @@ export function signalMast(b, o = {}) {
 }
 
 // ---- the lock ----------------------------------------------------------------------------------------------------------------------
-/** The block the airlock comes out of: rounded plate house with a doorway in its +z face for a Shutter({ look: 'blast' }) or a level's own passage. Hollow: put a room inside it. at = sill in the middle of the front. o: w (7), h (4.4), d (6), door ([2.4, 2.5]), n ('4') */
+/** The block the airlock comes out of: rounded plate house with a doorway in its +z face for a Shutter({ look: 'blast' }) or a level's own passage.
+ * Hollow: put a room inside it. at = sill in the middle of the front. o: w (7), h (4.4), d (6), door ([2.4, 2.5]), n ('4') */
 export function lockHouse(b, o = {}) {
   const w = o.w || 7;
   const h = o.h || 4.4;
@@ -373,13 +564,33 @@ export function lockHouse(b, o = {}) {
     for (let i = 0; i < 5; i++) side(ring[i], ring[i + 1]);
     b.quad('hull', { tint: COLD, seg: 1.8, p: trios([x, -0.1, -d, -x, -0.1, -d, -x, h - c, -d, x, h - c, -d]) });
     b.quad('hull', { tint: COLD, seg: 1.8, p: trios([x, h - c, -d, -x, h - c, -d, -x + c, h, -d, x - c, h, -d]) });
-    for (let k = 1; k < 3; k++) for (let i = 0; i < 5; i++) strut(b, 'hull', [ring[i][0], ring[i][1], -d * (k / 3)], [ring[i + 1][0], ring[i + 1][1], -d * (k / 3)], { w: 0.22, t: 0.1, up: norm2(ring[i], ring[i + 1]), tint: 0x9a9486, caps: true, seg: 2 });
-    rivets(b, [-1, 1].flatMap((s) => Array.from({ length: 7 }, (_, i) => [s * (x - 0.18), 0.3 + i * 0.52, 0.002])), [0, 0, 1], { r: 0.035, tint: 'slate' });
+    for (let k = 1; k < 3; k++)
+      for (let i = 0; i < 5; i++)
+        strut(b, 'hull', [ring[i][0], ring[i][1], -d * (k / 3)], [ring[i + 1][0], ring[i + 1][1], -d * (k / 3)], {
+          w: 0.22,
+          t: 0.1,
+          up: norm2(ring[i], ring[i + 1]),
+          tint: 0x9a9486,
+          caps: true,
+          seg: 2,
+        });
+    rivets(
+      b,
+      [-1, 1].flatMap((s) => Array.from({ length: 7 }, (_, i) => [s * (x - 0.18), 0.3 + i * 0.52, 0.002])),
+      [0, 0, 1],
+      { r: 0.035, tint: 'slate' },
+    );
     sign(b, o.n || '4', { at: [x - 1.15, 1.35, 0.006], h: 1.5, w: 1.3, style: 'stencil', fg: '#7a2f22' });
     sign(b, 'OUTSIDE', { at: [-x + 1.12, 2.0, 0.006], h: 0.5, w: 1.7, style: 'stencil', fg: '#3a342b' });
     sign(b, 'CLOSE IT AFTER YOU.\nYOU WERE NOT BORN IN A BARN.\nMOST OF YOU.', { at: [-x + 1.12, 1.3, 0.006], h: 0.46, w: 1.3, style: 'note' });
     for (const s of [-1, 1]) {
-      b.lathe('iron', { at: [s * (dw / 2 + 0.35), dh + 0.72, 0], rot: [Math.PI / 2, 0, 0], tint: 'ink', seg: 12, profile: pairs([0.2, 0, 0.2, 0.05, 0.15, 0.1]) });
+      b.lathe('iron', {
+        at: [s * (dw / 2 + 0.35), dh + 0.72, 0],
+        rot: [Math.PI / 2, 0, 0],
+        tint: 'ink',
+        seg: 12,
+        profile: pairs([0.2, 0, 0.2, 0.05, 0.15, 0.1]),
+      });
       b.glow('sphere', { at: [s * (dw / 2 + 0.35), dh + 0.72, 0.1], r: 0.13, tint: 0xffc070, power: 7, seg: 10, rings: 6 });
       b.light({ at: [s * (dw / 2 + 0.35), dh + 0.72, 0.6], color: 0xffc070, power: 6, range: 10, size: 0.3 });
     }

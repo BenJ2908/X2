@@ -17,7 +17,8 @@ import { creditsScreen } from './menu/credits.js';
 
 const FORMS = { settings: settingsScreen, pass: passScreen, roster: rosterScreen, credits: creditsScreen };
 const COVERS = new Set(['settings', 'pass', 'roster', 'credits']); // nothing behind these can be seen
-const BAND = '<div class="band"><h1 class="wordmark">Diapason</h1><p class="band-say">You got the job.<br>Nobody said what the station does.</p></div>';
+const BAND =
+  '<div class="band"><h1 class="wordmark">Diapason</h1><p class="band-say">You got the job.<br>Nobody said what the station does.</p></div>';
 
 export class Menus {
   constructor(G, ui) {
@@ -81,10 +82,18 @@ export class Menus {
     this.padNav.swallow();
     const sheet = screen.el.matches('.desk') && screen.el.querySelector('.sheet');
     if (sheet)
-      motion(this.G, sheet, [{ transform: 'translateY(2.4em) rotate(.8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
-        duration: 260,
-        easing: 'cubic-bezier(.2,1,.3,1)',
-      });
+      motion(
+        this.G,
+        sheet,
+        [
+          { transform: 'translateY(2.4em) rotate(.8deg)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        {
+          duration: 260,
+          easing: 'cubic-bezier(.2,1,.3,1)',
+        },
+      );
     screen.enter?.();
     if (!screen.hold) this.focus(screen.first?.(), true);
   }

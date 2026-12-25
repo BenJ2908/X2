@@ -24,11 +24,11 @@ const DRAWINGS = {
   // things there are
   goal: '<path class="f" d="M12 3.6 20.4 12 12 20.4 3.6 12z"/>',
   key: '<path d="M4.6 4.4h14.8" stroke-width="3"/><path d="M12 4.4v12.4"/><path class="f" d="M9 16.8h6v5H9z"/>',
-  card:
-    '<path d="M2.8 5.6h15l3.4 3.4v9.4H2.8z"/><path class="f" d="M6 9h1.8v2.4H6zM10 9h1.8v2.4H10zM14 12.8h1.8v2.4H14zM6 12.8h1.8v2.4H6zM10 12.8h1.8v2.4H10z"/>',
+  card: '<path d="M2.8 5.6h15l3.4 3.4v9.4H2.8z"/><path class="f" d="M6 9h1.8v2.4H6zM10 9h1.8v2.4H10zM14 12.8h1.8v2.4H14zM6 12.8h1.8v2.4H6zM10 12.8h1.8v2.4H10z"/>',
   scrip:
     '<circle cx="12" cy="12" r="9"/><path d="M5.4 12h13.2"/><ellipse class="f" cx="11.2" cy="12" rx="3.2" ry="2.3" transform="rotate(-18 11.2 12)"/><path d="M13.9 11V5.8"/>',
-  badge: '<path d="M3 6.6h18v10.8H3z"/><path d="M7.6 12h8.8"/><circle class="f" cx="5.4" cy="12" r=".9"/><circle class="f" cx="18.6" cy="12" r=".9"/>',
+  badge:
+    '<path d="M3 6.6h18v10.8H3z"/><path d="M7.6 12h8.8"/><circle class="f" cx="5.4" cy="12" r=".9"/><circle class="f" cx="18.6" cy="12" r=".9"/>',
   gun: '<path class="f" d="M2.6 9h14.8l4-2v7l-4-2h-5.2l-1 2H8.6l-1.8 5.4H3.6l1.6-7.4H2.6z"/>',
   lock: '<path d="M5.6 10.8h12.8v9.8H5.6z"/><path d="M8.4 10.8V7.6a3.6 3.6 0 0 1 7.2 0v3.2"/><path d="M12 14.2v3.2" stroke-width="2.4"/>',
   tick: '<path d="M4 12.8l5.2 5.2L20 6.4" stroke-width="2.6"/>',

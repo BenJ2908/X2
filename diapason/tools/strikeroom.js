@@ -106,7 +106,7 @@ async function away(S) {
   const { G } = S;
   G.awayN = (G.awayN || 0) + 1;
   const p = S.mode('strike', G.awayN % 2 ? { proving: true, partner: 'ambry' } : { final: true, cards: 6 });
-  await Promise.race([p, S.wait(2.5 + G.awayN * 2.3)]);
+  await Promise.race([p, S.wait(1.5 + G.awayN * 1.7)]);
   if (G.awayN > 7) return S.end({ next: null });
   G.restart();
 }

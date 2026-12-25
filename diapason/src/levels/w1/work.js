@@ -101,7 +101,13 @@ async function nine(S, L, W) {
   const P = S.G.player;
   S.talk(T.strings_9_go);
   W.dunnock.goToMark('d-nine');
-  S.objective('Tune string Nine, through the duct.', () => (P.pos.y > 1.5 || P.pos.x < -5 ? wayDown(P, L) : L.marks.get('string9')), { up: 1.4 });
+  const mouth = L.marks.get('ductwest');
+  let there = false; // at the mouth of the duct once: from there on Nine itself is marked, whichever way they go
+  const where = () => {
+    there ||= P.pos.y < 1.5 && (P.pos.x > -5 || Math.hypot(P.pos.x - mouth.x, P.pos.z - mouth.z) < 1.6);
+    return there ? L.marks.get('string9') : wayDown(P, L);
+  };
+  S.objective('Tune string Nine, through the duct.', where, { up: 1.4 });
   S.until(() => P.pos.x < -5.6 && P.pos.y < 1 && Math.abs(P.pos.z) < 3.4).then(() => S.talk(T.strings_9_duct));
   await S.reach('string9', { r: 0.9 });
   S.done();

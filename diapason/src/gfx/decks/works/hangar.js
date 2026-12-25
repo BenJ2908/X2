@@ -15,7 +15,8 @@ export function ribLines(r) {
   return { alongZ, L, W: alongZ ? r.w : r.d, n, at: Array.from({ length: n + 1 }, (_, i) => 0.6 + ((L - 1.2) * i) / n) };
 }
 
-/** Room options read by this style: bay (10 between ribs), haunch (radius of the rib's shoulder), number (true: bay numbers), lamp (power), lampY, lampRows (3),
+/** Room options read by this style: bay (10 between ribs), haunch (radius of the rib's shoulder), number (true: bay numbers), lamp (power), lampY,
+ * lampRows (3),
  *  uplights (true), field / dado / tint (paint), ribs (false for none) */
 STYLES.hangar = {
   surf: 'metal',
@@ -65,9 +66,18 @@ STYLES.hangar = {
     rail(b, 'rubber', w, 0.92, pairs([0, 0, 0.045, 0.02, 0.06, 0.08, 0.045, 0.14, 0, 0.16]), { crease: 1, gap: 0.04 });
     if (tall)
       for (const y of [6.2, 9, 13.5].filter((v) => v < H - 3))
-        rail(b, 'enamel', w, y - 0.12, pairs([0, 0, 0.2, 0, 0.2, 0.04, 0.05, 0.04, 0.05, 0.2, 0.2, 0.2, 0.2, 0.24, 0, 0.24]), { tint: up, crease: 0.2, gap: 0.03 });
+        rail(b, 'enamel', w, y - 0.12, pairs([0, 0, 0.2, 0, 0.2, 0.04, 0.05, 0.04, 0.05, 0.2, 0.2, 0.2, 0.2, 0.24, 0, 0.24]), {
+          tint: up,
+          crease: 0.2,
+          gap: 0.03,
+        });
     else rail(b, 'enamel', w, H - 0.26, pairs([0, 0, 0.12, 0, 0.12, 0.05, 0.04, 0.05, 0.04, 0.26]), { tint: up, crease: 0.2, gap: 0.03 });
-    const list = lines || Array.from({ length: Math.max(2, Math.round(w.len / (tall ? 10 : 4)) + 1) }, (_, i, n) => (w.len * i) / Math.max(1, Math.round(w.len / (tall ? 10 : 4))));
+    const list =
+      lines ||
+      Array.from(
+        { length: Math.max(2, Math.round(w.len / (tall ? 10 : 4)) + 1) },
+        (_, i, n) => (w.len * i) / Math.max(1, Math.round(w.len / (tall ? 10 : 4))),
+      );
     const xs = [...list].sort((p, q) => p - q);
     const clash = (x, k) => w.cuts.find((c) => x + k > c.x0 && x - k < c.x1);
     for (const x of xs) {
@@ -82,7 +92,8 @@ STYLES.hangar = {
       const c = (xs[i] + xs[i + 1]) / 2;
       const bw = xs[i + 1] - xs[i];
       if (bw < 2 || clash(c, 1.4)) continue;
-      if (tall && room.number !== false && ribbed) sign(b, String(i + 1), { at: [c, 3.2, 0.01], h: 2.5, w: 2.4, style: 'paint', fg: '#3a6156', px: 70 });
+      if (tall && room.number !== false && ribbed)
+        sign(b, String(i + 1), { at: [c, 3.2, 0.01], h: 2.5, w: 2.4, style: 'paint', fg: '#3a6156', px: 70 });
       const k = rng();
       if (k < 0.3) ductBox(b, c + bw * 0.24, tall ? 5.4 : H - 0.6, rng);
       else if (k < 0.55) sign(b, rng.pick(MOTTOES), { at: [c - bw * 0.27, 1.42, 0.012], h: 0.6, w: 1.6, style: 'plate' });
@@ -96,7 +107,11 @@ STYLES.hangar = {
     const y = r.y + r.h;
     const tall = r.h > 9;
     const { alongZ, at, L, W } = ribLines(r);
-    b.quad('corrugated', { tint: tall ? 'slate' : r.tint || 'cream', p: trios([x[0], y, z[0], x[1], y, z[0], x[1], y, z[1], x[0], y, z[1]]), seg: tall ? 3 : 1.4 });
+    b.quad('corrugated', {
+      tint: tall ? 'slate' : r.tint || 'cream',
+      p: trios([x[0], y, z[0], x[1], y, z[0], x[1], y, z[1], x[0], y, z[1]]),
+      seg: tall ? 3 : 1.4,
+    });
     b.wall({ at: [(x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2], size: [r.w + 0.7, 0.3, r.d + 0.7], noNav: true });
     // frame: u along the room, v across it
     b.at({ x: alongZ ? (x[0] + x[1]) / 2 : x[0], y: r.y, z: alongZ ? z[0] : (z[0] + z[1]) / 2, ry: alongZ ? -Math.PI / 2 : 0 }, () => {
@@ -115,7 +130,8 @@ STYLES.hangar = {
             }
           rib(b, { x: q, w: W, h: r.h, haunch: r.haunch, tint: r.tint, cuts, plain: i % 2 === 1 && !b.detail });
         });
-      for (const s of [-0.4, -0.24, -0.08, 0.08, 0.24, 0.4]) ibeam(b, [0, r.h - 0.16, W * s], [L, r.h - 0.16, W * s], { d: 0.3, w: 0.18, seg: 3.2, tint: 'celadon' });
+      for (const s of [-0.4, -0.24, -0.08, 0.08, 0.24, 0.4])
+        ibeam(b, [0, r.h - 0.16, W * s], [L, r.h - 0.16, W * s], { d: 0.3, w: 0.18, seg: 3.2, tint: 'celadon' });
     });
   },
   lamps(b, r, { rng }) {
@@ -133,16 +149,41 @@ STYLES.hangar = {
           caged(b, { at: [px, r.y + r.h - 0.02, pz], power: r.lamp ?? 5.5, color: LAMP });
           continue;
         }
-        const P = r.lamp ?? 105;
-        highbay(b, { at: [px, r.y + y, pz], drop: r.h - y - 0.3, r: 0.72, tint: 'celadon', color: LAMP, power: P, range: y * 2.2, angle: 0.78, spill: 0.1, glow: 9, flicker: rng.chance(0.06) ? 0.5 : 0 }); // prettier-ignore
+        const P = r.lamp ?? 175;
+        highbay(b, {
+          at: [px, r.y + y, pz],
+          drop: r.h - y - 0.3,
+          r: 0.72,
+          tint: 'celadon',
+          color: LAMP,
+          power: P,
+          range: y * 2.2,
+          angle: 0.44, // narrow, so that each lamp leaves its own pool on the floor
+          soft: 0.6,
+          spill: 0.08,
+          glow: 9,
+          flicker: rng.chance(0.06) ? 0.5 : 0,
+        });
       }
     }
     if (tall && r.uplights !== false && r.ribs !== false)
       at.forEach((u, i) => {
         for (const s of [-1, 1]) {
           const [px, pz] = spot(u, s * (W / 2 - 2.2));
-          b.light({ type: 'spot', at: [px, r.y + 3.4, pz], dir: alongZ ? [s * 0.42, 1, 0] : [0, 1, s * 0.42], angle: 0.62, soft: 0.3, color: i % 2 ? 0xffb676 : 0xffc58e, power: 62, range: 26, size: 0.4, clear: 1 }); // prettier-ignore
-          if (i % 3 === 1) beacon(b, { at: [spot(u, s * (W / 2 - 1.5))[0], r.y + 4.4, spot(u, s * (W / 2 - 1.5))[1]], up: true, power: 26, range: 26 });
+          b.light({
+            type: 'spot',
+            at: [px, r.y + 3.4, pz],
+            dir: alongZ ? [s * 0.42, 1, 0] : [0, 1, s * 0.42],
+            angle: 0.62,
+            soft: 0.3,
+            color: i % 2 ? 0xffb676 : 0xffc58e,
+            power: 62,
+            range: 26,
+            size: 0.4,
+            clear: 1,
+          });
+          if (i % 3 === 1)
+            beacon(b, { at: [spot(u, s * (W / 2 - 1.5))[0], r.y + 4.4, spot(u, s * (W / 2 - 1.5))[1]], up: true, power: 26, range: 26 });
         }
       });
   },
@@ -167,7 +208,12 @@ export function rib(b, o) {
   const n = b.detail ? 7 : 5;
   b.at({ x: o.x, ry: -Math.PI / 2 }, () => {
     // now local x runs across the room, y up
-    const pts = [[-half, y0(-1), 0], ...arc(-half + R, top - R, R, Math.PI, Math.PI / 2, n), ...arc(half - R, top - R, R, Math.PI / 2, 0, n), [half, y0(1), 0]]; // prettier-ignore
+    const pts = [
+      [-half, y0(-1), 0],
+      ...arc(-half + R, top - R, R, Math.PI, Math.PI / 2, n),
+      ...arc(half - R, top - R, R, Math.PI / 2, 0, n),
+      [half, y0(1), 0],
+    ];
     bend(b, 'enamel', pts, [0, 0, 1], iShape(d, d * 0.5, d * 0.07, d * 0.055), { tint, seg: 2.6 });
     // plates riveted into the shoulders
     for (const s of [-1, 1]) {
@@ -177,7 +223,14 @@ export function rib(b, o) {
       const crescent = [];
       for (let i = 0; i <= m; i++) crescent.push([a[0] + ((a[1] - a[0]) * i) / m, R - d / 2 + 0.02]);
       for (let i = m - 1; i > 0; i--) crescent.push([a[0] + ((a[1] - a[0]) * i) / m, R - d / 2 - d * 1.1 * Math.sin((Math.PI * i) / m)]);
-      if (!o.plain) b.extrude('enamel', { at: [0, 0, -0.03], shape: crescent.map(([t, q]) => [c[0] + Math.cos(t) * q, c[1] + Math.sin(t) * q]), d: 0.06, tint, bevel: 0 });
+      if (!o.plain)
+        b.extrude('enamel', {
+          at: [0, 0, -0.03],
+          shape: crescent.map(([t, q]) => [c[0] + Math.cos(t) * q, c[1] + Math.sin(t) * q]),
+          d: 0.06,
+          tint,
+          bevel: 0,
+        });
       const px = s * half;
       const f = y0(s);
       if (f < 1) {
@@ -186,7 +239,10 @@ export function rib(b, o) {
         b.wall({ at: [px, 0, 0], size: [d * 1.05, o.h - R, d * 0.6] });
       } else b.box('iron', { at: [px, f - 0.12, 0], size: [d * 1.2, 0.18, d * 0.7], tint: 'ink', bevel: 0.03 });
       for (const e of [-1, 1])
-        rivets(b, spaced([px - s * (d * 0.4), Math.max(0.8, f + 0.2), e * d * 0.18], [px - s * (d * 0.4), 5, e * d * 0.18], 0.42), [-s, 0, 0], { tint, r: 0.03 });
+        rivets(b, spaced([px - s * (d * 0.4), Math.max(0.8, f + 0.2), e * d * 0.18], [px - s * (d * 0.4), 5, e * d * 0.18], 0.42), [-s, 0, 0], {
+          tint,
+          r: 0.03,
+        });
       // hazard sleeve at bumper height
       b.at({ x: px - s * (d / 2 + 0.012), y: 0.62, ry: (-s * Math.PI) / 2 }, () => sign(b, '', { h: 1.1, w: d * 0.5, style: 'hazard' }));
     }
@@ -207,17 +263,29 @@ function ductBox(b, x, h, rng) {
 export function fireHose(b, o) {
   b.at(place(o), () => {
     b.at({ y: 0.42, z: 0.02, rx: Math.PI / 2 }, () => {
-      b.lathe('enamel', { tint: 'oxide', seg: 20, crease: 0.4, profile: pairs([0.42, 0, 0.42, 0.03, 0.4, 0.05, 0.12, 0.05, 0.12, 0.2, 0.36, 0.2, 0.38, 0.22, 0.36, 0.24, 0, 0.24]) });
-      for (let i = 0; i < 3; i++) b.torus('cloth', { at: [0, 0.08 + i * 0.045, 0], R: 0.3 - i * 0.012, r: 0.028, tint: 0xc9b48a, seg: 18, tubeSeg: 6 });
+      b.lathe('enamel', {
+        tint: 'oxide',
+        seg: 20,
+        crease: 0.4,
+        profile: pairs([0.42, 0, 0.42, 0.03, 0.4, 0.05, 0.12, 0.05, 0.12, 0.2, 0.36, 0.2, 0.38, 0.22, 0.36, 0.24, 0, 0.24]),
+      });
+      for (let i = 0; i < 3; i++)
+        b.torus('cloth', { at: [0, 0.08 + i * 0.045, 0], R: 0.3 - i * 0.012, r: 0.028, tint: 0xc9b48a, seg: 18, tubeSeg: 6 });
     });
     b.tube('cloth', { path: trios([0.28, 0.4, 0.14, 0.3, 0.1, 0.14, 0.26, -0.24, 0.12]), r: 0.026, tint: 0xc9b48a, radial: 6, bend: 0.1 });
-    b.lathe('brass', { at: [0.26, -0.24, 0.12], rot: [Math.PI, 0, 0], profile: pairs([0.034, 0, 0.034, 0.06, 0.02, 0.1, 0.018, 0.24, 0.026, 0.26, 0, 0.26]), seg: 10 });
+    b.lathe('brass', {
+      at: [0.26, -0.24, 0.12],
+      rot: [Math.PI, 0, 0],
+      profile: pairs([0.034, 0, 0.034, 0.06, 0.02, 0.1, 0.018, 0.24, 0.026, 0.26, 0, 0.26]),
+      seg: 10,
+    });
     sign(b, 'NOT FOR TEA', { at: [0, 0.96, 0.002], h: 0.13, w: 0.7, style: 'small' });
   });
 }
 
 // ---- things overhead ---------------------------------------------------------------------------------------------------------
-/** Overhead rail (monorail I-beam) along [[x, y, z], …] with hangers up to the roof. o: hang (metres up to the roof; 0 none), step (5), tint, stops */
+/** Overhead rail (monorail I-beam) along [[x, y, z], …] with hangers up to the roof. o: hang (metres up to the roof; 0 none), step (5), tint, stops
+ */
 export function overheadRail(b, pts, o = {}) {
   const tint = o.tint || 'mustard';
   for (let i = 1; i < pts.length; i++) {
@@ -243,7 +311,10 @@ export function cutterHanger(b, o) {
     ibeam(b, [0, -0.62, -len / 2], [0, -0.62, len / 2], { d: 0.34, w: 0.2, tint, caps: true });
     for (const z of [-len * 0.3, len * 0.3]) {
       b.box('iron', { at: [0, -0.44, z], size: [0.3, 0.44, 0.5], tint: 'ink', bevel: 0.03 });
-      for (const e of [-1, 1]) b.at({ x: e * 0.13, y: -0.09, z, rz: (e * Math.PI) / 2 }, () => b.lathe('steel', { profile: pairs([0.11, -0.03, 0.12, 0, 0.12, 0.05, 0.05, 0.07, 0, 0.07]), seg: 12 })); // prettier-ignore
+      for (const e of [-1, 1])
+        b.at({ x: e * 0.13, y: -0.09, z, rz: (e * Math.PI) / 2 }, () =>
+          b.lathe('steel', { profile: pairs([0.11, -0.03, 0.12, 0, 0.12, 0.05, 0.05, 0.07, 0, 0.07]), seg: 12 }),
+        );
     }
     for (const z of [-len / 2 + 0.2, len / 2 - 0.2]) {
       const a = [0, -0.8, z];
@@ -252,7 +323,9 @@ export function cutterHanger(b, o) {
         const f = [e * span * 0.36, -drop - 0.5, z];
         post(b, 'enamel', a, k, { w: 0.16, t: 0.13, tint });
         post(b, 'enamel', k, f, { w: 0.15, t: 0.12, tint });
-        b.at({ x: k[0], y: k[1], z, rx: Math.PI / 2 }, () => b.lathe('steel', { at: [0, -0.13, 0], profile: pairs([0, 0, 0.12, 0, 0.12, 0.26, 0, 0.26]), seg: 10 }));
+        b.at({ x: k[0], y: k[1], z, rx: Math.PI / 2 }, () =>
+          b.lathe('steel', { at: [0, -0.13, 0], profile: pairs([0, 0, 0.12, 0, 0.12, 0.26, 0, 0.26]), seg: 10 }),
+        );
         b.box('leather', { at: [f[0] - e * 0.07, f[1] - 0.12, z], size: [0.14, 0.36, 0.56], tint: 'oxblood', bevel: 0.05 });
       }
       b.lathe('brass', { at: [0, -0.9, z - 0.1], rot: [Math.PI / 2, 0, 0], profile: pairs([0, 0, 0.14, 0, 0.14, 0.2, 0, 0.2]), seg: 12 });
@@ -260,7 +333,8 @@ export function cutterHanger(b, o) {
   });
 }
 /** Gantry crane, everything but the trolley: two A-legs on floor rails and a pair of girders between them. Spans local x. at = floor, centre.
- *  o: span (16), h (9), rails (length of floor rail along z, 0 none), n, tint. The trolley runs along x at y = h with its wheels 1.5 m apart (craneTrolley). */
+ *  o: span (16), h (9), rails (length of floor rail along z, 0 none), n, tint. The trolley runs along x at y = h with its wheels 1.5 m apart
+ *  (craneTrolley). */
 export function gantryCrane(b, o) {
   const S = o.span || 16;
   const h = o.h || 9;
@@ -274,7 +348,14 @@ export function gantryCrane(b, o) {
       }
       b.box('enamel', { at: [x, 0.26, 0], size: [0.5, 0.5, 4.4], tint, bevel: 0.05 });
       sign(b, '', { at: [x + s * 0.252, 0.34, 0], ry: (s * Math.PI) / 2, h: 0.32, w: 3.4, style: 'hazard' });
-      for (const z of [-1.7, 1.7]) b.at({ x, y: 0.24, z, rz: Math.PI / 2 }, () => b.lathe('steel', { at: [0, -0.1, 0], profile: pairs([0, 0, 0.26, 0, 0.26, 0.03, 0.21, 0.05, 0.21, 0.15, 0.26, 0.17, 0.26, 0.2, 0, 0.2]), seg: 16 })); // prettier-ignore
+      for (const z of [-1.7, 1.7])
+        b.at({ x, y: 0.24, z, rz: Math.PI / 2 }, () =>
+          b.lathe('steel', {
+            at: [0, -0.1, 0],
+            profile: pairs([0, 0, 0.26, 0, 0.26, 0.03, 0.21, 0.05, 0.21, 0.15, 0.26, 0.17, 0.26, 0.2, 0, 0.2]),
+            seg: 16,
+          }),
+        );
       for (const z of [-1, 1]) post(b, 'enamel', [x, 0.7, z * 1.9], [x, h - 0.2, z * 0.62], { w: 0.3, t: 0.26, tint, seg: 2 });
       strut(b, 'enamel', [x, h * 0.45, -1.42], [x, h * 0.45, 1.42], { w: 0.16, t: 0.14, up: [1, 0, 0], tint });
       for (const z of [-1, 1]) {
@@ -289,19 +370,36 @@ export function gantryCrane(b, o) {
       b.wall({ at: [0, h - 0.16, z], size: [S + 1.6, 0.72, 0.3], noNav: true });
     }
     for (const x of [-S / 2 - 0.7, S / 2 + 0.7]) b.box('enamel', { at: [x, h + 0.02, 0], size: [0.24, 0.4, 1.3], tint, bevel: 0.03 });
-    if (o.text !== false) for (const s of [-1, 1]) sign(b, o.text || 'TWENTY TONS OR ONE PIANO', { at: [0, h + 0.02, s * 0.774], ry: s > 0 ? 0 : Math.PI, h: 0.36, w: 5.4, style: 'paint', fg: '#231a10' }); // prettier-ignore
+    if (o.text !== false)
+      for (const s of [-1, 1])
+        sign(b, o.text || 'TWENTY TONS OR ONE PIANO', {
+          at: [0, h + 0.02, s * 0.774],
+          ry: s > 0 ? 0 : Math.PI,
+          h: 0.36,
+          w: 5.4,
+          style: 'paint',
+          fg: '#231a10',
+        });
   });
 }
-/** Model. Crane trolley: rides two rails 1.5 m apart (z = ±0.75) along x. Origin = top of the rails; the rope drum hangs between them. Add craneHook(b, { at: [0, -0.4, 0], drop }). */
+/** Model. Crane trolley: rides two rails 1.5 m apart (z = ±0.75) along x. Origin = top of the rails; the rope drum hangs between them. Add
+ * craneHook(b, { at: [0, -0.4, 0], drop }). */
 export function craneTrolley(b, o = {}) {
   const tint = o.tint || 'oxide';
   for (const z of [-0.75, 0.75])
     for (const x of [-0.6, 0.6])
-      b.at({ x, y: 0.15, z, rx: Math.PI / 2 }, () => b.lathe('steel', { at: [0, -0.05, 0], profile: pairs([0, 0, 0.18, 0, 0.18, 0.02, 0.15, 0.03, 0.15, 0.1, 0, 0.1]), seg: 14 }));
+      b.at({ x, y: 0.15, z, rx: Math.PI / 2 }, () =>
+        b.lathe('steel', { at: [0, -0.05, 0], profile: pairs([0, 0, 0.18, 0, 0.18, 0.02, 0.15, 0.03, 0.15, 0.1, 0, 0.1]), seg: 14 }),
+      );
   for (const z of [-0.68, 0.68]) b.box('enamel', { at: [0, 0.12, z * 0.88], size: [1.7, 0.26, 0.1], tint, bevel: 0.02 });
   for (const x of [-0.8, 0.8]) b.box('enamel', { at: [x, 0.12, 0], size: [0.12, 0.26, 1.3], tint, bevel: 0.02 });
   b.at({ y: 0.12, rx: Math.PI / 2 }, () => {
-    b.lathe('iron', { at: [0, -0.42, 0], tint: 'soot', seg: 18, profile: pairs([0, 0, 0.3, 0, 0.3, 0.04, 0.2, 0.05, 0.2, 0.79, 0.3, 0.8, 0.3, 0.84, 0, 0.84]) });
+    b.lathe('iron', {
+      at: [0, -0.42, 0],
+      tint: 'soot',
+      seg: 18,
+      profile: pairs([0, 0, 0.3, 0, 0.3, 0.04, 0.2, 0.05, 0.2, 0.79, 0.3, 0.8, 0.3, 0.84, 0, 0.84]),
+    });
     for (let i = 0; i < 9; i++) b.torus('steel', { at: [0, -0.32 + i * 0.08, 0], R: 0.205, r: 0.03, seg: 14, tubeSeg: 5 });
   });
   b.box('enamel', { at: [0.42, 0.36, 0.1], size: [0.52, 0.42, 0.8], tint: 'cream', bevel: 0.05 });

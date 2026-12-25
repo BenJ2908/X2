@@ -145,7 +145,17 @@ export class Reticle {
     const { G } = this;
     const P = G.player;
     const f = this.force;
-    const kind = f ? f.kind : gun.idle ? 'none' : gun.up && gun.name && !gun.scoped ? (SHAPES[gun.name] ? gun.name : 'carbine') : gun.scoped ? 'none' : 'dot';
+    const kind = f
+      ? f.kind
+      : gun.idle
+        ? 'none'
+        : gun.up && gun.name && !gun.scoped
+          ? SHAPES[gun.name]
+            ? gun.name
+            : 'carbine'
+          : gun.scoped
+            ? 'none'
+            : 'dot';
     if (kind !== this.kind) {
       this.kind = kind;
       this.show = 0;
@@ -163,7 +173,8 @@ export class Reticle {
     this.dim = damp(this.dim, f || kind === 'dot' ? 1 : clamp(1 - gun.aiming * 0.75) * (gun.winding ? 0.45 : 1), 16, dt);
     if (this.focus !== focus) this.dirty = true;
     this.focus = focus;
-    if (Math.abs(x - this.gap.x) > 0.04 || this.show < 1 || Math.abs(was[0] - this.hot) > 0.004 || Math.abs(was[1] - this.dim) > 0.004) this.dirty = true;
+    if (Math.abs(x - this.gap.x) > 0.04 || this.show < 1 || Math.abs(was[0] - this.hot) > 0.004 || Math.abs(was[1] - this.dim) > 0.004)
+      this.dirty = true;
     if (this.tickT > 0) {
       this.tickT -= dt;
       this.dirty = true;

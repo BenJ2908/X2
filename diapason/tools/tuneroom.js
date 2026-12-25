@@ -44,7 +44,7 @@ const level = {
     });
     b.inCell('loft', () => {
       this.pipe = tuningPipe(b, { at: [2.2, 0, 17], ry: -0.6, live: true });
-      b.light({ at: [0, 3.4, 17.6], power: 16, range: 9, color: 0xffe2b8 });
+      b.light({ at: [0, 3.4, 17.6], power: 7, range: 9, color: 0xffe2b8 });
       sign(b, 'PIPES', { at: [0, 2.9, 12.72], h: 0.4 });
     });
     L.mark('start', 0, 0, 5, 0);

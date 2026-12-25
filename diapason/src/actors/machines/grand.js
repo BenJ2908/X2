@@ -135,7 +135,12 @@ export class Grand extends Machine {
       { part: 'body', joint: 'case', a: [0, cy(3.62), -0.18], box: [1.12, 1.08, 0.62] },
       { part: 'body', joint: 'case', a: [0, cy(3.62), 0.0], box: [1.27, 1.0, 0.36] },
       { part: 'body', joint: 'case', a: [0, cy(6.2), -0.35], box: [0.8, 0.3, 0.3] },
-      ...[0, 1, 2, 3, 4, 5, 6].map((i) => ({ part: 'body', joint: `fan${i}`, a: [0, 2.3 - Math.abs(i - 3) * 0.3, 0.06], box: [0.2, 1.5 - Math.abs(i - 3) * 0.3, 0.16] })),
+      ...[0, 1, 2, 3, 4, 5, 6].map((i) => ({
+        part: 'body',
+        joint: `fan${i}`,
+        a: [0, 2.3 - Math.abs(i - 3) * 0.3, 0.06],
+        box: [0.2, 1.5 - Math.abs(i - 3) * 0.3, 0.16],
+      })),
       ...NAMES.flatMap((n) => [
         { part: 'body', joint: `bank${n}`, a: [0, 0, -0.35], box: [0.5, 0.36, 0.9] },
         pill('leg', `th${n}`, [0, 0, 0], [0, -THIGH, 0], 0.3),
@@ -406,7 +411,9 @@ export class Grand extends Machine {
     const sit = this.k.sit;
     for (let i = 0; i < 7; i++) {
       const c = i - 3;
-      if (this.pose === 'ruin') rank[i].target = -c * 0.1 * smooth(clamp((T - 1.7 - Math.abs(c) * 0.12) / 0.5)) - (i === 2 ? -0.2 : i === 5 ? 0.24 : 0) * smooth(clamp((T - 2.1) / 0.6));
+      if (this.pose === 'ruin')
+        rank[i].target =
+          -c * 0.1 * smooth(clamp((T - 1.7 - Math.abs(c) * 0.12) / 0.5)) - (i === 2 ? -0.2 : i === 5 ? 0.24 : 0) * smooth(clamp((T - 2.1) / 0.6));
       rank[i].step(dt);
       const f = j[`fan${i}`];
       f.rotation.z = -c * s.spread.x + rank[i].x * 0.16 * (sit ? 2 : 1);
@@ -417,7 +424,8 @@ export class Grand extends Machine {
     this.starV = damp(this.starV, want, 1.6, dt);
     if (this.pose !== 'ruin') j.star.rotation.z -= this.starV * dt;
     this.scrap.update(dt);
-    for (const { l, i } of this.leaks) l.move?.(this.spot(_o, `lung${i}`, 0, 0.1, -0.3), _k.set(0, 0.2, -1).transformDirection(j[`lung${i}`].matrixWorld));
+    for (const { l, i } of this.leaks)
+      l.move?.(this.spot(_o, `lung${i}`, 0, 0.1, -0.3), _k.set(0, 0.2, -1).transformDirection(j[`lung${i}`].matrixWorld));
   }
   _trumpets(dt, a, T) {
     const { j, s, k } = this;
@@ -485,7 +493,8 @@ export class Grand extends Machine {
         for (let h = 0; h < 2; h++, q++) {
           keys[q] = Math.max(0, keys[q] - dt * 5);
           const wave = Math.max(0, Math.sin(this.t * rate - o * 1.25 * (m % 2 ? -1 : 1) + h * Math.PI + m * 1.9) - 0.45) * 1.8;
-          j[`k${m}${o}${h}`].rotation.x = -(Math.min(1, wave) * k.hands + Math.min(1, keys[q])) * 0.13 - (this.pose === 'ruin' ? 0.08 * clamp(T - 1.6) * ((q * 7) % 3) * 0.5 : 0);
+          j[`k${m}${o}${h}`].rotation.x =
+            -(Math.min(1, wave) * k.hands + Math.min(1, keys[q])) * 0.13 - (this.pose === 'ruin' ? 0.08 * clamp(T - 1.6) * ((q * 7) % 3) * 0.5 : 0);
         }
   }
   _man(dt, a) {
@@ -544,7 +553,13 @@ export class Grand extends Machine {
       for (const r of this.rank) r.kick((Math.random() - 0.5) * 3.4);
       this._fresh();
       this.j.root.attach(this.j.star);
-      this.scrap.throw(this.j.star, { v: [0.7, 2.6, -2.3], w: [2, 1, -9], r: 0.03, bounce: 0.4, onHit: (p, v) => v > 1 && this.G.audio?.at?.('coin', at, { vol: 0.5, range: 30 }) });
+      this.scrap.throw(this.j.star, {
+        v: [0.7, 2.6, -2.3],
+        w: [2, 1, -9],
+        r: 0.03,
+        bounce: 0.4,
+        onHit: (p, v) => v > 1 && this.G.audio?.at?.('coin', at, { vol: 0.5, range: 30 }),
+      });
     } else return;
     this.hit = true;
   }

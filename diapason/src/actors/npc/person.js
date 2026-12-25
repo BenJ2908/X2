@@ -92,6 +92,7 @@ export class NPC extends Actor {
     if (this.gone) return Promise.resolve(false);
     this._finish(false);
     this._drop();
+    this.crouch = 0;
     return new Promise((ok) => {
       this.errand = { near: 0.35, ...o, p: placeOf(this.G, mark), ok, t: 0, limit: 0, retry: 0, fails: 0 };
     });
@@ -124,8 +125,9 @@ export class NPC extends Actor {
     super.face(p?.pos || p);
     this.place.yaw = this.wantYaw;
   }
-  /** Change what it is doing. o: { at: mark, held, seat, height, wander, route } */
+  /** Change what it is doing. Somebody who was following stops. o: { at: mark, held, seat, height, wander, route } */
   set(what, o = {}) {
+    if (this.follower) this.follow(false);
     Object.assign(this.o, o);
     if (o.at !== undefined) this.place = placeOf(this.G, o.at);
     if (this.place.yaw === undefined) this.place.yaw = this.yaw;

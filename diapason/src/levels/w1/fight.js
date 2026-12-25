@@ -44,13 +44,13 @@ export const breach = {
 /** One of them, reeling, tries to say something. */
 function people(S, W) {
   const P = S.G.player;
-  const reeling = () => (S.groups.get('first') || []).find((e) => !e.down && !e.dead && e.stunT > 0 && e.pos.distanceTo(P.pos) < 7);
+  const reeling = () => (S.groups.get('first') || []).find((e) => !e.down && !e.dead && e.stunned && e.pos.distanceTo(P.pos) < 7);
   S.until(() => W.armed || reeling()).then(() => !W.armed && S.talk(T.breach_people));
 }
 
 async function carbine(S, L, W) {
   const P = S.G.player;
-  const plate = { x: BELL[0] - 0.2, y: F + 1.5, z: BELL[2] };
+  const plate = { x: BELL[0] - 0.45, y: F, z: BELL[2] };
   let up = false;
   W.bell.onRung = () => {
     if (up) return;
@@ -58,7 +58,7 @@ async function carbine(S, L, W) {
     W.bell.onRung = null;
     openCrib(S, W, 1.1);
   };
-  S.objective('Get the carbine from the crib.', () => (up ? W.gun.point : plate), { kind: 'ring', up: 0.5 });
+  S.objective('Get the carbine from the crib.', () => (up ? W.gun.point : plate), { kind: 'ring', up: 2.15 });
   S.nag(T.breach_idle, 15);
   let told = false;
   S.until(() => {
@@ -70,7 +70,7 @@ async function carbine(S, L, W) {
   });
   await new Promise((ok) => {
     const u = addUse(L, { pos: W.gun.point, label: 'Take the carbine', reach: 2.3, cone: 0.55, when: () => up, fn: () => (u.remove(), ok()) });
-    S.until(() => up).then(() => S.goal && (S.goal.kind = 'use'));
+    S.until(() => up).then(() => S.goal && Object.assign(S.goal, { kind: 'use', up: 0.5 }));
   });
   S.done();
   armed(S, W);

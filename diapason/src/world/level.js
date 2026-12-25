@@ -249,7 +249,9 @@ export class Level {
     progress(0.76, 'Walking the floor');
     await nextFrame();
     const boxes = this.navBoxes.length ? this.navBoxes : [...this.cells.values()].filter((c) => c.nav && c.box).map((c) => c.box);
-    this.nav = def.nav === false ? null : new Nav(this.phys, boxes);
+    // the thresholds too: they lie between two cells' boxes, and without them a gap of half a metre cuts the floor in two
+    const sills = this.navBoxes.length ? [] : this.portals.filter((p) => this.cells.get(p.a).nav && this.cells.get(p.b).nav);
+    this.nav = def.nav === false ? null : new Nav(this.phys, [...boxes, ...sills.map((p) => [...p.box.min, ...p.box.max])]);
     progress(0.84, 'Polishing brass');
     await nextFrame();
     if (def.fog)

@@ -186,7 +186,9 @@ export class Bot {
     const goal = G.script?.goal;
     const at = goal && (typeof goal.at === 'function' ? goal.at() : goal.at);
     const f = this.foe();
-    const urgent = f && f.see && f.d < 45;
+    // close enough to put a hand on it: do that, whoever is shooting (and every few seconds shoot back after all)
+    const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && Math.hypot(at.x - P.pos.x, at.z - P.pos.z) < 1.7;
+    const urgent = f && f.see && f.d < 45 && !hands;
     if (urgent) {
       const weak = f.a.weakPoint?.(f.a.eye.clone());
       const shut = !weak && f.a.spec?.boss; // nothing on it can be hurt just now: keep the rounds, and load

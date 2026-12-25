@@ -131,7 +131,7 @@ await doors.to(1, 1.6);
 Glazed brick, oxide iron, nine strings going up into the light and down into the dark. Test level: `tools/works-strings.js` (244,000 triangles at medium, 216,000 at low, for a hall 26 by 78 by 24 m; the strings and the pits are a third of it).
 Atmosphere: `ambient: [0.02, 0.019, 0.018]`, `fog: { color: [0.075, 0.052, 0.032], density: 0.009 }`. Red alert: lamps in group `'alert'` are yours to add; the hall itself only dims with `L.setPower`.
 
-### Strings and what turns them
+### Strings and the pit
 
 - **Room style `strings`** (`style: 'strings'`). Room options read by this style: bay (5.8), holes [[x0,z0,x1,z1], …] cut in the floor, dado / tint (brick colours), levels [5, 10] (heights of the iron courses on tall walls), lights (false: no arched windows), glass ({ e: 0xbfd8c6 }: colour of the arched lights by side), lamp (power), lampY, girders (false), field (floor tint)
 - **`archLight`** · 3.4 x 6.4 x 0.3 m, 216 tris. Tall arched light: milk glass with a lamp room behind it. In a wall frame. at = bottom centre. o: w, h, power (1 = usual), color, seed, near (bevels, for one at eye level)
@@ -144,6 +144,9 @@ Atmosphere: `ambient: [0.02, 0.019, 0.018]`, `fog: { color: [0.075, 0.052, 0.032
   `stringGuide(b, { at: [0, 0, -12], r: 0.3, span: 5, n: 4 });`
 - **`pit`**. The pit. Rings of small lamps that crowd together as they go down, so it looks far deeper than it is. o: box [x0, z0, x1, z1], y (floor), depth (26), rail (true | list of gaps {side:'nesw', from, to}), tint, pipes, kerb, lamp (power 3.4), sign
   `pit(b, { box: [-3, -30, 3, -10], depth: 26, rail: [{ side: 'e', from: 4, to: 6.4 }] });   // the room needs holes: [[-3, -30, 3, -10]]`
+
+### What turns them, and what stands about
+
 - **`capstanHead`** · 3.6 x 2.0 x 4.9 m, 4,448 tris. Both. The turning part of a capstan: ratchet, drum, cable turns, head with bar sockets. Origin on its axis at floor height. o: bars (2), tint
   `new Mover(L, { at: [8, 0, 4], build: (b) => capstanHead(b) });   // turn root.rotation.y`
 - **`capstan`** · 5.3 x 2.2 x 4.9 m, 7,340 tris. Capstan as big as a car: bed, ratchet, pawl, drum, brass plate. Turns one string; its line goes to a sheave at the pit edge (local +x). o: at, ry, n (string number), head (false leaves the turning part out, for a Mover built with capstanHead), line (metres to the sheave, 2.9; 0 none), tint
@@ -198,7 +201,7 @@ Atmosphere: `ambient: [0.02, 0.019, 0.018]`, `fog: { color: [0.075, 0.052, 0.032
 
 ### Lamps and visible light
 
-- **`highbay`** · 0.9 x 1.4 x 0.9 m, 606 tris. High-bay lamp: enamelled steel shade, white inside, on a long rod. at = mouth of the shade. o: drop (rod length), r (0.42), tint ('bottle'), color, power (16), range (15), spill (0.3: how much goes up and sideways), seg (sides of the shade), group, flicker, light
+- **`highbay`** · 0.9 x 1.4 x 0.9 m, 606 tris. High-bay lamp: enamelled steel shade, white inside, on a long rod. at = mouth of the shade. o: drop (rod length), r (0.42), tint ('bottle'), color, power (16), range (15), spill (0.25: how much goes up and sideways), angle (1.35: half the cone, radians), soft (0.45), seg (sides of the shade), group, flicker, light
   `highbay(b, { at: [0, 9, 0], drop: 6, power: 16 });`
 - **`swanLamp`** · 0.4 x 0.5 x 0.8 m, 696 tris. Swan-neck lamp on a wall. at = plate on the wall; reaches out along +z. o: reach (0.55), r (0.2), shade 'cone' | 'globe', tint, power (6), range (8)
   `swanLamp(b, { at: [12.9, 2.4, 0], ry: -Math.PI / 2 });`
@@ -428,7 +431,7 @@ await car.gate('bottom', 0);  await car.ride(1, 14);  await car.gate('top', 1); 
 
 **The shaft.** `style: 'battery', shaft: true` with `holes: [[-0.8, -22, 0.8, -21.35]]` where the chains go through the floor; `hoistFrame` and `Hoist` with the same `at, ry, down, up`; `feedStand` with a `Lever` from `world/toys.js` at `[0, 1.05, 0.16]` in its frame. The tone card's ledge: a `platform` with `legs: 0` part of the way up `ironStairs`.
 
-### Mess, hoist, funicular
+### Mess and hoist
 
 - **Room style `battery`** (`style: 'battery'`). Low rooms with cream shoulders and oxide ribs. Room options read by this style: rib (2.4 between ribs), cove (0.9: radius of the shoulders; 0 square), dado (tint of the tile), tint (paint above), floor ('lino' | 'tread'), holes ([[x0, z0, x1, z1], …] in the floor), lamp (power of the caged lamps, 4; 2.2 on the walls of a shaft), lampEvery (4.8), shaft (true: a tall room; tile all the way up, no shoulders, oxide girts, lamps on the long walls every 4 m)
 - **`round`** · 0.1 x 0.6 x 0.1 m, 160 tris. Both. One round for the twin gun, standing on its base: brass, 0.56 tall. o: at, seg (10)
@@ -452,6 +455,9 @@ await car.gate('bottom', 0);  await car.ride(1, 14);  await car.gate('top', 1); 
   `const hoist = new Hoist(L, HOIST_AT);  hoist.jam();  …  hoist.free();`
 - **`feedStand`** · 0.6 x 1.5 x 0.6 m, 472 tris. Pedestal for the lever that frees the feed; hang a toys.js Lever on it at [0, 1.05, 0.16]. at = floor, front +z. o: text
   `feedStand(b, { at: [-2.1, 0, -20.4], ry: Math.PI / 2 });`
+
+### Funicular
+
 - **`FUNI`**. Sizes of the funicular: slope (radians), terraces with their depth and rise, width, room above each terrace, width of the way out at either end. The car is terraces x deep long: 2.4 m either way from its origin, and its top terrace is 1.6 m above its lowest.
 - **`funicularCols`**. Colliders of a funicularCar, for a Mover's `cols`. The one with `tilt` is the ramp up the middle: Mover cannot lean a box by itself, so Funicular does it.
   `cols: funicularCols()`
@@ -503,10 +509,10 @@ await tone.roll(5, (front) => { if (Math.abs(front - player.pos.z) < 0.6 && !saf
   `velvetRope(b, [[-1.35, 19], [-1.35, 17], [-1.35, 15]]);`
 - **`choirShell`** · 3.0 x 4.0 x 3.1 m, 1,192 tris. Sound shell that hangs over the aisle on three wires: a cream dish with its lamp hidden above the rim. at = the point on the ceiling it hangs from. o: drop (4), r (1.5), power (70: down the aisle), up (10: on the vault)
   `choirShell(b, { at: [0, 16.9, 4.6], drop: 6 });`
-- **`chorusCase`** · 1.4 x 1.6 x 0.6 m, 920 tris. Case for the chorus: walnut on brass legs, buttoned velvet, two pegs to hang it on. at = floor, faces +z. o: door (true; false leaves a hole for caseDoor), text. The weapon goes at [0, 1.12, 0].
+- **`chorusCase`** · 1.4 x 1.6 x 0.6 m, 1,016 tris. Case for the chorus: walnut on brass legs, buttoned velvet, two pegs to hang it on. at = floor, faces +z. o: door (true; false leaves a hole for caseDoor), text. The weapon goes at [0, 1.12, 0].
   `chorusCase(b, { at: [-9.6, 0, -33], ry: Math.PI / 2, door: false });`
-- **`CASE`**. Size of the case's glass door, for Hinged.
-- **`caseDoor`** · 1.1 x 0.6 x 0.1 m, 226 tris. Both. The case's glass door in a walnut frame. Origin at its sill, in the middle, facing +z.
+- **`CASE`**. Size of the case's door, for Hinged.
+- **`caseDoor`** · 1.1 x 0.6 x 0.1 m, 320 tris. Both. The case's door: a brass lattice in a walnut frame, so that you can see what is inside; with glass behind it when it stands still (glass on moving things is not clear). Origin at its sill, in the middle, facing +z.
   `new Hinged(L, { at: [x, CASE.sill, z], w: CASE.w, h: CASE.h, build: caseDoor, label: 'Open the case' });`
 - **`class ChoirTone`**. The warm-up tone: light running through every throat in the room, rank after rank. new ChoirTone(L, { throats (all that choirTiers returned), dir ([0, 0, 1]: the way it travels), width (7 m behind the front), color, power (3), glow ({ at: [x, y], power, range }: a real light that rides on the front; false none) }) run(k): 0 before the first, 1 past the last · roll(seconds, onMove(front)) plays it once and returns a promise · front: where it is now, along dir (metres; compare with the player's position · dir)
   `const tone = new ChoirTone(L, { throats });  await tone.roll(5, (front) => check(front));`

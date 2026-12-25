@@ -57,7 +57,8 @@ const CAPE = curve([[1.1, 2.76], [1.06, 2.9], [0.93, 3.12], [0.7, 3.36], [0.42, 
 
 const V = [Math.PI + 0.3, Math.PI * 3 - 0.3]; // the skirts are open in front
 const onOutline = (line, y) => {
-  for (let i = 1; i < line.length; i++) if (line[i][1] >= y) return lerp(line[i - 1][0], line[i][0], (y - line[i - 1][1]) / (line[i][1] - line[i - 1][1]));
+  for (let i = 1; i < line.length; i++)
+    if (line[i][1] >= y) return lerp(line[i - 1][0], line[i][0], (y - line[i - 1][1]) / (line[i][1] - line[i - 1][1]));
   return line[line.length - 1][0];
 };
 
@@ -202,8 +203,24 @@ function layer(b, line, o) {
       const a = a0 + ((a1 - a0) * (i + 0.5)) / n;
       const s = Math.sin(a);
       const c = Math.cos(a);
-      b.box('cloth', { at: [s * (q + r) * 0.5, (up + y) / 2, c * (q + r) * 0.5], ry: a, size: [0.013, 0.09, 0.012], center: true, bevel: 0, skip: 'z- y-', tint: YARN });
-      b.box('cloth', { at: [s * q, up, c * q], ry: a, size: [((a1 - a0) * q) / n + 0.004, 0.013, 0.012], center: true, bevel: 0, skip: 'z- x- x+', tint: YARN });
+      b.box('cloth', {
+        at: [s * (q + r) * 0.5, (up + y) / 2, c * (q + r) * 0.5],
+        ry: a,
+        size: [0.013, 0.09, 0.012],
+        center: true,
+        bevel: 0,
+        skip: 'z- y-',
+        tint: YARN,
+      });
+      b.box('cloth', {
+        at: [s * q, up, c * q],
+        ry: a,
+        size: [((a1 - a0) * q) / n + 0.004, 0.013, 0.012],
+        center: true,
+        bevel: 0,
+        skip: 'z- x- x+',
+        tint: YARN,
+      });
     }
   });
 }
@@ -255,12 +272,30 @@ function straps(b) {
       b.lathe('leather', { profile: [[r - 0.03, y - w / 2], [r, y - w / 2 + 0.008], [r + 0.004, y], [r, y + w / 2 - 0.008], [r - 0.03, y + w / 2]], seg: 56, crease: 0.9, tint: LEATHER, gloss: 0.85 }); // prettier-ignore
       b.at({ x: Math.sin(at) * (r + 0.012), y, z: Math.cos(at) * (r + 0.012), ry: at }, () => {
         const h = w * 0.95;
-        for (const s of [-1, 1]) b.box('brass', { at: [s * 0.075, 0, 0.004], size: [0.024, h * 1.32, 0.03], center: true, bevel: 0.007, tint: TINT.brassOld });
-        for (const s of [-1, 1]) b.box('brass', { at: [0, s * h * 0.6, 0.004], size: [0.17, 0.024, 0.03], center: true, bevel: 0.007, tint: TINT.brassOld });
+        for (const s of [-1, 1])
+          b.box('brass', { at: [s * 0.075, 0, 0.004], size: [0.024, h * 1.32, 0.03], center: true, bevel: 0.007, tint: TINT.brassOld });
+        for (const s of [-1, 1])
+          b.box('brass', { at: [0, s * h * 0.6, 0.004], size: [0.17, 0.024, 0.03], center: true, bevel: 0.007, tint: TINT.brassOld });
         b.box('brass', { at: [-0.02, 0, 0.02], size: [0.11, 0.016, 0.014], center: true, bevel: 0.004, tint: TINT.brass });
         // the loose end
-        b.box('leather', { at: [-0.21, -0.012, 0.018], rot: [0, -0.16, 0.08], size: [0.26, w * 0.86, 0.016], center: true, bevel: 0.004, tint: shade(LEATHER, 1.3) });
-        for (let i = 0; i < 3; i++) b.cyl('steel', { at: [-0.14 - i * 0.055, -0.006 - i * 0.004, 0.026 + i * 0.008], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.004, seg: 6, bevel: 0, tint: [0.01, 0.01, 0.01] });
+        b.box('leather', {
+          at: [-0.21, -0.012, 0.018],
+          rot: [0, -0.16, 0.08],
+          size: [0.26, w * 0.86, 0.016],
+          center: true,
+          bevel: 0.004,
+          tint: shade(LEATHER, 1.3),
+        });
+        for (let i = 0; i < 3; i++)
+          b.cyl('steel', {
+            at: [-0.14 - i * 0.055, -0.006 - i * 0.004, 0.026 + i * 0.008],
+            rot: [Math.PI / 2, 0, 0],
+            r: 0.007,
+            h: 0.004,
+            seg: 6,
+            bevel: 0,
+            tint: [0.01, 0.01, 0.01],
+          });
       });
     });
   }
@@ -390,7 +425,8 @@ function bell(b) {
       const all = [...path, [0, -0.1, 0.1], [0, -0.1, -0.1], ...path.map(([x, y, z]) => [x, y, -z]).reverse()];
       band(b, 'leather', all, { side: [1, 0, 0], w: 0.062, t: 0.014, tint: LEATHER, gloss: 0.85 });
     });
-  for (const s of [-1, 1]) b.torus('brass', { at: [s * 0.05, -0.07, 0], rot: [0, 0, Math.PI / 2], R: 0.07, r: 0.022, seg: 18, tubeSeg: 7, tint: BRONZE });
+  for (const s of [-1, 1])
+    b.torus('brass', { at: [s * 0.05, -0.07, 0], rot: [0, 0, Math.PI / 2], R: 0.07, r: 0.022, seg: 18, tubeSeg: 7, tint: BRONZE });
   b.lathe('brass', { at: [0, -0.16, 0], profile: [[0, 0], [0.12, 0], [0.125, 0.025], [0.09, 0.045], [0, 0.05]], seg: 20, crease: 0.7, tint: BRONZE }); // prettier-ignore
 }
 /** The eye on its rod. In the clapper's frame, whose origin is up inside the bell. */
@@ -425,7 +461,12 @@ function shoulder(b, k) {
         b.lathe('felt', { profile: line, seg, crease: 1.4, tint });
         b.lathe('felt', { profile: [[r - 0.12, y - drop + 0.1], [r - 0.045, y - drop - 0.004], [r, y - drop]], seg, crease: 1.1, tint: shade(tint, 1.6) }); // prettier-ignore
         const q = r + 0.004;
-        stitchRing(b, (a) => [Math.sin(a) * q, y - drop + 0.07, Math.cos(a) * q, Math.sin(a), 0, Math.cos(a)], { len: 0.05, gap: 0.045, w: 0.012 }, 30);
+        stitchRing(
+          b,
+          (a) => [Math.sin(a) * q, y - drop + 0.07, Math.cos(a) * q, Math.sin(a), 0, Math.cos(a)],
+          { len: 0.05, gap: 0.045, w: 0.012 },
+          30,
+        );
       }),
     );
   };
@@ -454,7 +495,14 @@ function strapRing(b, y, r, w, k) {
   b.lathe('leather', { profile: [[r - 0.03, y - w / 2], [r + 0.004, y - w / 2 + 0.006], [r + 0.004, y + w / 2 - 0.006], [r - 0.03, y + w / 2]], seg: 26, crease: 0.8, tint: LEATHER, gloss: 0.85 }); // prettier-ignore
   b.at({ y, ry: k * 0.9 + Math.PI }, () => {
     b.torus('brass', { at: [0, 0, r + 0.012], rot: [Math.PI / 2, 0, 0], R: 0.036, r: 0.0085, seg: 14, tubeSeg: 5, tint: TINT.brass });
-    b.box('leather', { at: [0.05, -0.07, r + 0.004], rot: [0.12, 0.2, 0.3], size: [w * 0.7, 0.14, 0.012], center: true, bevel: 0.003, tint: shade(LEATHER, 1.3) });
+    b.box('leather', {
+      at: [0.05, -0.07, r + 0.004],
+      rot: [0.12, 0.2, 0.3],
+      size: [w * 0.7, 0.14, 0.012],
+      center: true,
+      bevel: 0.003,
+      tint: shade(LEATHER, 1.3),
+    });
   });
 }
 /** Brass cuff at the end of the sleeve, and the two wires that carry the damper. In the forearm's frame. */
@@ -500,8 +548,22 @@ function fist(b) {
     p.z *= 1 - 0.1 * smooth(t);
   };
   b.bend(waist, () => b.box('enamel', { at: [0, F.wood, 0], size: [F.w, h, F.d], bevel: 0.035, seg: 0.13, tint: LACQUER, gloss: 0.42 }));
-  b.box('brass', { at: [F.w * 0.445, F.wood + 0.15, 0], rot: [0, 0, 0.145], size: [0.012, 0.085, 0.3], center: true, bevel: 0.004, tint: TINT.brassOld });
-  b.box('brass', { at: [-F.w * 0.445, F.wood + 0.15, 0], rot: [0, 0, -0.145], size: [0.012, 0.085, 0.3], center: true, bevel: 0.004, tint: TINT.brassOld });
+  b.box('brass', {
+    at: [F.w * 0.445, F.wood + 0.15, 0],
+    rot: [0, 0, 0.145],
+    size: [0.012, 0.085, 0.3],
+    center: true,
+    bevel: 0.004,
+    tint: TINT.brassOld,
+  });
+  b.box('brass', {
+    at: [-F.w * 0.445, F.wood + 0.15, 0],
+    rot: [0, 0, -0.145],
+    size: [0.012, 0.085, 0.3],
+    center: true,
+    bevel: 0.004,
+    tint: TINT.brassOld,
+  });
   b.box('cloth', { at: [0, F.wood - 0.05, 0], size: [F.w + 0.02, 0.055, F.d + 0.02], bevel: 0.014, tint: [0.24, 0.026, 0.022] });
   for (const k of [-1, 1]) {
     const len = F.d * 0.485;
@@ -565,7 +627,15 @@ function shoe(b) {
     sole.push([Math.sin(a) * (front ? 0.265 : 0.225), Math.cos(a) * (front ? 0.43 : 0.27)]);
   }
   const flat = (y, h, k, mat, tint, bevel) =>
-    b.extrude(mat, { at: [0, y + h / 2, 0], rot: [-Math.PI / 2, 0, 0], d: h, center: true, bevel, tint, shape: sole.map(([x, z]) => [x * k, z * k]).reverse() });
+    b.extrude(mat, {
+      at: [0, y + h / 2, 0],
+      rot: [-Math.PI / 2, 0, 0],
+      d: h,
+      center: true,
+      bevel,
+      tint,
+      shape: sole.map(([x, z]) => [x * k, z * k]).reverse(),
+    });
   flat(0, 0.075, 1.03, 'leather', TINT.cork, 0.014);
   flat(0.075, 0.03, 1.0, 'leather', LEATHER, 0.008);
   const boot = (p) => {
@@ -577,7 +647,9 @@ function shoe(b) {
   const toe = (p) => {
     p.z = -0.13 + p.z * 1.05;
   };
-  b.bend(toe, () => b.sphere('leather', { at: [0, 0.1, 0], r: 0.27, sy: 0.72, from: 0.2, to: Math.PI / 2, seg: 22, rings: 5, tint: LEATHER, gloss: 0.9 }));
+  b.bend(toe, () =>
+    b.sphere('leather', { at: [0, 0.1, 0], r: 0.27, sy: 0.72, from: 0.2, to: Math.PI / 2, seg: 22, rings: 5, tint: LEATHER, gloss: 0.9 }),
+  );
   strapRing(b, 0.31, 0.25, 0.055, 1);
 }
 
@@ -588,7 +660,12 @@ function seat(b, s, i) {
   const [rx, ry, rz] = j.rot;
   b.at({ x: j.at[0], y: j.at[1], z: j.at[2], rx, ry, rz }, () => {
     b.lathe('felt', { at: [0, -0.05, 0], profile: [[s.r * 1.02, 0], [s.r * 1.02, 0.05], [s.r * 0.96, 0.062], [0, 0.062]], seg: 24, crease: 0.8, tint: [0.2, 0.225, 0.36] }); // prettier-ignore
-    stitchRing(b, (a) => [Math.sin(a) * s.r * 0.86, 0.0125, Math.cos(a) * s.r * 0.86, 0, 1, 0], { len: 0.02, gap: 0.03, w: 0.009, tint: [0.02, 0.02, 0.03] }, 24);
+    stitchRing(
+      b,
+      (a) => [Math.sin(a) * s.r * 0.86, 0.0125, Math.cos(a) * s.r * 0.86, 0, 1, 0],
+      { len: 0.02, gap: 0.03, w: 0.009, tint: [0.02, 0.02, 0.03] },
+      24,
+    );
   });
 }
 /** One half of a wax seal pressed on +y; it breaks along a crooked line down the middle. k: which side. */
@@ -611,7 +688,16 @@ function wax(b, r, k, i) {
   let shape = [...cut, ...arc].map(([x, z]) => [x, -z]);
   if (k < 0) shape = shape.reverse();
   const tint = [0.27, 0.014, 0.011];
-  b.extrude('enamel', { at: [0, T * 0.32, 0], rot: [-Math.PI / 2, 0, 0], d: T * 0.64, center: true, bevel: r * 0.05, tint, gloss: 0.85, shape: shape.slice().reverse() });
+  b.extrude('enamel', {
+    at: [0, T * 0.32, 0],
+    rot: [-Math.PI / 2, 0, 0],
+    d: T * 0.64,
+    center: true,
+    bevel: r * 0.05,
+    tint,
+    gloss: 0.85,
+    shape: shape.slice().reverse(),
+  });
   b.tube('enamel', { path: arc.map(([x, z]) => [x * 0.88, T * 0.62, z * 0.88]), r: r * 0.125, bend: 0, radial: 7, seg: 0.4, tint, gloss: 0.75 });
   if (b.lod < 1) return;
   // the mark: a bar's rest, half on each side

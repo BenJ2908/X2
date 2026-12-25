@@ -179,7 +179,8 @@ export class Rest extends Machine {
   // ---- every frame ---------------------------------------------------------------------------
   animate(dt, a) {
     this.poseT += dt;
-    this.want = this.aimed > 0 ? angleDelta(a.yaw, this.look.yaw) : a.look ? angleDelta(a.yaw, Math.atan2(a.pos.x - a.look.x, a.pos.z - a.look.z)) : 0;
+    this.want =
+      this.aimed > 0 ? angleDelta(a.yaw, this.look.yaw) : a.look ? angleDelta(a.yaw, Math.atan2(a.pos.x - a.look.x, a.pos.z - a.look.z)) : 0;
     if (LASTS[this.pose] && this.poseT > LASTS[this.pose]) this.setPose('stand');
     if (this.pose === 'stand' && a.speed > 0.15) this.setPose('walk');
     else if (this.pose === 'walk' && a.speed <= 0.1) this.setPose('stand');

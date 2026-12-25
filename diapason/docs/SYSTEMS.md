@@ -3,33 +3,161 @@
 Written by the people who built them. Read the parts your level leans on; the header comment of each file says the rest.
 Rooms and props are in `KIT-FRONT.md` and `KIT-WORKS.md`. The rules everybody shares are in `ARCHITECTURE.md`.
 
+## Crew, friends, Fipple and machine bodies
+
+### Crew, friends and Fipple (`src/actors/npc.js`)
+
+```js
+async setup(S, L) {
+  L.crew = {
+    dunnock: S.npc('dunnock', 'desk', { do: 'type', talk: [['dunnock', 'You are in my light.'], ['forty', 'Sorry.']] }),
+    pell: S.npc('pell', 'bench', { do: 'sit', held: 'mug', chat: ['Tea is in the pot, love.'] }),
+    binns: S.npc('binns', 'stores', { do: 'carry', route: ['stores', { at: 'shelf', wait: 3 }] }),
+    fipple: S.npc('fipple', 'start', { follow: true }),
+  };
+},
+// in a beat
+await L.crew.dunnock.lead('hatch');
+await L.crew.dunnock.say('This is the hatch. It sticks.');
+await L.crew.fipple.sendTo('grille', { emote: 'curious' });
+L.crew.dunnock.fight(true, { hold: 'hatch' });
+S.spawn('first', [['hush', 'foe0'], ['hush', 'foe1']]);
+await S.clear('first');
+L.crew.dunnock.follow(true);
+```
+
+`S.npc(who, mark, o)` puts somebody in the level and returns them. `G.spawnNPC(who, mark, o)` is the same without a script.
+- `who`: a key of `story/cast.js` or any look (`tuner gunner clerk rigger cook pilot medic verger officer timpanist`, or `crew` for anybody). A name nobody knows is allowed: it gets a voice, a colour and `o.name`, and lines such as `['ropehand', 'text']` work.
+- `mark`: a mark's name, `{x,y,z,yaw}`, `[x,y,z,yaw]` or an actor.
+- Call it in `setup`, which runs again at every restart. In a beat's `skip`, place people with `warp`.
+- If somebody only turns up later, add `crew: ['fipple', 'caesura']` to the level definition, and their bodies are built during loading.
+
+**Placing marks.**
+- Seat: x and z on the seat itself, y on the floor beside it, yaw the way they face.
+- Leaning: about 0.4 m from the wall, facing away from it.
+- Desk or panel: where they stand or where the chair is, facing it.
+- Anybody placed in a doorway narrower than 3.6 m is moved aside (`doorway: true` prevents it).
+- Paths need rooms joined by a door to be no more than about 0.5 m apart (0.4 is normal). With a wider gap nobody can walk through.
+
+**Options: who they are**
+
+| option | meaning |
+|---|---|
+| `look`, `name`, `seed`, `scale` | another look, the name in prompts, which of the faces, size |
+| `team` | `crew`; vergers, stroud and ambry default to `verger` |
+| `color`, `voice`, `pitch` | only for names not in the cast |
+| `hp` | 90, only matters when fighting |
+
+**Options: what they do**
+
+| option | meaning |
+|---|---|
+| `do` | see the list below; default `idle` |
+| `held` | a prop (`mug flask lamp clipboard notebook pencil wrench book pie tray`) or a gun kind |
+| `seat` | seat height in metres, if the seat has no collision shape |
+| `height` | height of the hands for `type` and `work` |
+| `low: false` | `work` without kneeling |
+| `radius` | how far `sweep` ranges, 1.6 m |
+| `route` | list of marks or `{ at, wait: seconds or [from, to], do }`, walked round and round |
+| `pause` | wait at each stop, default `[2, 5]` seconds |
+| `wander` | potter about within so many metres |
+| `pace` | `'run'` (3.2 m/s) or metres per second; the normal walk is 1.45 |
+
+`do` is one of:
+- `idle`: stands about, turns to you when you stop in front.
+- `sit`: with a mug, flask or pie in hand they take sips.
+- `lean`.
+- `sleep`: on the seat under the mark, or on the floor.
+- `type`: sits if there is a seat under the mark, else stands.
+- `drink`.
+- `work`: mends what is in front of the mark.
+- `sweep`, `watch` (lookout along the mark's yaw).
+- `carry`: a crate, round the route if there is one.
+- `hide`: stays down.
+- Any other clip name is repeated over and over.
+
+**Options: company**
+
+| option | meaning |
+|---|---|
+| `talk` | adds the prompt "Talk to <name>", see below |
+| `label`, `once`, `reach` | the prompt's text, one conversation only, distance (2.5 m) |
+| `chat` | lines said in passing when you come near, each once |
+| `glance: false` | does not look up at you |
+| `alert` | `'stay'`: takes no notice of alarms or enemies; `'duck'`: only ducks |
+| `shelter` | a mark to run to when it starts |
+| `follow` | `true` or `{ near, far, side }` |
+| `fight` | `true` or `{ gun, hold, radius, bold, immortal }` |
+
+`talk` is one of:
+- a list of lines, each `'their own line'` or `[who, text, o]`;
+- a list of such lists: one conversation per visit, the last one repeats;
+- `async (npc) => {}`, which may use anything the script can do.
+
+They stop, face you, and go back to what they were doing. The prompt is hidden while somebody is speaking, while a choice is open, and while they are down, walking on your orders, frightened or fighting.
+
+**What they do by themselves.** They glance at you, nod or salute, step aside when you walk at them, look at whoever is speaking, and go back if pushed away. They ride lifts while standing or sitting. On a red alert they duck. With an enemy near they run for cover or to `shelter`, then return to work. People who are not fighting cannot be hurt or targeted.
+
+**Methods**
+
+| method | result |
+|---|---|
+| `say(text, o)` | Promise; queued with the script's other lines |
+| `bark(text)` | said in passing; false if somebody else is talking |
+| `goToMark(mark, { run, near, direct, do })` | Promise: true on arrival, false if another order came first. Never hangs: if they cannot walk there they are put there. They stay and idle, or do `do` |
+| `goTo(point, o)` | the same without the promise |
+| `lead(mark, { wait: 7, back: 4, run, do })` | Promise; walks ahead, waits when you fall behind, resolves when both are there |
+| `leave(mark, o)` | Promise; walks off and is removed once unseen, or after 6 s |
+| `warp(mark, yaw)` | there at once |
+| `set(do, { at, held, seat, height, wander, route })` | a new job; ends following |
+| `face(point, actor or yaw)` | turns and stays so |
+| `watchFor(point, actor, true or null)` | keeps the eyes on it (`true`: you) |
+| `aimAt(point, actor, true or null)` | holds the gun on it without firing |
+| `hold(kind or null)` | gun or prop in hand |
+| `play(clip, o)` | one gesture (`wave salute point nod shrug throw look` …); returns seconds |
+| `emote(name, sec)` | Fipple's moods; people do the nearest gesture |
+| `follow(on, { near: 2.2, far: 7, side })` | walks with you |
+| `fight(on, { gun, hold, radius: 9, bold, immortal })` | fights on your side |
+| `setTalk(talk or null, { label, once, reach })` | changes what they have to say |
+| `getUp(helped)`, `danger(reach)`, `remove()` | on their feet now; nearest enemy who is after somebody; gone |
+
+Fields to read: `who name place chore chatting follower fighter errand fright asleep down`.
+
+What has the say, first to last: getting up, your orders (`goToMark lead leave`), a conversation, a fight, a fright, following, the job. So a follower sent somewhere with `goToMark` comes back to you afterwards. Call `follow(false)` first, or use `set`, to leave them there.
+
+**Followers** keep to one side and a little behind. They run when you are more than `far` ahead, crouch when you crouch, and do not stop in narrow doorways. If they are hopelessly lost and nobody is looking, they turn up again 4 to 11 m from you. They cannot climb ladders, use vents or jump: `warp` them on the other side.
+
+**Friends who fight** take cover, fire badly and shout.
+- They stay within `radius` of the `hold` mark. Without `hold` they stay near you if following, else near their own place.
+- They wait until an enemy is after somebody, unless `bold`.
+- `gun`: `carbine shutter reed verger officer`.
+- When their hp is gone they fall, and get up after 12 to 20 s, or when you hold Use on "Help <name> up". Event `got-up { actor, helped }`. With `immortal: true` they never fall.
+
+**Fipple** is `S.npc('fipple', mark, o)` with everything above, and it flies. Extra options: `hover` (1.3 m) and `pat: false` (no "Pat Fipple" prompt).
+- Following, it floats where you can see it, visits things that can be used, points the way to the current goal after about 13 s of standing still, falls asleep after 45 s, hides behind you in fights and boasts afterwards.
+- `sendTo(mark or {x,y,z}, { emote: 'proud', sec, stay: 1.5, through, near })`: Promise. With `{x,y,z}`, y is the height of the kettle itself. `emote: null` for none. `stay: true` keeps it there. `through: true` goes through walls and grilles.
+- `emote(mood, sec)`: `calm attention delight alarm sulk bravado sleep curious no yes proud sad hide wave point laugh`; `sec` 0 keeps it until the next one.
+- `toot(text)` whistles. Its bracketed lines are whistled automatically.
+- `fight(true)` only makes it boast.
+
+### Machine bodies (`src/actors/machines.js`)
+
+`MACHINES = { tick, damper, metronome, fipple, grand, rest }`. `makeBody(G, 'rest')` returns one; each class has `static size = { radius, height }`. Each has the same interface as a person's body, one skinned mesh and a plainer copy used by itself at a distance. Levels spawn machines as enemies; the brains drive the bodies. Every file's header lists all it responds to.
+
+| body | reads from the actor | poses, clips and calls | hit parts |
+|---|---|---|---|
+| tick, 0.5 m | `speed`, `crouch` 0..1 (wind-up), `air`, `latched`, `vel` | `leap land clamp free alert` | body leg head |
+| damper, 2.4 m | `speed`, `aiming` (opens the eye) | `pulse` (lands at `PULSE_AT` 0.62 s) `alert stagger`; `open` | body leg, head while the eye is open |
+| metronome, 2.3 m | `speed`, `aiming` (opens the doors) | `fire wind alert stagger`; the arm keeps `G.music.beat`; `onTock(side, n)` is when to fire | head tank body leg |
+| rest, 4.6 m | `speed`, `look` | `setPose`: `stand walk raise slam` (`SLAM_AT` 0.32) `hush` (`HUSH_AT` 1.0) `sweep` (`SWEEP_AT` 0.55) `kneel collapse`; `hideSeal(i)`, `fist(out, i)`, `onStep` | seal0..seal4 head body arm leg |
+| grand, 7 m | `speed`, `aiming`, `look`, `talking` | `setPose`: `stand walk inhale play slam` (`SLAM_AT` 0.95) `kneel ruin`; `setChest(i, open)`, `hurtChest(i)`, `breakChest(i)`, `fire(i)`, `muzzle(out, i)` with i 0..9, `hands(k)`, `foot(out, i)`, `onStep` | chest0..chest2 while more than a third open, head body leg |
+| fipple, 0.45 m | `vel`, `look`, `talking` | `emote`, `mood`, `pointAt`, `hover` | body |
+
+### Trying it
+- `node tools/play.mjs --mod ../../tools/machineroom.js` plays a small mission with eleven crew and Fipple.
+- Add `--job check` for a self-test of the crew's habits, or `--tour` for everybody at work with no fighting.
+
 ## Weapons, ammunition, upgrades
-
-SUMMARY
-
-Weapons and pickups are finished and work in the real game. All 71 rule checks passed on both a desktop and an earlier phone-sized run. Nothing had to be redone after the restart. `tools/range.js` was the one file that had never been written; it now exists, with a runner, `tools/range.mjs`. Still missing: a test on a real phone, graphics card or gamepad.
-
-`weapons.restore(null)` leaves the pitch key and nothing else. (The Ring counts as part of the key, so it stays.)
-
-Problems found and fixed this session:
-- **Stuck hands.** Changing from the shutter gun just after a shot could leave the next gun unable to fire for ten seconds or more. The test pilot found it. I fixed the cause and added a guard that frees the hands when nothing is playing.
-- **The key missed low targets**, such as slumped sleepers. It now reaches down.
-- **One blow from behind did not fell an officer** (108 damage against 115). It is now 117.
-- **Bell direct hits** were not reaching the HUD or the tally. One bell now counts as one shot and at most one hit.
-- **The key and the bell-caster covered the crosshair** at rest. Both have moved down and right.
-- **The long reed from the hip** sometimes missed at 10 m when pointed straight at someone. I tightened it, and it then hit 40 times out of 40.
-- **Early drops.** Enemies no longer leave clappers before the player has the pouch, or rounds before there is a gun to use them. They leave something useful instead.
-- **Triangles.** I cut the roundness of the gun models by about 14 per cent.
-
-Contact sheets, all in `/tmp/claude-0/s/892152415682/scratchpad/weapons/run/`:
-- `bright.png`: 28 pictures at 960x540
-- `phone.png`: 28 pictures at 844x390 with touch
-- `dark.png`: 24 pictures at 960x540 in a dark room
-
-Files are `src/actors/weapons.js`, `src/actors/weapons/*.js`, `src/actors/pickups.js`, `src/actors/viewmodel.js`, `src/actors/view/**`, `src/gfx/guns.js`, `src/gfx/guns/*.js`, `src/gfx/hands.js`, `tools/range.js` and `tools/range.mjs`, all under `/home/user/X2/diapason`.
-
-
-API
 
 ### Weapons (`G.weapons`)
 
@@ -188,44 +316,6 @@ Example:
     node tools/range.mjs --try "js" [--shot f.png]          run something with G, W, P and run(sec, ...buttons)
     node tools/play.mjs --mod ../../tools/range.js --beat drill    the test pilot fights with each gun
 
-
-SHARED EDITS
-
-One line in `src/actors/player.js` (line 109): look speed is multiplied by `(this.lookK ?? 1)`, which weapons.js sets for the scope and for thumb help.
-
-
-SOUNDS WANTED
-
-None. `reload_hush` was asked for by `src/actors/brains/soldier.js:264`, which plays `'reload_' + gun name`. The same line also asks for `reload_verger` and `reload_officer`. All three now exist in `src/audio/sfx/foes.js`.
-
-
-WEAK OR UNTESTED
-
-- **Triangles.** The target was about 9,000. The reed is at 10,002, the bell-caster at 9,506 and the carbine at 9,362. For half a second while striking with the key, any gun is about 1,950 higher.
-- **Devices.** No real phone, graphics card or gamepad. Gamepad aim help was checked only by setting the device to `pad`.
-- **Upgrades.** I checked that every tier changes the numbers, and that the vest works. I did not watch octave, echo, peal, overblown or the others in play.
-- **Not tested in play:** the reed going through two people, and the Ring throwing off a Tick that is already clamped on. A loose Tick is hurt by it (18 to 8).
-- **Mufflers.** One that has swung its shield aside to fire takes the Ring in person instead of on the shield. That is the enemies' rule.
-- **HUD.** In the reload pictures the rail still shows a full row of pins beside the figure 1. I think the animation had no real time to run between simulated frames, but I did not check.
-- **Sound.** Checked by name only; nobody has listened to it.
-- **Stuck-hands check.** I did not run the new check against the old code. The evidence is the log showing the fault and a clean run afterwards.
-- **Contact sheets.** They were taken before the last small edits (formatting, the reed's hip spread, drops, damage from behind). Triangle totals were the same after formatting.
-
-
-CHECKS
-
-- `node tools/range.mjs`: "71 of 71 hold". The one later code edit was the damage from behind, checked by the next line.
-- Blow from behind, 4 enemy kinds x key or V x 3 difficulties: 24 of 24 down.
-- `node tools/range.mjs --touch --size 844x390`: "71 of 71 hold", before the drop change and its check were added.
-- The rules include changing gun in the middle of 80 different actions (slowest 0.9 s to a shot) and six rounds of random key mashing.
-- `play.mjs` on the range, beat `drill`: not finished after 81 s before the fix, FINISHED at 77 s after it.
-- `play.mjs --level w1 --sec 30 --mortal`: FINISHED at 13.9 s with 0 knock-outs of the player.
-- `node tools/loads.mjs`: "389 files all load".
-- Draw calls: 2 for hands and gun, 3 while firing or striking.
-- Triangles held: key 6,016, carbine 9,362, shutter 8,448, bell 9,506, reed 10,002, chorus 8,960.
-- `Weapons.update` on a quiet machine: median under 0.1 ms, 95th percentile 0.1 ms, worst 0.9 ms. With the machine overloaded by other work: 0.1, 3.2 and 43 ms.
-- Prettier is clean on my files, no line is over 150 characters, the longest file is about 625 lines, and none of my processes are left running.
-
 ## The words
 
 ### The words (`src/story/`)
@@ -277,16 +367,219 @@ S.nag(T.lift_idle);                          // an _idle list: start it once the
 
 **Barks** (`barks.js`). `BARKS[team][event]`. They happen by themselves.
 
+## Effects
+
+### Effects (`G.fx`, `src/gfx/fx.js`)
+
+Combat already draws tracers, hits, blasts and shots in flight, so `G.combat.shoot`, `fire` and `blast` need no help. Call `G.fx` for things you stage yourself.
+
+- **Positions and directions** are any `{x, y, z}`.
+- **Colours** are a hex number, a `THREE.Color`, `[r, g, b]` in linear light, or one of these names: `brass white bronze teal ice indigo wool red ember glass steam dust`.
+- **Who owns which colour:** brass and white for the player, teal and indigo for the Quiet, red-orange for the Vergers.
+- **A restart clears everything**, emitters and beams included. Start lasting ones in `setup(S, L)`, which runs again after every restart, or in the beat that needs them.
+- **`settings.reduce`** is handled for you: no ripple, faint flashes, about half the particles.
+
+#### Bursts: `burst(name, pos, { r, dir, normal, color, n, life })`
+
+One call, one event. `r` is in metres. Unknown names give `blast`.
+
+| Name | Usual `r` | Also takes | Use it for |
+|---|---|---|---|
+| `blast` | 3 | `color` | any explosion with no better name |
+| `clapper` | 4.5 | | the player's grenade |
+| `bell` | 2.6 | `normal` | the bell-caster's shot: waves across floor and walls |
+| `mortar` | 3.2 | | a Verger shell landing |
+| `mine` | 3.6 | | the Quiet's mine: pulls in, then a ball of silence |
+| `flash` | 2.4 | | a white flash canister |
+| `ring` | 7 | `color`, `life` | the player's big Ring |
+| `stamp` | 2 | | a great weight coming down: dust and floor, no light |
+| `shield_break` | 0.9 | `color` | a held note or shield snapping |
+| `felt` | 1.4 | `dir` | a quilted shield giving up |
+| `tick_pop` | 1.4 | | a tick or a small Quiet thing bursting |
+| `suit_down` | 1 | `dir` | an empty's breath leaving |
+| `machine_break` | 1 | | a machine or prop giving out |
+| `wax` | 1.2 | `dir` | a wax seal breaking |
+| `disc` | 1 | `normal` | a metronome shot landing |
+| `key_hit` | 1 | `normal` | the pitch key striking |
+| `ping` | 0.3 | `normal`, `color` | one small ring; faces the player if it has no normal |
+| `dust` | 0.8 | `color` | a landing, a footfall, a puff off a valve (`r: 0.06` works) |
+| `dust_fall` | 1.2 | `n` streams | a ceiling letting go; put `pos` on the ceiling |
+| `steam_burst` | 1 | `dir` | a joint blowing |
+| `paper` | 1 | `dir`, `n` | forms thrown in the air |
+| `glass` | 0.8 | `dir` | a pane breaking; `r` is half its size |
+| `confetti` | 1 | `dir`, `n`, `color` | a small celebration, seen from close by |
+| `string_snap` | 6 | `dir` along the string | a string parting; `r` is half its length |
+| `spawn_cut` | 1.1 | `normal`, `life` 1.4 | the Quiet boring through a wall |
+
+`spawn_cut` stitches its way round in `life` seconds, then opens about a third of a second later. Bring the enemies in then.
+
+These other names also work: `tone turret` → blast, `hush tick` → tick_pop, `stopper` → mine, `verger officer grand` → mortar, `metronome` → disc, `key` → key_hit, `shield` → shield_break, `machine` → machine_break, `steam` → steam_burst, `landing` → dust, `seam` → spawn_cut, `string` → string_snap.
+
+```js
+G.fx.burst('spawn_cut', { x: 4, y: 1.4, z: -7.9 }, { r: 1.1, normal: { x: 0, y: 0, z: 1 } });
+```
+
+#### Things that go on: `emitter(kind, pos, dir, { rate, size, color, sec, reach })`
+
+Returns `{ stop(), move(pos, dir) }`. `rate` is per second. `sec` stops it by itself. It sleeps when the player is more than `reach` metres away (26).
+
+| Kind | Usual `rate` | What it is | Notes |
+|---|---|---|---|
+| `steam` | 17 | a jet along `dir` | `size: 0.05` suits a bench model |
+| `smoke` | 6 | a slow plume | takes `color` |
+| `drip` | 0.6 | a drop, its ripple and its sound | finds the floor below, up to 14 m |
+| `dust` | 2.5 | a crack in the ceiling that keeps running | `size` is half its length |
+| `sparks` | 0.6 | a damaged panel spitting, with light and sound | takes `color` |
+| `felt` | 4 | tufts and teal breath drifting along `dir` | `size` is half the patch; good near the Quiet |
+| `paper` | 2.4 | forms blowing out along `dir` | |
+| `notes` | 3 | hoops of sound leaking along `dir` | takes `color`; good for "this is live" or "this leaks" |
+
+`gas` means steam and `leak` means drip. `steam(pos, dir, o)` is `emitter('steam', …)`.
+
+```js
+const leak = G.fx.steam({ x: 2, y: 2.2, z: -4 }, { x: 0, y: -0.4, z: 1 }, { size: 0.8 });
+// later
+leak.stop();
+```
+
+#### Beams: `beam(id, from, to, { kind, color, w, build, hold })`
+
+Call it again with the same `id` to move the beam. `beam(id, null)` lets it go. With `hold`, it goes by itself that many seconds after the last call. `w` is half its width in metres.
+
+- `chorus`: three braided lines; `build` 0..1 thickens them.
+- `grand`: a stave of solid notes; `build` 0..1 opens it.
+- `sight` (or `stopper`): a wandering line that steadies as `settle` goes 0..1.
+- `verger` (or `officer`): a thin red line.
+- `hush`: a soft teal line.
+- `plain`: brass, or your `color`. Use it for signals, laser lines and pointers.
+
+With no `kind`, the start of the `id` decides (`'grand12'` is a grand one).
+
+#### Small helpers
+
+- `ring(pos, { r 1, color, life, normal up, w, ease 2.4, waves })`: one ring. Flat on the floor unless given a `normal`. Above 2 m with no `normal` it also gets a ball of pressure. Above 5 m with no `color`, `normal` or `waves` it is the player's Ring.
+- `sparks(pos, dir, n 10, color)`: struck sparks.
+- `smoke(pos, { n 3, size 0.2, life 1.2, color, rise 0.6, soft, dir, alpha })`: a few puffs, once. `soft` makes thin wisps, a negative `rise` sinks, and a longer `dir` pushes harder.
+- `debris(pos, { n 6, mat, size, speed 4, dir, spread 0.9, color })`: solid bits that bounce and lie still. `size` is metres across. `mat` is one of `metal brass enamel stone tile wood glass rubber foam felt stuffing cork button machine lacquer wax key paper chad`.
+- `decal(kind, pos, normal, size, { glow, life 24 })`: a mark that fades out over `life` seconds. `size` is metres across. Use it only on things that do not move.
+  - Kinds: `dent` (metal), `chip` (stone), `split` (wood), `crack` (glass, big damage), `craze` (tile), `scuff` (cloth), `felt` (the Quiet), `burn` (heat), `figure` (a small brass rosette).
+  - Other names: `scorch` → burn, `hole bullet` → dent, `stone` → chip, `wood` → split, `glass tile` → crack, `cloth` → scuff, `wool` → felt, `ring chladni` → figure.
+
+#### Shaking the building
+
+- `quake(strength 0.5)`: 0 to 1. Dust pours off the ceiling around the player for one or two seconds. It does not shake the camera or make a sound.
+- `wave(pos, { r 8, life 0.9, color, ease, w, tail, waves, push, shade, power })`: a ripple of light through the walls and floor themselves. `shade` makes it darken what it passes. Four can run at once, so keep it for big moments.
+- `chladni(pos, r 2, life 3, color)`: brass dust gathers on the floor below `pos` into the figure of a note. One at a time.
+
+```js
+// something huge lands next door
+G.fx.quake(0.8);
+G.fx.wave({ x: 0, y: 0.5, z: -12 }, { r: 14, life: 1 });
+```
+
+#### The picture itself
+
+- `pulse(x, y, strength, { life, reach })`: a ripple across the screen. `x` and `y` are 0..1 with y up. A strength of 1 is a big one.
+- `flashScreen(amount 0.3)`: whitens the picture, never more than three times a second.
+- `tint(color, amount 0.5, sec 1)`: washes the picture with a colour. White is no change. `tint(null)` lets go early.
+
+#### Shots, if you stage one yourself
+
+- `muzzle(pos, dir, kind)`: the first instant at the barrel, with its light. Kinds: `tone scatter reed bell chorus turret ring clapper hush muffler stopper verger officer mortar metronome grand tick mine`. `key` gives nothing.
+- `tracer(from, to, kind, look)`: the line an instant shot leaves. Kinds: `tone scatter reed chorus turret bell clapper hush tick mine stopper verger officer metronome mortar grand`. `key` and `ring` give nothing. `look` is `{ id }` to borrow another kind's look, `{ build }` for chorus, or `{ color: [r, g, b], width }` for tone.
+- `impact(hit, kind)`: `hit` needs `x y z nx ny nz surf`. Surfaces: `metal enamel stone wood cloth glass rubber felt tile foam`. The usual material names work too (`brass steel iron copper terrazzo plaster marble walnut oak carpet velvet leather paper wool ceramic` and so on); anything unknown is metal. If `hit.actor` is set, empties lose stuffing, Vergers throw sparks and buttons, and machines chip.
+- **Shots in flight** (`G.combat.fire`) are drawn from `kind`: `bell clapper hush tick stopper mine verger officer mortar flash metronome grand turret tone`. `look` may be a kind's name or `{ id, scale }`. A grand bar also takes `{ width, length, color: [r, g, b] }`.
+- **A `mortar` shot** marks where it will land by itself, unless the shot has a `target`.
+
+```js
+G.fx.impact({ x: 1, y: 1.2, z: -5, nx: 0, ny: 0, nz: 1, surf: 'wood' }, 'verger');
+```
+
+#### Dust in the air
+
+`dust` in the level definition sets how much hangs in the light: 0 none, 1 usual.
+
+## Sound and voices
+
+**One-off sounds**
+- `G.audio.play(name, { vol, rate, pan })` plays a sound with no place: your hands, the interface.
+- `G.audio.at(name, pos, { vol, rate, range, ref, follow, lid, walls })` plays it in the world.
+  - `pos` is a vector, a mark or a person. `range` is where it ends and `ref` is how near it is at full loudness, both in metres.
+  - `follow` is an actor to stick to. `lid` is a low-pass in Hz. `walls: 0` ignores walls.
+- Both return `{ dur, on, set({ vol, pos, rate }), stop(sec) }`.
+- In a script: `S.sound('bell_plate', 'crib')`, where the second argument is a mark or a position. With no second argument, or a mark that does not exist, it plays nowhere in particular.
+- `G.audio.step('terrazzo', { vol, pan, at })` plays one footfall of the player's. Any floor or wall name used by materials works.
+- `G.audio.need(['string_snap'])` makes sounds ready soon. This is rarely needed: any name written in a level's own functions is found and prepared when the level loads. Names used only inside imported helper functions are not found that way, so use `need()` for big moments there.
+
+**Loops**
+- `const l = G.audio.loop('w1:pump', 'steam', pos, { vol, rate, range, ref, pan, follow })`. A null `pos` means nowhere in particular.
+- `l.set({ pos, vol, rate, range, pan })` changes it and `l.stop(0.4)` ends it. The same id is always the same loop.
+- A loop started while the level is being built is scenery and survives a restart. One started during play goes quiet on a restart until somebody asks for it again.
+- `G.audio.stopLoops(sec)` stops them all. Leaving a level does this for you.
+
+**Mix scenes**
+- `G.audio.mix('play' | 'pause' | 'muffled' | 'suit' | 'silence')`.
+- `muffled` is dazed. `silence` is inside a Damper's field. `suit` comes on by itself in cells with reverb `hull`. The pay slip has its own scene.
+- Resuming from a pause returns to the scene that was set before it.
+
+**Reverbs**
+- `room hall corridor hangar vast booth echo hull cabin`, from `cell.reverb`, cross-faded as you walk. `echo` is bone dry.
+
+**Ambience**
+- Set it per room with `p.room('concourse', { …, ambience: 'concourse' })` or `L.cell(id, { box, ambience })`, or per level with `def.ambience`.
+- Order: `G.audio.ambience(what, sec)`, then the cell, then the level, then the default for the cell's reverb. The level setting is not applied to echo, hull and cabin cells. `G.audio.ambience(null)` hands control back.
+- Places: `room hall corridor hangar vast booth cabin hull echo concourse mess offices works strings tram bellows choir bridge brig title silence`.
+- `brig` is only your own pulse. The hum is really gone there, so use it at that threshold.
+- Or mix your own: `{ hum: 1, vent: 0.5, far: [['door', 0.4], ['cup', 0.6, 1.1]], each: 20 }`. Entries in `far` are `[sound, level, rate]`, and one plays roughly every `each` seconds.
+- Layers: `hum vent works murmur bellows wind rails pipes strings choir bridge gap contact blood breath cabin`. A level of 1 is normal.
+- `vent` and `bridge` fade when a cell loses power. `murmur` and `works` drop on red alert.
+- The Bellows breathe on a nine-second clock, 4 s in and 5 s out. Set `L.breath` (seconds) to drive it yourself.
+
+**Voices**
+- `S.say(who, text, { radio: true })` does all of this for you.
+- Directly: `G.audio.voice(who, text, { at, radio, bark, vol })` returns `{ dur, stop() }`. `dur` is right even with no sound.
+- Punctuation does the acting: questions rise, statements fall, exclamations start high and drop. One voice per person:
+  - Forty clarinet, Dunnock bassoon, Fipple tin whistle, Mother Pell concertina, Achterberg cornet, Stroud cello, Ambry organ, Obuya oboe, Caesura struck glass (very quiet).
+  - Vergers trombone, the Quiet breath and cork, `tannoy` chime organ. A name not in the cast gets an instrument of its own and keeps it.
+- Fipple follows bracket directions such as `[two rising notes]`, `[a long slide down]`, `[trill]`, `[sigh]`.
+
+**Sounds by theme**
+- Guns: `shot_carbine shot_shutter shot_bell shot_reed dry pump shell_in reload_carbine_out reload_carbine_in reload_shutter_out reload_shutter_in reload_bell_out reload_bell_in reload_reed_out reload_reed_in reload_chorus_out reload_chorus_in swap ads scope charge vent melee_swing melee_hit clapper_throw clapper_ring blast ring ring_ready ring_dull`
+- Enemy shots and warnings: `shot_hush shot_stopper stopper_aim stopper_lock shot_verger shot_officer shot_mortar mortar_fall shot_metronome shot_muffler shot_grand ready_hush ready_verger ready_officer ready_mortar ready_metronome ready_tick ready_grand reload_hush reload_verger reload_officer reload_mortar quiet_chime notice verger_whistle verger_present whiz timpanist_roll`
+- Enemy moves: `shove_wind shove_hit baton_out baton_hit charge_pull charge_land charge_beep flash_bang stamp_wind stomp muffler_wind metronome_tick metronome_ping metronome_wind metronome_step tick_scuttle tick_leap tick_coil tick_land tick_clamp tick_drain tick_free damper_step damper_draw damper_pulse land_soft swing step_boot step_shoe step_felt step_heavy`
+- Going down: `knockout shield_hit shield_break suit_down verger_down machine_down tick_break damper_break damper_drop metronome_break button_ting`
+- Bosses: `grand_step grand_lift grand_breath grand_note grand_chord grand_rise grand_tink grand_burst grand_beam_high grand_beam_low grand_shut grand_fall rest_step rest_slam rest_raise rest_sweep rest_tear rest_throw rest_draw rest_hush rest_kneel rest_fall seal_break`
+- Boarding: `breach_knock breach_fall breach_slam breach_push breach_bloom breach_drag breach_shutter breach_open`
+- Surfaces: `impact_` + `metal stone tile wood cloth felt glass rubber foam carpet grate hull leather`; `step_` + `metal grate stone tile wood carpet foam rubber hull snow`; `jump land crouch glass_break metal_crash`
+- Station: `door door_heavy shutter_big shutter_small lift_start lift_stop tram_stop tram_bell punch_clock bell_plate bell horn lamp_on valve lever switch crank crane_drop airlock hatch locker ladder power_down power_up steam_burst drip spark_zap frog_croak pat`
+- Ships and guns: `engine_start engine_stop boost cutter_fire near_miss turret_fire turret_overheat lock_on lock_warn hull_hit coupler_break hammer_slam latch clamp_release`
+- Big moments: `string_pluck string_fray string_snap explosion_far pulse_warn pulse_tick pulse_wave strike_note choir_tone tines_still oxygen_low air_fill mine_tick mine_off`
+- Desk and mess: `kettle cup pour paper page stamp coin coins footlocker typewriter typewriter_return telephone telephone_up tannoy_chime radio_on radio_off oil key_turn pen stop stop_push flap snore wake scissors organ_note glass_note applause`
+- Interface: `tick click pick use goal goal_done toast hint timer denied hurt heartbeat heal pickup upgrade buy slip_print slip_total promote tone_card card_chime secret save noticed spotted map medal tuned`
+- Loops: `shot_chorus damper_hum alarm breach_cut breach_drill lift_run tram_run crank_run crane_run steam wind_curtain engine_cutter turret_turn hoist string_hum strike_charge breath_suit low_health`
+- Not to be confused: `stamp` is the rubber stamp on a desk and `stomp` is the Timpanist's boot. `bell_plate` is the big plate you Ring and `bell` is a small bracket bell.
+
+**Adding a sound**
+- Copy the nearest recipe in `src/audio/sfx/levels.js` and change it. The how-to is at the top of `src/audio/sfx.js`: every field, a loudness guide, tuning.
+- Look at it with `node tools/listen.mjs bell --out /tmp/x`. Faults are marked `<<<`.
+- `node tools/listen.mjs --names` lists every sound the source asks for that does not exist. Run it after each level. It cannot read names built at run time.
+
+**Tuning rules (music too)**
+- The station is on A = 55 Hz and uses A B D E F#.
+- Keep C and C# for the answer: tone cards, Caesura, the strike.
+- The Quiet are a semitone flat, on G# with D#. Vergers are in tune.
+
+**For the music owner**
+- `G.audio.musicBus` and `G.audio.ctx` are null until the first click or key. The event `sound-on` then carries the context.
+- All volume settings are unity at their defaults. Music drops about 7 dB under voices and up to about 9 dB under big blasts.
+
 ## Still being finished
 
 Their builders are at work right now. Until their section appears here, read the header comment of the file.
 
 - Bodies, poses and faces: `src/actors/body.js, src/actors/looks.js, src/ui/portraits.js`
-- Crew, friends, Fipple and machine bodies: `src/actors/npc.js, src/actors/machines.js`
 - Enemies: `src/actors/enemies.js`
 - Head-up display, menus, touch: `src/ui/hud.js, src/ui/menus.js, src/ui/touch.js`
-- Effects: `src/gfx/fx.js`
-- Sound and voices: `src/audio/audio.js`
 - Music: `src/audio/music.js`
 - The view outside, ships, cockpit: `src/gfx/backdrop.js, src/gfx/ships.js`
 - Mode: tuning: `src/modes/tuning.js`

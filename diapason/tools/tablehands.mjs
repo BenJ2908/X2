@@ -1,6 +1,7 @@
 // Can the plot table be worked with every kind of hand, and does it leave nothing behind when it is thrown away half way?
 // Uses the browser's own events on tools/tableroom.js in its small room.
-//   node tools/tablehands.mjs [mouse|touch|keys|pad|leave ...] [--shots dir]
+//   node tools/tablehands.mjs [mouse|touch|keys|pad|leave|offer ...] [--shots dir]
+// offer: lose three times, let somebody else have the table, take it back, pause, and see what a frame costs.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from './serve.mjs';
@@ -11,7 +12,7 @@ const args = process.argv.slice(2);
 const si = args.indexOf('--shots');
 const out = si < 0 ? null : args.splice(si, 2)[1];
 if (out) mkdirSync(out, { recursive: true });
-const kinds = args.length ? args : ['mouse', 'touch', 'keys', 'pad', 'leave'];
+const kinds = args.length ? args : ['mouse', 'touch', 'keys', 'pad', 'leave', 'offer'];
 const s = await serve();
 const b = await chromium.launch();
 let bad = 0;
@@ -154,6 +155,68 @@ for (const kind of kinds) {
     if (kind === 'keys') await key('KeyE');
     else await tapPad(0);
     ok('give it a ship', there && (await tell()).orders === '3');
+  } else if (kind === 'offer') {
+    const lose = () => p.evaluate('M().b._yoke(99)');
+    const tries = [];
+    for (let i = 0; i < 2; i++) {
+      await lose();
+      const t = await p.evaluate(`(async () => { let t = 0; await step(0.1); while (M().state !== 'play' && t < 6) { await step(0.1); t += 0.1; } return t; })()`);
+      tries.push(t.toFixed(1));
+      await step(1);
+    }
+    note['seconds until you try again'] = tries.join();
+    ok('kinder', await p.evaluate('M().b.yoke.lamps >= 5 && M().b.ease === 2'));
+    await lose();
+    await step(2.5);
+    ok('an offer', await p.evaluate("M().state === 'ask' && diapason.talk.choice?.options.length === 2"));
+    if (out) await p.evaluate('diapason.draw()').then(() => p.screenshot({ path: `${out}/offer.png` }));
+    await p.evaluate('diapason.talk.pick(1)');
+    await step(0.5);
+    ok('handed over', await p.evaluate("!!M().pilot && M().state === 'play'"));
+    const was = (await tell()).wind;
+    await step(12);
+    ok('they are working', (await tell()).wind !== was || (await tell()).orders !== '');
+    if (out) await p.evaluate('diapason.draw()').then(() => p.screenshot({ path: `${out}/helped.png` }));
+    // what a frame costs while there is plenty going on
+    const cost = await p.evaluate(async () => {
+      const m = diapason.mode;
+      const info = diapason.engine.renderer.info;
+      const all = [];
+      for (let i = 0; i < 400; i++) {
+        const t = performance.now();
+        m.update(1 / 60);
+        m.draw();
+        all.push(performance.now() - t);
+        if (i % 40 === 0) await new Promise((r) => setTimeout(r));
+      }
+      all.sort((a, b) => a - b);
+      diapason.draw();
+      const [calls, tris] = [info.render.calls, info.render.triangles];
+      const T = M().T;
+      T.root.visible = false;
+      diapason.draw();
+      const less = [info.render.calls, info.render.triangles];
+      T.root.visible = true;
+      return `script ms: best ${all[0].toFixed(2)}, median ${all[200].toFixed(2)}, 90th ${all[360].toFixed(2)}; the table adds ${calls - less[0]} calls, ${tris - less[1]} triangles`;
+    });
+    note.cost = cost;
+    // the player takes it back by touching anything
+    const k = await at('knob', 0);
+    await p.mouse.move(...k);
+    await step(0.05);
+    await p.mouse.down();
+    await step(0.05);
+    await p.mouse.up();
+    await step(0.05);
+    ok('taken back', await p.evaluate('!M().pilot'));
+    // nothing moves while the game is paused
+    const t0 = await p.evaluate('M().b.time');
+    await p.evaluate('diapason.pause()');
+    await step(2);
+    const still = (await p.evaluate('M().b.time')) === t0;
+    await p.evaluate('diapason.resume()');
+    await step(0.5);
+    ok('waits while paused', still && (await p.evaluate('M().b.time')) > t0);
   } else {
     // thrown away in the middle, three times, at awkward moments
     const count = () =>

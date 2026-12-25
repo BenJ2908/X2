@@ -28,6 +28,7 @@
 //     guard { n, want }  bomber { n } muffled { weight, limit }  kept { n }  lost { n }            the loyal road
 //     again { n, how }                flew past a coupler and is being brought round for the n-th time
 //     door { pos }                    the safety curtain is down across the Gap, and the way out is on the left (dissent)
+//     company { kind }                somebody has come after you: verger or moth (once for each lot of them)
 //     tram { pos }  card {}           the old number nine is near; the tone card is aboard
 //     chase {}  overshoot { n }  twice {}  choice { who }  saved {}  left {}                       Captain Stroud
 //     quarry {}  lined { who }  shot {}  spared {}                                                 Obuya
@@ -441,12 +442,12 @@ class Flight {
     this.G.input.rumble?.(1, 0.7, 260);
   }
   /** Through something thin that did not want to let us through. */
-  clip(p) {
-    this._hurt(0.1, 'shutter');
+  clip(p, cost = 0.1) {
+    this._hurt(cost, 'clip');
     this.eye.shake(1.1);
     this.freeze(0.05);
     this.snd.one('metal_crash', { vol: 1.2 });
-    this.fx.burst(p, null, 26, { speed: 60, with: this.boat.vel, life: 0.8, size: 0.4 });
+    this.fx.burst(p, null, 26, { speed: 60, with: V.copy(this.boat.vel).multiplyScalar(0.45), life: 0.6, size: 0.22 });
   }
   /** Out of paint, or flat. Back at the last checkpoint in a little over a second. */
   fail(why) {
@@ -539,7 +540,7 @@ class Flight {
     this.score(10);
     this.boat.paint = Math.min(1, this.boat.paint + 0.06 / this.toll);
     this.snd.one('coin', { vol: 0.9, rate: Math.min(1.8, 0.9 + this.streak * 0.06), gap: 0 });
-    this.fx.burst(W.set(h.it.x, h.it.y, h.it.z), null, 14, { speed: 40, with: this.boat.vel, life: 0.6, size: 0.4, c: [6, 4, 1.8] });
+    this.fx.burst(W.set(h.it.x, h.it.y, h.it.z - 20), null, 14, { speed: 60, with: V.copy(this.boat.vel).multiplyScalar(0.7), life: 0.55, size: 0.24, c: [5, 3.2, 1.4] });
     if (this.streak === 5 || this.streak === 12) this._say('good', 10);
   }
   hoopMissed() {
@@ -577,7 +578,7 @@ class Flight {
         i.on = false;
         this.score(-2);
         this.snd.one('bell_plate', { vol: 0.8, rate: 1.4 });
-        this.fx.burst(W.set(i.x, i.y, i.z), null, 8, { speed: 30, with: boat.vel, life: 0.6, size: 0.3 });
+        this.fx.burst(W.set(i.x, i.y, i.z), null, 8, { speed: 30, with: V.copy(boat.vel).multiplyScalar(0.4), life: 0.6, size: 0.24 });
       }
     this.said.idle += dt;
     if (this.said.idle > 26 && boat.speed < 100) this._say('idle', 26);

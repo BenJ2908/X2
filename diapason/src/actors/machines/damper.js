@@ -206,7 +206,8 @@ export class Damper extends Machine {
     const al = this.in('alert');
     this.spin -= dt * (0.32 + (p >= 0 ? 1.6 * p : 0));
     j.para.rotation.y = this.spin;
-    this.fold.target = Math.sin(this.t * 1.15 + 0.8) * 0.045 + (p >= 0 && p < 0.477 ? 0.62 * smooth(p / 0.477) : 0) + (al >= 0 ? -0.35 * (1 - al) : 0);
+    this.fold.target =
+      Math.sin(this.t * 1.15 + 0.8) * 0.045 + (p >= 0 && p < 0.477 ? 0.62 * smooth(p / 0.477) : 0) + (al >= 0 ? -0.35 * (1 - al) : 0);
     if (this.in('stagger') >= 0) this.fold.target = 0.4;
     this.fold.step(dt);
     const tx = j.hub.rotation.x;
@@ -290,7 +291,13 @@ export class Damper extends Machine {
       this.G.audio?.at?.('damper_drop', this.root.position, { range: 30 });
       const p = this.root.position;
       for (let i = 0; i < 6; i++)
-        this.G.fx?.smoke?.(_o.set(p.x + Math.sin(i * 1.047) * 0.7, p.y + 0.1, p.z + Math.cos(i * 1.047) * 0.7), { size: 0.35, life: 0.9, color: 0x8f8a96, rise: 0.15, n: 1 });
+        this.G.fx?.smoke?.(_o.set(p.x + Math.sin(i * 1.047) * 0.7, p.y + 0.1, p.z + Math.cos(i * 1.047) * 0.7), {
+          size: 0.35,
+          life: 0.9,
+          color: 0x8f8a96,
+          rise: 0.15,
+          n: 1,
+        });
     }
   }
 

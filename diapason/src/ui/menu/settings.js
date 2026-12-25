@@ -22,9 +22,19 @@ export function settingsScreen(M) {
     });
     pane.replaceChildren(part.keys ? keysPane(M) : rowsPane(M, part));
     pane.scrollTop = 0;
-    motion(G, pane, [{ transform: 'translateX(.6em)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    motion(
+      G,
+      pane,
+      [
+        { transform: 'translateX(.6em)', opacity: 0.3 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 140, easing: 'ease-out' },
+    );
   };
-  SETTINGS_FORM.forEach((s, i) => tabs.append(el('button', { type: 'button', role: 'tab', class: 'se-tab', text: s.name, on: { click: () => show(i) } })));
+  SETTINGS_FORM.forEach((s, i) =>
+    tabs.append(el('button', { type: 'button', role: 'tab', class: 'se-tab', text: s.name, on: { click: () => show(i) } })),
+  );
   const page = form({
     form: '12',
     sub: 'Request for alteration',
@@ -137,7 +147,11 @@ function sample(M) {
 function keysPane(M) {
   const { G } = M;
   const pane = el('div', { class: 'ky' });
-  const say = el('p', { class: 'ky-say', role: 'status', text: 'Choose a line, then press the key you would rather use. Esc is always the way out.' });
+  const say = el('p', {
+    class: 'ky-say',
+    role: 'status',
+    text: 'Choose a line, then press the key you would rather use. Esc is always the way out.',
+  });
   const rows = new Map();
   const draw = (a) => {
     const codes = codesFor(G.input.keys, a);

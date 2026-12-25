@@ -123,7 +123,12 @@ export class RigBuilder extends ModelBuilder {
   }
   tube(mat, o) {
     if (this.lod >= 1) return super.tube(mat, o);
-    return super.tube(mat, { ...o, path: thin(o.path, this.lod), radial: Math.max(3, Math.round((o.radial || 8) * this.lod)), seg: o.seg && o.seg / this.lod });
+    return super.tube(mat, {
+      ...o,
+      path: thin(o.path, this.lod),
+      radial: Math.max(3, Math.round((o.radial || 8) * this.lod)),
+      seg: o.seg && o.seg / this.lod,
+    });
   }
   sweep(mat, o) {
     return super.sweep(mat, this.lod >= 1 ? o : { ...o, path: o.loop ? o.path : thin(o.path, this.lod) });

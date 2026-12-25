@@ -64,8 +64,10 @@ export const platformX = (r) => {
   return s ? (s.side === 'w' ? [r.x[0] + s.w, r.x[1]] : [r.x[0], r.x[1] - s.w]) : [...r.x];
 };
 
-/** Room options read by this style: slot ({ side: 'w' | 'e', w: 4, deep: 8 }: where the tram hangs; the floor stops at a lettered edge), title (station name on the walls),
- *  bay (3.6 between ribs), spring (height where the vault starts, 0.62 h; rooms under 4.6 m get a flat ceiling), field (floor tint), dado, tint (wall above), lamp (power, 6; 3.4 under a flat ceiling), step (metres between lamps, one per bay) */
+/** Room options read by this style: slot ({ side: 'w' | 'e', w: 4, deep: 8 }: where the tram hangs; the floor stops at a lettered edge), title
+ * (station name on the walls),
+ *  bay (3.6 between ribs), spring (height where the vault starts, 0.62 h; rooms under 4.6 m get a flat ceiling), field (floor tint), dado, tint
+ *  (wall above), lamp (power, 6; 3.4 under a flat ceiling), step (metres between lamps, one per bay) */
 STYLES.yoke = {
   surf: 'stone',
   floor(b, r) {
@@ -101,13 +103,31 @@ STYLES.yoke = {
     strip(0.5, 0.62, 'mosaic', k);
     b.box('brass', { at: [at(0.02), y - 0.05, (z[0] + z[1]) / 2], size: [0.07, 0.056, r.d], bevel: 0.012, seg: 2 });
     const n = Math.max(1, Math.round(r.d / 7));
-    for (let i = 0; i < n; i++) floorSign(b, i % 2 ? 'IT IS FOUR KILOMETRES' : 'MIND THE GAP', { at: [at(0.86), y, z[0] + (r.d * (i + 0.5)) / n], ry: d > 0 ? -Math.PI / 2 : Math.PI / 2, h: 0.3, w: i % 2 ? 3.4 : 2.1, style: 'paint', fg: '#2a4a40' }); // prettier-ignore
+    for (let i = 0; i < n; i++)
+      floorSign(b, i % 2 ? 'IT IS FOUR KILOMETRES' : 'MIND THE GAP', {
+        at: [at(0.86), y, z[0] + (r.d * (i + 0.5)) / n],
+        ry: d > 0 ? -Math.PI / 2 : Math.PI / 2,
+        h: 0.3,
+        w: i % 2 ? 3.4 : 2.1,
+        style: 'paint',
+        fg: '#2a4a40',
+      });
     // the slot: brick going down into the dark, an iron lip, and lamps for whoever has to fetch your hat
     const far = d > 0 ? r.x[0] : r.x[1];
     const drop = (p, q, yTop) => {
       let v = yTop;
       for (const t of [2.4, s.deep].filter((q2) => q2 > -yTop)) {
-        b.quad('brick', { tint: 0x5c645c, gloss: 1.1, seg: 1.6, p: [[p[0], y - t, p[1]], [q[0], y - t, q[1]], [q[0], y + v, q[1]], [p[0], y + v, p[1]]] }); // prettier-ignore
+        b.quad('brick', {
+          tint: 0x5c645c,
+          gloss: 1.1,
+          seg: 1.6,
+          p: [
+            [p[0], y - t, p[1]],
+            [q[0], y - t, q[1]],
+            [q[0], y + v, q[1]],
+            [p[0], y + v, p[1]],
+          ],
+        });
         v = -t;
       }
     };
@@ -116,7 +136,10 @@ STYLES.yoke = {
     const hi = Math.max(E, far);
     drop(d > 0 ? [E, z[1]] : [E, z[0]], d > 0 ? [E, z[0]] : [E, z[1]], -0.05);
     drop(d > 0 ? [far, z[0]] : [far, z[1]], d > 0 ? [far, z[1]] : [far, z[0]], 0);
-    ends[0]([hi, z[0]].map((v, i) => (i ? v : lo)), [hi, z[0]]);
+    ends[0](
+      [hi, z[0]].map((v, i) => (i ? v : lo)),
+      [hi, z[0]],
+    );
     ends[1]([hi, z[1]], [lo, z[1]]);
     b.quad('iron', { tint: 'ink', seg: 3, p: trios([lo, y - s.deep, z[1], hi, y - s.deep, z[1], hi, y - s.deep, z[0], lo, y - s.deep, z[0]]) });
     ibeam(b, [at(-0.02), y - 0.3, z[0]], [at(-0.02), y - 0.3, z[1]], { d: 0.44, w: 0.2, tint: IRON, seg: 2.2 });
@@ -150,14 +173,14 @@ STYLES.yoke = {
     }
     rail(b, 'enamel', w, 0, pairs([0.09, 0, 0.06, 0.03, 0.03, 0.08, 0.014, 0.16, 0, 0.17]), { tint: 'ink', crease: 1 });
     rail(b, 'enamel', w, D - 0.03, pairs([0, 0, 0.03, 0.01, 0.05, 0.05, 0.035, 0.1, 0, 0.12]), { tint: lo, crease: 1, gloss: 0.6 });
-    if (vaulted && long) rail(b, 'enamel', w, sp - 0.16, pairs([0, 0, 0.07, 0.02, 0.1, 0.09, 0.2, 0.15, 0.2, 0.2, 0, 0.2]), { tint: 'cream', crease: 0.5 });
+    if (vaulted && long)
+      rail(b, 'enamel', w, sp - 0.16, pairs([0, 0, 0.07, 0.02, 0.1, 0.09, 0.2, 0.15, 0.2, 0.2, 0, 0.2]), { tint: 'cream', crease: 0.5 });
     else rail(b, 'enamel', w, F + 0.1, pairs([0, 0, 0.03, 0.01, 0.045, 0.04, 0, 0.06]), { tint: 'cream', crease: 0.8 });
     if (!vaulted) rail(b, 'enamel', w, H - 0.14, pairs([0, 0, 0.04, 0, 0.08, 0.05, 0.14, 0.1, 0.14, 0.14]), { tint: 'cream', crease: 0.8 });
     for (const s of w.full) {
       const L = s.x1 - s.x0;
       const n = Math.max(1, Math.round(L / 7));
-      if (room.title && long && L > 4)
-        for (let i = 0; i < n; i++) nameBoard(b, { at: [s.x0 + (L * (i + 0.5)) / n, 1.86, 0], text: room.title });
+      if (room.title && long && L > 4) for (let i = 0; i < n; i++) nameBoard(b, { at: [s.x0 + (L * (i + 0.5)) / n, 1.86, 0], text: room.title });
       if (L > 1.4) wear(b, 'hands', { at: [s.x0 + rng.range(0.5, L - 0.5), 0.86, 0.002], w: 1, h: 0.4 });
       if (L > 2) wear(b, 'runs', { at: [s.x0 + rng.range(0.6, L - 0.6), F - 1.1, 0.002], w: 0.5, h: 1.05, v: 1, fg: '#8a8468' });
     }
@@ -174,14 +197,21 @@ STYLES.yoke = {
     b.at({ x: alongZ ? (x[0] + x[1]) / 2 : x[0], y: r.y, z: alongZ ? z[0] : (z[0] + z[1]) / 2, ry: alongZ ? -Math.PI / 2 : 0 }, () => {
       if (H < 4.6) {
         b.quad('panel', { tint: 'cream', seg: 1.3, p: trios([0, H, -W / 2, L, H, -W / 2, L, H, W / 2, 0, H, W / 2]) });
-        for (let i = 0; i <= n; i++) ibeam(b, [Math.min(L - 0.1, Math.max(0.1, (L * i) / n)), H - 0.11, -W / 2], [Math.min(L - 0.1, Math.max(0.1, (L * i) / n)), H - 0.11, W / 2], { d: 0.22, w: 0.13, tint: IRON });
+        for (let i = 0; i <= n; i++)
+          ibeam(
+            b,
+            [Math.min(L - 0.1, Math.max(0.1, (L * i) / n)), H - 0.11, -W / 2],
+            [Math.min(L - 0.1, Math.max(0.1, (L * i) / n)), H - 0.11, W / 2],
+            { d: 0.22, w: 0.13, tint: IRON },
+          );
         return;
       }
       const c = barrel(W, H, r.spring || H * 0.62);
       tileVault(b, L, c, 0.02, 0, { tint: 0xf4ecd6, seg: 1.5 });
       for (let i = 0; i <= n; i++) barrelRib(b, { x: Math.min(L - 0.12, Math.max(0.12, (L * i) / n)), w: W, h: H, spring: c.sp });
       // a picture rail for the wiring
-      for (const s of [-1, 1]) b.tube('brass', { path: trios([0, c.sp + 0.34, s * (W / 2 - 0.09), L, c.sp + 0.34, s * (W / 2 - 0.09)]), r: 0.018, radial: 6, seg: 2.4 });
+      for (const s of [-1, 1])
+        b.tube('brass', { path: trios([0, c.sp + 0.34, s * (W / 2 - 0.09), L, c.sp + 0.34, s * (W / 2 - 0.09)]), r: 0.018, radial: 6, seg: 2.4 });
     });
   },
   lamps(b, r) {
@@ -200,7 +230,14 @@ STYLES.yoke = {
         const pz = alongZ ? r.z[0] + u : (r.z[0] + r.z[1]) / 2 + v;
         const roof = high ? barrel(W, r.h, r.spring || r.h * 0.62).over(off + v) : r.h;
         const y = high ? Math.min(3.5, roof - 0.6) : r.h - 0.62;
-        globe(b, { at: [px, r.y + y, pz], r: high ? 0.22 : 0.17, stem: roof - y - (high ? 0.32 : 0.22), color: OPAL, power: r.lamp ?? (high ? 6 : 3.4), range: high ? 13 : 9 });
+        globe(b, {
+          at: [px, r.y + y, pz],
+          r: high ? 0.22 : 0.17,
+          stem: roof - y - (high ? 0.32 : 0.22),
+          color: OPAL,
+          power: r.lamp ?? (high ? 6 : 3.4),
+          range: high ? 13 : 9,
+        });
       }
   },
 };
@@ -215,7 +252,8 @@ export function barrel(w, h, spring) {
     over: (v) => spring + rise * Math.sqrt(Math.max(0, 1 - (v / half) ** 2)),
   };
 }
-/** Slim cast rib under a barrel, with a foliage of bolts at its foot. In a frame with x along the room and y up from the floor. o: x, w, h, spring, d (0.16), tint */
+/** Slim cast rib under a barrel, with a foliage of bolts at its foot. In a frame with x along the room and y up from the floor. o: x, w, h, spring,
+ * d (0.16), tint */
 export function barrelRib(b, o) {
   const c = barrel(o.w - 0.02, o.h, o.spring);
   const n = b.detail ? 14 : 9;
@@ -233,7 +271,14 @@ export function barrelRib(b, o) {
     for (let i = 0; i + 1 < line.length; i++) {
       const [p, q] = [line[i], line[i + 1]];
       const u = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - c.sp + 0.001];
-      section(b, 'enamel', [p[0] * (1 - d * 0.5 / c.half), p[1] - d * 0.5, 0], [q[0] * (1 - d * 0.5 / c.half), q[1] - d * 0.5, 0], rect(0.12, d), { tint: o.tint || IRON, up: [u[0] / Math.hypot(...u), u[1] / Math.hypot(...u), 0], skip: [2], seg: 9 }); // prettier-ignore
+      section(
+        b,
+        'enamel',
+        [p[0] * (1 - (d * 0.5) / c.half), p[1] - d * 0.5, 0],
+        [q[0] * (1 - (d * 0.5) / c.half), q[1] - d * 0.5, 0],
+        rect(0.12, d),
+        { tint: o.tint || IRON, up: [u[0] / Math.hypot(...u), u[1] / Math.hypot(...u), 0], skip: [2], seg: 9 },
+      );
     }
     for (const s of [-1, 1]) {
       b.box('enamel', { at: [s * (c.half - 0.1), c.sp - 0.3, 0], size: [0.2, 0.42, 0.2], tint: o.tint || IRON, bevel: 0.03 });
@@ -262,7 +307,12 @@ export function stationClock(b, o) {
     b.at({ y: -drop - r }, () => {
       for (const s of [1, -1])
         b.at({ ry: s > 0 ? 0 : Math.PI }, () => {
-          b.lathe('brass', { rot: [Math.PI / 2, 0, 0], seg: 24, crease: 0.5, profile: pairs([r * 1.02, 0, r * 1.05, 0.07, r * 1.0, 0.1, r * 0.95, 0.09, r * 0.94, 0.07]) });
+          b.lathe('brass', {
+            rot: [Math.PI / 2, 0, 0],
+            seg: 24,
+            crease: 0.5,
+            profile: pairs([r * 1.02, 0, r * 1.05, 0.07, r * 1.0, 0.1, r * 0.95, 0.09, r * 0.94, 0.07]),
+          });
           b.screen({ at: [0, -r * 0.95, 0.072], size: [r * 1.9, r * 1.9], kind: 9, tint: 0xffe6b8, power: 5 });
         });
       if (o.light !== 0) b.light({ at: [0, -r - 0.2, 0], color: 0xffe6b8, power: o.light ?? 2.5, range: 6, size: r, noShadow: true });
@@ -285,8 +335,12 @@ export function teaKiosk(b, o = {}) {
       hoop(b, 'enamel', F, h - 0.52, pairs([-0.03, 0, 0.02, 0.02, 0.02, 0.42, 0.07, 0.47, 0.07, 0.52, -0.4, 0.52]), { tint: IRON });
     });
     // the shutter, with somebody's fingers' worth of light under it
-    b.quad('corrugated', { tint: 'cream', p: trios([-w / 2 + 0.16, 1.1, d - 0.07, w / 2 - 0.16, 1.1, d - 0.07, w / 2 - 0.16, h - 0.5, d - 0.07, -w / 2 + 0.16, h - 0.5, d - 0.07]) });
-    for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.1), 1.05, d / 2], size: [0.18, h - 1.55, d - 0.12], tint: IRON, bevel: 0.03, skip: 'y- y+' });
+    b.quad('corrugated', {
+      tint: 'cream',
+      p: trios([-w / 2 + 0.16, 1.1, d - 0.07, w / 2 - 0.16, 1.1, d - 0.07, w / 2 - 0.16, h - 0.5, d - 0.07, -w / 2 + 0.16, h - 0.5, d - 0.07]),
+    });
+    for (const s of [-1, 1])
+      b.box('enamel', { at: [s * (w / 2 - 0.1), 1.05, d / 2], size: [0.18, h - 1.55, d - 0.12], tint: IRON, bevel: 0.03, skip: 'y- y+' });
     b.glow('box', { at: [0, 1.062, d - 0.09], size: [w - 0.4, 0.03, 0.03], tint: 0xffc47a, power: 3 });
     b.light({ at: [0, 1.12, d + 0.12], color: 0xffc47a, power: 1.6, range: 3, size: 0.8, noShadow: true });
     sign(b, o.text || 'TEA', { at: [0, h - 0.46, d + 0.0215], h: 0.36, w: Math.min(1.7, w - 0.5), style: 'paint', fg: '#ece2c9' });
@@ -295,7 +349,8 @@ export function teaKiosk(b, o = {}) {
     b.wall({ at: [0, 0.2, d / 2 - 0.2], size: [w - 0.5, h - 0.6, d - 0.7], ghost: true });
   });
 }
-/** Overhead running rail for a hanging tram, on brackets from the vault or ceiling. p, q = its ends. o: up (how far to the ceiling, 0.9), step (3.6) */
+/** Overhead running rail for a hanging tram, on brackets from the vault or ceiling. p, q = its ends. o: up (how far to the ceiling, 0.9), step
+ * (3.6) */
 export function tramRail(b, p, q, o = {}) {
   const L = Math.hypot(q[0] - p[0], q[2] - p[2]);
   const t = [(q[0] - p[0]) / L, 0, (q[2] - p[2]) / L];

@@ -273,7 +273,7 @@ export class FX {
   }
 
   // ---- what the game asks for --------------------------------------------------------------------------------------------
-  /** The line an instant shot leaves. look: { color, width, build (chorus, 0..1), id (use another kind's look) } */
+  /** The line an instant shot leaves. look: { id (use another kind's look), build (chorus, 0..1), color [r,g,b] and width (tone) } */
   tracer(from, to, kind = 'tone', look) {
     if (this.L) tracer(this, from, to, kind, look);
   }

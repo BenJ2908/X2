@@ -38,8 +38,35 @@ export function hang(S, L) {
   W.tram = { doors: new D.TramDoors(L, { at: TRAM_AT, id: 'tram' }), straps: new D.TramStraps(L, { at: TRAM_AT }), can: oilCan(L) };
   W.ride = new Ride(L, W);
   people(S, L, W);
+  W.net = new Net(L);
   W.card = placeCard(S, L, [3.14, 0.8, -1.05], { ry: 0.5, onFound: () => W.onCard?.() });
   return W;
+}
+
+/** The pits are deep, and there is a net a little way down. It hurts, and then you are standing where you were. */
+class Net {
+  constructor(L) {
+    this.G = L.G;
+    this.safe = null;
+    this.t = 0;
+    L.add(this);
+  }
+  update(dt) {
+    const P = this.G.player;
+    if (P.dead || this.G.state !== 'play') return;
+    if (P.grounded && P.pos.y > -1.7 && (this.t -= dt) < 0) {
+      this.t = 0.25;
+      this.last = this.safe;
+      this.safe = P.pos.clone();
+    }
+    if (P.pos.y > -7 || !this.safe) return;
+    const back = this.last || this.safe;
+    P.pos.copy(back);
+    P.vel.set(0, 0, 0);
+    this.t = 0.6;
+    this.G.fx?.flashScreen?.(0.5);
+    P.hurt({ dmg: 25, kind: 'fall' });
+  }
 }
 
 /** Felt, two brass straps and a small teal lamp. It has been eating String Nine since Tuesday. */

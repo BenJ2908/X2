@@ -22,10 +22,31 @@ export function lacedColumn(b, o) {
     if (y0) castFoot(b, w, d, o.footTint);
     const t = 0.035;
     const f = Math.min(0.15, w * 0.3);
-    const c = pairs([w / 2 - f, -d / 2, w / 2, -d / 2, w / 2, d / 2, w / 2 - f, d / 2, w / 2 - f, d / 2 - t, w / 2 - t, d / 2 - t, w / 2 - t, -d / 2 + t, w / 2 - f, -d / 2 + t]); // prettier-ignore
+    const c = pairs([
+      w / 2 - f,
+      -d / 2,
+      w / 2,
+      -d / 2,
+      w / 2,
+      d / 2,
+      w / 2 - f,
+      d / 2,
+      w / 2 - f,
+      d / 2 - t,
+      w / 2 - t,
+      d / 2 - t,
+      w / 2 - t,
+      -d / 2 + t,
+      w / 2 - f,
+      -d / 2 + t,
+    ]);
     // above six metres nobody counts the bars
     const near = Math.min(h, h > 9 ? 6 : h);
-    for (const [from, to, seg] of [[y0, near], [near, h, 3.2]]) // prettier-ignore
+    for (const [from, to, seg] of [
+      [y0, near],
+      [near, h, 3.2],
+    ])
+      // prettier-ignore
       if (to - from > 0.01) {
         section(b, 'enamel', [0, from, 0], [0, to, 0], c, { tint, seg });
         section(b, 'enamel', [0, from, 0], [0, to, 0], c.map((k) => [-k[0], k[1]]).reverse(), { tint, seg });
@@ -65,10 +86,18 @@ export function platedColumn(b, o) {
     const back = o.back !== false;
     const s0 = iShape(d, w, 0.04, w * 0.42);
     const near = h > 9 ? 6 : h;
-    for (const [from, to, seg] of [[y0, near], [near, h, 3.4]]) if (to - from > 0.01) section(b, 'enamel', [0, from, 0], [0, to, 0], s0, { tint, seg, skip: back ? [] : [0, 1, 11] }); // prettier-ignore
+    for (const [from, to, seg] of [
+      [y0, near],
+      [near, h, 3.4],
+    ])
+      if (to - from > 0.01) section(b, 'enamel', [0, from, 0], [0, to, 0], s0, { tint, seg, skip: back ? [] : [0, 1, 11] });
     // angles that tie plate to web: a second, narrower step gives the edge its double line
     for (const s of back ? [1, -1] : [1]) {
-      section(b, 'enamel', [0, y0, s * (d / 2 + 0.012)], [0, h, s * (d / 2 + 0.012)], rect(w * 0.56, 0.026), { tint, seg: h > 9 ? 2.4 : undefined, skip: s > 0 ? [0] : [2] });
+      section(b, 'enamel', [0, y0, s * (d / 2 + 0.012)], [0, h, s * (d / 2 + 0.012)], rect(w * 0.56, 0.026), {
+        tint,
+        seg: h > 9 ? 2.4 : undefined,
+        skip: s > 0 ? [0] : [2],
+      });
       const pts = [];
       const up = [];
       for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) {
@@ -91,7 +120,8 @@ function castFoot(b, w, d, tint = 'ink') {
 }
 
 // ---- girders ------------------------------------------------------------------------------------------------
-/** Lattice girder between two points on its underside. o: h (1.4), w (0.34), tint, pitch (= h), rivet (detail near the eye), seg (length of a chord piece), solid (true) */
+/** Lattice girder between two points on its underside. o: h (1.4), w (0.34), tint, pitch (= h), rivet (detail near the eye), seg (length of a chord
+ * piece), solid (true) */
 export function girder(b, p, q, o = {}) {
   const h = o.h || 1.4;
   const w = o.w || 0.34;
@@ -130,10 +160,24 @@ export function knee(b, o) {
   const r = o.r || 1;
   const t = o.t || 0.05;
   b.at(place(o), () => {
-    b.extrude('enamel', { at: [0, 0, -t / 2], shape: pairs([0, 0, 0, -r, r * 0.12, -r, r * 0.46, -r * 0.46, r, -r * 0.12, r, 0]), d: t, tint: o.tint || 'oxide', bevel: 0.008 }); // prettier-ignore
+    b.extrude('enamel', {
+      at: [0, 0, -t / 2],
+      shape: pairs([0, 0, 0, -r, r * 0.12, -r, r * 0.46, -r * 0.46, r, -r * 0.12, r, 0]),
+      d: t,
+      tint: o.tint || 'oxide',
+      bevel: 0.008,
+    });
     if (o.rivet !== false)
       for (const s of [1, -1])
-        rivets(b, [...spaced([0.08, -0.12, (s * t) / 2], [0.08, -r + 0.1, (s * t) / 2], 0.2), ...spaced([0.28, -0.08, (s * t) / 2], [r - 0.08, -0.08, (s * t) / 2], 0.2)], [0, 0, s], { tint: o.tint || 'oxide' }); // prettier-ignore
+        rivets(
+          b,
+          [
+            ...spaced([0.08, -0.12, (s * t) / 2], [0.08, -r + 0.1, (s * t) / 2], 0.2),
+            ...spaced([0.28, -0.08, (s * t) / 2], [r - 0.08, -0.08, (s * t) / 2], 0.2),
+          ],
+          [0, 0, s],
+          { tint: o.tint || 'oxide' },
+        );
   });
 }
 /** Cast bracket under a gallery. at = where its top meets the wall; reaches out along +z. o: reach (1.6), drop (1.3), tint */
@@ -154,7 +198,8 @@ export function bracket(b, o) {
 
 // ---- guard rails ----------------------------------------------------------------------------------------------
 /** Guard rail through [[x, z], …] at height y. The one that looks made for the place.
- *  o: infill 'cross' | 'lines' | 'hoops' | 'mesh' | 'none', tint, top (material of the hand rail), topTint, h (1.08), pitch (1.7), balls, loop, solid */
+ *  o: infill 'cross' | 'lines' | 'hoops' | 'mesh' | 'none', tint, top (material of the hand rail), topTint, h (1.08), pitch (1.7), balls, loop,
+ *  solid */
 export function guard(b, pts, y, o = {}) {
   const h = o.h || 1.08;
   const tint = o.tint || 'oxide';
@@ -174,7 +219,12 @@ export function guard(b, pts, y, o = {}) {
         strut(b, 'iron', [k * s, 0.012, -0.075], [k * s, 0.012, 0.075], { w: 0.12, t: 0.024, up: [0, 1, 0], tint: 'soot', caps: true, skip: [0] });
         if (o.balls !== false && b.detail) ball(b, 'brass', [k * s, h, 0], 0.043);
       }
-      b.tube(top === 'brass' ? 'brass' : top, { path: trios([0, h, 0, L, h, 0]), r: 0.028, tint: top === 'brass' ? null : o.topTint || tint, radial: 6 });
+      b.tube(top === 'brass' ? 'brass' : top, {
+        path: trios([0, h, 0, L, h, 0]),
+        r: 0.028,
+        tint: top === 'brass' ? null : o.topTint || tint,
+        radial: 6,
+      });
       strut(b, 'steel', [0, 0.06, 0], [L, 0.06, 0], { w: 0.12, t: 0.012, up: [0, 0, 1], seg: 1.6 });
       const lo = 0.17;
       const hi = h - 0.14;
@@ -188,8 +238,7 @@ export function guard(b, pts, y, o = {}) {
         if (infill === 'cross') {
           strut(b, 'enamel', [a, lo, 0.006], [c, hi, 0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint, skip: [1, 3] });
           strut(b, 'enamel', [a, hi, -0.006], [c, lo, -0.006], { w: 0.034, t: 0.01, up: [0, 0, 1], tint, skip: [1, 3] });
-          if (b.detail)
-            for (const e of [-1, 1]) rivets(b, [[(a + c) / 2, (lo + hi) / 2, e * 0.012]], [0, 0, e], { mat: 'brass', r: 0.05, h: 0.014 }); // prettier-ignore
+          if (b.detail) for (const e of [-1, 1]) rivets(b, [[(a + c) / 2, (lo + hi) / 2, e * 0.012]], [0, 0, e], { mat: 'brass', r: 0.05, h: 0.014 });
         } else if (infill === 'lines') {
           for (const f of [0.35, 0.68]) strut(b, 'enamel', [a, lo + (hi - lo) * f, 0], [c, lo + (hi - lo) * f, 0], { w: 0.018, t: 0.018, tint });
         } else if (infill === 'hoops') {
@@ -226,8 +275,10 @@ export function runsOf(a, c, gaps = []) {
 // ---- galleries and bridges ----------------------------------------------------------------------------------------
 /** Iron gallery along a wall. p to q is its wall edge; the top of the deck is at p[1].
  *  side says where the deck lies: [x, z] = toward that point (easiest: any point in the middle of the room), 1 = on your right as you walk
- *  from p to q, -1 = on your left. o: w (2.2), side (1), gaps [[from, to], …] openings in the rail in metres from p, brackets (one every 3.4 m, 0 for none), drop (bracket depth),
- *     rail ('cross' …, false), wallRail (true, or [[from, to], …] gaps: a rail on the wall edge too), ends 'both' | 'p' | 'q' (rails across the ends), floor ('grate'), tint, guard (options) */
+ *  from p to q, -1 = on your left. o: w (2.2), side (1), gaps [[from, to], …] openings in the rail in metres from p, brackets (one every 3.4 m, 0
+ *  for none), drop (bracket depth),
+ *     rail ('cross' …, false), wallRail (true, or [[from, to], …] gaps: a rail on the wall edge too), ends 'both' | 'p' | 'q' (rails across the
+ *     ends), floor ('grate'), tint, guard (options) */
 export function gallery(b, p, q, o = {}) {
   const w = o.w || 2.2;
   let s = o.side || 1;
@@ -248,13 +299,21 @@ export function gallery(b, p, q, o = {}) {
     }
     if (step) {
       const m = Math.max(1, Math.round(L / step));
-      for (let i = 0; i <= m; i++) bracket(b, { at: [Math.min(L - 0.15, Math.max(0.15, (L * i) / m)), -0.15, 0], ry: s > 0 ? 0 : Math.PI, reach: w - 0.1, drop: o.drop || w * 0.75, tint }); // prettier-ignore
+      for (let i = 0; i <= m; i++)
+        bracket(b, {
+          at: [Math.min(L - 0.15, Math.max(0.15, (L * i) / m)), -0.15, 0],
+          ry: s > 0 ? 0 : Math.PI,
+          reach: w - 0.1,
+          drop: o.drop || w * 0.75,
+          tint,
+        });
     }
     b.wall({ at: [L / 2, -0.14, z(w / 2)], size: [L, 0.14, w], noBake: true });
     if (o.rail !== false) {
       const g = { infill: o.rail || 'cross', tint, ...o.guard };
       for (const [a, c] of runsOf(0.03, L - 0.03, o.gaps)) guard(b, pairs([a, z(w - 0.06), c, z(w - 0.06)]), 0, g);
-      if (o.wallRail) for (const [a, c] of runsOf(0.03, L - 0.03, o.wallRail === true ? [] : o.wallRail)) guard(b, pairs([a, z(0.06), c, z(0.06)]), 0, g);
+      if (o.wallRail)
+        for (const [a, c] of runsOf(0.03, L - 0.03, o.wallRail === true ? [] : o.wallRail)) guard(b, pairs([a, z(0.06), c, z(0.06)]), 0, g);
       const e = o.ends || '';
       if (e === 'both' || e === 'p') guard(b, pairs([0.05, z(0.1), 0.05, z(w - 0.1)]), 0, g);
       if (e === 'both' || e === 'q') guard(b, pairs([L - 0.05, z(0.1), L - 0.05, z(w - 0.1)]), 0, g);
@@ -299,7 +358,8 @@ export function bridge(b, p, q, o = {}) {
 }
 
 /** Iron platform: grating on joists, rails where you ask for them. at = centre of the deck, top surface at its y. Local n is -z, e is +x.
- *  o: size [w, d], rails ('nesw'), gaps {n: [[from, to], …]} in metres from the west or north end, legs (their height, 0 for none), tint, floor, rail (infill), cross (braces between the legs) */
+ *  o: size [w, d], rails ('nesw'), gaps {n: [[from, to], …]} in metres from the west or north end, legs (their height, 0 for none), tint, floor,
+ *  rail (infill), cross (braces between the legs) */
 export function platform(b, o) {
   const [w, d] = o.size;
   const tint = o.tint || 'oxide';
@@ -313,7 +373,8 @@ export function platform(b, o) {
     ibeam(b, [-x + 0.06, -0.151, -z + 0.12], [-x + 0.06, -0.151, z - 0.12], m);
     ibeam(b, [x - 0.06, -0.151, -z + 0.12], [x - 0.06, -0.151, z - 0.12], m);
     const n = Math.max(1, Math.round(w / 1.4));
-    for (let i = 1; i < n; i++) strut(b, 'iron', [-x + (w * i) / n, -0.075, -z + 0.1], [-x + (w * i) / n, -0.075, z - 0.1], { w: 0.05, t: 0.12, tint: 'soot' });
+    for (let i = 1; i < n; i++)
+      strut(b, 'iron', [-x + (w * i) / n, -0.075, -z + 0.1], [-x + (w * i) / n, -0.075, z - 0.1], { w: 0.05, t: 0.12, tint: 'soot' });
     b.wall({ at: [0, -0.14, 0], size: [w, 0.14, d], noBake: true });
     if (o.legs)
       for (const sx of [-1, 1])
@@ -330,14 +391,21 @@ export function platform(b, o) {
         }
     const g = { infill: o.rail || 'cross', tint, ...o.guard };
     const rails = o.rails ?? 'nesw';
-    const line = { n: (a, c) => [a - x, 0.06 - z, c - x, 0.06 - z], s: (a, c) => [a - x, z - 0.06, c - x, z - 0.06], w: (a, c) => [0.06 - x, a - z, 0.06 - x, c - z], e: (a, c) => [x - 0.06, a - z, x - 0.06, c - z] }; // prettier-ignore
-    for (const k of rails) for (const [a, c] of runsOf(0.06, (k === 'n' || k === 's' ? w : d) - 0.06, o.gaps?.[k])) guard(b, pairs(line[k](a, c)), 0, g);
+    const line = {
+      n: (a, c) => [a - x, 0.06 - z, c - x, 0.06 - z],
+      s: (a, c) => [a - x, z - 0.06, c - x, z - 0.06],
+      w: (a, c) => [0.06 - x, a - z, 0.06 - x, c - z],
+      e: (a, c) => [x - 0.06, a - z, x - 0.06, c - z],
+    };
+    for (const k of rails)
+      for (const [a, c] of runsOf(0.06, (k === 'n' || k === 's' ? w : d) - 0.06, o.gaps?.[k])) guard(b, pairs(line[k](a, c)), 0, g);
   });
 }
 
 // ---- stairs and ladders --------------------------------------------------------------------------------------------
 /** Open iron stair climbing toward local -z from `at` (centre of its foot). Walks as a ramp.
- *  o: rise, run (rise × 1.35), w (1.4), tint, tread (tint of the treads), nose ('brass' | 'steel'), rail ('cross' | 'lines' | false), rails 'both' | 'left' | 'right', landing (metres of level deck at the top), closed (solid risers) */
+ *  o: rise, run (rise × 1.35), w (1.4), tint, tread (tint of the treads), nose ('brass' | 'steel'), rail ('cross' | 'lines' | false), rails
+ *  'both' | 'left' | 'right', landing (metres of level deck at the top), closed (solid risers) */
 export function ironStairs(b, o) {
   const w = o.w || 1.4;
   const rise = o.rise;
@@ -352,7 +420,8 @@ export function ironStairs(b, o) {
       const z = -(i + 0.5) * sd;
       if (i < n - 1 || o.landing) b.box('tread', { at: [0, y - 0.04, z], size: [w - 0.02, 0.04, sd + 0.05], bevel: 0.008, tint: o.tread });
       strut(b, o.nose || 'brass', [-w / 2 + 0.02, y - 0.012, z + sd / 2 + 0.03], [w / 2 - 0.02, y - 0.012, z + sd / 2 + 0.03], { w: 0.02, t: 0.036 });
-      if (o.closed) strut(b, 'enamel', [-w / 2, y - sh * 0.5, z + sd / 2 - 0.01], [w / 2, y - sh * 0.5, z + sd / 2 - 0.01], { w: 0.01, t: sh - 0.04, tint });
+      if (o.closed)
+        strut(b, 'enamel', [-w / 2, y - sh * 0.5, z + sd / 2 - 0.01], [w / 2, y - sh * 0.5, z + sd / 2 - 0.01], { w: 0.01, t: sh - 0.04, tint });
     }
     const L = Math.hypot(rise, run);
     const a = Math.atan2(rise, run);
@@ -367,7 +436,8 @@ export function ironStairs(b, o) {
       [0.08, 0.24],
       [0.24, 0.4],
     ])
-      if (rise * f > 0.12) b.wall({ at: [0, 0, -run * ((f + g) / 2)], size: [w, rise * f - 0.1, run * (g - f)], see: true, noNav: true, shot: false });
+      if (rise * f > 0.12)
+        b.wall({ at: [0, 0, -run * ((f + g) / 2)], size: [w, rise * f - 0.1, run * (g - f)], see: true, noNav: true, shot: false });
     const rails = o.rails || 'both';
     if (o.rail !== false)
       for (const s of [-1, 1]) {
@@ -376,8 +446,9 @@ export function ironStairs(b, o) {
         const m = Math.max(1, Math.round(L / 1.5));
         const at = (t, h) => [x, rise * t + h, -run * t];
         for (let i = 0; i <= m; i++) post(b, 'enamel', at(i / m, 0.05), at(i / m, 1.02), { w: 0.045, t: 0.036, tint });
-        b.tube('brass', { path: [[x, 0.72, 0.22], [x, 1.02, 0.02], at(1, 1.02), [x, rise + 1.04, -run - 0.12]], r: 0.027, bend: 0.12, radial: 8 }); // prettier-ignore
-        for (const h of o.rail === 'cross' ? [0.24, 0.88] : [0.35, 0.68]) strut(b, 'enamel', at(0, h), at(1, h), { w: 0.024, t: 0.024, tint, seg: 1.7 });
+        b.tube('brass', { path: [[x, 0.72, 0.22], [x, 1.02, 0.02], at(1, 1.02), [x, rise + 1.04, -run - 0.12]], r: 0.027, bend: 0.12, radial: 8 });
+        for (const h of o.rail === 'cross' ? [0.24, 0.88] : [0.35, 0.68])
+          strut(b, 'enamel', at(0, h), at(1, h), { w: 0.024, t: 0.024, tint, seg: 1.7 });
         if (o.rail === 'cross')
           for (let i = 0; i < m; i++) {
             strut(b, 'enamel', at(i / m, 0.24), at((i + 1) / m, 0.88), { w: 0.032, t: 0.01, up: [1, 0, 0], tint });
@@ -411,8 +482,10 @@ export function ladder(b, o) {
       const pt = (t, y) => [Math.cos(t) * r, y, z + Math.sin(t) * r * 1.5];
       const k = 7;
       for (let y = 2.4; y < h; y += 0.9)
-        for (let i = 0; i < k; i++) strut(b, 'enamel', pt((Math.PI * i) / k, y), pt((Math.PI * (i + 1)) / k, y), { w: 0.045, t: 0.01, up: [0, 1, 0], tint });
-      for (let i = 1; i < k; i += 2) strut(b, 'enamel', pt((Math.PI * i) / k, 2.4), pt((Math.PI * i) / k, h), { w: 0.035, t: 0.01, up: [0, 0, 1], tint, seg: 2 });
+        for (let i = 0; i < k; i++)
+          strut(b, 'enamel', pt((Math.PI * i) / k, y), pt((Math.PI * (i + 1)) / k, y), { w: 0.045, t: 0.01, up: [0, 1, 0], tint });
+      for (let i = 1; i < k; i += 2)
+        strut(b, 'enamel', pt((Math.PI * i) / k, 2.4), pt((Math.PI * i) / k, h), { w: 0.035, t: 0.01, up: [0, 0, 1], tint, seg: 2 });
     }
   });
 }
@@ -425,11 +498,20 @@ export function flywheel(b, o) {
   b.at({ ...place(o), rx: o.rx || 0 }, () => {
     b.at({ rx: Math.PI / 2 }, () => {
       b.torus('enamel', { at: [0, 0, 0], R: r - t, r: t, tint, seg: Math.round(12 + r * 9), tubeSeg: 5 });
-      b.lathe('iron', { tint: 'soot', profile: pairs([0, -t * 1.7, t * 2.2, -t * 1.7, t * 2.4, -t * 1.2, t * 2.4, t * 1.2, t * 2.2, t * 1.7, 0, t * 1.7]), seg: 9 }); // prettier-ignore
+      b.lathe('iron', {
+        tint: 'soot',
+        profile: pairs([0, -t * 1.7, t * 2.2, -t * 1.7, t * 2.4, -t * 1.2, t * 2.4, t * 1.2, t * 2.2, t * 1.7, 0, t * 1.7]),
+        seg: 9,
+      });
     });
     for (let i = 0; i < n; i++) {
       const a = (TAU * i) / n;
-      strut(b, 'enamel', [Math.cos(a) * t * 2, Math.sin(a) * t * 2, 0], [Math.cos(a) * (r - t), Math.sin(a) * (r - t), 0], { w: t * 0.8, t: t * 1.1, up: [0, 0, 1], tint }); // prettier-ignore
+      strut(b, 'enamel', [Math.cos(a) * t * 2, Math.sin(a) * t * 2, 0], [Math.cos(a) * (r - t), Math.sin(a) * (r - t), 0], {
+        w: t * 0.8,
+        t: t * 1.1,
+        up: [0, 0, 1],
+        tint,
+      });
     }
   });
 }

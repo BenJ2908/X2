@@ -3,8 +3,7 @@ const G = window.diapason;
 const ROOMS = { hall: [0, -4, 0], dark: [0, 18, 0], wall: [0, -22, 1.2] };
 
 const LONG = {
-  line:
-    'That one is nine. Nine has never once come true on a Tuesday, and I have been here thirty-one years, so do not take it personally if it argues with you.',
+  line: 'That one is nine. Nine has never once come true on a Tuesday, and I have been here thirty-one years, so do not take it personally if it argues with you.',
   duty: 'Hold the three shutters on the port side until Achterberg has the tender clear of the rails',
   note: 'Shutter two is half wound. {use} to crank, and it keeps the turns you have given it.',
 };
@@ -164,7 +163,13 @@ const STATES = {
   async 'talk-radio'() {
     await room('dark');
     gun('reed', 4, 12);
-    G.hud.subtitle({ who: 'achterberg', name: 'Achterberg', color: '#a9c4e8', text: 'I can see you. You are the small one next to the enormous one.', radio: true });
+    G.hud.subtitle({
+      who: 'achterberg',
+      name: 'Achterberg',
+      color: '#a9c4e8',
+      text: 'I can see you. You are the small one next to the enormous one.',
+      radio: true,
+    });
     settle();
   },
   async 'talk-whistle'() {
@@ -185,7 +190,10 @@ const STATES = {
     G.talk.choose('She is waiting, with some interest.', [
       { id: 'a', text: 'I was told you would be taller.' },
       { id: 'b', text: 'What does it do? Not the pamphlet. What does it do.' },
-      { id: 'c', text: 'I have a sister who writes like you talk. She leaves the important bit until after the signature, and then she underlines it.' },
+      {
+        id: 'c',
+        text: 'I have a sister who writes like you talk. She leaves the important bit until after the signature, and then she underlines it.',
+      },
       { id: 'd', text: 'Say nothing.' },
     ]);
     G.talk.choice.index = 1;
@@ -211,7 +219,12 @@ const STATES = {
     settle(0.1);
     const back = foe('verger', 4, 1);
     for (const e of [one, two, back]) e.foe = G.player; // not each other
-    for (const [actor, level] of [[one, 0.6], [two, 0.4], [back, 0.35]]) G.events.emit('noticed', { actor, level });
+    for (const [actor, level] of [
+      [one, 0.6],
+      [two, 0.4],
+      [back, 0.35],
+    ])
+      G.events.emit('noticed', { actor, level });
     G.events.emit('spotted', { actor: two, target: G.player });
     settle(0.6);
     for (const e of [one, two, three]) e.revealed = 5;
@@ -243,7 +256,6 @@ const STATES = {
     G.hud.lookAt.hidden = false;
   },
 };
-
 
 // ---- menus --------------------------------------------------------------------------------------------------
 const campaign = () => {
@@ -382,7 +394,7 @@ Object.assign(STATES, {
     await STATES['slip-printing']();
     wait(6);
   },
-  /** The slip after an ending: shown and not kept. The check is printed on the console. */
+  /** The slip after an ending: shown and not kept. */
   async 'slip-ending'() {
     await menu('slip');
     campaign();
@@ -392,7 +404,7 @@ Object.assign(STATES, {
     const before = JSON.stringify([d.scrip, d.slips]);
     G.menus.slip({ level: 'w8', watch: 8, ending: 'mute', tally: TALLY, rank: 5, promoted: false });
     wait(9);
-    console.info(`ending kept nothing: ${JSON.stringify([d.scrip, d.slips]) === before}`);
+    if (JSON.stringify([d.scrip, d.slips]) !== before) console.error('the ending was banked');
   },
   async 'slip-end-strike'() {
     await foot('strike');
@@ -438,19 +450,25 @@ export function still() {
 /** Pieces of the HUD that lie across each other or hang off the window. */
 export function overlaps() {
   const root = document.querySelector('.menu:not([hidden])') || document;
-  const list = [...root.querySelectorAll('.h-dial, .gauge, .r-plate, .r-disc, .c-strip, .duty, .h-hint .card, .chit, .h-timer, .jamb, .boss-n, .cap, .ask-row, .pr-text, .tb, .stop, .stub, .c-slide, .c-box, .c-pick, .se-say, .se-tab, .ky-row, .ps-row, .ro-row, .wordmark, .band-say, .tp-full, .in-stamp, .in-line, .tk-main > *, .load-tip')];
+  const list = [
+    ...root.querySelectorAll(
+      '.h-dial, .gauge, .r-plate, .r-disc, .c-strip, .duty, .h-hint .card, .chit, .h-timer, .jamb, .boss-n, .cap, .ask-row, .pr-text, .tb, .stop, .stub, .c-slide, .c-box, .c-pick, .se-say, .se-tab, .ky-row, .ps-row, .ro-row, .wordmark, .band-say, .tp-full, .in-stamp, .in-line, .tk-main > *, .load-tip',
+    ),
+  ];
   const seen = list
     .map((e) => ({ e, r: e.getBoundingClientRect(), n: e.className.baseVal ?? e.className }))
     .filter(({ e, r }) => r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0');
   const out = [];
-  for (const { r, n } of seen) if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${n} off the window`);
+  for (const { r, n } of seen)
+    if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${n} off the window`);
   for (let i = 0; i < seen.length; i++)
     for (let j = i + 1; j < seen.length; j++) {
       const a = seen[i].r;
       const b = seen[j].r;
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-      if (w > 3 && h > 3 && !seen[i].e.contains(seen[j].e) && !seen[j].e.contains(seen[i].e)) out.push(`${seen[i].n} x ${seen[j].n} (${Math.round(w)}x${Math.round(h)})`);
+      if (w > 3 && h > 3 && !seen[i].e.contains(seen[j].e) && !seen[j].e.contains(seen[i].e))
+        out.push(`${seen[i].n} x ${seen[j].n} (${Math.round(w)}x${Math.round(h)})`);
     }
   return out;
 }

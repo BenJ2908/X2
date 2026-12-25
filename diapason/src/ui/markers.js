@@ -151,7 +151,9 @@ export class Markers {
 
   // ---- wondering about you --------------------------------------------------------------------------
   _ear() {
-    const e = make(`<div class="ear" hidden><i class="ear-ptr"></i><i class="ear-art">${icon('ear')}</i><i class="ear-art ear-hot">${icon('ear')}</i></div>`);
+    const e = make(
+      `<div class="ear" hidden><i class="ear-ptr"></i><i class="ear-art">${icon('ear')}</i><i class="ear-art ear-hot">${icon('ear')}</i></div>`,
+    );
     this.el.append(e);
     return e;
   }
@@ -214,8 +216,26 @@ export class Markers {
 
 // ---- figures -----------------------------------------------------------------------------------------
 // hips to hips by way of the floor, in heights
-const LEGS = [[0.1, 0.98], [0.02, 0.98], [0, 0.6], [-0.02, 0.98], [-0.1, 0.98]];
-const COAT = [[0.155, 0.8], [0.09, 0.81], [0.09, 0.98], [0.018, 0.98], [0.014, 0.8], [0, 0.62], [-0.014, 0.8], [-0.018, 0.98], [-0.09, 0.98], [-0.09, 0.81], [-0.155, 0.8]];
+const LEGS = [
+  [0.1, 0.98],
+  [0.02, 0.98],
+  [0, 0.6],
+  [-0.02, 0.98],
+  [-0.1, 0.98],
+];
+const COAT = [
+  [0.155, 0.8],
+  [0.09, 0.81],
+  [0.09, 0.98],
+  [0.018, 0.98],
+  [0.014, 0.8],
+  [0, 0.62],
+  [-0.014, 0.8],
+  [-0.018, 0.98],
+  [-0.09, 0.98],
+  [-0.09, 0.81],
+  [-0.155, 0.8],
+];
 /** A standing person as a printer would cut one: outline and ruled lines, so it never passes for the real thing. */
 function drawFigure(g, x, y, h, a, alpha) {
   const ink = TEAM_INK[a.team] || TEAM_INK.crew;
@@ -252,7 +272,8 @@ function drawFigure(g, x, y, h, a, alpha) {
   g.lineWidth = 1.6;
   g.strokeStyle = ink;
   g.stroke(p);
-  if (a.team === 'verger' && !low) for (const u of [-0.028, 0, 0.028]) strokeLine(g, X(u), Y(0.012), X(u), Y(u ? -0.03 : -0.05), Math.max(1.4, h * 0.012));
+  if (a.team === 'verger' && !low)
+    for (const u of [-0.028, 0, 0.028]) strokeLine(g, X(u), Y(0.012), X(u), Y(u ? -0.03 : -0.05), Math.max(1.4, h * 0.012));
   g.clip(p);
   g.lineWidth = 1;
   g.beginPath();

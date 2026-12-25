@@ -72,7 +72,12 @@ export class Music {
 
   // ---- what to play --------------------------------------------------------------------------------------------------
   _resolve(name) {
-    if (name === 'end') name = ENDINGS[this.G.save?.data?.ending] || 'end_listen';
+    if (name === 'end') {
+      // Never guess an ending: one of them holds the answer, and nobody may hear that before its time.
+      name = ENDINGS[this.G.save?.data?.ending];
+      if (!name) console.warn("music 'end' means the end of the story, and no ending has been reached. Playing calm");
+      name ??= 'calm';
+    }
     if (name === 'end_turn') name = 'end_listen'; // the script calls that ending 'turn'
     if (STATES[name]) return name;
     if (name) console.warn(`No music called "${name}"`);

@@ -350,6 +350,15 @@ class Command {
     if (this.st > 0.55) this.desk.rise = 1;
     if (this.st > 0.9) this.T.quiet = false;
     if (this.st < 1.5) return;
+    // roll call: each battery puts its hand up
+    const i = Math.floor((this.st - 1.5) / 0.26);
+    if (i !== this.roll && i < 5) {
+      this.play('lock_on', 0.35, 0.8 + i * 0.12);
+      this.T.hint = this.b.batteries[i];
+    }
+    this.roll = i;
+    if (i < 6) return;
+    this.T.hint = null;
     this.to('play');
     this.b.start(0);
   }

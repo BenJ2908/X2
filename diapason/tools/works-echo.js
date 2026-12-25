@@ -1,7 +1,8 @@
 // The Echo, as a level author might build it.
 import { Plan, sign, chair, bench } from '../src/gfx/kit.js';
 import {
-  wedges, wireFloor, hoodedLamp, cellDoor, cellFront, wedgeDoor, brigDesk, deskLamp, recordShelves, cot, notationWall, silentEar, slipperRack, keyBoard, guardDesk, pathLamp,
+  wedges, wireFloor, hoodedLamp, cellDoor, cellFront, wedgeDoor, brigDesk, deskLamp, recordShelves, cot, notationWall, silentEar,
+  slipperRack, keyBoard, guardDesk, pathLamp,
 } from '../src/gfx/decks/works.js'; // prettier-ignore
 import { Mover } from '../src/world/mover.js';
 
@@ -13,15 +14,74 @@ export default {
   fog: { color: [0.012, 0.011, 0.012], density: 0.02 },
   build(b, L) {
     const p = new Plan(b, L);
-    p.room('desk', { x: [-5, 5], z: [10, 19], h: 3.7, style: 'echo', deck: 'lino', dado: 1.25, lamps: [[-2.6, 12], [2.6, 12], [0, 16.4]], lamp: 8, spill: 0.3, reverb: 'dead', clear: [{ side: 'w', at: 14.4, w: 2, h: 1.1, y0: 1.25 }] }); // prettier-ignore
+    p.room('desk', {
+      x: [-5, 5],
+      z: [10, 19],
+      h: 3.7,
+      style: 'echo',
+      deck: 'lino',
+      dado: 1.25,
+      lamps: [
+        [-2.6, 12],
+        [2.6, 12],
+        [0, 16.4],
+      ],
+      lamp: 8,
+      spill: 0.3,
+      reverb: 'dead',
+      clear: [{ side: 'w', at: 14.4, w: 2, h: 1.1, y0: 1.25 }],
+    });
     p.room('spoke', { x: [-1.6, 1.6], z: [-13, 9.3], h: 3.3, style: 'echo', reverb: 'dead' });
     p.room('ring', {
       x: [-15, 15], z: [-17.4, -13.7], h: 3.4, style: 'echo', reverb: 'dead', lamps: 5,
       cells: [[-12.4, 'HUMMED'], [-8.6, 'WHISTLED\nTWICE'], [-4.8, 'KNOWS WHY'], [4.8, 'EMPTY\nWE THINK'], [8.6, 'SANG'], [12.4, 'ASKED']].map(([at, name], i) => ({ side: 'n', at, n: i + 7, name, door: i !== 3 })),
     }); // prettier-ignore
-    p.room('records', { x: [2.3, 10.5], z: [-5, 4], h: 3.5, style: 'echo', deck: 'lino', dado: 1.25, plain: 'ens', lamps: [[4.4, -2.4], [8.2, 1.6]], lamp: 8, spill: 0.3, reverb: 'dead' }); // prettier-ignore
-    p.room('guard', { x: [-8.5, -2.3], z: [-4, 3], h: 3.3, style: 'echo', deck: 'lino', dado: 1.25, plain: 'nws', lamps: [[-6, -0.4]], lamp: 6, spill: 0.3, reverb: 'dead' }); // prettier-ignore
-    p.room('deep', { x: [-4.5, 4.5], z: [-28, -18.1], h: 5.2, style: 'echo', tint: PALE, tile: 0.9, depth: 0.6, plain: 'e', lamps: [[0.6, -23.6]], lamp: 12, spill: 1.3, lampY: 3.1, lampColor: 0xffdcae, glow: 0.9, reverb: 'dead' }); // prettier-ignore
+    p.room('records', {
+      x: [2.3, 10.5],
+      z: [-5, 4],
+      h: 3.5,
+      style: 'echo',
+      deck: 'lino',
+      dado: 1.25,
+      plain: 'ens',
+      lamps: [
+        [4.4, -2.4],
+        [8.2, 1.6],
+      ],
+      lamp: 8,
+      spill: 0.3,
+      reverb: 'dead',
+    });
+    p.room('guard', {
+      x: [-8.5, -2.3],
+      z: [-4, 3],
+      h: 3.3,
+      style: 'echo',
+      deck: 'lino',
+      dado: 1.25,
+      plain: 'nws',
+      lamps: [[-6, -0.4]],
+      lamp: 6,
+      spill: 0.3,
+      reverb: 'dead',
+    });
+    p.room('deep', {
+      x: [-4.5, 4.5],
+      z: [-28, -18.1],
+      h: 5.2,
+      style: 'echo',
+      tint: PALE,
+      tile: 0.9,
+      depth: 0.6,
+      plain: 'e',
+      lamps: [[0.6, -23.6]],
+      lamp: 12,
+      spill: 1.3,
+      lampY: 3.1,
+      lampColor: 0xffdcae,
+      glow: 0.9,
+      reverb: 'dead',
+    });
     p.link('desk', 'spoke', { w: 1.8, h: 2.4 });
     p.link('spoke', 'ring', { w: 1.8, h: 2.4 });
     p.link('spoke', 'records', { w: 1.3, h: 2.3, at: 0 });
@@ -43,7 +103,8 @@ export default {
       recordShelves(b, { at: [6.4, 0, 3.96], ry: Math.PI, w: 5, letters: 'STUVWXYZ' });
       b.at([6.2, 0, -0.4], () => {
         b.box('walnut', { at: [0, 0.72, 0], size: [2.2, 0.05, 1.1], bevel: 0.016 });
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('walnut', { at: [sx * 1, 0, sz * 0.46], size: [0.07, 0.72, 0.07], bevel: 0.01, skip: 'y- y+' });
+        for (const sx of [-1, 1])
+          for (const sz of [-1, 1]) b.box('walnut', { at: [sx * 1, 0, sz * 0.46], size: [0.07, 0.72, 0.07], bevel: 0.01, skip: 'y- y+' });
         deskLamp(b, 5, { at: [0.5, 0.77, 0] });
         b.wall({ size: [2.2, 0.77, 1.1], noBake: true });
       });
@@ -61,7 +122,11 @@ export default {
     L.mark('start', 0, 0, 18, 0);
   },
   lab(G, L) {
-    new Mover(L, { at: [4.8, 0.035, -16.97], ry: 0, build: (b) => b.at({ x: -0.55, ry: -1.2 }, () => b.at({ x: 0.55 }, () => cellDoor(b, { w: 1.11, n: 10 }))) });
+    new Mover(L, {
+      at: [4.8, 0.035, -16.97],
+      ry: 0,
+      build: (b) => b.at({ x: -0.55, ry: -1.2 }, () => b.at({ x: 0.55 }, () => cellDoor(b, { w: 1.11, n: 10 }))),
+    });
   },
 };
 

@@ -18,7 +18,17 @@ export default {
     p.room('low', { x: [-3.4, 3.4], z: [26.4, 31.4], h: 3.4, style: 'yoke', title: 'TINE FOOT', reverb: 'room' });
     p.room('top', { x: [-3.4, 3.4], y: Y, z: [-6.4, -2.4], h: 3.4, style: 'yoke', title: 'BATTERY SIX', reverb: 'room' });
     p.room('mess', { x: [-3.6, 3.6], y: Y, z: [-15, -6.8], h: 3.1, style: 'battery', reverb: 'room', label: 'Gunners’ Mess' });
-    p.room('shaft', { x: [-2.8, 2.8], y: Y, z: [-22, -15.4], h: 9.6, style: 'battery', shaft: true, holes: [[-0.8, -22, 0.8, -21.35]], reverb: 'hall', label: 'Hoist Shaft' });
+    p.room('shaft', {
+      x: [-2.8, 2.8],
+      y: Y,
+      z: [-22, -15.4],
+      h: 9.6,
+      style: 'battery',
+      shaft: true,
+      holes: [[-0.8, -22, 0.8, -21.35]],
+      reverb: 'hall',
+      label: 'Hoist Shaft',
+    });
     p.link('top', 'mess', { w: 1.5, h: 2.2, at: 0, trim: 'bottle' });
     p.link('mess', 'shaft', { w: 1.5, h: 2.2, at: 0, trim: 'bottle' });
     p.cut('low', 'n', { at: 0, w: 2.8, h: 3, y0: 0, kind: 'louvre' });
@@ -57,11 +67,18 @@ export default {
     const lever = new Lever(L, { at: [-2.1 + 0.16, Y + 1.05, -20.4], ry: Math.PI / 2, label: 'Free the feed' });
     const [x, , z] = W.lockerAt(1, BAY.n);
     void x;
-    const door = new W.Hinged(L, { at: [BAY.at[0] - z, Y + W.lockerAt(1, BAY.n)[1], BAY.at[2] + W.lockerAt(1, BAY.n)[0]], ry: BAY.ry, w: 0.45, h: 1.84, build: (m) => W.lockerDoor(m), label: 'Open the locker' });
+    const door = new W.Hinged(L, {
+      at: [BAY.at[0] - z, Y + W.lockerAt(1, BAY.n)[1], BAY.at[2] + W.lockerAt(1, BAY.n)[0]],
+      ry: BAY.ry,
+      w: 0.45,
+      h: 1.84,
+      build: (m) => W.lockerDoor(m),
+      label: 'Open the locker',
+    });
     door.set(0.8);
     window.WK = { car, hoist, lever, door };
   },
-}; // prettier-ignore
+};
 
 export const samples = [
   ['gunnersTable', (b) => W.gunnersTable(b), { az: 0.5, el: 0.4 }],
@@ -86,5 +103,16 @@ export const walks = [
 export const extra = () =>
   W.funicularCols().map((k) => {
     const [u, v] = [Math.cos(k.tilt || 0), Math.sin(k.tilt || 0)];
-    return { type: 'box', c: k.c.map((q, i) => q + CAR[i]), h: k.h, ax: [[1, 0, 0], [0, u, v], [0, -v, u]], see: k.see, surf: k.surf }; // prettier-ignore
+    return {
+      type: 'box',
+      c: k.c.map((q, i) => q + CAR[i]),
+      h: k.h,
+      ax: [
+        [1, 0, 0],
+        [0, u, v],
+        [0, -v, u],
+      ],
+      see: k.see,
+      surf: k.surf,
+    };
   });

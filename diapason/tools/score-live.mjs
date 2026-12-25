@@ -127,33 +127,66 @@ for (const name of states) {
   check(`${from} to ${name}`, r.name === name && r.n > n0 && (quiet || r.db > -75) && r.decks <= 3, `after ${took} s ${JSON.stringify(r)}`);
 }
 
-// ---- the page freezes, as it does while a level is built: whatever should still be sounding must be there afterwards ----
-for (const [name, bar] of [
+// ---- the page freezes, as it does while a level is built ----
+// Asks the score which held notes ought to be sounding at each look, because a piece has written silences of its own.
+// `bare` switches the cure off, to prove that this test can fail.
+const frozen = (name, bar, bare) =>
+  p.evaluate(
+    async ([name, bar, bare]) => {
+      const M = window.diapason.music;
+      const { STOPS } = await import('/src/audio/score/tones.js');
+      const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const proto = Object.getPrototypeOf(M.deck);
+      const cure = proto._missed;
+      if (bare) proto._missed = () => {};
+      M.prepare(name);
+      for (const t = performance.now(); performance.now() - t < 20000 && !M.tones.has(M._score(name).needs);) await nap(40);
+      M.set('silence', { now: true });
+      await nap(1200);
+      M.set(name, { now: true, bar });
+      for (const t = performance.now(); performance.now() - t < 5000;);
+      const looks = [];
+      for (let k = 0; k < 24; k++) {
+        await nap(90);
+        const d = M.deck;
+        if (d.name !== name) continue;
+        const { pass, x } = d.place(M.t);
+        const due = d.score.ev.filter((e) => {
+          const { tr, here } = d.seats[e.k];
+          const plays = here && !(tr.heat ?? tr.layer) && (!tr.pass || tr.pass[pass % tr.pass.length] === 'x');
+          return plays && e.t < x - 0.35 && e.t + e.d > x + 0.5 && [].concat(tr.i).every((stop) => STOPS[stop].loop);
+        }).length;
+        const now = M.ctx.currentTime;
+        const have = M.voices.list.filter((v) => v.owner === d && v.t0 <= now && v.end > now).length;
+        looks.push([due, have]);
+      }
+      proto._missed = cure;
+      return looks;
+    },
+    [name, bar, !!bare],
+  );
+const cases = [
   ['calm', 1],
+  ['calm', 3],
+  ['calm', 18],
   ['hub', 1],
   ['tense', 1],
-]) {
-  await p.evaluate(() => (window.diapason.music.set('silence', { now: true }), null));
-  await wait(2500);
-  await p.evaluate(
-    async ([name, bar]) => {
-      const M = window.diapason.music;
-      M.set(name, { now: true, bar });
-      for (const t = performance.now(); performance.now() - t < 20000 && !M.tones.has(M._score(name).needs);)
-        await new Promise((ok) => setTimeout(ok, 40));
-      for (const t = performance.now(); performance.now() - t < 5000;);
-    },
-    [name, bar],
-  );
-  await wait(500);
-  const heard = []; // one bar's worth: a dance tune is silent between its notes
-  for (let k = 0; k < 13; k++) {
-    r = await look();
-    heard.push(r.db);
-    await wait(100);
+  ['bridge', 2],
+];
+for (const bare of [true, false]) {
+  let asked = 0;
+  let missing = 0;
+  const told = [];
+  for (const [name, bar] of bare ? cases.slice(0, 3) : cases) {
+    const due = (await frozen(name, bar, bare)).filter(([n]) => n > 0);
+    const gone = due.filter(([n, have]) => have < n).length;
+    asked += due.length;
+    missing += gone;
+    told.push(`${name} ${bar}: ${gone} of ${due.length}`);
   }
-  const loud = heard.filter((v) => v > -50).length;
-  check(`${name} is still there after a freeze of five seconds`, loud >= 9, `loud in ${loud} of 13 looks: ${heard.join(' ')}`);
+  const text = `looks with a held note missing: ${told.join(', ')}`;
+  if (bare) check('control: without the cure a freeze does lose notes', missing > 0, text);
+  else check('after a freeze of five seconds every held note is there', asked > 20 && !missing, text);
 }
 
 if (a.includes('--freeze')) {
@@ -162,6 +195,46 @@ if (a.includes('--freeze')) {
   console.log(bad ? `${bad} things wrong` : 'all well');
   process.exit(bad ? 1 : 0);
 }
+
+// ---- somebody plays the organ; a card waits its turn ----
+const keys = await p.evaluate(async () => {
+  const M = window.diapason.music;
+  const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  M.prepare('stop/flute');
+  for (const t = performance.now(); performance.now() - t < 20000 && !M.tones.has(['flute/69', 'flute/72']);) await nap(40);
+  const speed = () => [...M.keys.values()].at(-1)?.voice?.src.playbackRate.value;
+  const took = M.noteOn(69, 'flute', 0.8);
+  await nap(300);
+  const plain = speed();
+  M.noteOff(69, 'flute');
+  M.noteOn(69, 'flute', 0.8, 50);
+  await nap(300);
+  const sour = speed();
+  const down = M.keys.size;
+  M.noteOff(69, 'flute');
+  return { took, plain, cents: Math.round(1200 * Math.log2(sour / plain)), down, up: M.keys.size, unknown: M.noteOn(69, 'kazoo') };
+});
+const played = keys.took && keys.cents === 50 && keys.down === 1 && !keys.up && !keys.unknown;
+check('the organ answers its keys, and can be out of tune', played, JSON.stringify(keys));
+const card = await p.evaluate(async () => {
+  const G = window.diapason;
+  const M = G.music;
+  const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const on = () => M.decks.some((d) => d.overlay && d.name === 'card/1');
+  let speaking = { who: 'test' };
+  const real = G.talk;
+  G.talk = new Proxy(real, { get: (o, k) => (k === 'now' ? speaking : typeof o[k] === 'function' ? o[k].bind(o) : o[k]) });
+  M.card(1);
+  const t = M.t;
+  while (M.t - t < 3) await nap(50);
+  const early = on();
+  speaking = null;
+  const quiet = M.t;
+  while (!on() && M.t - quiet < 6) await nap(20);
+  G.talk = real;
+  return { early, after: +(M.t - quiet).toFixed(2), on: on() };
+});
+check('a card waits until nobody is talking', !card.early && card.on && card.after > 1.4 && card.after < 3, JSON.stringify(card));
 
 // ---- pause, and hiding the tab ----
 await p.evaluate(() => ((window.diapason.music.intensity = null), window.diapason.music.set('work')));

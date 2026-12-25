@@ -26,7 +26,8 @@
 //   text     { few: 'A slot for punched cards. It wants six. You have {n}.' } and the names of the handles, if you want others
 //   on       { touch(name), leave(name), card(i), few(n) }
 //   then     const show = strikeShow(G, L, how);  for (let t = 0; t < show.sec; t += dt) show.set(t / show.sec);  show.dispose();
-//            Call it straight away and it takes the picture over from the hand on the lever without a cut.
+//            Call it straight away and it takes the picture over from the hand on the lever without a cut. What it has done outside
+//            stays done when it is finished; dispose() half way puts everything back.
 //
 // strikeShow(G, L, kind, o) -> { set(k), sec, dispose() }   kind: 'proving' 'strike' 'mute' 'turn'. See src/modes/strike/show.js.
 import * as THREE from 'three';
@@ -37,7 +38,7 @@ import { Hands, Lent } from './strike/hand.js';
 import { makeHandles, tip } from './strike/handles.js';
 import { Eyes } from './strike/look.js';
 import { Room } from './strike/room.js';
-import { strikeShow } from './strike/show.js';
+import { outsideAsBefore, strikeShow } from './strike/show.js';
 
 export { placeDesk, strikeShow };
 
@@ -145,7 +146,7 @@ class Work {
       h.pull.take();
       this.o.on?.touch?.(h.id);
     }
-    if (h && this.gripped) {
+    if (h && this.gripped && !this.showing) {
       h.pull.lean(dt, d);
       if (h.second && h.pull.x > h.second && !hands.sides[h.main === 'right' ? 'left' : 'right'].grip) hands.take(h.main === 'right' ? 'left' : 'right', h.grips[h.main === 'right' ? 'left' : 'right'], 0.42);
       const s = h.pull.strain;
@@ -202,7 +203,7 @@ class Proving extends Work {
     this.hideHands = true;
     this.desk.put('shut');
     this.desk.tea?.reset();
-    L.backdrop?.rock?.crumble?.(0);
+    outsideAsBefore(L);
     this.eyes = new Eyes(G, this.desk);
     this.cursor = new Cursor(G);
     this.cursor._hop = this._hop.bind(this, this.cursor._hop.bind(this.cursor));
@@ -472,11 +473,9 @@ class Proving extends Work {
     this.other?.dispose();
     if (this.showing) this.G.hud.letterbox?.(false);
     this.showing?.dispose();
-    if (!this.shown) {
-      this.L.backdrop?.rock?.crumble?.(0);
-      this.L.strikeDesk?.put('shut');
-    }
-    this.desk.tea && !this.shown && this.desk.tea.reset();
+    if (this.shown) return;
+    this.L.strikeDesk?.put('shut');
+    this.desk.tea?.reset();
   }
 }
 const _q = new THREE.Quaternion();
@@ -492,6 +491,7 @@ class Final extends Work {
     this.cards = clamp(o.cards ?? G.save?.data?.tones?.length ?? 0, 0, 6);
     const { all, desk } = this;
     desk.put('ready');
+    outsideAsBefore(L);
     for (const h of [all.glass, all.stop]) {
       h.pull.set(1);
       h.idle = true;

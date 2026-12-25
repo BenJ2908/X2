@@ -15,6 +15,18 @@ import { skyCard } from './frontsky.js';
 const ask = new URL(import.meta.url).searchParams;
 const small = ask.get('room') === 'small';
 
+const ring = (n, kind, gap) => Array.from({ length: n }, (_, i) => [i * gap, kind, (i % 2 ? -1 : 1) * (28 + i * 7), `d${(i * 3) % 8}`, 0]);
+/** Far more than anybody could deal with: to see it lost, offered, handed over and finished. */
+const HOPELESS = {
+  name: 'hopeless',
+  title: 'Hopeless',
+  waves: [
+    { at: 1, from: 'everywhere', ships: ring(12, 'bombers', 0.5) },
+    { at: 6, from: 'everywhere', ships: ring(8, 'tender', 0.8) },
+    { at: 14, from: 'everywhere', ships: ring(12, 'bombers', 0.5) },
+  ],
+};
+
 const level = {
   id: 'tableroom',
   title: 'Table room',
@@ -66,6 +78,7 @@ const level = {
     { id: 'two', at: 'start', run: (S, L) => run(S, L, { phases: ['two'] }) },
     { id: 'let', at: 'start', run: (S, L) => run(S, L, { phases: ['let'] }) },
     { id: 'whole', at: 'start', run: (S, L) => run(S, L, { lesson: true, dark: true }) },
+    { id: 'lose', at: 'start', run: (S, L) => run(S, L, { phases: [HOPELESS], hard: 2, skill: 0.1 }) },
     { id: 'end', run: (S, L) => S.end({ next: null, rank: 1, notes: [['Battles', L.log?.length || 0]] }) },
   ],
 };

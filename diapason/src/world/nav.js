@@ -42,7 +42,7 @@ export class Nav {
             y = Math.min(h.c.b[1], fy) - 0.02;
             if (h.ny < 0.72 || h.c.noNav || h.c.dyn || fy > b[4] - 1.4) continue; // not walkable, or the top of a wall
             if (phys.ray(x, fy + 0.12, z, 0, 1, 0, TALL, HIT.MOVE)) continue;
-            if (this._hit(x, fy + 0.42, z, o)) continue; // high enough to clear the slope of a stair
+            if (this._hit(x, fy + 0.45, z, o)) continue; // high enough to clear the slope of a stair (up to 40 degrees)
             const l = this.map.get(k);
             if (l && l.some((i) => Math.abs(this.nodes[i].y - fy) < 0.3)) continue;
             const id = this.nodes.length;
@@ -178,7 +178,7 @@ export class Nav {
     const st = ++this.run,
       N = this.nodes,
       heap = [],
-      max = opts.max || 9000;
+      max = opts.max || Math.max(9000, N.length * 3); // the longest walk in the hub takes 12000
     const push = (n) => {
       heap.push(n);
       let i = heap.length - 1;

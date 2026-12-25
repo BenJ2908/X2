@@ -293,6 +293,7 @@ export class Table {
   // ---- every frame ------------------------------------------------------------------------------------------------------
   update(dt) {
     this.t += dt;
+    this.step = dt;
     const g = this.glass.u;
     this.wakes = damp(this.wakes ?? this.wake, this.wake, 3, dt);
     this.alarm = Math.max(0, this.alarm - dt * 0.8);
@@ -506,6 +507,7 @@ export class Table {
           I.ring(c.x, c.y, r, 0.006, VIOLET, 0.5 * clamp(r * 3) * clamp((FACE.reach - r) * 5), FACE.half, c.face);
         }
       }
+      this._tally(I, b.left);
       for (const c of b.contacts) this._lane(I, b, c);
       this._work(I, b);
       this._aims(I, b);
@@ -526,6 +528,17 @@ export class Table {
       if (s.r > 0.12) I.ring(s.x, s.y, s.r * (0.25 + s.t * 0.75), 0.008, s.c, a);
     }
     I.end();
+  }
+  /** How many are still to come: chalk strokes along the edge nearest you, in fives. Rubbed out one by one. */
+  _tally(I, n) {
+    this.count = damp(this.count ?? n, n, 9, this.step);
+    const most = Math.min(45, Math.ceil(this.count - 0.02));
+    for (let i = 0; i < most; i++) {
+      const a = Math.PI + 0.62 - (i + Math.floor(i / 5) * 0.8) * 0.0262;
+      const x = -Math.sin(a);
+      const y = Math.cos(a);
+      I.line(x * 0.945, y * 0.945, x * 1.0, y * 1.0, 0.0085, CHALK, i === most - 1 ? clamp(this.count - i) : 0.9, 0, 0, 0, 0.5, 0.75);
+    }
   }
   _arc(I, b, q, k) {
     const busy = q.target && q.rate > 0.02;

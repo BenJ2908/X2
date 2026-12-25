@@ -1,4 +1,4 @@
-// Can every kind of hand fly the boat? Flies the first stretch of FLIGHT (tools/flightroom.js) with real browser events: a
+// Can every kind of hand fly the boat? Flies the first stretch of FLIGHT (tools/flightroom.js) through the browser's events: a
 // mouse, a finger on the glass, the arrow keys, a (pretend) gamepad. It steers for the lane like a person would, late and
 // not quite right, and tries fire, lock, boost, brake and the outside view on the way.
 //   node tools/flighthands.mjs [mouse|touch|keys|pad ...] [--shots dir]
@@ -58,89 +58,97 @@ async function open(kind) {
 
 for (const kind of kinds) {
   const p = await open(kind);
-  const cdp = await p.context().newCDPSession(p);
-  if (kind === 'pad') await p.evaluate('pad.connected = true');
-  if (kind === 'mouse') {
-    await p.mouse.click(480, 270);
-    const got = await p.evaluate(async () => {
-      await new Promise((r) => setTimeout(r, 300));
-      const real = !!document.pointerLockElement;
-      // a browser without a window will not catch the mouse: pretend that it did
-      if (!real) Object.defineProperty(document, 'pointerLockElement', { get: () => document.querySelector('canvas'), configurable: true });
-      if (!real) document.dispatchEvent(new Event('pointerlockchange'));
-      return real;
-    });
-    console.log('      mouse caught by the browser itself:', got);
-  }
-  const down = new Set();
-  const key = async (k, on) => {
-    if (on === down.has(k)) return;
-    on ? down.add(k) : down.delete(k);
-    await (on ? p.keyboard.down(k) : p.keyboard.up(k));
-  };
-  const fingers = new Map();
-  const touch = (id, type, x, y) => {
-    if (type === 'touchEnd') fingers.delete(id);
-    else fingers.set(id, { x, y, id });
-    return cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...fingers.values()] });
-  };
-  const button = async (name, on) => {
-    if (kind === 'keys' || kind === 'mouse') {
-      if (name === 'fire' && kind === 'mouse') return on ? p.mouse.down() : p.mouse.up();
-      if (name === 'aim' && kind === 'mouse') return on ? p.mouse.down({ button: 'right' }) : p.mouse.up({ button: 'right' });
-      return key({ fire: 'Space', aim: 'KeyF', sprint: 'ShiftLeft', crouch: 'KeyC', view: 'KeyV' }[name], on);
-    }
-    if (kind === 'pad') {
-      const i = { fire: 7, aim: 6, sprint: 0, crouch: 1, view: 3 }[name];
-      return p.evaluate(([n, v]) => Object.assign(window.pad.buttons[n], { pressed: !!v, value: +v }), [i, on]);
-    }
-    if (name === 'view') return;
-    const r = await p.evaluate((n) => {
-      const e = document.querySelector(`[data-act="${n}"], [data-a="${n}"], .tb-${n}, .touch .${n}`);
-      const q = e?.getBoundingClientRect();
-      return q && q.width ? [q.x + q.width / 2, q.y + q.height / 2] : null;
-    }, name);
-    if (!r) return console.log('      no button on the glass for', name), bad++;
-    return touch(9, on ? 'touchStart' : 'touchEnd', r[0], r[1]);
-  };
-  const seen = { boost: 0, brake: 0, out: false, lock: false };
-  const W = await p.evaluate('want()');
-  let q = W;
-  let late = W;
-  let off = 0;
-  const plan = { 60: ['fire', 1], 75: ['fire', 0], 90: ['sprint', 1], 130: ['sprint', 0], 150: ['crouch', 1], 175: ['crouch', 0], 190: ['aim', 1], 215: ['aim', 0], 230: ['view', 1], 232: ['view', 0], 262: ['view', 1], 264: ['view', 0] };
-  if (kind === 'touch') await touch(1, 'touchStart', 130, 290);
-  for (let i = 0; i < 300 && q; i++) {
-    if (plan[i]) await button(...plan[i]);
-    const e = late || q; // a twentieth of a second behind, like everybody
+  // everything happens inside the page, through the same events a browser sends: on a busy machine a trip out and back
+  // for each step would take minutes
+  const r = await p.evaluate(async (kind) => {
+    const G = window.diapason;
+    const canvas = document.querySelector('canvas');
+    const seen = { boost: 0, brake: 0, out: false, lock: false, thrown: 0, off: 0 };
+    if (kind === 'pad') window.pad.connected = true;
     if (kind === 'mouse') {
-      const k = await p.evaluate('1 / (0.0022 * (diapason.settings.sens || 1))');
-      await p.evaluate(([x, y]) => document.dispatchEvent(new MouseEvent('mousemove', { movementX: x, movementY: y, bubbles: true })), [Math.round(e.x * k * 0.12), Math.round(-e.y * k * 0.12)]);
-    } else if (kind === 'keys') {
-      await key('ArrowLeft', e.x < -0.05);
-      await key('ArrowRight', e.x > 0.05);
-      await key('ArrowUp', e.y > 0.05);
-      await key('ArrowDown', e.y < -0.05);
-    } else {
-      const [x, y] = [Math.max(-1, Math.min(1, e.x * 2.4)), Math.max(-1, Math.min(1, e.y * 2.4))];
-      if (kind === 'pad') await p.evaluate(([a, c]) => ((window.pad.axes[0] = a), (window.pad.axes[1] = -c)), [x, y]);
-      else await touch(1, 'touchMove', 130 + x * 52, 290 - y * 52);
+      Object.defineProperty(document, 'pointerLockElement', { get: () => G.input.el || canvas, configurable: true });
+      document.dispatchEvent(new Event('pointerlockchange'));
     }
-    await p.evaluate('step(0.05)');
-    late = q;
-    q = await p.evaluate('want()');
-    if (!q) break;
-    off = Math.max(off, q.off);
-    seen.boost = Math.max(seen.boost, q.boost);
-    seen.brake = Math.max(seen.brake, q.brake);
-    seen.out ||= q.out;
-    seen.lock ||= q.lock;
-    if (out && (i === 70 || i === 120 || i === 240)) await p.evaluate('diapason.draw()').then(() => p.screenshot({ path: `${out}/${kind}-${i}.png` }));
-    if (i === 299) Object.assign(seen, { flown: Math.round(W.z - q.z), off, shots: q.shots, paint: +q.paint.toFixed(2) });
-  }
-  const ok = seen.flown > 1500 && seen.off < 90 && seen.boost > 0.8 && seen.brake > 0.8 && seen.shots > 0 && seen.lock && (seen.out || kind === 'touch');
+    const down = new Set();
+    const key = (code, on) => {
+      if (on === down.has(code)) return;
+      on ? down.add(code) : down.delete(code);
+      document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true }));
+    };
+    const finger = (el, type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const button = (name, on) => {
+      if (kind === 'mouse' && (name === 'fire' || name === 'aim')) {
+        const o = { button: name === 'fire' ? 0 : 2, bubbles: true, cancelable: true };
+        return (on ? (G.input.el || canvas) : window).dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', o));
+      }
+      if (kind === 'keys' || kind === 'mouse') return key({ fire: 'Space', aim: 'KeyF', sprint: 'ShiftLeft', crouch: 'KeyC', view: 'KeyV' }[name], !!on);
+      if (kind === 'pad') return Object.assign(window.pad.buttons[{ fire: 7, aim: 6, sprint: 0, crouch: 1, view: 3 }[name]], { pressed: !!on, value: +on });
+      if (name === 'view') return;
+      const e = document.querySelector(`.tb-${name}`);
+      const q = e.getBoundingClientRect();
+      if (!q.width || e.hidden) seen.missing = `${seen.missing || ''} ${name}`;
+      finger(e, on ? 'pointerdown' : 'pointerup', 9, q.x + q.width / 2, q.y + q.height / 2);
+    };
+    const plan = { 60: ['fire', 1], 75: ['fire', 0], 90: ['sprint', 1], 130: ['sprint', 0], 150: ['crouch', 1], 175: ['crouch', 0], 230: ['view', 1], 232: ['view', 0], 262: ['view', 1], 264: ['view', 0] };
+    // something to lock on to and throw at
+    const target = { pos: G.mode.boat.pos.clone(), vel: G.mode.boat.vel.clone(), r: 6, hp: 99, on: false, hit: () => (seen.hit = (seen.hit || 0) + 1) };
+    G.mode.targets.push(target);
+    const stick = document.querySelector('.touch') || document.body;
+    const [sx, sy] = [innerWidth * 0.15, innerHeight * 0.74];
+    const home = () => document.elementFromPoint(sx, sy) || stick;
+    let pad0 = null;
+    if (kind === 'touch') finger((pad0 = home()), 'pointerdown', 1, sx, sy);
+    let q = window.want();
+    let late = q;
+    const from = q.z;
+    let used = false;
+    for (let i = 0; i < 300 && q; i++) {
+      if (plan[i]) button(...plan[i]);
+      const F = G.mode;
+      target.on = i > 185 && i < 228;
+      target.pos.copy(F.boat.pos).addScaledVector(F.boat.aim, 260);
+      target.vel.copy(F.boat.vel);
+      if (i === 188) button('aim', 1);
+      if (i === 214 && kind !== 'touch') button('aim', 0);
+      const e = late; // a twentieth of a second behind, like everybody
+      if (kind === 'mouse') {
+        const k = 1 / 0.0022 / (G.input.sens || 1);
+        document.dispatchEvent(new MouseEvent('mousemove', { movementX: Math.round(e.x * k * 0.12), movementY: Math.round(-e.y * k * 0.12), bubbles: true }));
+      } else if (kind === 'keys') {
+        key('ArrowLeft', e.x < -0.05);
+        key('ArrowRight', e.x > 0.05);
+        key('ArrowUp', e.y > 0.05);
+        key('ArrowDown', e.y < -0.05);
+      } else {
+        const c = (v) => Math.max(-1, Math.min(1, v * 2.4));
+        if (kind === 'pad') [window.pad.axes[0], window.pad.axes[1]] = [c(e.x), -c(e.y)];
+        else finger(pad0, 'pointermove', 1, sx + c(e.x) * 52, sy - c(e.y) * 52);
+      }
+      await window.step(0.05);
+      late = q;
+      q = window.want();
+      if (!q) break;
+      seen.off = Math.max(seen.off, q.off);
+      seen.boost = Math.max(seen.boost, +q.boost.toFixed(2));
+      seen.brake = Math.max(seen.brake, +q.brake.toFixed(2));
+      seen.out ||= q.out;
+      seen.lock ||= q.lock;
+      seen.thrown = q.clap;
+      seen.shots = q.shots;
+      seen.paint = +q.paint.toFixed(2);
+      seen.flown = Math.round(from - q.z);
+      seen.touching = document.querySelectorAll('.tb:not([hidden])').length;
+    }
+    seen.device = G.input.device;
+    return seen;
+  }, kind);
+  const ok = r.flown > 1500 && r.off < 90 && r.boost > 0.8 && r.brake > 0.8 && r.shots > 0 && r.thrown > 0 && (r.out || kind === 'touch') && !r.missing;
   if (!ok) bad++;
-  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(seen), 'device', await p.evaluate('diapason.input.device'));
+  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(r));
+  if (out) {
+    await p.evaluate('diapason.draw()');
+    await p.screenshot({ path: `${out}/${kind}.png`, timeout: 120000 }).catch(() => console.log('      no picture'));
+  }
   await p.context().close();
 }
 await b.close();

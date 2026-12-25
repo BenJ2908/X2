@@ -20,7 +20,10 @@ export default {
     p.build();
     b.inCell('choir', () => {
       BAYS.forEach((z, i) => {
-        for (const s of [-1, 1]) throats.push(...W.choirTiers(b, { at: [s * 2.95, 0, z], ry: -s * (Math.PI / 2), len: 8.4, turn: s * 0.45, seed: i * 2 + s + 2, hush: 0.03 }));
+        for (const s of [-1, 1])
+          throats.push(
+            ...W.choirTiers(b, { at: [s * 2.95, 0, z], ry: -s * (Math.PI / 2), len: 8.4, turn: s * 0.45, seed: i * 2 + s + 2, hush: 0.03 }),
+          );
         W.choirShell(b, { at: [0, 16.9, z], drop: 6 + (i % 2) * 1.2 });
       });
       for (const q of PIERS) W.choirPier(b, { ...q, depth: 9.95 });
@@ -34,7 +37,11 @@ export default {
       W.velvetRope(b, [[-3.4, -33.6], [-1.6, -32.9], [0.2, -32.7], [2, -33], [3.6, -33.8]]); // prettier-ignore
       W.chorusCase(b, CASE);
       W.choirShell(b, { at: [0, 16.9, -30], drop: 6.6, r: 2.4, power: 90 });
-      W.haze(b, L, BAYS.map((z, i) => ({ at: [0, 10.3 - (i % 2) * 1.2, z], r: 0.9, r2: 3.4, h: 9, k: 0.05 })));
+      W.haze(
+        b,
+        L,
+        BAYS.map((z, i) => ({ at: [0, 10.3 - (i % 2) * 1.2, z], r: 0.9, r2: 3.4, h: 9, k: 0.05 })),
+      );
       sign(b, 'THE CHOIR IS NOT TO BE\nJOINED IN WITH.', { at: [2.6, 1.6, 23.98], ry: Math.PI, h: 0.46, w: 1.6, style: 'plate' });
     });
     L.mark('start', 0, 0, 22, 0);
@@ -43,7 +50,7 @@ export default {
     const tone = new W.ChoirTone(L, { throats });
     window.WK = { tone, PIERS };
   },
-}; // prettier-ignore
+};
 
 export const samples = [
   ['horn r 0.055 (static)', (b) => W.horn(b, { r: 0.055, full: false })],

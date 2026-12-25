@@ -50,10 +50,18 @@ export function ticketScreen(M, info, trip = {}) {
     name: 'loading',
     el: page,
     enter: () =>
-      motion(G, page.firstElementChild, [{ transform: 'translateY(2em)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
-        duration: 260,
-        easing: 'cubic-bezier(.2,1,.3,1)',
-      }),
+      motion(
+        G,
+        page.firstElementChild,
+        [
+          { transform: 'translateY(2em)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        {
+          duration: 260,
+          easing: 'cubic-bezier(.2,1,.3,1)',
+        },
+      ),
     progress(p, text) {
       if (text) setText(say, `${text}.`);
       const k = Math.min(HOLES, Math.round(p * HOLES));
@@ -89,10 +97,7 @@ export function suspendedScreen(M, info, retry) {
         <div class="tk-art">${vignetteSvg(idOf(info))}</div>
       </div>
     </div>`);
-  const foot = stubs([
-    retry && { label: 'Try again', main: true, go: retry },
-    { label: 'Leave', line: 'To the title.', go: () => G.title() },
-  ]);
+  const foot = stubs([retry && { label: 'Try again', main: true, go: retry }, { label: 'Leave', line: 'To the title.', go: () => G.title() }]);
   page.querySelector('.tk-main').append(foot);
   return { name: 'suspended', el: page, first: () => foot.firstElementChild, onBack: () => G.title() };
 }

@@ -11,7 +11,20 @@ const ease = (t, a, b) => smooth(ramp(t, a, b));
 const hump = (t, a, b, c, d) => ease(t, a, b) * (1 - ease(t, c, d));
 
 /** How long each was made to last. set(k) can be driven at any speed; the sounds expect this one. */
-export const SECONDS = { proving: 40, strike: 42, mute: 17, turn: 32 };
+export const SECONDS = { proving: 40, strike: 42, mute: 17, turn: 36 };
+
+/** Everything beyond the glass as it is on an ordinary day, whatever was done to it last time. */
+export function outsideAsBefore(L) {
+  const bd = L.backdrop;
+  if (!bd?.strike) return;
+  bd.strike(0);
+  bd.listen?.(0);
+  bd.setHammer?.(0);
+  bd.tacetEnd?.(0);
+  bd.rock?.crumble(0);
+  bd.u?.uDistrict.value.fill(1);
+  L.strikeDesk?.moon?.set({});
+}
 
 class Show {
   constructor(G, L, kind, o) {
@@ -32,7 +45,8 @@ class Show {
     this.cues.sort((a, b) => a.t - b.t);
     if (o.eyes) this.eyes = o.eyes;
     else if (o.view ?? kind !== 'proving') this._eyes();
-    this.ticker = L.add({ update: (dt) => this._update(dt) });
+    // the level throws its things away when it starts again: this goes with them
+    this.ticker = L.add({ update: (dt) => this._update(dt), dispose: () => this.dispose() });
     this.set(0);
   }
   at(t, fn) {
@@ -144,14 +158,15 @@ class Show {
     // what is left when it has gone: the same hum as always
     this.hum(33, 'string_hum', (t) => ({ vol: 0.1 * ease(t, 33, 39), rate: 0.5 }));
     this.look(0.3, 'window', 3.4);
-    this.look(6.5, 'far', 6);
+    this.look(6, 'moon', 8.5);
+    this.look(33, 'whole', 9); // the desk, the window, and nothing in it
     this.let(12);
     this.frame = (t) => {
       const n = t < 1.9 ? 0.06 * ramp(t, 0.4, 1.9) : lerp(0.06, 1, Math.pow(ramp(t, 1.9, 17), 0.75));
       if (bd) {
         bd.strike(t > 29 ? 0 : n, 1 - 0.68 * ease(t, 9, 14.5) - 0.3 * ease(t, 20, 28.6)); // the dust thins, so that you can see
-        // the light bends, and brings it near enough to see the streets
-        const lens = 1 + 1.35 * ease(t, 7, 16) - 0.35 * ease(t, 24, 34);
+        // the light bends, and brings it a little nearer: near enough to see the streets, and not so near that the Gap cuts it off
+        const lens = 1 + 0.12 * ease(t, 7, 16);
         bd.tacetEnd?.(t < 23.5 ? 0 : 0.3 + 0.7 * ramp(t, 23.5, 34));
         this.moon.set({
           lens,
@@ -175,6 +190,7 @@ class Show {
     this.hum(0.1, 'string_hum', (t) => ({ vol: 0.75 * hump(t, 0, 0.25, 3.5, 11.5), rate: 1.1 * Math.pow(2, -2.5 * Math.pow(ramp(t, 0.3, 11), 0.8)) }));
     this.say(0.6, 'power_down', 0.5, 0.5);
     this.look(0.9, 'window', 2.6);
+    this.look(8, 'whole', 7);
     this.let(1.3);
     this.at(0.05, () => {
       this.G.input.rumble?.(1, 0.6, 420);
@@ -208,15 +224,16 @@ class Show {
     this.say(0.3, 'tines_still', 0.9);
     this.look(1.4, 'window', 4.5);
     this.let(1.6);
-    this.look(12, 'far', 7);
+    this.look(11, 'moon', 9);
+    this.look(26.5, 'whole', 9);
     this.say(20.4, 'glass_note', 0.07, 0.5, 0.15);
     this.frame = (t) => {
       if (bd) {
         bd.setHammer(-0.55 * ease(t, 0.6, 5)); // the clappers lean back out of the way
-        bd.listen(ease(t, 0.8, 11));
+        bd.listen(ease(t, 0.8, 11) * (1 - 0.7 * ease(t, 16.5, 20.5) + 0.35 * ease(t, 27, 33))); // the dust makes way
         // a shutter somebody opens, and then it is simply there
         const w = ramp(t, 20, 21.6);
-        this.moon.set({ lens: 1 + 0.25 * ease(t, 12, 20), win: w < 1 ? smooth(w) : 1 + 0.06 * Math.sin(t * 2.1) });
+        this.moon.set({ lens: 1 + 0.12 * ease(t, 12, 20), win: w < 1 ? smooth(w) : 1 + 0.06 * Math.sin(t * 2.1) });
       }
       this.room.set({ dim: 0.5 * ease(t, 0.5, 9), hum: 0, bend: 0, close: 0.3 * ease(t, 8, 20) });
     };
@@ -228,19 +245,12 @@ class Show {
     for (const l of this.loops) l.h.stop(0.6);
     this.L.remove(this.ticker);
     this.room.dispose();
-    const { bd } = this;
-    if (bd && !this.o.keep) {
-      bd.strike(0);
-      bd.listen(0);
-      bd.setHammer(0);
-      if (this.kind === 'strike') bd.tacetEnd?.(0);
-      if (this.lights) bd.u.uDistrict.value.splice(0, this.lights.length, ...this.lights);
-    }
+    // what has been done stays done; only something broken off in the middle is put back
+    if (this.k < 0.97) outsideAsBefore(this.L);
     if (this.rock) {
-      bd.scene.remove(this.rock.group);
+      this.bd.scene.remove(this.rock.group);
       this.rock.dispose?.();
     }
-    this.moon?.set({});
     this.mine?.dispose();
     this.hands?.dispose();
     if (this.own) {

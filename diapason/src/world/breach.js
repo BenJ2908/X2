@@ -524,7 +524,7 @@ export class Breach {
     const was = this.gone;
     await this._over(o.sec ?? 1.3, (t) => {
       this.gone = was + t * t * 16;
-      this.petals = 1 - clamp((this.gone - 0.4) / 1.4) * 0.97; // scraped shut by its own hole
+      this.petals = Math.min(this.petals, 1 - clamp((this.gone - 0.4) / 1.4) * 0.97); // scraped shut by its own hole
       this.lit = 1 - t;
       this.head.rotation.y = t * 1.4;
     });

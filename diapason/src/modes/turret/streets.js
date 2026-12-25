@@ -7,7 +7,7 @@ import { DEG } from './models.js';
 import { STREETS } from './waves.js';
 
 const LONG = 250;
-const BASE = -60; // well down into the roof they stand on
+const BASE = -420; // down past the edge of the roof, however far that is
 const EAVES = 9;
 const TOP = 20;
 

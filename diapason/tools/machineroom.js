@@ -13,7 +13,19 @@ import { addUse } from '../src/world/script.js';
 /** A body with nobody driving it: enough of an actor to hold a pose for a photograph. */
 class Sitter {
   constructor(G, L, look, x, z, yaw, o = {}) {
-    Object.assign(this, { G, L, look: null, down: false, downT: 0, crouch: 0, aiming: false, talking: false, pace: 'walk', speed: 0, grounded: true });
+    Object.assign(this, {
+      G,
+      L,
+      look: null,
+      down: false,
+      downT: 0,
+      crouch: 0,
+      aiming: false,
+      talking: false,
+      pace: 'walk',
+      speed: 0,
+      grounded: true,
+    });
     this.pos = new THREE.Vector3(x, o.y || 0, z);
     this.vel = new THREE.Vector3();
     this.yaw = yaw;
@@ -76,8 +88,12 @@ const soon = async (S, test, sec, what) => {
 
 const HABITS = {
   async lift(S, L) {
-    const box = (b) => b.box('steel', { size: [3, 0.2, 3], at: [0, 0, 0], bevel: 0.01 }).box('walnut', { size: [0.5, 0.46, 0.5], at: [-0.8, 0.2, 0] });
-    const cols = [{ c: [0, 0.1, 0], h: [1.5, 0.1, 1.5] }, { c: [-0.8, 0.43, 0], h: [0.25, 0.23, 0.25] }];
+    const box = (b) =>
+      b.box('steel', { size: [3, 0.2, 3], at: [0, 0, 0], bevel: 0.01 }).box('walnut', { size: [0.5, 0.46, 0.5], at: [-0.8, 0.2, 0] });
+    const cols = [
+      { c: [0, 0.1, 0], h: [1.5, 0.1, 1.5] },
+      { c: [-0.8, 0.43, 0], h: [0.25, 0.23, 0.25] },
+    ];
     const lift = new Mover(L, { at: [8, -0.2, -10], build: box, cols });
     const up = S.npc('liftman', { x: 8.7, y: 0, z: -10, yaw: 0 }, { look: 'rigger', name: 'Liftman' });
     const sat = S.npc('passenger', { x: 7.2, y: 0, z: -10, yaw: 0 }, { look: 'medic', name: 'Passenger', do: 'sit' });
@@ -141,6 +157,11 @@ const HABITS = {
     S.goal = { text: '', at: L.marks.get('start') };
     must(fipple.follower._way(P), 'Fipple does not know the way');
     S.goal = null;
+    P.crouched = true;
+    mabbutt.crouch = 1;
+    mabbutt.set('watch', { at: 'line' });
+    await soon(S, () => near(mabbutt.pos, L.marks.get('line')) < 0.8 && mabbutt.settled, 40, 'Mabbutt did not take up the post');
+    must(!mabbutt.follower && !mabbutt.crouch, 'Mabbutt is still following');
   },
 };
 
@@ -247,13 +268,19 @@ export default {
       at: 'middle',
       async run(S, L) {
         const { mabbutt, binns, fipple } = L.crew;
-        for (const [n, at] of [[mabbutt, 'line'], [binns, 'middle']]) {
+        for (const [n, at] of [
+          [mabbutt, 'line'],
+          [binns, 'middle'],
+        ]) {
           if (!n.follower) n.warp(L.marks.get(at));
           n.follow(true).fight(true);
         }
         if (near(fipple.pos, S.G.player.pos) > 9) fipple.warp(L.marks.get('line'));
         S.alert('red');
-        S.spawn('a', ['foe0', 'foe1', 'foe2', 'foe3', 'foe4'].map((m) => ['hush', m, { alert: true }]));
+        S.spawn(
+          'a',
+          ['foe0', 'foe1', 'foe2', 'foe3', 'foe4'].map((m) => ['hush', m, { alert: true }]),
+        );
         await S.wait(6);
         mabbutt.hurt({ dmg: 999, dir: { x: 0, y: 0, z: 1 }, kind: 'hush' });
         must(mabbutt.down, 'Mabbutt did not fall');

@@ -113,7 +113,8 @@ function joints(rb) {
   rb.joint('star', 'case', from(STAR, CASE));
   for (let m = 0; m < MANUALS; m++)
     for (let o = 0; o < OCTAVES; o++)
-      for (let h = 0; h < 2; h++) rb.joint(`k${m}${o}${h}`, 'case', ...on(octaveAngle(o), ROW.r - m * ROW.back - ROW.depth, ROW.y + m * ROW.up, CASE));
+      for (let h = 0; h < 2; h++)
+        rb.joint(`k${m}${o}${h}`, 'case', ...on(octaveAngle(o), ROW.r - m * ROW.back - ROW.depth, ROW.y + m * ROW.up, CASE));
   CHESTS.forEach((c, i) => {
     rb.joint(`lung${i}`, 'case', ...on(c.a, i === 1 ? 0.86 : 0.98, (c.y0 + c.y1) / 2, CASE));
     for (let k = 0; k < c.n; k++) rb.joint(`lv${i}${k}`, 'case', ...on(c.a + c.half * ((2 * (k + 0.5)) / c.n - 1), RAD - 0.03, c.y0 + 0.02, CASE));
@@ -132,7 +133,8 @@ function joints(rb) {
 // ---- console -----------------------------------------------------------------------------------
 const WOOD = { tint: PAINT.walnut, gloss: 0.8 };
 /** Lathe on the horseshoe. */
-const ring = (b, mat, profile, a, o = {}) => b.lathe(mat, { profile, arc: a, seg: Math.max(6, Math.round((a[1] - a[0]) * 13)), vseg: 0.5, crease: 0.5, ...WOOD, ...o });
+const ring = (b, mat, profile, a, o = {}) =>
+  b.lathe(mat, { profile, arc: a, seg: Math.max(6, Math.round((a[1] - a[0]) * 13)), vseg: 0.5, crease: 0.5, ...WOOD, ...o });
 const gilt = { tint: PAINT.gilt, gloss: 1 };
 const bead = (b, r, y, a, w = 0.013) => ring(b, 'brass', [[r - 0.01, y - w], [r + w, y - w * 0.5], [r + w, y + w * 0.5], [r - 0.01, y + w]], a, { ...gilt, crease: 1.2 }); // prettier-ignore
 
@@ -143,11 +145,31 @@ function console_(b) {
     ring(b, 'walnut', [[1.0, 2.5], [1.3, 2.5], [1.36, 2.53], [1.36, 2.58], [1.31, 2.62], [1.29, 2.66], [1.2, 2.66]], all); // prettier-ignore
     bead(b, 1.35, 2.555, all, 0.014);
     // inside of the wind-chests: black, so that the shutters open on something
-    ring(b, 'enamel', [[0.86, 2.62], [0.86, 4.2]], all, { tint: PAINT.ebony });
+    ring(
+      b,
+      'enamel',
+      [
+        [0.86, 2.62],
+        [0.86, 4.2],
+      ],
+      all,
+      { tint: PAINT.ebony },
+    );
     front(b);
     for (const k of [-1, 1]) flank(b, k);
     // shelf on top, all the way round
-    ring(b, 'walnut', [[0.99, 4.6], [1.06, 4.63], [1.08, 4.68], [1.06, 4.72], [0.74, 4.74]], all);
+    ring(
+      b,
+      'walnut',
+      [
+        [0.99, 4.6],
+        [1.06, 4.63],
+        [1.08, 4.68],
+        [1.06, 4.72],
+        [0.74, 4.74],
+      ],
+      all,
+    );
     bead(b, 1.075, 4.675, all, 0.012);
   });
   for (const k of [-1, 1]) {
@@ -172,7 +194,15 @@ function front(b) {
   // lower front: solid on either side of the belly chest
   for (const k of [-1, 1]) {
     const a = k < 0 ? arc(-FRONT, -open) : arc(open, FRONT);
-    ring(b, 'walnut', [[1.25, 2.64], [1.25, 3.38]], a);
+    ring(
+      b,
+      'walnut',
+      [
+        [1.25, 2.64],
+        [1.25, 3.38],
+      ],
+      a,
+    );
     ring(b, 'walnut', [[1.27, 2.78], [1.285, 2.8], [1.285, 3.2], [1.27, 3.22]], a.map((v, i) => v + (i ? -0.07 : 0.07)), { tint: PAINT.dark }); // prettier-ignore
   }
   const line = [[1.24, 3.32], [1.33, 3.36], [1.345, 3.4], [1.32, 3.44], [ROW.r + 0.025, 3.46]]; // prettier-ignore
@@ -197,7 +227,12 @@ function front(b) {
       const r = r0 + 0.016 - row * 0.026;
       const y = y0 + 0.05 + row * 0.155;
       const down = (i * 7 + row * 5) % 11 < 3;
-      const o = { at: [Math.sin(t) * r, y, Math.cos(t) * r], rot: [down ? 0.42 : 0.1, a * -1, 0], size: [0.046, 0.1, 0.014], tint: colours[(Math.floor(i / 2.8) + row * 4) % 9] };
+      const o = {
+        at: [Math.sin(t) * r, y, Math.cos(t) * r],
+        rot: [down ? 0.42 : 0.1, a * -1, 0],
+        size: [0.046, 0.1, 0.014],
+        tint: colours[(Math.floor(i / 2.8) + row * 4) % 9],
+      };
       b.box('enamel', { ...o, bevel: b.lod < 1 ? 0 : 0.004, skip: 'z+', gloss: 0.5 });
     }
   }
@@ -226,7 +261,17 @@ function bay(b) {
   const A = [Math.PI - 1.75, Math.PI + 1.75];
   b.bend(bayPlan, () => {
     ring(b, 'brass', [[G.r - 0.03, G.y0 - 0.02], [G.r + 0.035, G.y0 - 0.01], [G.r + 0.035, G.y0 + 0.03], [G.r - 0.03, G.y0 + 0.045]], A, { ...gilt, tint: TINT.brass, seg: 34 }); // prettier-ignore
-    ring(b, 'enamel', [[0, SEAT[1] - 0.01], [G.r, SEAT[1] - 0.01], [G.r, G.y0]].reverse(), A, { tint: PAINT.ebony, seg: 20 });
+    ring(
+      b,
+      'enamel',
+      [
+        [0, SEAT[1] - 0.01],
+        [G.r, SEAT[1] - 0.01],
+        [G.r, G.y0],
+      ].reverse(),
+      A,
+      { tint: PAINT.ebony, seg: 20 },
+    );
     for (let i = 0; i < 8; i++) {
       const a = lerp(A[0] + 0.02, A[1] - 0.02, i / 7);
       const at = (y) => [Math.sin(a) * G.r, y, Math.cos(a) * G.r];
@@ -262,7 +307,8 @@ function desk(b) {
       for (const h of [0, 1]) for (const x of [-0.27, 0, 0.27]) b.at({ x, z: 0.0 }, () => octave(b, { w: 0.265, depth: 0.12, half: h }));
       b.box('walnut', { at: [0, -0.06, -0.06], size: [0.84, 0.04, 0.13], bevel: 0.006, ...WOOD });
     });
-  for (let i = 0; i < 7; i++) b.sphere('glowing', { at: [(i - 3) * 0.115, y - 0.012, -0.5], r: 0.021, seg: 8, rings: 5, tint: TINT.lamp, power: 2.2 });
+  for (let i = 0; i < 7; i++)
+    b.sphere('glowing', { at: [(i - 3) * 0.115, y - 0.012, -0.5], r: 0.021, seg: 8, rings: 5, tint: TINT.lamp, power: 2.2 });
 }
 
 /** Cornice, broken pediment, and the three pipes of the Vergers over the door. */
@@ -277,7 +323,14 @@ function crown(b) {
     // dentils
     for (let i = 0; i < 27; i++) {
       const a = lerp(A[0] + 0.05, A[1] - 0.05, i / 26);
-      b.box('brass', { at: [Math.sin(a) * (G.r + 0.075), y + 0.058, Math.cos(a) * (G.r + 0.075)], ry: a, size: [0.038, 0.034, 0.04], bevel: 0, skip: 'z- y+', ...gilt });
+      b.box('brass', {
+        at: [Math.sin(a) * (G.r + 0.075), y + 0.058, Math.cos(a) * (G.r + 0.075)],
+        ry: a,
+        size: [0.038, 0.034, 0.04],
+        bevel: 0,
+        skip: 'z- y+',
+        ...gilt,
+      });
     }
   });
   // the two halves of the pediment curl up to the star
@@ -303,14 +356,25 @@ function back(b) {
   const z = 0.42;
   b.box('walnut', { at: [0, 2.52, z], size: [2.36, 2.2, 0.12], bevel: 0.02, seg: 0.8, tint: PAINT.dark, gloss: 0.9 });
   for (const s of [-1, 1])
-    for (const [y, h] of [[2.7, 0.86], [3.7, 0.86]]) // prettier-ignore
+    for (const [y, h] of [
+      [2.7, 0.86],
+      [3.7, 0.86],
+    ])
+      // prettier-ignore
       b.box('walnut', { at: [s * 0.78, y, z + 0.065], size: [0.62, h, 0.03], bevel: 0.012, ...WOOD });
   // the blower, and the trunks that feed the pipes
   b.at({ x: 0, y: 3.0, z: z + 0.06 }, () => {
     b.lathe('brass', { rot: [Math.PI / 2, 0, 0], profile: [[0.4, 0], [0.42, 0.04], [0.4, 0.12], [0.33, 0.16], [0.31, 0.13]], seg: 28, crease: 0.7, vseg: 99, tint: TINT.brass }); // prettier-ignore
     for (let i = 0; i < 9; i++) {
       const a = (TAU * i) / 9;
-      b.box('steel', { at: [Math.sin(a) * 0.17, Math.cos(a) * 0.17, 0.07], rot: [0.5, 0, -a], size: [0.09, 0.27, 0.012], center: true, bevel: 0, tint: TINT.steel });
+      b.box('steel', {
+        at: [Math.sin(a) * 0.17, Math.cos(a) * 0.17, 0.07],
+        rot: [0.5, 0, -a],
+        size: [0.09, 0.27, 0.012],
+        center: true,
+        bevel: 0,
+        tint: TINT.steel,
+      });
     }
     b.sphere('brass', { at: [0, -0.07, 0.09], r: 0.07, seg: 14, rings: 7, tint: TINT.brass });
   });
@@ -354,7 +418,8 @@ function shoulder(b, k) {
   b.at({ y: -0.24, z: 0.02 }, () => {
     b.box('walnut', { at: [0, 0, 0], size: [0.94, 0.26, 0.3], bevel: 0.03, ...WOOD });
     b.box('walnut', { at: [0, 0.25, 0.02], size: [0.56, 0.24, 0.26], bevel: 0.03, ...WOOD });
-    for (const s of [-1, 1]) b.cyl('brass', { at: [s * 0.47, 0.13, 0], rot: [0, 0, s * -Math.PI / 2], r: 0.1, h: 0.03, seg: 16, bevel: 0.01, tint: TINT.brass });
+    for (const s of [-1, 1])
+      b.cyl('brass', { at: [s * 0.47, 0.13, 0], rot: [0, 0, (s * -Math.PI) / 2], r: 0.1, h: 0.03, seg: 16, bevel: 0.01, tint: TINT.brass });
     b.box('brass', { at: [0, 0.028, -0.152], size: [0.86, 0.024, 0.012], bevel: 0.003, ...gilt });
   });
   // epaulette
@@ -393,19 +458,28 @@ function pedal(b, i) {
   const sharp = [1, 3, 5, 7].includes(i);
   const L = sharp ? 0.5 : 0.78;
   b.box('walnut', { at: [0, -L, 0], size: [0.07, L, 0.055], bevel: 0.012, tint: sharp ? PAINT.ebony : [0.34, 0.2, 0.09], gloss: sharp ? 0.5 : 0.8 });
-  b.box('walnut', { at: [0, -L - 0.01, -0.03], size: [0.074, sharp ? 0.2 : 0.09, 0.05], bevel: 0.014, tint: sharp ? PAINT.ebony : [0.34, 0.2, 0.09], gloss: 0.6 });
+  b.box('walnut', {
+    at: [0, -L - 0.01, -0.03],
+    size: [0.074, sharp ? 0.2 : 0.09, 0.05],
+    bevel: 0.014,
+    tint: sharp ? PAINT.ebony : [0.34, 0.2, 0.09],
+    gloss: 0.6,
+  });
   b.cyl('brass', { at: [-0.045, -0.02, 0], rot: [0, 0, -Math.PI / 2], r: 0.018, h: 0.09, seg: 8, bevel: 0, tint: TINT.brass });
 }
 function thigh(b) {
   column(b, THIGH, 0.27);
-  for (const s of [-1, 1]) b.cyl('brass', { at: [s * 0.05, 0, 0], rot: [0, 0, s * -Math.PI / 2], r: 0.27, h: 0.14, seg: 26, bevel: 0.03, tint: TINT.brass });
-  for (const s of [-1, 1]) b.cyl('walnut', { at: [s * 0.185, 0, 0], rot: [0, 0, s * -Math.PI / 2], r: 0.17, h: 0.03, seg: 22, bevel: 0.012, grain: 'x', ...WOOD });
+  for (const s of [-1, 1])
+    b.cyl('brass', { at: [s * 0.05, 0, 0], rot: [0, 0, (s * -Math.PI) / 2], r: 0.27, h: 0.14, seg: 26, bevel: 0.03, tint: TINT.brass });
+  for (const s of [-1, 1])
+    b.cyl('walnut', { at: [s * 0.185, 0, 0], rot: [0, 0, (s * -Math.PI) / 2], r: 0.17, h: 0.03, seg: 22, bevel: 0.012, grain: 'x', ...WOOD });
   for (const s of [-1, 1]) b.sphere('brass', { at: [s * 0.2, -0.05, 0], r: 0.05, seg: 12, rings: 6, ...gilt });
 }
 function cylinder(b) {
   const L = SHIN;
   b.sphere('brass', { at: [0, -0.2, 0], r: 0.2, seg: 24, rings: 11, tint: TINT.brass });
-  for (const s of [-1, 1]) b.cyl('steel', { at: [s * 0.13, 0, 0], rot: [0, 0, s * -Math.PI / 2], r: 0.11, h: 0.09, seg: 18, bevel: 0.016, tint: TINT.steel });
+  for (const s of [-1, 1])
+    b.cyl('steel', { at: [s * 0.13, 0, 0], rot: [0, 0, (s * -Math.PI) / 2], r: 0.11, h: 0.09, seg: 18, bevel: 0.016, tint: TINT.steel });
   b.lathe('brass', { profile: [[0.14, -L * 0.7], [0.2, -L * 0.7], [0.215, -L * 0.67], [0.2, -L * 0.62], [0.178, -L * 0.6], [0.178, -L * 0.34], [0.2, -L * 0.32], [0.2, -L * 0.27], [0.178, -L * 0.25], [0.165, -0.16], [0.1, -0.1]], seg: 24, crease: 0.6, vseg: 99, tint: TINT.brass }); // prettier-ignore
   for (let i = 0; i < 6; i++) {
     const a = (TAU * i) / 6;
@@ -421,10 +495,11 @@ function rod(b) {
 /** What the shoe rocks in: an iron tray on rubber feet, and the bridge that carries the leg. */
 function frame(b) {
   b.box('iron', { at: [0, 0.05, -0.08], size: [0.5, 0.09, 1.02], bevel: 0.025, tint: TINT.gun });
-  for (const x of [-0.19, 0.19]) for (const z of [-0.5, 0.32]) b.cyl('rubber', { at: [x, 0, z], r: 0.075, h: 0.06, seg: 14, bevel: 0.014, tint: [0.03, 0.03, 0.03] });
+  for (const x of [-0.19, 0.19])
+    for (const z of [-0.5, 0.32]) b.cyl('rubber', { at: [x, 0, z], r: 0.075, h: 0.06, seg: 14, bevel: 0.014, tint: [0.03, 0.03, 0.03] });
   for (const s of [-1, 1]) {
     b.extrude('iron', { at: [s * 0.36, 0, 0.02], rot: [0, Math.PI / 2, 0], d: 0.045, center: true, bevel: 0.012, tint: TINT.gun, shape: [[-0.26, 0.05], [0.26, 0.05], [0.12, 0.42], [0.06, 0.48], [-0.06, 0.48], [-0.12, 0.42]] }); // prettier-ignore
-    b.cyl('brass', { at: [s * 0.335, 0.25, -0.1], rot: [0, 0, s * -Math.PI / 2], r: 0.045, h: 0.075, seg: 14, bevel: 0.012, tint: TINT.brass });
+    b.cyl('brass', { at: [s * 0.335, 0.25, -0.1], rot: [0, 0, (s * -Math.PI) / 2], r: 0.045, h: 0.075, seg: 14, bevel: 0.012, tint: TINT.brass });
   }
   b.box('iron', { at: [0, 0.4, 0.02], size: [0.76, 0.085, 0.16], bevel: 0.02, tint: TINT.gun });
   for (const x of [-0.28, 0.28]) rivet(b, [x, 0.485, 0.02], 0.024, null, TINT.brass);

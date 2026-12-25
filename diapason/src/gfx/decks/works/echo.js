@@ -12,7 +12,8 @@ export const BONE = 0xd9d0ba;
 // ---- wedges -----------------------------------------------------------------------------------------------------------------
 /**
  * Both. A field of foam wedges on a plane: local x along it, y up it, tips toward +z. Tiles of `n` wedges lie crosswise to their neighbours.
- * o: tile (0.75), n (3 per tile), depth (0.45), tint, holes [{ x0, x1, y0, y1 }] kept clear, caps (true: close the ends of each wedge; leave off overhead),
+ * o: tile (0.75), n (3 per tile), depth (0.45), tint, holes [{ x0, x1, y0, y1 }] kept clear, caps (true: close the ends of each wedge; leave off
+ * overhead),
  *    lost (0.006: chance that a tile has come off), back (true: dark board behind), seed. About 32 triangles a square metre with caps, 21 without.
  */
 export function wedges(b, x0, x1, y0, y1, o = {}) {
@@ -66,7 +67,7 @@ export function wedges(b, x0, x1, y0, y1, o = {}) {
           const N = turn ? [0, (s * d) / l, run / l] : [(s * d) / l, 0, run / l];
           const P = [pt(base, u0, 0, LOW), pt(base, u1, 0, LOW), pt(m, u1, d, 1), pt(m, u0, d, 1)];
           const q = [[u0, 0], [u1, 0], [u1, l], [u0, l]]; // prettier-ignore
-          const flip = (s < 0) === turn;
+          const flip = s < 0 === turn;
           poly(flip ? P : P.reverse(), N, tone, flip ? q : q.reverse());
         }
         if (caps)
@@ -74,7 +75,7 @@ export function wedges(b, x0, x1, y0, y1, o = {}) {
             const u = s < 0 ? u0 : u1;
             const P = [pt(a, u, 0, LOW), pt(a + p, u, 0, LOW), pt(m, u, d, 0.8)];
             const q = [[a, 0], [a + p, 0], [m, d]]; // prettier-ignore
-            const flip = (s < 0) !== turn;
+            const flip = s < 0 !== turn;
             poly(flip ? P : P.reverse(), turn ? [s, 0, 0] : [0, s, 0], tone, flip ? q : q.reverse());
           }
       }
@@ -119,11 +120,41 @@ export function wireFloor(b, x0, x1, z0, z1, y, o = {}) {
   const nz = Math.max(1, Math.round(d / pitch));
   for (let i = 1; i < nx; i++) bar([x0 + (w * i) / nx, y - 0.034, z0], [x0 + (w * i) / nx, y - 0.034, z1], 0.035);
   for (let i = 1; i < nz; i++) bar([x0, y - 0.036, z0 + (d * i) / nz], [x1, y - 0.036, z0 + (d * i) / nz], 0.035);
-  for (const [p, q] of [[[x0 + 0.05, z0], [x0 + 0.05, z1]], [[x1 - 0.05, z0], [x1 - 0.05, z1]], [[x0, z0 + 0.05], [x1, z0 + 0.05]], [[x0, z1 - 0.05], [x1, z1 - 0.05]]]) section(b, 'iron', [p[0], y - 0.028, p[1]], [q[0], y - 0.028, q[1]], rect(0.1, 0.064), { tint: 'soot', seg: 1.6 }); // prettier-ignore
+  for (const [p, q] of [
+    [
+      [x0 + 0.05, z0],
+      [x0 + 0.05, z1],
+    ],
+    [
+      [x1 - 0.05, z0],
+      [x1 - 0.05, z1],
+    ],
+    [
+      [x0, z0 + 0.05],
+      [x1, z0 + 0.05],
+    ],
+    [
+      [x0, z1 - 0.05],
+      [x1, z1 - 0.05],
+    ],
+  ])
+    section(b, 'iron', [p[0], y - 0.028, p[1]], [q[0], y - 0.028, q[1]], rect(0.1, 0.064), { tint: 'soot', seg: 1.6 });
   if (o.wedges !== false)
-    b.at({ x: x0, y: y - deep, z: z1, rx: -Math.PI / 2 }, () => wedges(b, 0, w, 0, d, { tile: 1.05, depth: deep * 0.52, caps: false, tint: o.tint, lost: 0 }));
+    b.at({ x: x0, y: y - deep, z: z1, rx: -Math.PI / 2 }, () =>
+      wedges(b, 0, w, 0, d, { tile: 1.05, depth: deep * 0.52, caps: false, tint: o.tint, lost: 0 }),
+    );
   // pit sides
-  const skirt = (p, q) => b.quad('foam', { tint: 0x2a2928, p: [[p[0], y - deep, p[1]], [q[0], y - deep, q[1]], [q[0], y - 0.06, q[1]], [p[0], y - 0.06, p[1]]], seg: 2 }); // prettier-ignore
+  const skirt = (p, q) =>
+    b.quad('foam', {
+      tint: 0x2a2928,
+      p: [
+        [p[0], y - deep, p[1]],
+        [q[0], y - deep, q[1]],
+        [q[0], y - 0.06, q[1]],
+        [p[0], y - 0.06, p[1]],
+      ],
+      seg: 2,
+    });
   skirt([x0, z0], [x1, z0]);
   skirt([x1, z1], [x0, z1]);
   skirt([x1, z0], [x1, z1]);
@@ -146,30 +177,60 @@ export function wireFloor(b, x0, x1, z0, z1, y, o = {}) {
   b.wall({ at: [(x0 + x1) / 2, y - deep - 0.3, (z0 + z1) / 2], size: [w + 0.7, 0.3, d + 0.7], noNav: true });
 }
 
-/** Small hooded lamp on a stem from above. at = mouth of the hood. o: stem (0.5), r (0.1), color, power (5), range (7), spill (0.2: share that goes everywhere, not only down), light */
+/** Small hooded lamp on a stem from above. at = mouth of the hood. o: stem (0.5), r (0.1), color, power (5), range (7), spill (0.2: share that goes
+ * everywhere, not only down), light */
 export function hoodedLamp(b, o) {
   const r = o.r || 0.1;
   const c = o.color || AMBER;
   b.at(place(o), () => {
-    b.lathe('enamel', { tint: 'soot', seg: 12, crease: 0.8, profile: pairs([r, 0, r * 1.04, 0.01, r * 0.62, r * 1.1, r * 0.3, r * 1.5, 0.012, r * 1.6]) });
+    b.lathe('enamel', {
+      tint: 'soot',
+      seg: 12,
+      crease: 0.8,
+      profile: pairs([r, 0, r * 1.04, 0.01, r * 0.62, r * 1.1, r * 0.3, r * 1.5, 0.012, r * 1.6]),
+    });
     b.lathe('enamel', { tint: 'bone', seg: 12, crease: 0.8, profile: pairs([0.012, r * 1.35, r * 0.56, r * 0.98, r * 0.96, 0.008, r, 0]) });
     b.glow('sphere', { at: [0, r * 0.12, 0], r: r * 0.36, tint: c, power: o.glow || 7, seg: 8, rings: 5, group: o.group });
     if (o.stem !== 0) b.cyl('iron', { at: [0, r * 1.55, 0], r: 0.008, h: o.stem ?? 0.5, tint: 'soot', seg: 5, caps: false });
     if (o.light !== false) {
       const p = o.power ?? 5;
       const range = o.range || 7;
-      b.light({ type: 'spot', at: [0, -0.02, 0], dir: [0, -1, 0], angle: 1.25, soft: 0.5, color: c, power: p, range, size: 0.1, clear: 0.25, group: o.group || 'main' });
+      b.light({
+        type: 'spot',
+        at: [0, -0.02, 0],
+        dir: [0, -1, 0],
+        angle: 1.25,
+        soft: 0.5,
+        color: c,
+        power: p,
+        range,
+        size: 0.1,
+        clear: 0.25,
+        group: o.group || 'main',
+      });
       const k = o.spill ?? 0.2;
-      if (k) b.light({ at: [0, -0.12, 0], color: c, power: p * k, range: k > 0.5 ? range * 1.6 : range * 0.75, size: 0.2, clear: 0.4, group: o.group || 'main' });
+      if (k)
+        b.light({
+          at: [0, -0.12, 0],
+          color: c,
+          power: p * k,
+          range: k > 0.5 ? range * 1.6 : range * 0.75,
+          size: 0.2,
+          clear: 0.4,
+          group: o.group || 'main',
+        });
     }
   });
 }
 
 // ---- the style --------------------------------------------------------------------------------------------------------------
-/** Room options read by this style: tile (0.75), depth (0.45 of foam in front of the wall), tint, plain ('nesw': sides with flat felt instead of wedges),
- *  dado (0; 1.25 gives a bone enamel dado with a walnut rail for rooms where people work), deck ('wire' | 'lino'), deep (0.95 below the wire), glow (light below, 1.6),
+/** Room options read by this style: tile (0.75), depth (0.45 of foam in front of the wall), tint, plain ('nesw': sides with flat felt instead of
+ * wedges),
+ *  dado (0; 1.25 gives a bone enamel dado with a walnut rail for rooms where people work), deck ('wire' | 'lino'), deep (0.95 below the wire),
+ *  glow (light below, 1.6),
  *  lamps ([[x, z], …] or how far apart, 3.6), lampY (tips of the ceiling wedges), lamp (power, 5), spill (0.2), lampColor,
- *  cells ([{ side, at, …options of cellFront }]: cell fronts along the walls, with the foam cut to fit; `at` counts like Plan.cut), clear ([{ side, at, w, h, y0 }]: bare board to put something on) */
+ *  cells ([{ side, at, …options of cellFront }]: cell fronts along the walls, with the foam cut to fit; `at` counts like Plan.cut), clear ([{
+ *  side, at, w, h, y0 }]: bare board to put something on) */
 STYLES.echo = {
   surf: 'cloth',
   floor(b, r) {
@@ -177,7 +238,13 @@ STYLES.echo = {
     if ((r.deck || 'wire') === 'wire') return wireFloor(b, x[0], x[1], z[0], z[1], y, { deep: r.deep, glow: r.glow, tint: r.tint });
     const k = 0.3;
     slab(b, 'lino', x[0] + k, x[1] - k, z[0] + k, z[1] - k, y, { tint: r.field || 0x4c5a52, seg: 1.1 });
-    for (const q of [[x[0], x[1], z[0], z[0] + k], [x[0], x[1], z[1] - k, z[1]], [x[0], x[0] + k, z[0] + k, z[1] - k], [x[1] - k, x[1], z[0] + k, z[1] - k]]) slab(b, 'lino', ...q, y, { tint: 'ink', seg: 1.2 }); // prettier-ignore
+    for (const q of [
+      [x[0], x[1], z[0], z[0] + k],
+      [x[0], x[1], z[1] - k, z[1]],
+      [x[0], x[0] + k, z[0] + k, z[1] - k],
+      [x[1] - k, x[1], z[0] + k, z[1] - k],
+    ])
+      slab(b, 'lino', ...q, y, { tint: 'ink', seg: 1.2 });
     b.wall({ at: [(x[0] + x[1]) / 2, y - 0.4, (z[0] + z[1]) / 2], size: [r.w + 0.7, 0.4, r.d + 0.7], surf: 'carpet' });
   },
   wall(b, w, { room }) {
@@ -206,13 +273,15 @@ STYLES.echo = {
       // above the head nobody looks closely: bigger wedges, open ends
       if (y1 - eye > 0.3) wedges(b, 0, w.len, eye, y1, { tile: T * 1.4, depth: D * 1.15, tint: room.tint, holes, caps: false });
       let x = 0;
-      const block = (a, c) => c - a > 0.2 && b.wall({ at: [(a + c) / 2, dado, D * 0.42], size: [c - a, w.h - dado, D * 0.84], noBake: true, surf: 'cloth' });
+      const block = (a, c) =>
+        c - a > 0.2 && b.wall({ at: [(a + c) / 2, dado, D * 0.42], size: [c - a, w.h - dado, D * 0.84], noBake: true, surf: 'cloth' });
       for (const h of [...holes].sort((p, q) => p.x0 - q.x0)) {
         block(x, h.x0);
         x = Math.max(x, h.x1);
       }
       block(x, w.len);
-    } else for (const s of w.segs) if (s.y1 > dado) face(b, 'foam', s.x0, s.x1, Math.max(dado, s.y0), s.y1, { tint: room.tint ?? 0x7c7870, seg: 1.3 });
+    } else
+      for (const s of w.segs) if (s.y1 > dado) face(b, 'foam', s.x0, s.x1, Math.max(dado, s.y0), s.y1, { tint: room.tint ?? 0x7c7870, seg: 1.3 });
     if (dado) {
       for (const s of w.segs) if (s.y0 < dado) face(b, 'panel', s.x0, s.x1, s.y0, Math.min(dado, s.y1), { tint: room.dadoTint || BONE, seg: 1.2 });
       rail(b, 'rubber', w, 0, pairs([0.02, 0, 0.022, 0.13, 0.01, 0.15, 0, 0.15]), { tint: 'ink' });
@@ -223,7 +292,9 @@ STYLES.echo = {
   ceiling(b, r) {
     const { x, z } = r;
     const y = r.y + r.h;
-    b.at({ x: x[0], y, z: z[0], rx: Math.PI / 2 }, () => wedges(b, 0, r.w, 0, r.d, { tile: (r.tile || 0.75) * 1.4, depth: (r.depth || 0.45) * 1.15, tint: r.tint, caps: false }));
+    b.at({ x: x[0], y, z: z[0], rx: Math.PI / 2 }, () =>
+      wedges(b, 0, r.w, 0, r.d, { tile: (r.tile || 0.75) * 1.4, depth: (r.depth || 0.45) * 1.15, tint: r.tint, caps: false }),
+    );
     b.wall({ at: [(x[0] + x[1]) / 2, y, (z[0] + z[1]) / 2], size: [r.w + 0.7, 0.3, r.d + 0.7], noNav: true });
   },
   lamps(b, r) {
@@ -272,7 +343,8 @@ export function holedPlate(b, m, x0, x1, y0, y1, cx, cy, r, o = {}) {
   });
   return b.mesh(mat(b, m), { pos, uv, idx, nor: pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), tint: o.tint, gloss: o.gloss });
 }
-/** Both. Leaf of a cell door: bone enamel outside with a round window, a food hatch and a big brass handle; foam wedges inside. Origin at the bottom centre, outside faces +z.
+/** Both. Leaf of a cell door: bone enamel outside with a round window, a food hatch and a big brass handle; foam wedges inside. Origin at the
+ * bottom centre, outside faces +z.
  *  o: w (1.05), h (2.12), t (0.16), n (number), window (true), inside (true: wedges on the back), tint */
 export function cellDoor(b, o = {}) {
   const w = o.w || 1.05;
@@ -283,7 +355,11 @@ export function cellDoor(b, o = {}) {
   const r = o.window === false ? 0 : 0.2;
   const f = t / 2;
   if (r) holedPlate(b, 'enamel', -w / 2 + 0.02, w / 2 - 0.02, 0.02, h - 0.02, 0, wy, r, { tint, z: f });
-  else b.quad(mat(b, 'enamel'), { tint, p: trios([-w / 2 + 0.02, 0.02, f, w / 2 - 0.02, 0.02, f, w / 2 - 0.02, h - 0.02, f, -w / 2 + 0.02, h - 0.02, f]) });
+  else
+    b.quad(mat(b, 'enamel'), {
+      tint,
+      p: trios([-w / 2 + 0.02, 0.02, f, w / 2 - 0.02, 0.02, f, w / 2 - 0.02, h - 0.02, f, -w / 2 + 0.02, h - 0.02, f]),
+    });
   // edge
   const ring = pairs([-w / 2 + 0.02, 0.02, w / 2 - 0.02, 0.02, w / 2 - 0.02, h - 0.02, -w / 2 + 0.02, h - 0.02]);
   ring.forEach((p, i) => {
@@ -310,12 +386,25 @@ export function cellDoor(b, o = {}) {
     b.at({ rx: Math.PI / 2 }, () => b.lathe('brass', { profile: pairs([0.05, 0, 0.05, 0.02, 0.03, 0.03, 0.03, 0.075, 0, 0.08]), seg: 12 }));
     post(b, 'brass', [0, 0.02, 0.07], [0, -0.26, 0.085], { w: 0.034, t: 0.026 });
   });
-  for (const y of [0.32, h - 0.36]) b.lathe('iron', { at: [-s * (w / 2 + 0.012), y - 0.09, f - 0.01], tint: 'ink', profile: pairs([0, 0, 0.028, 0, 0.028, 0.18, 0, 0.18]), seg: 8 });
+  for (const y of [0.32, h - 0.36])
+    b.lathe('iron', { at: [-s * (w / 2 + 0.012), y - 0.09, f - 0.01], tint: 'ink', profile: pairs([0, 0, 0.028, 0, 0.028, 0.18, 0, 0.18]), seg: 8 });
   if (o.n !== undefined && !isModel(b)) sign(b, String(o.n), { at: [0, 1.86, f + 0.001], h: 0.17, w: 0.3, style: 'paint', fg: '#23211e' });
-  if (o.inside !== false) b.at({ z: -f, ry: Math.PI }, () => wedges(b, -w / 2 + 0.05, w / 2 - 0.05, 0.05, h - 0.05, { tile: 0.5, n: 3, depth: 0.22, back: true, lost: 0, tint: o.foam, holes: r ? [{ x0: -r - 0.04, x1: r + 0.04, y0: wy - r - 0.04, y1: wy + r + 0.04 }] : undefined })); // prettier-ignore
+  if (o.inside !== false)
+    b.at({ z: -f, ry: Math.PI }, () =>
+      wedges(b, -w / 2 + 0.05, w / 2 - 0.05, 0.05, h - 0.05, {
+        tile: 0.5,
+        n: 3,
+        depth: 0.22,
+        back: true,
+        lost: 0,
+        tint: o.foam,
+        holes: r ? [{ x0: -r - 0.04, x1: r + 0.04, y0: wy - r - 0.04, y1: wy + r + 0.04 }] : undefined,
+      }),
+    );
 }
 /** Front of a cell, standing 0.55 m proud of the foam: rounded bone enamel, door with a round window, number, name card, a lamp over it.
- *  at = on the wall, floor level; faces +z. o: w (2.6), h (2.75), d (0.55), n, name (card), door (true: shut; false: leave a hole for a Mover with cellDoor), lit (lamp power, 3), look (dim light behind the window), tint */
+ *  at = on the wall, floor level; faces +z. o: w (2.6), h (2.75), d (0.55), n, name (card), door (true: shut; false: leave a hole for a Mover
+ *  with cellDoor), lit (lamp power, 3), look (dim light behind the window), tint */
 export function cellFront(b, o) {
   const w = o.w || 2.6;
   const h = o.h || 2.75;
@@ -329,14 +418,22 @@ export function cellFront(b, o) {
     // plan section with round corners, broken by the door
     const side = (s) => {
       const P = [[s * (dw / 2), d - 0.16], [s * (dw / 2), d - 0.03], [s * (dw / 2 + 0.03), d], [s * (w / 2 - R), d]]; // prettier-ignore
-      for (let i = 1; i <= seg; i++) P.push([s * (w / 2 - R + Math.sin((i / seg) * (Math.PI / 2)) * R), d - R + Math.cos((i / seg) * (Math.PI / 2)) * R]);
+      for (let i = 1; i <= seg; i++)
+        P.push([s * (w / 2 - R + Math.sin((i / seg) * (Math.PI / 2)) * R), d - R + Math.cos((i / seg) * (Math.PI / 2)) * R]);
       P.push([s * (w / 2), 0]);
       return P;
     };
     for (const s of [-1, 1]) {
       const P = side(s);
       wallOf(b, 'enamel', s < 0 ? P.reverse() : P, 0.12, h - 0.02, { tint, smoothFrom: 3 });
-      wallOf(b, 'rubber', (s < 0 ? side(s).reverse() : side(s)).map(([x, z]) => [x * 1.004, z + 0.006]), 0, 0.12, { tint: 'ink' });
+      wallOf(
+        b,
+        'rubber',
+        (s < 0 ? side(s).reverse() : side(s)).map(([x, z]) => [x * 1.004, z + 0.006]),
+        0,
+        0.12,
+        { tint: 'ink' },
+      );
     }
     // over the door, and the reveal
     face(b, 'enamel', -dw / 2 - 0.03, dw / 2 + 0.03, dh + 0.03, h - 0.02, { tint, z: d, seg: 0.8 });
@@ -350,8 +447,11 @@ export function cellFront(b, o) {
     if (o.door !== false) {
       b.at({ y: 0.035, z: d - 0.12 }, () => cellDoor(b, { w: dw - 0.03, h: dh - 0.05, n: o.n, inside: false }));
       // what little you can see through the window
-      b.at({ y: 1.55, z: d - 0.25 }, () => b.lathe('foam', { rot: [Math.PI / 2, 0, 0], profile: pairs([0.24, 0, 0, 0.001]), seg: 14, tint: 0x0a0a0a }));
-      if (o.look !== 0) b.glow('sphere', { at: [0.05, 1.5, d - 0.245], r: 0.022, tint: o.lookColor || AMBER, power: o.look ?? 2.4, seg: 6, rings: 4 });
+      b.at({ y: 1.55, z: d - 0.25 }, () =>
+        b.lathe('foam', { rot: [Math.PI / 2, 0, 0], profile: pairs([0.24, 0, 0, 0.001]), seg: 14, tint: 0x0a0a0a }),
+      );
+      if (o.look !== 0)
+        b.glow('sphere', { at: [0.05, 1.5, d - 0.245], r: 0.022, tint: o.lookColor || AMBER, power: o.look ?? 2.4, seg: 6, rings: 4 });
     }
     if (o.name) {
       b.box('brass', { at: [dw / 2 + 0.33, 1.42, d], size: [0.36, 0.25, 0.018], bevel: 0.006, skip: 'z-' });
@@ -417,14 +517,22 @@ function dimmer(b) {
   b.at({ y: 0.105, z: 0.01, rx: Math.PI / 2 }, () => b.lathe('walnut', { profile: pairs([0.035, 0, 0.033, 0.03, 0.02, 0.036, 0, 0.036]), seg: 12 }));
   sign(b, 'LESS', { at: [0, 0.02, 0.0125], h: 0.04, w: 0.09, style: 'small' });
 }
-/** Both. Door made of foam: the leaf that closes a wedge corridor. Wedges on both sides, bone frame, brass push plate. Origin at the bottom centre. o: w (1.3), h (2.3), depth (0.3) */
+/** Both. Door made of foam: the leaf that closes a wedge corridor. Wedges on both sides, bone frame, brass push plate. Origin at the bottom centre.
+ * o: w (1.3), h (2.3), depth (0.3) */
 export function wedgeDoor(b, o = {}) {
   const w = o.w || 1.3;
   const h = o.h || 2.3;
   const t = 0.07;
   for (const s of [-1, 1])
     b.at({ ry: s > 0 ? 0 : Math.PI, z: s * t }, () => {
-      wedges(b, -w / 2 + 0.07, w / 2 - 0.07, 0.07, h - 0.07, { tile: 0.62, depth: o.depth ?? 0.3, lost: 0, tint: o.tint, seed: 3, holes: [{ x0: w / 2 - 0.36, x1: w / 2, y0: 0.86, y1: 1.5 }] });
+      wedges(b, -w / 2 + 0.07, w / 2 - 0.07, 0.07, h - 0.07, {
+        tile: 0.62,
+        depth: o.depth ?? 0.3,
+        lost: 0,
+        tint: o.tint,
+        seed: 3,
+        holes: [{ x0: w / 2 - 0.36, x1: w / 2, y0: 0.86, y1: 1.5 }],
+      });
       b.box('brass', { at: [w / 2 - 0.2, 0.92, 0], size: [0.16, 0.5, 0.02], bevel: 0.008, skip: 'z-' });
       strut(b, 'brass', [w / 2 - 0.2, 1.02, 0.07], [w / 2 - 0.2, 1.32, 0.07], { w: 0.026, t: 0.026, caps: true });
       for (const y of [1.03, 1.31]) strut(b, 'brass', [w / 2 - 0.2, y, 0.015], [w / 2 - 0.2, y, 0.07], { w: 0.022, t: 0.022 });

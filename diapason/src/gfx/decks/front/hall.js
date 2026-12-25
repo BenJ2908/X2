@@ -241,6 +241,10 @@ export function lunette(b, o) {
  * mouth, bell, foot: light powers for the columns' mouths, their bells, and the troughs under the reeds.
  */
 /** What stands in front of a wall, as [x0, x1, height] along it. room.skirt[side] is a height, or [[from, to, height], ...] in world coordinates. */
+/** How far the pier at x keeps from the opening beside it, to clear a door's frame. An arch brings its own frame and keeps 0. */
+const standOff = (w, x) =>
+  w.cuts.some((c) => c.kind !== 'arch' && Math.min(Math.abs(c.x0 - x), Math.abs(c.x1 - x)) < 0.02) ? 0.7 : 0;
+
 function leaning(r, w) {
   const q = r.skirt?.[w.side];
   if (!q) return [];
@@ -342,11 +346,14 @@ const GREAT = {
     const over = w.segs.filter((s) => !s.full && s.y0 > 0.5 && s.y1 > H - 0.05 && H - s.y0 > 1.4);
     for (const s of [...w.full, ...over]) {
       const lift = s.full ? 0 : s.y0;
-      const L = s.x1 - s.x0;
+      // the end piers stand beside a door, never half across it; the bay over the door reaches out to them
+      const from = s.x0 + (lift ? -1 : 1) * standOff(w, s.x0);
+      const to = s.x1 - (lift ? -1 : 1) * standOff(w, s.x1);
+      const L = to - from;
       const n = Math.max(1, Math.round(L / bay));
       for (let i = 0; i < n; i++) {
-        const a = s.x0 + (L * i) / n;
-        const c = s.x0 + (L * (i + 1)) / n;
+        const a = from + (L * i) / n;
+        const c = from + (L * (i + 1)) / n;
         const mid = (a + c) / 2;
         const skirt = Math.max(lift, skirtAt(mid));
         if (c - a < 1.1) continue;
@@ -376,9 +383,14 @@ const GREAT = {
           if (g) lunette(b, { x: mid, y0, y1, w: ww, colors: f, power: cool ? 0.85 : 1.15, color: cool ? 0x9fd0da : 0xffc083, light: cool ? 6 : 4 });
         }
       }
-      for (let i = 0; i <= n; i++) {
-        const x = s.x0 + (L * i) / n;
+      const inside = s.x0 > 0.01 && s.x1 < w.len - 0.01;
+      // a strip of wall between two doors has room for one pier or for none
+      const one = !lift && inside && L < 0.95;
+      if (one && s.x1 - s.x0 < 1.32) continue;
+      for (let i = 0; i <= (one ? 0 : n); i++) {
+        const x = one ? (s.x0 + s.x1) / 2 : from + (L * i) / n;
         if ((i === 0 && s.x0 < 0.01) || (i === n && s.x1 > w.len - 0.01) || (lift && (i === 0 || i === n))) continue;
+        if (!lift && Math.min(x, w.len - x) < 0.55) continue; // nor for one between a door and the corner
         const y0 = lift ? S + FRIEZE + 0.04 : Math.max(skirtAt(x - 0.3), skirtAt(x + 0.3));
         trumpetPier(b, x, H, { y0, corbel: !!lift, mouth: room.mouth, bell: room.bell ?? (room.ceil === 'vault' ? 26 : 9) });
       }

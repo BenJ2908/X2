@@ -3,7 +3,8 @@ import { STYLES, face, sign } from '../../kit.js';
 import { bend, bolts, pairs, rect, rivets, spaced, section, slab, strut } from './common.js';
 import { place } from './ironwork.js';
 
-/** Low riveted duct, to be crawled through. Rooms 1.3 to 1.6 m wide and 1.25 to 1.5 m high. Room options: ring (1.2 between joints), lamp (1.6; one every `lampEvery` = 4 m), tint, pipe (false: no pipe along the floor) */
+/** Low riveted duct, to be crawled through. Rooms 1.3 to 1.6 m wide and 1.25 to 1.5 m high. Room options: ring (1.2 between joints), lamp (1.6; one
+ * every `lampEvery` = 4 m), tint, pipe (false: no pipe along the floor) */
 STYLES.duct = {
   surf: 'metal',
   floor(b, r) {
@@ -23,11 +24,31 @@ STYLES.duct = {
         b.box('steel', { at: [u, 0, 0.012], size: [0.075, w.h, 0.024], tint: 'slate', bevel: 0.005, skip: 'z- y- y+' });
         rivets(b, spaced([u, 0.12, 0.024], [u, w.h - 0.1, 0.024], 0.24), [0, 0, 1], { r: 0.011 });
       }
-    if (w.side === 'n' || w.side === 'e') for (const s of w.full) b.tube('rubber', { path: [[s.x0, w.h - 0.13, 0.04], [s.x1, w.h - 0.13, 0.04]], r: 0.018, radial: 6, seg: 2.4, tint: 'ink' }); // prettier-ignore
+    if (w.side === 'n' || w.side === 'e')
+      for (const s of w.full)
+        b.tube('rubber', {
+          path: [
+            [s.x0, w.h - 0.13, 0.04],
+            [s.x1, w.h - 0.13, 0.04],
+          ],
+          r: 0.018,
+          radial: 6,
+          seg: 2.4,
+          tint: 'ink',
+        });
   },
   ceiling(b, r) {
     const y = r.y + r.h;
-    b.quad('steel', { tint: r.tint || 0x8a918c, seg: 0.9, p: [[r.x[0], y, r.z[0]], [r.x[1], y, r.z[0]], [r.x[1], y, r.z[1]], [r.x[0], y, r.z[1]]] }); // prettier-ignore
+    b.quad('steel', {
+      tint: r.tint || 0x8a918c,
+      seg: 0.9,
+      p: [
+        [r.x[0], y, r.z[0]],
+        [r.x[1], y, r.z[0]],
+        [r.x[1], y, r.z[1]],
+        [r.x[0], y, r.z[1]],
+      ],
+    });
     const alongZ = r.d >= r.w;
     const L = alongZ ? r.d : r.w;
     const n = Math.max(1, Math.round(L / (r.ring || 1.2)));
@@ -54,12 +75,14 @@ STYLES.duct = {
     }
   },
 };
-/** Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.3; a crouching person is 1.12 high, so never under 1.2), text, grille (1: which side it leans on; 0 none) */
+/** Frame round a duct mouth, with its grille leaning beside it. at = middle of the sill, on the wall, facing +z. o: w (1.1), h (1.3; a crouching
+ * person is 1.12 high, so never under 1.2), text, grille (1: which side it leans on; 0 none) */
 export function ductHatch(b, o) {
   const w = o.w || 1.1;
   const h = o.h || 1.3;
   b.at(place(o), () => {
-    for (const s of [-1, 1]) b.box('steel', { at: [s * (w / 2 + 0.05), -0.02, 0.03], size: [0.1, h + 0.12, 0.06], tint: 'mustard', bevel: 0.014, skip: 'z-' });
+    for (const s of [-1, 1])
+      b.box('steel', { at: [s * (w / 2 + 0.05), -0.02, 0.03], size: [0.1, h + 0.12, 0.06], tint: 'mustard', bevel: 0.014, skip: 'z-' });
     b.box('steel', { at: [0, h, 0.03], size: [w, 0.1, 0.058], tint: 'mustard', bevel: 0.014, skip: 'z- x- x+' });
     b.box('tread', { at: [0, -0.02, 0.04], size: [w, 0.03, 0.09], bevel: 0.004, skip: 'z- y-' });
     const c = [];
@@ -74,12 +97,14 @@ export function ductHatch(b, o) {
         b.box('steel', { at: [0, s > 0 ? h - 0.08 : 0, 0], size: [w - 0.16, 0.08, 0.028], tint: 'mustard', bevel: 0.006, skip: 'x- x+' });
       }
       const n = Math.round(h / 0.1);
-      for (let i = 1; i < n; i++) strut(b, 'steel', [-w / 2 + 0.07, (h * i) / n, 0], [w / 2 - 0.07, (h * i) / n, 0], { w: 0.05, t: 0.008, up: [0, 0.8, 0.6], tint: 'slate' });
+      for (let i = 1; i < n; i++)
+        strut(b, 'steel', [-w / 2 + 0.07, (h * i) / n, 0], [w / 2 - 0.07, (h * i) / n, 0], { w: 0.05, t: 0.008, up: [0, 0.8, 0.6], tint: 'slate' });
     });
     b.wall({ at: [g * (w + 0.22), 0, 0.14], size: [w, h, 0.24], noBake: true });
   });
 }
-/** Iron surround for the mouth of a tram tunnel, lamps all the way round it. at = middle of the opening at platform height, facing +z. o: w (3.6), h (4.4), below (1.5: how far it goes down past the platform), lamps (0xffb765), text */
+/** Iron surround for the mouth of a tram tunnel, lamps all the way round it. at = middle of the opening at platform height, facing +z. o: w (3.6),
+ * h (4.4), below (1.5: how far it goes down past the platform), lamps (0xffb765), text */
 export function tunnelMouth(b, o = {}) {
   const w = o.w || 3.6;
   const h = o.h || 4.4;

@@ -188,7 +188,9 @@ ROOMS.crew = {
       ['mess', 4.5], ['bunks', 12.1], ['office', -2.9], ['practice', 17.2],
     ]) p.link(r, 'way', { at, w: 1.1, h: 2.1, style: 'service' });
     p.build();
-    for (const [n, x, z] of [['way', 6, 1.6], ['mess', 4.6, -1.2], ['bunks', 11.4, -1.2], ['office', -4.6, -1.4], ['practice', 16.2, -1.2]]) L.mark(n, x, 0, z);
+    for (const [n, x, z] of [
+      ['way', 6, 1.6], ['mess', 4.6, -1.2], ['bunks', 11.4, -1.2], ['office', -4.6, -1.4], ['practice', 16.2, -1.2],
+    ]) L.mark(n, x, 0, z);
     function mess(q) {
       C.messTable(q, { at: [3.1, 0, -2.9], seed: 0 });
       C.messTable(q, { at: [6.2, 0, -2.9], seed: 1 });

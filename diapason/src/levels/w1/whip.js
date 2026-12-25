@@ -154,9 +154,10 @@ export class Whip {
       this.t += STEP;
       this._step();
     }
+    this.each?.(this.t, dt / Math.max(0.05, this.G.speed));
     this._frames();
     this.L.light(this.sh, 2, 7, clamp(this.tip.z, -30, 20));
-    for (const [w, at] of [['crack', 2.02], ['gantry', 4.0], ['caught', CATCH], ['tight', TIGHT]]) this._tell(w, at); // prettier-ignore
+    for (const [w, at] of [['crack', 2.02], ['over', 2.9], ['gantry', 4.0], ['caught', CATCH], ['tight', TIGHT]]) this._tell(w, at); // prettier-ignore
   }
   /** Where link i should be if the path or the head has hold of it; false if it is only being dragged along. */
   _held(i, out) {

@@ -255,7 +255,11 @@ export class Metronome extends Machine {
     const th = LYING * s;
     const w = this.over;
     const shake = (1 - f) * Math.min(1, T * 4);
-    j.base.position.set(w * 0.5 * s + noise1(T * 24, 1) * 0.02 * shake, BASE - kneel * 0.52 + s * (0.335 - BASE + 0.52), noise1(T * 21, 2) * 0.02 * shake);
+    j.base.position.set(
+      w * 0.5 * s + noise1(T * 24, 1) * 0.02 * shake,
+      BASE - kneel * 0.52 + s * (0.335 - BASE + 0.52),
+      noise1(T * 21, 2) * 0.02 * shake,
+    );
     j.base.rotation.set(noise1(T * 17, 3) * 0.08 * shake - 0.12 * kneel * (1 - s), 0.25 * w * s, -w * th + noise1(T * 15, 4) * 0.07 * shake);
     j.case.rotation.set(0, 0, 0);
     this._legs(true);

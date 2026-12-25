@@ -11,7 +11,8 @@ import { TRAM, strapRow, tramDoor } from './tram.js';
 
 const GAP = 0.065; // between one leaf and the next
 
-/** One leaf of a telescoping shutter. Model. Origin bottom centre, face toward +z. o: w, h, look ('crib': bottle and brass | 'blast': steel and yellow), i (0 = the lowest) */
+/** One leaf of a telescoping shutter. Model. Origin bottom centre, face toward +z. o: w, h, look ('crib': bottle and brass | 'blast': steel and
+ * yellow), i (0 = the lowest) */
 export function shutterLeaf(b, o) {
   const { w, h } = o;
   const blast = o.look === 'blast';
@@ -23,18 +24,43 @@ export function shutterLeaf(b, o) {
     const z = s * (t / 2);
     for (let i = 0; i < n; i++) {
       const x = w * (-0.5 + (i + 0.5) / n);
-      if (blast) strut(b, 'steel', [x - 0.16, 0.12, z], [x + 0.16, h - 0.1, z], { w: 0.07, t: 0.02, up: [0, 0, s], tint: tone(b, 0x5c6461), skip: [s > 0 ? 0 : 2] });
-      else strut(b, 'enamel', [x, 0.1, z], [x, h - 0.07, z], { w: (w / n) * 0.62, t: 0.014, up: [0, 0, s], tint: main, skip: [s > 0 ? 0 : 2], caps: true });
+      if (blast)
+        strut(b, 'steel', [x - 0.16, 0.12, z], [x + 0.16, h - 0.1, z], {
+          w: 0.07,
+          t: 0.02,
+          up: [0, 0, s],
+          tint: tone(b, 0x5c6461),
+          skip: [s > 0 ? 0 : 2],
+        });
+      else
+        strut(b, 'enamel', [x, 0.1, z], [x, h - 0.07, z], {
+          w: (w / n) * 0.62,
+          t: 0.014,
+          up: [0, 0, s],
+          tint: main,
+          skip: [s > 0 ? 0 : 2],
+          caps: true,
+        });
     }
     strut(b, blast ? 'steel' : 'brass', [-w / 2, h - 0.035, z], [w / 2, h - 0.035, z], { w: 0.05, t: 0.018, up: [0, 0, s] });
   }
   if (o.i) return strut(b, blast ? 'steel' : 'brass', [-w / 2, 0.03, t / 2], [w / 2, 0.03, t / 2], { w: 0.05, t: 0.018, up: [0, 0, 1] });
   // the bottom rail takes the knocks
   b.box(blast ? 'enamel' : 'brass', { at: [0, 0, 0], size: [w, 0.085, t + 0.05], tint: blast ? tone(b, 'mustard') : undefined, bevel: 0.012 });
-  if (blast) for (const s of [-1, 1]) for (let i = 0; i < n * 2; i++) strut(b, 'enamel', [w * (-0.5 + (i + 0.3) / (n * 2)), 0.018, s * (t / 2 + 0.025)], [w * (-0.5 + (i + 0.7) / (n * 2)), 0.067, s * (t / 2 + 0.025)], { w: 0.055, t: 0.004, up: [0, 0, s], tint: 'ink', skip: [s > 0 ? 0 : 2] }); // prettier-ignore
+  if (blast)
+    for (const s of [-1, 1])
+      for (let i = 0; i < n * 2; i++)
+        strut(
+          b,
+          'enamel',
+          [w * (-0.5 + (i + 0.3) / (n * 2)), 0.018, s * (t / 2 + 0.025)],
+          [w * (-0.5 + (i + 0.7) / (n * 2)), 0.067, s * (t / 2 + 0.025)],
+          { w: 0.055, t: 0.004, up: [0, 0, s], tint: 'ink', skip: [s > 0 ? 0 : 2] },
+        );
   b.box('rubber', { at: [0, -0.012, 0], size: [w, 0.016, t], tint: 'ink', bevel: 0 });
 }
-/** Channels, housing and sill for a Shutter; stands against a wall opening, all of it on the +z side of `at` (middle of the sill). Same at, ry, w, h, n and look as the Shutter.
+/** Channels, housing and sill for a Shutter; stands against a wall opening, all of it on the +z side of `at` (middle of the sill). Same at, ry, w,
+ * h, n and look as the Shutter.
  *  o also: text (sign on the housing), lamps (true for blast: two amber lamps in the alert group) */
 export function shutterFrame(b, o) {
   const w = o.w || 2.4;
@@ -46,19 +72,41 @@ export function shutterFrame(b, o) {
   const tint = blast ? 0x9aa29e : 'bottle';
   b.at(place(o), () => {
     for (const s of [-1, 1]) {
-      section(b, blast ? 'steel' : 'enamel', [s * (w / 2 + 0.05), 0, D / 2], [s * (w / 2 + 0.05), h, D / 2], cShape(D, 0.12, 0.024), { up: [-s, 0, 0], tint, seg: 1 });
+      section(b, blast ? 'steel' : 'enamel', [s * (w / 2 + 0.05), 0, D / 2], [s * (w / 2 + 0.05), h, D / 2], cShape(D, 0.12, 0.024), {
+        up: [-s, 0, 0],
+        tint,
+        seg: 1,
+      });
       b.box('iron', { at: [s * (w / 2 + 0.07), 0, D / 2], size: [0.24, 0.16, D + 0.06], tint: 'ink', bevel: 0.02 });
-      rivets(b, spaced([s * (w / 2 + 0.05), 0.3, D + 0.001], [s * (w / 2 + 0.05), h - 0.1, D + 0.001], 0.4), [0, 0, 1], { mat: blast ? 'steel' : 'brass', r: 0.016 });
+      rivets(b, spaced([s * (w / 2 + 0.05), 0.3, D + 0.001], [s * (w / 2 + 0.05), h - 0.1, D + 0.001], 0.4), [0, 0, 1], {
+        mat: blast ? 'steel' : 'brass',
+        r: 0.016,
+      });
       b.wall({ at: [s * (w / 2 + 0.08), 0, D / 2], size: [0.16, h, D] });
       if (!blast) {
         chain(b, [s * (w / 2 + 0.24), h + 0.3, 0.1], [s * (w / 2 + 0.24), 1.35, 0.1], { r: 0.02, pitch: 0.11 });
-        b.lathe('iron', { at: [s * (w / 2 + 0.24), 0.86, 0.1], tint: 'soot', seg: 10, profile: pairs([0, 0, 0.06, 0.01, 0.065, 0.04, 0.065, 0.42, 0.05, 0.46, 0.012, 0.5]) });
+        b.lathe('iron', {
+          at: [s * (w / 2 + 0.24), 0.86, 0.1],
+          tint: 'soot',
+          seg: 10,
+          profile: pairs([0, 0, 0.06, 0.01, 0.065, 0.04, 0.065, 0.42, 0.05, 0.46, 0.012, 0.5]),
+        });
       }
     }
     b.box(blast ? 'steel' : 'enamel', { at: [0, h, D / 2], size: [w + (blast ? 0.36 : 0.66), H, D + 0.08], tint, bevel: 0.035, seg: 1.2 });
     b.box('brass', { at: [0, h + 0.05, D + 0.045], size: [w + (blast ? 0.3 : 0.6), 0.03, 0.02], bevel: 0.006 });
-    rivets(b, spaced([-w / 2, h + H - 0.07, D + 0.041], [w / 2, h + H - 0.07, D + 0.041], 0.3), [0, 0, 1], { mat: blast ? 'steel' : 'brass', r: 0.016 });
-    if (o.text) sign(b, o.text, { at: [0, h + 0.16, D + 0.041], h: Math.min(0.5, H - 0.32), w: Math.min(w * 0.86, 3), style: blast ? 'stencil' : 'station', fg: blast ? '#e6c25a' : undefined });
+    rivets(b, spaced([-w / 2, h + H - 0.07, D + 0.041], [w / 2, h + H - 0.07, D + 0.041], 0.3), [0, 0, 1], {
+      mat: blast ? 'steel' : 'brass',
+      r: 0.016,
+    });
+    if (o.text)
+      sign(b, o.text, {
+        at: [0, h + 0.16, D + 0.041],
+        h: Math.min(0.5, H - 0.32),
+        w: Math.min(w * 0.86, 3),
+        style: blast ? 'stencil' : 'station',
+        fg: blast ? '#e6c25a' : undefined,
+      });
     b.box('tread', { at: [0, 0, D / 2], size: [w + 0.02, 0.016, D], bevel: 0.004, skip: 'y-' });
     if (o.lamps ?? blast)
       for (const s of [-1, 1]) {
@@ -70,8 +118,10 @@ export function shutterFrame(b, o) {
   });
 }
 /**
- * A shutter that goes up into its lintel, each leaf picking up the next. new Shutter(L, { at (middle of the sill), ry, w (2.4), h (2.6), n (3 leaves), look ('crib' | 'blast'), open (0), id, onMove(v) })
- * to(v, seconds) returns a promise; set(v); open (0..1). Give it `id` and use the same id for the portal: what is behind it is not drawn while it is shut.
+ * A shutter that goes up into its lintel, each leaf picking up the next. new Shutter(L, { at (middle of the sill), ry, w (2.4), h (2.6), n (3
+ * leaves), look ('crib' | 'blast'), open (0), id, onMove(v) })
+ * to(v, seconds) returns a promise; set(v); open (0..1). Give it `id` and use the same id for the portal: what is behind it is not drawn while it
+ * is shut.
  */
 export class Shutter {
   constructor(L, o) {
@@ -125,8 +175,10 @@ export class Shutter {
   }
 }
 /**
- * Anything on a hinge: cell doors, wedge doors, lockers, lids. new Hinged(L, { at (middle of the sill when shut), ry (the way it faces), w, h, t (0.05), hinge ('left' | 'right' as you face it),
- *  angle (1.9; negative = away from you), build(b) (any of the door models, centred), open (0), label (adds a Use prompt), sec (0.8), solid (true), locked, onUse(open), id })
+ * Anything on a hinge: cell doors, wedge doors, lockers, lids. new Hinged(L, { at (middle of the sill when shut), ry (the way it faces), w, h, t
+ * (0.05), hinge ('left' | 'right' as you face it),
+ *  angle (1.9; negative = away from you), build(b) (any of the door models, centred), open (0), label (adds a Use prompt), sec (0.8), solid
+ *  (true), locked, onUse(open), id })
  * to(v, seconds) -> promise; toggle(); open (0..1)
  */
 export class Hinged {
@@ -150,7 +202,14 @@ export class Hinged {
     this.open = 0;
     this.set(o.open || 0);
     if (o.id) L.doors.set(o.id, this);
-    if (o.label) this.use = addUse(L, { pos: [f[0], o.at[1] + Math.min(1.2, o.h * 0.6), f[2]], label: o.label, locked: o.locked, reach: 1.9, fn: () => (o.onUse ? o.onUse(this) : this.toggle()) });
+    if (o.label)
+      this.use = addUse(L, {
+        pos: [f[0], o.at[1] + Math.min(1.2, o.h * 0.6), f[2]],
+        label: o.label,
+        locked: o.locked,
+        reach: 1.9,
+        fn: () => (o.onUse ? o.onUse(this) : this.toggle()),
+      });
   }
   get shut() {
     return this.open < 0.01 && !this.m.job;

@@ -10,7 +10,15 @@ export default {
   backdrop: 'gap',
   build(b, L) {
     const p = new Plan(b, L);
-    p.room('platform', { x: [-6, 6], z: [-13, 13], h: 6.2, style: 'yoke', slot: { side: 'w', w: 4, open: ['n'] }, title: 'THE YOKE', reverb: 'hall' });
+    p.room('platform', {
+      x: [-6, 6],
+      z: [-13, 13],
+      h: 6.2,
+      style: 'yoke',
+      slot: { side: 'w', w: 4, open: ['n'] },
+      title: 'THE YOKE',
+      reverb: 'hall',
+    });
     p.room('punch', { x: [6.4, 15.4], z: [-7, 7], h: 4.2, style: 'yoke', reverb: 'room' });
     p.room('crib', { x: [15.8, 20.8], z: [-3, 1.6], h: 3.2, style: 'yoke', lamp: 2.6, reverb: 'room', field: 0xb9ab8f });
     p.room('duct', { x: [9, 15.4], z: [7.4, 8.8], h: 1.4, style: 'duct', reverb: 'room' });
@@ -33,7 +41,15 @@ export default {
       sign(b, 'PUNCH IN ›', { at: [5.98, 2.95, 3], ry: -Math.PI / 2, h: 0.42, w: 2.2, style: 'station' });
     });
     b.inCell('punch', () => {
-      W.lockerBay(b, { at: [9.6, 0, -6.98], n: 12, first: 31, gap: [40], open: { 36: 1.5 }, coats: { 40: 'mustard', 36: 'slate' }, names: { 33: 'O. PELL', 38: 'NOT MINE', 41: 'STUCK SINCE MARCH', 35: 'SPARE HAT' } });
+      W.lockerBay(b, {
+        at: [9.6, 0, -6.98],
+        n: 12,
+        first: 31,
+        gap: [40],
+        open: { 36: 1.5 },
+        coats: { 40: 'mustard', 36: 'slate' },
+        names: { 33: 'O. PELL', 38: 'NOT MINE', 41: 'STUCK SINCE MARCH', 35: 'SPARE HAT' },
+      });
       bench(b, { at: [9.6, 0, -4.9], ry: Math.PI, w: 2.4 });
       W.punchClock(b, { at: [6.44, 0, -1.2], ry: Math.PI / 2 });
       W.dunnockDesk(b, { at: [12.2, 0, 3.2], ry: Math.PI });
@@ -58,7 +74,14 @@ export default {
     const crib = new W.Shutter(L, { at: [15.36, 0, -1], ry: -Math.PI / 2, w: 2.2, h: 2.4, id: 'crib' });
     const clock = new W.PunchClock(L, { at: [6.44, 0, -1.2], ry: Math.PI / 2 });
     const [x, y, z] = W.lockerAt(9, 12);
-    const locker = new W.Hinged(L, { at: [9.6 + x, y, -6.98 + z], w: 0.45, h: 1.84, build: (b) => W.lockerDoor(b), label: 'Open your locker', open: 0.0 });
+    const locker = new W.Hinged(L, {
+      at: [9.6 + x, y, -6.98 + z],
+      w: 0.45,
+      h: 1.84,
+      build: (b) => W.lockerDoor(b),
+      label: 'Open your locker',
+      open: 0.0,
+    });
     window.WK = { door, crib, clock, straps, locker };
     door.set(globalThis.__open ?? 1);
     crib.set(globalThis.__crib ?? 0.62);
@@ -83,7 +106,11 @@ export const samples = [
   ['shutterLeaf crib (model)', (b) => W.shutterLeaf(b, { w: 2.4, h: 0.92, i: 0 }), { model: true, az: 0.4 }],
   ['shutterFrame blast', (b) => W.shutterFrame(b, { look: 'blast', w: 3, h: 3, text: '9' }), { az: 0.5 }],
   ['shutterLeaf blast (model)', (b) => W.shutterLeaf(b, { w: 3, h: 1.06, i: 0, look: 'blast' }), { model: true, az: 0.4 }],
-  ['lockerBay 6', (b) => W.lockerBay(b, { n: 6, first: 35, gap: [40], open: { 37: 1.3 }, coats: { 40: 'mustard', 37: 'slate' }, names: { 38: 'NOT MINE' } }), { az: 0.45 }],
+  [
+    'lockerBay 6',
+    (b) => W.lockerBay(b, { n: 6, first: 35, gap: [40], open: { 37: 1.3 }, coats: { 40: 'mustard', 37: 'slate' }, names: { 38: 'NOT MINE' } }),
+    { az: 0.45 },
+  ],
   ['lockerDoor (model)', (b) => W.lockerDoor(b), { model: true, az: 0.4 }],
   ['coatPegs', (b) => W.coatPegs(b, { at: [0, 1.7, 0] }), { az: 0.3 }],
   ['punchClock', (b) => W.punchClock(b, {}), { az: 0.35 }],

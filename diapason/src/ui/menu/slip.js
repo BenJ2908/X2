@@ -73,7 +73,11 @@ function lines(o, pay) {
     { html: `<div class="sl-total"><b>Total</b><span>${money(pay.total)}</span></div>`, wait: 0.6, total: true },
     pay.remark ? say(`<b>Remarks.</b> ${esc(pay.remark)}`, 0.35, 'sl-remark') : null,
     o.promoted ? { html: '<div class="sl-office"><span>For office use</span></div>', wait: 0.25 } : null,
-    { html: `<div class="sl-sign">${SIGNATURE}<span>${o.ending === 'mute' ? 'For the Stringworks' : 'For the Paymaster'}</span></div>`, wait: 0.35, mute: true },
+    {
+      html: `<div class="sl-sign">${SIGNATURE}<span>${o.ending === 'mute' ? 'For the Stringworks' : 'For the Paymaster'}</span></div>`,
+      wait: 0.35,
+      mute: true,
+    },
   ].filter(Boolean);
 }
 
@@ -136,12 +140,17 @@ export function slipScreen(M, o, pay, done) {
     const s = make(`<div class="sl-stamp"><span>Promoted</span><b>${esc(RANKS[o.rank] || '')}</b></div>`);
     paper.querySelector('.sl-office').append(s);
     const at = 'translate(-50%,-50%) rotate(-5deg)';
-    motion(G, s, [{ transform: `${at} scale(2.4)`, opacity: 0 }, { transform: `${at} scale(.96)`, opacity: 1, offset: 0.7 }, { transform: `${at} scale(1)` }], {
-      duration: 260,
-      delay: 420,
-      fill: 'backwards',
-      easing: 'cubic-bezier(.5,0,1,.6)',
-    });
+    motion(
+      G,
+      s,
+      [{ transform: `${at} scale(2.4)`, opacity: 0 }, { transform: `${at} scale(.96)`, opacity: 1, offset: 0.7 }, { transform: `${at} scale(1)` }],
+      {
+        duration: 260,
+        delay: 420,
+        fill: 'backwards',
+        easing: 'cubic-bezier(.5,0,1,.6)',
+      },
+    );
     G.audio.play?.('stamp');
     G.audio.play?.('promote', { vol: 0.9 });
   };

@@ -4,7 +4,8 @@ import { bend, bolts, mat, pairs, ringPts, section, slab, strut, tone, trios } f
 import { place } from './ironwork.js';
 import { hoop } from './bellows.js';
 
-/** Sizes that a level author needs: w and len outside, sill and head of the windows, doorway width, and how far above the floor the middle of the running rail is. */
+/** Sizes that a level author needs: w and len outside, sill and head of the windows, doorway width, and how far above the floor the middle of the
+ * running rail is. */
 export const TRAM = { w: 2.9, len: 12, sill: 0.92, head: 2.06, door: 1.5, rail: 3.52 };
 const T = 0.1; // wall
 const R = 0.7; // corners
@@ -51,8 +52,10 @@ function posts() {
   return out;
 }
 
-/** The car, still. at = middle of its floor; it runs along its own z with the driver's end at -z and the doorway on +x. Put it in a cell with sky: true. Its middle belongs 1.57 m from the platform's edge.
- *  o: n ('3'), dest ('THE YOKE'), lamps (3: power each), glass (true), hanger (true), lost (true: umbrella, lunch tin), straps (true; false when you use TramStraps), color */
+/** The car, still. at = middle of its floor; it runs along its own z with the driver's end at -z and the doorway on +x. Put it in a cell with sky:
+ * true. Its middle belongs 1.57 m from the platform's edge.
+ *  o: n ('3'), dest ('THE YOKE'), lamps (3: power each), glass (true), hanger (true), lost (true: umbrella, lunch tin), straps (true; false when
+ *  you use TramStraps), color */
 export function tramCar(b, o = {}) {
   const { w, len, sill, head } = TRAM;
   const x = w / 2;
@@ -71,13 +74,32 @@ export function tramCar(b, o = {}) {
     band('enamel', A, 'cream', [-T / 2, head, 0, head, 0, 2.34]);
     band('enamel', A, 'bottle', [0, 2.34, 0.05, 2.35, 0.055, 2.385, 0.02, 2.4, -0.12, 2.49, -0.34, 2.58, -R, 2.65]);
     b.quad('enamel', { tint: 'bottle', seg: 3, p: trios([R - x, 2.65, z - R, x - R, 2.65, z - R, x - R, 2.65, R - z, R - x, 2.65, R - z]) });
-    b.at({ x: -x - 0.002, y: 0.2, ry: -Math.PI / 2 }, () => sign(b, 'THE GAP TRAMWAY', { at: [0, 0, 0], h: 0.3, w: 4.6, style: 'stencil', fg: '#e8d9b0' }));
-    for (const s of [-1, 1]) b.at({ x: x + 0.002, y: 0.22, z: s * 3.1, ry: Math.PI / 2 }, () => sign(b, o.n || '3', { at: [0, 0, 0], h: 0.36, w: 0.4, style: 'stencil', fg: '#e8d9b0' }));
+    b.at({ x: -x - 0.002, y: 0.2, ry: -Math.PI / 2 }, () =>
+      sign(b, 'THE GAP TRAMWAY', { at: [0, 0, 0], h: 0.3, w: 4.6, style: 'stencil', fg: '#e8d9b0' }),
+    );
+    for (const s of [-1, 1])
+      b.at({ x: x + 0.002, y: 0.22, z: s * 3.1, ry: Math.PI / 2 }, () =>
+        sign(b, o.n || '3', { at: [0, 0, 0], h: 0.36, w: 0.4, style: 'stencil', fg: '#e8d9b0' }),
+      );
     for (const s of [-1, 1])
       b.at({ z: s * z, ry: s > 0 ? 0 : Math.PI }, () => {
         for (const u of [-1, 1]) {
-          b.lathe('brass', { at: [u * 0.52, 0.42, 0], rot: [Math.PI / 2, 0, 0], seg: 14, crease: 0.5, profile: pairs([0.13, 0, 0.14, 0.05, 0.125, 0.09, 0.105, 0.085, 0.1, 0.05]) });
-          b.glow('cyl', { at: [u * 0.52, 0.42, 0.03], rot: [Math.PI / 2, 0, 0], r: 0.102, h: 0.03, seg: 12, tint: s < 0 ? 0xffe9c4 : 0xc8341c, power: s < 0 ? 9 : 2.5 });
+          b.lathe('brass', {
+            at: [u * 0.52, 0.42, 0],
+            rot: [Math.PI / 2, 0, 0],
+            seg: 14,
+            crease: 0.5,
+            profile: pairs([0.13, 0, 0.14, 0.05, 0.125, 0.09, 0.105, 0.085, 0.1, 0.05]),
+          });
+          b.glow('cyl', {
+            at: [u * 0.52, 0.42, 0.03],
+            rot: [Math.PI / 2, 0, 0],
+            r: 0.102,
+            h: 0.03,
+            seg: 12,
+            tint: s < 0 ? 0xffe9c4 : 0xc8341c,
+            power: s < 0 ? 9 : 2.5,
+          });
         }
         b.box('iron', { at: [0, -0.4, 0.1], size: [1.2, 0.12, 0.12], tint: 'ink', bevel: 0.03 });
       });
@@ -93,8 +115,16 @@ export function tramCar(b, o = {}) {
     b.quad('enamel', { tint: 'bone', seg: 0.75, p: trios([R - x, 2.56, R - z, x - R, 2.56, R - z, x - R, 2.56, z - R, R - x, 2.56, z - R]) });
     for (let i = 0; i < 6; i++) {
       const v = (z - R) * (-1 + (i * 2) / 5) * 0.96;
-      const cove = (s) => [[s * (x - T - 0.045), 2.362, v], [s * (x - 0.225), 2.437, v], [s * (x - 0.385), 2.517, v], [s * (x - R), 2.555, v]]; // prettier-ignore
-      bend(b, 'walnut', [...cove(-1), ...cove(1).reverse()], [0, 0, 1], pairs([-0.03, -0.022, 0.03, -0.022, 0.022, 0, -0.022, 0]), { skip: [2], seg: 9 });
+      const cove = (s) => [
+        [s * (x - T - 0.045), 2.362, v],
+        [s * (x - 0.225), 2.437, v],
+        [s * (x - 0.385), 2.517, v],
+        [s * (x - R), 2.555, v],
+      ];
+      bend(b, 'walnut', [...cove(-1), ...cove(1).reverse()], [0, 0, 1], pairs([-0.03, -0.022, 0.03, -0.022, 0.022, 0, -0.022, 0]), {
+        skip: [2],
+        seg: 9,
+      });
     }
     // ---- window posts, with the corners of the glass rounded off
     const fillet = (sx, sy) => {
@@ -116,8 +146,7 @@ export function tramCar(b, o = {}) {
             [sill, 1],
             [head, -1],
           ])
-            if (!door || v < 0 || u * pz < 0)
-              b.extrude('walnut', { at: [u * 0.058, yy, -T * 0.86], shape: fillet(u, v), d: T * 0.8, bevel: 0 });
+            if (!door || v < 0 || u * pz < 0) b.extrude('walnut', { at: [u * 0.058, yy, -T * 0.86], shape: fillet(u, v), d: T * 0.8, bevel: 0 });
       });
     if (o.glass !== false)
       for (let i = 0; i + 1 < S.length; i++) {
@@ -146,7 +175,8 @@ export function tramCar(b, o = {}) {
     // ---- furniture
     const side = z - R - 0.06;
     tramBench(b, { at: [-ix, 0, 0], ry: Math.PI / 2, len: side * 2, solid: false });
-    for (const s of [-1, 1]) tramBench(b, { at: [ix, 0, s * ((side + TRAM.door / 2 + 0.12) / 2)], ry: -Math.PI / 2, len: side - TRAM.door / 2 - 0.12, solid: false });
+    for (const s of [-1, 1])
+      tramBench(b, { at: [ix, 0, s * ((side + TRAM.door / 2 + 0.12) / 2)], ry: -Math.PI / 2, len: side - TRAM.door / 2 - 0.12, solid: false });
     for (const s of [-1, 1]) {
       for (const v of fine ? [-4.1, -1.02, 1.02, 4.1] : [-1.02, 1.02]) handPole(b, [s * 0.66, 0, v], 2.555);
       b.tube('brass', { path: [[s * 0.5, 2.3, -side], [s * 0.5, 2.3, side]], r: 0.014, radial: 6, seg: 3 }); // prettier-ignore
@@ -156,7 +186,13 @@ export function tramCar(b, o = {}) {
     for (let i = 0; i < 4; i++) {
       const v = (z - R) * (-0.75 + i * 0.5);
       b.lathe('brass', { at: [0, 2.56, v], seg: fine ? 16 : 10, crease: 0.5, profile: pairs([0.17, -0.035, 0.205, -0.03, 0.215, 0]) });
-      b.glow('lathe', { at: [0, 2.545, v], seg: fine ? 14 : 9, tint: LAMP, power: 3, profile: pairs([0, -0.1, 0.07, -0.092, 0.135, -0.06, 0.17, 0]) });
+      b.glow('lathe', {
+        at: [0, 2.545, v],
+        seg: fine ? 14 : 9,
+        tint: LAMP,
+        power: 3,
+        profile: pairs([0, -0.1, 0.07, -0.092, 0.135, -0.06, 0.17, 0]),
+      });
       b.light({ at: [0, 2.3, v], color: o.color || LAMP, power: o.lamps ?? 3, range: 6.5, size: 0.2 });
     }
     console_(b, o);
@@ -197,10 +233,16 @@ export function tramCar(b, o = {}) {
     wall([x - T / 2, head, 0], [T, 0.6, TRAM.door]);
     // seats: solid from the knee up, so small things can hide underneath
     wall([-ix + 0.28, 0.38, 0], [0.56, 0.12, side * 2], { noNav: false, surf: 'leather', noBake: true });
-    for (const s of [-1, 1]) wall([ix - 0.28, 0.38, s * ((side + TRAM.door / 2 + 0.12) / 2)], [0.56, 0.12, side - TRAM.door / 2 - 0.12], { noNav: false, surf: 'leather', noBake: true });
+    for (const s of [-1, 1])
+      wall([ix - 0.28, 0.38, s * ((side + TRAM.door / 2 + 0.12) / 2)], [0.56, 0.12, side - TRAM.door / 2 - 0.12], {
+        noNav: false,
+        surf: 'leather',
+        noBake: true,
+      });
   });
 }
-/** One of the two door leaves, hung outside the car on rollers. Model. Origin at the sill in the middle of the leaf, outside toward +z. o: w, hand (which edge meets the other leaf: 1 or -1) */
+/** One of the two door leaves, hung outside the car on rollers. Model. Origin at the sill in the middle of the leaf, outside toward +z. o: w, hand
+ * (which edge meets the other leaf: 1 or -1) */
 export function tramDoor(b, o = {}) {
   const w = o.w || TRAM.door / 2 + 0.03;
   const h = TRAM.head + 0.03;
@@ -211,11 +253,35 @@ export function tramDoor(b, o = {}) {
   b.box('enamel', { at: [0, 0.12, 0.02], size: [w - 0.16, 0.76, 0.02], tint: c, bevel: 0, skip: 'x- x+ y- y+' });
   b.box('brass', { at: [0, 0.05, 0.02], size: [w - 0.06, 0.16, 0.05], bevel: 0.004 });
   b.box(mat(b, 'glass'), { at: [0, 0.95, 0.02], size: [w - 0.16, h - 1.07, 0.008], bevel: 0 });
-  b.tube('brass', { path: trios([k * (w / 2 - 0.045), 0.98, -0.0, k * (w / 2 - 0.045), 1.0, -0.045, k * (w / 2 - 0.045), 1.24, -0.045, k * (w / 2 - 0.045), 1.26, -0.0]), r: 0.011, radial: 6, bend: 0.03 });
+  b.tube('brass', {
+    path: trios([
+      k * (w / 2 - 0.045),
+      0.98,
+      -0.0,
+      k * (w / 2 - 0.045),
+      1.0,
+      -0.045,
+      k * (w / 2 - 0.045),
+      1.24,
+      -0.045,
+      k * (w / 2 - 0.045),
+      1.26,
+      -0.0,
+    ]),
+    r: 0.011,
+    radial: 6,
+    bend: 0.03,
+  });
   b.box('rubber', { at: [k * (w / 2 + 0.006), 0.03, 0.02], size: [0.016, h - 0.05, 0.034], tint: 'ink', bevel: 0.004 });
-  for (const s of [-1, 1]) b.cyl('steel', { at: [s * (w / 2 - 0.14), h + 0.05, 0.0], rot: [Math.PI / 2, 0, 0], r: 0.045, h: 0.03, seg: 10 }).box('steel', { at: [s * (w / 2 - 0.14), h - 0.03, 0.03], size: [0.05, 0.1, 0.014], bevel: 0.003 });
+  for (const s of [-1, 1])
+    b.cyl('steel', { at: [s * (w / 2 - 0.14), h + 0.05, 0.0], rot: [Math.PI / 2, 0, 0], r: 0.045, h: 0.03, seg: 10 }).box('steel', {
+      at: [s * (w / 2 - 0.14), h - 0.03, 0.03],
+      size: [0.05, 0.1, 0.014],
+      bevel: 0.003,
+    });
 }
-/** Leather bench for trams and waiting rooms. Back against a wall at z = 0, sitting toward +z, 0.38 m clear underneath. o: at (floor), ry, len (3), tint ('oxblood'), solid (true) */
+/** Leather bench for trams and waiting rooms. Back against a wall at z = 0, sitting toward +z, 0.38 m clear underneath. o: at (floor), ry, len (3),
+ * tint ('oxblood'), solid (true) */
 export function tramBench(b, o) {
   const L = o.len || 3;
   const c = o.tint || 'oxblood';
@@ -236,13 +302,21 @@ export function tramBench(b, o) {
   });
 }
 const isStatic = (b) => mat(b, 'tufted') === 'tufted';
-/** Both. Leather straps with steel rings on a rail that runs along z through the origin. o: len, n, tint. One turn about z swings the lot (see TramStraps). */
+/** Both. Leather straps with steel rings on a rail that runs along z through the origin. o: len, n, tint. One turn about z swings the lot (see
+ * TramStraps). */
 export function strapRow(b, o = {}) {
   const n = o.n || 12;
   const L = o.len || 6;
   for (let i = 0; i < n; i++) {
     const v = L * (-0.5 + (i + 0.5) / n);
-    for (const s of [-1, 1]) strut(b, 'leather', [s * 0.017, 0.016, v], [s * 0.005, -0.21, v], { w: 0.034, t: 0.006, up: [s, 0, 0], tint: tone(b, o.tint || 0x8a5a3c), skip: [s > 0 ? 0 : 2] });
+    for (const s of [-1, 1])
+      strut(b, 'leather', [s * 0.017, 0.016, v], [s * 0.005, -0.21, v], {
+        w: 0.034,
+        t: 0.006,
+        up: [s, 0, 0],
+        tint: tone(b, o.tint || 0x8a5a3c),
+        skip: [s > 0 ? 0 : 2],
+      });
     b.torus('steel', { at: [0, -0.262, v], rot: [0, Math.PI / 2, 0], R: 0.055, r: 0.0085, seg: b.detail === false ? 8 : 11, tubeSeg: 5 });
   }
 }
@@ -254,7 +328,12 @@ export function handPole(b, p, h) {
       [0, 1],
       [h, -1],
     ])
-      b.lathe('brass', { at: [0, y, 0], rot: [s > 0 ? 0 : Math.PI, 0, 0], seg: 10, profile: pairs([0.055, 0, 0.05, 0.012, 0.028, 0.02, 0.024, 0.05]) });
+      b.lathe('brass', {
+        at: [0, y, 0],
+        rot: [s > 0 ? 0 : Math.PI, 0, 0],
+        seg: 10,
+        profile: pairs([0.055, 0, 0.05, 0.012, 0.028, 0.02, 0.024, 0.05]),
+      });
     b.lathe('rubber', { at: [0, 1.02, 0], tint: 'ink', seg: 8, profile: pairs([0.02, 0, 0.026, 0.01, 0.026, 0.36, 0.02, 0.37]) });
     b.wall({ size: [0.06, h, 0.06], noBake: true, noNav: true, surf: 'metal' });
   });
@@ -278,7 +357,13 @@ function console_(b, o) {
     b.light({ at: [0, 1.0, 0.42], color: 0xffd9a0, power: 0.5, range: 1.6, size: 0.3, noShadow: true });
     // where it is going, in case anyone is in doubt
     b.box('walnut', { at: [0, TRAM.head + 0.02, 0.07], size: [1.1, 0.24, 0.12], bevel: 0.016 });
-    b.glow('quad', { p: trios([-0.48, 2.115, 0.1315, 0.48, 2.115, 0.1315, 0.48, 2.285, 0.1315, -0.48, 2.285, 0.1315]), nu: 1, nv: 1, tint: 0xffc985, power: 1.5 });
+    b.glow('quad', {
+      p: trios([-0.48, 2.115, 0.1315, 0.48, 2.115, 0.1315, 0.48, 2.285, 0.1315, -0.48, 2.285, 0.1315]),
+      nu: 1,
+      nv: 1,
+      tint: 0xffc985,
+      power: 1.5,
+    });
     sign(b, o.dest || 'THE YOKE', { at: [0, 2.13, 0.134], h: 0.14, w: 0.9, style: 'paint', fg: '#2a1a10' });
   });
 }
@@ -292,7 +377,13 @@ function hangerArm(b, z) {
     for (const s of [-1, 1]) {
       b.box('enamel', { at: [s * 0.29, 2.98, 0], size: [0.07, y - 2.86, 0.4], tint: 'mustard', bevel: 0.016 });
       for (const u of [-1, 1]) {
-        b.lathe('steel', { at: [s * 0.2, y - 0.03, u * 0.11], rot: [0, 0, (s * Math.PI) / 2], seg: 12, crease: 0.4, profile: pairs([0, -0.03, 0.1, -0.03, 0.1, 0.02, 0.12, 0.025, 0.12, 0.045, 0, 0.045]) });
+        b.lathe('steel', {
+          at: [s * 0.2, y - 0.03, u * 0.11],
+          rot: [0, 0, (s * Math.PI) / 2],
+          seg: 12,
+          crease: 0.4,
+          profile: pairs([0, -0.03, 0.1, -0.03, 0.1, 0.02, 0.12, 0.025, 0.12, 0.045, 0, 0.045]),
+        });
         b.cyl('steel', { at: [s * 0.32, y - 0.03, u * 0.11], rot: [0, 0, (s * Math.PI) / 2], r: 0.035, h: 0.03, seg: 6 });
       }
     }
@@ -309,7 +400,13 @@ export function lunchTin(b) {
 /** A furled umbrella lying along z. */
 export function umbrella(b) {
   b.at({ rx: Math.PI / 2 }, () => {
-    b.lathe('cloth', { tint: 0x23303c, seg: 9, crease: 0.2, at: [0, -0.4, 0], profile: pairs([0.006, 0, 0.022, 0.1, 0.034, 0.42, 0.026, 0.56, 0.012, 0.6]) });
+    b.lathe('cloth', {
+      tint: 0x23303c,
+      seg: 9,
+      crease: 0.2,
+      at: [0, -0.4, 0],
+      profile: pairs([0.006, 0, 0.022, 0.1, 0.034, 0.42, 0.026, 0.56, 0.012, 0.6]),
+    });
     b.tube('walnut', { path: trios([0, 0.2, 0, 0, 0.36, 0, 0.03, 0.42, 0, 0.08, 0.41, 0, 0.09, 0.36, 0]), r: 0.011, radial: 6, bend: 0.03 });
     b.cyl('brass', { at: [0, -0.46, 0], r: 0.006, h: 0.07, seg: 5 });
   });

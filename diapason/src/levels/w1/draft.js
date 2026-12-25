@@ -5,7 +5,9 @@ import { hang } from './things.js';
 import { punch, tram } from './wayin.js';
 import { strings } from './work.js';
 import { breach, shift } from './fight.js';
-import { snap, tea } from './snap.js';
+import { hangSnap, snap } from './snap.js';
+import { tea } from './tea.js';
+import { jobs, tour } from './visit.js';
 
 export default {
   id: 'w1d',
@@ -21,7 +23,9 @@ export default {
     L.backdrop = makeBackdrop(L.G, L, { view: 'gap', yaw: Math.PI });
   },
   async setup(S, L) {
-    hang(S, L);
+    hangSnap(L, hang(S, L));
   },
   beats: [tram, punch, strings, breach, shift, snap, tea],
+  tour,
+  jobs,
 };

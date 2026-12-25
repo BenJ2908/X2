@@ -6,7 +6,18 @@ import { icon, mouseIcon, shapeIcon, wheelIcon } from './icons.js';
 
 /** The actions a person may re-assign, in the order the form lists them. */
 export const BINDABLE = [
-  ['Walking', [['fwd', 'Forward'], ['back', 'Back'], ['sl', 'Left'], ['sr', 'Right'], ['sprint', 'Run'], ['jump', 'Jump'], ['crouch', 'Crouch']]],
+  [
+    'Walking',
+    [
+      ['fwd', 'Forward'],
+      ['back', 'Back'],
+      ['sl', 'Left'],
+      ['sr', 'Right'],
+      ['sprint', 'Run'],
+      ['jump', 'Jump'],
+      ['crouch', 'Crouch'],
+    ],
+  ],
   [
     'Working',
     [
@@ -200,7 +211,12 @@ export function rebind(G, action, code) {
   const over = { ...(G.settings.keys || {}) };
   if (loser) over[loser] = codesFor(keys, loser).filter((c) => c !== code);
   // the new key takes the place of the main one; spares (the arrow keys, say) stay
-  over[action] = [code, ...codesFor(keys, action).slice(1).filter((c) => c !== code)];
+  over[action] = [
+    code,
+    ...codesFor(keys, action)
+      .slice(1)
+      .filter((c) => c !== code),
+  ];
   G.settings.keys = over;
   applyBindings(G);
   return loser;
