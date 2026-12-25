@@ -100,6 +100,8 @@ class Valves {
     this.view = new View(G);
     this.view.sway = 0.35;
     this.cur = new Cursor(G);
+    // the way out is a key, and a finger has none
+    if (o.leave) G.touch?.layout?.('point', { buttons: ['crouch'], labels: { crouch: 'Step back' } });
     chest.busy = true;
     this._targets();
     this._frame(0.95);
@@ -202,6 +204,7 @@ class Valves {
     this.chest.main(true);
     this.shake = 0.5;
     if (this.o.lesson) this._teach();
+    else if (this.o.leave && this.G.input.device !== 'touch') this.G.hud?.hint?.('{crouch} steps back.', 6);
   }
   _teach() {
     const touch = this.G.input.device === 'touch';

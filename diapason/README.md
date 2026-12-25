@@ -7,9 +7,10 @@ hangar, man a gun, walk the hull, run the bridge, find out who is in the cells, 
 standing in front of the desk with the lever on it.
 
 It runs in a web browser. There is nothing to install and nothing to build. Every room, face, gun, sound and piece of music is
-made by the code in this folder when the page loads. There are no pictures, models or recordings. (The files in `light/` look like
-pictures, but they are numbers: how much light falls on every corner of every room, worked out in advance so that nobody has to wait
-for it. Without them the game does the sums itself.)
+made by the code in this folder when the page loads. There are no models or recordings, and only two kinds of picture file, both
+made by the game itself: the portraits of the cast in `src/ui/faces.jpg`, which are photographs it took of its own people, and the
+files in `light/`, which look like pictures but are numbers: how much light falls on every corner of every room, worked out in
+advance so that nobody has to wait for it. Without them the game does the sums itself.
 
 ## Play it
 
@@ -65,6 +66,8 @@ The tools need Node and Playwright with Chromium.
 node tools/play.mjs --level w1            a robot plays Watch 1 through the same controls a person uses
 node tools/play.mjs --level w1 --die 3    ... and is knocked out in every beat, to prove each one restarts
 node tools/campaign.mjs                   the whole story in one sitting, from the first shift to an ending
+node tools/dry.mjs --level w1 --mortal    the same robot without a browser: a whole Watch in seconds, wounds and all
+node tools/dry.mjs --campaign --mortal    ... and the whole story in a minute or two
 node tools/firstminute.mjs mouse phone    the first minute through the browser's own events, as a stranger has it
 node tools/soak.mjs w1 hub w2             goes round and round, to see whether anything piles up
 node tools/shot.mjs --mod ../src/levels/w1.js --out pictures --cam hall:0,1.7,4,0,0

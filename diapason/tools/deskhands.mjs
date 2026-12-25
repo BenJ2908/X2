@@ -143,7 +143,7 @@ for (const kind of kinds) {
     async helm() {
       await E(() => { window.diapason.level.W5.trim.put(0.05, 0.03); window.toy('helm5'); }); // prettier-ignore
       await step(1.6);
-      const off = () => E(() => { const m = window.diapason.mode; return m?.H ? { e: -m.error, x: 0, hub: window.px(m.hub), v: m.vel } : null; }); // prettier-ignore
+      const off = () => E(() => { const m = window.diapason.mode; return m?.H ? { e: -m.error, w: m.w ?? m.off, hub: window.px(m.hub), v: m.vel } : null; }); // prettier-ignore
       let a = -1.2;
       let q = await off();
       const R = kind === 'touch' ? 90 : 120;
@@ -154,7 +154,8 @@ for (const kind of kinds) {
       for (let n = 0; n < 500 && (await mode()); n++) {
         q = await off();
         if (!q) break;
-        const e = -q.e;
+        // whoever drags watches the bubble; whoever has only a key to press goes by the notch in the wheel
+        const e = hand ? -q.e : q.w;
         const k = Math.max(-1, Math.min(1, e * 60));
         if (debug && n % 25 === 0) console.log('   helm', n, 'e', e.toFixed(4), 'k', k.toFixed(2), 'at', at().map(Math.round).join(), await E(() => { const { mode: m, input: I } = window.diapason; return JSON.stringify({ a: m?.H?.a, last: m?.last, fire: I.down('fire'), p: [I.pointer.x, I.pointer.y], which: m?.which }); })); // prettier-ignore
         if (hand) {

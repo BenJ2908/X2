@@ -16,7 +16,8 @@ export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Sto
 export function setupConsole(S, L) {
   const { G } = S;
   const F = L.W.bridge;
-  Object.assign(L, { rest: null, hands: null, cobb: null, lightowler: null, obuya: null, heard: false, over: false, asked: false, badAt: 0 }); // after a death too
+  // after a death as well
+  Object.assign(L, { rest: null, hands: null, cobb: null, lightowler: null, obuya: null, heard: false, over: false, asked: false, badAt: 0 });
   slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -27.8), new THREE.Vector3(20, 15, -26.8)) });
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
   upClose(L, L.strikeDesk.root);

@@ -68,6 +68,7 @@ class Trimming extends Toy5 {
     this.first = Math.abs(this.off);
     this.side = Math.sign(this.off) || 1;
     this.calm = 0;
+    this.w = undefined;
     this.S.sound('latch', H.F.wheel, { vol: 0.6 });
     this.tell();
   }
@@ -105,16 +106,31 @@ class Trimming extends Toy5 {
     const d = this.hand();
     const turn = clamp((I.move?.x || 0) + (I.down('next') && I.device === 'pad' ? 1 : 0), -1, 1);
     if (d !== undefined && d !== null && !this.auto_) this.vel = damp(this.vel, d / Math.max(dt, 1e-3), 26, dt);
-    else this.vel = damp(this.vel, turn * 2.7 * (Math.abs(turn) > 0 ? 1 : 0), Math.abs(turn) > 0 ? 5 : 7, dt);
+    else {
+      // a tap is a little, and holding on is a lot
+      this.lean = turn ? (this.lean || 0) + dt : 0;
+      this.vel = damp(this.vel, turn * Math.min(3, 1.2 + this.lean * 1.7), turn ? 6 : 9, dt);
+    }
     if (d) this.held = this.t;
     H.a += this.vel * dt;
     const w = clamp(this.off + (H.a - this.a0) * GAIN, -0.12, 0.12);
     // against the stop the wheel does not go on turning
     if (Math.abs(w) >= 0.12) H.a = this.a0 + (w - this.off) / GAIN;
+    this.notch(w, !d);
     if (this.which === 'large') T.want(w, T.wantPitch);
     else T.want(T.wantRoll, w);
     this.loop?.set?.({ vol: clamp(Math.abs(this.vel) * 0.22, 0, 0.8), rate: 0.8 + Math.min(0.6, Math.abs(this.vel) * 0.12) });
     this.judge(dt, w);
+  }
+  /** There is a notch in the wheel where she is level. You can feel that two seconds before you can see it. */
+  notch(w, slow) {
+    const over = this.w !== undefined && this.w * w <= 0 && this.w !== w;
+    this.w = w;
+    if (!over || this.t - (this.notched ?? -1) < 0.25) return;
+    this.notched = this.t;
+    this.S.sound('table_notch', this.H.F.wheel, { vol: 0.6, rate: 1.25 });
+    this.G.input.rumble?.(0.2, 0.45, 60);
+    if (slow) this.vel *= 0.2;
   }
   judge(dt, w) {
     const e = this.error;

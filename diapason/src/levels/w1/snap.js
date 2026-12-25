@@ -33,6 +33,7 @@ export const snap = {
     S.music('tense');
     const pair = arrive(S, L, W);
     const hit = struck(S, L, W);
+    patience(S, W, pair[1]);
     cries(S, L, W);
     await hit;
     // nobody speaks while it goes
@@ -90,6 +91,16 @@ function fraying(S, W) {
   });
 }
 
+/** The long gun waits until Dunnock has said what a teal line is, and takes its time over the next one until they know what to do. */
+function patience(S, W, gun) {
+  let last = 0; // when it last drew a bead on anybody
+  S.until(() => {
+    if (gun.token) last = S.time;
+    if (!W.warned || (last && S.time - last < 7.5)) gun.restUntil = gun.mind.time + 0.3;
+    return W.told || W.gone;
+  });
+}
+
 const away = (P) => Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y); // from the foot of string Nine
 
 /** Everything that is said, and written on the glass, until somebody hits it. */
@@ -105,12 +116,14 @@ async function cries(S, L, W) {
   W.frays = true;
   fraying(S, W);
   await about;
+  W.warned = true;
   S.talk(T.snap_fray, { unless }); // goes on while they run
   const from = (i) => () => W.gone || !talk.now || T.snap_fray.slice(i).some((l) => l[1] === talk.now.text);
   await S.until(from(3)); // 'Hit it!'
   W.cried = true;
   await S.until(from(5)); // 'The key!'
   if (W.gone) return;
+  W.told = true;
   // from across the hall the mark is over the plate they have to stand on; as they come up to it, it moves on to the string itself
   const mark = () => ({ x: NX + (plate.x - NX) * clamp(away(P) - 3), y: 0, z: NZ });
   S.objective('Hit string Nine with the key.', mark, { kind: 'use', up: 2.1 });

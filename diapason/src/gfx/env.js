@@ -1,6 +1,13 @@
 // Neutral studio reflection used before (or without) a room's own probe. size: of one face. Give it the size of the rooms' own
 // (tier.env): a material that meets reflections of two sizes needs a program for each.
 import * as THREE from 'three';
+
+const makers = new WeakMap();
+/** Whoever turns a photograph of a room into soft reflections. There is one, and it stays: a new one has its programs made again. */
+export function softener(renderer) {
+  if (!makers.has(renderer)) makers.set(renderer, new THREE.PMREMGenerator(renderer));
+  return makers.get(renderer);
+}
 export function makeStudioEnv(renderer, size = 256) {
   const s = new THREE.Scene(),
     g = new THREE.SphereGeometry(10, 24, 16);
@@ -18,9 +25,7 @@ export function makeStudioEnv(renderer, size = 256) {
   );
   const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false, depthBuffer: false });
   new THREE.CubeCamera(0.1, 100, rt).update(renderer, s);
-  const p = new THREE.PMREMGenerator(renderer),
-    t = p.fromCubemap(rt.texture).texture;
-  p.dispose();
+  const t = softener(renderer).fromCubemap(rt.texture).texture;
   rt.dispose();
   g.dispose();
   return t;

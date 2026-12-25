@@ -1,6 +1,7 @@
 // A loaded place: geometry split into cells, collision, nav grid, baked light, reflections, alert state,
 // and the list of things that live in it.
 import * as THREE from 'three';
+import { softener } from '../gfx/env.js';
 import { Builder, bucketGeometry } from '../gfx/builder.js';
 import { cellUniforms } from '../gfx/materials.js';
 import { runBake, attachBake, Probes } from '../gfx/bake.js';
@@ -337,7 +338,7 @@ export class Level {
     const eng = this.G.engine,
       r = eng.renderer,
       size = eng.tier.env,
-      pm = new THREE.PMREMGenerator(r),
+      pm = softener(r),
       rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false }),
       cc = new THREE.CubeCamera(0.05, 400, rt);
     cc.coordinateSystem = r.coordinateSystem;
@@ -396,7 +397,6 @@ export class Level {
         });
     }
     rt.dispose();
-    pm.dispose();
   }
 
   // ---- queries -------------------------------------------------------------------

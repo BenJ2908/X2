@@ -33,6 +33,7 @@
 //
 // WHERE IT IS: w2/map.js numbers; deck.js, shaft.js and place.js the building; shutters.js, whale.js, cutters.js, fort.js, form.js what
 // moves; trouble.js what goes wrong for whoever stands beside it; things.js hangs it all; people.js; the beats in wayin.js, hold.js (with siege.js), hook.js and close.js; visit.js the tour.
+import { makeShip } from '../gfx/ships.js';
 import { makeBackdrop } from '../gfx/backdrop.js';
 import { build } from './w2/place.js';
 import { hang } from './w2/things.js';
@@ -41,6 +42,10 @@ import { hold } from './w2/hold.js';
 import { hook } from './w2/hook.js';
 import { close, sign } from './w2/close.js';
 import { tour } from './w2/visit.js';
+
+/** For G.warmers: the ships of the siege only come half way through the shift, and nobody should have to wait for them then. */
+const warm = (G, L) =>
+  L.id === 'w2' ? [makeShip(G, 'tender', { crew: false, fine: false, plume: false, outside: true, bd: L.backdrop }).root] : [];
 
 export default {
   id: 'w2',
@@ -51,6 +56,8 @@ export default {
   enemies: ['hush', 'muffler', 'tick', 'stopper'],
   crew: ['achterberg', 'wicks', 'rigger', 'tuner', 'cook'],
   build(b, L) {
+    const { warmers } = L.G;
+    if (warmers && !warmers.includes(warm)) warmers.push(warm);
     build(b, L);
     L.backdrop = makeBackdrop(L.G, L, { view: 'swell' });
   },

@@ -1,6 +1,7 @@
 // The dust. A cloud the colour of peach skin and strong tea, marched once into a cube at load,
 // then drawn every frame as a few texture reads with a slow drift laid over it.
 import * as THREE from 'three';
+import { softener } from '../env.js';
 import { dustVolume } from './noise.js';
 
 /** Direction in the station frame (tines run along -z, y is up): degrees right of straight down the Gap, degrees up. */
@@ -195,9 +196,7 @@ export function skyEnv(G) {
   if (env) return env;
   const r = G.engine.renderer;
   const was = r.getRenderTarget();
-  const p = new THREE.PMREMGenerator(r);
-  env = p.fromCubemap(bakeSky(r, G.engine.tier).texture).texture;
-  p.dispose();
+  env = softener(r).fromCubemap(bakeSky(r, G.engine.tier).texture).texture;
   r.setRenderTarget(was);
   return env;
 }

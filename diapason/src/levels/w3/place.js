@@ -147,7 +147,7 @@ function slate(b) {
   b.at({ x: SLATE.at[0], y: SLATE.at[1], z: SLATE.at[2], ry: E }, () => {
     const { w, h } = SLATE;
     b.box('walnut', { at: [0, -0.03, 0.014], size: [w + 0.06, h + 0.06, 0.028], bevel: 0.008 });
-    b.box('rubber', { at: [0, 0, 0.026], size: [w, h, 0.01], tint: 'soot', bevel: 0.002 });
+    b.box('enamel', { at: [0, 0, 0.026], size: [w, h, 0.01], tint: 'soot', gloss: 1.5, bevel: 0.002 });
   });
 }
 

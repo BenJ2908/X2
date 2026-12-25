@@ -12,6 +12,7 @@ export const lift = {
   async run(S, L) {
     const W = L.w2;
     const { car, her, form } = W;
+    L.w2kept = null; // a new shift: every shutter is open again
     S.G.weapons.stow(true);
     S.alert('green');
     S.music('calm');

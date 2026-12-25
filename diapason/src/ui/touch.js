@@ -5,6 +5,7 @@
 //   'walk'    stick, look and every button the player has a use for
 //   'turret'  look anywhere, fire under both thumbs
 //   'flight'  stick, look, fire, aim, boost (sprint) and brake (crouch)
+//   'glass'   look anywhere, and nothing else (the telescope in the Great)
 //   'point'   fingers act as the mouse: G.input.pointer follows, and touching holds 'fire'
 //   'none'    nothing but the pause button
 // o: { buttons: ['fire', ...] to replace the set, labels: { sprint: 'Boost' } }
@@ -31,6 +32,7 @@ const LAYOUTS = {
   walk: { stick: true, look: true, buttons: ['fire', 'aim', 'reload', 'ring', 'grenade', 'jump', 'crouch', 'melee', 'next', 'use'] },
   turret: { stick: false, look: true, buttons: ['fire', 'fire2', 'aim', 'use'] },
   flight: { stick: true, look: true, buttons: ['fire', 'aim', 'sprint', 'crouch', 'use'] },
+  glass: { stick: false, look: true, buttons: [] },
   point: { stick: false, look: false, point: true, buttons: [] },
   none: { stick: false, look: false, buttons: [] },
 };
@@ -92,7 +94,9 @@ export class Touch {
   /** Show or hide the lot, after a change of state or device. */
   refresh() {
     const { G } = this;
-    const on = G.input?.device === 'touch' && G.state === 'play' && !!G.hud?.on;
+    // a mode may put the instruments away and still has to feel the fingers; under a sheet of paper it does not
+    const felt = !!G.hud?.on || (!!G.mode && !G.menus?.top);
+    const on = G.input?.device === 'touch' && G.state === 'play' && felt;
     if (on !== this.on) {
       this.on = on;
       setHidden(this.el, !on);

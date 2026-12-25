@@ -197,7 +197,7 @@ export class Bot {
     }
     if (G.cineCam || !P.active) return;
     if (P.frozen) return this.seated(dt);
-    if (P.pos.distanceTo(this.last) < 0.02) this.still += dt;
+    if (P.pos.distanceTo(this.last) < 0.6 * dt) this.still += dt; // slower than 0.6 m/s, however long a step is
     else this.still = 0;
     this.last.copy(P.pos);
     const goal = G.script?.goal;
@@ -254,10 +254,10 @@ export class Bot {
         if (P.focus && Math.hypot((P.focus.pos?.x ?? at.x) - at.x, (P.focus.pos?.z ?? at.z) - at.z) < 0.6) {
           this.useT += dt;
           if (P.focus.hold || this.useT % 0.3 < 0.05) I.press('use', true, 'bot');
-          if (!urgent) this.aimAt({ x: at.x, y: at.y, z: at.z }, dt);
+          if (!urgent) this.aimAt(this.thing(at), dt);
           return;
         }
-        if (d < 1.7) this.aimAt({ x: at.x, y: at.y, z: at.z }, dt);
+        if (d < 1.7) this.aimAt(this.thing(at), dt);
         if (d > 0.9) this.walkTo(at, dt, d >= 1.7);
       } else this.walkTo(at, dt, !urgent);
       // a plate to be rung at: stop short of it, look at it, ring
@@ -271,6 +271,17 @@ export class Bot {
       return;
     }
     if (f) this.walkTo(f.a.pos, dt);
+  }
+  /** What a marker stands for. It may lie on the floor under the thing, and nobody looking at their own feet has it in reach. */
+  thing(at) {
+    let [best, near] = [at, 0.6];
+    for (const u of this.G.level.uses) {
+      if (u.off || (u.when && !u.when())) continue;
+      const p = u.follow ? u.follow() : u.pos;
+      const d = Math.hypot(p.x - at.x, p.z - at.z) + Math.abs(p.y - at.y) * 0.01;
+      if (d < near) [best, near] = [p, d];
+    }
+    return { x: best.x, y: best.y, z: best.z };
   }
   /** Sitting down: the feet are not ours but the hands are. */
   seated(dt) {

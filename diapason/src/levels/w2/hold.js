@@ -19,7 +19,7 @@ export const hold = {
     S.alert('red');
     S.music('fight');
     supplies(S);
-    keep(S, L, W);
+    const kept = keep(S, L, W);
     const siege = (W.siege = new Siege(S, L, W));
     siege.pulled = W.wheels[0].k > 0.42; // from before you were knocked over
     const goal = cranks(S, L, W, siege);
@@ -44,7 +44,7 @@ export const hold = {
     });
     S.wait(13).then(() => siege.rails((n) => [1, 2, 3][n % 3], 14));
     await goal;
-    L.w2kept = null;
+    kept();
     S.done();
     await siege.recall();
   },
@@ -166,7 +166,7 @@ async function runaway(S, W) {
   S.talk(T.hold_stuck);
 }
 
-/** A crank stays where you leave it, even if you do not stay up yourself. */
+/** A crank stays where you leave it, even if you do not stay up yourself. Answers with a function that ends the arrangement. */
 function keep(S, L, W) {
   const was = L.w2kept;
   L.w2kept = null;
@@ -183,6 +183,7 @@ function keep(S, L, W) {
     if (e.now === 'dead' && !S.dead) L.w2kept = { home: W.home.slice(), k: W.wheels.map((w) => w.k) };
     if (S.dead || e.now === 'dead') off();
   });
+  return off;
 }
 
 /** Everybody has something to say about it. */
