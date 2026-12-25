@@ -94,7 +94,8 @@ export class Voice {
       this.queue.length = this.gap = 0;
       if (this.G.talk.now?.text === this.saying) this.G.talk.skip?.();
     }
-    this.queue.push({ who: L[0], w: L[1], text, t: this.t });
+    if (what === 'last') this.queue = this.queue.filter((q) => q.what !== what); // a count never goes back up
+    this.queue.push({ what, who: L[0], w: L[1], text, t: this.t });
   }
   update(dt) {
     this.t += dt;

@@ -22,7 +22,7 @@ export function plates(b, r) {
   b.wall({ at: [(x[0] + x[1]) / 2, y - 0.4, (z[0] + z[1]) / 2], size: [W + 0.7, 0.4, D + 0.7], surf: 'metal' });
 }
 /** Foam to walk on, x0..x1 by z0..z1. */
-export function mat(b, x0, x1, z0, z1, y = 0) {
+export function mat(b, x0, x1, z0, z1, y = 0, tint = PALE) {
   const w = x1 - x0;
   const d = z1 - z0;
   const along = w > d;
@@ -33,7 +33,7 @@ export function mat(b, x0, x1, z0, z1, y = 0) {
     b.box('foam', {
       at: along ? [x0 + c, y, (z0 + z1) / 2] : [(x0 + x1) / 2, y, z0 + c],
       size: along ? [s, T, d] : [w, T, s],
-      tint: PALE,
+      tint,
       bevel: 0.012,
       seg: 0.75,
       skip: 'y-',

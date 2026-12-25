@@ -381,6 +381,7 @@ export class Gauges {
     setText(g.v, o.text ?? String(v));
     setVar(g.s, '--v', String(v / 100));
     setClass(g.e, 'warn', !!o.warn);
+    setClass(g.e, 'long', String(o.text ?? '').length > 4);
     if (g.n !== v) g.e.setAttribute('aria-valuenow', (g.n = v));
   }
   reset() {

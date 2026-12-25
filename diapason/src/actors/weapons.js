@@ -455,9 +455,11 @@ export class Weapons {
     return true;
   }
   ready() {
-    if (this.ammo[this.cur].mag > 0) return true;
+    const a = this.ammo[this.cur];
+    if (!a) return false; // the gun was taken away in the middle of a shot
+    if (a.mag > 0) return true;
     this.cool = 0.32;
-    if (this.ammo[this.cur].spare > 0) this._reload();
+    if (a.spare > 0) this._reload();
     else this._dry();
     return false;
   }

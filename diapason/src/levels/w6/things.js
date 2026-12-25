@@ -55,14 +55,14 @@ function hatchLeaf(b) {
 // ---- C 11 --------------------------------------------------------------------------------------------------------------------------
 function hers(S, L, W) {
   W.c11 = new Rolling(L, { ...C11, w: 1.24, h: 2.26 });
-  // on a board beside the door, inside: the wheel that lets it go, and the bell, which is a telephone, which is Captain Stroud
-  W.wheel = new Wheel(L, { at: [-1.55, 1.18, 2.5], ry: Math.PI, r: 0.2, hold: 1.8, label: 'Open the cell', spokes: 5 });
+  // side by side on the back of the screen: the wheel that lets it go, and the bell, which is a telephone, which is Captain Stroud
+  W.wheel = new Wheel(L, { at: [-0.85, 1.22, 0.88], ry: Math.PI, r: 0.24, hold: 1.8, label: 'Open the cell', spokes: 5 });
   W.wheel.use.off = true;
-  W.bell = { x: 1.55, y: 1.12, z: 2.3 };
+  W.bell = { x: 0.85, y: 1.2, z: 0.74 };
   W.bellUse = addUse(L, { pos: W.bell, label: 'Ring for Captain Stroud', hold: 1.8, reach: 2, cone: 0.7, thru: true, fn: () => W.ring?.(), off: true });
   W.choosing = (on) => (W.wheel.use.off = W.bellUse.off = !on);
   W.free = (now) => (now ? W.c11.set(1) : W.c11.to(1, 1.6));
-  W.phone = new Mover(L, { at: [1.55, 1.02, 2.36], ry: Math.PI, build: (b) => telephone(b, { at: [0, 0, 0] }) });
+  W.phone = new Mover(L, { at: [0.85, 1.08, 0.8], ry: Math.PI, build: (b) => telephone(b, { at: [0, 0, 0] }) });
   W.soup = new Mover(L, { at: [3.4, 0.03, 4.72], ry: 0, build: (b) => trolley(b, { cloth: true, soup: true }), cols: [{ c: [0, 0.45, 0], h: [0.46, 0.45, 0.27] }] }); // prettier-ignore
   W.under = addUse(L, { pos: [3.4, 0.7, 5], label: 'Look under the cloth', reach: 2, fn: () => S.toast('Your guns, in a tablecloth. A note: NOT YET. IT IS VERY QUIET IN THERE. O.', { sec: 6 }) }); // prettier-ignore
 }

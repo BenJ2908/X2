@@ -110,6 +110,7 @@ class Valves {
     chest.on.leak = (k, fed) => fed && this._astray(k);
     chest.on.stiff = () => this._stiff();
     G.hud?.reticle?.('none');
+    G.hud?.prompt?.(null); // the words that brought you here
     if (chest.clock) chest.clock.left = 1;
     const allow = [1.35, 1, 0.85][this.hard] ?? 1;
     this.allowed = chest.clock ? (o.clock || 60) * allow : 0;

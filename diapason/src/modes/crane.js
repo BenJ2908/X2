@@ -95,6 +95,7 @@ class Drop {
     this.stand = new Stand(G, L, this.across ? 0 : Math.PI / 2, crane.load.kind);
     this._controls();
     G.hud?.reticle?.('none');
+    G.hud?.prompt?.(null); // the words that brought you here
   }
   /** Where he stands, and how the rail lies from there. */
   _stand() {

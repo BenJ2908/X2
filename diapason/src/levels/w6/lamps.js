@@ -8,7 +8,7 @@ export const LOOK = {
   A: { tint: 0x86a0ba, lampColor: 0xffe6c2 },
   B: { tint: 0xc0c6a8, lampColor: 0xffdcab },
   C: { tint: 0xb67d63, lampColor: 0xffd9ac },
-  deep: { tint: 0xd8cfbf, lampColor: 0xffe2bd },
+  deep: { tint: 0xf2eee6, lampColor: 0xfff1de },
 };
 const WARM = 0xffcf92;
 const GREEN = 0x6fe39a;
@@ -64,5 +64,5 @@ export function ringLamps(b) {
   row('ae', [[24.7, -8.2], [24.7, -0.2]]);
   row('an', [[-14, -17], [-6, -16.95], [5.8, -17], [14.7, -17]]);
   row('bs', [[-4.7, 9.65], [5.3, 9.65]]);
-  row('cs', [[-5.1, 6.2], [5.5, 6.2]]);
+  row('cs', [[-5.6, 6.2], [6, 6.2]]);
 }

@@ -25,11 +25,14 @@ export class Markers {
     this.wary = new Map(); // actor -> { level, k (eased), sure (seconds left to say so) }
     this.hushT = 0;
     this.fs = 16;
+    this.corners = [];
     G.events.on('noticed', (e) => this._noticed(e.actor, e.level));
     G.events.on('spotted', (e) => e.target?.isPlayer && this._spotted(e.actor));
   }
-  scale(fs) {
+  /** corners: [[-1 left or 1 right, -1 top or 1 bottom, wide, high]] in pixels: what stands there already. */
+  scale(fs, corners = []) {
     this.fs = fs;
+    this.corners = corners;
   }
   reset() {
     for (const m of this.map.values()) m.e.remove();
@@ -100,7 +103,18 @@ export class Markers {
     spot.front = front;
     spot.x = (nx * s * 0.5 + 0.5) * W;
     spot.y = (0.5 - ny * s * 0.5) * H;
+    if (spot.off) this._round(W, H);
     return spot;
+  }
+  /** Held at the edge, it goes round whatever stands in a corner (the dial, the papers, somebody's thumb) by the shorter way. */
+  _round(W, H) {
+    for (const [side, end, wide, high] of this.corners) {
+      const dx = wide - (side < 0 ? spot.x : W - spot.x);
+      const dy = high - (end < 0 ? spot.y : H - spot.y);
+      if (dx <= 0 || dy <= 0) continue;
+      if (dx < dy) spot.x -= side * dx;
+      else spot.y -= end * dy;
+    }
   }
 
   draw() {

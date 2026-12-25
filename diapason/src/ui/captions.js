@@ -1,10 +1,12 @@
 // What people say: subtitles with a face and a name, and the answers you can give.
-import { el, esc, make, setClass, setText, motion } from './dom.js';
+import { el, esc, make, setClass, setText, setVar, motion } from './dom.js';
 import { icon } from './icons.js';
 import { keycap } from './keys.js';
 import { portrait } from './portraits.js';
 
 const HORNS = new Set(['tannoy']); // speakers rather than people
+const LEAST = 0.8; // speech is never set smaller than this, whatever the slot
+const LEAST_ASK = 0.86; // nor answers, which have to be read and hit
 
 export class Captions {
   constructor(G, root) {
@@ -47,11 +49,27 @@ export class Captions {
     setClass(this.cap, 'bark', s.bark);
     setClass(this.cap, 'quietly', s.who === 'caesura' || s.who === 'quiet');
     if (!s.bark) this._face(s);
+    this.fit();
     const rise = [
       { transform: 'translateY(.35em)', opacity: 0.4 },
       { transform: 'none', opacity: 1 },
     ];
     motion(this.G, this.cap, rise, { duration: 130, easing: 'ease-out' });
+  }
+  /** Speech has a slot of fixed height. A line too long for it is set smaller, so that it never grows over the hint. */
+  fit() {
+    const room = this.el.clientHeight;
+    if (!room || (this.cap.hidden && this.ask.hidden)) return;
+    const least = Math.min(1, LEAST / (this.size || 1));
+    for (let k = 1; ; k = Math.max(least, k - 0.05)) {
+      setVar(this.cap, '--fit', k.toFixed(2));
+      setVar(this.ask, '--fit', Math.max(LEAST_ASK, k).toFixed(2));
+      if (k <= least || this._height() <= room) return;
+    }
+  }
+  _height() {
+    const both = !this.ask.hidden && !this.cap.hidden;
+    return this.ask.offsetHeight + this.cap.offsetHeight + (both ? 0.8 * parseFloat(getComputedStyle(this.el).fontSize) : 0);
   }
   _face(s) {
     if (this.faceOf === s.who) return;
@@ -80,6 +98,7 @@ export class Captions {
     if (!c) {
       this.asked = null;
       this.ask.hidden = true;
+      this.fit();
       return;
     }
     if (this.asked !== c) this._lay(c);
@@ -110,6 +129,7 @@ export class Captions {
       el('p', { class: 'ask-how', html: this._how() }),
     );
     this.rows = [...this.ask.querySelectorAll('.ask-row')];
+    this.fit();
     const rise = [
       { transform: 'translateY(.8em)', opacity: 0 },
       { transform: 'none', opacity: 1 },

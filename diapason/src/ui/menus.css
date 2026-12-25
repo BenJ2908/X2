@@ -35,21 +35,16 @@
   scrollbar-color: var(--line-p) transparent;
 }
 
-/* a list that goes on below its edge says so */
-.more::after {
-  content: 'More below';
-  position: sticky;
-  bottom: 0;
+/* a list that goes on below its edge says so, on a tab hung from that edge */
+.more-tab {
+  position: absolute;
+  left: 0;
+  top: 0;
   z-index: 2;
-  display: block;
-  flex: none;
-  align-self: flex-end;
-  width: max-content;
-  margin: -1.62em 0 0 auto;
   padding: 0 0.8em;
   background: var(--brass);
   color: var(--ink);
-  font: 700 0.8em/1.62 var(--text);
+  font: 700 0.8em/1.5 var(--text);
   letter-spacing: 0.04em;
   pointer-events: none;
 }
@@ -978,13 +973,6 @@
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
 }
-/* in two columns the tab must not count as a ninth Watch */
-.ro-list.more::after {
-  position: absolute;
-  margin: 0;
-  align-self: end;
-  justify-self: end;
-}
 .ro-row {
   width: 100%;
   display: flex;
@@ -1221,10 +1209,6 @@
   }
   .ro-list {
     display: block;
-  }
-  .ro-list.more::after {
-    position: sticky;
-    margin: -1.62em 0 0 auto;
   }
 }
 @media (max-width: 560px) {

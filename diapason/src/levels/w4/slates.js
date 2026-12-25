@@ -130,7 +130,7 @@ uniform vec4 uSlate; uniform float uTime; varying vec2 vP;
 void main() {
   float x = vP.x, slit = .5 + .5 * sin( x * 2.3 + 3.0 * sin( x * .37 ) + uTime * 2.0 );
   slit = .25 + .75 * slit * ( .5 + .5 * sin( x * .71 - uTime * 3.1 + 1.7 * sin( x * .19 ) ) );
-  float a = pow( 1.0 - vP.y, 2.6 ) * slit * smoothstep( ${HALF}.0, ${HALF - 24}.0, abs( x ) );
+  float a = pow( max( 0.0, 1.0 - vP.y ), 2.6 ) * slit * smoothstep( ${HALF}.0, ${HALF - 24}.0, abs( x ) );
   gl_FragColor = vec4( vec3( 1.0, .46, .13 ) * a * uSlate.y * 1.5, 1.0 );
 }`;
 /** The light that gets out as it goes by: a low curtain all along the front, to be seen coming from the far end of the hull. */

@@ -181,9 +181,10 @@
   width: 48px;
   height: 48px;
 }
+/* clear of the speech and of the hint line, which stop short of the thumbs (hud.css, "low") */
 .tb-use {
-  --x: 4.1;
-  --y: 1.35;
+  --x: 2.85;
+  --y: 3.15;
   width: calc(var(--b) * 1.2);
   height: calc(var(--b) * 1.2);
   background: var(--brass);
@@ -208,8 +209,12 @@
   width: 48px;
   height: 48px;
 }
-.touch.scene .t-btns > :not(.tb-pause),
-.touch.scene .t-stick {
+/* under the black band of a scene, not behind it */
+.touch.scene .tb-pause {
+  top: calc(11vh + 8px + var(--st));
+}
+.touch:is(.scene, .asking) .t-btns > :not(.tb-pause),
+.touch:is(.scene, .asking) .t-stick {
   visibility: hidden;
 }
 /* upright: more height, less width */
@@ -218,21 +223,36 @@
     --b: clamp(48px, 13.4vw, 76px);
   }
   .t-btns {
-    bottom: 4vh;
+    bottom: 1vh;
+  }
+  /* one row over the fire button and nothing above it: speech stands there (hud.css, "tall") */
+  .tb-next {
+    --x: 0.06;
+    --y: 3.02;
+  }
+  .tb-grenade {
+    --x: 1.06;
+    --y: 3;
+  }
+  .tb-ring {
+    --x: 2.14;
+    --y: 3;
   }
   .tb-use {
-    --x: 2.4;
-    --y: 4.1;
-  }
-  .tb-next {
-    --x: 0.3;
-    --y: 4.2;
+    --x: 3.22;
+    --y: 3;
+    width: var(--b);
+    height: var(--b);
   }
 }
 @media (min-aspect-ratio: 16/10) and (max-height: 430px) {
   .tb-next {
     --x: 3.05;
     --y: 3.15;
+  }
+  .tb-use {
+    --x: 4.1;
+    --y: 3.2;
   }
 }
 html[data-reduce] .tb {

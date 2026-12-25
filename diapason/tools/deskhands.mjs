@@ -227,7 +227,12 @@ for (const kind of kinds) {
     const was = await yaw();
     if (kind === 'mouse') {
       await p.mouse.click(480, 200);
-      for (let i = 0; i < 12; i++) (await p.mouse.move(480 + i * 14, 200), await step(0.034));
+      await p.waitForTimeout(400);
+      // a headless browser takes back every movement under pointer lock, so these are made by hand
+      for (let i = 0; i < 12; i++) {
+        await E(() => document.getElementById('view').dispatchEvent(new MouseEvent('mousemove', { bubbles: true, movementX: 14, movementY: 0 })));
+        await step(0.034);
+      }
     } else if (kind === 'touch') {
       await finger('touchStart', 600, 180);
       for (let i = 0; i < 12; i++) (await finger('touchMove', 600 + i * 10, 180), await step(0.034));

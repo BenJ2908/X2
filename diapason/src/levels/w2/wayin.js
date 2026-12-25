@@ -85,6 +85,7 @@ export const jam = {
     await S.use({ at: chest.front, label: 'Open the wind-chest', text: 'Open the wind-chest. Send wind to Shutter Three.' });
     talk.catch(() => {});
     const wrong = teller(S, T.jam_wrong);
+    S.objective('Send wind to Shutter Three.', null); // opening it was only the half of it; no marker, it would hang in front of the pipes
     await S.mode('valves', { cabinet: chest, lesson: true, onWrong: () => wrong(), show: [19, 9, BAY.z], onDone: () => wind(S, L, W) });
     S.done();
     await S.talk(T.jam_done);

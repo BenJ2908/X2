@@ -87,6 +87,15 @@ function gun(name = 'carbine', mag, spare = 90) {
   hands(1.5);
 }
 
+/** Paper held up in the world, by somebody who has done six Watches and been paid for them. */
+async function paper(open) {
+  await room('hall');
+  campaign();
+  Object.assign(G.save.data, { chapter: 6, unlocked: 6, scrip: 740 });
+  open({ mode: (id, o) => G.runMode(id, o) });
+  await new Promise((ok) => setTimeout(ok, 300));
+}
+
 const STATES = {
   async 'play-calm'() {
     await room('hall');
@@ -300,6 +309,22 @@ Object.assign(STATES, {
     await G.title();
     G.menus.drawTitle();
   },
+  async 'paper-shop'() {
+    await paper(async (S) => (await import('../src/ui/shop.js')).shop(S, {}));
+  },
+  async 'paper-board'() {
+    await paper(async (S) => (await import('../src/ui/board.js')).dutyBoard(S, {}));
+  },
+  async 'paper-decks'() {
+    await paper(async (S) => (await import('../src/ui/board.js')).decks(S, {}));
+  },
+  async 'paper-letter'() {
+    const { default: T } = await import('../src/story/lines/w6.js');
+    const long = Object.values(T)
+      .map((l) => (Array.isArray(l) ? l.filter((x) => x[0] === 'post').map((x) => x[1]) : []))
+      .sort((a, b) => b.join('').length - a.join('').length)[0];
+    await paper(async (S) => (await import('../src/ui/board.js')).read(S, { title: 'Held post', sub: 'Tacet', sheets: [{ text: long }, { text: long }] }));
+  },
   async 'menu-title'() {
     campaign();
     await G.title();
@@ -488,3 +513,4 @@ export function overlaps() {
     }
   return out;
 }
+export { gun, hands, room, settle };

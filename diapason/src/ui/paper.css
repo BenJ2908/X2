@@ -813,5 +813,5 @@
   }
 }
 html[data-reduce] .menu * {
-  transition-duration: 0.01s !important;
+  transition: none !important;
 }

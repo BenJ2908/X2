@@ -72,21 +72,53 @@ export class Hud {
   }
 
   // ---- size and settings ----------------------------------------------------------------------------
-  /** One number, the size of the HUD's text, decides the size of everything. */
+  /** One number, the size of the HUD's text, decides the size of everything. How many of them the window is wide and high
+   *  decides where everything stands: see "where everything stands" in hud.css. */
   measure() {
     const W = innerWidth;
     const H = innerHeight;
-    const fs = Math.round(clamp(Math.min(H * 0.0222, W * 0.0365), 13, 34) * 10) / 10;
+    const touch = this.G.input.device === 'touch';
+    // on a desk a window counts as 48 wide at least: dial, two gauges and rack then always stand side by side
+    const fs = Math.round(clamp(Math.min(H * 0.0222, touch ? W * 0.0365 : W / 48), 13, 34) * 10) / 10;
+    const wide = W / fs;
+    const lay = touch && H > W ? 'tall' : touch || H / fs < (wide < 78 ? 38 : 30) ? 'low' : 'desk';
     this.fs = fs;
     document.documentElement.style.setProperty('--fs', `${fs}px`);
+    this.el.dataset.lay = lay;
+    setClass(this.el, 'slim', wide < (lay === 'low' ? 60 : 68));
+    setClass(this.el, 'snug', wide < 78 || this.G.settings?.subtitles > 1);
     this.ret.scale(clamp(fs / 16, 0.86, 2));
-    // on a phone the strip gives way to the duty ticket, or has a line to itself
-    this.compass.scale(fs, this.G.input.device !== 'touch' ? 21 : H > W ? 19 : 13);
-    this.marks.scale(fs);
+    this.compass.scale(fs, { desk: 21, low: touch ? 13 : 12, tall: 19 }[lay]);
     this.touch.measure();
+    this.marks.scale(fs, this._corners(lay, touch, W, H));
+    this.caps.fit();
+  }
+  /** What stands in the corners already, for markers at the edge to go round: [left -1 or right 1, top -1 or bottom 1, w, h]. */
+  _corners(lay, touch, W, H) {
+    const em = this.fs;
+    const thumb = clamp(Math.min(W, H) * 0.132, 48, 74); // one button, as in touch.css
+    if (lay === 'tall')
+      return [
+        [-1, -1, W, H / 2 - em * 2.2],
+        [-1, 1, W, H / 2 - em * 1.9],
+      ];
+    const papers = this.left.offsetTop + this.left.offsetHeight + em;
+    if (lay === 'low')
+      return [
+        [-1, -1, W / 2 - em * 7.5, Math.max(papers, em * 8)],
+        [1, -1, em * 20, em * 6],
+        touch ? [1, 1, thumb * 4.2, thumb * 4.4] : [1, 1, 0, 0],
+      ];
+    return [
+      [-1, -1, em * 23, papers],
+      [1, -1, em * 19, em * 8],
+      [-1, 1, em * 10.4, em * 10.4],
+      [1, 1, em * 26, em * 7.6],
+    ];
   }
   applySettings(s) {
     this.caps.settings(s);
+    this.measure();
     document.documentElement.toggleAttribute('data-reduce', !!s.reduce);
   }
   relabel() {
@@ -101,6 +133,7 @@ export class Hud {
     this.on = !!on;
     setHidden(this.el, !on);
     if (!on) setHidden(this.scope, true);
+    else this.caps.fit();
     this.touch.refresh();
   }
   reset() {
@@ -119,6 +152,7 @@ export class Hud {
   }
   objective(text, note) {
     this.duty.set(text, note);
+    this.marks.corners = this._corners(this.el.dataset.lay, this.G.input.device === 'touch', innerWidth, innerHeight);
   }
   /** fn returns a point in the world. o: { icon, label, kind: goal|use|fight|item|ally|danger, compass } */
   marker(id, fn, o) {
@@ -132,8 +166,9 @@ export class Hud {
     this.caps.subtitle(s);
   }
   choice(c) {
+    setClass(this.el, 'asking', !!c); // it moves the slot, so before the words go in
+    setClass(this.touch.el, 'asking', !!c);
     this.caps.choice(c);
-    setClass(this.el, 'asking', !!c);
   }
   toast(text, o) {
     this.chits.add(text, typeof o === 'string' ? { icon: o } : o);
@@ -159,11 +194,12 @@ export class Hud {
   }
   gauge(id, o) {
     this.gauges.set(id, o);
-    setVar(this.el, '--ga', String(this.gauges.map.size));
+    setVar(this.el, '--gr', String(Math.ceil(this.gauges.map.size / 2))); // rows of two, on an upright telephone
   }
   letterbox(on, skippable = true) {
     this.bars.set(on, skippable);
     setClass(this.el, 'scene', !!on);
+    this.caps.fit();
     this.touch.refresh();
   }
   /** A mode's own crosshair: 'turret', 'flight', 'dot', 'none', or null for the gun in hand. o: { spread, hot } */
@@ -204,7 +240,9 @@ export class Hud {
     this._note(dt, gun);
     if (this.bars.on) this.bars.progress(G.cine.run?.held || 0);
     const I = G.input;
-    setHidden(this.lookAt, !(I.device === 'mouse' && !I.locked && !I.lockRefused && !G.manual && G.wantsLock()));
+    const free = I.device === 'mouse' && !I.locked && !I.lockRefused && !G.manual && G.wantsLock();
+    setHidden(this.lookAt, !free);
+    setClass(this.el, 'free', free); // the notice stands where the crosshair will be
     setClass(this.el, 'out', !P.active && !G.mode);
     setClass(this.el, 'plain', !!G.mode?.plain); // a mode with its own things to look at: no compass, no wind dial
     this.touch.update(dt, gun, this);

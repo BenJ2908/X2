@@ -100,12 +100,12 @@ async function evening(S, L) {
   people.play(true);
   S.music('bridge');
   people.still(true);
-  W.wind.dim(0.64, 9);
+  W.wind.dim(0.78, 9);
   S.G.music?.duck?.(0, 0);
   const t0 = S.time;
   // out over the bridge, if they have not gone for a look themselves: it is all still down there
   await S.wait(9);
-  if (P.pos.y > 3.6 && still(S)) await lookTo(S, { x: -4, y: 3, z: -20 }, 5);
+  if (P.pos.y > 3.6 && still(S)) await lookTo(S, { x: -3, y: 7.5, z: -20 }, 5);
   await S.until(() => S.time - t0 > 34);
   W.wind.dim(1, 6);
 }

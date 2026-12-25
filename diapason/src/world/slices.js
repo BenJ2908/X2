@@ -132,6 +132,7 @@ function sortMesh(L, cell, mesh, eye, levels) {
   levels.forEach(([, far], l) => add(piles[l], far));
   add(piles[levels.length + 1], 0);
   cell.group.remove(mesh);
+  mesh.geometry.dispose(); // it has been drawn once, for the reflections: without this the card would keep all of it for good
   const i = L.meshes.indexOf(mesh);
   if (i >= 0) L.meshes.splice(i, 1);
 }

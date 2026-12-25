@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 let DIR = join(tmpdir(), 'diapason-turns');
 let LINE = join(DIR, 'line'); // one empty file for everybody who is waiting, named after when they came
-let SEATS = Math.max(1, cpus().length - 1);
+let SEATS = Math.max(1, cpus().length >> 1); // drawing without a graphics card keeps two or three cores busy each
 const HOLD = 420e3; // milliseconds a seat may be kept
 const PATIENCE = 1500e3; // after this long a tool goes ahead anyway
 const QUIET = join(DIR, 'quiet'); // holds the time until which only FIRST may start

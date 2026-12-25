@@ -34,6 +34,7 @@ export function slice(L, cell, cuts, { min = 900, view = null } = {}) {
       lists[at < 0 ? cuts.length : at].push(...v);
     }
     group.remove(mesh);
+    mesh.geometry.dispose(); // it has been drawn once, for the reflections: without this the card would keep all of it for good
     L.meshes.splice(L.meshes.indexOf(mesh), 1);
     for (const list of lists) if (list.length) parts.push(add(L, group, mesh, list));
   }

@@ -36,6 +36,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
 }
 .asking .h-ret,
 .scene .h-ret,
+.free .h-ret,
 .out .h-ret {
   visibility: hidden;
 }
@@ -198,9 +199,11 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .h-dial.low .d-num {
   fill: #ff9f82;
 }
+/* never more than two high: speech stands on top of them */
 .h-gauges {
-  display: flex;
-  flex-direction: column-reverse;
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
   gap: 0.35em;
   margin-bottom: 0.1em;
 }
@@ -604,8 +607,8 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .c-place:has(~ .h-boss:not([hidden])) {
   opacity: 0;
 }
-/* nor does it keep its line: the stop-jamb moves up to the compass (phones have the duty ticket there) */
-.hud.bossed:not([data-device='touch']) .c-place {
+/* nor does it keep its line: the stop-jamb moves up to the compass */
+.hud.bossed .c-place {
   position: absolute;
 }
 
@@ -832,12 +835,12 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .h-prompt {
   position: absolute;
   left: 50%;
-  top: 61%;
+  top: calc(50% + 3.1em);
   transform: translate(-50%, 0);
   display: flex;
   align-items: center;
   width: max-content;
-  max-width: min(30em, calc(100% - 2em));
+  max-width: min(38em, calc(100% - 2em));
 }
 .pr-key {
   position: relative;
@@ -907,10 +910,11 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .scene .h-prompt {
   visibility: hidden;
 }
+/* over the crosshair, because the hint line is under it */
 .h-note {
   position: absolute;
   left: 50%;
-  top: calc(50% + 2.4em);
+  bottom: calc(50% + 2.6em);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -932,23 +936,45 @@ html[data-state='dead'] .hud > :not(.h-under) {
   display: flex;
   align-items: center;
   gap: 0.6em;
-  margin-top: 7em;
   padding: 0.7em 1.3em;
   font-size: 1.15em;
 }
 .h-look .ic {
   font-size: 1.7em;
 }
+/* the way up from a desk, for a finger or a free mouse */
+.h-step {
+  position: absolute;
+  right: calc(var(--edge) + var(--sr));
+  bottom: calc(var(--edge) + var(--sb));
+  min-height: 48px;
+  padding: 0 1.3em;
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--bone),
+    inset 0 0 0 4px var(--line-p),
+    0 0 0 2px var(--ink);
+  font-weight: 700;
+  white-space: pre;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.h-step:hover {
+  color: var(--oxide-p);
+}
 
-/* ---- speech ---- */
+/* ---- speech: this is its slot, and what is said stands at the bottom of it ---- */
 .h-talk {
   position: absolute;
   left: 50%;
+  top: calc(50% + 6.5em);
   bottom: calc(1.3em + var(--sb));
   transform: translateX(-50%);
   width: min(42em, calc(100% - 53em)); /* between the dial and the rack */
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.7em;
 }
@@ -956,7 +982,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   display: flex;
   align-items: stretch;
   max-width: 100%;
-  font-size: calc(1em * var(--sub, 1));
+  font-size: calc(1em * var(--sub, 1) * var(--fit, 1));
 }
 .cap-face {
   flex: none;
@@ -1037,7 +1063,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
 }
 /* shouted in passing */
 .cap.bark {
-  font-size: calc(0.86em * var(--sub, 1));
+  font-size: calc(0.86em * var(--sub, 1) * var(--fit, 1));
 }
 .bark .cap-face {
   display: none;
@@ -1054,6 +1080,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
 
 /* ---- answers ---- */
 .h-choice {
+  font-size: calc(1em * var(--fit, 1));
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -1162,11 +1189,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .scene .h-rack,
 .scene .h-compass,
 .scene .h-marks,
+.scene .h-note,
 .scene .h-figures {
   visibility: hidden;
-}
-.scene .h-talk {
-  bottom: calc(11vh + 0.8em);
 }
 
 /* ---- marks on the world ---- */
@@ -1322,130 +1347,54 @@ html[data-state='dead'] .hud > :not(.h-under) {
   display: block;
 }
 
-/* ---- narrow windows: speech moves up over the instruments ---- */
-@media (max-width: 1100px), (max-aspect-ratio: 5/4) {
-  .h-talk {
-    width: min(42em, calc(100% - 2em));
-    bottom: calc(9.6em + var(--sb));
-  }
+/* ==== where everything stands =====================================================================================
+   hud.js measures the window in the HUD's own ems and gives it one of three arrangements (data-lay). In each of them every
+   piece has a place of its own, and speech has a slot of fixed height: captions.js sets a long line smaller rather than let
+   it grow over the hint. "node tools/ui.mjs --check" proves that nothing lies over anything else.
+
+   desk  mouse or pad. Instruments in the bottom corners, papers in the top ones, speech between or (snug) on top of the
+         instruments. slim: the papers go down a line, because the compass is as long as they are.
+   low   a telephone held sideways, or a window like a letter box. Instruments along the top, speech along the bottom.
+   tall  a telephone held upright. Strip, instruments, papers, hint, crosshair, speech, thumbs, one under another.
+   ================================================================================================================ */
+
+/* ---- desk ---- */
+.snug .h-talk {
+  bottom: calc(7.3em + var(--sb));
+  width: min(46em, calc(100% - 19.4em));
 }
-/* the compass is 21 ems long and so is the longest ticket: squarer windows than about 3:2 have no room for them side by side */
-@media (max-width: 860px), (max-aspect-ratio: 29/20) {
-  .hud:where(:not([data-device='touch'])) .h-left {
-    top: calc(4em + var(--st));
-    width: calc(min(21em, 62%) + var(--sl));
-  }
-  .hud:where(:not([data-device='touch'])) .h-right {
-    top: calc(4em + var(--st));
-    width: calc(min(18em, 50%) + var(--sr));
-  }
+.slim .h-left {
+  top: calc(4em + var(--st));
 }
-@media (max-width: 860px), (max-aspect-ratio: 8/5) {
-  .bossed .h-left,
-  .bossed .h-right {
-    top: calc(8.4em + var(--st)); /* the stop-jamb is longer still */
-  }
+.slim .h-right {
+  top: calc(4em + var(--st));
+  width: calc(18em + var(--sr));
 }
-@media (max-width: 760px) {
-  .hud.bossed .h-left,
-  .hud.bossed .h-right {
-    top: calc(4em + var(--st)); /* here the jamb goes under the tickets instead */
-  }
-  .r-plate {
-    min-width: 12.5em;
-  }
-  .h-gauges {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 0.5em); /* over the dial: the rack needs the width */
-  }
-  .hands .h-gauges {
-    bottom: 0;
-  }
-  .h-boss {
-    top: 15.5em; /* under the clock and the chits */
-  }
-  .c-place {
-    position: absolute;
-    left: 50%;
-    top: 34vh;
-    margin: 0;
-    transform: translateX(-50%);
-  }
-  .hud:has(.h-hint:not([hidden])) .c-place {
-    opacity: 0; /* one piece of paper at a time */
-  }
+.snug.bossed .h-left,
+.snug.bossed .h-right {
+  top: calc(8.4em + var(--st)); /* the stop-jamb is longer still */
+}
+/* where there is no line to spare for the name of a place, it takes the strip's for a moment */
+.slim .c-place,
+.hud:is([data-lay='low'], [data-lay='tall']) .c-place {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  min-width: 100%;
+  margin: 0;
+  padding: 0 0.9em;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  font-size: 1.1em;
+}
+.hud:not(.bossed):is(.slim, [data-lay='low'], [data-lay='tall']) .h-compass:has(> .c-place.on) .c-strip {
+  visibility: hidden;
 }
 
-/* ---- touch: instruments go to the top, thumbs have the bottom ---- */
-.hud[data-device='touch'] .h-status {
-  top: calc(0.7em + var(--st));
-  bottom: auto;
-  align-items: flex-start;
-}
-.hud[data-device='touch'] .h-dial {
-  width: 5.8em;
-  height: 5.8em;
-}
-.hud[data-device='touch'] .h-left {
-  top: calc(0.7em + var(--st));
-  padding-left: calc(var(--edge) + var(--sl) + 6.4em);
-  width: calc(50% - 8.7em); /* up to the compass */
-}
-.hud[data-device='touch'] .h-gauges {
-  position: absolute;
-  top: calc(100% + 0.5em);
-  bottom: auto;
-  left: 0;
-  flex-direction: column;
-}
-.hud.hands[data-device='touch'] .h-gauges {
-  top: 0; /* no dial, so they have its corner */
-}
-/* sideways, a column no wider than the dial, so that the duty ticket can be as long as it likes */
-@media (orientation: landscape) {
-  /* a boss needs the middle: his stops are smaller, the duty ticket is narrower and leaves its small print to the break card */
-  .hud[data-device='touch'] .h-boss {
-    font-size: 0.74em;
-  }
-  .hud.bossed[data-device='touch'] .h-left {
-    width: calc(50% - 11.2em);
-  }
-  .hud.bossed[data-device='touch'] .duty-n {
-    display: none;
-  }
-  .hud[data-device='touch'] .gauge {
-    width: 6.1em;
-    padding: 0.4em 0.6em 0.5em;
-    grid-template: 'l v' auto 's s' auto / minmax(0, 1fr) auto;
-  }
-  .hud[data-device='touch'] .ga-i {
-    display: none;
-  }
-  .hud[data-device='touch'] .ga-l {
-    letter-spacing: 0.02em; /* a long label takes a second line */
-  }
-}
-.hud[data-device='touch'] .h-rack {
-  top: calc(0.7em + var(--st));
-  bottom: auto;
-  right: calc(var(--edge) + var(--sr) + 56px);
-  transform-origin: 100% 0;
-}
-.hud[data-device='touch'] .h-rack.away {
-  transform: none;
-  visibility: hidden; /* it lives beside the break button, so there is nowhere to slide to */
-}
-.hud[data-device='touch'] .r-disc {
-  display: none;
-}
-.hud[data-device='touch'] .r-plate {
-  min-width: 0;
-  padding: 0.4em 0.75em;
-}
-.hud[data-device='touch'] .r-slots,
-.hud[data-device='touch'] .r-rail,
-.hud[data-device='touch'] .r-foot {
+/* ---- both kinds of telephone: thumbs have their own buttons, and the hint line is one of them ---- */
+.hud[data-device='touch'] :is(.r-disc, .r-slots, .r-rail, .r-foot) {
   display: none;
 }
 .hud[data-device='touch'] .r-pins {
@@ -1454,16 +1403,6 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud[data-device='touch'] .r-count b {
   font-size: 1.7em;
 }
-.hud[data-device='touch'] .r-plate.bare {
-  display: none;
-}
-.hud[data-device='touch'] .h-right {
-  top: calc(4.6em + var(--st));
-}
-.hud[data-device='touch'] .h-talk {
-  width: min(34em, calc(100% - 26em));
-  bottom: calc(0.9em + var(--sb));
-}
 .hud[data-device='touch'] .h-prompt {
   pointer-events: auto;
   min-height: 48px;
@@ -1471,74 +1410,254 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud.pointing[data-device='touch'] .h-prompt {
   pointer-events: none;
 }
-.hud.scene[data-device='touch'] .h-talk {
-  width: min(42em, calc(100% - 2em));
-  bottom: calc(11vh + 0.8em);
+
+/* ---- low and tall: the instruments go up ---- */
+.hud:is([data-lay='low'], [data-lay='tall']) .h-status {
+  top: calc(0.7em + var(--st));
+  bottom: auto;
+  align-items: flex-start;
 }
-/* held upright: the strip and the break button, then dial and rounds, then paper, one piece under another */
-@media (orientation: portrait) {
-  .hud[data-device='touch'] .h-compass {
-    top: calc(0.7em + var(--st));
-    left: calc(50% - 24px);
-  }
-  .hud[data-device='touch'] .c-place {
-    position: absolute;
-    left: calc(50% + 24px);
-    top: 38vh;
-    margin: 0;
-    transform: translateX(-50%);
-  }
-  .hud[data-device='touch'] .h-status {
-    top: calc(4em + var(--st));
-  }
-  .hud[data-device='touch'] .h-rack {
-    top: calc(4em + var(--st));
-    right: calc(var(--edge) + var(--sr));
-  }
-  .hud[data-device='touch'] .h-cols {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(10.4em + var(--ga, 0) * 2.75em + var(--st));
-    display: flex;
-    flex-direction: column;
-    gap: 0.6em;
-  }
-  .hud.hands[data-device='touch'] .h-cols {
-    top: calc(4.6em + var(--ga, 0) * 2.75em + var(--st)); /* no dial to clear */
-  }
-  .hud.bossed[data-device='touch'] .h-cols {
-    padding-top: 4.6em;
-  }
-  .hud[data-device='touch'] .h-left,
-  .hud[data-device='touch'] .h-right {
-    position: static;
-    width: auto;
-    padding-left: calc(var(--edge) + var(--sl));
-    padding-right: calc(var(--edge) + var(--sr));
-  }
-  .hud[data-device='touch'] .h-timer {
-    position: absolute;
-    right: calc(var(--edge) + var(--sr));
-    bottom: calc(100% + 0.5em);
-  }
-  .hud[data-device='touch'] .h-boss {
-    left: calc(50% + 24px);
-    top: calc(14.6em + var(--ga, 0) * 3.72em);
-    font-size: 0.74em;
-  }
-  .hud[data-device='touch'] .h-talk {
-    width: calc(100% - 1.6em);
-    top: calc(50% + 2em); /* under the crosshair, over the thumbs */
-    bottom: auto;
-  }
-  .hud.scene[data-device='touch'] .h-talk {
-    top: auto;
-    bottom: calc(11vh + 0.8em);
-  }
-  .hud[data-device='touch'] .h-prompt {
-    top: 39%;
-  }
+.hud:is([data-lay='low'], [data-lay='tall']) .h-dial {
+  width: 5.8em;
+  height: 5.8em;
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .h-gauges {
+  position: absolute;
+  top: calc(100% + 0.45em);
+  left: 0;
+}
+.hud.hands:is([data-lay='low'], [data-lay='tall']) .h-gauges {
+  top: 0; /* no dial, so they have its corner */
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .h-rack {
+  top: calc(0.7em + var(--st));
+  bottom: auto;
+  transform-origin: 100% 0;
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .h-rack.away {
+  transform: none;
+  visibility: hidden; /* nowhere to slide to up there */
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .r-plate {
+  min-width: 0;
+  padding: 0.4em 0.75em;
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .r-plate.bare {
+  display: none;
+}
+.hud:is([data-lay='low'], [data-lay='tall']) .h-boss {
+  font-size: 0.74em;
+}
+
+/* ---- low ---- */
+.hud[data-lay='low'][data-device='touch'] .h-rack {
+  right: calc(var(--edge) + var(--sr) + 56px); /* beside the break button */
+}
+/* a column no wider than the dial, so that the duty ticket can be as long as it likes */
+.hud[data-lay='low'] .h-gauges {
+  display: flex;
+  flex-direction: column;
+}
+.hud[data-lay='low'] .gauge {
+  width: 6.1em;
+  padding: 0.4em 0.6em 0.5em;
+  grid-template: 'l v' auto 's s' auto / minmax(0, 1fr) auto;
+}
+.hud[data-lay='low'] .ga-i {
+  display: none;
+}
+.hud[data-lay='low'] .ga-l {
+  letter-spacing: 0.02em; /* a long label takes a second line */
+}
+.hud[data-lay='low'] .gauge.long {
+  grid-template: 'l' auto 'v' auto 's' auto / minmax(0, 1fr); /* and so does a long figure */
+}
+.hud[data-lay='low'] .h-left {
+  top: calc(0.7em + var(--st));
+  padding-left: calc(var(--edge) + var(--sl) + 6.4em);
+  width: calc(50% - 8.7em); /* up to the compass */
+}
+.hud[data-lay='low'] .h-right {
+  top: calc(4.6em + var(--st));
+}
+/* a boss needs the middle: the duty ticket is narrower and leaves its small print to the break card */
+.hud.bossed[data-lay='low'] .h-left {
+  width: calc(50% - 11.2em);
+}
+.hud.bossed[data-lay='low'] .duty-n {
+  display: none;
+}
+.hud[data-lay='low'] .h-prompt {
+  top: calc(50% + 2.7em);
+}
+.hud[data-lay='low'] .h-talk {
+  top: calc(50% + 6.1em);
+  bottom: calc(0.8em + var(--sb));
+  width: min(46em, calc(100% - 2em));
+}
+/* between the thumbs: four buttons, as in touch.css, and the same again on the left */
+.hud[data-lay='low'][data-device='touch'] {
+  --thumbs: calc(clamp(48px, 13.2vmin, 74px) * 3.95 + 8px);
+}
+.hud[data-lay='low'][data-device='touch'] .h-prompt {
+  max-width: calc(100% - var(--thumbs) * 2 - var(--sr) * 2);
+}
+.hud[data-lay='low'][data-device='touch'] .h-talk {
+  top: calc(50% + 3em + 48px);
+  width: min(36em, calc(100% - var(--thumbs) * 2 - var(--sr) * 2));
+}
+/* narrower than sixty: papers under the strip as well */
+.hud.slim[data-lay='low'] .h-left {
+  top: calc(3.9em + var(--st));
+  width: calc(50% - 3.6em);
+}
+/* there is height for one paper: a notice lies on top of the duty ticket while it is up */
+.hud.slim[data-lay='low']:has(.h-hint:not([hidden])) .h-duty {
+  display: none;
+}
+.hud.slim[data-lay='low'] .h-right {
+  width: calc(50% - 2.9em);
+}
+.hud.slim.bossed[data-lay='low'] :is(.h-left, .h-right) {
+  top: calc(6.8em + var(--st));
+}
+/* no thumbs, so key and clappers stay on the rack, small */
+.hud[data-lay='low']:not([data-device='touch']) :is(.r-pins, .r-rail, .r-name) {
+  display: none;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-plate {
+  grid-template: 'c f' auto / auto auto;
+  align-items: center;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-count b {
+  font-size: 1.5em;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-disc {
+  width: 2.8em;
+  height: 2.8em;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-fork svg {
+  height: 1.9em;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-pouch .ic {
+  font-size: 1.3em;
+}
+.hud[data-lay='low']:not([data-device='touch']) .r-pouch b {
+  font-size: 1.15em;
+}
+.hud[data-lay='low']:not([data-device='touch']) .h-step {
+  bottom: auto;
+  top: calc(0.7em + var(--st));
+}
+
+/* ---- tall ---- */
+.hud[data-lay='tall'] .h-compass {
+  top: calc(0.7em + var(--st));
+  left: calc(50% - 24px);
+}
+.hud[data-lay='tall'] :is(.h-status, .h-rack) {
+  top: calc(4em + var(--st));
+}
+.hud[data-lay='tall'] .h-gauges {
+  grid-template: none / auto auto;
+  grid-auto-flow: row;
+}
+.hud[data-lay='tall'] .h-boss {
+  left: calc(50% + 24px);
+  top: calc(12.9em + var(--gr, 0) * 4.15em);
+}
+.hud.hands[data-lay='tall'] .h-boss {
+  top: calc(4.7em + var(--gr, 0) * 4.15em);
+}
+/* Papers, down to the hint line and no further. What does not fit goes round into a second column, outside the picture:
+   a notice is there or it is not, and never cut in half. */
+.hud[data-lay='tall'] .h-cols {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(9.8em + var(--gr, 0) * 3.07em + var(--st));
+  bottom: calc(50% + 6.2em);
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 0.45em 0;
+  overflow: hidden;
+}
+.hud[data-lay='tall'] .h-cols::before {
+  content: '';
+  width: 100%;
+}
+.hud.hands[data-lay='tall'] .h-cols {
+  top: calc(3.6em + var(--gr, 0) * 3.07em + var(--st)); /* no dial to clear */
+}
+.hud.bossed[data-lay='tall'] .h-cols {
+  padding-top: 4em;
+}
+.hud[data-lay='tall'] :is(.h-left, .h-right, .h-toasts) {
+  display: contents;
+}
+.hud[data-lay='tall'] :is(.h-duty, .h-hint) {
+  width: 100%;
+  padding: 0 calc(var(--edge) + var(--sr)) 0 calc(var(--edge) + var(--sl));
+}
+.hud[data-lay='tall'] :is(.h-timer, .chit) {
+  align-self: flex-end;
+  max-width: calc(100% - var(--edge) * 2);
+  margin-right: calc(var(--edge) + var(--sr));
+}
+.hud[data-lay='tall'] .h-timer {
+  order: -1;
+}
+.hud[data-lay='tall'] .card {
+  max-width: none;
+  padding: 0.5em 1em 0.6em 1.1em;
+}
+.hud[data-lay='tall']:has(.h-hint:not([hidden])) .duty-n {
+  display: none; /* one piece of small print at a time */
+}
+.hud[data-lay='tall'] .h-prompt {
+  top: auto;
+  bottom: calc(50% + 2.5em);
+}
+.hud[data-lay='tall'] .h-note {
+  bottom: calc(50% + 2.9em);
+}
+.hud[data-lay='tall'] .h-prompt:not([hidden]) ~ .h-note {
+  visibility: hidden;
+}
+.hud[data-lay='tall'] .h-talk {
+  top: calc(50% + 2em);
+  bottom: calc(clamp(48px, 13.4vw, 76px) * 4 + 1vh + 0.6em + var(--sb)); /* over the top row of thumbs, see touch.css */
+  width: calc(100% - 1.6em);
+}
+
+/* ---- a scene, and a question: everything else steps aside ---- */
+.hud.scene[data-lay] .h-talk {
+  top: 40%;
+  bottom: calc(11vh + 0.8em);
+  width: min(46em, calc(100% - 2em));
+}
+.hud.asking[data-lay] .h-talk {
+  top: calc(4.2em + var(--st));
+  bottom: calc(1.1em + var(--sb));
+  width: min(44em, calc(100% - 2em));
+}
+.asking :is(.h-status, .h-rack, .h-note, .bar-skip) {
+  visibility: hidden;
+}
+.asking :is(.h-duty, .h-hint),
+.hud.asking:is([data-lay='low'], [data-lay='tall']) .chit {
+  display: none;
+}
+/* only a clock stays, in the corner */
+.hud.asking[data-lay='low'] .h-right {
+  top: calc(0.7em + var(--st));
+}
+.hud.asking[data-lay='tall'] .h-cols {
+  top: calc(3.6em + var(--st));
+}
+.hud.asking[data-lay='tall'] .h-talk {
+  top: calc(6.6em + var(--st));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1548,7 +1667,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
     animation: none !important;
   }
 }
+/* none at all, not a short one: a transition of any length keeps the old size for a moment, and captions.js measures */
+html[data-reduce] .hud,
 html[data-reduce] .hud * {
   animation: none !important;
-  transition-duration: 0.01s !important;
+  transition: none !important;
 }

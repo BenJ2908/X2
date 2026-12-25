@@ -10,6 +10,7 @@ import {
 import { makeRng } from '../../core/util.js';
 import { CELLS, HATCH, ROOMS, UP } from './map.js';
 import { mat } from './floors.js';
+import { LOOK } from './lamps.js';
 import { ringPlan, trolley } from './props.js';
 
 const [N, W, S, E] = [0, Math.PI / 2, Math.PI, -Math.PI / 2]; // facing into the room from the south, east, north and west walls
@@ -208,31 +209,44 @@ export function records(b, L, F) {
 }
 
 // ---- hers ----------------------------------------------------------------------------------------------------------------------------
+/** A white room, a red floor, and one wall that has been written on for six years. The chair looks at the wall. */
 export function deepCell(b, L, F) {
-  const { x } = ROOMS.deep;
-  // one bed, one chair, one lamp
-  cot(b, { at: [-4.5, 0, 0.3], ry: 0, tint: 'oxblood' });
-  F.chair = { x: 0.9, y: 0, z: -2.1, yaw: 0.55 };
+  const { x, z } = ROOMS.deep;
+  cot(b, { at: [3.75, 0, z[0] + 1.02], ry: W, tint: RED });
+  F.chair = { x: -1.5, y: 0, z: -2.3, yaw: -1.3 };
   chair(b, { at: [F.chair.x, 0, F.chair.z], ry: F.chair.yaw + Math.PI });
   notationWall(b, { at: [x[1] - 0.015, 0.5, -3.4], ry: E, w: 8.4, h: 3, text: 'sorry about the wall' });
-  mat(b, -2.6, 3.6, -5.2, -1.2);
-  mat(b, -4.1, -2.9, -1.2, 1.4);
-  mat(b, -1, 1, 1.7, 2.7);
+  // a rail of light over it. They come and copy it down on Fridays
+  box(b, 'enamel', [x[1] - 0.12, 3.68, -3.4], [0.2, 0.05, 6.4], { tint: 'soot' });
+  b.glow('box', { at: [x[1] - 0.12, 3.655, -3.4], size: [0.07, 0.03, 6.2], tint: WHITE, power: 4 });
+  const red = (...a) => mat(b, ...a, 0, RED);
+  red(-3.2, 4.6, -5.6, -0.4);
+  red(-2.7, -1.9, -0.4, 2.6);
+  red(1.9, 2.7, -0.4, 2.6);
   // a screen of foam inside the door, for the look of the thing: one is received, not discovered
-  b.at({ z: 0.75 }, () => {
-    for (const s of [0, 1]) b.at({ ry: s * Math.PI, z: s ? -0.09 : 0.09 }, () => wedges(b, -1.7, 1.7, 0.08, 2.6, { tile: 0.85, depth: 0.34, lost: 0, tint: 0xe6dcc8 })); // prettier-ignore
-    box(b, 'enamel', [0, 2.6, 0], [3.5, 0.08, 0.3], { tint: 'bone' });
-    for (const s of [-1, 1]) box(b, 'enamel', [s * 1.73, 0, 0], [0.08, 2.64, 0.3], { tint: 'bone' });
-    b.wall({ size: [3.5, 2.66, 0.62] });
+  b.at({ z: 1.05 }, () => {
+    b.at({ z: 0.09 }, () => wedges(b, -1.7, 1.7, 0.08, 2.6, { tile: 0.85, depth: 0.34, lost: 0, tint: LOOK.deep.tint }));
+    box(b, 'enamel', [0, 0.05, -0.02], [3.44, 2.58, 0.06], { tint: 'bone' });
+    box(b, 'enamel', [0, 2.6, 0], [3.5, 0.08, 0.3], { tint: 'soot' });
+    for (const s of [-1, 1]) box(b, 'enamel', [s * 1.73, 0, 0], [0.08, 2.64, 0.3], { tint: 'soot' });
+    b.wall({ size: [3.5, 2.66, 0.5] });
   });
-  // by the door, one on each side of it: what lets it go, and what rings upstairs
-  for (const [px, text] of [[-1.55, 'DOOR'], [1.55, 'CAPTAIN STROUD']]) {
-    box(b, 'enamel', [px, 0.78, 2.6], [0.72, 0.92, 0.2], { tint: 'bone' });
-    sign(b, text, { at: [px, 1.6, 2.495], ry: S, h: 0.1, w: 0.62, style: 'small', px: 300 });
+  // on the back of it, side by side and lit alike: what lets her go, and what rings upstairs
+  for (const [px, text] of [[-0.85, 'THE DOOR'], [0.85, 'CAPTAIN STROUD']]) {
+    box(b, 'enamel', [px, 0.78, 0.96], [1, 0.96, 0.1], { tint: 'soot' });
+    box(b, 'enamel', [px, 0.8, 0.9], [0.94, 0.92, 0.04], { tint: 'cream' });
+    sign(b, text, { at: [px, 1.84, 0.975], ry: S, h: 0.2, w: 0.98, style: 'plate', px: 300 });
+    box(b, 'enamel', [px, 2.2, 0.9], [1, 0.03, 0.18], { tint: 'soot' });
+    b.glow('box', { at: [px, 2.17, 0.88], size: [0.9, 0.03, 0.05], tint: WHITE, power: 4 });
+    b.light({ at: [px, 2.1, 0.55], color: WHITE, power: 2.2, range: 4, size: 0.5, noShadow: true });
   }
+  // a rod along the floor from the wheel to the door, so that nobody can say they were not told
+  b.cyl('brass', { at: [-0.85, 0.05, 0.95], rot: [Math.PI / 2, 0, 0], r: 0.018, h: 2, seg: 8 });
   // folded napkins, six years of them, in order
-  for (let i = 0; i < 9; i++) box(b, 'cloth', [-4.72, 0.02 + i * 0.022, 1.9], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
+  for (let i = 0; i < 9; i++) box(b, 'cloth', [2.45, 0.02 + i * 0.022, z[0] + 0.85], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
 }
+const RED = 0xb4402c;
+const WHITE = 0xfff1de;
 
 export function littleCells(b, L, F) {
   F.cots = {};

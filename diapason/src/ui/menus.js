@@ -289,9 +289,14 @@ export class Menus {
     if (this.padNav.scroll && this.top) this._scroll(this.padNav.scroll * dt * 900);
   }
 
-  /** A list that goes on below its edge says so, on a small tab. */
+  /** A list that goes on below its edge says so, on a small tab that hangs from it and covers none of it. */
   _more(el) {
-    for (const s of el.querySelectorAll(LISTS)) setClass(s, 'more', s.scrollHeight - s.clientHeight - s.scrollTop > 8);
+    const s = [...el.querySelectorAll(LISTS)].find((l) => l.scrollHeight - l.clientHeight - l.scrollTop > 8);
+    if (!s) return void this.tab?.remove();
+    const tab = (this.tab ||= make('<span class="more-tab" aria-hidden="true">More below</span>'));
+    if (tab.parentElement !== s.offsetParent) s.offsetParent.append(tab);
+    const at = `translate(${s.offsetLeft + s.offsetWidth - tab.offsetWidth}px, ${s.offsetTop + s.offsetHeight}px)`;
+    if (at !== this.tabAt) tab.style.transform = this.tabAt = at;
   }
 
   // ---- presses ------------------------------------------------------------------------------------------------------
