@@ -3,6 +3,7 @@
 //   node tools/listen.mjs --match "^shot_" [--takes] --out dir       everything whose name matches
 //   node tools/listen.mjs --match . --quiet                          numbers only, and only what looks wrong
 //   node tools/listen.mjs --out dir fight:12                         a simulated busy fight through the real mixer
+//   node tools/listen-run.mjs w1                                     the mix of a whole Watch, measured while the bot plays it
 //   node tools/listen.mjs --needs                                    write down which sounds each place can ask for (src/audio/needs.js)
 //   node tools/listen.mjs --names                                    every sound the game asks for that nobody has made (one second)
 // Columns: length, channels, peak, loudness (loudest 1/8 s, LUFS), avg, small = what a laptop loses (dB), centroid, mid = share of

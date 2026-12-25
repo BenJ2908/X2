@@ -182,16 +182,16 @@ export class Weapons {
   restore(k) {
     k = k || {};
     this._fit();
-    this.guns = new Set((k.list || (DEFS[k.cur] ? [k.cur] : [])).filter((n) => ORDER.includes(n)));
+    this.guns = new Set((Array.isArray(k.list) ? k.list : DEFS[k.cur] ? [k.cur] : []).filter((n) => ORDER.includes(n)));
     this.ammo = {};
     for (const n of this.guns) {
       const { mag, spare } = this.defs[n];
       if (!mag) continue;
       const a = k.ammo?.[n] || { mag, spare };
-      const all = Math.max(a.mag + a.spare, n === 'carbine' ? mag * 2 : mag);
+      const all = Math.max((+a.mag || 0) + (+a.spare || 0), n === 'carbine' ? mag * 2 : mag);
       this.ammo[n] = { mag: Math.min(mag, all), spare: Math.max(0, all - mag) };
     }
-    this.grenades = k.grenades || 0;
+    this.grenades = +k.grenades || 0;
     this.hasClappers = !!k.pouch || this.grenades > 0;
     this.hasRing = k.ring !== false;
     this._list();

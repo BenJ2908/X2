@@ -144,6 +144,7 @@ class Line {
         ref: this.bark ? 4 : 5,
         range: this.bark ? 60 : 90,
         walls: 0.7,
+        least: this.bark ? 0.16 : 0.7, // a story is told to you, wherever its teller has got to
         wet: (p.send ?? 1) * 0.8,
         worth: this.bark ? 40 : 80,
         until: Infinity,

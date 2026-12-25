@@ -10,6 +10,29 @@ export function seat(o, f) {
   return o;
 }
 
+/**
+ * The colour of a cell's lamps, over and above how bright they are. The bake keeps what came in at the window and what came from the lamps in
+ * one layer, but they are different colours: pull this toward blue as the lamps go down, and it is the lamps that go and the window that stays.
+ */
+export class Mood {
+  constructor(L, name) {
+    this.cell = L.cells.get(name);
+    this.now = new THREE.Color(1, 1, 1);
+    this.want = new THREE.Color(1, 1, 1);
+    this.sec = 1;
+    L.add(this);
+  }
+  to(r, g, b, sec = 1) {
+    this.want.setRGB(r, g, b);
+    this.sec = sec;
+    if (!sec) this.now.copy(this.want);
+  }
+  update(dt) {
+    this.now.lerp(this.want, 1 - Math.exp((-3 * dt) / Math.max(this.sec, 0.01)));
+    this.cell.u.uMain.value.multiply(this.now);
+  }
+}
+
 /** A handful of parts that share one light. Give it a point to be lit at, or let the first part decide. */
 export class Live {
   constructor(L, at = null) {

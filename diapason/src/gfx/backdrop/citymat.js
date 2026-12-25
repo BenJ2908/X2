@@ -229,7 +229,7 @@ void main(){
   float nl = dot(N, uSun), sun = nl > 0.0 ? nl*sunlight(vP, N) : 0.0;
   // the cloud lets the sun down in pools, and they drift
   sun *= mix(uShade, 1.0, smoothstep(.44, .60, texture2D(tNoise, vP.xz*vec2(.0021,.0036) + vec2(uTime*.0003, uPool) + vP.y*.0026).r));
-  vec3 R = reflect(ray, N); float fres = pow(1.0 - max(dot(-ray, N), 0.0), 4.0);
+  vec3 R = reflect(ray, N); float fres = pow(1.0 - clamp(dot(-ray, N), 0.0, 1.0), 4.0);
   vec3 amb = skyAt(N, 6.0), env = skyAt(R, mix(6.0, 2.0, gloss));
   vec3 c = alb*(1.0 - metal)*(uSunC*sun + amb*uAmb*ao);
   #ifdef PAINT
@@ -240,7 +240,7 @@ void main(){
   float sp = pow(max(dot(R, uSun), 0.0), exp2(3.0 + gloss*6.0))*(.4 + gloss*3.0);
   c += F*(env*ao + uSunC*sun*sp*2.0);
   // when a signal runs down the station the lights come up as it passes
-  float run = uRun.z*exp(-pow((vP.z - uRun.x)/uRun.y, 2.0));
+  float run = (vP.z - uRun.x)/uRun.y; run = uRun.z*exp(-run*run); // written out: pow() of a negative is undefined, and nothing at all on a Mac
   c += glow*power*max(0.0, uGain + run*2.2);
   gl_FragColor = vec4(throughDust(c, ray, dist), 1.0);
 }`;

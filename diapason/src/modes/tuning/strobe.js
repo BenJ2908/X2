@@ -29,7 +29,7 @@ void main() {
   vec2 q = h.xy / ( 1.0 + max( h.z, 0.0 ) );
   float a = smoothstep( .16, .19, q.y ) * smoothstep( .34, .30, q.y ) * smoothstep( -.42, -.38, q.x ) * smoothstep( .06, .02, q.x );
   float b = smoothstep( .37, .385, q.y ) * smoothstep( .43, .415, q.y ) * smoothstep( -.38, -.34, q.x ) * smoothstep( .0, -.04, q.x );
-  float f = pow( 1.0 - max( 0.0, dot( n, v ) ), 4.0 );
+  float f = pow( 1.0 - clamp( dot( n, v ), 0.0, 1.0 ), 4.0 );
   gl_FragColor = vec4( uRoom * ( ( a + b * .6 ) * .20 + f * .5 + .006 ), 1.0 );
 }`;
 

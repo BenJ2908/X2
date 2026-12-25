@@ -92,9 +92,18 @@ function report({ rows, shots, lines, marks }) {
   const at = (k, t) => marks.findLast((m) => m[1] === k && m[0] <= t + 0.06)?.[2] ?? '';
   const f = (x) => x.toFixed(1).padStart(6);
   const play = rows.filter((r) => at('state', r[T]) === 'play');
-  console.log(`\nwhole run  speech ${f(mean(rows.filter((r) => r[SPEECH] > -50), SPEECH))}  music ${f(mean(play, MUSIC))}  bed ${f(mean(play, BED))}  effects ${f(mean(play, SFX))}  all ${f(mean(play, OUT))} LUFS`); // prettier-ignore
+  console.log(
+    `\nwhole run  speech ${f(
+      mean(
+        rows.filter((r) => r[SPEECH] > -50),
+        SPEECH,
+      ),
+    )}  music ${f(mean(play, MUSIC))}  bed ${f(mean(play, BED))}  effects ${f(mean(play, SFX))}  all ${f(mean(play, OUT))} LUFS`,
+  );
   const loud = [...rows].sort((x, y) => y[PEAK] - x[PEAK])[0];
-  console.log(`highest peak ${loud[PEAK]} at ${loud[T].toFixed(1)} s; limiter at most ${Math.min(...rows.map((r) => r[RED]))} dB; below -3 dB for ${(rows.filter((r) => r[RED] < -3).length / 19).toFixed(1)} s; loudest 50 ms ${f(Math.max(...rows.map((r) => r[OUT])))}`); // prettier-ignore
+  console.log(
+    `highest peak ${loud[PEAK]} at ${loud[T].toFixed(1)} s; limiter at most ${Math.min(...rows.map((r) => r[RED]))} dB; below -3 dB for ${(rows.filter((r) => r[RED] < -3).length / 19).toFixed(1)} s; loudest 50 ms ${f(Math.max(...rows.map((r) => r[OUT])))}`,
+  );
 
   const every = +get('line', 0);
   if (every)
@@ -104,7 +113,9 @@ function report({ rows, shots, lines, marks }) {
       const began = [
         ...new Set([...shots, ...lines.map(([at, who]) => [at, `(${who})`])].filter((x) => x[0] >= t && x[0] < t + every).map((x) => x[1])),
       ];
-      console.log(`${t.toFixed(0).padStart(4)} s  speech ${f(mean(rs, SPEECH))} music ${f(mean(rs, MUSIC))} bed ${f(mean(rs, BED))} effects ${f(mean(rs, SFX))} all ${f(mean(rs, OUT))}  ${began.join(' ')}`); // prettier-ignore
+      console.log(
+        `${t.toFixed(0).padStart(4)} s  speech ${f(mean(rs, SPEECH))} music ${f(mean(rs, MUSIC))} bed ${f(mean(rs, BED))} effects ${f(mean(rs, SFX))} all ${f(mean(rs, OUT))}  ${began.join(' ')}`,
+      );
     }
 
   // speech, one line at a time: its own level against everything else while it lasts
@@ -114,20 +125,39 @@ function report({ rows, shots, lines, marks }) {
     const other = db(rs.reduce((s, r) => s + lin(r[MUSIC]) + lin(r[BED]) + lin(r[SFX]) + lin(r[UI]), 0) / Math.max(1, rs.length));
     return { t, who, text, how, n: rs.length, own: mean(rs, SPEECH), other, parts: [MUSIC, BED, SFX, UI].map((c) => mean(rs, c)) };
   }).filter((x) => x.n > 5); // prettier-ignore
-  const over = said.map((x) => x.own - x.other).sort((x, y) => x - y);
-  console.log(`\nspeech over everything else, ${said.length} lines: worst ${f(over[0] ?? 0)}  one in ten under ${f(over[Math.floor(over.length / 10)] ?? 0)}  middle ${f(over[over.length >> 1] ?? 0)} dB; under 6 dB: ${over.filter((x) => x < 6).length}`); // prettier-ignore
-  for (const x of said.filter((x) => x.own - x.other < 6).sort((x, y) => x.own - x.other - y.own + y.other).slice(0, 12))
-    console.log(`  ${x.t.toFixed(0).padStart(4)} s ${x.who.padEnd(9)} ${x.how.padEnd(5)} ${f(x.own)} against ${f(x.other)} (music ${f(x.parts[0])} bed ${f(x.parts[1])} effects ${f(x.parts[2])} ui ${f(x.parts[3])}) ${x.text.slice(0, 44)}`); // prettier-ignore
+  for (const [what, some] of [
+    ['lines', said.filter((x) => x.how !== 'bark')],
+    ['barks', said.filter((x) => x.how === 'bark')],
+  ]) {
+    const over = some.map((x) => x.own - x.other).sort((x, y) => x - y);
+    console.log(
+      `\n${what} over everything else, ${over.length} of them: worst ${f(over[0] ?? 0)}  one in ten under ${f(over[Math.floor(over.length / 10)] ?? 0)}  middle ${f(over[over.length >> 1] ?? 0)} dB; under 6 dB: ${over.filter((x) => x < 6).length}`,
+    );
+  }
+  for (const x of said
+    .filter((x) => x.how !== 'bark' && x.own - x.other < 6)
+    .sort((x, y) => x.own - x.other - y.own + y.other)
+    .slice(0, 12))
+    console.log(
+      `  ${x.t.toFixed(0).padStart(4)} s ${x.who.padEnd(9)} ${x.how.padEnd(5)} ${f(x.own)} against ${f(x.other)} (music ${f(x.parts[0])} bed ${f(x.parts[1])} effects ${f(x.parts[2])} ui ${f(x.parts[3])}) ${x.text.slice(0, 44)}`,
+    );
   const by = {};
   for (const x of said) (by[`${x.who} ${x.how}`] ??= []).push(x.own);
-  console.log('  voices: ' + Object.entries(by).map(([k, v]) => `${k.trim()} ${(v.reduce((s, y) => s + y, 0) / v.length).toFixed(1)}`).join(', ')); // prettier-ignore
+  console.log(
+    '  voices: ' +
+      Object.entries(by)
+        .map(([k, v]) => `${k.trim()} ${(v.reduce((s, y) => s + y, 0) / v.length).toFixed(1)}`)
+        .join(', '),
+  );
 
   // a place at rest: nobody talking, nothing going on
   const cells = {};
   for (const r of play) if (r[SPEECH] < -50) (cells[at('cell', r[T])] ??= []).push(r);
   console.log('\nroom tone by place (seconds, bed, music, effects):');
   for (const [k, rs] of Object.entries(cells).filter(([, v]) => v.length > 30))
-    console.log(`  ${k.padEnd(24)} ${(rs.length / 19).toFixed(0).padStart(4)} s ${f(mean(rs, BED))} ${f(mean(rs, MUSIC))} ${f(mean(rs, SFX))}${mean(rs, BED) < -48 ? '   NO ROOM TONE' : ''}`); // prettier-ignore
+    console.log(
+      `  ${k.padEnd(24)} ${(rs.length / 19).toFixed(0).padStart(4)} s ${f(mean(rs, BED))} ${f(mean(rs, MUSIC))} ${f(mean(rs, SFX))}${mean(rs, BED) < -48 ? '   NO ROOM TONE' : ''}`,
+    );
   let hush = 0;
   const holes = [];
   for (const r of play) {
@@ -146,7 +176,9 @@ function report({ rows, shots, lines, marks }) {
       (tunes[`${at('music', r[T]) || 'none'}${at('alert', r[T]) === 'red' ? ' (fight)' : ''}`] ??= []).push(r);
   console.log('\nscore (seconds, music, over bed, effects, all):');
   for (const [k, rs] of Object.entries(tunes).filter(([, v]) => v.length > 38))
-    console.log(`  ${k.padEnd(22)} ${(rs.length / 19).toFixed(0).padStart(4)} s ${f(mean(rs, MUSIC))} ${f(mean(rs, MUSIC) - mean(rs, BED))} ${f(mean(rs, SFX))} ${f(mean(rs, OUT))}`); // prettier-ignore
+    console.log(
+      `  ${k.padEnd(22)} ${(rs.length / 19).toFixed(0).padStart(4)} s ${f(mean(rs, MUSIC))} ${f(mean(rs, MUSIC) - mean(rs, BED))} ${f(mean(rs, SFX))} ${f(mean(rs, OUT))}`,
+    );
 
   // every sound as loud as it was where the player stood
   const per = {};
@@ -162,5 +194,11 @@ function report({ rows, shots, lines, marks }) {
   console.log(
     `\nplayed most often (times, middle and loudest LUFS): ${often.map((x) => `${x.n} ${x.k} ${x.mid.toFixed(0)}/${x.top.toFixed(0)}`).join(', ')}`,
   );
-  console.log(`the rest: ${list.filter((x) => x.k < 8).sort((x, y) => y.top - x.top).map((x) => `${x.n}${x.loop ? '~' : ''} ${x.top.toFixed(0)}`).join(', ')}`); // prettier-ignore
+  console.log(
+    `the rest: ${list
+      .filter((x) => x.k < 8)
+      .sort((x, y) => y.top - x.top)
+      .map((x) => `${x.n}${x.loop ? '~' : ''} ${x.top.toFixed(0)}`)
+      .join(', ')}`,
+  );
 }

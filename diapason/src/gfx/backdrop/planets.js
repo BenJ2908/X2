@@ -93,7 +93,7 @@ void main(){
     float nl = dot(n, uSun), day = smoothstep(-.10, .55, nl)*(.35 + .65*max(nl, 0.0));
     float s = -dot(n, uPole)/dot(uSun, uPole), sh = 1.0;
     if (s > 0.0){ vec3 q = n + uSun*s; float r = length(q); sh = 1.0 - ring(r).a*.80; }
-    float v = max(dot(n, -d), 0.0), limb = pow(1.0 - v, 3.0);
+    float v = clamp(dot(n, -d), 0.0, 1.0), limb = pow(1.0 - v, 3.0);
     vec3 col = face*sun*day*sh*mix(.62, 1.0, pow(v, .45));
     col += vec3(1.0,.62,.42)*limb*smoothstep(-.25, .5, nl)*.55*sh; // haze standing up off the edge
     col += face*vec3(.105,.040,.042) + vec3(.022,.007,.010); // the dark side is lit by the cloud it sits in
@@ -176,7 +176,7 @@ void main(){
     a = hit*mix(1.0, .50*(.74 + .26*cos(rc*11.0)), loose);
   }
   // thin air, seen edge on: brightest toward the sun, but it closes the ring right round the dark side
-  float air = exp(-max(rc - 1.0, 0.0)*30.0)*(1.0 - hit)*(1.0 - sm(.20, .46, uEnd + (w1.a - .5)*.3)), w = .16 + 1.35*pow(.5 + .5*toward, 3.0);
+  float air = exp(-max(rc - 1.0, 0.0)*30.0)*(1.0 - hit)*(1.0 - sm(.20, .46, uEnd + (w1.a - .5)*.3)), w = .16 + 1.35*pow(max(.5 + .5*toward, 0.0), 3.0);
   col = col*a + vec3(.86,.96,.80)*air*w; a = max(a, clamp(air*w, 0.0, 1.0));
   if (a < .003) discard;
   gl_FragColor = vec4(mix(col, inMood(textureLod(tSky, d, 3.0).rgb)*a, .10), a);

@@ -53,10 +53,11 @@ import { tour } from './w5/visit.js';
 export default {
   id: 'w5',
   title: 'The Console',
+  hour: 'dusk',
   start: 'start',
   music: 'silence',
-  ambient: [0.026, 0.021, 0.022],
-  sky: [0.6, 0.38, 0.3],
+  ambient: [0.019, 0.022, 0.03],
+  sky: [0.36, 0.44, 0.62],
   killY: -40,
   enemies: ['hush', 'stopper', 'muffler', 'damper'],
   crew: ['stroud', 'cobb', 'lightowler', 'ambry', 'obuya', 'helm', 'signals', 'wind', 'cook'],

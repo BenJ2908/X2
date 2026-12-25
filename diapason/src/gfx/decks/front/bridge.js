@@ -39,7 +39,7 @@ function sideWalls(b) {
         const T = SCENES[(s > 0 ? 3 : 0) + k];
         if (y0 === H[3]) picture(b, { at: [(xs[0] + xs[1]) / 2, y0 + 1.06, 0.03], w: 2.0, h: 1.12, art: 'landscape', name: T, line: T, power: 3.4 });
         // cloth behind the pipes
-        b.quad('cloth', { tint: 0x24463a, seg: 1.5, p: [[xs[0], y1 + 0.3, 0], [xs[1], y1 + 0.3, 0], [xs[1], spring, 0], [xs[0], spring, 0]] });
+        b.quad('cloth', { tint: b.paint?.pipes ?? 0x24463a, seg: 1.5, p: [[xs[0], y1 + 0.3, 0], [xs[1], y1 + 0.3, 0], [xs[1], spring, 0], [xs[0], spring, 0]] });
       }
       for (const z of ribs) {
         const y0 = wallFloor(z - 0.6);
@@ -175,7 +175,9 @@ function wayIn(b, L, name, at, f, w, h) {
 /**
  * Builds the whole bridge and tells you where everything is. Full list of options, frames and marks: docs/KIT-FRONT.md.
  * o: at [x, y, z], cell ('bridge'), live (leave out the parts a level animates), organ (true), orrery (true), props (true),
- *    from { cell, gap, id, door } joins it to the room outside, marks ('b.' prefix, or false), motto
+ *    from { cell, gap, id, door } joins it to the room outside, marks ('b.' prefix, or false), motto,
+ *    windowLight false or { color, power (300), range }, playable (organ.js), paint { field, vault, pipes }: tints for the wall panels, the
+ *    coffers and the cloth behind the pipes, which are otherwise burl, brass and green
  */
 export function buildBridge(b, L, o = {}) {
   const at = o.at || [0, 0, 0];
@@ -255,7 +257,9 @@ export function buildBridge(b, L, o = {}) {
     // where a pod would come through: the port gallery wall, third bay
     F.breach = frameOf(b, [-W, H[2] + 1.4, -9.5], { side: 'port' });
   };
+  b.paint = o.paint;
   b.inCell(name, () => polished(b, () => b.at({ x: at[0], y: at[1], z: at[2] }, room)));
+  b.paint = null;
   if (o.marks !== false) marks(L, F, o.marks || 'b.', at, pt);
   return F;
 }

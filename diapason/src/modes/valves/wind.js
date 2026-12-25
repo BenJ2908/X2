@@ -39,8 +39,9 @@ void main(){
   vec3 warm = mix(vec3(1.0,.34,.07),vec3(1.0,.64,.25),clamp(k*(.55+.55*uPress),0.0,1.0));
   warm = mix(warm,vec3(1.0,.88,.66),pow(deep,3.0)*.42*w);
   float body = (.30+.70*deep*deep)*k*(.72+1.05*uPress);
-  float head = exp(-pow((vS-f)/.085,2.0))*step(.001,vWind.x)*step(vWind.x,.999);
-  float surge = exp(-pow((d-uSurge)/.9,2.0));
+  float hd = (vS-f)/.085, sg = (d-uSurge)/.9;
+  float head = exp(-hd*hd)*step(.001,vWind.x)*step(vWind.x,.999);
+  float surge = exp(-sg*sg);
   c += warm*(lit*body*1.9+head*1.5*deep+lit*surge*2.2*deep)*uGain;
   gl_FragColor = vec4(c,1.0);
 }`;

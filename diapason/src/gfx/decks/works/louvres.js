@@ -317,8 +317,8 @@ const CURTAIN_F = /* glsl */ `
 uniform float uTime, uK; uniform vec2 uSize; uniform vec3 uColor; uniform vec4 uHit; varying vec2 vU; varying vec3 vP, vN;
 float w(vec2 p, float t){ return sin(p.x*1.7+t*.9+sin(p.y*.8-t*.5)*1.6)*sin(p.y*2.3-t*.7+sin(p.x*.6+t*.3)*1.9); }
 void main(){ vec2 p = (vU-.5)*uSize; float t = uTime; float a = w(p*.55,t)*.5+w(p*1.7+7.0,t*1.6)*.3+w(p*4.1,t*2.4)*.2;
-  float line = pow(1.0-abs(a),9.0); float fres = pow(1.0-abs(dot(normalize(vN),normalize(vP))),2.2);
-  vec2 e = min(vU,1.0-vU)*uSize; float edge = exp(-min(e.x,e.y)*2.4); float d = length(p-uHit.xy); float ring = exp(-pow(d-uHit.z,2.0)*3.0)*uHit.w;
+  float line = pow(max(1.0-abs(a),0.0),9.0); float fres = pow(1.0-min(abs(dot(normalize(vN),normalize(vP))),1.0),2.2);
+  vec2 e = min(vU,1.0-vU)*uSize; float edge = exp(-min(e.x,e.y)*2.4); float d = length(p-uHit.xy); float ring = exp(-(d-uHit.z)*(d-uHit.z)*3.0)*uHit.w;
   vec3 film = .5+.5*cos(6.283*(vec3(0.0,.33,.67)+a*.35+p.y*.03+fres*.8)); vec3 c = mix(uColor, film, .38);
   float k = .010+line*.055+fres*.12+edge*.42+ring*.9; gl_FragColor = vec4(c*k*uK, 1.0); }`;
 /** The shimmer that keeps the air in. Additive, one quad, no collider. new PressureCurtain(L, { at (bottom centre), ry, w, h, color, k }).

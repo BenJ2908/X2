@@ -64,6 +64,8 @@ import { Peg } from './tuning/peg.js';
 import { Voice, hertz, noteFor } from './tuning/voice.js';
 import { clamp, damp, lerp, makeRng, noise1, TAU } from '../core/util.js';
 
+/** The whole cable sings its own note, in the octave that is about its size. */
+const deep = (hz) => 2 ** (((Math.log2(hz / 110) + 0.55) % 1) - 0.55);
 /** Cents at which each ring, from the outside in, can first be seen to move. */
 const RINGS = [6.2, 4.4, 1.9, 1.3];
 /**
@@ -441,7 +443,7 @@ class Tuning {
     this._hint('off');
     if (this.o.clock) hud.timer?.(null);
     hud.prompt?.(null);
-    audio.play?.(this.rig.how === 'tap' || this.o.quick ? 'tuned' : 'string_sing', { vol: 1, rate: this.rig.how === 'tap' ? 1 : this.hz / 110 });
+    audio.play?.(this.rig.how === 'tap' || this.o.quick ? 'tuned' : 'string_sing', { vol: 1, rate: this.rig.how === 'tap' ? 1 : deep(this.hz) });
     this._ring(1.2);
     if (this.perfect) audio.play?.('ring', { vol: 0.5, rate: 1.5 });
     input.rumble?.(0.5, 0.8, 260);

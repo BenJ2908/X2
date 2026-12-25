@@ -102,7 +102,11 @@ export class Input {
     this.sens = 1;
     this.invert = false;
     this.enabled = true;
-    this.wheel = 0;
+    this.wheel = 0; // steps still to be handed on
+    this.scroll = 0;
+    this._turned = -1e9;
+    this._pour = 0;
+    this._need = 0;
     this._drag = null;
     addEventListener('keydown', (e) => {
       if (e.target?.closest?.('input,textarea,select')) return;
@@ -152,7 +156,7 @@ export class Input {
       'wheel',
       (e) => {
         if (G.state === 'play' || G.state === 'mini') e.preventDefault();
-        this.wheel += Math.sign(e.deltaY);
+        this._notch(e);
       },
       { passive: false },
     );
@@ -211,6 +215,27 @@ export class Input {
     this._lx += dx * this.sens;
     this._ly += dy * this.sens * (this.invert ? -1 : 1);
   }
+  /**
+   * A wheel clicks. A trackpad pours, once a picture, and goes on for a second after the fingers have left it. Both come out as
+   * steps: one for each click; one as a swipe gets going, and another for every hand's breadth of a long one.
+   */
+  _notch(e) {
+    const way = Math.sign(e.deltaY);
+    if (!way) return;
+    const gap = e.timeStamp - this._turned;
+    this._turned = e.timeStamp;
+    if (gap > 180 || way !== Math.sign(this._pour)) {
+      this._pour = 0;
+      this._need = 30;
+    }
+    this._pour += e.deltaY;
+    // counted in lines, or in whole clicks of 120, or (a slow wheel on a Mac) small and far from the one before
+    const click = e.deltaMode || (e.wheelDeltaY && e.wheelDeltaY % 120 === 0) || (gap > 70 && Math.abs(e.deltaY) >= 4);
+    if (!click && Math.abs(this._pour) < this._need) return;
+    this._pour = way * 1e-6;
+    this._need = 400;
+    this.wheel += way;
+  }
   clear() {
     this.held.clear();
     this.vmove.x = this.vmove.y = 0;
@@ -260,11 +285,10 @@ export class Input {
     this.look.x = this._lx;
     this.look.y = this._ly;
     this._lx = this._ly = 0;
-    if (this.wheel) {
-      this.now.add(this.wheel > 0 ? 'next' : 'prev');
-      this.scroll = this.wheel;
-      this.wheel = 0;
-    } else this.scroll = 0;
+    // one step at a time and a tick of rest between them, or hit() would take two for one
+    this.scroll = this.scroll ? 0 : Math.sign(this.wheel);
+    this.wheel = clamp(this.wheel - this.scroll, -3, 3);
+    if (this.scroll) this.now.add(this.scroll > 0 ? 'next' : 'prev');
   }
   _pad(dt) {
     const p = navigator.getGamepads?.()?.find?.((g) => g && g.connected && g.mapping === 'standard');

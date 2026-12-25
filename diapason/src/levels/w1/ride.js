@@ -184,7 +184,7 @@ export class Ride {
     if (this.pass) this._sweep(dt);
     // the big ones out over the Gap rattle every window as they go by
     const far = this.L.backdrop?.hoops;
-    if (far) for (const k of far) if (this.was < k && this.k >= k) this.G.audio?.play?.('tram_hoop', { vol: 1.2 });
+    if (far) for (const k of far) if (this.was < k && this.k >= k) this.G.audio?.play?.('tram_hoop', { vol: 0.7 });
     this.was = this.k;
     if (
       (this.next -= dt * (0.25 + this.v)) > 0 ||
@@ -196,7 +196,7 @@ export class Ride {
     this.side = -(this.side || 1);
     this.pass = { t: 0, x: this.side * 4.2 };
     this.straps.push(this.side * 0.35);
-    this.G.audio?.play?.('tram_hoop', { vol: 0.5, pan: this.side * 0.2 });
+    this.G.audio?.play?.('tram_hoop', { vol: 0.35, pan: this.side * 0.2 });
     if (!this.G.settings.reduce) this.G.player.shake(0.07);
   }
   _sweep(dt) {

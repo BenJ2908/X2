@@ -1,5 +1,6 @@
 // A visitor's pass for the last evening: walk about, nobody minds. The door at the end of the corridor goes on to the bridge.
 import { T } from './say.js';
+import { gather } from './desk.js';
 import { pulledTo } from './pedal.js';
 import { addUse } from '../../world/script.js';
 
@@ -8,6 +9,7 @@ export async function visit(S, L) {
   if (L.part === 'console') {
     S.power('bridge', 0.85);
     S.music('bridge');
+    gather(S, L);
     return S.wait(1e6);
   }
   pulledTo(S, L, 3);

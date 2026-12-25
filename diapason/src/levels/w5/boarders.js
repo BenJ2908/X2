@@ -20,6 +20,7 @@ export const boarders = {
     await S.talk(T.boarders);
     G.weapons.stow(false);
     S.alert('red');
+    W.mood.to(1.15, 1.6, 2.7, 1.5); // the alarm is red over blue: the lamps go, and the window does not
     W.chairs.knock();
     people.duck();
     vergers(S, W);
@@ -47,6 +48,7 @@ export const boarders = {
     await pod.drag();
     pod.seal();
     S.alert('green');
+    W.mood.to(1, 1, 1, 3);
     people.up();
     G.weapons.stow(true);
     for (const n of [people.cobb, people.lightowler]) {

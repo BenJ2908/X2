@@ -12,13 +12,14 @@ import { WindDesk } from './wind.js';
 import { Cloth, PlotBoard } from './plot.js';
 import { Manuals } from './manuals.js';
 import { Chairs, People } from './people.js';
-import { Live, pointOf } from './live.js';
+import { Live, Mood, pointOf } from './live.js';
 import { tuningCollar } from '../../gfx/decks/front/organ.js';
 import T from '../../story/lines/w5.js';
 
 export function hang(S, L) {
   const was = L.W5; // what build() left: the frames
   const W = (L.W5 = { F: was.F, ante: was.ante, lift: was.lift, little: was.little, cloth: was.cloth });
+  W.mood = new Mood(L, 'bridge'); // first, so that everybody is lit by what it says
   W.car = new Car(S, L, W.lift);
   W.trim = new Trim(S, L, W.F);
   W.helm = new Helm(S, L, W);

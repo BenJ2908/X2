@@ -6,9 +6,9 @@ import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const DIR = join(tmpdir(), 'diapason-turns');
-const LINE = join(DIR, 'line'); // one empty file for everybody who is waiting, named after when they came
-const SEATS = Math.max(1, cpus().length - 1);
+let DIR = join(tmpdir(), 'diapason-turns');
+let LINE = join(DIR, 'line'); // one empty file for everybody who is waiting, named after when they came
+let SEATS = Math.max(1, cpus().length - 1);
 const HOLD = 420e3; // milliseconds a seat may be kept
 const PATIENCE = 1500e3; // after this long a tool goes ahead anyway
 let mine = null; // one seat to a process is enough
@@ -58,9 +58,10 @@ function before(me) {
   return k;
 }
 
-/** Resolves when this tool may start its browser. */
-export async function turn() {
+/** Resolves when this tool may start its browser. kind, seats: a line of its own for tools that need less of the machine (dry.mjs). */
+export async function turn(kind, seats) {
   if (mine) return;
+  if (kind) [DIR, LINE, SEATS] = [`${DIR}-${kind}`, join(`${DIR}-${kind}`, 'line'), seats];
   mkdirSync(LINE, { recursive: true });
   const t0 = Date.now();
   const me = `${process.env.FIRST ? '0' : ''}${t0}-${process.pid}`; // sorted as words, so a nought comes before everybody
@@ -83,7 +84,7 @@ export async function turn() {
     }
     if (!said)
       console.log(
-        `Waiting for a turn: ${k} before this one, about ${Math.max(1, Math.round(((k + 1) * 0.8) / SEATS))} to ${Math.round(((k + 1) * 2) / SEATS) + 1} minutes. ` +
+        `Waiting for a turn: ${k} before this one, about ${Math.max(1, Math.round(((k + 1) * (kind ? 0.4 : 0.8)) / SEATS))} to ${Math.round(((k + 1) * (kind ? 0.8 : 2)) / SEATS) + 1} minutes. ` +
           'Leave it in the background and do something else; a time limit around it must allow for the wait.',
       );
     said = true;

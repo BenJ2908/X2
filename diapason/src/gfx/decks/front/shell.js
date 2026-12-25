@@ -424,7 +424,8 @@ function coffers(b, P, N, z0, z1, rows, skip) {
         b.quad('walnut', { p: [A[q], A[p], B[p], B[q]], nu: 1, nv: 1 });
         b.quad('burl', { p: [B[q], B[p], E[p], E[q]], nu: 1, nv: 1 });
       }
-      b.quad('brass', { p: E, nu: 1, nv: 1, tint: 0xf2dcb4, gloss: 1.9 });
+      if (b.paint?.vault) b.quad('enamel', { p: E, nu: 1, nv: 1, tint: b.paint.vault, gloss: 0.8 });
+      else b.quad('brass', { p: E, nu: 1, nv: 1, tint: 0xf2dcb4, gloss: 1.9 });
       stud(b, S(0.5, (a + c) / 2, D), S(0.5, (a + c) / 2, D - 0.09), 0.13);
     }
   }
@@ -622,7 +623,9 @@ export function panelling(b, x0, x1, o) {
   const L = x1 - x0;
   const n = o.n || Math.max(1, Math.round(L / 1.9));
   b.quad('walnut', { p: [[x0, y0, 0], [x1, y0, 0], [x1, dado, 0], [x0, dado, 0]], seg: 1.2 });
-  b.quad('burl', { p: [[x0, dado, 0], [x1, dado, 0], [x1, y1, 0], [x0, y1, 0]], seg: 1.1 });
+  // b.paint.field: hung with cloth of that colour instead of wood (buildBridge's `paint`)
+  const field = b.paint?.field;
+  b.quad(field ? 'cloth' : 'burl', { p: [[x0, dado, 0], [x1, dado, 0], [x1, y1, 0], [x0, y1, 0]], seg: 1.1, ...(field && { tint: field }) });
   const run = (mat, y, prof, q) => b.sweep(mat, { path: [[x0, y, 0], [x1, y, 0]], profile: prof, seg: 3, ...q });
   run('walnut', y0, [[0.045, 0], [0.045, 0.17], [0.02, 0.21], [0, 0.21]]);
   run('brass', y0, [[0.047, 0.02], [0.054, 0.03], [0.054, 0.09], [0.047, 0.1]]);

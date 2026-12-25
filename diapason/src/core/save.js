@@ -86,6 +86,8 @@ export class Save {
       this.settings = fit(this.settings, s?.settings);
       const d = this.data;
       if (!plain(d.at) || typeof d.at.level !== 'string') d.at = null;
+      if (d.at && typeof d.at.beat !== 'string') d.at.beat = null; // from the beginning of the shift
+      if (d.at && !plain(d.at.kit)) d.at.kit = null;
       if (!plain(d.shift)) d.shift = null;
       if (!['dissent', 'loyal'].includes(d.path)) d.path = null;
       if (typeof d.ending !== 'string') d.ending = null;

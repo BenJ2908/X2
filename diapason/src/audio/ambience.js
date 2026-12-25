@@ -50,7 +50,19 @@ export const PLACES = {
     ],
     each: 13,
   },
-  mess: { hum: 0.7, vent: 0.6, murmur: 0.4, far: [['cup', 0.7], ['pour', 0.6], ['locker', 0.3], ['stove', 1, 1, 4], ['stove', 1, 0.9, 5]], each: 10 }, // prettier-ignore
+  mess: {
+    hum: 0.7,
+    vent: 0.6,
+    murmur: 0.4,
+    far: [
+      ['cup', 0.7],
+      ['pour', 0.6],
+      ['locker', 0.3],
+      ['stove', 1, 1, 4],
+      ['stove', 1, 0.9, 5],
+    ],
+    each: 10,
+  },
   offices: {
     hum: 0.6,
     vent: 0.8,

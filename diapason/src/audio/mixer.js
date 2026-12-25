@@ -48,7 +48,8 @@ export class Mixer {
     this.master = g(1, this.limit);
 
     this.sfx = g(1, this.master);
-    this.voice = g(1, this.master);
+    this.ride = g(1, this.master); // voices are lifted over a noise, as people lift them
+    this.voice = g(1, this.ride);
     this.musicVol = g(1, this.master);
     this.bedVol = g(1, this.master);
     this.glueTrim = g(1, this.sfx);
@@ -80,7 +81,8 @@ export class Mixer {
     this.space = new Space(ctx, this.send, this.bus.room);
 
     this.dip = { voice: 0, blast: 0 };
-    this.held = { music: 1, bed: 1 };
+    this.held = { music: 1, bed: 1, far: 1, own: 1, room: 1, ride: 1 };
+    this.din = 0; // decibels the glue is holding back: how loud it is in here
     this.name = '';
     this.fitted = this._fit();
   }
@@ -149,6 +151,13 @@ export class Mixer {
     d.blast = Math.max(0, d.blast - dt * 1.7);
     this._hold('music', this.bus.music, dB(-7 * d.voice - 9 * d.blast));
     this._hold('bed', this.bus.bed, dB(-4 * d.voice - 10 * d.blast));
+    // and a fight takes half a step back while somebody has something to say
+    this._hold('far', this.bus.far, dB(-4.5 * d.voice));
+    this._hold('room', this.bus.room, dB(-4.5 * d.voice));
+    this._hold('own', this.bus.own, dB(-3 * d.voice));
+    const din = -(this.glue.reduction?.value ?? this.glue.reduction) || 0; // an AudioParam, once upon a time
+    this.din += (din - this.din) * Math.min(1, dt * (din > this.din ? 5 : 0.9));
+    this._hold('ride', this.ride, dB(Math.min(4, 0.8 * this.din)));
     if (this.space.now) this.space.sweep();
   }
   _hold(k, n, v) {

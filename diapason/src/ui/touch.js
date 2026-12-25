@@ -113,7 +113,7 @@ export class Touch {
     I.press('fire', false, 't:point:');
     I.press('fire', false, 't:auto:');
     I.vmove.x = I.vmove.y = 0;
-    this.aimOn = false;
+    this.aimOn = this.auto = false;
     setClass(this.btns?.aim?.e || this.el, 'latched', false);
     this.lookId = this.moveId = null;
     if (this.stick) setHidden(this.stick, true);
@@ -124,9 +124,18 @@ export class Touch {
     const { G } = this;
     // a finger anywhere means this is a touch screen now, whatever it was a moment ago
     addEventListener('pointerdown', (e) => e.pointerType === 'touch' && G.input.setDevice('touch'), { capture: true, passive: true });
-    for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+    // holding still is walking or firing here: Windows would open a menu for it
+    for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+    // an iPhone takes a tap followed by a hold for a wish to see the page under a magnifying glass
+    this.el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     const s = this.surface;
     s.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') {
+        // a mouse after all, beside a screen that was touched a moment ago: out of its way
+        G.input.setDevice('mouse');
+        if (G.wantsLock?.()) G.input.capture(true);
+        return;
+      }
       e.preventDefault();
       this._hold(s, e);
       if (this.map.point) return this._point(e, true);

@@ -311,7 +311,13 @@ export class Blocks {
   /** A punch bag that has been hit swings, a little, and settles. */
   _swing(dt) {
     let any = false;
+    const P = this.G.player;
     for (const b of this.L.sim.rooms[this.now] || []) {
+      if (b.kind === 'bag' && b.swing < 0.3 && P.vel && P.vel.x * P.vel.x + P.vel.z * P.vel.z > 6 && Math.hypot(P.pos.x - b.x, P.pos.z - b.z) < 1.05 && P.pos.y < 2) {
+        b.swing = 0.8;
+        b.sway = 0;
+        this.G.audio?.at?.('impact_leather', { x: b.x, y: 1.4, z: b.z }, { vol: 0.8, rate: 0.7 });
+      }
       if (!b.swing) continue;
       any = true;
       b.sway += dt * 4.4;

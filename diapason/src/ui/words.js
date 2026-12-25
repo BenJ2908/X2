@@ -71,7 +71,14 @@ export const SETTINGS_FORM = [
     id: 'sound',
     name: 'Sound',
     rows: [
-      { key: 'master', name: 'Everything', line: 'The main valve.', range: [0, 1, 0.05], pct: true },
+      {
+        key: 'master',
+        name: 'Everything',
+        // only iPhones and iPads know both words, and there a page falls silent with the ringer
+        line: 'The main valve.' + (navigator.audioSession && navigator.maxTouchPoints ? ' Silent mode on this device shuts it as well.' : ''),
+        range: [0, 1, 0.05],
+        pct: true,
+      },
       { key: 'sfx', name: 'Machinery and guns', line: '', range: [0, 1, 0.05], pct: true },
       { key: 'music', name: 'Organ', line: '', range: [0, 1, 0.05], pct: true },
       { key: 'voice', name: 'Voices', line: 'Everyone aboard speaks in an instrument. The words are printed.', range: [0, 1, 0.05], pct: true },

@@ -45,11 +45,13 @@ export class Run {
     this.questions = new Questions((this.G.save.data.chapter || 0) >= 8);
     this.score = new Score(S, L);
     this.best = { waves: this.G.save.data.best.drill || 0, points: this.G.save.data.best.drillPoints || 0 };
-    this.tell = { good: teller(S, T.good, 25, true), bad: teller(S, T.bad, 25, true), rebuild: teller(S, T.rebuild, 5, true), shop: teller(S, T.shop, 0, true) };
+    this.tell = { wave: teller(S, T.wave, 40, true), booth: teller(S, T.booth, 1, true), good: teller(S, T.good, 25, true), bad: teller(S, T.bad, 25, true), rebuild: teller(S, T.rebuild, 5, true), shop: teller(S, T.shop, 0, true) };
     this.board = L.simFrames?.board ? new FlapBoard(L, L.simFrames.board.faces, {}) : null;
     this.G.player.rescue = () => this.knocked();
     this.places = placesOf(L);
     this.bulbs = new Bulbs(L);
+    // whoever fires at the voice is told about it
+    L.addTarget({ pos: { x: X - 0.1, y: 6.75, z: 0 }, r: 1.15, hp: 1e9, surf: 'glass', onHit: () => this.tell.booth() });
     this.n = (S.args.from || 1) - 1;
     this.done = this.n;
     this.said = 0; // seconds until the board may change again
@@ -94,8 +96,13 @@ export class Run {
     };
     for (const k of kinds) if (k !== last) put(k);
     if (last) {
+      // again: straight to the door, which knows you
       take(last);
       W.select('carbine');
+      const P = G.player;
+      P.pos.set(0, 0, Z + 1.5);
+      P.vel.set(0, 0, 0);
+      S.door('in').force(true);
       return;
     }
     void S.talk(T.in);
@@ -109,6 +116,7 @@ export class Run {
     S.nag(T.idle, 24);
     await there;
     for (const k in this.lay) this.lay[k].remove();
+    S.door('in').force(null);
     S.door('in').lock();
     S.bark(...T.start[0]);
     this.G.audio?.play?.('clamp_release', { vol: 0.8 });
@@ -146,6 +154,7 @@ export class Run {
     if (w.boss) await this.enter(w);
     for (let i = 0; i < w.push.length && !this.over; i++) {
       this.send(w.push[i], w);
+      if (i) this.tell.wave();
       const more = i < w.push.length - 1;
       this.last = !more;
       score.still = false;

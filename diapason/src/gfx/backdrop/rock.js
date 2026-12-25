@@ -214,7 +214,7 @@ void main(){
   float f = figure(uOut*normalize(vO)), sand = exp(-f*f*(26.0 + 40.0*smoothstep(.05, .30, uK)))*smoothstep(.02, .22, uK)*skin*(.5 + .8*n3.g);
   alb = mix(alb, vec3(1.0,.86,.72), clamp(sand, 0.0, 1.0)*.9); alb = mix(alb, vec3(1.0,.74,.60), vA.z*.7);
   float nl = max(dot(N, uSun), 0.0); vec3 amb = skyAt(N, 6.0)*.62 + skyAt(-ray, 6.0)*.26 + vec3(.05,.036,.05);
-  vec3 c = alb*(uSunC*nl*.92 + amb) + uSunC*pow(1.0 - max(dot(-ray, N), 0.0), 3.0)*pow(max(dot(ray, uSun), 0.0), 3.0)*alb*.22;
+  vec3 c = alb*(uSunC*nl*.92 + amb) + uSunC*pow(1.0 - clamp(dot(-ray, N), 0.0, 1.0), 3.0)*pow(max(dot(ray, uSun), 0.0), 3.0)*alb*.22;
   gl_FragColor = vec4(throughDust(c, ray, dist*.32), 1.0);
 }`;
 const CLOUD_VERT = /* glsl */ `
@@ -237,7 +237,7 @@ float dust(vec3 p){
   vec4 n = texture(tN, p*.23 + vec3(0.0, uTime*.0035, 0.0)), m = texture(tN, p*.85 - vec3(uTime*.006, 0.0, 0.0));
   float q = s/uOutTo + (n.b - .5)*.15 + (m.a - .5)*.035, k = 0.0;
   float up = (s - 1.02 - uLift*.35)/(.05 + .22*uLift); k += uSheath*exp(-up*up)*(.06 + 1.5*still);
-  k += uShell*pow(.5 + .5*cos(6.28318*(q*3.0 - .02)), 7.0)*smoothstep(1.16, 1.02, q)*smoothstep(.10, .30, q)*(.06 + 1.35*still*still);
+  k += uShell*pow(max(.5 + .5*cos(6.28318*(q*3.0 - .02)), 0.0), 7.0)*smoothstep(1.16, 1.02, q)*smoothstep(.10, .30, q)*(.06 + 1.35*still*still);
   k += uFill*smoothstep(1.05, .35, q);
   return k*open*(.04 + 1.6*smoothstep(.30, .74, n.r*.62 + m.g*.46));
 }

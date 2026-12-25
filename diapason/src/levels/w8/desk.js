@@ -15,7 +15,7 @@ function roll(S) {
 }
 
 /** Those who hid come back to their desks, and whoever was at the door comes in. Nobody says anything. */
-function gather(S, L) {
+export function gather(S, L) {
   L.hands = [['helm', 'port', 0], ['signals', 'port', 1.6], ['wind', 'starboard', 0]].map(([who, side, back]) => {
     const m = L.marks.get(`b.wing.${side}`);
     const n = S.npc(who, { x: m.x, y: m.y, z: m.z + back, yaw: PI }, { do: 'idle', glance: false });

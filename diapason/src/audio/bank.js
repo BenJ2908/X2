@@ -118,7 +118,7 @@ export class Bank {
     e.last = -1;
     e.all = false;
   }
-  /** The next job. In a fight the heavy ones wait until it is over. */
+  /** The next job. In a fight, or at a desk, the heavy ones wait until it is over, unless somebody asked for them. */
   _next() {
     if (this.hurry) return this.queue.shift();
     const i = this.queue.findIndex((q) => q[2] || this.calm || weight(q[0].def) < HEAVY);

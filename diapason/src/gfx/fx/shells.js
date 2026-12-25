@@ -26,7 +26,7 @@ flat varying vec4 vCol, vHow;
 void main() {
   float k = vHow.x, dark = vHow.y;
   vec3 n = normalize( vN );
-  float f = 1.0 - abs( dot( n, normalize( vV ) ) );
+  float f = 1.0 - min( 1.0, abs( dot( n, normalize( vV ) ) ) ); // two units multiply to a hair over one, and pow() of less than nothing is no number
   // it lets go just before the outline, so nobody can count the corners of the ball
   float edge = smoothstep( 0.0, 0.15, 1.0 - f );
   float rim = pow( f, 5.0 ) * edge, veil = pow( f, 1.6 ) * 0.10 * edge;

@@ -77,7 +77,7 @@ async function lampsOut(S, L, she) {
   const P = G.player;
   await S.reach({ x: 13.9, y: 0, z: 1.6 }, { text: WALK, r: 2.4 });
   const [one] = S.spawn('bs', [['verger', { x: -3.6, y: 0, z: 9.2, yaw: -Math.PI / 2 }, { patrol: ['bs3', 'bs0'], lamp: true, pace: 1.25 }]]);
-  const [two] = S.spawn('bs', [['verger', { x: -4.7, y: 0, z: 10, yaw: -Math.PI / 2 }, { beside: one, lamp: true, pace: 1.25 }]]);
+  const two = S.spawn('bs', [['verger', { x: -4.7, y: 0, z: 10, yaw: -Math.PI / 2 }, { beside: one, alert: false, lamp: true, pace: 1.25 }]]).at(-1);
   await S.reach({ x: 13.9, y: 0, z: 5.6 }, { text: WALK, r: 1.7 });
   const quiet = () => one.state === 'unaware' && two.state === 'unaware' && S.alive('bs') === 2;
   if (quiet()) {

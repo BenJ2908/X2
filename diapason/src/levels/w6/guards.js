@@ -13,9 +13,10 @@ export function onDuty(S, L) {
   if (D.men) return D.men;
   const M = (D.men = {});
   const { seats } = L.F.cards;
-  [M.cobb] = S.spawn('rounds', [['verger', { x: -4.4, y: 0, z: 12.55, yaw: W }, { who: 'cobb', name: 'Cobb', look: 'cobb', lamp: true, arrest, pace: 1.3 }]]); // prettier-ignore
-  [M.lightowler] = S.spawn('rounds', [['verger', { x: -3.3, y: 0, z: 13.6, yaw: W }, { who: 'lightowler', name: 'Lightowler', look: 'lightowler', beside: M.cobb, lamp: false, arrest, pace: 1.3 }]]); // prettier-ignore
-  [M.lone] = S.spawn('rounds', [['verger', 'bn1', { patrol: RING_B, lamp: true, arrest, pace: 1.25 }]]);
+  const one = (...e) => S.spawn('rounds', [e]).at(-1);
+  M.cobb = one('verger', { x: -4.4, y: 0, z: 12.55, yaw: W }, { who: 'cobb', name: 'Cobb', look: 'cobb', alert: false, lamp: true, arrest, pace: 1.3 }); // prettier-ignore
+  M.lightowler = one('verger', { x: -3.3, y: 0, z: 13.6, yaw: W }, { who: 'lightowler', name: 'Lightowler', look: 'lightowler', beside: M.cobb, lamp: false, arrest, pace: 1.3 }); // prettier-ignore
+  M.lone = one('verger', 'bn1', { patrol: RING_B, lamp: true, arrest, pace: 1.25 });
   const at = (i) => ({ x: seats[i].x, y: 0, z: seats[i].z, yaw: seats[i].ry + S_ });
   M.cards = S.spawn('cards', [
     ['verger', at(0), { clip: 'sit', chat: 'cards', lines: [T.cards, T.cards_kettle, T.cards_smoke], arrest }],
@@ -23,7 +24,7 @@ export function onDuty(S, L) {
   ]);
   M.pruett = S.npc('pruett', { ...L.F.pruett }, { do: 'sit', alert: 'stay', glance: false });
   M.pruett.body.eyes?.(0);
-  void S.until(() => D.walk).then(() => D.men === M && M.cobb.walk(ROUND));
+  void S.until(() => D.walk).then(() => D.men === M && M.cobb.rounds(ROUND));
   gossip(S, M);
   called(S, L);
   snoring(S, L, M.pruett);

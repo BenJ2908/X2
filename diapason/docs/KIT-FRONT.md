@@ -61,7 +61,9 @@ export default {
 | `orrery`, `props` | true | props: portraits, benches, tea, the sheeted globe along the back wall |
 | `slot` | 0 | tone cards already in the strike desk, 0 to 6 |
 | `motto` | | the words over the window |
-| `windowLight` | 1 | how much light comes in |
+| `windowLight` | warm, 300 | `false`, or `{ color, power, range }` (a bare number does nothing) |
+| `paint` | none | `{ field, vault, pipes }`: tints for the wall panels, the coffers and the cloth behind the pipes |
+| `playable` | false | leave out the keys of the two lower manuals; `F.organ.decks` has their frames |
 | `marks` | `'b.'` | prefix for the marks, or false |
 | `from` | | `{ cell, gap, id, door }`: portal, lining and door to the room outside. That room has its floor at y 4.05 and its north wall at `26.6 + gap` |
 

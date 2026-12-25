@@ -221,10 +221,14 @@ em {
   stroke-width: 2;
 }
 .k-mouse,
-.k-touch,
-.k:has(> .ic:only-child) {
+.k-touch {
   vertical-align: -0.36em;
   margin-block: -0.3em; /* taller than a line of print: do not push the next line away or lie on it */
+}
+/* by itself: a browser that does not know :has() yet throws away everything it is listed with */
+.k:has(> .ic:only-child) {
+  vertical-align: -0.36em;
+  margin-block: -0.3em;
 }
 .k-mouse .ic {
   width: 1.36em;

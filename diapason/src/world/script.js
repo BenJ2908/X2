@@ -32,7 +32,7 @@ export class Script {
     return new Promise((ok) => {
       const off = this.G.events.on(type, (e) => {
         if (this.dead) return off();
-        if (!fn || fn(e)) {
+        if (!this._over && (!fn || fn(e))) {
           off();
           ok(e);
         }
@@ -59,6 +59,14 @@ export class Script {
     this.dead = true;
     this.waits.clear();
   }
+  /** Nobody is there to go on: the script has been stopped, or the player lies on the floor and will begin again. */
+  get _over() {
+    return this.dead || this.G.state === 'dead';
+  }
+  /** What ends by itself (a line, a move of the camera) must not wake a script that is over: it would go on in the next one's world. */
+  _mine(p) {
+    return p.then((v) => (this._over ? this.later : v));
+  }
   get later() {
     return new Promise(() => {});
   }
@@ -82,7 +90,7 @@ export class Script {
       if (b.save !== false) this.G.checkpoint(this.L.id, b.id);
       this.G.events.emit('beat', b.id);
       await b.run(this, this.L);
-      if (this.dead) return this.later;
+      if (this._over) return this.later;
     }
     return true;
   }
@@ -90,7 +98,7 @@ export class Script {
   // ---- talk ----------------------------------------------------------------------------
   /** One line of dialogue. who = key in story/cast.js. Waits until it has been read. opts: { radio, hold, quick } */
   say(who, text, o = {}) {
-    const p = this.queue.then(() => (this.dead ? this.later : this.G.talk.line(who, text, o)));
+    const p = this._mine(this.queue.then(() => (this.dead ? this.later : this.G.talk.line(who, text, o))));
     this.queue = p.catch(() => {});
     return p;
   }
@@ -299,13 +307,13 @@ export class Script {
   }
   /** Cutscene camera. keys: [{ t, pos:[x,y,z], look:[x,y,z], fov }]. Player is held until it ends; skippable. */
   async camera(keys, o = {}) {
-    await this.G.cine.play(keys, o);
+    await this._mine(this.G.cine.play(keys, o));
     this.G.talk.fast = false;
   }
   /** Camera move with dialogue over it. lines: [[who, text, opts]] or async fn. Skipping drops both. */
   async scene(keys, lines, o = {}) {
     const talk = typeof lines === 'function' ? lines() : this.talk(lines || []);
-    await this.G.cine.play(keys, o);
+    await this._mine(this.G.cine.play(keys, o));
     if (!this.G.talk.fast && o.wait === false) return;
     await talk;
     this.G.talk.fast = false;

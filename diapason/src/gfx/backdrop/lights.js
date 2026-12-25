@@ -25,9 +25,9 @@ void main(){
   float want = aM.x*projectionMatrix[1][1]*uPx/d, size = clamp(want, 1.7, 46.0);
   float k = min(1.0, want/size); k = mix(k*k, k, .55);
   if (dot(aGo, aGo) == 0.0 && aM.y > 0.0) k *= smoothstep(.80, .84, fract(uTime*aM.y + ph))*smoothstep(1.0, .93, fract(uTime*aM.y + ph)) + .03;
-  if (aM.y < 0.0) k *= .25 + .75*pow(.5 + .5*sin(uTime*-aM.y*6.2832 + ph*6.2832), 6.0);
+  if (aM.y < 0.0) k *= .25 + .75*pow(max(.5 + .5*sin(uTime*-aM.y*6.2832 + ph*6.2832), 0.0), 6.0);
   float f = exp(-pow(d*uFog*.8, 1.15));
-  k *= max(0.0, uGain + uRun.z*7.0*exp(-pow((p.z - uRun.x)/uRun.y, 2.0)));
+  float run = (p.z - uRun.x)/uRun.y; k *= max(0.0, uGain + uRun.z*7.0*exp(-run*run));
   vC = vec4(aL.rgb*aL.a*k*f*uDistrict[int(aM.w + .5)], size);
   gl_Position = projectionMatrix*v; gl_PointSize = size;
 }`;

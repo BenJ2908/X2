@@ -77,7 +77,7 @@ const WAVE = {
   vertexShader: `${HEAD} varying vec3 vP;
   void main(){ vC = aC; vK = aK; vP = position; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( position, 1.0 ); }`,
   fragmentShader: `varying vec3 vP; varying vec4 vC, vK; uniform float uTime;
-  void main(){ float a = atan( vP.z, vP.x ), h = vP.y; float w = .5 + .5 * sin( a * 23.0 + uTime * 9.0 + vK.y ) * sin( a * 9.0 - uTime * 5.0 );
+  void main(){ float a = atan( vP.z, vP.x ), h = min( vP.y, 1.0 ); float w = .5 + .5 * sin( a * 23.0 + uTime * 9.0 + vK.y ) * sin( a * 9.0 - uTime * 5.0 );
     float k = pow( 1.0 - h, 2.2 ) * ( .45 + .55 * w ) + smoothstep( .09, .0, h ) * 1.6;
     if ( vK.x > .5 ) k = ( pow( 1.0 - h, 1.2 ) * .30 + smoothstep( .5, .0, abs( fract( h * 5.0 - uTime * 1.7 ) - .5 ) ) * .16 * ( 1.0 - h ) ) * ( .7 + .3 * w ) + smoothstep( .05, .0, h ) * 1.3;
     gl_FragColor = vec4( vC.rgb * k * vC.a, 1.0 ); }`,
@@ -88,7 +88,7 @@ const DOME = {
   void main(){ vC = aC; vK = aK; vP = position; vec4 c = modelViewMatrix * instanceMatrix * vec4( position, 1.0 );
     vN = normalize( mat3( viewMatrix ) * position ); vV = normalize( -c.xyz ); gl_Position = projectionMatrix * c; }`,
   fragmentShader: `varying vec3 vN, vV, vP; varying vec4 vC; uniform float uTime;
-  void main(){ float f = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) ); float rim = pow( f, 4.0 );
+  void main(){ float f = 1.0 - min( 1.0, abs( dot( normalize( vN ), normalize( vV ) ) ) ); float rim = pow( f, 4.0 );
     float seam = smoothstep( .035, .0, abs( fract( atan( vP.z, vP.x ) * 8.0 / 6.28318 ) - .5 ) * ( .25 + length( vP.xz ) ) ) * .35;
     float slow = .5 + .5 * sin( vP.y * 16.0 - uTime * 1.3 ); float low = smoothstep( .22, .0, vP.y );
     float a = clamp( .10 + rim * .55 + seam * ( .15 + f * .5 ) + low * .10, 0.0, .8 ) * vC.a;
@@ -104,7 +104,7 @@ const CONE = {
   fragmentShader: `varying vec3 vN, vV, vW; varying float vT; varying vec4 vC; uniform float uTime;
   void main(){ float e = abs( dot( normalize( vN ), normalize( vV ) ) );
     float dust = .75 + .25 * sin( vW.x * 3.1 + uTime * .4 ) * sin( vW.y * 4.3 - uTime * .3 ) * sin( vW.z * 2.7 + uTime * .5 );
-    float k = pow( e, 1.7 ) * pow( 1.0 - vT, 1.6 ) * smoothstep( 0.0, .05, vT ) * dust; gl_FragColor = vec4( vC.rgb * k * vC.a, 1.0 ); }`,
+    float k = pow( e, 1.7 ) * pow( max( 1.0 - vT, 0.0 ), 1.6 ) * smoothstep( 0.0, .05, vT ) * dust; gl_FragColor = vec4( vC.rgb * k * vC.a, 1.0 ); }`,
 };
 /** Where that beam lands. Multiplies what is there, so a dark floor stays the colour it is. */
 const POOL = {
@@ -183,7 +183,7 @@ class Batch {
 
 export class Tells {
   constructor(G) {
-    const t = G.engine.mats.time;
+    const t = (this.time = G.engine.mats.time);
     const r = (this.root = new THREE.Group());
     r.name = 'tells';
     const floor = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -206,7 +206,7 @@ export class Tells {
   /** Start of a frame. */
   clear() {
     for (const b of this.all) if (b.n) b.clear();
-    this.turn += 0.05;
+    this.turn = (this.time.value * 3) % (Math.PI * 2);
   }
   /** Star at a muzzle. */
   glint(p, color, size, alpha = 1) {

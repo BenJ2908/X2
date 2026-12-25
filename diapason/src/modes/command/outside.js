@@ -12,7 +12,7 @@ const BIG_FRAG = /* glsl */ `
 uniform float uTime, uK, uFeed; varying vec3 vN, vW, vO;
 void main(){
   vec3 see = vW - cameraPosition; float far = length(see); see /= far; vec3 n = normalize(vN);
-  float rim = pow(1.0 - abs(dot(n, see)), 2.6), a = atan(vO.x, vO.z), y = vO.y;
+  float rim = pow(1.0 - min(abs(dot(n, see)), 1.0), 2.6), a = atan(vO.x, vO.z), y = vO.y;
   vec3 c = vec3(.030,.026,.062)*(.6 + .4*n.y) + vec3(.16,.11,.13)*rim; // felt: it gives back nothing but the dust behind it
   float seam = smoothstep(.05, .0, abs(fract(y*3.5) - .5) - .44); c *= 1.0 - .35*seam;
   // three rows of courteous little windows

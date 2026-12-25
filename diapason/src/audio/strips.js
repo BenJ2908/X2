@@ -155,9 +155,9 @@ export class Strips {
     if (occ > 0) hz = Math.min(hz, OPEN * Math.pow(640 / OPEN, occ));
     if (s.lid) hz = Math.min(hz, s.lid);
     _t.d = d;
-    _t.gain = vol * reach * (1 + 0.14 * back) * (1 - 0.52 * occ);
+    _t.gain = vol * Math.max(s.least, reach * (1 + 0.14 * back) * (1 - 0.52 * occ));
     _t.pan = clamp(side * 0.92 * (d / (d + 0.9)), -1, 1);
-    _t.hz = Math.max(180, hz);
+    _t.hz = Math.max(s.least ? 2400 : 180, hz);
     _t.send = vol * s.wet * Math.pow(reach, 0.62) * edge * (1 - 0.25 * occ);
     this.set(s, _t, snap);
     return _t.gain;
@@ -205,6 +205,7 @@ export class Strips {
     s.walls = o.walls ?? 1;
     s.follow = o.follow || null;
     s.lid = o.lid || 0;
+    s.least = o.least || 0; // never fainter than this, wherever it is: somebody with something to say
     s.loop = !!o.loop;
     s.src = null;
     s.onLost = null;

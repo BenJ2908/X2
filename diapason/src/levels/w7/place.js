@@ -25,7 +25,7 @@ export function build(b, L) {
     p.room(id, { x, z: [at - 2.6, at + 2.6], h: 3.2, style: 'hangar', lamp: 2.6, reverb: 'room', ambience: 'hangar' });
     p.link('deck', id, { at, w: 2.8, h: 2.6 });
   }
-  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.8, lamp: 0.42, uplights: 0, laylight: 0, dials: false, rose: false });
+  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.8, lamp: 0.6, uplights: 0, laylight: 0, dials: false, rose: false });
   p.build();
   L.cells.get('deck').box[1] = -WELL.deep; // the hole belongs to it too
   b.inCell('deck', () => {
@@ -268,14 +268,14 @@ function intake(b) {
   platform(b, { at: [cx, LEDGE.y, INTAKE.z[0] + 3.1], size: [7, 5.2], rails: 'swe', gaps: { s: [[2.5, 4.5]] }, legs: LEDGE.y - y, tint: 0x262b2a });
   ironStairs(b, { at: [cx, y, INTAKE.z[0] + 5.7 + (LEDGE.y - y) * 1.35], rise: LEDGE.y - y, w: 1.9, tint: 0x262b2a, tread: 'slate', nose: 'steel' });
   sign(b, 'PEDAL', { at: [cx, LEDGE.y + 3.1, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
-  b.light({ at: [cx, LEDGE.y + 3.6, z[0] + 1.4], color: 0xffe2b4, power: 15, range: 13 });
+  b.light({ at: [cx, LEDGE.y + 3.6, z[0] + 1.4], color: 0xffe2b4, power: 8, range: 13 });
   b.glow('sphere', { at: [cx, LEDGE.y + 3.9, z[0] + 1.2], r: 0.14, tint: 0xffe6c0, power: 10, seg: 12, rings: 8, group: 2 });
   sign(b, 'IF IT BREATHES IN,\nHOLD ON TO SOMETHING', { at: [cx - 4.6, y + 1.7, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
   sign(b, 'MAX. HEIGHT\nLESS THAN THAT', { at: [x[0] + 0.03, y + 2.2, 11], ry: Q, h: 0.7, w: 2.2, style: 'plate' });
   pressureDial(b, { at: [cx + 4.6, y + 4.4, z[0] + 0.06], r: 0.9, name: 'INTAKE', hand: true });
   speakingTubes(b, { at: [x[1] - 0.06, y, -4], ry: -Q, n: 4, top: 5 });
   for (const [px, pz, ry] of [[x[0] + 0.1, -9, Q], [x[1] - 0.1, -9, -Q], [x[0] + 0.1, 5, Q], [x[1] - 0.1, 5, -Q]]) // prettier-ignore
-    swanLamp(b, { at: [px, y + 3, pz], ry, power: 1.1, range: 9 });
+    swanLamp(b, { at: [px, y + 3, pz], ry, power: 1.5, range: 10 });
   crate(b, { at: [64, y, -11.6], ry: 0.2, label: 'AIR (LARGE)' });
 }
 

@@ -10,6 +10,11 @@ export class Post {
     this.r = renderer;
     this.tier = tier;
     this.enabled = tier.bloom > 0;
+    // Not every phone can draw into half floats, or into several samples of them. Ask once: a plainer picture beats a black one.
+    this.type = THREE.HalfFloatType;
+    this.msaa = tier.msaa;
+    if (this.msaa && !this._can()) this.msaa = 0;
+    if (!this.msaa && !this._can()) this.type = THREE.UnsignedByteType;
     this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.tri = new THREE.Mesh(
@@ -19,7 +24,7 @@ export class Post {
     this.scene.add(this.tri);
     this.down = mat(
       `uniform sampler2D t; uniform vec2 px; uniform float first; varying vec2 vUv;
-      vec3 s(vec2 o){ vec3 c = texture2D(t, vUv+o*px).rgb; return min(c, vec3(24.0)); }
+      vec3 s(vec2 o){ vec3 c = texture2D(t, vUv+o*px).rgb; return any(isnan(c)) ? vec3(0.0) : clamp(c, 0.0, 24.0); } // or one broken pixel grows into a blinking square
       float w(vec3 c){ return 1.0/(1.0+max(c.r,max(c.g,c.b))*first); }
       void main(){ vec3 a=s(vec2(-1.,-1.)), b=s(vec2(1.,-1.)), c=s(vec2(-1.,1.)), d=s(vec2(1.,1.)), e=s(vec2(0.)); float wa=w(a),wb=w(b),wc=w(c),wd=w(d),we=w(e)*2.0; vec3 k=(a*wa+b*wb+c*wc+d*wd+e*we)/(wa+wb+wc+wd+we);
         if(first>.5){ float l=max(k.r,max(k.g,k.b)); k*=smoothstep(.7,2.2,l); } gl_FragColor=vec4(k,1.0); }`,
@@ -50,7 +55,7 @@ export class Post {
       grain: { value: 0.028 },
       ring: { value: new THREE.Vector4(0.5, 0.5, 0, 0) },
       asp: { value: 1 },
-      fx: { value: tier.fxaa ? 1 : 0 },
+      fx: { value: this.msaa ? 0 : 1 }, // the picture smooths its own edges
       flash: { value: 0 },
     };
     this.comp = mat(
@@ -71,6 +76,23 @@ export class Post {
     );
     this.rts = [];
   }
+  /** Can this machine draw into a target like that at all? */
+  _can() {
+    const t = new THREE.WebGLRenderTarget(4, 4, { type: this.type, samples: this.msaa });
+    this.r.setRenderTarget(t);
+    const gl = this.r.getContext();
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    this.r.setRenderTarget(null);
+    t.dispose();
+    return ok;
+  }
+  /** Several samples a pixel are more than this machine has time for: smooth the edges the cheap way from now on. */
+  plain() {
+    if (!this.msaa) return;
+    this.msaa = 0;
+    this.u.fx.value = 1;
+    this.w = 0; // the next setSize makes new targets
+  }
   setSize(w, h) {
     if (this.w === w && this.h === h) return;
     this.w = w;
@@ -79,7 +101,8 @@ export class Post {
     this.rts.forEach((t) => t.dispose());
     this.rts = [];
     const o = {
-      type: THREE.HalfFloatType,
+      type: this.type,
+      colorSpace: this.type === THREE.HalfFloatType ? THREE.NoColorSpace : THREE.SRGBColorSpace, // eight bits must be spent on the dark end
       format: THREE.RGBAFormat,
       depthBuffer: false,
       magFilter: THREE.LinearFilter,
@@ -88,7 +111,7 @@ export class Post {
     this.hdr = new THREE.WebGLRenderTarget(w, h, {
       ...o,
       depthBuffer: true,
-      samples: this.tier.msaa,
+      samples: this.msaa,
       resolveDepthBuffer: false,
       stencilBuffer: false,
     });

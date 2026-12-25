@@ -30,6 +30,7 @@ export const jam = {
     open(S, W);
     S.objective('See what has stopped the hoist.', 'gallery', { up: 1.4 });
     await W.seat.up();
+    S.alert('red');
     W.siege.on = true;
     await S.until(() => S.G.player.pos.x > 4, { reach: L.marks.get('gallery') });
     S.done();
@@ -61,6 +62,7 @@ export const shaft = {
     const W = L.w3;
     const P = S.G.player;
     W.siege.on = true;
+    S.alert('red');
     S.music('tense');
     const come = (group, marks, o) =>
       S.spawn(
@@ -108,6 +110,7 @@ async function lever(S, W) {
   W.freeable = true;
   await S.work(W.lever, { text: 'Pull the lever.' });
   W.freed();
+  S.alert('green');
   S.talk(T.jam_done);
 }
 

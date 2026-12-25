@@ -140,11 +140,9 @@ class Show {
     this.say(3, 'proving_note', 1);
     this.say(1.4, 'hammer_swing', 0.55);
     // it climbs up through the floor until the glass sings
-    this.hum(4, 'string_hum', (t) => ({ vol: 0.42 * hump(t, 4, 20, 28, 35), rate: 0.5 * Math.pow(2, 2.1 * ramp(t, 5, 25)) }));
+    this.hum(4, 'string_hum', (t) => ({ vol: 0.14 * hump(t, 4, 20, 28, 35), rate: 0.5 * Math.pow(2, 2.1 * ramp(t, 5, 25)) }));
     this.say(16.4, 'rock_break', 1);
     this.say(18.6, 'glass_answer', 0.6);
-    this.say(22, 'glass_note', 0.2, 0.75, 0.5);
-    this.say(24.6, 'glass_note', 0.3, 1, 0);
     this.let(4.4, 'left');
     this.look(5, 'tea', 2.6);
     this.look(12.2, 'window', 4.5);
@@ -169,7 +167,7 @@ class Show {
     if (bd) this.moon = this.desk?.moon || (this.mine = new Moon(this.G, this.L));
     this.say(1.9, 'strike_note', 1);
     this.say(0.3, 'hammer_swing', 1);
-    this.hum(2.4, 'string_hum', (t) => ({ vol: 0.55 * hump(t, 2.4, 11, 20, 27), rate: 0.5 * Math.pow(2, 2.6 * ramp(t, 3, 19)) }));
+    this.hum(2.4, 'string_hum', (t) => ({ vol: 0.16 * hump(t, 2.4, 11, 20, 27), rate: 0.5 * Math.pow(2, 2.6 * ramp(t, 3, 19)) }));
     this.say(8.6, 'glass_answer', 1);
     this.say(21.2, 'moon_break', 1);
     // what is left when it has gone: the same hum as always

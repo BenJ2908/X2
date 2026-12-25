@@ -37,7 +37,14 @@ export default {
     rest: ['tannoy', 'This one is not ours. It came with the building.'],
     grand: ['tannoy', 'Please mind the ceiling. It is coming with him.'],
   },
-  // Before a wave.
+  // Somebody has fired at the window of the booth.
+  booth: [
+    ['tannoy', 'Please do not fire at the recording. It is only reading this out.'],
+    ['tannoy', 'That is the window. There is nobody behind it. There never was.'],
+    ['tannoy', 'The gentleman who recorded this has retired. He asked us not to say where.'],
+    ['tannoy', 'We have another copy.'],
+  ],
+  // The second half of a wave.
   wave: [
     ['tannoy', 'Here they come. They are from a cupboard.'],
     ['tannoy', 'These next ones have been told you are easy.'],
@@ -71,11 +78,16 @@ export default {
     ['tannoy', 'Very good. That one had a family. It did not. It is felt.'],
     ['tannoy', 'You are above average. The average is Binns.'],
     ['tannoy', 'Well done. The laundry would like a word.'],
+    ['tannoy', 'That was correct. Please do not tell the others.'],
+    ['tannoy', 'Good. We had written down that you would go left.'],
+    ['tannoy', 'Nobody has put it quite like that before.'],
   ],
   bad: [
     ['tannoy', 'Please try to be hit less.'],
     ['tannoy', 'You are leaning on something we have only just had cleaned.'],
     ['tannoy', 'If you lie down, it stops. We are not suggesting it.'],
+    ['tannoy', 'You may turn the page over. It is the same on the other side.'],
+    ['tannoy', 'That was an answer. It was not an answer to this.'],
   ],
   idle: [
     ['tannoy', 'You may start whenever you like. The room has nowhere to be.'],

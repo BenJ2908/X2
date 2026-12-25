@@ -111,7 +111,8 @@ export function slates(b) {
   floor(b);
   drape(b, () => {
     under(b);
-    const near = [[0, 64, 11], [-7, 50, 7], [8.5, 51.5, 6], [6, 27, 8], [-10, -46, 8], [-31, 33, 6]]; // prettier-ignore
+    // rivets are for the first few metres, where people look at their feet
+    const near = [[0, 66, 6], [-7, 50, 4.5], [8.5, 51.5, 4]]; // prettier-ignore
     hullField(b, [-HALF, -HALF, HALF, HALF], 0, { solid: false, holes: HOLES, numbers: NUMBERS, near, seed: 'watch four', loose: 0.02, seg: 2.2 });
     const big = { solid: false, plate: [8, 6.4], seg: 3.2, loose: 0, gone: 0 };
     hullField(b, [-FAR, -FAR, FAR, -HALF], 0, { ...big, seed: 'n' });

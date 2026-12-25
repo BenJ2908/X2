@@ -66,6 +66,10 @@ export class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'play') this.pause();
     });
+    // gone to the chat beside the game or to another window: the keys go there too. A finger needs no keyboard and plays on
+    addEventListener('blur', () => {
+      if (this.state === 'play' && !this.manual && this.input.device !== 'touch') this.pause();
+    });
   }
 
   // ---- settings and state -----------------------------------------------------------------
@@ -115,7 +119,7 @@ export class Game {
     this.audio.mix?.('play');
     this.setState('play');
     this.input.clear();
-    this.input.capture();
+    if (this.wantsLock()) this.input.capture(); // a job that is done with the pointer needs it free
   }
 
   // ---- going places -------------------------------------------------------------------------
@@ -487,7 +491,7 @@ export class Game {
       dt *= this.speed;
       this.time += dt;
       if (this.state === 'play') this.save.data.stats.time += dt;
-      this.script?.update(dt);
+      if (this.state === 'play') this.script?.update(dt); // nobody finishes a job lying on the floor
       this.mode?.update(dt);
       this.player.update(dt);
       this.weapons.update(dt);
@@ -524,9 +528,13 @@ export class Game {
       if (this.manual || this.opening) return; // nothing moves, and nothing is drawn, until the shaders are ready
       const dt = Math.min(0.1, ms / 1000);
       const n = dt > 0.04 ? 2 : 1;
-      for (let i = 0; i < n; i++) this.tick(dt / n);
-      this.draw();
-      if (this.state === 'play') this.engine.adapt(ms);
+      try {
+        for (let i = 0; i < n; i++) this.tick(dt / n);
+      } finally {
+        // whatever has gone wrong in there is reported, and the picture goes on
+        if (this.state === 'play') this.engine.adapt(ms); // before the picture: a new size wipes the canvas
+        this.draw();
+      }
     };
     requestAnimationFrame(f);
   }

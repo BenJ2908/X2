@@ -58,7 +58,7 @@ export class Hud {
     this.dryT = 0;
     this.heartT = 0;
     G.events.on('hit', (e) => this._landed(e));
-    G.events.on('device', () => (this.relabel(), this.measure()));
+    G.events.on('device', () => (this.relabel(), this.measure(), this.touch.refresh()));
     G.events.on('settings', () => this.relabel());
     G.events.on('state', (e) => this._state(e.now));
     G.events.on('checkpoint', () => this._kept());
@@ -272,7 +272,8 @@ export class Hud {
     const now = this.G.real;
     if (now - (this.keptAt ?? -99) < 45) return;
     this.keptAt = now;
-    this.toast('Progress kept', { icon: 'save', sec: 1.8, sound: 'save' });
+    if (this.G.save.ok) this.toast('Progress kept', { icon: 'save', sec: 1.8, sound: 'save' });
+    else this.toast('Progress kept, but only until this page closes', { icon: 'save', sec: 4 });
   }
   _state(s) {
     // the vignette belongs to play; do not let it stain the title or the pay slip

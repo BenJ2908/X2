@@ -103,6 +103,9 @@ export class WindDesk extends Live {
   }
   /** Bring the lamps on the bridge to k of what they are, over so many seconds. Everything that dims this room goes through here. */
   dim(k, sec = 0) {
+    // the lower the lamps, the more of what is left is the window
+    const q = clamp((1 - k) * 1.5);
+    this.L.W5.mood.to(1 - 0.12 * q, 1 + 0.12 * q, 1 + 0.75 * q, sec);
     this.levelTo = k;
     this.levelBy = sec ? Math.abs(k - this.level) / sec : 1e9;
   }

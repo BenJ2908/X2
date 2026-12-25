@@ -372,9 +372,12 @@
           ]);
           return;
         }
-        if (!('noModule' in document.createElement('script'))) {
+        // Import maps are the newest thing the game needs. Chrome had them for a while before it could be asked.
+        var ask = window.HTMLScriptElement && HTMLScriptElement.supports;
+        if (!('noModule' in document.createElement('script')) || !(ask ? HTMLScriptElement.supports('importmap') : navigator.userAgentData)) {
           window.bootFailed('This browser is too old', [
             'The station needs a browser from the last few years. Any current Chrome, Edge, Firefox or Safari will do.',
+            'On an iPhone or iPad every browser is as old as the system: it takes iOS 16.4 or newer.',
           ]);
           return;
         }

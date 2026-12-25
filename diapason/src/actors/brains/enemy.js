@@ -68,7 +68,7 @@ export class Enemy extends Actor {
     this.held = this._hold(o.hold);
     this.asleep = !!o.asleep;
     /** Came on shift quietly, so it can go back to being quiet. */
-    this.wary = !!(this.route || o.asleep || o.chat || o.alert === false);
+    this.wary = !!(this.route || o.beside || o.asleep || o.chat || o.alert === false);
     this.state = 'arriving';
     this.aware = 0;
     this.told = 0;
@@ -127,7 +127,7 @@ export class Enemy extends Actor {
     return typeof p === 'object' && p.at ? { ...markOf(this.G, p.at), ...p } : markOf(this.G, p);
   }
   /** Sets off on a round from now on: marks, as for `patrol`. */
-  walk(list) {
+  rounds(list) {
     this.route = list.map((p) => this._stop(p));
     this.leg = this.step = undefined;
     if (this.state === 'unaware') this.job.stop();
@@ -806,7 +806,9 @@ export class Enemy extends Actor {
     if (hit.kind === 'key' && this._unseen(hit)) {
       this.G.events.emit('takedown', { actor: this });
       this.softly = true;
-      return super.hurt({ ...hit, dmg: 1e4, part: 'body' });
+      this.stop();
+      this.vel.set(0, 0, 0); // caught on the way down, not sent flying
+      return super.hurt({ ...hit, dmg: 1e4, part: 'body', push: 0 });
     }
     return super.hurt(hit);
   }

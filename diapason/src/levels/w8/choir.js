@@ -73,7 +73,7 @@ class Tone {
     S.sound('lung_in', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, vol: 0.8 });
     S.sound('horn_draw', { x: 0, y: Y + 3, z: HORN[2] }, { range: 90, vol: 1 });
     for (const x of [-4, 0, 4]) G.fx.smoke({ x, y: Y + 1, z: 56 }, { n: 6, size: 1.4, soft: true, life: 3, dir: { x: 0, y: 0.2, z: 1 } });
-    await S.wait(4);
+    await S.wait(this.n === 1 ? 6 : 4);
     this.state = 'rolling';
     S.sound('choir_tone', { x: 0, y: Y + 4, z: 70 }, { range: 120 });
     let hit = false;
@@ -127,10 +127,10 @@ export const choir = [
         return L.marks.get('crossing');
       };
       S.objective(TEXT, go);
-      await S.until(() => P.pos.z < 94);
-      const first = L.tone.rounds(5.5);
-      void first;
-      await S.wait(2.2);
+      // the first one starts as you come in among them, so that everybody has to stand in a niche once
+      await S.until(() => P.pos.z < 91);
+      L.tone.rounds(0);
+      await S.wait(0.7);
       S.talk(on(S, 'choir_tone'));
       await S.until(() => P.pos.z < 61.5);
     },

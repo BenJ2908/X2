@@ -117,16 +117,41 @@ const SONY = { LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', View: 'Create', Menu: 'Op
 /** Changing guns also works on the mouse wheel, which is not a key and cannot be moved. */
 export const WHEEL = new Set(['next', 'prev']);
 const TOUCH_WORDS = { move: 'the left thumb', look: 'the right thumb', fwd: 'the left thumb', skip: 'the skip button', map: 'the duty ticket' };
-/** Letters as printed on this keyboard, where the browser will say. */
+/** Letters as printed on this keyboard, as far as we know. */
 const printed = new Map();
+const ROWS = 'QWERTYUIOPASDFGHJKLZXCVBNM';
+// the same keys on other keyboards: French, German, Dvorak, Colemak
+const OTHERS = ['AZERTYUIOPQSDFGHJKLWXCVBN,', 'QWERTZUIOPASDFGHJKLYXCVBNM', "',.PYFGCRLAOEUIDHTN;QJKXBM", 'QWFPGJLUY;ARSTDHNEIZXCVBKM'];
+const lay = (row) => [...ROWS].forEach((k, i) => printed.set(`Key${k}`, row[i]));
 
-export async function readKeyboard() {
+/**
+ * Only Chrome says what is printed on the keys, and not in a frame on somebody else's page. So start from the language, and let
+ * every letter that is typed say for itself: one that is not where it should be gives the whole keyboard away.
+ * changed(): the labels need drawing again.
+ */
+export async function readKeyboard(changed) {
+  if (/^(fr(?!-(CA|CH|LU))|nl-BE)/i.test(navigator.language)) lay(OTHERS[0]);
+  addEventListener(
+    'keydown',
+    (e) => {
+      const at = /^Key[A-Z]$/.test(e.code) && /^[a-z]$/i.test(e.key) ? ROWS.indexOf(e.code[3]) : -1;
+      if (at < 0 || e.ctrlKey || e.altKey || e.metaKey) return;
+      const c = e.key.toUpperCase();
+      if (keyName(e.code) === c) return;
+      const row = [ROWS, ...OTHERS].find((r) => r[at] === c);
+      if (row) lay(row);
+      else printed.set(e.code, c);
+      changed();
+    },
+    true,
+  );
   try {
     const map = await navigator.keyboard?.getLayoutMap?.();
     map?.forEach((v, k) => printed.set(k, v.toUpperCase()));
   } catch {
-    /* not allowed in this frame: assume the usual layout */
+    /* not allowed in this frame */
   }
+  changed();
 }
 export function keyName(code) {
   if (NAMES[code]) return NAMES[code];

@@ -482,7 +482,7 @@ void main() {
   float lamp = pow( max( 0.0, dot( r, vec3( 0.36, 0.86, 0.36 ) ) ), mix( 70.0, 5.0, rough ) ) * mix( 7.0, 0.3, rough );
   float band = smoothstep( 0.05, 0.3, r.y ) * smoothstep( 0.62, 0.35, r.y );
   vec3 env = mix( vLo.rgb * 0.35, vHi.rgb * 1.1, smoothstep( -0.25, 0.5, r.y ) ) + vHi.rgb * ( lamp + band * 0.6 );
-  float fr = pow( 1.0 - max( dot( n, v ), 0.0 ), 4.0 );
+  float fr = pow( 1.0 - clamp( dot( n, v ), 0.0, 1.0 ), 4.0 );
   vec3 spec = mix( vec3( 0.045 ), alb, metal );
   vec3 c = alb * ( 1.0 - metal ) * amb + ( spec + ( 1.0 - spec ) * fr * ( 1.0 - rough ) * 0.8 ) * env * ( 1.0 - rough * 0.75 );
   c += alb * vMat.z * ( 0.55 + 0.45 * max( dot( n, v ), 0.0 ) );

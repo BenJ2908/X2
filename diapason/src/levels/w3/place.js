@@ -1,5 +1,5 @@
 // Builds Battery Six, still, and names the places in it.
-import { Plan, bench, crate, sign } from '../../gfx/kit.js';
+import { Plan, beacon, bench, crate, sign } from '../../gfx/kit.js';
 import * as D from '../../gfx/decks/works.js';
 import { cup, posterFrame, radio, ragRug, shelfOfThings, sofa, suitcase, telephone, washingLine } from '../../gfx/decks/front.js';
 import { gunHouse } from '../../modes/turret/house.js';
@@ -135,6 +135,7 @@ function mess(b) {
   sign(b, 'TELEPHONE.\nIF IT IS RINGING,\nSAY SO.', { at: [-1.35, 1.6, z[1] - 0.02], ry: S, h: 0.36, w: 0.6, style: 'plate' });
   radio(b, { at: [3.05, 1.53, z[0] + 0.14], ry: -0.2 });
   cup(b, { at: [TABLE.at[0] + 0.22, 0.77, 12.0], tea: true });
+  beacon(b, { at: [x[1] - 0.02, 1.5, 12.5], wall: true, ry: E, power: 4 }); // beside the door to the shaft
   D.swanLamp(b, { at: [x[1] - 0.02, 1.95, 9.75], ry: E, power: 3.4, range: 5, reach: 0.4, r: 0.16 });
 }
 
@@ -154,6 +155,8 @@ function shaft(b) {
   D.swanLamp(b, { at: [x[1] - 0.02, y + 3.1, 13.7], ry: E, power: 7, range: 8, reach: 0.7 });
   D.swanLamp(b, { at: [x[0] + 0.02, y + 2.75, 12.6], ry: W, power: 5, range: 7 });
   D.swanLamp(b, { at: [x[0] + 0.02, 2.55, 12.5], ry: W, power: 5, range: 7 });
+  beacon(b, { at: [x[1] - 0.02, y + 3.9, 10.3], wall: true, ry: E, power: 9 });
+  beacon(b, { at: [x[0] + 0.02, 2.95, 15.6], wall: true, ry: W, power: 6 });
   // under the gallery, where the work is done; and how the gun-house can be heard down here
   D.toolWall(b, { at: [x[0] + 0.02, y + 1.0, 11.7], ry: W, w: 2.2, h: 1.4, gone: [5] });
   D.toolChest(b, { at: [x[0] + 0.5, y, 13.7], ry: W, open: 1 });

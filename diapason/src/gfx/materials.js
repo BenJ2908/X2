@@ -10,6 +10,7 @@ const PROPS = {
   foam: { env: 0 },
   cloth: { env: 0.15 },
   carpet: { env: 0.1 },
+  carpet_blue: { env: 0.1 },
   rubber: { env: 0.5 },
   hull: { env: 0.6 },
   terrazzo: { env: 1.7 },

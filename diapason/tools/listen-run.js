@@ -55,7 +55,15 @@ export async function lend(G, sec) {
   A.unlock(ctx);
   await A.mix_.fitted;
   const m = A.mix_;
-  const taps = { speech: meter(ctx, m.voice), music: meter(ctx, m.musicVol), bed: meter(ctx, m.bedVol), sfx: meter(ctx, m.sfx), ui: meter(ctx, m.ui), out: meter(ctx, m.out), raw: meter(ctx, m.out, false) }; // prettier-ignore
+  const taps = {
+    speech: meter(ctx, m.voice),
+    music: meter(ctx, m.musicVol),
+    bed: meter(ctx, m.bedVol),
+    sfx: meter(ctx, m.sfx),
+    ui: meter(ctx, m.ui),
+    out: meter(ctx, m.out),
+    raw: meter(ctx, m.out, false),
+  };
   const run = (window.run = { t: 0, rows: [], shots: [], lines: [], marks: [], done: false });
   const { voice } = A;
   A.voice = (who, text, o = {}) => (
@@ -81,6 +89,13 @@ export async function lend(G, sec) {
     mark('alert', G.level?.alert ?? '');
     mark('music', G.music?.name ?? '');
     mark('cell', `${A.cell?.id ?? '?'}/${typeof A.cell?.ambience === 'string' ? A.cell.ambience : (A.cell?.reverb ?? '')}`);
+  };
+  // the score holds its breath while a test is driving; here it is wanted
+  const { update } = G.music;
+  G.music.update = (dt) => {
+    G.manual = false;
+    update.call(G.music, dt);
+    G.manual = true;
   };
   run.ctx = ctx;
   return run;

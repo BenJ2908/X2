@@ -121,7 +121,7 @@ export function step(L, h) {
     ry: 0.24,
     cols: [{ c: [0, h / 2, 0], h: [0.43, h / 2, 0.31], surf: 'wood' }],
     build: (b) => {
-      b.box('enamel', { at: [0, 0, 0], size: [0.8, h - 0.05, 0.56], tint: 'mustard', bevel: 0.02 });
+      b.box('enamel', { at: [0, 0, 0], size: [0.8, h - 0.05, 0.56], tint: 'bottle', bevel: 0.02 });
       b.box('walnut', { at: [0, h - 0.05, 0], size: [0.88, 0.05, 0.64], bevel: 0.012 });
     },
   });

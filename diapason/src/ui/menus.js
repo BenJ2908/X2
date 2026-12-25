@@ -298,6 +298,7 @@ export class Menus {
   }
   _pad(c) {
     this.G.input.setDevice('pad');
+    this.G.audio.unlock?.(); // a pad's button counts as a press to Chrome, but no event tells of it
     if (!this.awake || !this.top) return;
     if (this.catcher) return c === 'back' ? this._caught(null) : undefined;
     if (c === 'ok') return this._press();
@@ -344,7 +345,7 @@ export class Menus {
         if (!this.catcher || e.pointerType !== 'mouse') return;
         e.preventDefault();
         e.stopPropagation();
-        this.eat = true;
+        this.eat = !e.button; // only the left one is followed by a click
         this._caught(`Mouse${e.button}`);
       },
       true,

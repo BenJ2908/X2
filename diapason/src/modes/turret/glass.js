@@ -22,8 +22,8 @@ void main(){
     // air, moving fast: nothing to see until something goes through it
     float sh = texture2D(uNoise, vec2(vP.x*.5, vP.y*.06 + uTime*.55)).g, w = .010*smoothstep(.45, .8, sh);
     for (int i = 0; i < 2; i++){
-      float t = i == 0 ? uShot.x : uShot.y, d = distance(vP, uBore[i]);
-      w += exp(-t*5.0)*exp(-pow((d - t*9.0)*3.2, 2.0))*.34*exp(-d*.55) + exp(-pow((d - .24)*16.0, 2.0))*(.05 + .35*exp(-t*9.0));
+      float t = i == 0 ? uShot.x : uShot.y, d = distance(vP, uBore[i]), p = (d - t*9.0)*3.2, q = (d - .24)*16.0;
+      w += exp(-t*5.0)*exp(-p*p)*.34*exp(-d*.55) + exp(-q*q)*(.05 + .35*exp(-t*9.0));
     }
     float edge = smoothstep(.10, 0.0, ${SLOT.toFixed(2)} - abs(vP.x)); w += edge*(.05 + .05*sh);
     c = vec3(1.0,.86,.66)*w*uLight; gl_FragColor = vec4(c, 0.0); return;
@@ -31,7 +31,7 @@ void main(){
   vec2 s = vec2(vG.x*cos(vG.y), vG.y)*${R.toFixed(2)};
   vec4 n1 = texture2D(uNoise, s*.11), n2 = texture2D(uNoise, s*.53 + .2), n3 = texture2D(uNoise, s*2.1);
   // what the glass gives back: the room, faintly, where it is seen edge on, and forty years of cloths
-  float f = pow(1.0 - abs(dot(E, N)), 3.0), smear = smoothstep(.45, .85, texture2D(uNoise, vec2(s.x*.35 + s.y*.2, s.y*.05)).r);
+  float f = pow(1.0 - min(abs(dot(E, N)), 1.0), 3.0), smear = smoothstep(.45, .85, texture2D(uNoise, vec2(s.x*.35 + s.y*.2, s.y*.05)).r);
   c += vec3(.50,.36,.22)*f*.35*uLight; a += f*.12; c += vec3(1.0,.82,.56)*pow(max(dot(E, uSun), 0.0), 40.0)*(.10 + .9*smear*n2.g)*.6;
   // frost: from the ribs inward, and out from wherever the cold came in
   float rib = min(abs(abs(vG.x) - ${RIBS[0].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[1].toFixed(3)}), min(abs(abs(vG.x) - ${RIBS[2].toFixed(3)}),

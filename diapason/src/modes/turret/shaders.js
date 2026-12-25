@@ -49,7 +49,7 @@ void main(){
   vec3 eye = vP - cameraPosition; float dist = length(eye); vec3 ray = eye/dist, N = normalize(vN);
   if (dot(N, ray) > .15) N = -N;
   vec3 alb = vC.rgb*vC.rgb*(.72 + .56*n1.g)*(.88 + .24*n2.r); float soft = step(.9, vM.x);
-  float d = dot(N, uSun), lit = mix(max(d, 0.0), smoothstep(-.28, 1.0, d)*.92, soft), rim = pow(1.0 - max(dot(-ray, N), 0.0), 3.0);
+  float d = dot(N, uSun), lit = mix(max(d, 0.0), smoothstep(-.28, 1.0, d)*.92, soft), rim = pow(1.0 - clamp(dot(-ray, N), 0.0, 1.0), 3.0);
   vec3 amb = skyAt(N, 6.0), R = reflect(ray, N);
   vec3 c = alb*(uSunC*lit*.9 + amb*(uAmb + .30) + amb*rim*soft*1.6);
   // light comes through a wing held against the sun

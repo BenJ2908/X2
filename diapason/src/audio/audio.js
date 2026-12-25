@@ -76,6 +76,16 @@ export class Audio {
       if (document.hidden) this.ctx.suspend?.().catch(() => {});
       else this.unlock();
     });
+    // A page can put the frame out of sight without telling it. No picture is asked for any more, and the hum would go on alone.
+    let unseen = 0; // seconds without a frame
+    const seen = () => {
+      if (unseen > 4 && this.ctx) this.unlock();
+      unseen = 0;
+    };
+    setInterval(() => {
+      requestAnimationFrame(seen);
+      if (++unseen === 5 && this.live && !this.lent) this.ctx.suspend?.().catch(() => {});
+    }, 1000);
   }
   /** Call from any click or key; it is safe to call it every time. Tests may lend a context of their own. */
   unlock(ctx = null) {
@@ -359,7 +369,7 @@ export class Audio {
     this.mix_.update(dt, this.speech.floor);
   }
   _where(L) {
-    this.bank.calm = !L || L.alert === 'green';
+    this.bank.calm = !L || (L.alert === 'green' && !this.G.mode);
     const p = this.ears.p;
     const c = L?.cellAt?.(p.x, p.y, p.z) || null;
     if (L !== this.level_) {

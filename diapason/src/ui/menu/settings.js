@@ -172,6 +172,7 @@ function keysPane(M) {
         say.textContent = loser
           ? `${keyName(code)} was ${actionLabel(loser)}. ${codesFor(G.input.keys, loser).length ? 'That still has another key.' : 'That has no key now.'}`
           : `${actionLabel(a)} is ${keyName(code)}.`;
+        if (/^Control/.test(code)) say.textContent += ' On most computers Ctrl and W together close the page, and no game can stop that.';
       }
       for (const k of rows.keys()) draw(k);
     });

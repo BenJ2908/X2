@@ -147,7 +147,7 @@ void main(){
   float home = exp(-dot(vC - uYoke, vC - uYoke)*5.0); c += vec3(.20,.13,.06)*home*.5;
   c = mix(c, c*vec3(2.2,.5,.4) + vec3(.05,.004,.0), uAlarm*.75); c *= uWake;
   c += mint*smoothstep(.006 + px, .0, abs(r - 1.068))*uWake*.9; c *= smoothstep(1.092, 1.075, r)*.9 + .1;
-  float f = pow(1.0 - max(0.0, dot(normalize(vV), normalize(vN))), 4.0); c += vec3(.30,.18,.12)*f*.5;
+  float f = pow(1.0 - clamp(dot(normalize(vV), normalize(vN)), 0.0, 1.0), 4.0); c += vec3(.30,.18,.12)*f*.5;
   gl_FragColor = vec4(c, 1.0);
 }`;
 /** The lit glass itself. Returns { mesh, u, dispose }. */

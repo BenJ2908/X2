@@ -181,6 +181,11 @@ export class Door {
     this.foot.matrixWorldNeedsUpdate = true;
     this.mesh.instanceMatrix.needsUpdate = true;
   }
+  /** Every new start hangs its own. The materials are left to the collector: throwing them away would throw away their shader too. */
+  dispose() {
+    for (const m of [this.mesh, this.foot, this.lamp]) m.geometry.dispose();
+    this.mesh.dispose();
+  }
   update(dt) {
     const G = this.L.G,
       p = this.pos;

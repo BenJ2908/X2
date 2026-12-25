@@ -94,6 +94,7 @@ export class Engine {
     this.pace = new Pace(
       (k) => {
         this.scale = k;
+        if (k <= 0.8) this.post.plain(); // the samples cost more than anything else here, and are missed less than sharpness
         this.resize();
       },
       () => this.onStrain?.(),
@@ -110,8 +111,8 @@ export class Engine {
   resize() {
     const w = Math.max(2, this.canvas.clientWidth || innerWidth),
       h = Math.max(2, this.canvas.clientHeight || innerHeight);
-    let dpr = Math.min(devicePixelRatio || 1, this.tier.dpr) * this.scale;
-    dpr = Math.min(dpr, Math.sqrt(this.maxPixels / (w * h)));
+    // the limit first and the sharpness after it: the other way round, softening does nothing on a 4K or Retina screen
+    const dpr = Math.min(devicePixelRatio || 1, this.tier.dpr, Math.sqrt(this.maxPixels / (w * h))) * this.scale;
     const W = Math.max(2, Math.round(w * dpr)),
       H = Math.max(2, Math.round(h * dpr));
     this.cssW = w;
@@ -176,7 +177,11 @@ export class Engine {
           c.updateProjectionMatrix();
         }
       }
+      // three gathers the samples up after every render(). Once is enough, after the level, and on small machines it is dear
+      const n = p.hdr.samples;
+      p.hdr.samples = 0;
       r.render(bd.scene, c);
+      p.hdr.samples = n;
       r.clear(false, true, false);
     }
     r.render(this.scene, this.camera);

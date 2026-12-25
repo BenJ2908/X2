@@ -11,7 +11,21 @@ import { ANTE, BACK, C, CLOTH, H, LIFT, NICHES, POD, R, Y, on } from './map.js';
 
 const PI = Math.PI;
 
+// The room answers the window: midnight blue wherever nobody has to touch it, wood wherever they do, brass wherever they like to.
+const PAINT = { field: 0x2f4a7c, vault: 0x274878, pipes: 0x1d3058 };
+const SKYLIGHT = { color: 0x86a8e8, power: 420, range: 64 }; // what falls in: slate, wide and weak
+const WASH = 0.55; // and what is left of the warm troughs along the walls, so that the small lamps are the warm ones
+
 export function build(b, L) {
+  // every carpet up here is the blue one
+  const { bucket } = b;
+  b.bucket = function (mat) {
+    return bucket.call(this, mat === 'carpet' ? 'carpet_blue' : mat);
+  };
+  rooms(b, L);
+  b.bucket = bucket;
+}
+function rooms(b, L) {
   const W = (L.W5 = {});
   const p = new Plan(b, L);
   p.room('lift', {
@@ -26,8 +40,9 @@ export function build(b, L) {
   p.cut('ante', 'n', { at: 0, w: 3.2, h: 3.4 }); // the bridge's own door goes in here
   p.build();
   W.F = buildBridge(b, L, {
-    live: true, playable: true, from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
+    live: true, playable: true, paint: PAINT, windowLight: SKYLIGHT, from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
   }); // prettier-ignore
+  for (const l of b.lights) if (l.cell === 'bridge' && l.type === 'tube' && l.range < 30) l.power *= WASH;
   b.inCell('bridge', () => polished(b, () => lived(b, W)));
   clearShelf(b);
   breachPoint(b, L, 'pod', { cell: 'bridge', at: POD.at, ry: POD.ry });

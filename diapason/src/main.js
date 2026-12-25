@@ -108,7 +108,7 @@ async function start() {
   }
   window.diapason = G;
   applyBindings(G);
-  readKeyboard().then(() => G.hud.relabel?.());
+  readKeyboard(() => G.hud.relabel?.());
   openSoundOnFirstPress(G);
   canvas.addEventListener('webglcontextlost', () => G.menus.lost?.());
   G.refit = !!word.was.aboard; // see mainJamb() in ui/menu/title.js

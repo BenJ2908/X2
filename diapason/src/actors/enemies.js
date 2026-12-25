@@ -26,7 +26,7 @@
 //                 stays standing there: never knocked out, S.clear and S.alive count her as done, nothing can hurt her, and G.events
 //                 emits yield { actor }. Pose her after that with actor.pose('sit', { loop: true })
 //   e.send({ at: mark, wait, clip, run, line, there(), done() })   an errand for somebody calm (the kettle, a lamp); false if it cannot
-//   e.walk(marks)               sets off on a round from now on, as with patrol
+//   e.rounds(marks)             sets off on a round from now on, as with patrol
 //   e.forget()                  back at its post as if nothing had happened     L.mind.standDown('verger')   the same for all of them
 //   e.setTarget(actorOrPlayer | null)   fight that one     e.spot()  has seen the foe     e.retire()  leaves the fight
 //   e.state     arriving | unaware | curious | searching | fighting        e.aware 0..1

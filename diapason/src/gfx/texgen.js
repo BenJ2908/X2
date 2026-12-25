@@ -15,7 +15,8 @@ vec3 hash3(vec2 p){ return vec3(hash(p), hash(p + vec2(57.0,113.0)), hash(p + ve
 // value noise that repeats every 'per' cells
 float vn(vec2 p, vec2 per){
   vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.0-15.0)+10.0);
-  vec2 a = mod(i, per), b = mod(i + 1.0, per);
+  // from the middle of a cell: a card that multiplies by 1/per can say mod(per, per) is per, and then every tile shows its edge
+  vec2 a = floor(mod(i + .5, per)), b = floor(mod(i + 1.5, per));
   return mix(mix(hash(a), hash(vec2(b.x,a.y)), f.x), mix(hash(vec2(a.x,b.y)), hash(b), f.x), f.y);
 }
 float fbm(vec2 uv, vec2 per, int oct){
@@ -27,7 +28,7 @@ float fbm(vec2 uv, vec2 per, int oct){
 vec4 worley(vec2 uv, vec2 per){
   vec2 p = uv * per, i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; vec2 id = vec2(0.0);
   for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++){
-    vec2 g = vec2(float(x),float(y)); vec2 c = mod(i+g, per); vec2 o = hash2(c) * .9 + .05;
+    vec2 g = vec2(float(x),float(y)); vec2 c = floor(mod(i+g+.5, per)); vec2 o = hash2(c) * .9 + .05;
     float d = length(g + o - f);
     if (d < d1){ d2 = d1; d1 = d; id = c; } else if (d < d2) d2 = d;
   }
@@ -43,7 +44,7 @@ float scratches(vec2 uv, float n, float seed){
     vec2 per = vec2(floor(n*(0.6+fi*.5)), 3.0 + fi*2.0);
     vec2 q = (i==1) ? uv.yx : uv;
     q.x += (vn(q*vec2(2.0,2.0)+seed, vec2(2.0))-.5)*0.04*(1.0+a);
-    vec2 c = floor(q*per); float h = hash(mod(c,per)+seed*13.0+fi*31.0);
+    vec2 c = floor(q*per); float h = hash(floor(mod(c+.5,per))+seed*13.0+fi*31.0);
     float x = fract(q.x*per.x); float y = fract(q.y*per.y);
     s = max(s, step(0.86,h) * line(x-.5, .06+.08*a) * smoothstep(0.0,.2,y)*smoothstep(1.0,.7,y));
   }
@@ -157,7 +158,7 @@ export const RECIPES = {
     tile: 1.2,
     relief: 0.004,
     body: `
-    vec2 g = uv*vec2(6.0,12.0); g.x += mod(floor(g.y),2.0)*.5; vec2 c = floor(g); c.x = mod(c.x,6.0); vec2 f = fract(g)-.5;
+    vec2 g = uv*vec2(6.0,12.0); g.x += mod(floor(g.y),2.0)*.5; vec2 c = floor(g); c.x = floor(mod(c.x+.5,6.0)); vec2 f = fract(g)-.5;
     vec2 sz = vec2(.2,.1); float d = box(f*sz, sz*.5 - vec2(.0045)) - .002; float grout = smoothstep(-.0015,.0012,d);
     float id = hash(c+3.0); float big = fbm(uv, vec2(3.0),5), fine = fbm(uv, vec2(60.0),3), glz = fbm(uv, vec2(22.0),3);
     float crack = step(.93,id)*smoothstep(.05,.0,abs(vn(uv*vec2(40.0),vec2(40.0))-.5));
@@ -250,6 +251,19 @@ export const RECIPES = {
     s.h = .4+weave*.35+mot*.18; s.r = .95; s.m = 0.0; s.ao = mix(.8,1.0,weave);`,
   },
 
+  // The same carpet, woven for the bridge: midnight, and the motif a little paler.
+  carpet_blue: {
+    tile: 1.6,
+    relief: 0.004,
+    body: `
+    vec2 g = uv*vec2(4.0,4.0); vec2 f = fract(g)-.5; float ring = line(length(f)-.27,.020), bar = line(f.y,.018)*step(abs(f.x),.40), dot_ = 1.0-smoothstep(.055,.07,length(f));
+    vec2 g2 = fract(g+.5)-.5; float dia = line(abs(g2.x)+abs(g2.y)-.10,.018);
+    float weave = .5+.5*sin(uv.x*PI*2.0*160.0)*sin(uv.y*PI*2.0*160.0); float big=fbm(uv,vec2(3.0),5), fz=fbm(uv,vec2(128.0),2);
+    float mot = clamp(ring+bar+dot_+dia,0.0,1.0);
+    s.alb = mix(vec3(.026,.064,.200), vec3(.62,.47,.24), mot*.85)*mix(.72,1.1,weave)*mix(.82,1.08,big)*mix(.85,1.15,fz);
+    s.h = .4+weave*.35+mot*.18; s.r = .95; s.m = 0.0; s.ao = mix(.8,1.0,weave);`,
+  },
+
   // Open-cell acoustic foam.
   foam: {
     tile: 0.6,
@@ -266,7 +280,7 @@ export const RECIPES = {
     relief: 0.12,
     body: `
     float h = 0.0, e = 0.0, tone = 0.0; vec2 p = uv;
-    for (int i=0;i<3;i++){ float n = i==0?4.0:(i==1?12.0:32.0); vec2 g = p*vec2(n, n*(i==1?1.5:1.0)); float row = floor(g.y); g.x += hash(vec2(mod(row,n*1.5),float(i)*9.0))*float(int(n)); vec2 c = floor(g); c.x = mod(c.x,n); vec2 f = fract(g)-.5;
+    for (int i=0;i<3;i++){ float n = i==0?4.0:(i==1?12.0:32.0); vec2 g = p*vec2(n, n*(i==1?1.5:1.0)); float row = floor(g.y); g.x += hash(vec2(mod(row,n*1.5),float(i)*9.0))*float(int(n)); vec2 c = floor(g); c.x = floor(mod(c.x+.5,n)); vec2 f = fract(g)-.5;
       float id = hash(c+float(i)*41.0); float keep = i==0?1.0:step(.52,hash(c+float(i)*71.0)); float d = max(abs(f.x),abs(f.y)); float gap = smoothstep(.5-.010*n/4.0-.004,.5,d);
       float amp = i==0?.32:(i==1?.24:.14); h += keep*(id-.35)*amp; e = max(e, gap*(i==0?1.0:keep*.7)); tone += keep*(id-.5)*(i==0?.22:.16); }
     float drip = fbm(uv, vec2(60.0,3.0),5), big = fbm(uv,vec2(3.0),6), fine = fbm(uv,vec2(90.0),3);
@@ -436,7 +450,9 @@ export class TexGen {
       generateMipmaps: false,
     });
     s.textures[0].colorSpace = THREE.SRGBColorSpace;
-    s.textures[2].type = THREE.HalfFloatType;
+    // heights deserve more than eight bits, but not every phone can draw anything finer, and then the whole sheet would stay black
+    const x = this.renderer.extensions;
+    if (x.has('EXT_color_buffer_float') || x.has('EXT_color_buffer_half_float')) s.textures[2].type = THREE.HalfFloatType;
     return (this.sheet = s);
   }
 

@@ -63,7 +63,7 @@ float erode(float f, vec3 p){
 float hg(float c, float g){ float k = 1.0 + g*g - 2.0*g*c; return (1.0 - g*g)/(k*sqrt(k)); }
 void main(){
   vec3 d = normalize(vD);
-  float mu = dot(d, uSun), toward = .5 + .5*mu;
+  float mu = clamp(dot(d, uSun), -1.0, 1.0), toward = .5 + .5*mu;
   macro = bias(d);
   // the side of the cloud away from the sun is a long way from the light
   float lit = mix(.34, 1.0, smoothstep(.0, .78, toward));
@@ -207,7 +207,7 @@ export const WARP = /* glsl */ `
 uniform vec4 uWarp;
 vec3 warp(vec3 d){
   if (uWarp.x == 0.0) return d;
-  float a = acos(clamp(-d.z, -1.0, 1.0)), s = sin(a*62.0 - uWarp.z)*exp(-pow((a - uWarp.y)/uWarp.w, 2.0));
+  float a = acos(clamp(-d.z, -1.0, 1.0)), b = (a - uWarp.y)/uWarp.w, s = sin(a*62.0 - uWarp.z)*exp(-b*b);
   d.xy += d.xy/max(length(d.xy), 1e-3)*s*uWarp.x*smoothstep(0.0, .02, a); return normalize(d);
 }`;
 const DOME_VERT = /* glsl */ `

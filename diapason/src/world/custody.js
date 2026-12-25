@@ -56,6 +56,10 @@ export class Custody {
   }
   /** Knocked out by somebody who means well, on the whole. */
   _saved(hit) {
+    if (this.on && this.G.player.frozen && !this.S.dead) {
+      this.G.player.hp = 1; // the rest of the volley, while it goes dark: somebody has hold of you already
+      return true;
+    }
     if (!this.ready || (hit.team || hit.by?.team) !== 'verger') return false;
     this.G.player.hp = 1;
     void this.take(hit.by);

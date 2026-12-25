@@ -13,7 +13,7 @@ Object.assign(RECIPES, {
     tile: 1.5,
     relief: 0.007,
     body: `
-    vec2 g = uv*vec2(6.0,18.0); float row = floor(g.y); g.x += mod(row,2.0)*.5; vec2 c = floor(g); c.x = mod(c.x,6.0); vec2 f = fract(g)-.5;
+    vec2 g = uv*vec2(6.0,18.0); float row = floor(g.y); g.x += mod(row,2.0)*.5; vec2 c = floor(g); c.x = floor(mod(c.x+.5,6.0)); vec2 f = fract(g)-.5;
     vec2 sz = vec2(.25,.0833); float d = box(f*sz, sz*.5 - vec2(.0062)) - .0032; float mortar = smoothstep(-.0010,.0016,d);
     float id = hash(c+11.0), id2 = hash(c*3.0+5.0); float big = fbm(uv, vec2(2.0),5), fine = fbm(uv, vec2(70.0),3), run = fbm(uv, vec2(26.0,2.0),4);
     float pool = smoothstep(-.016,-.002,d); float soot = smoothstep(.46,.84,big*.6+run*.4);
@@ -44,7 +44,7 @@ Object.assign(RECIPES, {
     vec2 p = uv*vec2(20.0,24.0); float bd = 9.0; vec2 bi = vec2(0.0), bq = vec2(0.0);
     for (int k = 0; k < 2; k++) { float j = floor(p.y)+float(k); float off = .5*mod(j,2.0); float i = floor(p.x-off+.5);
     vec2 q = vec2((p.x-i-off)*.05, (p.y-j)*.0416667);
-      vec2 a = abs(q); float d = max(a.x, a.x*.5+a.y*.866); if (d < bd) { bd = d; bi = vec2(mod(i,20.0), mod(j,24.0)); bq = q; } }
+      vec2 a = abs(q); float d = max(a.x, a.x*.5+a.y*.866); if (d < bd) { bd = d; bi = floor(mod(vec2(i,j)+.5, vec2(20.0,24.0))); bq = q; } }
     float id = hash(bi+7.0), id2 = hash(bi*2.0+31.0); float grout = smoothstep(.0222,.0240,bd), pillow = smoothstep(.013,.0225,bd);
     float big = fbm(uv, vec2(3.0),5), fine = fbm(uv, vec2(50.0),3); float dirt = smoothstep(.48,.80,big);
     s.alb = vec3(.80,.795,.765)*mix(.84,1.06,id)*mix(.97,1.03,fine); s.alb = mix(s.alb, s.alb*vec3(.74,.70,.60), dirt*.7);
