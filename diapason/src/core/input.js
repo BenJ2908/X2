@@ -95,7 +95,7 @@ export class Input {
     this._lx = 0;
     this._ly = 0;
     this.vmove = { x: 0, y: 0 };
-    this.pointer = { x: 0, y: 0, down: false };
+    this.pointer = { x: 0, y: 0, down: false, out: true }; // out: nobody has moved it yet, so it is not resting on an edge
     this.device = matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'mouse';
     this.locked = false;
     this.lockRefused = false;

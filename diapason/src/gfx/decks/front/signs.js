@@ -41,7 +41,9 @@ function paper(g, w, h, base = '#eadfc4', r = null) {
   g.fillRect(0, 0, w, h);
 }
 
-const SKIN = [['#e8bd98', '#8a5136'], ['#c98d63', '#5d3320'], ['#8f5a3a', '#38200f'], ['#6b4029', '#25140a'], ['#f0ceb0', '#9b6448'], ['#b67a50', '#4d2a18']];
+const SKIN = [
+  ['#e8bd98', '#8a5136'], ['#c98d63', '#5d3320'], ['#8f5a3a', '#38200f'], ['#6b4029', '#25140a'], ['#f0ceb0', '#9b6448'], ['#b67a50', '#4d2a18'],
+];
 const HAIR = ['#e9e4d8', '#6b4a2c', '#241913', '#a6927a', '#8b3f22', '#d2c8b4'];
 const COAT = [['#6e1f1a', '#2b0c0a'], ['#23312f', '#0c1211'], ['#1f4a3f', '#0a1c17'], ['#3b3340', '#141018'], ['#5a4326', '#211608']];
 
@@ -98,7 +100,9 @@ function portrait(g, w, h, t, o) {
   q.addColorStop(1, '#120b07');
   g.fillStyle = q;
   g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 40; i++) blob(g, r() * w, r() * h * 0.8, (4 + r() * 12) * u, (1 + r() * 4) * u, r() < 0.5 ? '#8a6a3a' : '#1c120a', 0.05, r() * 3);
+  for (let i = 0; i < 40; i++) blob(
+    g, r() * w, r() * h * 0.8, (4 + r() * 12) * u, (1 + r() * 4) * u, r() < 0.5 ? '#8a6a3a' : '#1c120a', 0.05, r() * 3
+  );
   // a drape, because there is always a drape
   g.globalAlpha = 0.55;
   for (let i = 0; i < 6; i++) {
@@ -289,7 +293,10 @@ function landscape(g, w, h, t) {
   q.addColorStop(1, '#8a4f36');
   g.fillStyle = q;
   g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++) blob(g, r() * w, h * (0.15 + r() * 0.8), w * (0.05 + r() * 0.2), h * (0.01 + r() * 0.04), r() < 0.55 ? '#f3cfa4' : '#8d4f38', 0.1, (r() - 0.5) * 0.3);
+  for (let i = 0; i < 70; i++) blob(
+    g, r() * w, h * (0.15 + r() * 0.8), w * (0.05 + r() * 0.2), h * (0.01 + r() * 0.04), r() < 0.55 ? '#f3cfa4' : '#8d4f38', 0.1,
+    (r() - 0.5) * 0.3
+  );
   const px = w * (0.2 + r() * 0.1);
   const py = h * 0.4;
   const R = h * 0.24;
@@ -556,7 +563,9 @@ function frieze(g, w, h, t, o) {
     const x = (w * (i + 0.5)) / n;
     emblem(g, x, h / 2, h * 0.3, o.fg || '#c79a45');
     const m = (w * (i + 1)) / n;
-    if (i < n - 1 || t === 'loop') for (const d of [-0.12, 0, 0.12]) g.fillRect(m + d * h - h * 0.02, h * (d ? 0.3 : 0.2), h * 0.04, h * (d ? 0.4 : 0.6));
+    if (i < n - 1 || t === 'loop') for (const d of [-0.12, 0, 0.12]) g.fillRect(
+      m + d * h - h * 0.02, h * (d ? 0.3 : 0.2), h * 0.04, h * (d ? 0.4 : 0.6)
+    );
   }
 }
 
@@ -766,4 +775,7 @@ function drawing(g, w, h, t) {
   g.fillText(t, w / 2, h * 0.975, w * 0.9);
 }
 
-Object.assign(SIGN_STYLES, { balcony, portrait, landscape, chart, music, notice, menu, rota, floors, frieze, gilt, shop, flaps, check, drawing, chalk, tools, paper: paperFront });
+Object.assign(SIGN_STYLES, {
+  balcony, portrait, landscape, chart, music, notice, menu, rota, floors, frieze, gilt, shop, flaps, check, drawing, chalk, tools,
+  paper: paperFront,
+});

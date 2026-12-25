@@ -13,6 +13,7 @@ const ASKS = [
   /'snd', ('[a-z_]+')/g,
   /\b(?:sound|downSound|openSound|sfx): ([^,}\n]{0,80})/g,
   /\.need\??\.?\(\[([^\]]{0,900})\]/g,
+  /('(?:step|impact|shot|ready|reload|breach)_[a-z_]+')/g, // wherever it is written down, nobody uses these words for anything else
 ];
 
 function* files(dir) {

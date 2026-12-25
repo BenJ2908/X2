@@ -1,6 +1,8 @@
 // Test level for the front-of-house decks. Pick what to build with a query on the module path:
 //   node tools/shot.mjs --mod "../tools/frontroom.js?room=bridge" --out /tmp/x --tier low --cam door:0,5.7,25,0,-0.05
-// rooms: swatch
+// rooms: hub (the whole concourse, &n= Watches finished), great, shops, board, bridge, crew, swatch. &sky=card for a quick painted sky.
+import * as THREE from 'three';
+import { ModelBuilder } from '../src/gfx/builder.js';
 import { Plan } from '../src/gfx/kit.js';
 import { buildBridge } from '../src/gfx/decks/front/bridge.js';
 import '../src/gfx/decks/front/console.js';
@@ -13,7 +15,8 @@ import { board as boardText, DRAWINGS, DUTY, LOST, MENU, PAPERS, POSTERS } from 
 import { antechamber } from '../src/gfx/decks/front/decor.js';
 import '../src/gfx/decks/front/crew.js';
 import * as C from '../src/gfx/decks/front/crewprops.js';
-import { corkBoard } from '../src/gfx/decks/front/station.js';
+import { corkBoard } from '../src/gfx/decks/front/furniture.js';
+import { departureBoard, hallClock } from '../src/gfx/decks/front/station.js';
 import { basket, suitcase } from '../src/gfx/decks/front/goods.js';
 import { makeBackdrop } from '../src/gfx/backdrop.js';
 import { skyCard } from './frontsky.js';
@@ -59,10 +62,13 @@ ROOMS.bridge = {
     L.backdrop = ask.get('sky') === 'card' || !L.G ? skyCard() : makeBackdrop(L.G, L, { view: 'bridge' });
     // the antechamber is an ordinary Plan room in the same style; the bridge brings its own door
     const p = new Plan(b, L);
-    p.room('ante', { x: [-5.5, 5.5], z: [27.1, 40], y: 4.05, h: 4.6, style: 'console', runner: 'z', runnerW: 3.4, label: 'Antechamber', dress: (q, r) => antechamber(q, r, { south: true }) });
+    p.room('ante', {
+      x: [-5.5, 5.5], z: [27.1, 40], y: 4.05, h: 4.6, style: 'console', runner: 'z', runnerW: 3.4, label: 'Antechamber',
+      dress: (q, r) => antechamber(q, r, { south: true }),
+    });
     p.cut('ante', 'n', { at: 0, w: 3.2, h: 3.4 });
     p.build();
-    const F = buildBridge(b, L, { from: { cell: 'ante', gap: 0.5, door: { type: 'louvre', tint: 'oxblood' } } });
+    const F = (this.F = buildBridge(b, L, { from: { cell: 'ante', gap: 0.5, door: { type: 'louvre', tint: 'oxblood' } } }));
     if (want === 'bridge') console.log('frames', Object.keys(F).join(' '));
   },
 };
@@ -101,6 +107,19 @@ ROOMS.hub = {
       bunting: n > 4 ? 6 : 0,
       shops: n > 4 ? { boots: { closed: true, chalk: 'GONE TO THE TINES FOR A BIT' }, umbrellas: { closed: true, chalk: 'IT DID NOT' } } : {},
     });
+    // two doors off the hall, as in docs/KIT-FRONT.md
+    const E = Math.PI / 2;
+    p.room('bunk', { x: [10.5, 14], z: [-37.2, -33.4], h: 2.7, style: 'crew', scheme: 'rose', lampPower: 4, dress(q) {
+      C.bunk(q, { at: [12.9, 0, -37.2], tiers: 1 });
+      C.shelfOfThings(q, { at: [14, 0, -34.8], ry: -E, w: 1.2, ys: [1.5], things: ['jar', 'book', 'cup'] });
+      corkBoard(q, { at: [12.2, 1.2, -33.4], ry: Math.PI, w: 1.2, h: 0.8 });
+    } }); // prettier-ignore
+    p.link('hall', 'bunk', { at: -35.4, w: 1.1, h: 2.2, door: { type: 'louvre' } });
+    p.room('practice', {
+      x: [-15, -10.5], z: [-78, -74], h: 2.9, style: 'crew', scheme: 'blue',
+      dress: (q) => (F.organ = C.practiceOrgan(q, { at: [-15, 0, -76], ry: E, live: true })),
+    });
+    p.link('hall', 'practice', { at: -76, w: 1.1, h: 2.2, door: { type: 'louvre' } });
     p.build();
     this.F = F;
   },
@@ -111,6 +130,22 @@ ROOMS.hub = {
     tram.root.position.set(q.x, q.y, q.z);
     tram.root.quaternion.fromArray(q.q);
     L.scene.add(tram.root);
+    // the practice organ's keys, one geometry for the whites and one for the blacks
+    const geo = [false, true].map((black) => {
+      const mb = new ModelBuilder();
+      C.organKey(mb, { black });
+      return mb.geometry();
+    });
+    const u = G.engine.mats.actorUniforms();
+    const mat = G.engine.mats.actor(u, {});
+    L.light(u, F.organ.music.x, F.organ.music.y, F.organ.music.z);
+    for (const f of F.organ.keys) {
+      const m = new THREE.Mesh(geo[+f.black], mat);
+      m.position.set(f.x, f.y, f.z);
+      m.quaternion.fromArray(f.q);
+      if (f.note === 9) m.rotateX(0.06); // somebody is holding the A
+      L.scene.add(m);
+    }
   },
 };
 let F;
@@ -149,7 +184,9 @@ ROOMS.crew = {
     p.room('office', { x: [-5.3, -0.5], z: [-4.4, 0], h: 2.8, style: 'crew', scheme: 'cream', dress: office });
     p.room('practice', { x: [15.2, 19.2], z: [-4.4, 0], h: 2.9, style: 'crew', scheme: 'blue', lampPower: 6, dress: practice });
     p.room('way', { x: [-5.3, 19.2], z: [0.5, 2.8], h: 2.5, style: 'crew', dado: 1.2, scheme: 'green' });
-    for (const [r, at] of [['mess', 4.5], ['bunks', 12.1], ['office', -2.9], ['practice', 17.2]]) p.link(r, 'way', { at, w: 1.1, h: 2.1, style: 'service' });
+    for (const [r, at] of [
+      ['mess', 4.5], ['bunks', 12.1], ['office', -2.9], ['practice', 17.2],
+    ]) p.link(r, 'way', { at, w: 1.1, h: 2.1, style: 'service' });
     p.build();
     function mess(q) {
       C.messTable(q, { at: [3.1, 0, -2.9], seed: 0 });
@@ -166,7 +203,10 @@ ROOMS.crew = {
       corkBoard(q, { at: [2.0, 1.42, 0], ry: Math.PI, w: 2.4, h: 0.95, title: null, lamp: true });
     }
     function bunks(q) {
-      for (const z of [-5.4, -3.1, -0.9 - 0.2]) C.bunk(q, { at: [9.5, 0, z], ry: W, made: z !== -3.1, seed: -z | 0, tint: z < -4 ? ['bottle', 'mustard'] : undefined, plate: z === -3.1 ? undefined : '40-118\nALSO ONE' });
+      for (const z of [-5.4, -3.1, -0.9 - 0.2]) C.bunk(q, {
+        at: [9.5, 0, z], ry: W, made: z !== -3.1, seed: -z | 0, tint: z < -4 ? ['bottle', 'mustard'] : undefined,
+        plate: z === -3.1 ? undefined : '40-118\nALSO ONE',
+      });
       C.coatRow(q, { at: [14.7, 0, -4.9], ry: -W, n: 6 });
       C.radiator(q, { at: [14.7, 0, -2.4], ry: -W });
       C.cardTable(q, { at: [12.8, 0, -3.2] });
@@ -187,6 +227,25 @@ ROOMS.crew = {
       C.shelfOfThings(q, { at: [15.2, 0, -2.2], ry: W, w: 1.4, seed: 4 });
       C.ragRug(q, { at: [17.2, 0, -2.2], w: 2.2, d: 1.4 });
     }
+  },
+};
+
+/** The departure board close to, with its words. ?room=board&n=3 */
+ROOMS.board = {
+  ambient: [0.05, 0.048, 0.045],
+  build(b, L) {
+    const p = new Plan(b, L);
+    p.room('hall', { x: [-6, 6], z: [-10, 0], h: 5.4, style: 'great', lampEvery: 5 });
+    p.build();
+    b.inCell('hall', () => {
+      F = { board: departureBoard(b, { at: [0, 0.9, -7.6], legs: 0.9 }).faces };
+      hallClock(b, { at: [-4.6, 0, -9.9], wall: 3.2, r: 0.7, flat: true });
+    });
+    this.F = F;
+  },
+  lab(G, L) {
+    window.flaps = new FlapBoard(L, F.board);
+    window.flaps.set(boardText(+(ask.get('n') || 0)), true);
   },
 };
 

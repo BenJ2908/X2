@@ -19,6 +19,7 @@ export * from './front/hall.js';
 export { concourse, GREAT_FREE } from './front/great.js';
 export { awning, barberChair, coneLamp, counter, grille, rollShutter, SHOP, shopfront, workbench } from './front/shops.js'; // prettier-ignore
 export * from './front/station.js';
+export * from './front/furniture.js';
 export { FLAPS, FlapBoard } from './front/flaps.js';
 
 // the crew's rooms
@@ -29,4 +30,4 @@ export * from './front/goods.js';
 export {
   arcRail, brassRail, jewel, keys, knob, lever, pictureLamp, pipe, pipeRow, readingLamp, sconce, speakingTube, tablet,
 } from './front/parts.js'; // prettier-ignore
-export { cushion, frameMould, frameOf, polished, surface } from './front/util.js';
+export { coarse, cushion, frameMould, frameOf, polished, surface } from './front/util.js';

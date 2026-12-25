@@ -102,7 +102,6 @@ export const SURFACE = {
 };
 // steps on things that only have an impact, and the other way about
 const NEAREST = {
-  step_felt: 'step_carpet',
   step_cloth: 'step_carpet',
   step_leather: 'step_carpet',
   step_glass: 'step_tile',

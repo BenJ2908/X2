@@ -23,7 +23,7 @@ function hire(who, o) {
     style: { ...p.style, extras: (K, F) => (own?.(K, F), o.extras?.(K, F)) },
     paints: { ...p.paints, ...o.paints },
     manner: { ...p.manner, ...o.manner },
-    step: 'step_shoe',
+    step: ['step_boot', 0.55, 1.14],
     build: (K, rig, W, F) => o.build(K, rig, W, F, p),
   };
 }

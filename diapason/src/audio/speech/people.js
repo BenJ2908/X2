@@ -294,7 +294,7 @@ export function person(who) {
   const c = CAST[who];
   const h = hashStr(String(who));
   const voice = c && BAND[c.voice] ? c.voice : CROWD[h % CROWD.length];
-  const pitch = c?.pitch || (c && who === c.voice ? 1 : c ? 1 : 0.82 + ((h >> 8) % 40) / 100);
+  const pitch = c ? c.pitch || 1 : 0.82 + ((h >> 8) % 40) / 100;
   p = { ...BAND[voice], voice, who };
   p.base *= pitch;
   if (p.size) p.size *= Math.pow(pitch, 0.45);

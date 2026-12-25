@@ -80,6 +80,20 @@ export class Bank {
       if (!e.busy) this._render(e, 0);
     });
   }
+  /** Make these before anything else that is waiting, but one at a time and between frames: what a level knows it will want. */
+  soon(names) {
+    if (!canRender) return;
+    const first = [];
+    const more = [];
+    for (const n of names) {
+      const e = this.entry(n);
+      if (!e || e.all) continue;
+      e.all = true;
+      for (let i = 0; i < (e.def.n || 1); i++) if (!e.takes[i]) (i ? more : first).push([e, i, true]);
+    }
+    this.queue.unshift(...first, ...more);
+    this._pump();
+  }
   /**
    * Work through all of them in the background: one take each of `first`, in that order, then of everything else, small things
    * before big ones, then the variations.

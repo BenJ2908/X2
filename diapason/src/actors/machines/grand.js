@@ -29,6 +29,8 @@ import { Feet, Scrap, knee, point } from './limbs.js';
 import { ANKLE, CASE, CHESTS, GLASS, HIP, MANUALS, OCTAVES, PEL, SEAT, SHIN, THIGH, buildGrand } from './grand-model.js';
 
 const V = () => new THREE.Vector3();
+const _inv = new THREE.Matrix4();
+const AWAY = new THREE.Vector3(9000, 0, 9000);
 const _a = V();
 const _b = V();
 const _k = V();
@@ -40,19 +42,19 @@ const HOME = 0.86; // half the width of its stance
 
 /** down: hips lower by; pitch: case leans back (+) or in (-); spread: angle between ranks of pipes; play: how hard he plays */
 const POSES = {
-  stand: { down: 0.1, pitch: 0.0, spread: 0.165, play: 0.28 },
-  walk: { down: 0.14, pitch: -0.05, spread: 0.165, play: 0.45 },
-  inhale: { down: 0.0, pitch: 0.17, spread: 0.31, play: 0.1 },
-  play: { down: 0.22, pitch: -0.1, spread: 0.2, play: 1 },
-  slam: { down: 0.12, pitch: 0.05, spread: 0.18, play: 0.8 },
-  kneel: { down: 1.02, pitch: -0.2, spread: 0.1, play: 0 },
+  stand: { down: 0.1, pitch: 0.0, spread: 0.25, play: 0.28 },
+  walk: { down: 0.14, pitch: -0.05, spread: 0.24, play: 0.45 },
+  inhale: { down: 0.0, pitch: 0.17, spread: 0.37, play: 0.1 },
+  play: { down: 0.22, pitch: -0.1, spread: 0.3, play: 1 },
+  slam: { down: 0.12, pitch: 0.05, spread: 0.27, play: 0.8 },
+  kneel: { down: 1.02, pitch: -0.2, spread: 0.14, play: 0 },
   ruin: { down: 2.02, pitch: 0.02, spread: 0.1, play: 0 },
 };
 
 export class Grand extends Machine {
   static size = { radius: 1.5, height: 6.4 };
   constructor(G) {
-    super(G, 'grand', buildGrand, { height: 6.9, shadow: 2.4, reach: 1.4, farAt: 36 });
+    super(G, 'grand', buildGrand, { height: 6.9, shadow: 2.4, reach: 1.4, farAt: 30 });
     this._shapes();
     this.broad = 5;
     this.flinchK = 0.18;
@@ -98,14 +100,18 @@ export class Grand extends Machine {
   /** Put the man at the keys, and the glass in front of him. */
   _seat(G) {
     const { j } = this;
-    this.player = makeBody(G, 'ambry');
+    this.player = makeBody(G, 'ambry', { shadow: false });
+    // He is carried by the case, so his root has a fixed matrix; its `position` is kept in the world, because a body measures by
+    // that how far off the camera is. As far as he can tell he never moves: his actor sits somewhere outside the world.
     const r = this.player.root;
-    r.position.set(SEAT[0], SEAT[1] - CASE[1], SEAT[2] - CASE[2]);
+    r.matrixAutoUpdate = false;
+    r.matrix.makeTranslation(SEAT[0], SEAT[1] - CASE[1], SEAT[2] - CASE[2]);
     j.case.add(r);
     if (this.player.u?.uSH) this.player.u.uSH.value = this.u.uSH.value; // he sits in the same light
-    if (this.player.shadow) this.player.shadow.visible = false;
     this.player.setHeld?.(null);
-    this.sitter = { G, who: 'ambry', pos: V(), vel: V(), yaw: 0, wantYaw: 0, speed: 0, pace: 0, crouch: 0, aiming: false, talking: 0, look: null, down: false, downT: 0 };
+    this.sitter = { G, who: 'ambry', pos: AWAY.clone(), vel: V(), yaw: 0, wantYaw: 0, speed: 0, pace: 0, crouch: 0 };
+    Object.assign(this.sitter, { aiming: false, talking: 0, look: null, down: false, downT: 0 });
+    this.player.play?.('sit');
     this.player.play?.('type', { loop: true, speed: 1 });
     this.glass = new THREE.Mesh(paneGeometry(), paneMaterial(G.engine.mats));
     this.glass.position.set(-CASE[0], -CASE[1], -CASE[2]);
@@ -404,7 +410,7 @@ export class Grand extends Machine {
       rank[i].step(dt);
       const f = j[`fan${i}`];
       f.rotation.z = -c * s.spread.x + rank[i].x * 0.16 * (sit ? 2 : 1);
-      f.rotation.x = -0.03 - 0.1 * (s.spread.x - 0.165) * 2 - this.k.kneel * 0.06;
+      f.rotation.x = -0.03 - 0.1 * (s.spread.x - 0.25) * 2 - this.k.kneel * 0.06;
     }
     // the star turns while there is something to be pleased about
     const want = this.pose === 'play' ? 5.5 : this.pose === 'stand' || this.pose === 'walk' ? 0.7 : 0;
@@ -487,11 +493,18 @@ export class Grand extends Machine {
     const c = this.sitter;
     if (!p) return;
     this.j.case.updateWorldMatrix?.(true, false);
-    c.pos.set(SEAT[0], SEAT[1] - CASE[1], SEAT[2] - CASE[2]).applyMatrix4(this.j.case.matrixWorld);
-    c.yaw = c.wantYaw = a.yaw + this.s.twist.x;
+    const m = this.j.case.matrixWorld;
+    p.root.position.set(SEAT[0], SEAT[1] - CASE[1], SEAT[2] - CASE[2]).applyMatrix4(m);
     c.L = a.L;
     c.talking = a.talking || 0;
-    c.look = this.pose === 'ruin' ? null : a.look || null;
+    c.look = null;
+    if (a.look && this.pose !== 'ruin') {
+      const l = (this._see ||= V());
+      c.look = l.copy(a.look).applyMatrix4(_inv.copy(m).invert());
+      l.x += AWAY.x - SEAT[0];
+      l.y += AWAY.y - SEAT[1] + CASE[1];
+      l.z += AWAY.z - SEAT[2] + CASE[2];
+    }
     c.downT = 0;
     const speed = 0.35 + 1.5 * this.k.hands;
     if (this.pose !== 'ruin' && (this._tempo === undefined || Math.abs(this._tempo - speed) > 0.4)) {

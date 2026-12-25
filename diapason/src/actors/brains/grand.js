@@ -22,6 +22,7 @@ const NOTE = { speed: 14, dmg: 13, r: 0.2 };
 const OPEN = [8, 6.6, 5.4]; // seconds the chests stay open, by difficulty
 const SIDE = [-1.38, 0, 1.38]; // which way each chest looks: its right flank, straight ahead, its left flank
 const HOT = [1, 0.5, 0.16];
+const CALLS = [[1, 1], [1, 2], [2, 2]]; // Metronomes sent for after the first and the second chest, by difficulty
 const PIECES = [2, 2, 3]; // how many it plays between two breaths, by movement; one more on the Graveyard shift
 
 /** What it may play in each movement. */
@@ -454,7 +455,8 @@ export class Grand extends Enemy {
   call() {
     const G = this.G;
     const marks = this.o.helpers || [];
-    const n = Math.min(2, 4 - this.mind.men.filter((e) => e.kind === 'metronome').length);
+    const ask = CALLS[G.save?.data?.difficulty ?? 1][this.movement - 1];
+    const n = Math.min(ask, 4 - this.mind.men.filter((e) => e.kind === 'metronome').length);
     if (n <= 0) return;
     this.tell('call');
     this.sound('metronome_wind', { range: 90 });

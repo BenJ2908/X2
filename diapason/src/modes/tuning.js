@@ -11,39 +11,49 @@
 // OPTIONS
 //   string    what the plate says: 4 -> STRING 4, 'BOURDON' -> as it stands. Also picks the note.
 //   at        where the player stands: a mark whose yaw looks at the string, or { at: [x, y, z], ry }, or what placeStrobe()
-//             returned. The mark for a tuningStand(b, { at, ry }) is L.mark('string4', x, y, z, ry), the same numbers.
+//             returned. Without it, where the player is.
 //   reach     metres from the mark to the middle of the string, straight ahead (1.9, the same as tuningStand)
-//   cable     the thing that moves: what placeString() returned, or anything with sing(k, dt), or an Object3D.
-//             Without one the mode brings its own to stand in front of the static string: r and up say how big (0.3, 20).
+//   cable     the thing that moves: what placeString() returned, or anything with sing(k, dt). Without one the mode takes the
+//             placeString() it finds at `reach`; if there is none either, it puts a sheath that can move over the building's
+//             own string: r and up say how big that is (0.34, up to the roof).
+//   strobe    what placeStrobe() returned. Without it the mode takes the one that stands on the mark, or brings one.
 //   kind      'string' (default) or 'pipe'
-//   frame     for a pipe: what tuningPipe(b, …) returned. Build the pipe with live: true and the mode brings the collar.
+//   frame     for a pipe: what tuningPipe(b, { ..., live: true }) returned. The mode brings the collar and a small strobe.
 //   lesson    teach it: one short hint at a time, a slower string
 //   partials  1 or 2 (default 2): rough, then fine
 //   drift     how hard it tries to creep away while you hold it (1)
 //   clamped   true, or the point [x, y, z] where something is holding the string. It will not come true. See RESULT.
 //   clock     seconds. When they run out the string slips and you start again, with a little longer each time.
 //   note      hertz, or a name such as 'A2' or 'F#3'
-//   helper    who offers to finish it after a few misses ('Dunnock')
-//   quick     a short finish, for one of many
+//   helper    who offers to finish it after three slips or 70 seconds ('Dunnock')
+//   quick     a short finish (1 s instead of 3.7 s, and nobody looks up), for one of many
+//   stay      the view stays at the instrument afterwards, because another tuning follows at once
 //   on        fn(what, info): the moments a level may want to talk over. See MOMENTS.
 //
 // RESULT
-//   { cents, time, perfect, misses, helped }   cents: how far out it was left, time: seconds of work, perfect: never past it
-//   { clamped: true, time }                    once it is clear that it will not come
+//   { cents, time, perfect, misses, helped }   cents: how far out it was left, time: seconds of work, perfect: never past it,
+//                                              never let go of, never slipped. misses: how often it slipped.
+//   { clamped: true, time }                    once it is clear that it will not come. The player is left looking at the clamp.
 //
 // MOMENTS (o.on)
-//   'start'                the key is on the peg                  'near'   the pattern has slowed to a crawl, first time
+//   'start'                the key is on the peg                  'near'   the pattern has all but stopped, first time
 //   'over'  { n }          turned past it                         'stage'  { n } a ring has closed
 //   'slip'  { n, why }     the string slipped ('clock', 'tight', 'clamp')
-//   'offer'                somebody offers to finish it           'true'   it is true; the cable starts to sing
+//   'offer'                somebody offers to finish it           'true'   (the result) it is true; the cable starts to sing
 //
-// ROOM. A stand the size of an engine-room telegraph, on the mark, and 1.2 m clear behind the player. Nothing else.
+// ROOM. A stand the size of an engine-room telegraph, on the mark, and 1.2 m clear behind the player. A pipe wants 1.1 m clear in
+// front of it. The best looking stand is stand() in build() with placeString() and placeStrobe() in setup(). It also works at a
+// tuningStand() with an ordinary string(): then it needs nothing from you but the mark.
 //
 // EXPORTS
-//   create(G, L, o)            the mode
-//   placeString(L, o)          * a whole string that can move, to use in setup() instead of string() in build()
-//   placeStrobe(L, o)          * the instrument, standing there from the start
-//   stringRound(S, L, marks)   * the duty-board job: eight strings against the clock
+//   create(G, L, o)              the mode
+//   stand(b, { at, ry })         build(): the iron step the strobe stands on. at and ry are the numbers of the mark.
+//   stringHole(b, { at, r, up })          build(): the collar in the roof and the solid middle of a string that setup() will place
+//   placeString(L, { at, r, up, n, ry })  setup(): a whole string that can move. at: where it goes through the floor. up: metres to
+//                                         the roof. Returns it: sing(0..1), run(top), rest (how much it hums by itself, 0.03)
+//   placeStrobe(L, { at, ry, string })    setup(): the instrument, there from the start. at: the mark. Returns it.
+//   stringRound(S, L, mark, { seconds })  the duty-board job (tuning/round.js): strings on a carousel until the kettle boils
+//   placeRound(L, mark)                   setup(): the carousel, there from the start. It is 1.9 to 4.8 m ahead of the mark, 3.4 m wide.
 import * as THREE from 'three';
 import { View, promise } from './common.js';
 import { PipeRig, StringRig, handsOf, ready, standStrobe } from './tuning/rigs.js';
@@ -69,6 +79,31 @@ const drift = (c, t) => {
   const u = Math.abs(c) / t - 0.4;
   return u <= 0 ? 0 : Math.sign(c) * Math.min(26, 0.5 * Math.pow(u, 1.9));
 };
+/** The same lesson in two trades. */
+const WORDS = {
+  tee: {
+    it: 'string',
+    turn: 'Turn the key to the right',
+    drag: 'Drag to the right to turn the key.',
+    fine: 'Now the inner rings. Smaller turns.',
+    high: 'It runs right: too high. Turn to the left.',
+    past: 'Too far: it runs right. Ease the key back to the left.',
+    low: 'Too far back: it runs left. Turn to the right again.',
+    tight: 'Too tight: it slipped. Start again from the left.',
+  },
+  tap: {
+    it: 'pipe',
+    turn: 'Tap the collar down',
+    drag: 'Drag to the right to tap the collar down.',
+    fine: 'Now the inner rings. Lighter taps.',
+    high: 'It runs right: too high. Tap the collar back up.',
+    past: 'Too far: it runs right. Tap the collar back up.',
+    low: 'Too far back: it runs left. Tap it down again.',
+    tight: 'Too far: the collar slipped. Start again.',
+  },
+};
+/** Worth saying even to somebody who has had the lesson. */
+const ALWAYS = new Set(['turn', 'slipclock', 'sliptight', 'clamp']);
 const v = new THREE.Vector3();
 
 class Tuning {
@@ -103,6 +138,7 @@ class Tuning {
   }
   begin(rig) {
     this.rig = rig;
+    this.words = WORDS[rig.how];
     rig.begin();
     const def = this.o.kind === 'pipe' ? 185 : typeof this.o.string === 'number' ? noteFor(this.o.string) : 110;
     this.hz = hertz(this.o.note, def);
@@ -257,7 +293,7 @@ class Tuning {
     this.held *= 0.4;
     this.G.audio.at?.('string_fray', this.rig.spot, { vol: 0.4, rate: 0.9 });
     this.say('over', { n: this.over });
-    this._hint('past', c > 0 ? 'Too far: it runs right. Ease the key back to the left.' : 'Too far back: it runs left. Turn to the right again.', 6);
+    this._hint('past', c > 0 ? this.words.past : this.words.low, 6);
   }
   /** It gets away from you. Try again at once, and it is a little kinder. */
   _slip(why) {
@@ -273,7 +309,7 @@ class Tuning {
     this.dip = 1;
     this.rig.grip.jolt = 1.6;
     this.say('slip', { n: this.misses, why });
-    this._hint(`slip${why}`, why === 'clock' ? 'It got away. Again, and quicker.' : 'Too tight: it slipped. Start again from the left.', 5);
+    this._hint(`slip${why}`, why === 'clock' ? 'It got away. Again, and quicker.' : this.words.tight, 5);
   }
   _closed() {
     const { audio, input } = this.G;
@@ -293,7 +329,7 @@ class Tuning {
       this._detune(this.o.lesson || this.rng() < 0.7 ? -1 : 1);
       this.push = 0;
       this.G.audio.play?.('click', { vol: 0.8, rate: 0.7 });
-      this._hint('fine', 'Now the inner rings. Smaller turns.', 5);
+      this._hint('fine', this.words.fine, 5);
     }
     this.push = damp(this.push, 1, 9, dt);
     if (this.st > 0.85) {
@@ -476,7 +512,7 @@ class Tuning {
         const c = all.length ? all[i % all.length] : null;
         if (c) (c.rest = Math.max(c.rest, 0.4)), (c.calm = this.t + 3 + i * 0.3);
         v.copy(this.rig.spot);
-        if (c) v.copy(c.root.position).setY(v.y + 2);
+        if (c) v.copy(c.foot).setY(v.y + 2);
         else v.x += (i % 2 ? 1 : -1) * (3 + i);
         this.G.audio.at?.(this.rig.tone, v, { vol: 0.5 - i * 0.05, rate: (this.hz / this.rig.base) * NOTES[i], range: 70 });
       }
@@ -531,21 +567,22 @@ class Tuning {
   /** Each thing is said once, when it is wanted. 'off' clears whatever is up. */
   _hint(id, text, sec = 6) {
     if (id === 'off') return this.hinted && this.G.hud.hint?.('');
-    if (this.told.has(id) || (!this.o.lesson && id !== 'turn')) return;
+    if (this.told.has(id) || (!this.o.lesson && !ALWAYS.has(id))) return;
     this.told.add(id);
     this.hinted = true;
     this.G.hud.hint?.(text, sec);
   }
   _teach(c, inside) {
     const d = this.G.input.device;
-    const how = d === 'touch' ? 'Drag to the right to turn the key.' : d === 'pad' ? 'Turn the key to the right: {move}' : 'Turn the key to the right: {look} or {sr}';
+    const w = this.words;
+    const how = d === 'touch' ? w.drag : `${w.turn}: ${d === 'pad' ? '{move}' : '{look} or {sr}'}`;
     if (this.o.lesson) {
-      if (this.sec < 0.2) this._hint('turn', `The pattern runs left: the string is flat. ${how}`, 14);
+      if (this.sec < 0.2) this._hint('turn', `The pattern runs left: the ${w.it} is flat. ${how}`, 14);
       if (this.sec > 0.5 && c * this.way > 0 && c < 0 && c > -this.tol * 2.1 && !this.stage) this._hint('slow', 'Slowing down. Gently now, until it stands still.', 5);
       if (inside && this.held > 0.12) this._hint('hold', 'There. Hold it still until the ring closes.', 5);
       if (!inside && this.held > 0.1 && this.told.has('hold')) this._hint('creep', 'It creeps. Follow it.', 4);
-      if (this.stage && c > this.tol && !this.over) this._hint('sharp', 'It runs right: too high. Turn to the left.', 6);
-    } else if (this.t - this.lastAsk > 3.5 && this.sec > 3.5 && !this.o.clamped) this._hint('turn', this.rig.lift ? how.replace('Turn the key to the right', 'Tap the collar down') : how, 8);
+      if (this.stage && c > this.tol && !this.over) this._hint('sharp', w.high, 6);
+    } else if (this.t - this.lastAsk > 3.5 && this.sec > 3.5 && !this.o.clamped) this._hint('turn', how, 8);
   }
 
   // ---- what can be heard and seen ---------------------------------------------------------------------------------------

@@ -81,35 +81,88 @@ export class Crane {
     this.root.rotation.y = this.yaw;
     this.trolley = new THREE.Group();
     this.root.add(this.trolley);
-    this._mesh((b) => {
-      craneTrolley(b);
-      // the lamp under it
-      b.lathe('enamel', { at: [-0.5, -0.32, 0], seg: 16, tint: 'cream', profile: [[0.2, 0], [0.19, 0.02], [0.07, 0.2], [0.07, 0.3], [0, 0.3]] }); // prettier-ignore
-      b.lathe('glowing', { at: [-0.5, -0.31, 0], seg: 14, tint: 0xffe2b0, power: 6, profile: [[0, 0], [0.16, 0.012]].reverse() });
-    }, 'metal', this.trolley); // prettier-ignore
+    this._mesh(
+      (b) => {
+        craneTrolley(b);
+        // the lamp under it
+        b.lathe('enamel', {
+          at: [-0.5, -0.32, 0],
+          seg: 16,
+          tint: 'cream',
+          profile: [
+            [0.2, 0],
+            [0.19, 0.02],
+            [0.07, 0.2],
+            [0.07, 0.3],
+            [0, 0.3],
+          ],
+        });
+        b.lathe('glowing', {
+          at: [-0.5, -0.31, 0],
+          seg: 14,
+          tint: 0xffe2b0,
+          power: 6,
+          profile: [
+            [0, 0],
+            [0.16, 0.012],
+          ].reverse(),
+        });
+      },
+      'metal',
+      this.trolley,
+    );
     this.hang = new THREE.Group(); // turns about the drum
     this.hang.position.y = -PIVOT;
     this.hang.rotation.order = 'ZXY';
     this.trolley.add(this.hang);
-    this.line = this._mesh((b) => {
-      for (const x of [-0.16, 0.16]) for (const z of [-0.05, 0.05]) b.cyl('steel', { at: [x, -1, z], r: 0.021, h: 1, seg: 6, tint: 'slate' });
-    }, 'metal', this.hang); // prettier-ignore
+    this.line = this._mesh(
+      (b) => {
+        for (const x of [-0.16, 0.16]) for (const z of [-0.05, 0.05]) b.cyl('steel', { at: [x, -1, z], r: 0.021, h: 1, seg: 6, tint: 'slate' });
+      },
+      'metal',
+      this.hang,
+    );
     this.hook = new THREE.Group();
     this.hang.add(this.hook);
     const R = this.load.reach / 2;
-    this._mesh((b) => {
-      craneHook(b, { at: [0, 0, 0], drop: 0, s: HOOK });
-      b.at({ y: -BEAM }, () => {
-        b.box('enamel', { at: [0, -0.1, 0], size: [R * 2 + 0.7, 0.2, 0.26], tint: 'mustard', bevel: 0.03 });
-        b.box('iron', { at: [0, -0.02, 0], size: [0.34, 0.24, 0.34], tint: 'ink', bevel: 0.03 });
-        for (const s of [-1, 1]) {
-          b.box('iron', { at: [s * R, -0.22, 0], size: [0.26, 0.26, 0.4], tint: 'ink', bevel: 0.03 });
-          b.tube('steel', { path: [[s * 0.12, 0.3, 0], [s * (R - 0.1), 0.1, 0]], r: 0.028, radial: 6, caps: true });
-        }
-      });
-    }, 'metal', this.hook); // prettier-ignore
+    this._mesh(
+      (b) => {
+        craneHook(b, { at: [0, 0, 0], drop: 0, s: HOOK });
+        b.at({ y: -BEAM }, () => {
+          b.box('enamel', { at: [0, -0.1, 0], size: [R * 2 + 0.7, 0.2, 0.26], tint: 'mustard', bevel: 0.03 });
+          b.box('iron', { at: [0, -0.02, 0], size: [0.34, 0.24, 0.34], tint: 'ink', bevel: 0.03 });
+          for (const s of [-1, 1]) {
+            b.box('iron', { at: [s * R, -0.22, 0], size: [0.26, 0.26, 0.4], tint: 'ink', bevel: 0.03 });
+            b.tube('steel', {
+              path: [
+                [s * 0.12, 0.3, 0],
+                [s * (R - 0.1), 0.1, 0],
+              ],
+              r: 0.028,
+              radial: 6,
+              caps: true,
+            });
+          }
+        });
+      },
+      'metal',
+      this.hook,
+    );
     const jaw = new ModelBuilder();
-    jaw.extrude('enamel', { tint: 'oxide', d: 0.2, center: true, bevel: 0.012, shape: [[-0.06, 0.02], [-0.05, -0.38], [-0.16, -0.5], [-0.1, -0.56], [0.06, -0.42], [0.07, 0.02]] }); // prettier-ignore
+    jaw.extrude('enamel', {
+      tint: 'oxide',
+      d: 0.2,
+      center: true,
+      bevel: 0.012,
+      shape: [
+        [-0.06, 0.02],
+        [-0.05, -0.38],
+        [-0.16, -0.5],
+        [-0.1, -0.56],
+        [0.06, -0.42],
+        [0.07, 0.02],
+      ],
+    });
     this.jaw = new THREE.InstancedMesh(jaw.geometry(), this.mats.metal, 4);
     this.jaw.frustumCulled = false;
     this.hook.add(this.jaw);
@@ -120,10 +173,38 @@ export class Crane {
     this.pool = new Pool(this.load, o.pool ?? Math.max(5, this.load.half[0] * 1.35));
     this.root.add(this.pool.mesh);
     // what is left over: see _roll
-    this.ring = this._mesh((b) => b.at({ rx: Q }, () => {
-      b.lathe('brass', { seg: 34, crease: 0.5, tint: 0xe2b566, profile: [[0.47, -0.05], [0.5, -0.075], [0.56, -0.06], [0.58, 0], [0.56, 0.06], [0.5, 0.075], [0.47, 0.05], [0.47, -0.05]] }); // prettier-ignore
-      b.lathe('enamel', { seg: 34, crease: 0.5, tint: 'oxide', profile: [[0.585, -0.02], [0.592, 0], [0.585, 0.02]] });
-    }), 'metal', this.root); // prettier-ignore
+    this.ring = this._mesh(
+      (b) =>
+        b.at({ rx: Q }, () => {
+          b.lathe('brass', {
+            seg: 34,
+            crease: 0.5,
+            tint: 0xe2b566,
+            profile: [
+              [0.47, -0.05],
+              [0.5, -0.075],
+              [0.56, -0.06],
+              [0.58, 0],
+              [0.56, 0.06],
+              [0.5, 0.075],
+              [0.47, 0.05],
+              [0.47, -0.05],
+            ],
+          });
+          b.lathe('enamel', {
+            seg: 34,
+            crease: 0.5,
+            tint: 'oxide',
+            profile: [
+              [0.585, -0.02],
+              [0.592, 0],
+              [0.585, 0.02],
+            ],
+          });
+        }),
+      'metal',
+      this.root,
+    );
     this.ring.visible = false;
     this.L.scene.add(this.root);
     this.root.updateMatrixWorld(true);
@@ -147,7 +228,11 @@ export class Crane {
     if (this.state === 'hung') {
       const l = this.arm();
       const c = Math.cos(this.swing.x);
-      return out.set(this.s + Math.sin(this.swing.x) * l * Math.cos(this.across.x), -PIVOT - c * l * Math.cos(this.across.x), Math.sin(this.across.x) * l);
+      return out.set(
+        this.s + Math.sin(this.swing.x) * l * Math.cos(this.across.x),
+        -PIVOT - c * l * Math.cos(this.across.x),
+        Math.sin(this.across.x) * l,
+      );
     }
     return this.load.root.getWorldPosition(out).sub(this.a).applyAxisAngle(UP, -this.yaw);
   }
@@ -186,7 +271,7 @@ export class Crane {
     const l = this.arm();
     const w = this.swing.v;
     this.root.attach(this.load.root);
-    const vx = this.v + w * l * Math.cos(this.swing.x);
+    const vx = this._reach(p, this.v + w * l * Math.cos(this.swing.x));
     const y1 = this.floor(p.x + vx * 1.2, p.z) + this.load.bottom;
     const sec = this._time(p.y - y1);
     this.drop = { t: 0, sec, from: p, vx, vz: this.across.v * l, y1, tilt: this.swing.x, spin: clamp(w * 0.7, -0.4, 0.4), high: p.y - y1 };
@@ -197,6 +282,15 @@ export class Crane {
     this.sound('clamp_release', p.x, { vol: 1 });
     this.whoosh = false;
     return true;
+  }
+  /** However hard it was swung, it does not go through the wall of the hall. */
+  _reach(p, vx) {
+    const s = Math.sign(vx) || 1;
+    const at = this.world(p.x, p.y, p.z, _w);
+    const wall = this.L.phys?.ray(at.x, at.y, at.z, s * Math.cos(this.yaw), 0, -s * Math.sin(this.yaw), 40);
+    if (!wall) return vx;
+    const sec = this._time(p.y - this.load.bottom - this.ground);
+    return s * Math.min(Math.abs(vx), Math.max(0, wall.t - this.load.half[0]) / sec);
   }
   _falling(dt) {
     const d = this.drop;
@@ -220,14 +314,25 @@ export class Crane {
     this.state = 'down';
     this.bent++;
     const rng = this.rng;
-    this.rest = { x: r.position.x, y: d.y1 - this.load.bottom * 0.2, z: r.position.z, rx: (rng.sign?.() ?? 1) * rng.range(0.05, 0.13), rz: r.rotation.z * 0.2 - 0.07 };
+    this.rest = {
+      x: r.position.x,
+      y: d.y1 - this.load.bottom * 0.2,
+      z: r.position.z,
+      rx: (rng.sign?.() ?? 1) * rng.range(0.05, 0.13),
+      rz: r.rotation.z * 0.2 - 0.07,
+    };
     this.squash.kick(13);
     this.downT = 0;
     const at = this.world(this.rest.x, d.y1 - this.load.bottom, this.rest.z);
     this.impact(at);
     for (const p of this.load.pieces(this.root)) {
       const side = Math.sign(p.m.position.z - this.rest.z) || 1;
-      this.bits.push({ ...p, v: new THREE.Vector3(rng.range(-3, 3) + d.vx * 0.4, rng.range(5, 7.5), side * rng.range(3.5, 6)), w: new THREE.Vector3(rng.range(-4, 4), rng.range(-5, 5), rng.range(-4, 4)), still: false });
+      this.bits.push({
+        ...p,
+        v: new THREE.Vector3(rng.range(-3, 3) + d.vx * 0.4, rng.range(5, 7.5), side * rng.range(3.5, 6)),
+        w: new THREE.Vector3(rng.range(-4, 4), rng.range(-5, 5), rng.range(-4, 4)),
+        still: false,
+      });
     }
     this.gag = this.load.kind === 'cutter' ? { t: -1.15, x: this.rest.x + 0.6, z: this.rest.z } : null;
     this.on.land?.(at);
@@ -241,7 +346,10 @@ export class Crane {
     fx?.quake?.(big);
     fx?.decal?.('crack', at, { x: 0, y: 1, z: 0 }, 7 * big);
     fx?.debris?.({ x: at.x, y: at.y + 0.8, z: at.z }, { n: 14, mat: 'enamel', size: 0.22, speed: 9, spread: 1.2 });
-    fx?.debris?.({ x: at.x, y: at.y + 0.8, z: at.z }, { n: 8, mat: this.load.kind === 'crate' ? 'wood' : 'brass', size: 0.16, speed: 8, spread: 1.2 });
+    fx?.debris?.(
+      { x: at.x, y: at.y + 0.8, z: at.z },
+      { n: 8, mat: this.load.kind === 'crate' ? 'wood' : 'brass', size: 0.16, speed: 8, spread: 1.2 },
+    );
     // dust: a ring of it that rolls away over the floor, and a slower heap in the middle
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2;
@@ -254,7 +362,8 @@ export class Crane {
     }
     audio?.at?.('metal_crash', at, { vol: 0.9, rate: 0.8 });
     audio?.at?.('explosion_far', at, { vol: 0.7 });
-    if (this.load.kind === 'crate') for (const [i, k] of [0.5, 0.63, 0.8, 1.06].entries()) audio?.at?.('string_snap', at, { vol: 0.6 - i * 0.08, rate: k });
+    if (this.load.kind === 'crate')
+      for (const [i, k] of [0.5, 0.63, 0.8, 1.06].entries()) audio?.at?.('string_snap', at, { vol: 0.6 - i * 0.08, rate: k });
     else audio?.at?.('glass_break', at, { vol: 0.8, rate: 0.85 });
   }
   /** Winch it up again. It is somewhat shorter. */
@@ -447,7 +556,8 @@ export class Crane {
     const at = this.where((this.at ||= new THREE.Vector3()));
     if (this.state !== 'down' && (this.fx0 === undefined || Math.abs(at.x - this.fx0) > 0.1)) {
       this.fx0 = at.x;
-      this.ground = this.floor(at.x, at.z);
+      // the deck itself, not whatever is parked in the middle of it
+      this.ground = Math.min(this.floor(at.x, at.z), this.floor(at.x, at.z - 2.6), this.floor(at.x, at.z + 2.6));
     }
     this.top ??= Math.max(1, at.y - this.load.bottom - this.ground);
     const high = clamp((at.y - this.load.bottom - this.ground) / this.top);
@@ -487,7 +597,17 @@ export class Crane {
     const h = this.load.bottom * 0.7;
     const p = this.world(this.rest.x, this.ground + h, this.rest.z);
     const half = [this.load.half[0] * 0.8, h, this.load.half[1] * 0.45];
-    this.col = this.L.phys.addDynamic({ type: 'box', c: [p.x, p.y, p.z], h: half, ax: [[c, 0, -s], [0, 1, 0], [s, 0, c]], surf: 'metal' }); // prettier-ignore
+    this.col = this.L.phys.addDynamic({
+      type: 'box',
+      c: [p.x, p.y, p.z],
+      h: half,
+      ax: [
+        [c, 0, -s],
+        [0, 1, 0],
+        [s, 0, c],
+      ],
+      surf: 'metal',
+    });
   }
   dispose() {
     if (this.gone) return;

@@ -92,15 +92,15 @@ export const STEPS = [
   },
   {
     id: 'mark',
-    when: (b) => b.contacts.find((c) => c.kind === 'moths' && c.s > 0.12 && b.guns(c) < 2),
-    text: () => 'Now pick out the moths. Another battery joins in, and two on one count double.',
+    when: (b) => b.contacts.find((c) => c.state === 'lane' && c.kind !== 'big' && c.s > 0.12 && b.batteries.some((q) => q.lamps && b.bears(q, c))),
+    text: () => 'Pick out a ship and another battery joins in on it. Two on one count double.',
     done: (b) => b.batteries.some((q) => q.order),
   },
   {
     id: 'shutters',
     slider: 1,
     to: 3,
-    when: (b) => b.contacts.find((c) => c.kind === 'bombers' && c.goal.type === 'district' && eta(c) < 9),
+    when: (b) => b.contacts.find((c) => c.kind === 'bombers' && c.goal.type === 'district' && eta(c) < 17),
     text: (b, c, drag) => `Bombers, for the lamps in ${c.goal.name}. ${drag('SHUTTERS')} to 3 and that side shuts.`,
     done: (b) => b.wind[1] >= 3,
   },

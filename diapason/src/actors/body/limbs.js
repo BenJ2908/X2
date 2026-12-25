@@ -164,7 +164,7 @@ export function armTo(b, F, S, t, pole, grip, k1 = 1) {
     P[S.wrist * 3 + k] = P[h + k];
   }
   const d = S.down;
-  turnAbout(R, S.hand, S.fore, d[0], d[1], d[2], F[C.twistL + q] * S.s);
+  turnAbout(R, S.hand, S.fore, d[0], d[1], d[2], -F[C.twistL + q] * S.s);
   if (F[C.bendL + q]) turnAbout(R, S.hand, S.hand, S.curl[0], S.curl[1], S.curl[2], F[C.bendL + q]);
   if (F[C.tiltL + q]) turnAbout(R, S.hand, S.hand, S.pad[0], S.pad[1], S.pad[2], -F[C.tiltL + q] * S.s);
   if (grip && grip.w > 0.001) mixTurn(R, S.hand * 9, grip.R, grip.w);

@@ -72,7 +72,7 @@ void main(){
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0); if (fly <= 0.0 || since > uKeep) return;
   float u = position.x, d = L - back*(1.0 - u);
   vec4 v = modelViewMatrix*vec4(iFrom + iDir*d, 1.0); vec3 t = normalize((modelViewMatrix*vec4(iDir, 0.0)).xyz);
-  float px = max(-v.z, .001)/(projectionMatrix[1][1]*uPx), w = max(min(.012, -v.z*.028), px*mix(2.6, 6.5, step(.999, u)));
+  float px = max(-v.z, .001)/(projectionMatrix[1][1]*uPx), w = max(min(.012, -v.z*.028), px*mix(3.4, 8.0, step(.999, u)));
   vec3 s = cross(t, normalize(v.xyz)); float l = length(s); s = l > 1e-4 ? s/l : vec3(1.0, 0.0, 0.0);
   v.xyz += s*position.y*w + t*w*.6*(u*2.0 - 1.0)*step(since, 0.0);
   vQ = vec4(position.y, (L - d)/iT.z, since, w/px); vSeed = iT.w;

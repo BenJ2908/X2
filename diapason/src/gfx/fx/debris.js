@@ -58,7 +58,18 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
 }`;
 
-const kind = (o) => ({ shapes: ['chunk'], tint: [1, 1, 1], size: [0.02, 0.04], grav: 9.5, drag: 0.5, hop: 0.36, spin: 14, sway: 0, life: [2.5, 4.5], ...o });
+const kind = (o) => ({
+  shapes: ['chunk'],
+  tint: [1, 1, 1],
+  size: [0.02, 0.04],
+  grav: 9.5,
+  drag: 0.5,
+  hop: 0.36,
+  spin: 14,
+  sway: 0,
+  life: [2.5, 4.5],
+  ...o,
+});
 /** What a material sheds. size is the whole piece in metres. sway makes it flutter. */
 export const SHED = {
   metal: kind({ shapes: ['curl', 'flake', 'screw'], tint: [0.7, 0.68, 0.64], size: [0.03, 0.06], hop: 0.42 }),
@@ -84,8 +95,14 @@ export const SHED = {
 
 export class Debris {
   constructor(shared, rows) {
-    this.pool = new Pool(rows, ['iA', 'iB', 'iC', 'iD', 'iE', 'iF', 'iG']);
-    const m = new THREE.ShaderMaterial({ name: 'fx-debris', vertexShader: VERT, fragmentShader: SOLID_FRAG, uniforms: shared, side: THREE.DoubleSide });
+    this.pool = new Pool(rows, ['iA', 'iB', 'iC', 'iD', 'iE', 'iF', 'iG'], 0, true);
+    const m = new THREE.ShaderMaterial({
+      name: 'fx-debris',
+      vertexShader: VERT,
+      fragmentShader: SOLID_FRAG,
+      uniforms: shared,
+      side: THREE.DoubleSide,
+    });
     this.mesh = new THREE.Mesh(this.pool.geometry(mergeShapes(DEBRIS)), m);
     this.mesh.frustumCulled = false;
     this.now = 0;
@@ -133,6 +150,7 @@ export class Debris {
   update(now, warm) {
     this.now = now;
     this.mesh.visible = warm || now < this.pool.last;
+    this.mesh.geometry.instanceCount = Math.max(1, this.pool.used(now));
     this.pool.flush();
   }
 }

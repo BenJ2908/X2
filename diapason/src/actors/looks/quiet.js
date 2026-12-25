@@ -256,7 +256,7 @@ export function muffler() {
     paints: { ...PAINTS, '@felt': 0x47487a, '@quilt': 0x5b4a66, '@quilt2': 0x3d5a63 },
     bulk: 1.6,
     limbs: 1.5,
-    step: 'step_heavy',
+    step: ['step_felt', 1.7, 0.74],
     shield: true,
     cloth: { stiff: 1.3 },
     manner: { stoop: 0.14, sway: 2.1, width: 1.7, toes: 0.12, elbows: 0.5, bounce: 1.1, tempo: 0.72, stride: 0.9, arms: 0.5, shrug: 0.1, still: 0.5, heavy: 1.7 },

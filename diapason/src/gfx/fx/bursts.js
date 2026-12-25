@@ -129,7 +129,24 @@ export const BURSTS = {
     for (let i = 0; i < 3; i++) {
       const a = rnd(0, TAU);
       const t = rnd(0.35, 0.85);
-      rings.put(RING.wobble, x, y, z, Math.cos(a) * t, 0.8, Math.sin(a) * t, r * 0.05, r * (0.42 + i * 0.16), 0.03 + r * 0.006, 0.42 + i * 0.12, glow(C.bronze, 5 - i), 0.5, 0, 2.6, i * 0.05);
+      rings.put(
+        RING.wobble,
+        x,
+        y,
+        z,
+        Math.cos(a) * t,
+        0.8,
+        Math.sin(a) * t,
+        r * 0.05,
+        r * (0.42 + i * 0.16),
+        0.03 + r * 0.006,
+        0.42 + i * 0.12,
+        glow(C.bronze, 5 - i),
+        0.5,
+        0,
+        2.6,
+        i * 0.05,
+      );
     }
     fx.w.put(x, y, z, r * 0.05, r, 0.46, glow(C.brass, 2.4));
     floorRing(fx, RING.ripples, x, y, z, r * 1.15, 0.04 + r * 0.011, 0.75, glow(C.brass, 3), 0.5, 5, 2.2);
@@ -158,7 +175,24 @@ export const BURSTS = {
     p.put(P.flash, x, y, z, 0, 0, 0);
     for (let i = 0; i < 3; i++) {
       const s = r * (0.34 + i * 0.2);
-      fx.r.put(RING.wobble, x + nx * 0.05, y + ny * 0.05, z + nz * 0.05, nx, ny, nz, 0.08, s, 0.032 + r * 0.004, 0.36 + i * 0.12, glow(C.bronze, 5.5 - i * 1.4), 0.5, 0, 2.3, i * 0.075);
+      fx.r.put(
+        RING.wobble,
+        x + nx * 0.05,
+        y + ny * 0.05,
+        z + nz * 0.05,
+        nx,
+        ny,
+        nz,
+        0.08,
+        s,
+        0.032 + r * 0.004,
+        0.36 + i * 0.12,
+        glow(C.bronze, 5.5 - i * 1.4),
+        0.5,
+        0,
+        2.3,
+        i * 0.075,
+      );
     }
     fx.w.put(x, y, z, r * 0.05, r * 0.9, 0.4, glow(C.bronze, 1.9));
     fx.w.put(x, y, z, r * 0.05, r * 0.7, 0.42, glow(C.bronze, 1), 0, 2.2, 0.12);
@@ -285,12 +319,33 @@ export const BURSTS = {
     for (let i = 0; i < m; i++) {
       const t = Math.pow(i / m, 1.6) * 1.25;
       const k = 1 - t / 1.9;
-      p.put(P.soul, x + rnd(-0.06, 0.06), y + 0.1, z + rnd(-0.06, 0.06), dx * 0.8 + rnd(-0.18, 0.18), 1.5 * k + rnd(0, 0.2), dz * 0.8 + rnd(-0.18, 0.18), t);
+      p.put(
+        P.soul,
+        x + rnd(-0.06, 0.06),
+        y + 0.1,
+        z + rnd(-0.06, 0.06),
+        dx * 0.8 + rnd(-0.18, 0.18),
+        1.5 * k + rnd(0, 0.2),
+        dz * 0.8 + rnd(-0.18, 0.18),
+        t,
+      );
     }
     // and a voice on a wire that goes flat
     const c = fx.camera.matrixWorld.elements;
     const w = 0.62;
-    fx.s.put(LOOK.signal, to(A, x - c[0] * w, y + 0.62, z - c[2] * w), to(B, x + c[0] * w, y + 0.62, z + c[2] * w), 0.2, 1.75, glow(C.teal, 2.4), C.teal, 0.8, 0, 0, 0.12);
+    fx.s.put(
+      LOOK.signal,
+      to(A, x - c[0] * w, y + 0.62, z - c[2] * w),
+      to(B, x + c[0] * w, y + 0.62, z + c[2] * w),
+      0.2,
+      1.75,
+      glow(C.teal, 2.4),
+      C.teal,
+      0.8,
+      0,
+      0,
+      0.12,
+    );
   },
 
   /** Something with wheels in it stops for good. */
@@ -431,7 +486,21 @@ export const BURSTS = {
       const w = Math.sqrt(Math.random()) * 0.55;
       const v = rnd(3.4, 7.5) * Math.sqrt(r);
       CHAD.tint = c;
-      fx.d.put(CHAD, x, y, z, (d.x + Math.cos(a) * w) * v, (d.y + rnd(-0.1, 0.5) * w) * v, (d.z + Math.sin(a) * w) * v, fx.floor, fx.hi, fx.lo, 1, null, rnd(0, 0.06));
+      fx.d.put(
+        CHAD,
+        x,
+        y,
+        z,
+        (d.x + Math.cos(a) * w) * v,
+        (d.y + rnd(-0.1, 0.5) * w) * v,
+        (d.z + Math.sin(a) * w) * v,
+        fx.floor,
+        fx.hi,
+        fx.lo,
+        1,
+        null,
+        rnd(0, 0.06),
+      );
     }
     fx.p.spray(P.chaff, 16, x, y, z, d.x, d.y, d.z, 0.6, 3, 6);
     fx.p.spray(P.puffet, 3, x, y, z, d.x, d.y, d.z, 0.5, 1, 2);
@@ -444,7 +513,24 @@ export const BURSTS = {
     p.scale = 1.15;
     p.put(P.flash, x + n.x * 0.05, y + n.y * 0.05, z + n.z * 0.05, 0, 0, 0);
     for (let i = 0; i < 3; i++)
-      fx.r.put(RING.wobble, x + n.x * 0.03, y + n.y * 0.03, z + n.z * 0.03, n.x, n.y, n.z, 0.03, (0.3 + i * 0.22) * r, 0.02 - i * 0.004, 0.3 + i * 0.1, glow(C.brass, 5 - i * 1.4), 0.5, 0, 2.6, i * 0.05);
+      fx.r.put(
+        RING.wobble,
+        x + n.x * 0.03,
+        y + n.y * 0.03,
+        z + n.z * 0.03,
+        n.x,
+        n.y,
+        n.z,
+        0.03,
+        (0.3 + i * 0.22) * r,
+        0.02 - i * 0.004,
+        0.3 + i * 0.1,
+        glow(C.brass, 5 - i * 1.4),
+        0.5,
+        0,
+        2.6,
+        i * 0.05,
+      );
     p.spray(P.note, 7, x, y, z, n.x, n.y, n.z, 1.4, 3, 6);
     p.spray(P.splash, 7, x, y, z, n.x, n.y, n.z, 1, 4, 10);
     p.spray(P.spark, 9, x, y, z, n.x, n.y + 0.2, n.z, 0.9, 2, 5.5);
@@ -574,7 +660,24 @@ export const BURSTS = {
     p.put(P.flash, x, y, z, 0, 0, 0);
     p.tint(null);
     for (let i = 0; i < 2; i++)
-      fx.r.put(RING.wobble, x, y, z, d.x, d.y + 0.001, d.z, 0.06, r * (0.6 + i * 0.4), 0.035, 0.34 + i * 0.12, [3 - i, 0.5, 0.1], 0.8, 0, 2.6, i * 0.06);
+      fx.r.put(
+        RING.wobble,
+        x,
+        y,
+        z,
+        d.x,
+        d.y + 0.001,
+        d.z,
+        0.06,
+        r * (0.6 + i * 0.4),
+        0.035,
+        0.34 + i * 0.12,
+        [3 - i, 0.5, 0.1],
+        0.8,
+        0,
+        2.6,
+        i * 0.06,
+      );
     fx.shed(SHED.wax, 12, x, y, z, d.x, d.y + 0.6, d.z, 1, 2, 6, 0, true, 0.15 * r);
     p.tint(WAX_CRUMB);
     p.spray(P.chip, 14, x, y, z, d.x, d.y + 0.5, d.z, 1.1, 2, 6);
@@ -588,7 +691,23 @@ export const BURSTS = {
   /** A note glancing off something that does not care. */
   ping(fx, x, y, z, r, o) {
     const n = o.normal || o.dir || fx.toEye(x, y, z);
-    fx.r.put(RING.ping, x + n.x * 0.06, y + n.y * 0.06, z + n.z * 0.06, n.x, n.y, n.z, 0.02, r, 0.012, 0.26, glow(o.color || C.brass, 2.6), 0.6, 0, 2.8);
+    fx.r.put(
+      RING.ping,
+      x + n.x * 0.06,
+      y + n.y * 0.06,
+      z + n.z * 0.06,
+      n.x,
+      n.y,
+      n.z,
+      0.02,
+      r,
+      0.012,
+      0.26,
+      glow(o.color || C.brass, 2.6),
+      0.6,
+      0,
+      2.8,
+    );
     fx.p.spray(P.splash, 4, x, y, z, n.x, n.y, n.z, 1.1, 3, 8);
     fx.p.spray(P.spark, 4, x, y, z, n.x, n.y + 0.3, n.z, 1, 1.5, 4.5);
   },

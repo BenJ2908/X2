@@ -92,7 +92,7 @@ export default {
       drum(b, { at: [0.6, 0, -24], label: 'WHALE OIL' });
       bench(b, { at: [-5.3, 0, 1.6], ry: Math.PI / 2 });
       // the rack: a board to stand off the wall, and two pegs for each gun
-      b.box('walnut', { at: [5.9, 0.5, 2.7], size: [0.07, 1.4, 3.3], bevel: 0.012, solid: true });
+      b.box('cloth', { at: [5.9, 0.5, 2.7], size: [0.07, 1.4, 3.3], bevel: 0.012, tint: 0x5f8a6e, solid: true });
       GUNS.forEach((_, i) => {
         const { y, z } = place(i);
         for (const s of [-1, 1]) b.cyl('brass', { at: [5.87, y - 0.045, z + s * 0.11], rot: [0, 0, Math.PI / 2], r: 0.012, h: 0.16, seg: 8 });

@@ -166,7 +166,7 @@ export class Run {
     this.left = {};
     for (let i = this.from + 1; i < this.list.length && this.list[i].wave === undefined; i++) {
       const w = this.list[i];
-      if (w.kind) this.left[w.kind] = (this.left[w.kind] || 0) + (w.n || 1);
+      if (w.kind) this.left[w.kind] = (this.left[w.kind] || 0) + (w.kind === 'rest' ? 6 : w.n || 1); // six lids
     }
   }
 }

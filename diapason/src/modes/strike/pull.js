@@ -44,7 +44,7 @@ export class Pull {
   take() {
     this.held = true;
     this.want = this.x;
-    this.t = 0;
+    this.t = this.off = 0;
     this.shy = 0;
   }
   drop() {
@@ -59,7 +59,9 @@ export class Pull {
   /** The hand moved by d along the travel; between movements a steady lean does the work. */
   lean(dt, d) {
     this.t += dt;
-    if (d < -1e-4) this.shy = 0.6;
+    // a hand trembles; it takes a real movement back to stop leaning
+    this.off = (this.off || 0) * Math.exp(-6 * dt) + d;
+    if (this.off < -0.02) this.shy = 0.5;
     this.shy = Math.max(0, this.shy - dt);
     this.want += d;
     if (this.t > 0.12 && !this.shy) {

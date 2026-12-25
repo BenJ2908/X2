@@ -150,7 +150,10 @@ class Valves {
     this.cur.targets = [...this.spots, ...extra];
     this.all = this.cur.targets;
     this.none = [];
-    this.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1).transformDirection(c.root.matrixWorld), c.point(0, 0, 0.08));
+    this.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
+      new THREE.Vector3(0, 0, 1).transformDirection(c.root.matrixWorld),
+      c.point(0, 0, 0.08),
+    );
   }
 
   // ---- every frame ----------------------------------------------------------------------------------------------------
@@ -203,7 +206,10 @@ class Valves {
   _teach() {
     const touch = this.G.input.device === 'touch';
     const to = this.chest.names[0].replace(/\n/g, ' ');
-    this.G.hud?.hint?.(`${touch ? 'Tap a pipe to turn it a quarter.' : 'Point at a pipe. {fire} turns it a quarter.'} Lead the wind to ${sentence(to)}.`, 9);
+    this.G.hud?.hint?.(
+      `${touch ? 'Tap a pipe to turn it a quarter.' : 'Point at a pipe. {fire} turns it a quarter.'} Lead the wind to ${sentence(to)}.`,
+      9,
+    );
   }
 
   _play(dt) {
@@ -296,7 +302,11 @@ class Valves {
     const sec = this.allowed * k.left;
     const beat = k.left < 0.25 ? 0.5 : 1;
     if (Math.floor(sec / beat) !== Math.floor((this.allowed * was) / beat))
-      this.chest.sound(k.left < 0.25 ? 'timer' : 'tick', this.chest.point(k.x, k.y, 0.1), { vol: k.left < 0.25 ? 0.5 : 0.16, rate: k.left < 0.25 ? 1.2 : 0.8, range: 10 });
+      this.chest.sound(k.left < 0.25 ? 'timer' : 'tick', this.chest.point(k.x, k.y, 0.1), {
+        vol: k.left < 0.25 ? 0.5 : 0.16,
+        rate: k.left < 0.25 ? 1.2 : 0.8,
+        range: 10,
+      });
     if (k.left <= 0) this._tooLate();
     return undefined;
   }

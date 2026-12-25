@@ -31,6 +31,7 @@ export class Peg {
     this.rest = 0;
     this.keyT = 0;
     this.swing = null; // { t, sec, from, to } while the hands go back
+    this.push = this.free = 0; // see _loose()
     // what happened in the last step, for the ears and the eyes
     this.clicks = 0;
     this.lifted = this.swung = this.moving = false;
@@ -66,8 +67,12 @@ export class Peg {
   /** Read the hands: notches asked for in this step. o.lift: up and down count too (a collar on a pipe; down is sharper). */
   ask(I, dt, lift = false) {
     const div = LOOK[I.device] || LOOK.mouse;
-    let d = I.look.x / div;
-    if (lift) d += (I.look.y * (I.invert ? -1 : 1)) / div;
+    let d;
+    if (I.lockRefused && !I.locked && I.device === 'mouse') d = this._loose(I, dt, lift);
+    else {
+      d = I.look.x / div;
+      if (lift) d += (I.look.y * (I.invert ? -1 : 1)) / div;
+    }
     let dir = (I.down('sr') ? 1 : 0) - (I.down('sl') ? 1 : 0);
     if (lift && !dir) dir = (I.down('back') ? 1 : 0) - (I.down('fwd') ? 1 : 0);
     if (dir) {
@@ -90,6 +95,30 @@ export class Peg {
       if (lift) d += (I.hit('lamp') ? 1 : 0) - (I.hit('up') ? 1 : 0);
     }
     return d;
+  }
+  /**
+   * A page that refuses to hold the pointer lets it run out of room. So go by where the pointer is. Pushed against the edge it goes
+   * on turning, gently; and the way back from the edge is free, as it is with any ratchet.
+   */
+  _loose(I, dt, lift) {
+    const p = I.pointer;
+    const w = innerWidth;
+    const dx = p.out || this.px === undefined ? 0 : p.x - this.px;
+    const dy = p.out || this.py === undefined ? 0 : p.y - this.py;
+    // gone from the window: wherever it comes back, that is not a turn of the key
+    this.px = p.out ? undefined : p.x;
+    this.py = p.out ? undefined : p.y;
+    const band = w * 0.1;
+    const side = p.out ? 0 : p.x > w - band ? 1 : p.x < band ? -1 : 0;
+    if (side && dx * side > 0) this.push = side;
+    else if (dx * side < 0) (this.push = 0), (this.free = side);
+    if (!side) this.push = 0;
+    // free until it has come to rest, or sets off again the other way
+    this.still = dx ? 0 : (this.still || 0) + dt;
+    if (this.free && (dx * this.free > 0 || this.still > 0.12)) this.free = 0;
+    const mine = this.free ? 0 : dx + (lift ? dy : 0);
+    const deep = side ? 1 - (side > 0 ? w - p.x : p.x) / band : 0;
+    return (mine * 0.0022 * (I.sens || 1)) / LOOK.mouse + this.push * (1.2 + 4 * deep) * dt;
   }
   /** One step. d: what ask() said. */
   step(dt, d) {

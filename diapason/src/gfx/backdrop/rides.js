@@ -43,7 +43,7 @@ export function tramline(path, lamps, wires, { every = 5.2, r = 0.2, q = 1 } = {
   const rng = makeRng('hoops');
   const n = Math.round(path.total / every);
   const hoops = [];
-  const seg = q ? 32 : 24;
+  const seg = q ? 40 : 30;
   for (let i = 1; i < n; i++) {
     const k = i / n;
     const c = path.at(k);
@@ -60,14 +60,14 @@ export function tramline(path, lamps, wires, { every = 5.2, r = 0.2, q = 1 } = {
     const w = 0.022;
     for (let j = 0; j < seg; j++) {
       const [a, b] = [(j / seg) * TAU, ((j + 1) / seg) * TAU];
-      const ring = (R0, R1, o0, o1, kind) => {
+      const ring = (R0, R1, o0, o1, kind, back) => {
         g.paint(kind, 0, 0.3 + 0.5 * rng(), 0);
-        g.quad(at(a, R0, o0), at(b, R0, o0), at(b, R1, o1), at(a, R1, o1));
-        g.quad(at(b, R0, o0), at(a, R0, o0), at(a, R1, o1), at(b, R1, o1));
+        if (back) g.quad(at(b, R0, o0), at(a, R0, o0), at(a, R1, o1), at(b, R1, o1));
+        else g.quad(at(a, R0, o0), at(b, R0, o0), at(b, R1, o1), at(a, R1, o1));
       };
       ring(r, r + w, -w, -w, K.trim);
-      ring(r, r + w, w, w, K.trim);
-      ring(r, r, -w, w, K.brass);
+      ring(r, r + w, w, w, K.trim, true);
+      ring(r, r, -w, w, K.brass, true);
       ring(r + w, r + w, -w, w, K.trim);
     }
     for (let j = 0; j < 12; j++) {

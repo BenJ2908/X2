@@ -26,12 +26,12 @@ void main(){
   // struck: rings of dust thrown up where the air is still, thin as smoke
   float w = r*.50 + .35*sin(a*6.0 + sd) + (n.b - .5)*2.2, ring = pow(abs(cos(w)), 14.0) + .35*pow(abs(cos(w*2.0 + .7)), 22.0);
   float puff = smoothstep(.28, .75, n.r*.62 + f.g*.45), hole = smoothstep(1.6, 6.5, r);
-  float hit = (ring*(.35 + 1.1*puff) + .10*puff + vA.y*.22*(.4 + puff))*hole;
+  float hit = (ring*(.35 + 1.1*puff) + .10*puff + vA.y*.34*(.4 + puff))*hole;
   // listening: the figures sand makes on a singing plate, grain by grain, on every fourth sheet
   vec2 q = p/vec2(19.6,17.0)*3.14159; float kind = mod(sd, 12.0), m1 = 1.0 + floor(kind/4.0), m2 = m1 + 2.0 + mod(floor(kind/4.0), 2.0)*2.0;
   float s = cos(m1*q.x)*cos(m2*q.y) + cos(m2*q.x)*cos(m1*q.y) + .55*cos(length(q)*(3.0 + m1*1.3)) + (n.b - .5)*.5, g = max(fwidth(s), .012);
   float grain = .25 + 1.3*smoothstep(.42, .70, f.g*.6 + f.r*.4), sand = (exp(-s*s/(g*g + .006)) + .30*exp(-abs(s)*5.0))*grain*step(mod(sd, 4.0), .5);
-  float k = hit*vA.x*.30 + sand*vA.z*.105; k *= edge*exp(-pow(d*uFog, 1.12))*smoothstep(8.0, 26.0, d);
+  float k = hit*vA.x*.50 + sand*vA.z*.34; k *= edge*exp(-pow(d*uFog, 1.12))*smoothstep(8.0, 26.0, d);
   vec3 c = mix(vec3(1.0,.54,.22), vec3(1.0,.82,.54), clamp(ring*.4 + vA.y, 0.0, 1.0)); c = mix(c, vec3(1.0,.90,.68), vA.z);
   gl_FragColor = vec4(c*k, 1.0);
 }`;
@@ -69,7 +69,7 @@ export function makeLooks(G, bd) {
     if (on) exposures();
     if (ghosts) {
       const show = ring > 0.01;
-      station.solid.forEach((m) => (m.visible = !show || m.userData.stiff));
+      station.solid.forEach((m) => (m.visible = !show || !!m.userData.stiff)); // three draws anything whose visible is not exactly false
       ghosts.forEach((g, i) => {
         g.visible = show;
         g.userData.swing.value = (i ? -1 : 1) * ring * 7;
@@ -89,10 +89,10 @@ export function makeLooks(G, bd) {
     const calm = G.settings?.reduce ? 0.35 : 1;
     warp.set(ring * 0.0105 * smooth(clamp((note - 0.1) / 0.2)) * calm, lerp(0.34, 0.035, smooth(out)), phase, lerp(0.3, 0.075, out));
     const dark = clamp((stuck - 0.3) / 0.6);
-    u.uGain.value = lerp(1, 0.62, still) * lerp(1, 0.66, smooth(dark)) + ring * 0.25;
+    u.uGain.value = lerp(1, 0.62, still) * lerp(1, 0.5, smooth(dark)) + ring * 0.25;
     // the city's lights jump as the front goes by
-    if (dark && !on) u.uRun.value.set(-lerp(-40, u.uLen.value * 1.2, dark), 42,
-      -0.5 * smooth(clamp(dark * 6)) * (1 - smooth(clamp((dark - 0.85) / 0.15))));
+    if (dark && !on) u.uRun.value.set(-lerp(-40, u.uLen.value * 1.2, dark), 55,
+      -0.6 * smooth(clamp(dark * 6)) * (1 - smooth(clamp((dark - 0.85) / 0.15))));
     else u.uRun.value.set(-lerp(-20, u.uLen.value * 1.35, clamp((note - hit) / 0.66)), 26, ring);
   }
   return {

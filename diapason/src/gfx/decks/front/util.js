@@ -39,15 +39,22 @@ const PLAIN = {
 };
 export const mt = (b, m) => (isModel(b) && PLAIN[m]) || m;
 
+const FINE = 0.0081;
 /** Inside fn every piece of brass is the kind that gets polished each morning. Models are left alone. */
 export function polished(b, fn) {
   if (isModel(b) || Object.hasOwn(b, 'bucket')) return fn(b);
   const plain = b.bucket;
   b.bucket = (m) => plain.call(b, m === 'brass' ? 'gilt' : m);
+  // on the low tier a rounded edge under 8 mm is a pixel at best, and three quarters of the triangles in the box
+  if (!b.detail) {
+    const box = b.box;
+    b.box = (m, o) => box.call(b, m, (o.bevel ?? Math.min(0.012, Math.min(...o.size) * 0.18)) <= FINE ? { ...o, bevel: 0 } : o);
+  }
   try {
     return fn(b);
   } finally {
     delete b.bucket;
+    if (Object.hasOwn(b, 'box')) delete b.box;
   }
 }
 /** Run fn in a prop's own frame: o.at, o.ry. */
@@ -75,6 +82,14 @@ export function frameOf(b, p = [0, 0, 0], extra = {}) {
   b.frame.decompose(_p, _q, _s);
   return { x: w[0], y: w[1], z: w[2], ry: b.yaw(), q: _q.toArray(), n: b.worldDir(0, 0, 1), up: b.worldDir(0, 1, 0), ...extra };
 }
+/** b.at() that hands back what fn returned (b.at itself returns the builder). */
+export function inside(b, t, fn) {
+  let F;
+  b.at(t, () => (F = fn(b)));
+  return F;
+}
+/** The frame of a place turned or tilted: t as for b.at. */
+export const frameAt = (b, t, extra) => inside(b, t, () => frameOf(b, [0, 0, 0], extra));
 
 // ---- free surfaces ---------------------------------------------------------------------------------
 /**
@@ -222,7 +237,7 @@ export function prism(b, mat, pts, y0, y1, o = {}) {
 
 /** Moulding round a rectangle on a wall. profile: [[inset, out], ...] from the outer edge inward. */
 export function frameMould(b, mat, o) {
-  const pr = o.profile || PANEL;
+  const pr = o.profile || (b.detail ? PANEL : PANEL_LOW);
   const pos = [];
   const nor = [];
   const uv = [];
@@ -275,6 +290,7 @@ export const PANEL = [
   [0.055, 0.026],
   [0.075, 0.006],
 ];
+const PANEL_LOW = [[0, 0.004], [0.032, 0.034], [0.075, 0.006]]; // prettier-ignore
 
 // ---- round rooms ---------------------------------------------------------------------------------------
 /** Points along a circle, for sweeps and tubes. */
@@ -505,3 +521,10 @@ export function archRing(b, mat, inner, outer, o = {}) {
     }
   return b.mesh(mat, { tint: o.tint, gloss: o.gloss, pos, nor, uv, idx });
 }
+
+/** Turns fn(b, o) -> frames into a prop: placed by o.at and o.ry, brass polished, frames handed back in world coordinates. */
+export const bright = (fn) => (b, o = {}) => {
+  let F;
+  prop(b, o, () => polished(b, () => (F = fn(b, o))));
+  return F;
+};

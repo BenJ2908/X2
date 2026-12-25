@@ -76,7 +76,20 @@ const EMIT = {
     const v = 3.2 * Math.sqrt(e.size) * (0.85 + 0.25 * Math.sin(e.t * 9));
     for (; n > 0; n--) {
       fx.p.spray(P.steam, 1, e.x, e.y, e.z, e.dx, e.dy, e.dz, 0.13, v, v * 1.5);
-      if (Math.random() < 0.3) fx.p.spray(P.wisp, 1, e.x + e.dx * 0.5 * e.size, e.y + e.dy * 0.5 * e.size, e.z + e.dz * 0.5 * e.size, e.dx, e.dy, e.dz, 0.4, v * 0.3, v * 0.6);
+      if (Math.random() < 0.3)
+        fx.p.spray(
+          P.wisp,
+          1,
+          e.x + e.dx * 0.5 * e.size,
+          e.y + e.dy * 0.5 * e.size,
+          e.z + e.dz * 0.5 * e.size,
+          e.dx,
+          e.dy,
+          e.dz,
+          0.4,
+          v * 0.3,
+          v * 0.6,
+        );
     }
   },
   smoke(fx, e, dt) {
@@ -97,7 +110,24 @@ const EMIT = {
     fx.p.slow = 1; // it falls, and the floor answers when it gets there
     DROP.life[0] = DROP.life[1] = t;
     fx.p.put(DROP, e.x, e.y, e.z, 0, 0, 0);
-    fx.r.put(RING.ripples, e.x, fx.floor + 0.006, e.z, 0, 1, 0, 0.01, 0.3 * e.size, 0.015, 0.75, [0.1 + fx.hi.r, 0.14 + fx.hi.g * 1.1, 0.14 + fx.hi.b * 1.2], 0.9, 2, 1.8, t);
+    fx.r.put(
+      RING.ripples,
+      e.x,
+      fx.floor + 0.006,
+      e.z,
+      0,
+      1,
+      0,
+      0.01,
+      0.3 * e.size,
+      0.015,
+      0.75,
+      [0.1 + fx.hi.r, 0.14 + fx.hi.g * 1.1, 0.14 + fx.hi.b * 1.2],
+      0.9,
+      2,
+      1.8,
+      t,
+    );
     fx.p.delay = t;
     fx.p.spray(DROPLET, 4, e.x, fx.floor + 0.01, e.z, 0, 1, 0, 0.7, 0.5, 1.2);
     fx.say('drip', e.x, fx.floor, e.z, 0.25, 0.2);
@@ -148,7 +178,24 @@ const EMIT = {
     const c = (e.glow ??= glow(e.color || C.brass, 1.6));
     for (let i = 0; i < 3; i++) {
       const s = 0.12 + i * 0.3 * e.size;
-      fx.r.put(RING.hoop, e.x + e.dx * s, e.y + e.dy * s, e.z + e.dz * s, e.dx, e.dy, e.dz, 0.05 * e.size, (0.16 + i * 0.1) * e.size, 0.02, 0.6, c, 0.2, 0, 1.8, i * 0.12);
+      fx.r.put(
+        RING.hoop,
+        e.x + e.dx * s,
+        e.y + e.dy * s,
+        e.z + e.dz * s,
+        e.dx,
+        e.dy,
+        e.dz,
+        0.05 * e.size,
+        (0.16 + i * 0.1) * e.size,
+        0.02,
+        0.6,
+        c,
+        0.2,
+        0,
+        1.8,
+        i * 0.12,
+      );
     }
   },
 };

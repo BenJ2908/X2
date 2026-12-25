@@ -6,7 +6,7 @@
 //   beat                  { bpm, phase, n, bar, step }, and G.events 'beat-tick' n on every beat
 //   ahead('beat' | 'bar') seconds until the next one, for things that need a run-up
 //   heat / intensity      how hard the fight is going, 0..1. Set `intensity` to a number to take over, null to give it back
-//   duck(amount, sec), noteOn(midi, stop, vel), noteOff(midi, stop), allOff(), prepare(...names), name
+//   duck(amount, sec), noteOn(midi, stop, vel, cents), noteOff(midi, stop), allOff(), prepare(...names), name
 //
 // The pieces are in score.js and score/. Nothing here makes a sound until G.audio.ctx and G.audio.musicBus exist.
 import { compile } from './score/notation.js';
@@ -73,6 +73,7 @@ export class Music {
   // ---- what to play --------------------------------------------------------------------------------------------------
   _resolve(name) {
     if (name === 'end') name = ENDINGS[this.G.save?.data?.ending] || 'end_listen';
+    if (name === 'end_turn') name = 'end_listen'; // the script calls that ending 'turn'
     if (STATES[name]) return name;
     if (name) console.warn(`No music called "${name}"`);
     return 'calm';
@@ -202,10 +203,10 @@ export class Music {
 
   // ---- the keyboard -----------------------------------------------------------------------------------------------------------
   /** Press a key of a real organ. Stops: flute open principal octave super mixture reed bombarde plenum tutti pedal vox celeste… */
-  noteOn(midi, stop = 'principal', vel = 0.8) {
+  noteOn(midi, stop = 'principal', vel = 0.8, cents = 0) {
     if (!this.live || this.held || !STOPS[stop]) return false;
     const key = `${stop}/${midi}`;
-    if (!this.keys.has(key)) this.keys.set(key, { midi, stop, vel, voice: null });
+    if (!this.keys.has(key)) this.keys.set(key, { midi, stop, vel, cents, voice: null });
     this._press(this.keys.get(key));
     this.duck(0.8, 2.5); // whoever else was playing gives way
     return true;
@@ -448,7 +449,7 @@ export class Music {
     let k = 0;
     for (const s of this.shows) {
       if (s.t > this.t) this.shows[k++] = s;
-      else if (s.t > this.t - 0.3) this.G.events.emit('music-note', s);
+      else if (s.t > this.t - 0.3 && s.t < s.deck.until) this.G.events.emit('music-note', s);
     }
     this.shows.length = k;
   }

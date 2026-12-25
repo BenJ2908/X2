@@ -126,7 +126,8 @@ export function readTune(phrases) {
   const hi = Math.max(...ms);
   const tops = ev.filter((e) => e.m === hi);
   say.push(
-    `range ${nameOf(lo)} to ${nameOf(hi)}, ${hi - lo} semitones; top note sung ${tops.length} time(s), in bar ${tops.map((e) => Math.floor(e.b / 4) + 1)}`,
+    `range ${nameOf(lo)} to ${nameOf(hi)}, ${hi - lo} semitones; ` +
+      `top note sung ${tops.length} time(s), in bar ${tops.map((e) => Math.floor(e.b / 4) + 1)}`,
   );
   const leaps = [];
   for (let i = 1; i < ev.length; i++) if (Math.abs(ms[i] - ms[i - 1]) > 4) leaps.push(`${nameOf(ms[i - 1])}-${nameOf(ms[i])}`);

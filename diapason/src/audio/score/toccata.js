@@ -113,7 +113,10 @@ export const fight = {
       v: 0.44,
       layer: 1,
       wet: 0.12,
-      hits: `${'----X-------X--- | ----X-------X-o- | ----X-------X--- | R1 | '.repeat(8)} ${'----X-------X--- | ----X--o----X-o- | ----X-------X--- | ----X--o-o--X-xx | '.repeat(4)}`,
+      hits: [
+        '----X-------X--- | ----X-------X-o- | ----X-------X--- | R1 | '.repeat(8),
+        '----X-------X--- | ----X--o----X-o- | ----X-------X--- | ----X--o-o--X-xx | '.repeat(4),
+      ],
     },
     {
       id: 'wheels',
@@ -144,7 +147,8 @@ export const fight = {
       notes: [
         '1A3+E4 | 1A3+E4 | 1A3+E4 | R1 | 1B3+D4 | 1B3+E4 | 1A3+E4 | R1 | 1A3+E4 | 1A3+D4 | 1A3+D4 | R1 | 1B3+E4 | 1B3+D4 | 1B3+E4 | R1 |',
         '1B3+D4 | 1B3+D4 | 1A3+D4 | R1 | 1B3+E4 | 1A3+D4 | 1A3+D4 | R1 | 1A3+D4 | 1A3+D4 | 1B3+D4 | R1 | 1B3+D4 | 1B3+E4 | 1A3+E4 | R1 |',
-        '1A3+E4 | 1A3+E4 | 1A3+E4 | 1A3+E4 | 1B3+D4 | 1B3+D4 | 1A3+D4 | 1A3+D4 | 1B3+E4 | 1A3+F4 | 1B3+G4 | 1D4+A4 | 1E4+B4 | 1D4+A4 | 1D4+G4 | 1B3+F#4 |',
+        '1A3+E4 | 1A3+E4 | 1A3+E4 | 1A3+E4 | 1B3+D4 | 1B3+D4 | 1A3+D4 | 1A3+D4 |',
+        '1B3+E4 | 1A3+F4 | 1B3+G4 | 1D4+A4 | 1E4+B4 | 1D4+A4 | 1D4+G4 | 1B3+F#4 |',
       ],
     },
     { id: 'brass', i: 'posaune', v: 0.42, line: 2, layer: 2, legato: 0.8, wet: 0.12, notes: RIFF },
@@ -211,7 +215,7 @@ export const boss = {
   wet: 0.24,
   cues: [19, 23, 27, 31, 35, 39, 43, 47].map((b) => [b, 0, 'hole']),
   tracks: [
-    { id: 'tread', i: 'pedal', v: 0.6, line: 2, legato: 0.8, wet: 0.08, notes: `${rows(SWUNG, WALK)} | ${rows(SWUNG, SUNG)} | R16` },
+    { id: 'tread', lung: true, i: 'pedal', v: 0.6, line: 2, legato: 0.8, wet: 0.08, notes: `${rows(SWUNG, WALK)} | ${rows(SWUNG, SUNG)} | R16` },
     {
       id: 'pedals',
       i: ['pedal', 'posaune'],
@@ -248,7 +252,16 @@ export const boss = {
       grid: 1 / 3,
       hits: '---X-----X-- | ---X-----X-x | ---X-----X-- | ---X--x--X-x | '.repeat(16),
     },
-    { id: 'saws', i: 'short', v: 0.32, layer: 1, up: 12, wet: 0.14, notes: `${rows(SWUNG, WALK)} | ${rows(SWUNG, SUNG)} | ${rows(SWUNG, CHASE)}` },
+    {
+      id: 'saws',
+      lung: true,
+      i: 'short',
+      v: 0.32,
+      layer: 1,
+      up: 12,
+      wet: 0.14,
+      notes: `${rows(SWUNG, WALK)} | ${rows(SWUNG, SUNG)} | ${rows(SWUNG, CHASE)}`,
+    },
     {
       id: 'tune',
       i: 'bombarde',

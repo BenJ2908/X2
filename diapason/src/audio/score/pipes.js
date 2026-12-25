@@ -23,7 +23,14 @@ function flue(s, m, f, o = {}) {
   const start = amps.map((a, i) => a * (i === 0 ? 0.45 : i === 1 ? 1.5 : 0.8));
   const slow = Math.min(0.12, 9 / f + 0.014); // low pipes take longer to speak
   s.wave({ f, amps, start, bloom: slow, rise: slow * 1.4, gain: o.gain ?? 1, pan: o.pan ?? side(m), cents: o.cents || 0, scoop: 8 });
-  if (o.air !== 0) s.air([[f * 2, 1.6, 0.03], [3200, 0.8, 0.006]], { gain: (o.air ?? 1) * (o.gain ?? 1) }); // prettier-ignore
+  if (o.air !== 0)
+    s.air(
+      [
+        [f * 2, 1.6, 0.03],
+        [3200, 0.8, 0.006],
+      ],
+      { gain: (o.air ?? 1) * (o.gain ?? 1) },
+    );
   return s;
 }
 /** Ranks of a mixture: octaves and fifths that keep to the same bright band however low the key is. */
@@ -69,7 +76,15 @@ function reedChorus(s, m, f, k = 1) {
 }
 
 // ---- strings and voices --------------------------------------------------------------------------------------------------------
-const CELLO = [[118, 60, 0.8], [215, 90, 1], [330, 150, 0.8], [520, 240, 0.6], [820, 400, 0.45], [1250, 500, 0.24], [2600, 1400, 0.2]]; // prettier-ignore
+const CELLO = [
+  [118, 60, 0.8],
+  [215, 90, 1],
+  [330, 150, 0.8],
+  [520, 240, 0.6],
+  [820, 400, 0.45],
+  [1250, 500, 0.24],
+  [2600, 1400, 0.2],
+];
 function bowed(s, f, o = {}) {
   const a = [];
   for (let n = 1; n <= 40 && n * f < s.rate * 0.4; n++) {
@@ -83,18 +98,50 @@ export function section(s, m, f, o = {}) {
   const players = o.players ?? 7;
   const amps = bowed(s, f, o);
   for (let i = 0; i < players; i++) {
-    const table = cycle(amps.map((a) => a * dB((s.rng() - 0.5) * 5)), s.rng); // prettier-ignore
+    const table = cycle(
+      amps.map((a) => a * dB((s.rng() - 0.5) * 5)),
+      s.rng,
+    );
     const spread = players > 1 ? (i / (players - 1)) * 1.7 - 0.85 : 0;
-    s.wave({ f, table, gain: 1 / Math.sqrt(players), pan: spread, cents: (s.rng() - 0.5) * 13, rise: o.rise ?? 0.16, wait: s.rng() * (o.ragged ?? 0.035), vib: o.still ? null : [4.6 + s.rng() * 1.3, 6 + s.rng() * 8], drift: 3 }); // prettier-ignore
+    s.wave({
+      f,
+      table,
+      gain: 1 / Math.sqrt(players),
+      pan: spread,
+      cents: (s.rng() - 0.5) * 13,
+      rise: o.rise ?? 0.16,
+      wait: s.rng() * (o.ragged ?? 0.035),
+      vib: o.still ? null : [4.6 + s.rng() * 1.3, 6 + s.rng() * 8],
+      drift: 3,
+    });
   }
 }
 
 // Formants: [centre, width, gain] of each vowel for a low voice. Higher voices have smaller heads.
 const VOWEL = {
-  ah: [[680, 110, 1], [1080, 130, 0.55], [2500, 200, 0.16], [3300, 280, 0.09]], // prettier-ignore
-  oh: [[460, 90, 1], [820, 110, 0.42], [2450, 200, 0.07], [3200, 260, 0.04]], // prettier-ignore
-  oo: [[310, 80, 1], [760, 110, 0.16], [2300, 200, 0.028], [3100, 260, 0.015]], // prettier-ignore
-  mm: [[250, 90, 1], [900, 260, 0.05], [2100, 300, 0.018]], // prettier-ignore
+  ah: [
+    [680, 110, 1],
+    [1080, 130, 0.55],
+    [2500, 200, 0.16],
+    [3300, 280, 0.09],
+  ],
+  oh: [
+    [460, 90, 1],
+    [820, 110, 0.42],
+    [2450, 200, 0.07],
+    [3200, 260, 0.04],
+  ],
+  oo: [
+    [310, 80, 1],
+    [760, 110, 0.16],
+    [2300, 200, 0.028],
+    [3100, 260, 0.015],
+  ],
+  mm: [
+    [250, 90, 1],
+    [900, 260, 0.05],
+    [2100, 300, 0.018],
+  ],
 };
 function sung(s, f, vowel, o = {}) {
   const head = o.head ?? (f > 330 ? 1.16 : f > 200 ? 1.06 : 1);
@@ -110,9 +157,24 @@ function choir(s, m, f, vowel, o = {}) {
   const n = o.singers ?? 10;
   for (let i = 0; i < n; i++) {
     const amps = sung(s, f, vowel, o);
-    s.wave({ f, amps, start: amps.map((a, k) => a / (1 + k * 0.7)), bloom: 0.18, rise: o.rise ?? 0.22, wait: s.rng() * 0.09, gain: 1 / Math.sqrt(n), pan: (i / (n - 1)) * 1.8 - 0.9, cents: (s.rng() - 0.5) * (o.spread ?? 15), vib: [4.9 + s.rng() * 1.4, 7 + s.rng() * (o.vib ?? 16)], drift: 4 }); // prettier-ignore
+    s.wave({
+      f,
+      amps,
+      start: amps.map((a, k) => a / (1 + k * 0.7)),
+      bloom: 0.18,
+      rise: o.rise ?? 0.22,
+      wait: s.rng() * 0.09,
+      gain: 1 / Math.sqrt(n),
+      pan: (i / (n - 1)) * 1.8 - 0.9,
+      cents: (s.rng() - 0.5) * (o.spread ?? 15),
+      vib: [4.9 + s.rng() * 1.4, 7 + s.rng() * (o.vib ?? 16)],
+      drift: 4,
+    });
   }
-  s.air(VOWEL[vowel].map(([c, , g]) => [c * 1.1, 4, g]), { gain: o.breath ?? 0.05, rise: 0.25 }); // prettier-ignore
+  s.air(
+    VOWEL[vowel].map(([c, , g]) => [c * 1.1, 4, g]),
+    { gain: o.breath ?? 0.05, rise: 0.25 },
+  );
 }
 /** A pub-full. Nobody is quite on the note, nobody came in together, and they mean every word of it. */
 function crowd(s, m, f) {
@@ -123,9 +185,27 @@ function crowd(s, m, f) {
     const fi = low ? f / 2 : f;
     const amps = sung(s, fi, words[i % 5], { wander: 9, tilt: 0.72, head: 0.92 + s.rng() * 0.3, wide: 1.9 });
     const off = (s.rng() + s.rng() + s.rng() - 1.5) * 52;
-    s.wave({ f: fi, amps, gain: (low ? 1.25 : 1) / Math.sqrt(n), pan: s.rng() * 1.9 - 0.95, cents: off, rise: 0.09 + s.rng() * 0.2, wait: s.rng() * s.rng() * 0.3, scoop: 30 + s.rng() * 90, vib: [4 + s.rng() * 2.4, 4 + s.rng() * 26], drift: 9 }); // prettier-ignore
+    s.wave({
+      f: fi,
+      amps,
+      gain: (low ? 1.25 : 1) / Math.sqrt(n),
+      pan: s.rng() * 1.9 - 0.95,
+      cents: off,
+      rise: 0.09 + s.rng() * 0.2,
+      wait: s.rng() * s.rng() * 0.3,
+      scoop: 30 + s.rng() * 90,
+      vib: [4 + s.rng() * 2.4, 4 + s.rng() * 26],
+      drift: 9,
+    });
   }
-  s.air([[700, 1.2, 0.5], [1300, 1.4, 0.3], [2600, 1.6, 0.12]], { gain: 0.16, rise: 0.3 }); // prettier-ignore
+  s.air(
+    [
+      [700, 1.2, 0.5],
+      [1300, 1.4, 0.3],
+      [2600, 1.6, 0.12],
+    ],
+    { gain: 0.16, rise: 0.3 },
+  );
 }
 /** The voice that answers. One person, a very long way off, and very sure of the note. */
 function far(s, m, f) {
@@ -133,7 +213,14 @@ function far(s, m, f) {
   const start = amps.map((a, i) => a * (i ? 0.3 : 0.8));
   s.wave({ f, amps, start, bloom: 0.2, rise: 0.2, gain: 1, pan: -0.12, vib: [4.8, 13], trem: [4.8, 0.05], scoop: 26, drift: 2 });
   s.wave({ f, amps: amps.map((a, i) => a * (i ? 0.7 : 1)), rise: 0.34, wait: 0.05, gain: 0.3, pan: 0.65, cents: 3, vib: [4.5, 10], drift: 3 });
-  s.air([[f, 9, 0.6], [f * 2, 7, 0.3], [2900, 2.2, 0.1]], { gain: 0.2, rise: 0.12 }); // prettier-ignore
+  s.air(
+    [
+      [f, 9, 0.6],
+      [f * 2, 7, 0.3],
+      [2900, 2.2, 0.1],
+    ],
+    { gain: 0.2, rise: 0.12 },
+  );
 }
 
 // ---- free reeds and the hum ---------------------------------------------------------------------------------------------------
@@ -145,9 +232,26 @@ function concertina(s, m, f) {
 }
 /** The station's own note, A, with everything in it leaning very slightly against everything else. */
 function hum(s) {
-  const lines = [[55, 0.9, 0], [110, 0.62, -0.5], [110.17, 0.4, 0.5], [165, 0.2, 0.2], [220, 0.2, -0.7], [219.8, 0.16, 0.7], [330, 0.05, 0.4], [440, 0.034, -0.4], [440.4, 0.028, 0.4], [660, 0.008, 0]]; // prettier-ignore
+  const lines = [
+    [55, 0.9, 0],
+    [110, 0.62, -0.5],
+    [110.17, 0.4, 0.5],
+    [165, 0.2, 0.2],
+    [220, 0.2, -0.7],
+    [219.8, 0.16, 0.7],
+    [330, 0.05, 0.4],
+    [440, 0.034, -0.4],
+    [440.4, 0.028, 0.4],
+    [660, 0.008, 0],
+  ];
   for (const [f, gain, pan] of lines) s.wave({ f, amps: [1, 0.05], gain, pan, rise: 1.2, trem: [0.17 + s.rng() * 0.2, 0.18] });
-  s.air([[75, 2.5, 0.5], [180, 1.2, 0.1]], { gain: 0.35, rise: 1 }); // prettier-ignore
+  s.air(
+    [
+      [75, 2.5, 0.5],
+      [180, 1.2, 0.1],
+    ],
+    { gain: 0.35, rise: 1 },
+  );
 }
 
 export const PIPES = {
@@ -158,9 +262,23 @@ export const PIPES = {
     rate: 22050,
     make(s, m, f) {
       const slow = Math.min(0.1, 7 / f + 0.016);
-      s.wave({ f, amps: partials(s.rng, [0, -34, -17, -42, -28, -46, -36]), start: partials(s.rng, [-10, -22, -7, -30, -14, -30, -22]), bloom: slow, rise: slow, pan: side(m), scoop: 10 }); // prettier-ignore
+      s.wave({
+        f,
+        amps: partials(s.rng, [0, -34, -17, -42, -28, -46, -36]),
+        start: partials(s.rng, [-10, -22, -7, -30, -14, -30, -22]),
+        bloom: slow,
+        rise: slow,
+        pan: side(m),
+        scoop: 10,
+      });
       s.wave({ f, amps: [1, 0.01, 0.08], rise: 0.12, wait: 0.012, gain: 0.32, pan: -side(m) * 2 });
-      s.puff({ f: f * 3, q: 3, gain: 0.16, dec: 0.022, pan: side(m) }).air([[f, 2.5, 0.05], [f * 3, 2, 0.012]], { gain: 0.7 }); // prettier-ignore
+      s.puff({ f: f * 3, q: 3, gain: 0.16, dec: 0.022, pan: side(m) }).air(
+        [
+          [f, 2.5, 0.05],
+          [f * 3, 2, 0.012],
+        ],
+        { gain: 0.7 },
+      );
     },
   },
   /** The solo stop: an open flute with a breath behind it. This is who sings the Morning Note. */
@@ -172,10 +290,27 @@ export const PIPES = {
     make(s, m, f) {
       const tilt = -Math.max(0, (m - 69) / 12) * 2;
       const amps = partials(s.rng, [0, -11, -20, -28, -35, -42, -48], tilt, 0.8);
-      s.wave({ f, amps, start: amps.map((a, i) => a * [0.5, 1.7, 1.2, 0.6, 0.4, 0.3, 0.3][i]), bloom: 0.06, rise: 0.09, pan: -0.1, vib: [4.7, 5], trem: [4.7, 0.045], scoop: 14 }); // prettier-ignore
+      s.wave({
+        f,
+        amps,
+        start: amps.map((a, i) => a * [0.5, 1.7, 1.2, 0.6, 0.4, 0.3, 0.3][i]),
+        bloom: 0.06,
+        rise: 0.09,
+        pan: -0.1,
+        vib: [4.7, 5],
+        trem: [4.7, 0.045],
+        scoop: 14,
+      });
       s.wave({ f: f * 2, amps: [1, 0.12, 0.03], rise: 0.14, gain: 0.1, cents: 2, pan: 0.5 });
       s.wave({ f, amps: [1, 0.2], rise: 0.2, wait: 0.02, gain: 0.26, cents: -2, pan: 0.7 });
-      s.puff({ f: f * 2, q: 1.6, gain: 0.14, dec: 0.03 }).air([[f, 3, 0.1], [f * 2, 2, 0.05], [2600, 1, 0.016]], { gain: 0.8, rise: 0.1 }); // prettier-ignore
+      s.puff({ f: f * 2, q: 1.6, gain: 0.14, dec: 0.03 }).air(
+        [
+          [f, 3, 0.1],
+          [f * 2, 2, 0.05],
+          [2600, 1, 0.016],
+        ],
+        { gain: 0.8, rise: 0.1 },
+      );
     },
   },
   principal: { zones: every(36, 92, 7), loop: 1.2, rate: 24000, make: (s, m, f) => flue(s, m, f) },
@@ -201,7 +336,7 @@ export const PIPES = {
     make(s, m, f) {
       s.wave({ f: f / 2, amps: partials(s.rng, [0, -8, -13, -22, -25, -31, -34]), rise: 0.09, pan: -0.1 });
       s.wave({ f, amps: partials(s.rng, [0, -11, -18, -27, -33]), rise: 0.06, gain: 0.55, cents: 1, pan: 0.2 });
-      s.puff({ f: f * 3, q: 1.5, gain: 0.05, dec: 0.03 }).air([[f, 1.5, 0.04]], { gain: 0.4 }); // prettier-ignore
+      s.puff({ f: f * 3, q: 1.5, gain: 0.05, dec: 0.03 }).air([[f, 1.5, 0.04]], { gain: 0.4 });
     },
   },
   posaune: {
@@ -224,7 +359,13 @@ export const PIPES = {
       const tilt = -Math.max(0, (m - 60) / 24) * 2;
       s.wave({ f, amps: partials(s.rng, amps, tilt), rise: 0.2, gain: 0.8, pan: -0.6, cents: -2 });
       s.wave({ f, amps: partials(s.rng, amps, tilt), rise: 0.26, gain: 0.72, pan: 0.6, cents: 5.5 });
-      s.air([[f * 2, 1.4, 0.03], [3000, 0.9, 0.007]], { rise: 0.2 }); // prettier-ignore
+      s.air(
+        [
+          [f * 2, 1.4, 0.03],
+          [3000, 0.9, 0.007],
+        ],
+        { rise: 0.2 },
+      );
     },
   },
   vox: {
@@ -236,7 +377,7 @@ export const PIPES = {
       const amps = sung(s, f, 'ah', { wander: 3, tilt: 0.6, wide: 2.4 });
       s.wave({ f, amps, rise: 0.06, pan: -0.15, vib: [5.7, 13], trem: [5.7, 0.2], scoop: 16 });
       s.wave({ f, amps: [1, 0.1, 0.12], rise: 0.09, gain: 0.5 * amps[0], pan: 0.4, vib: [5.7, 9], trem: [5.7, 0.12] });
-      s.air([[f * 2, 2, 0.05]], { gain: 0.6 * amps[0] }); // prettier-ignore
+      s.air([[f * 2, 2, 0.05]], { gain: 0.6 * amps[0] });
     },
   },
   strings: { zones: every(33, 81, 6), loop: 2.4, attack: 0.4, rate: 24000, make: (s, m, f) => section(s, m, f) },

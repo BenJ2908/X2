@@ -263,7 +263,11 @@ export class Moth extends Foe {
     let beat = 9;
     let roll = 0;
     if (this.state === 'come') {
-      const d = this.steer(this.flock.post(this, this.goal), clamp((this.pos.distanceTo(this.goal) - 60) * 0.9, 90, 330), 2, dt);
+      // never straight in: each of them has its own idea of the way
+      this.flock.post(this, this.goal);
+      const off = clamp(this.pos.distanceTo(this.goal) / 900) * 230;
+      this.goal.addScaledVector(this.flock.r, Math.sin(this.t * 1.7 + this.seed * 20) * off).addScaledVector(UP, Math.cos(this.t * 1.3 + this.seed * 31) * off * 0.5);
+      const d = this.steer(this.goal, clamp((this.pos.distanceTo(this.goal) - 60) * 0.9, 90, 330), 2, dt);
       if (d < 90) this.state = 'mill';
     } else if (this.state === 'mill') {
       this.threat = 0.2;

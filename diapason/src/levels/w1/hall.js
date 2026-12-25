@@ -10,7 +10,7 @@ const LAMP = 0xffcf94;
 
 /** The two halves and their openings, before the plan is built. */
 export function hallRooms(p) {
-  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', sky: true, bay: 8.75, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], glass: { e: 0xbfd8c6 } };
+  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', sky: true, bay: 11.66, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], glass: { e: 0xbfd8c6 } };
   p.room('hall', { ...room, z: [0, 35], bare: 'n', label: 'String Hall' });
   p.room('north', { ...room, z: [-35, 0], bare: 's', label: 'String Hall' });
   p.window('hall', 'w', { at: 17.5, w: 15, h: 2.5, y0: 1.1 });
@@ -51,18 +51,62 @@ const mine = (s, z) => z * s > 0;
 function pits(b, s) {
   const gap = (side, z, w = 1.15) => ({ side, from: z - w, to: z + w });
   const z = BRIDGES.floor[s > 0 ? 0 : 1];
-  const n = s > 0 ? 4 : 9;
-  W.pit(b, { box: s > 0 ? PITS.south : PITS.north, depth: 23, rail: [gap('w', z), gap('e', z), gap('e', stringAt(n)[2], 1.05)], lamp: 3 });
+  const box = s > 0 ? PITS.south : PITS.north;
+  shaft(b, box, [gap('w', z), gap('e', z), gap('e', stringAt(s > 0 ? 4 : 9)[2], 1.05)]);
+}
+/**
+ * The pit, and how deep it is. The kit's own is finer and costs three times as much, and there are two of these in every view:
+ * the first three metres are the ones you see, and below that rings of small lamps crowd together until there is only dark.
+ */
+function shaft(b, [x0, z0, x1, z1], gaps) {
+  const deep = 21;
+  const rings = [1.5, 4.4, 7, 9.3, 11.3, 13, 14.5, 15.8, 17];
+  const walls = [[x0, z0, 0, x1 - x0, 'n'], [x1, z0, -Math.PI / 2, z1 - z0, 'e'], [x1, z1, Math.PI, x1 - x0, 's'], [x0, z1, Math.PI / 2, z1 - z0, 'w']]; // prettier-ignore
+  walls.forEach(([wx, wz, ry, len, side], wi) =>
+    b.at({ x: wx, z: wz, ry }, () => {
+      const panel = (y0, y1, tint, seg, mat = 'brick', d = 0) => b.quad(mat, { tint, seg, p: [[0, y0, d], [len, y0, d], [len, y1, d], [0, y1, d]] }); // prettier-ignore
+      panel(-3, 0, 'bottle', 1.5);
+      panel(-9, -3, 'bottle', 3);
+      panel(-deep, -9, 'bottle', 6);
+      b.box('enamel', { at: [len / 2, -0.62, 0.025], size: [len, 0.16, 0.05], tint: 'cream', bevel: 0, skip: 'z- x- x+', seg: 3 });
+      rings.forEach((v, i) => {
+        const k = Math.pow(0.86, i);
+        b.box('enamel', { at: [len / 2, -v - 0.3 * k, 0.12], size: [len, 0.3 * k, 0.24], tint: i > 4 ? 'rust' : 'oxide', bevel: 0, skip: 'z- x- x+', seg: i < 3 ? 2.4 : 5 });
+        const n = Math.max(2, Math.round(len / 3));
+        for (let j = 0; j < n; j++) {
+          const x = (len * (j + 0.5)) / n;
+          const q = 0.09 * (0.5 + 0.5 * k);
+          b.glow('quad', { tint: 0xffcf94, power: 5 * (0.4 + 0.6 * k), nu: 1, nv: 1, p: [[x - q, -v - 0.5, 0.3], [x + q, -v - 0.5, 0.3], [x + q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5], [x - q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5]] }); // prettier-ignore
+          if (i < 4 && j % 3 === (i + wi) % 3) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: 3.2 * k, range: 7, size: 0.2, clear: 0.6 });
+        }
+      });
+      // the kerb, with a strip of brass for boots
+      const cut = gaps.filter((g) => g.side === side).map((g) => (side === 'w' || side === 's' ? [z1 - g.to, z1 - g.from] : [g.from - z0, g.to - z0]));
+      for (const [a, c] of W.runsOf(-0.15, len + 0.15, cut)) {
+        b.box('iron', { at: [(a + c) / 2, -0.24, -0.02], size: [c - a, 0.33, 0.34], tint: 'ink', bevel: 0.02, skip: 'y- x- x+' });
+        b.box('brass', { at: [(a + c) / 2, 0.088, -0.02], size: [c - a - 0.1, 0.012, 0.07], bevel: 0, skip: 'y- x- x+' });
+      }
+    }),
+  );
+  b.quad('iron', { tint: 'ink', seg: 8, p: [[x0, -deep, z1], [x1, -deep, z1], [x1, -deep, z0], [x0, -deep, z0]] }); // prettier-ignore
+  const [cx, cz, w, d] = [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0];
+  for (const [px, pz, sx, sz] of [[cx, z0 - 0.2, w + 0.8, 0.4], [cx, z1 + 0.2, w + 0.8, 0.4], [x0 - 0.2, cz, 0.4, d], [x1 + 0.2, cz, 0.4, d]]) b.wall({ at: [px, -deep, pz], size: [sx, deep - 0.42, sz], noNav: true }); // prettier-ignore
+  const m = 0.3;
+  const rail = (side, a, c, f) => W.runsOf(a, c, gaps.filter((g) => g.side === side).map((g) => [g.from, g.to])).forEach(([p, q]) => W.guard(b, f(p, q), 0, { infill: 'cross' }));
+  rail('n', x0 - m, x1 + m, (p, q) => [[p, z0 - m], [q, z0 - m]]); // prettier-ignore
+  rail('s', x0 - m, x1 + m, (p, q) => [[p, z1 + m], [q, z1 + m]]); // prettier-ignore
+  rail('w', z0 - m, z1 + m, (p, q) => [[x0 - m, p], [x0 - m, q]]); // prettier-ignore
+  rail('e', z0 - m, z1 + m, (p, q) => [[x1 + m, p], [x1 + m, q]]); // prettier-ignore
 }
 
 function strings(b, L, s) {
   const cones = [];
   for (const [n, x, z, r] of STRINGS) {
     if (!mine(s, z)) continue;
-    const face = Math.abs(x) > 3 ? 0 : 0;
     if (LIVE.includes(n)) stringHole(b, { at: [x, 0, z], r, up: H });
-    else W.string(b, { at: [x, 0, z], r, n, up: H, down: 17, face });
-    W.stringGuide(b, { at: [x, 0, z], r, span: (5 - Math.abs(x)) * 2, n });
+    else if (r < 0.22) thin(b, n, x, z, r);
+    else W.string(b, { at: [x, 0, z], r, n, up: H, down: 15 });
+    if (r > 0.18) W.stringGuide(b, { at: [x, 0, z], r, span: (5 - Math.abs(x)) * 2, n });
     cones.push({ at: [x, H - 0.4, z], r: r * 1.3 + 0.1, r2: 1.5 + r, h: 15, k: 0.13, color: 0xffe0b0 });
   }
   W.haze(b, L, cones);
@@ -73,6 +117,19 @@ function strings(b, L, s) {
     W.platform(b, { at: [-4.95, 5, -7], size: [0.6, 2.4], rails: 'ns' });
     stand(b, { at: [-5.5, 5, -7], ry: -Math.PI / 2 });
   }
+}
+
+/** The light ones, Eight and Ten to Twelve: nobody can see the lay of a cable as thin as that from the rail. */
+function thin(b, n, x, z, r) {
+  b.at({ x, z }, () => {
+    const strand = W.mat(b, 'strand');
+    for (const [y0, y1, seg] of [[-15, -2, 5], [-2, 12, 2], [12, H, 4]]) b.cyl(strand, { at: [0, y0, 0], r, h: y1 - y0, seg: 7, vseg: Math.round((y1 - y0) / seg), caps: false }); // prettier-ignore
+    b.lathe('brass', { at: [0, 2.05, 0], profile: [[r * 1.06, 0], [r + 0.04, 0.03], [r + 0.04, 0.2], [r * 1.06, 0.24]], seg: 12 }); // prettier-ignore
+    b.box('enamel', { at: [0, 2.03, r + 0.05], size: [0.28, 0.28, 0.05], tint: 'cream', bevel: 0.01 });
+    sign(b, String(n), { at: [0, 2.06, r + 0.076], w: 0.23, h: 0.22, style: 'small', bg: '#1f4a3f', fg: '#ece2c9' });
+    b.wall({ at: [0, -3, 0], size: [r * 1.72, H + 3, r * 1.72] });
+  });
+  W.roofCollar(b, { at: [x, H, z], r });
 }
 
 /** World z of openings to metres along a gallery that starts at z0 and runs north. */
@@ -97,15 +154,16 @@ function galleries(b, s) {
         side: e > 0 ? -1 : 1,
         w: G.w,
         brackets: 0,
-        rail: y === 5 ? 'cross' : 'lines',
+        rail: y === 5 ? 'cross' : 'mesh',
         gaps: on(inner),
-        wallRail: on(wall).length ? on(wall) : true,
         ends: s > 0 ? 'p' : 'q',
       });
+      const open = wall.filter(([a, c]) => (a + c) * s > 0).map(([a, c]) => [a, c]);
+      for (const [a, c] of W.runsOf(Math.min(from, to), Math.max(from, to), open)) W.guard(b, [[e * (G.wall - 0.06), a], [e * (G.wall - 0.06), c]], y, { infill: 'none', pitch: 2.6 }); // prettier-ignore
     }
   }
   // the columns that carry them, clear up to the roof girders
-  for (const z of [4.4, 13.1, 21.9, 30.6]) for (const e of [-1, 1]) W.lacedColumn(b, { at: [e * 7.72, 0, z * s], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2 });
+  for (const z of [4.4, 13.1, 21.9, 30.6]) for (const e of [-1, 1]) W.lacedColumn(b, { at: [e * 7.72, 0, z * s], h: H - 1.7, w: 0.56, d: 0.44, ry: Math.PI / 2, pitch: 1.1 });
 }
 
 function stairs(b, s) {
@@ -118,7 +176,6 @@ function stairs(b, s) {
     const flight = [[e > 0 ? 2.7 : 0, e > 0 ? 4.2 : 1.5]];
     const last = y === 5;
     W.platform(b, { at: [e * 9.5, y + 5, top - 1.025], size: [4.2, 2.05], rails: e > 0 ? 'nes' : 'nws', gaps: last ? { s: flight } : { s: flight, n: flight } });
-    W.swanLamp(b, { at: [e * 11.6, y + 7.2, top - 1], ry: e > 0 ? -Math.PI / 2 : Math.PI / 2, power: 0, reach: 0.1 });
   }
 }
 
@@ -152,7 +209,6 @@ function landing(b) {
   // what they keep under it
   crate(b, { at: [-1.6, 0, 33.6], label: 'FELT', ry: 0.1 });
   crate(b, { at: [-0.4, 0, 33.9], label: 'OTHER FELT', ry: -0.08 });
-  W.cableDrum(b, { at: [1.6, 0, 33.7], ry: 0.2, r: 0.7, w: 0.6, tint: 'celadon' });
   // and on it: a parapet of plate either side of the middle, for leaning on, and later for keeping behind
   for (const e of [-1, 1]) b.box('enamel', { at: [e * 1.9, F, z + 0.16], size: [1.7, 1.0, 0.05], tint: 'oxide', bevel: 0.012, solid: true });
   sign(b, 'TWELVE STRINGS.\nPLEASE DO NOT ASK THEM TO STOP.', { at: [0, F + 1.16, z + 0.05], rot: [0, 0, 0], ry: 0, h: 0.4, w: 1.9, style: 'plate' });
@@ -177,7 +233,6 @@ function machines(b, s) {
     b.at([-10.8, 13.4, 11.6], () => W.craneHook(b, { drop: 8, s: 1.2 }));
     W.floorNumber(b, 4, { at: [8.6, 0, 16.4], ry: Math.PI / 2 });
   } else {
-    W.capstan(b, { at: [-10.6, 0, -24.5], ry: 0, n: 11, line: 2.9 });
     W.floorNumber(b, 9, { at: [8.6, 0, -16], ry: Math.PI / 2 });
     W.floorNumber(b, 7, { at: [-9, 0, -5.4], ry: -Math.PI / 2 });
     b.at([11, 14, -20], () => W.craneHook(b, { drop: 7, s: 1.2 }));
@@ -186,35 +241,50 @@ function machines(b, s) {
 
 /** Things to be behind. Nothing here is higher than it needs to be. [x, z, what, turn] */
 const COVER = [
-  [12.6, 17.4, 'crates', 0.2], [6.3, 11.2, 'drum', 1.57], [13, 9.6, 'barrels', 0], [8.9, 1.8, 'crates', 1.4], [-6.4, 13.4, 'drum', 1.4],
-  [-12.4, 8.2, 'crates', -0.3], [-9.6, 25.4, 'crates', 0.1], [-9, 3.4, 'barrels', 0], [8.6, 28.8, 'barrels', 0],
-  [12.4, -6.4, 'crates', 0.3], [8.7, -8.6, 'drum', 0.2], [13, -13.4, 'barrels', 0], [9.4, -19.8, 'crates', -0.2], [6.4, -23.4, 'drum', 1.4],
-  [12.4, -25.6, 'crates', 0.5], [-12.6, -6.2, 'barrels', 0], [-8.6, -12.6, 'crates', 0.2], [-13, -15.4, 'crates', -0.4], [-6.6, -17.4, 'drum', 1.7],
-  [-6.6, -27.4, 'crates', 0.1], [6.9, -28.4, 'barrels', 0],
+  [12.6, 17.4, 'chests', 0.2], [6.4, 11.4, 'drum', 1.57], [13, 9.6, 'barrels', 0], [8.9, 2.6, 'chests', 1.4], [-6.4, 13.6, 'chests', 1.4],
+  [-12.4, 8.2, 'chests', -0.3], [-9.6, 25.4, 'chests', 0.1], [-9.4, 3.4, 'barrels', 0], [8.6, 28.8, 'chests', 0.3],
+  [12.4, -6.4, 'chests', 0.3], [8.7, -8.6, 'chests', 1.2], [13, -13.4, 'barrels', 0], [9.4, -20.4, 'chests', -0.2], [6.5, -23.4, 'drum', 1.4],
+  [12.4, -25.6, 'chests', 0.5], [-12.8, -6.2, 'barrels', 0], [-8.4, -13.4, 'chests', 0.2], [-13, -16.4, 'chests', -0.4], [-6.6, -17.6, 'drum', 1.7],
+  [-6.8, -27.4, 'chests', 0.1], [7.2, -28.4, 'chests', 0.4],
 ]; // prettier-ignore
-const WORDS = ['PAWLS', 'FELT', 'ROSIN', 'WHALE OIL', 'MORE PAWLS', 'B FLATS (EMPTY)', 'TEA'];
+const WORDS = ['PAWLS', 'FELT', 'ROSIN', 'WHALE OIL', 'MORE PAWLS', 'B FLATS (EMPTY)', 'TEA', 'STRING (SHORT)'];
+const TINTS = ['oxide', 'bottle', 'mustard', 'celadon'];
+
+/** An enamelled tool chest with iron corners: a fifth of the price of a crate, and there are thirty. */
+function chest(b, { at, ry = 0, w = 1, h = 0.86, d = 0.72, i = 0 }) {
+  b.at({ x: at[0], y: at[1], z: at[2], ry }, () => {
+    const tint = TINTS[i % 4];
+    b.box('enamel', { at: [0, 0.05, 0], size: [w, h - 0.17, d], tint, bevel: 0.014, skip: 'y- y+' });
+    b.box('enamel', { at: [0, h - 0.12, 0], size: [w + 0.03, 0.12, d + 0.03], tint, bevel: 0.02, skip: 'y-' });
+    for (const x of [-0.3, 0.3]) b.box('iron', { at: [x * w, 0.02, 0], size: [0.07, h - 0.13, d + 0.012], tint: 'ink', bevel: 0, skip: 'y- y+' });
+    b.box('iron', { size: [w - 0.06, 0.06, d - 0.06], tint: 'ink', bevel: 0, skip: 'y- y+' });
+    sign(b, WORDS[i % WORDS.length], { at: [0, h * 0.42, d / 2 + 0.002], h: 0.13, w: w * 0.42, style: 'small' });
+    b.wall({ size: [w, h, d], surf: 'metal' });
+  });
+}
 
 function cover(b, s) {
   COVER.forEach(([x, z, what, ry], i) => {
     if (!mine(s, z)) return;
-    if (what === 'drum') return W.cableDrum(b, { at: [x, 0, z], ry, r: 0.82, w: 0.8, tint: i % 2 ? 'oxide' : 'celadon', label: `No. ${1 + (i % 12)} SPARE` });
+    if (what === 'drum') return W.cableDrum(b, { at: [x, 0, z], ry, r: 0.82, w: 0.8, cable: 0.08, tint: i % 2 ? 'oxide' : 'celadon', label: `No. ${1 + (i % 12)} SPARE` });
     if (what === 'barrels') {
-      for (const [dx, dz, open] of [[0, 0, i % 2 === 0], [0.68, 0.1, false], [0.3, 0.6, false]]) W.rosinBarrel(b, { at: [x + dx, 0, z + dz], open, face: 1 + dx }); // prettier-ignore
+      W.rosinBarrel(b, { at: [x, 0, z], open: i % 2 === 0, face: 1 });
+      W.rosinBarrel(b, { at: [x + 0.66, 0, z + 0.14], face: 2 });
       return;
     }
-    crate(b, { at: [x, 0, z], ry, label: WORDS[i % WORDS.length] });
-    crate(b, { at: [x + Math.cos(ry) * 1.02, 0, z - Math.sin(ry) * 1.02], ry: ry + 0.06, label: WORDS[(i + 3) % WORDS.length] });
-    if (i % 2) crate(b, { at: [x + Math.cos(ry) * 0.5, 0.92, z - Math.sin(ry) * 0.5], ry: ry - 0.2, label: WORDS[(i + 5) % WORDS.length] });
+    chest(b, { at: [x, 0, z], ry, i });
+    chest(b, { at: [x + Math.cos(ry) * 1.08, 0, z - Math.sin(ry) * 1.08], ry: ry + 0.05, i: i + 3 });
+    if (i % 2) chest(b, { at: [x + Math.cos(ry) * 0.5, 0.86, z - Math.sin(ry) * 0.5], ry: ry - 0.12, w: 0.8, h: 0.6, d: 0.6, i: i + 1 });
   });
   // up on the walkways: tool chests, left where somebody will need them
-  for (const [x, y, z] of [[7.0, 5, 19], [-7.0, 5, 14.5], [6.9, 5, -3.4], [-7, 5, -16.4], [7.0, 5, -18.6], [7.0, 10, 14], [-7.0, 10, 18], [-7, 10, 3.6], [7, 10, -10.6], [-6.9, 10, -12]]) // prettier-ignore
-    if (mine(s, z)) crate(b, { at: [x, y, z], ry: z * 0.02, label: 'TOOLS' });
+  for (const [x, y, z] of [[6.9, 5, 19], [-6.9, 5, 14.5], [6.9, 5, -4.4], [-6.9, 5, -16.4], [6.9, 5, -19], [6.9, 10, 14], [-6.9, 10, 18], [-6.9, 10, 3.6], [6.9, 10, -10.6], [-6.9, 10, -13]]) // prettier-ignore
+    if (mine(s, z)) chest(b, { at: [x, y, z], ry: Math.PI / 2 + z * 0.01, w: 0.9, h: 0.92, d: 0.6, i: Math.round(z + 40) });
 }
 
 /** The deck between the two halves of the pit. Drums either side of it: nobody goes this way. */
 function strip(b) {
   for (const e of [-1, 1])
-    for (const z of [-1.04, 1.04]) W.cableDrum(b, { at: [e * 3.92, 0, z], ry: z > 0 ? 0.03 : -0.04, r: 1.02, w: 0.84, tint: e * z > 0 ? 'oxide' : 'bottle', label: z > 0 ? 'SPARE' : 'NOT SPARE' });
+    for (const z of [-1.04, 1.04]) W.cableDrum(b, { at: [e * 3.92, 0, z], ry: z > 0 ? 0.03 : -0.04, r: 1.02, w: 0.84, cable: 0.09, tint: e * z > 0 ? 'oxide' : 'bottle', label: z > 0 ? 'SPARE' : 'NOT SPARE' });
   sign(b, 'NO WAY THROUGH.\nTHERE IS A DUCT.', { at: [5.08, 1.2, 0], ry: Math.PI / 2, h: 0.46, w: 1.5, style: 'note' });
 }
 

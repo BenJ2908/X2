@@ -63,6 +63,8 @@ export const drum = () =>
       const l = i % 6 ? 0.016 : 0.04;
       b.at({ x: Math.sin(a) * 1.147, y: 0.0126, z: Math.cos(a) * 1.147, ry: a }, () => b.quad('enamel', { tint: 'ink', p: [[-0.0021, 0, l / 2], [0.0021, 0, l / 2], [0.0021, 0, -l / 2], [-0.0021, 0, -l / 2]], nu: 1, nv: 1 })); // prettier-ignore
     }
+    // somebody has let a ring into it for the tea, just where the tea always is
+    b.lathe('brass', { at: [0.775, 0.008, 0.85], profile: [[0.066, 0], [0.066, 0.012], [0.06, 0.017], [0.05, 0.016], [0.047, 0.006]], seg: 24, gloss: 0.7 });
     for (let i = 0; i < 12; i++) {
       const a = ((i + 0.5) / 12) * TAU;
       b.sphere('brass', { at: [Math.sin(a) * 1.147, 0.008, Math.cos(a) * 1.147], r: 0.0085, seg: 8, rings: 4, sy: 0.6, gloss: 0.6 });
@@ -360,7 +362,7 @@ export const plates = (s) =>
       for (let i = 0; i <= 20; i++) {
         const a = (i / 20) * TAU;
         const [c, q] = [Math.cos(a), Math.sin(a)];
-        pos.push(g.x + c * 0.0255, 0.0432, -g.y - q * 0.0255);
+        pos.push(g.x + c * 0.0345, 0.0588, -g.y - q * 0.0345);
         nor.push(0, 1, 0);
         uv.push((u0 + u1) / 2 + (c * (u1 - u0)) / 2.1, (v0 + v1) / 2 + (q * (v1 - v0)) / 2.1);
         if (i > 1) idx.push(0, i - 1, i);

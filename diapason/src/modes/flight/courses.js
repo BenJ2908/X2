@@ -18,9 +18,10 @@ const narrows = (more) => ({
 }); // prettier-ignore
 
 const LEG_OUT = { leg: { seed: 'out', width: 760 } };
-const LEG_IN = { leg: { seed: 'narrows', width: 680, cranes: 6 } };
-const LEG_CHASE = { leg: { seed: 'chase', width: 560, wires: 14 } };
-const LEG_END = { leg: { seed: 'end', width: 470, wires: 4, wrecks: 0 } };
+// dark: the lamps are out down the left-hand side, and the trams stand still (once two couplers are gone)
+const LEG_IN = (dark) => ({ leg: { seed: 'narrows', width: 680, cranes: 6, dark } });
+const LEG_CHASE = (dark) => ({ leg: { seed: 'chase', width: 560, wires: 14, dark } });
+const LEG_END = (dark) => ({ leg: { seed: 'end', width: 470, wires: 4, wrecks: 0, dark } });
 const TRAM = { id: 'tram', piece: 'tram', len: 1500, w: 40, path: [[0, 20, 0.1], [40, -20, 0.5], [0, 40, 1]], dress: ['bollards', { washing: 90 }] };
 const LAST = [
   { id: 'gate', piece: 'run', len: 700, w: 40, calm: true, path: [[0, 60, 0.3], [0, 88, 1]], dress: ['bollards', { washing: 60 }] },
@@ -35,14 +36,15 @@ export const COURSES = {
     out(),
     { id: 'coupler1', piece: 'coupler', how: 'clamps' },
     { id: 'coupler2', piece: 'coupler', how: 'tunnel' },
-    LEG_IN,
-    narrows({ foes: [{ at: 250, kind: 'verger', n: 3, every: 1.1 }, { at: 1500, kind: 'verger', n: 1 }] }), // prettier-ignore
+    LEG_IN(true),
+    { id: 'door', piece: 'door', dress: ['bollards', { washing: 80 }] },
+    narrows({ foes: [{ at: 150, kind: 'verger', n: 3, every: 1.1 }, { at: 1400, kind: 'verger', n: 1 }] }), // prettier-ignore
     { id: 'coupler3', piece: 'coupler', how: 'hammer', foes: 1 },
     { id: 'coupler4', piece: 'coupler', how: 'shutters', foes: 2 },
-    LEG_CHASE,
+    LEG_CHASE(true),
     TRAM,
     { id: 'chase', piece: 'chase', dress: [{ washing: 70 }, { frames: 900 }] },
-    LEG_END,
+    LEG_END(true),
     ...LAST,
   ],
   /** The same four to keep, a frightened man flying, and a shot you do not have to take. */
@@ -52,14 +54,14 @@ export const COURSES = {
     out(),
     { id: 'coupler1', piece: 'coupler', how: 'clamps' },
     { id: 'coupler2', piece: 'coupler', how: 'tunnel' },
-    LEG_IN,
+    LEG_IN(false),
     narrows({ foes: [{ at: 200, kind: 'moth', n: 6, every: 0.3 }, { at: 1500, kind: 'moth', n: 3, every: 0.4 }] }), // prettier-ignore
     { id: 'coupler3', piece: 'coupler', how: 'hammer' },
     { id: 'coupler4', piece: 'coupler', how: 'shutters' },
-    LEG_CHASE,
+    LEG_CHASE(false),
     TRAM,
     { id: 'quarry', piece: 'quarry', dress: [{ washing: 70 }, { frames: 900 }] },
-    LEG_END,
+    LEG_END(false),
     ...LAST,
   ],
   /** Nobody about. Out through the floor, a long look at both cities, and home. */
@@ -67,7 +69,7 @@ export const COURSES = {
     LEG_OUT,
     { id: 'drop', piece: 'drop' },
     out({ len: 4200, dress: ['bollards', { frames: 720 }, { washing: 105 }, { hoops: 420 }] }),
-    LEG_CHASE,
+    LEG_CHASE(false),
     { ...TRAM, len: 2200 },
     narrows({ id: 'streets', len: 3600, path: [[0, 20, 0.05], [100, -30, 0.2], [30, -130, 0.36], [-110, -70, 0.55], [-60, 70, 0.76], [0, 60, 1]], dress: ['bollards', { washing: 70 }, { hoops: 420 }] }), // prettier-ignore
   ],

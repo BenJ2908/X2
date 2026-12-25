@@ -192,6 +192,15 @@ export class Fx {
   _glow(p, vx, vy, vz, size, r, g, b, core, least = 0.0016) {
     const i = this.i;
     if (i >= this.n) return;
+    // a fire right in front of the glass must not be the only thing there is to see
+    const e = this.eye;
+    const d = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) / Math.max(size, 0.01);
+    if (d < 5) {
+      const k = Math.max(0, d - 0.35) / 4.65;
+      r *= k;
+      g *= k;
+      b *= k;
+    }
     const { aP, aV, aC } = this.ga;
     aP.setXYZW(i, p.x, p.y, p.z, size);
     aV.setXYZW(i, vx, vy, vz, least);
@@ -201,11 +210,14 @@ export class Fx {
   /** Called once per picture, after everything has moved. */
   draw() {
     this.i = 0;
+    this.eye = this.F.G.engine.camera.position;
+    const go = this.F.boat.vel;
     for (const f of this.beams) f(this);
     for (const s of this.live) {
       if (!s.on) continue;
       const k = 1 - s.t / s.life;
-      this._glow(s.p, s.v.x * s.tail, s.v.y * s.tail, s.v.z * s.tail, s.size, s.r * k, s.g * k, s.b * k * k, s.core);
+      // a streak is what it moves past the eye, not past the walls
+      this._glow(s.p, (s.v.x - go.x) * s.tail, (s.v.y - go.y) * s.tail, (s.v.z - go.z) * s.tail, s.size, s.r * k, s.g * k, s.b * k * k, s.core);
     }
     this.g.instanceCount = this.i;
     for (const a of Object.values(this.ga)) {

@@ -61,7 +61,7 @@ export class Gunner {
     o.vent = T.heat > 0.8;
     // the lids: be early by as long as the shot takes
     const ready = !f.big || (f.now && f.clock > -at / T.speed - 0.05 && f.clock < f.open - at / T.speed);
-    o.fire = cool && ready && o.off < wide && at < (f.big ? 1500 : 820);
+    o.fire = cool && ready && o.off < wide && at < (f.big ? 1500 : f.r > 12 ? 1100 : 820);
     return o;
   }
 }

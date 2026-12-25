@@ -15,7 +15,10 @@ const { W, back, cz, R, H, spring, arch, ribs } = DIM;
 /** Where the tiers are, for anyone placing things by hand: heights and lip radii about (0, cz). */
 export const BRIDGE = { W, back, cz, R, H, top: DIM.top, door: { w: 3.2, h: 3.4, y: H[3], z: back } };
 
-const SCENES = ['THE LAYING OF THE KEEL', 'FIRST LIGHT ON THE TINES', 'OTTAVA FROM THE YOKE', 'THE HANGING OF STRING ONE', 'ARRIVAL OF THE LAST PLATE', 'A CALM MORNING, WITH CHOIR'];
+const SCENES = [
+  'THE LAYING OF THE KEEL', 'FIRST LIGHT ON THE TINES', 'OTTAVA FROM THE YOKE', 'THE HANGING OF STRING ONE', 'ARRIVAL OF THE LAST PLATE',
+  'A CALM MORNING, WITH CHOIR',
+];
 /** Which floor a side wall stands on at z: the top tier behind, the gallery in front. */
 const wallFloor = (z) => (z > 3.4 ? H[3] : H[2]);
 
@@ -105,7 +108,9 @@ function tympanum(b) {
     while (L < 24 && cy + dy * L < roofAt(dx * L) - 0.35 && Math.abs(dx * L) < W - 0.8 && cy + dy * L > 8.5) L += 0.25;
     if (i % 2) L = Math.min(L, 6.4 + (i % 4));
     if (L - r0 < 0.5) continue;
-    b.box('brass', { at: [dx * r0, cy + dy * r0, 0.02], rot: [0, 0, -a], size: [i % 2 ? 0.035 : 0.075, L - r0, 0.04], bevel: 0.008, skip: 'z- y- y+', seg: 3 });
+    b.box('brass', {
+      at: [dx * r0, cy + dy * r0, 0.02], rot: [0, 0, -a], size: [i % 2 ? 0.035 : 0.075, L - r0, 0.04], bevel: 0.008, skip: 'z- y- y+', seg: 3,
+    });
   }
 }
 /** A cornice across the back wall with a trough of light behind it, to wash the trumpets from below. */
@@ -113,12 +118,19 @@ function cove(b) {
   const y = 8;
   const x = W - 0.6;
   const path = [[-x, y, 0], [x, y, 0]];
-  b.sweep('walnut', { path, profile: [[0, -0.12], [0.06, -0.1], [0.1, -0.02], [0.26, 0.06], [0.3, 0.14], [0.3, 0.26], [0.26, 0.28], [0.22, 0.26], [0.22, 0.12], [0, 0.12]], crease: 0.5, seg: 2.2 });
+  b.sweep('walnut', {
+    path,
+    profile: [[0, -0.12], [0.06, -0.1], [0.1, -0.02], [0.26, 0.06], [0.3, 0.14], [0.3, 0.26], [0.26, 0.28], [0.22, 0.26], [0.22, 0.12], [0, 0.12]],
+    crease: 0.5, seg: 2.2,
+  });
   b.sweep('brass', { path, profile: [[0.3, 0.15], [0.312, 0.16], [0.312, 0.2], [0.3, 0.21]], crease: 1.2, seg: 9 });
   b.glow('sweep', { path, profile: [[0.19, 0.124], [0.05, 0.124]], tint: 0xffcf96, power: 2.6, seg: 9 });
   for (let i = 0; i < 4; i++) {
     const a = -x + (2 * x * i) / 4;
-    b.light({ type: 'tube', at: [a + 0.4, y + 0.3, 0.16], to: [a + (2 * x) / 4 - 0.4, y + 0.3, 0.16], color: 0xffc98c, power: 9, range: 10, size: 0.1, clear: 0.35 });
+    b.light({
+      type: 'tube', at: [a + 0.4, y + 0.3, 0.16], to: [a + (2 * x) / 4 - 0.4, y + 0.3, 0.16], color: 0xffc98c, power: 9, range: 10, size: 0.1,
+      clear: 0.35,
+    });
   }
 }
 /** Brass stage lamp hung under a rib and aimed at a point. */
@@ -129,11 +141,17 @@ export function stageLamp(b, from, to, o = {}) {
   b.at({ x: from[0], y: from[1], z: from[2] }, () => {
     b.cyl('brass', { at: [0, 0.05, 0], r: 0.018, h: o.stem || 0.6, seg: 6, caps: false });
     b.at({ ry: Math.atan2(d[0], d[2]), rx: -Math.asin(u[1]) }, () => {
-      b.lathe('brass', { at: [0, 0, -0.16], rot: [PI / 2, 0, 0], profile: [[0, 0], [0.08, 0.01], [0.11, 0.06], [0.11, 0.26], [0.13, 0.34], [0.12, 0.34], [0.1, 0.28]], seg: lod(b, 12, 8), crease: 0.7 });
+      b.lathe('brass', {
+        at: [0, 0, -0.16], rot: [PI / 2, 0, 0],
+        profile: [[0, 0], [0.08, 0.01], [0.11, 0.06], [0.11, 0.26], [0.13, 0.34], [0.12, 0.34], [0.1, 0.28]], seg: lod(b, 12, 8), crease: 0.7,
+      });
       b.glow('cyl', { at: [0, 0, 0.1], rot: [PI / 2, 0, 0], r: 0.1, h: 0.012, seg: 10, caps: 'top', tint: 0xffe6bd, power: 4 });
     });
   });
-  b.light({ type: 'spot', at: from.map((v, i) => v + u[i] * 0.3), dir: u, angle: o.angle || 0.3, soft: 0.7, color: o.color || 0xffe0b0, power: o.power || 120, range: o.range || 24, size: 0.2, clear: 0.3 });
+  b.light({
+    type: 'spot', at: from.map((v, i) => v + u[i] * 0.3), dir: u, angle: o.angle || 0.3, soft: 0.7, color: o.color || 0xffe0b0,
+    power: o.power || 120, range: o.range || 24, size: 0.2, clear: 0.3,
+  });
 }
 
 /** Lining and door spec between the bridge and the room outside it. */
@@ -168,7 +186,7 @@ export function buildBridge(b, L, o = {}) {
     box: [at[0] - W, at[1] - 2, at[2] - 30.2, at[0] + W, at[1] + 17.2, at[2] + back],
     sky: true,
     probe: [at[0], at[1] + 4.2, at[2] - 6],
-    reverb: 0.55,
+    reverb: 'hall',
     label: o.label || 'The Bridge',
   });
   const F = { at };
@@ -213,7 +231,9 @@ export function buildBridge(b, L, o = {}) {
       cove(b);
       if (o.props === false) return;
       const P = [['PRECENTOR HALE', 'beard'], ['PRECENTOR WANE', 'bun'], ['PRECENTOR THRING', 'glasses'], ['PRECENTOR IVO', 'cap']];
-      P.forEach(([n, look], i) => picture(b, { at: [[-13.5, -9.2, 9.2, 13.5][i], H[3] + 1.35, 0.03], w: 1.25, h: 1.65, name: n, line: n, look, power: 2.6 }));
+      P.forEach(([n, look], i) => picture(b, {
+        at: [[-13.5, -9.2, 9.2, 13.5][i], H[3] + 1.35, 0.03], w: 1.25, h: 1.65, name: n, line: n, look, power: 2.6,
+      }));
       for (const x of [-11.3, 11.3]) banquette(b, { at: [x, H[3], 0.05], w: 3.4 });
       chartCabinet(b, { at: [-17.6, H[3], 0.42], w: 1.7 });
       teaTrolley(b, { at: [6.1, H[3], 0.6], ry: 0.2 });

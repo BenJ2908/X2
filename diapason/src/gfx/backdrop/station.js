@@ -188,9 +188,10 @@ const districtOf = (side, z) => (side < 0 ? 0 : DISTRICTS / 2) + Math.min(DISTRI
 
 /**
  * Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs.
- * near: 1 when only the right-hand tine's back can be seen, so the other one goes without its keywork.
+ * near: 1 when only the right-hand tine's back can be seen, so the other one goes without its keywork. inside: whether the
+ * Gap can be seen into at all.
  */
-export function hullGeometry(q = 1, { outside = true, bare = null, near = 0 } = {}) {
+export function hullGeometry(q = 1, { outside = true, bare = null, near = 0, inside = true } = {}) {
   const g = new Geo();
   const rng = makeRng('hull');
   const order = ['fine', 'terraces', 'case', 'broad', 'case', 'terraces', 'fine', 'case', 'terraces', 'broad'];
@@ -213,9 +214,8 @@ export function hullGeometry(q = 1, { outside = true, bare = null, near = 0 } = 
       bay(kind, a, b, d, i / RIBS.length, side);
       const t = 1 - (0.5 * i) / RIBS.length;
       rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng);
-      if (kind === 'case') pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 14 ? 1 : 0);
-      if (outside && i && i < 20 && side >= near && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng,
-        q && i < 10 ? 1 : 0);
+      if (kind === 'case' && inside) pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 8 ? 1 : 0);
+      if (outside && i && i < 20 && side >= near && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 6 ? 1 : 0);
     }
   }
   // the bend: swells outward like the shoulder of a real fork
@@ -356,7 +356,9 @@ export function makeStation(G, u, o = {}) {
   const q = o.detail ?? G.engine.tier.detail;
   const group = new THREE.Group();
   const mat = cityMaterial(u);
-  const { g, bays } = hullGeometry(q, { outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1 });
+  const inside = o.houses !== 0;
+  const { g, bays } = hullGeometry(q, {
+    inside, outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1 });
   const add = (geo, name) => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
@@ -374,8 +376,9 @@ export function makeStation(G, u, o = {}) {
   const cg = new Geo();
   const at = [3, 6, 10, 15].map((i) => RIBS[Math.min(i, RIBS.length - 2)]);
   const one = couplerGeometry(q);
-  for (const z of at) cg.copy(one, (x, y, w) => [x, y, w + z], false);
-  const couplers = add(cg.build(), 'couplers');
+  const far = q ? couplerGeometry(0) : one;
+  if (inside) at.forEach((z, i) => cg.copy(i < 2 ? one : far, (x, y, w) => [x, y, w + z], false));
+  const couplers = inside ? add(cg.build(), 'couplers') : null;
 
   // two hammers stand on brackets at the root and lean in, noses to the walls
   const PIVOT = [13.4, -9, -5];
@@ -383,7 +386,7 @@ export function makeStation(G, u, o = {}) {
   const bg = bracketGeometry(HALF_GAP, PIVOT, [HALF_GAP, 4.2, 2.1], q).build();
   const hammers = [];
   const brackets = [];
-  for (const side of [-1, 1]) {
+  for (const side of inside ? [-1, 1] : []) {
     const m = add(hg, 'hammer');
     m.position.set(side * PIVOT[0], PIVOT[1], PIVOT[2]);
     m.scale.x = side;
@@ -443,7 +446,7 @@ export function makeStation(G, u, o = {}) {
       const own = { ...u, uSwing: { value: 0 }, uSide: { value: side } };
       const [plain, inst] = [cityMaterial(own, { ghost: true }), cityMaterial(own, { ghost: true, blocks: true })];
       const g = new THREE.Group();
-      for (const m of [hull, couplers]) g.add(new THREE.Mesh(m.geometry, plain));
+      for (const m of [hull, couplers].filter(Boolean)) g.add(new THREE.Mesh(m.geometry, plain));
       if (blocks) {
         const b = new THREE.InstancedMesh(blocks.geometry, inst, 1);
         b.instanceMatrix = blocks.instanceMatrix;

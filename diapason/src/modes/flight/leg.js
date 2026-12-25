@@ -41,6 +41,10 @@ export class Leg {
       dress(this, p);
     }
     this._finish();
+    if (o.dark) {
+      for (let i = 0; i < 8; i++) this.gap.setDistrict(i, false);
+      for (const t of this.gap.trams) t.v = 0;
+    }
     this.group.visible = false;
     stage.scene.add(this.group);
   }
@@ -62,7 +66,7 @@ export class Leg {
   }
   /** Lamps in metres. */
   lamp(p, colour, power, size, o) {
-    this.lamps.add(p, colour, power, size / 100, o);
+    this.lamps.add(p, colour, power, size / 100, { district: 15, ...o }); // ours stay lit when the city does not
   }
   _finish() {
     const { u } = this.gap;

@@ -45,7 +45,7 @@ void main() {
 
 export class Shells {
   constructor(shared, rows) {
-    this.pool = new Pool(rows, ['iA', 'iB', 'iC']);
+    this.pool = new Pool(rows, ['iA', 'iB', 'iC'], 0, true);
     const m = new THREE.ShaderMaterial({
       name: 'fx-shells',
       vertexShader: VERT,
@@ -80,6 +80,7 @@ export class Shells {
   update(now, warm) {
     this.now = now;
     this.mesh.visible = warm || now < this.pool.last;
+    this.mesh.geometry.instanceCount = Math.max(1, this.pool.used(now));
     this.pool.flush();
   }
 }

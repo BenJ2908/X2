@@ -6,6 +6,7 @@
 //   node tools/score.mjs --play "0 calm; 12 fight; 20 heat 1; 30 sting win; 32 calm" --sec 45      ("0 end_listen 41": from bar 41)
 //   node tools/score.mjs --all [--sec 30]      loudness of everything, one line each
 //   node tools/score.mjs --read [calm,fight]   only read the notes (no browser): key, chords, parallels, the tune
+//        ("6 grand inhale 2": what the boss tells the organ)
 //        --chords     also list what sounds on every strong beat          --solo open,pedal   only these instruments
 //        --chapter 6  the hub band after that many Watches                --nowav             picture only
 import { createRequire } from 'node:module';
@@ -48,6 +49,7 @@ function acts(text) {
       if (what === 'card') return { ...at, card: +x };
       if (what === 'pause') return { ...at, pause: true };
       if (what === 'resume') return { ...at, pause: false };
+      if (what === 'grand') return { ...at, boss: { name: 'grand', what: x, phase: +y || 1 } };
       if (what === 'duck') return { ...at, duck: [+x, +y] };
       if (what === 'on' || what === 'off') return { ...at, [what]: { midi: +x, stop: y || 'principal' } };
       return { ...at, set: what, now: x === 'now' || +x >= 0, bar: +x >= 0 ? +x : undefined };

@@ -117,7 +117,7 @@ export class Ink {
   }
   /** Field of fire: dir and half in radians, reach in metres, fill 0..1, hatch 0..1 when it is blind. */
   fan(x, y, dir, half, reach, c, a, fill, hatch = 0) {
-    this._put(x, y, dir, FAN, reach, reach, half, reach, c, a, fill, hatch, 0, 0);
+    this._put(x, y, dir, FAN, reach, reach, half, reach, c, a, fill, hatch, 0.7, 0);
   }
   cross(x, y, r, w, c, a = 1, solid = 1, chalk = 1) {
     this._put(x, y, 0, CROSS, r, r, 0, w / 2, c, a, 0, 0, solid, chalk);
@@ -142,7 +142,7 @@ void main(){
   float fine = ln((fract(t*72.0/6.2832) - .5)*r*6.2832/72.0, .0006, px)*step(1.015, r)*step(r, 1.06);
   c += mint*(ring*.40 + spoke*.24 + fine*.7)*(.55 + .45*d2);
   // the plot lamp goes round
-  float sw = fract((t + uSweep)/6.2832); c += mint*(pow(sw, 26.0)*.16 + smoothstep(.996, 1.0, sw)*.4)*smoothstep(1.06, .9, r)*smoothstep(.0, .25, r);
+  float sw = fract((t + uSweep)/6.2832); c += mint*(pow(sw, 30.0)*.07 + smoothstep(.997, 1.0, sw)*.2)*smoothstep(1.06, .9, r)*smoothstep(.0, .25, r);
   // she stands in her own light
   float home = exp(-dot(vC - uYoke, vC - uYoke)*5.0); c += vec3(.20,.13,.06)*home*.5;
   c = mix(c, c*vec3(2.2,.5,.4) + vec3(.05,.004,.0), uAlarm*.75); c *= uWake;

@@ -1,10 +1,14 @@
 // Test level for machines and crew behaviour. Three uses:
 //   node tools/play.mjs --mod ../../tools/machineroom.js            the bot walks through crew, Fipple and a fight
 //   node tools/play.mjs --mod ../../tools/machineroom.js --tour     everybody at work, no fighting
+//   node tools/play.mjs --mod ../../tools/machineroom.js --job check   the crew's habits, one by one, each checked
 //   tools/shot.mjs --mod ../tools/machineroom.js --eval "stage.show('grand', 0, -20, Math.PI)"   a photo studio
 import * as THREE from 'three';
 import { Plan, crate, bench, desk, chair } from '../src/gfx/kit.js';
 import { makeBody } from '../src/actors/bodies.js';
+import { inDoorway } from '../src/actors/npc/place.js';
+import { Mover } from '../src/world/mover.js';
+import { addUse } from '../src/world/script.js';
 
 /** A body with nobody driving it: enough of an actor to hold a pose for a photograph. */
 class Sitter {
@@ -63,6 +67,82 @@ const must = (ok, what) => {
   if (!ok) throw new Error(`MACHINE ROOM: ${what}`);
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/** Wait for something that ought to happen before long. */
+const soon = async (S, test, sec, what) => {
+  const end = S.time + sec;
+  await S.until(() => test() || S.time > end);
+  must(test(), what);
+};
+
+const HABITS = {
+  async lift(S, L) {
+    const box = (b) => b.box('steel', { size: [3, 0.2, 3], at: [0, 0, 0], bevel: 0.01 }).box('walnut', { size: [0.5, 0.46, 0.5], at: [-0.8, 0.2, 0] });
+    const cols = [{ c: [0, 0.1, 0], h: [1.5, 0.1, 1.5] }, { c: [-0.8, 0.43, 0], h: [0.25, 0.23, 0.25] }];
+    const lift = new Mover(L, { at: [8, -0.2, -10], build: box, cols });
+    const up = S.npc('liftman', { x: 8.7, y: 0, z: -10, yaw: 0 }, { look: 'rigger', name: 'Liftman' });
+    const sat = S.npc('passenger', { x: 7.2, y: 0, z: -10, yaw: 0 }, { look: 'medic', name: 'Passenger', do: 'sit' });
+    await S.wait(1.5);
+    await lift.moveTo([8, 2.8, -10], 2);
+    await S.wait(0.5);
+    for (const n of [up, sat]) must(Math.abs(n.pos.y - 3) < 0.12, `${n.who} is at ${n.pos.y.toFixed(2)} m on a lift at 3 m`);
+    await lift.moveTo([8, -0.2, -10], 2);
+    await S.wait(0.5);
+    for (const n of [up, sat]) must(Math.abs(n.pos.y) < 0.12, `${n.who} is at ${n.pos.y.toFixed(2)} m on a lift at 0 m`);
+    must(sat.fixed, 'the passenger got up');
+    up.remove();
+    sat.remove();
+    L.remove(lift);
+    lift.dispose();
+  },
+  async fear(S, L) {
+    const { clerk, cook } = L.crew;
+    const foe = S.G.spawnEnemy('hush', { x: 0, y: 0, z: 3.4, yaw: Math.PI }, { alert: true });
+    await soon(S, () => clerk.fright && clerk.crouch, 9, 'the clerk is not afraid');
+    foe.remove();
+    await soon(S, () => !clerk.fright, 40, 'the clerk is still afraid');
+    cook.set('idle', { at: 'round', shelter: 'nook' });
+    await soon(S, () => near(cook.pos, L.marks.get('round')) < 1, 15, 'the cook did not go to the middle');
+    S.alert('red');
+    await soon(S, () => near(cook.pos, L.marks.get('nook')) < 1 && cook.crouch, 12, 'the cook is not in the shelter');
+    S.alert('green');
+    await soon(S, () => near(cook.pos, L.marks.get('round')) < 1, 20, 'the cook did not come back');
+  },
+  async manners(S, L) {
+    const n = S.npc('doorman', { x: 0, y: 0, z: 1, yaw: Math.PI }, { look: 'clerk', name: 'Doorman' });
+    must(!inDoorway(L, n.pos.x, n.pos.y, n.pos.z), 'the doorman is in the door');
+    let told = 0;
+    const talk = async (who) => {
+      told++;
+      await who.say('Mind the doors.');
+    };
+    n.setTalk(talk, { once: true });
+    await S.wait(0.5);
+    must(n.canTalk(), 'the doorman will not talk');
+    n.use.fn();
+    await soon(S, () => told && !n.chatting, 9, 'the doorman never finished');
+    must(!n.canTalk(), 'the doorman says it twice');
+    await n.leave('shelf');
+    must(!L.actors.includes(n), 'the doorman is still here');
+  },
+  async company(S, L) {
+    const { mabbutt, fipple } = L.crew;
+    const P = S.G.player;
+    mabbutt.follow(true);
+    fipple.follow(true);
+    await S.wait(1);
+    P.pos.set(0, 0, -41);
+    P.yaw = 0;
+    await soon(S, () => near(mabbutt.pos, P.pos) < 8 && near(fipple.pos, P.pos) < 6, 25, 'somebody was left behind');
+    const thing = addUse(L, { pos: [2.4, 1.2, -44], label: 'Look at it', fn() {} });
+    await soon(S, () => fipple.follower.known.has(thing), 45, 'Fipple is not curious');
+    thing.remove();
+    fipple.pat.fn();
+    must(fipple.body.mood === 'delight', 'Fipple does not care');
+    S.goal = { text: '', at: L.marks.get('start') };
+    must(fipple.follower._way(P), 'Fipple does not know the way');
+    S.goal = null;
+  },
+};
 
 export default {
   id: 'machineroom',
@@ -189,6 +269,15 @@ export default {
       },
     },
   ],
+  jobs: {
+    async check(S, L) {
+      for (const [name, habit] of Object.entries(HABITS)) {
+        await habit(S, L);
+        console.log(`[crew] ${name}: ok at ${S.G.time.toFixed(1)} s`);
+      }
+      S.jobDone({ key: 'check', title: 'Crew', score: 1, pay: 0, lines: [] });
+    },
+  },
   /** Everybody at work, nobody to fight. */
   async tour(S, L) {
     L.crew.fipple.follow(true);

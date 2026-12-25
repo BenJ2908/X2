@@ -1,22 +1,8 @@
 // The bridge as a building: tiers, flights of steps, splayed pipe ranks, nested arches, coffers and the proscenium.
 // Room frame: x across, -z toward the window, y = 0 on the stage. Tiers are rings about a point C on the stage.
-import {
-  arcN,
-  arcPts,
-  archNormals,
-  archPath,
-  archRing,
-  archSweep,
-  fan,
-  frameMould,
-  lod,
-  prism,
-  radial,
-  ringSolid,
-  spoke,
-} from './util.js';
+import { arcN, arcPts, archNormals, archPath, archRing, archSweep, fan, frameMould, lod, prism, radial, ringSolid, spoke } from './util.js';
 import { sign } from '../../kit.js';
-import { arcRail, brassRail, pipe } from './parts.js';
+import { brassRail, pipe } from './parts.js';
 import { drape, windowWall } from './window.js';
 
 const PI = Math.PI;
@@ -83,7 +69,9 @@ export function floors(b) {
       const lim = (w) => (a) => Math.min(w / Math.max(1e-4, Math.abs(Math.sin(a))), toFront(a));
       fan(b, 'parquet', q({ r0: 8.55, r1: 17, ...wood, seg: 0.95, rim: lim(R[0]), cuts: C }));
       // the platforms beside the stage, and the galleries under the pipes
-      fan(b, 'parquet', q({ r0: 8.55, r1: 24, ...wood, y: H[1], seg: 1.1, hub: (a) => R[0] / Math.max(1e-4, Math.abs(Math.sin(a))), rim: lim(R[1]), cuts: C }));
+      fan(b, 'parquet', q({
+        r0: 8.55, r1: 24, ...wood, y: H[1], seg: 1.1, hub: (a) => R[0] / Math.max(1e-4, Math.abs(Math.sin(a))), rim: lim(R[1]), cuts: C,
+      }));
       fan(b, 'parquet', q({
         r0: 8.55, r1: 26, ...wood, y: H[2], seg: 1.2,
         hub: (a) => R[1] / Math.max(1e-4, Math.abs(Math.sin(a))),
@@ -93,9 +81,13 @@ export function floors(b) {
     // forty-one brass rays, one for each world, running in to the desk
     for (let i = 0; i < 41; i++) {
       const a = ((i + 0.5) / 41) * PI * 2;
-      radial(b, a, () => b.quad('brass', { p: [[2.75, 0.004, 0.011], [8.15, 0.004, 0.024], [8.15, 0.004, -0.024], [2.75, 0.004, -0.011]], seg: 1.6, gloss: 0.8 }));
+      radial(b, a, () => b.quad('brass', {
+        p: [[2.75, 0.004, 0.011], [8.15, 0.004, 0.024], [8.15, 0.004, -0.024], [2.75, 0.004, -0.011]], seg: 1.6, gloss: 0.8,
+      }));
     }
-    for (const [r, k] of [[2.72, 0.03], [8.18, 0.03], [8.57, 0.03]]) fan(b, 'brass', { r0: r - k, r1: r + k, a0: -PI, a1: PI, y: 0.005, gloss: 0.8, seg: 0.8, rseg: 1 });
+    for (const [r, k] of [[2.72, 0.03], [8.18, 0.03], [8.57, 0.03]]) fan(b, 'brass', {
+      r0: r - k, r1: r + k, a0: -PI, a1: PI, y: 0.005, gloss: 0.8, seg: 0.8, rseg: 1,
+    });
     // tiers: parquet, a carpet that follows the curve, parquet, brass between
     const tier = (k, c0, c1, r1, rim) => {
       const y = H[k];
@@ -160,7 +152,9 @@ export function promenade(b, win, inset) {
   };
   for (const [x0, x1, y] of [[-19, -R[0] - 0.06, H[1]], [-R[0], R[0], 0], [R[0] + 0.06, 19, H[1]]]) {
     const Q = cut(x0, x1);
-    b.sweep('brass', { path: Q.map((p) => [p[0], y, p[1] + 0.02]), profile: [[0.12, 0.004], [0.12, 0.05], [0.02, 0.07], [-0.03, 0.07], [-0.03, -0.5]], seg: 3 });
+    b.sweep('brass', {
+      path: Q.map((p) => [p[0], y, p[1] + 0.02]), profile: [[0.12, 0.004], [0.12, 0.05], [0.02, 0.07], [-0.03, 0.07], [-0.03, -0.5]], seg: 3,
+    });
     brassRail(b, Q.map((p) => [p[0], p[1] + 0.09]), y, { h: 1.0, mid: [0.35, 0.68], every: 1.9, bend: 0, seg: 4 });
   }
 }
@@ -182,13 +176,19 @@ export function flight(b, k, a, half) {
       // step i: riser at r - (i - 1) * run, its tread is the floor for i = 1
       const y = y1 - (i - 1) * dh;
       const rr = r - (i - 1) * run;
-      const lay = (A, C, mat, prof, o = {}) => b.sweep(mat, { path: arcPts(rr, C, A, arcN(rr, A, C, 1.4), 0), profile: prof, smooth: true, seg: 9, ...o });
+      const lay = (A, C, mat, prof, o = {}) => b.sweep(mat, {
+        path: arcPts(rr, C, A, arcN(rr, A, C, 1.4), 0), profile: prof, smooth: true, seg: 9, ...o,
+      });
       const riser = [[0, y - dh], [0, y - 0.062]];
       lay(a0 + m, a1 - m, 'carpet', riser);
       lay(a0, a0 + m, 'walnut', riser);
       lay(a1 - m, a1, 'walnut', riser);
-      b.glow('sweep', { path: arcPts(rr, a1, a0, arcN(rr, a0, a1, 1.4)), profile: [[0.001, y - 0.062], [0.001, y - 0.046]], tint: 0xffc47a, power: 1.5, seg: 9 });
-      lay(a0, a1, 'brass', [[0.0, y - 0.046], [0.026, y - 0.044], [0.034, y - 0.03], [0.03, y - 0.006], [0.02, y + 0.003], [-0.035, y + 0.003]], { crease: 0.9, gloss: 0.8 });
+      b.glow('sweep', {
+        path: arcPts(rr, a1, a0, arcN(rr, a0, a1, 1.4)), profile: [[0.001, y - 0.062], [0.001, y - 0.046]], tint: 0xffc47a, power: 1.5, seg: 9,
+      });
+      lay(a0, a1, 'brass', [
+        [0.0, y - 0.046], [0.026, y - 0.044], [0.034, y - 0.03], [0.03, y - 0.006], [0.02, y + 0.003], [-0.035, y + 0.003],
+      ], { crease: 0.9, gloss: 0.8 });
       if (i > 1) {
         const t = (A, C, mat) => fan(b, mat, { r0: rr, r1: rr + run, a0: A, a1: C, y, uv: 'polar', turn: PI / 2, seg: 1.4, rseg: 1 });
         t(a0 + m, a1 - m, 'carpet');
@@ -232,9 +232,9 @@ export function flight(b, k, a, half) {
 function newel(b, x, y, z, h) {
   b.at({ x, y, z }, () => {
     b.box('walnut', { size: [0.24, h + 0.06, 0.24], bevel: 0.02, skip: 'y-' });
-    b.box('brass', { at: [0, h + 0.06, 0], size: [0.29, 0.03, 0.29], bevel: 0.01 });
+    b.box('brass', { at: [0, h + 0.06, 0], size: [0.29, 0.03, 0.29], bevel: lod(b, 0.01, 0), skip: 'y-' });
     b.lathe('brass', { at: [0, h + 0.09, 0], profile: [[0.07, 0], [0.05, 0.03], [0.03, 0.05], [0.055, 0.1], [0.075, 0.12]], seg: 10 });
-    b.glow('sphere', { at: [0, h + 0.18, 0], r: 0.115, tint: 0xffe2b8, power: 2.6, seg: lod(b, 12, 8), rings: 7 });
+    b.glow('sphere', { at: [0, h + 0.18, 0], r: 0.115, tint: 0xffe2b8, power: 2.6, seg: lod(b, 12, 8), rings: lod(b, 7, 5) });
     b.light({ at: [0, h + 0.36, 0], color: 0xffd8a4, power: 1.7, range: 5, size: 0.14, clear: 0.42 });
     b.wall({ size: [0.24, h + 0.3, 0.24], noNav: true });
   });
@@ -257,7 +257,9 @@ export function tierFront(b, k, o = {}) {
     go('iron', [[0.05, y0], [0.05, y0 + 0.1], [0.03, y0 + 0.12]], { tint: 'ink' });
     go('brass', [[0.03, y0 + 0.12], [0.045, y0 + 0.13], [0.045, y0 + 0.16], [0.02, y0 + 0.175], [0.0, y0 + 0.175]], { crease: 1 });
     go('enamel', [[0, y0 + 0.175], [0, y1 - 0.24]], { tint: 0xe9dcc0, gloss: 1.2, seg: 1.1 });
-    go('walnut', [[0, y1 - 0.24], [0.03, y1 - 0.23], [0.045, y1 - 0.2], [0.045, y1 - 0.15], [0.09, y1 - 0.11], [0.1, y1 - 0.07], [0.1, y1 - 0.02], [0.08, y1]], { crease: 0.5 });
+    go('walnut', [
+      [0, y1 - 0.24], [0.03, y1 - 0.23], [0.045, y1 - 0.2], [0.045, y1 - 0.15], [0.09, y1 - 0.11], [0.1, y1 - 0.07], [0.1, y1 - 0.02], [0.08, y1],
+    ], { crease: 0.5 });
     go('brass', [[0.045, y1 - 0.2], [0.055, y1 - 0.195], [0.055, y1 - 0.16], [0.045, y1 - 0.155]]);
     // gilt like a theatre balcony: three reeds between panels, the mark in the middle of each
     const m = Math.round((2 * A * r) / 1.5);
@@ -266,19 +268,23 @@ export function tierFront(b, k, o = {}) {
       const a = -A + (2 * A * i) / m;
       if (lim(a))
         spoke(b, a, r, () => b.at({ ry: PI }, () => {
-          for (const q of [-0.045, 0, 0.045]) b.box('brass', { at: [q, y0 + 0.19, 0.004], size: [0.022, y1 - y0 - 0.45, 0.02], bevel: 0.006, skip: 'z- y- y+' });
+          for (const q of [-0.045, 0, 0.045]) b.box('brass', {
+            at: [q, y0 + 0.19, 0.004], size: [0.022, y1 - y0 - 0.45, 0.02], bevel: 0.006, skip: 'z- y- y+',
+          });
         }));
       if (i < m && lim(a + A / m))
         spoke(b, a + A / m, r * Math.cos(A / m) + 0.006, () => b.at({ ry: PI }, () => {
           const w = r * Math.sin(A / m) - 0.17;
-          frameMould(b, 'brass', { x0: -w, x1: w, y0: y0 + 0.27, y1: y1 - 0.33, profile: [[0, 0], [0.003, 0.012], [0.013, 0.012], [0.017, 0]], gloss: 0.9 });
+          frameMould(b, 'brass', {
+            x0: -w, x1: w, y0: y0 + 0.27, y1: y1 - 0.33, profile: [[0, 0], [0.003, 0.012], [0.013, 0.012], [0.017, 0]], gloss: 0.9,
+          });
           sign(b, '', { style: 'balcony', at: [0, (y0 + y1) / 2 - 0.27, -0.001], w: 0.98, h: 0.46, px: 190, gloss: 0.7 });
         }));
     }
   });
 }
 
-// ---- proscenium, window, curtains --------------------------------------------------------------------------------------
+// ---- proscenium, window, curtains -----------------------------------------------------------------------------------
 export function proscenium(b, o = {}) {
   const n = lod(b, 44, 28);
   const foot = -0.02;
@@ -288,7 +294,10 @@ export function proscenium(b, o = {}) {
     archRing(b, 'enamel', inner, outer, { parts: 4, tint: 0xe6d8bb, gloss: 1.2 });
     const N = archNormals(inner);
     // a fat brass bolection, a dark cavetto, a thin brass line, then the reveal
-    archSweep(b, 'brass', { path: inner, normals: N, crease: 1, profile: [[0.09, -0.02], [0.13, 0.06], [0.08, 0.17], [-0.05, 0.22], [-0.17, 0.15], [-0.2, 0.0]], gloss: 0.8 });
+    archSweep(b, 'brass', {
+      path: inner, normals: N, crease: 1, profile: [[0.09, -0.02], [0.13, 0.06], [0.08, 0.17], [-0.05, 0.22], [-0.17, 0.15], [-0.2, 0.0]],
+      gloss: 0.8,
+    });
     archSweep(b, 'walnut', { path: inner, normals: N, profile: [[-0.2, 0.09], [-0.42, 0.05], [-0.5, 0]], gloss: 0.9 });
     archSweep(b, 'brass', { path: inner, normals: N, crease: 1.2, profile: [[-0.6, 0], [-0.63, 0.035], [-0.69, 0.035], [-0.72, 0]], gloss: 0.8 });
     archSweep(b, 'burl', { path: inner, normals: N, profile: [[0.09, -0.02], [0.02, -0.85]], flip: true });
@@ -298,21 +307,30 @@ export function proscenium(b, o = {}) {
     archRing(b, 'enamel', at(0.36), at(0.84), { z: 0.016, tint: 'deepgreen', gloss: 0.8, parts: 1 });
     for (const k of [0.36, 0.84]) {
       const mid = at(k);
-      archSweep(b, 'brass', { path: mid, normals: archNormals(mid), crease: 1.2, profile: [[0.045, 0], [0.03, 0.04], [-0.03, 0.04], [-0.045, 0]], gloss: 0.8 });
+      archSweep(b, 'brass', {
+        path: mid, normals: archNormals(mid), crease: 1.2, profile: [[0.045, 0], [0.03, 0.04], [-0.03, 0.04], [-0.045, 0]], gloss: 0.8,
+      });
     }
     // border lights along the top, thrown down the face of the arch
     const rim = at(0.985);
     archSweep(b, 'brass', { path: rim, normals: archNormals(rim), profile: [[0.0, 0.62], [0.16, 0.62], [0.2, 0.58], [0.2, 0.4]], gloss: 0.9 });
-    archSweep(b, 'glow', { path: rim, normals: archNormals(rim), profile: [[0.17, 0.58], [0.17, 0.4]], flip: true, gloss: 3 / 8, tint: 0xffd29a, ex: [0, 0, 0, 0] });
+    archSweep(b, 'glow', {
+      path: rim, normals: archNormals(rim), profile: [[0.17, 0.58], [0.17, 0.4]], flip: true, gloss: 3 / 8, tint: 0xffd29a, ex: [0, 0, 0, 0],
+    });
     const m = 9;
     for (let i = 1; i < m - 1; i++) {
       const p = rim[Math.round(((i + 0.06) / m) * n)];
       const q = rim[Math.round(((i + 0.94) / m) * n)];
       const N1 = archNormals(rim)[Math.round(((i + 0.5) / m) * n)];
-      b.light({ type: 'tube', at: [p[0] + N1[0] * 0.3, p[1] + N1[1] * 0.3, 0.6], to: [q[0] + N1[0] * 0.3, q[1] + N1[1] * 0.3, 0.6], color: 0xffd2a0, power: 7, range: 9, size: 0.12, clear: 0.55 });
+      b.light({
+        type: 'tube', at: [p[0] + N1[0] * 0.3, p[1] + N1[1] * 0.3, 0.6], to: [q[0] + N1[0] * 0.3, q[1] + N1[1] * 0.3, 0.6], color: 0xffd2a0,
+        power: 7, range: 9, size: 0.12, clear: 0.55,
+      });
     }
   });
-  if (o.motto !== '') b.at({ z: arch }, () => inscription(b, o.motto || 'FORTY-ONE WORLDS  ONE NOTE', { w: 21.4, s: 7.6, h: 15.92, size: 1.0, z: 0.02 }));
+  if (o.motto !== '') b.at(
+    { z: arch }, () => inscription(b, o.motto || 'FORTY-ONE WORLDS  ONE NOTE', { w: 21.4, s: 7.6, h: 15.92, size: 1.0, z: 0.02 })
+  );
   // colliders: two piers and a stepped lintel
   for (const s of [-1, 1]) b.wall({ at: [s * (open.w + (W + 0.6 - open.w) / 2), -0.4, arch - 0.42], size: [W + 0.6 - open.w, top + 1, 0.85] });
   for (let i = 0; i < inner.length - 1; i++) {
@@ -339,11 +357,14 @@ export function proscenium(b, o = {}) {
   // the house curtain, tied back
   if (o.curtains !== false)
     for (const s of [-1, 1])
-      drape(b, { at: [s * 17.5, H[1], arch - 0.44], w: 3.0, h: 12.2, folds: 11, depth: 0.14, tie: { y: 3.1, w: 0.95, x: s * 0.95 }, rows: lod(b, 16, 10), tint: 0x7a201c });
+      drape(b, {
+        at: [s * 17.5, H[1], arch - 0.44], w: 3.0, h: 12.2, folds: 11, depth: 0.14, tie: { y: 3.1, w: 0.95, x: s * 0.95 }, rows: lod(b, 16, 10),
+        tint: 0x7a201c,
+      });
   return win;
 }
 
-// ---- ceiling ---------------------------------------------------------------------------------------------------------------
+// ---- ceiling --------------------------------------------------------------------------------------------------------
 export function ceiling(b, o = {}) {
   const Z = [...DIM.ribs, arch];
   const nu = 19;
@@ -364,7 +385,10 @@ export function ceiling(b, o = {}) {
     const e = Math.atan2(q[1] - p[1], q[0] - p[0]);
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const nx = rn[Math.min(rib.length - 1, i + 1)];
-    b.wall({ at: [(p[0] + q[0]) / 2 - nx[0] * 0.62, (p[1] + q[1]) / 2 - nx[1] * 0.62 - 0, (back + arch) / 2], rot: [0, 0, e], size: [l + 0.3, 0.3, back - arch], noNav: true });
+    b.wall({
+      at: [(p[0] + q[0]) / 2 - nx[0] * 0.62, (p[1] + q[1]) / 2 - nx[1] * 0.62 - 0, (back + arch) / 2], rot: [0, 0, e],
+      size: [l + 0.3, 0.3, back - arch], noNav: true,
+    });
   }
 }
 /** Recessed panels between two ribs. P: arch points, one panel between each pair. */
@@ -472,7 +496,9 @@ export function inscription(b, text, o) {
       const f = s / step - i;
       const x = P[i][0] + (P[i + 1][0] - P[i][0]) * f;
       const y = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
-      b.at({ x, y, z: o.z || 0, rz: Math.atan2(N[i][0], -N[i][1]) }, () => sign(b, c, { style: 'gilt', at: [0, -size / 2, 0], w, h: size, px: 130, gloss: 0.6 }));
+      b.at({ x, y, z: o.z || 0, rz: Math.atan2(N[i][0], -N[i][1]) }, () => sign(b, c, {
+        style: 'gilt', at: [0, -size / 2, 0], w, h: size, px: 130, gloss: 0.6,
+      }));
     }
     s -= (w + gap * size) / 2;
   }
@@ -480,7 +506,7 @@ export function inscription(b, text, o) {
 /** Height of the coffered ceiling over a given x. */
 export const roofAt = (x) => spring + (top - spring) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / W), 2.5)), 0.4);
 
-// ---- side walls and pipe ranks -----------------------------------------------------------------------------------------------
+// ---- side walls and pipe ranks --------------------------------------------------------------------------------------
 /** Pipes of one bay: a shelf that leans out toward the window, and a rank that climbs with it. */
 export function pipeBay(b, s, zb, zf, y, o = {}) {
   const d0 = 1.15; // how far the shelf stands out at the back end, and at the window end
@@ -491,7 +517,10 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
   const xf = s * (W - d1);
   const h = 0.36;
   const path = s > 0 ? [[xf, y, z0], [xb, y, z1]] : [[xb, y, z1], [xf, y, z0]];
-  b.sweep('walnut', { path, profile: [[0, 0], [0.05, 0], [0.05, 0.05], [0.11, 0.1], [0.15, 0.17], [0.15, 0.24], [0.2, 0.28], [0.2, h], [-0.25, h]], crease: 0.5, seg: 2.2 });
+  b.sweep('walnut', {
+    path, profile: [[0, 0], [0.05, 0], [0.05, 0.05], [0.11, 0.1], [0.15, 0.17], [0.15, 0.24], [0.2, 0.28], [0.2, h], [-0.25, h]], crease: 0.5,
+    seg: 2.2,
+  });
   b.sweep('brass', { path, profile: [[0.15, 0.17], [0.165, 0.18], [0.165, 0.23], [0.15, 0.24]], crease: 1, seg: 4 });
   const wx = s * W;
   const under = [[wx, y, z0], [xf, y, z0], [xb, y, z1], [wx, y, z1]];
@@ -502,12 +531,17 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
   // end caps, toward the window and toward the door
   q('walnut', [[wx, y, z0], [wx, y + h, z0], [xf, y + h, z0], [xf, y, z0]], { nu: 1, nv: 1 });
   q('walnut', [[xb, y, z1], [xb, y + h, z1], [wx, y + h, z1], [wx, y, z1]], { nu: 1, nv: 1 });
-  b.at({ x: (wx + (xb + xf) / 2) / 2, y, z: (z0 + z1) / 2 }, () => b.wall({ at: [0, 0, 0], size: [W - Math.abs(xb + xf) / 2, h, z1 - z0], noNav: true }));
+  b.at({ x: (wx + (xb + xf) / 2) / 2, y, z: (z0 + z1) / 2 }, () => b.wall({
+    at: [0, 0, 0], size: [W - Math.abs(xb + xf) / 2, h, z1 - z0], noNav: true,
+  }));
   // hidden uplight just inside the lip
   const L = Math.hypot(xf - xb, z1 - z0);
   const in_ = s * 0.12;
   b.glow('sweep', { path: path.map((p) => [p[0], p[1] + h + 0.004, p[2]]), profile: [[-0.03, 0], [-0.1, 0]], tint: 0xffc07c, power: 2.2, seg: 9 });
-  b.light({ type: 'tube', at: [xb + in_, y + h + 0.16, z1 - 0.3], to: [xf + in_, y + h + 0.16, z0 + 0.3], color: 0xffb873, power: o.power ?? 6, range: 8, size: 0.12, clear: 0.35 });
+  b.light({
+    type: 'tube', at: [xb + in_, y + h + 0.16, z1 - 0.3], to: [xf + in_, y + h + 0.16, z0 + 0.3], color: 0xffb873, power: o.power ?? 6, range: 8,
+    size: 0.12, clear: 0.35,
+  });
   // the rank itself, facing out from the shelf
   const n = o.n || 14;
   const ry = Math.atan2(-s * (z1 - z0), 0) + s * Math.atan2(d1 - d0, z1 - z0);
@@ -521,7 +555,10 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
     // tops hang in a swag between the ribs, climbing toward the window
     const sag = 0.7 + 0.3 * Math.pow(Math.abs(2 * t - 1), 1.35);
     const H_ = cap * sag * (0.86 + 0.14 * t);
-    pipe(b, { at: [x, y + h, z], ry, r, h: H_, foot: 0.62 + 0.6 * g * (1 - 0.5 * (1 - sag)), mat: i % 2 ? 'enamel' : 'brass', tint: 'cream', seg: lod(b, 8, 5) });
+    pipe(b, {
+      at: [x, y + h, z], ry, r, h: H_, foot: 0.62 + 0.6 * g * (1 - 0.5 * (1 - sag)), mat: i % 2 ? 'enamel' : 'brass', tint: 'cream',
+      seg: lod(b, 8, 5),
+    });
   }
 }
 
@@ -529,17 +566,23 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
 export function giants(b, s) {
   const list = [[19.75, 0.42, 7.9], [20.72, 0.46, 8.3], [21.7, 0.44, 7.0], [22.5, 0.34, 5.6]];
   list.forEach(([x, r, h], i) => {
-    pipe(b, { at: [s * x, H[2], arch + 0.62 + (i % 2) * 0.12], r, h, foot: 1.9 - i * 0.12, mat: i % 2 ? 'enamel' : 'brass', tint: 'cream', seg: lod(b, 14, 9), vseg: 1.2 });
+    pipe(b, {
+      at: [s * x, H[2], arch + 0.62 + (i % 2) * 0.12], r, h, foot: 1.9 - i * 0.12, mat: i % 2 ? 'enamel' : 'brass', tint: 'cream',
+      seg: lod(b, 14, 9), vseg: 1.2,
+    });
     b.lathe('walnut', { at: [s * x, H[2], arch + 0.62 + (i % 2) * 0.12], profile: [[r * 0.75, 0], [r * 0.75, 0.12], [r * 0.4, 0.2]], seg: 12 });
   });
   b.wall({ at: [s * 21.1, H[2], arch + 0.6], size: [3.9, 6, 1.0] });
-  b.light({ type: 'tube', at: [s * 19.5, H[2] + 0.35, arch + 1.7], to: [s * 22.6, H[2] + 0.35, arch + 1.7], color: 0xffb873, power: 7, range: 9, size: 0.12, clear: 0.4 });
+  b.light({
+    type: 'tube', at: [s * 19.5, H[2] + 0.35, arch + 1.7], to: [s * 22.6, H[2] + 0.35, arch + 1.7], color: 0xffb873, power: 7, range: 9,
+    size: 0.12, clear: 0.4,
+  });
 }
 
 /** Fluted pilaster on a wall frame: x centre, y0..y1, w wide. */
 export function pilaster(b, x, y0, y1, w, o = {}) {
   const d = o.d || 0.13;
-  const n = o.flutes ?? 5;
+  const n = b.detail ? (o.flutes ?? 5) : Math.min(o.flutes ?? 5, 4);
   const m = w * 0.13;
   const pts = [[x - w / 2, 0], [x - w / 2, d], [x - w / 2 + m, d]];
   const fw = (w - m * 2) / Math.max(1, n);
@@ -552,16 +595,19 @@ export function pilaster(b, x, y0, y1, w, o = {}) {
   const bh = o.base ?? 0.32;
   const ch = o.cap ?? 0.3;
   const mat = o.mat || 'walnut';
-  prism(b, mat, pts, y0 + bh, y1 - ch, { crease: 0.75, tint: o.tint, gloss: o.gloss, seg: o.seg || 1.3 });
+  prism(b, mat, pts, y0 + bh, y1 - ch, { crease: 0.75, tint: o.tint, gloss: o.gloss, seg: o.seg || lod(b, 1.3, 1.9) });
   b.box(mat, { at: [x, y0, d / 2 + 0.02], size: [w + 0.08, bh, d + 0.06], bevel: 0.02, skip: 'z- y-', tint: o.tint });
   b.box('brass', { at: [x, y0 + bh, d / 2 + 0.01], size: [w + 0.05, 0.045, d + 0.04], bevel: 0.014, skip: 'z-' });
   // capital: a little rank of five brass pipe-ends under an abacus
   b.box('brass', { at: [x, y1 - ch, d / 2 + 0.01], size: [w + 0.05, 0.04, d + 0.04], bevel: 0.014, skip: 'z-' });
-  const c = 5;
+  const c = lod(b, 5, 3);
   for (let i = 0; i < c; i++) {
     const u = (i - (c - 1) / 2) / ((c - 1) / 2);
     const r = (w / c) * 0.5;
-    b.lathe('brass', { at: [x + (u * (w - r * 2)) / 2, y1 - ch + 0.04, d + 0.005], arc: [-1.6, 1.6], profile: [[r * 0.8, 0], [r, (ch - 0.12) * 0.5], [r * 0.95, ch - 0.12]], seg: 5 });
+    b.lathe('brass', {
+      at: [x + (u * (w - r * 2)) / 2, y1 - ch + 0.04, d + 0.005], arc: [-1.6, 1.6],
+      profile: [[r * 0.8, 0], [r, (ch - 0.12) * 0.5], [r * 0.95, ch - 0.12]], seg: 5,
+    });
   }
   b.box(mat, { at: [x, y1 - 0.09, d / 2 + 0.03], size: [w + 0.14, 0.09, d + 0.1], bevel: 0.02, skip: 'z-', tint: o.tint });
 }

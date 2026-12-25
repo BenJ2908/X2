@@ -16,7 +16,10 @@ export function orreryRing(b, o = {}) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
     const L = i % 6 ? 0.34 : 0.72;
-    b.box('brass', { at: [Math.sin(a) * (r + w * (0.5 - L / 2) - 0.004), h - 0.004, Math.cos(a) * (r + w * (0.5 - L / 2) - 0.004)], ry: a, size: [i % 6 ? 0.007 : 0.014, 0.004, w * L], bevel: 0, skip: 'y- x- x+' });
+    b.box('brass', {
+      at: [Math.sin(a) * (r + w * (0.5 - L / 2) - 0.004), h - 0.004, Math.cos(a) * (r + w * (0.5 - L / 2) - 0.004)], ry: a,
+      size: [i % 6 ? 0.007 : 0.014, 0.004, w * L], bevel: 0, skip: 'y- x- x+',
+    });
   }
 }
 
@@ -47,25 +50,39 @@ export function orreryStation(b, o = {}) {
       box('brass', x, 0.158, -L / 2, 0.07, 0.03, L * 0.96);
       box('brass', x, -0.158, -L / 2, 0.07, 0.03, L * 0.96);
       box('enamel', x, 0, -L - 0.09, 0.2, 0.22, 0.2, { tint: 'bone', gloss: 0.7 });
-      b.lathe('brass', { at: [x, 0, -L - 0.17], rot: [-HALF, 0, 0], profile: [[0.105, 0], [0.09, 0.05], [0.03, 0.08], [0.012, 0.22], [0, 0.23]], seg: 10 });
+      b.lathe('brass', {
+        at: [x, 0, -L - 0.17], rot: [-HALF, 0, 0], profile: [[0.105, 0], [0.09, 0.05], [0.03, 0.08], [0.012, 0.22], [0, 0.23]], seg: 10,
+      });
       // lit windows on the faces that look at each other, and a few out to sea
       for (let k = 0; k < 11; k++)
         for (let j = 0; j < 3; j++) {
           if ((k * 5 + j * 3) % 7 === 0) continue;
           const z = -0.13 - k * (L / 11.4);
           const lit = (q, len) =>
-            shine(b, 'box', { at: [x + q * 0.1362, -0.07 + j * 0.06, z], center: true, size: [0.005, 0.011, len], tint: 0xffcf86, power: 3, bevel: 0, skip: `z- z+ y- y+ x${q > 0 ? '-' : '+'}` });
+            shine(b, 'box', {
+              at: [x + q * 0.1362, -0.07 + j * 0.06, z], center: true, size: [0.005, 0.011, len], tint: 0xffcf86, power: 3, bevel: 0,
+              skip: `z- z+ y- y+ x${q > 0 ? '-' : '+'}`,
+            });
           lit(-s, 0.15 - ((k + j) % 3) * 0.035);
           if ((k + j) % 3 === 0) lit(s, 0.1);
         }
       for (let k = 0; k < 4; k++) b.cyl('brass', { at: [x, 0.16, -0.5 - k * 0.72], r: 0.006, h: 0.16 - (k % 2) * 0.05, seg: 5 });
     }
     // stem: drum, gallery, long shaft, and the little engine bells
-    b.lathe('enamel', { at: [0, 0, gap - 0.02], rot: [HALF, 0, 0], tint: 'cream', gloss: 0.7, profile: [[0.24, 0], [0.26, 0.05], [0.26, 0.22], [0.16, 0.32], [0.13, 0.4], [0.12, 0.72], [0.15, 0.76], [0.15, 0.84], [0.05, 0.9]], seg: lod(b, 18, 12), crease: 0.5 });
-    for (const [z, r] of [[0.1, 0.275], [0.17, 0.275], [0.5, 0.135], [0.62, 0.135], [0.8, 0.165]]) b.lathe('brass', { at: [0, 0, gap + z - 0.02], rot: [HALF, 0, 0], profile: [[r - 0.02, -0.014], [r, -0.01], [r, 0.01], [r - 0.02, 0.014]], seg: lod(b, 18, 12) });
+    b.lathe('enamel', {
+      at: [0, 0, gap - 0.02], rot: [HALF, 0, 0], tint: 'cream', gloss: 0.7,
+      profile: [[0.24, 0], [0.26, 0.05], [0.26, 0.22], [0.16, 0.32], [0.13, 0.4], [0.12, 0.72], [0.15, 0.76], [0.15, 0.84], [0.05, 0.9]],
+      seg: lod(b, 18, 12), crease: 0.5,
+    });
+    for (const [z, r] of [[0.1, 0.275], [0.17, 0.275], [0.5, 0.135], [0.62, 0.135], [0.8, 0.165]]) b.lathe('brass', {
+      at: [0, 0, gap + z - 0.02], rot: [HALF, 0, 0], profile: [[r - 0.02, -0.014], [r, -0.01], [r, 0.01], [r - 0.02, 0.014]], seg: lod(b, 18, 12),
+    });
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * TAU;
-      b.lathe('brass', { at: [Math.cos(a) * 0.085, Math.sin(a) * 0.085, gap + 0.84], rot: [HALF, 0, 0], profile: [[0.02, 0], [0.022, 0.03], [0.042, 0.1], [0.036, 0.1], [0.0, 0.04]], seg: 8 });
+      b.lathe('brass', {
+        at: [Math.cos(a) * 0.085, Math.sin(a) * 0.085, gap + 0.84], rot: [HALF, 0, 0],
+        profile: [[0.02, 0], [0.022, 0.03], [0.042, 0.1], [0.036, 0.1], [0.0, 0.04]], seg: 8,
+      });
     }
   });
 }
@@ -75,12 +92,17 @@ export function orreryMoon(b, o = {}) {
   const r = o.r || 0.3;
   b.sphere('enamel', { at: [0, -r, 0], r, seg: lod(b, 24, 16), rings: lod(b, 14, 9), tint: 0xd9e2da, gloss: 0.75 });
   // seas, as shallow darker discs just proud of the surface
-  for (const [a, e, q] of [[0.4, 0.3, 0.3], [-0.5, -0.1, 0.22], [1.3, -0.4, 0.26], [2.6, 0.2, 0.34], [-1.7, 0.35, 0.24], [3.6, -0.5, 0.2], [-0.9, 0.75, 0.16]]) {
+  for (const [a, e, q] of [
+    [0.4, 0.3, 0.3], [-0.5, -0.1, 0.22], [1.3, -0.4, 0.26], [2.6, 0.2, 0.34], [-1.7, 0.35, 0.24], [3.6, -0.5, 0.2], [-0.9, 0.75, 0.16],
+  ]) {
     const cap = [];
     for (let i = 0; i <= 3; i++) cap.push([Math.sin(q * (1 - i / 3)) * (r + 0.0015), Math.cos(q * (1 - i / 3)) * (r + 0.0015)]);
     b.lathe('enamel', { rot: [HALF - e, a, 0], profile: cap, seg: 12, tint: 0xa9bab4, gloss: 0.85, crease: 1.4 });
   }
-  b.lathe('brass', { rot: [0, 0, 0.35], profile: [[r + 0.02, -0.008], [r + 0.034, -0.008], [r + 0.034, 0.008], [r + 0.02, 0.008], [r + 0.02, -0.008]], seg: lod(b, 32, 20) });
+  b.lathe('brass', {
+    rot: [0, 0, 0.35], profile: [[r + 0.02, -0.008], [r + 0.034, -0.008], [r + 0.034, 0.008], [r + 0.02, 0.008], [r + 0.02, -0.008]],
+    seg: lod(b, 32, 20),
+  });
   b.cyl('brass', { at: [0, -r - 0.2, 0], r: 0.009, h: 0.2, seg: 6 });
 }
 /** Ottava, cream and rose, with her rings. Origin at the centre. About 1200 triangles. */
@@ -111,8 +133,13 @@ export function gear(b, o) {
   prop(b, o, () => {
     b.lathe('brass', { profile: [[r * 0.7, 0], [r, 0], [r, h], [r * 0.7, h], [r * 0.7, 0]], seg: Math.max(14, n >> 1), crease: 0.4 });
     b.lathe('brass', { profile: [[0, -0.004], [r * 0.18, -0.004], [r * 0.18, h + 0.012], [0, h + 0.012]], seg: 9, crease: 0.4 });
-    for (let i = 0; i < 5; i++) b.box('brass', { at: [0, h * 0.25, 0], rot: [0, (i / 5) * TAU, 0], size: [r * 0.09, h * 0.5, r * 0.72 * 2], bevel: 0, skip: 'z- z+' });
-    for (let i = 0; i < n; i++) b.box('brass', { at: [Math.sin((i / n) * TAU) * (r + 0.006), 0.001, Math.cos((i / n) * TAU) * (r + 0.006)], ry: (i / n) * TAU, size: [(r * TAU * 0.45) / n, h - 0.002, 0.02], bevel: 0, skip: 'z-' });
+    for (let i = 0; i < 5; i++) b.box('brass', {
+      at: [0, h * 0.25, 0], rot: [0, (i / 5) * TAU, 0], size: [r * 0.09, h * 0.5, r * 0.72 * 2], bevel: 0, skip: 'z- z+',
+    });
+    for (let i = 0; i < n; i++) b.box('brass', {
+      at: [Math.sin((i / n) * TAU) * (r + 0.006), 0.001, Math.cos((i / n) * TAU) * (r + 0.006)], ry: (i / n) * TAU,
+      size: [(r * TAU * 0.45) / n, h - 0.002, 0.02], bevel: 0, skip: 'z-',
+    });
   });
 }
 
@@ -127,12 +154,18 @@ export function orrery(b, o = {}) {
   const R = 2.75;
   prop(b, o, () => {
     // mount: ceiling rose, a stem, and three stays down to the horizon ring
-    b.lathe('brass', { at: [0, up - 0.5, 0], profile: [[0.05, -0.3], [0.1, -0.1], [0.16, 0.0], [0.42, 0.28], [0.5, 0.42], [0.5, 0.5]], seg: lod(b, 20, 12), crease: 0.6 });
+    b.lathe('brass', {
+      at: [0, up - 0.5, 0], profile: [[0.05, -0.3], [0.1, -0.1], [0.16, 0.0], [0.42, 0.28], [0.5, 0.42], [0.5, 0.5]], seg: lod(b, 20, 12),
+      crease: 0.6,
+    });
     b.lathe('brass', { profile: [[0.028, 0.34], [0.028, up - 0.78]], seg: 8 });
     b.lathe('brass', { at: [0, 1.15, 0], profile: [[0.03, -0.2], [0.09, -0.1], [0.11, 0], [0.09, 0.1], [0.03, 0.2]], seg: 12, crease: 1.2 });
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * TAU + 0.5;
-      b.tube('brass', { path: [[0, 1.5, 0], [Math.sin(a) * R * 0.55, 0.78, Math.cos(a) * R * 0.55], [Math.sin(a) * R, 0.04, Math.cos(a) * R]], r: 0.013, radial: 5, bend: 0.5 });
+      b.tube('brass', {
+        path: [[0, 1.5, 0], [Math.sin(a) * R * 0.55, 0.78, Math.cos(a) * R * 0.55], [Math.sin(a) * R, 0.04, Math.cos(a) * R]], r: 0.013,
+        radial: 5, bend: 0.5,
+      });
       b.sphere('brass', { at: [Math.sin(a) * R, -0.02, Math.cos(a) * R], r: 0.045, seg: 9, rings: 6 });
     }
     // the clockwork that turns it, in plain view
@@ -162,7 +195,10 @@ export function orrery(b, o = {}) {
       if (!o.live) orreryPlanet(b);
       b.tube('brass', { path: [[0, 0, 0], [0.0, 0.66, 0], [-0.25, 0.76, -0.2]], r: 0.011, radial: 5, bend: 0.12 });
     });
-    if (!isModel(b) && o.light !== false) b.light({ type: 'spot', at: [0, -5.2, 7.5], dir: [0, 0.52, -0.85], angle: 0.42, soft: 0.5, color: 0xfff0d8, power: o.power ?? 60, range: 22, clear: 0.4 });
+    if (!isModel(b) && o.light !== false) b.light({
+      type: 'spot', at: [0, -5.2, 7.5], dir: [0, 0.52, -0.85], angle: 0.42, soft: 0.5, color: 0xfff0d8, power: o.power ?? 60, range: 22,
+      clear: 0.4,
+    });
   });
   return F;
 }

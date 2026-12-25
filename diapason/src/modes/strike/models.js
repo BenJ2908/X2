@@ -121,10 +121,10 @@ export const pencil = (tint) =>
 // ---- engraving ----------------------------------------------------------------------------------------------------
 const PRINTS = {
   // [x, y, w, h] in the atlas, paper, ink, text, lines
-  play: [0, 0, 256, 96, '#f3ead6', '#3a2a1c', 'PLAY'],
-  listen: [256, 0, 256, 96, '#f3ead6', '#1f4a3d', 'LISTEN'],
-  unuse: [0, 96, 256, 60, '#f3ead6', '#17130f', 'NOT IN USE'],
-  stop: [256, 96, 160, 160, '#f3ead6', '#231d17', 'Unison\n60 km'],
+  play: [0, 0, 256, 96, '#d9caa8', '#3a2a1c', 'PLAY'],
+  listen: [256, 0, 256, 96, '#d9caa8', '#1f4a3d', 'LISTEN'],
+  unuse: [0, 96, 256, 60, '#cdbb93', '#17130f', 'NOT IN USE'],
+  stop: [256, 96, 160, 160, '#d9caa8', '#231d17', 'Unison\n60 km'],
 };
 let atlas = null;
 function print() {

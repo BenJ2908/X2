@@ -13,7 +13,7 @@ import { Player } from './actors/player.js';
 import { Combat } from './actors/combat.js';
 import { Weapons } from './actors/weapons.js';
 import { spawnEnemy, warmEnemies } from './actors/enemies.js';
-import { spawnNPC } from './actors/npc.js';
+import { spawnNPC, warmNPCs } from './actors/npc.js';
 import { Audio } from './audio/audio.js';
 import { Music } from './audio/music.js';
 import { Hud } from './ui/hud.js';
@@ -52,6 +52,7 @@ export class Game {
     this._job = 0;
     this.warmers = []; // fn(G, L) -> [Object3D]: samples of things that will appear later, so their shaders are ready
     this.warmers.push(warmEnemies);
+    this.warmers.push(warmNPCs);
     this.applySettings();
     this.events.on('died', (hit) => this._died(hit));
     addEventListener('resize', () => this.engine.resize());
@@ -402,6 +403,10 @@ export class Game {
     if (S.dead) return S.later;
     if (this.mode) this._endMode();
     const m = await mod.create(this, this.level, o);
+    if (S.dead) {
+      m.dispose?.(); // left, or begun again, while it was being built
+      return S.later;
+    }
     m.name = name;
     this.mode = m;
     if (m.player !== true) {

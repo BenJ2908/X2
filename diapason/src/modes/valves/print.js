@@ -146,46 +146,48 @@ export const clockFace = () => (g, w) => {
 };
 
 /** A brown luggage tag somebody has written on in pencil. */
-export const tag = (text, seed = 1) => (g, w, h) => {
-  const rng = makeRng(seed);
-  g.fillStyle = '#cdb27c';
-  g.fillRect(0, 0, w, h);
-  g.globalAlpha = 0.16;
-  for (let i = 0; i < 70; i++) {
-    g.fillStyle = rng() < 0.5 ? '#8a6a38' : '#e6d2a4';
-    g.fillRect(rng() * w, rng() * h, rng() * 26, 1 + rng() * 1.5);
-  }
-  // somebody put a mug down on it
-  g.globalAlpha = 0.2;
-  g.strokeStyle = '#6b4420';
-  g.lineWidth = h * 0.035;
-  g.beginPath();
-  g.arc(w * 0.92, h * 0.94, h * 0.42, 0, 7);
-  g.stroke();
-  g.globalAlpha = 1;
-  const l = String(text).split('\n');
-  let s = (h * 0.8) / l.length;
-  const width = (t, z) => {
-    g.font = `italic 600 ${z}px ${HAND}`;
-    return g.measureText(t).width * 1.06;
-  };
-  s = Math.min(s, h * 0.34, ...l.map((t) => (s * (w * 0.88)) / Math.max(1, width(t, s))));
-  g.fillStyle = '#2b3150';
-  g.textBaseline = 'middle';
-  g.textAlign = 'left';
-  l.forEach((t, i) => {
-    let x = w * 0.06 + rng() * w * 0.03;
-    const y = h * 0.5 + (i - (l.length - 1) / 2) * s * 1.0;
-    const tilt = (rng() - 0.6) * 0.05;
-    for (const ch of t) {
-      const z = s * (0.94 + rng() * 0.12);
-      g.font = `italic 600 ${z}px ${HAND}`;
-      g.save();
-      g.translate(x, y + tilt * (x - w / 2) + (rng() - 0.5) * s * 0.09);
-      g.rotate((rng() - 0.5) * 0.14 + tilt);
-      g.fillText(ch, 0, 0);
-      g.restore();
-      x += g.measureText(ch).width * 1.05 + (rng() - 0.5) * s * 0.03;
+export const tag =
+  (text, seed = 1) =>
+  (g, w, h) => {
+    const rng = makeRng(seed);
+    g.fillStyle = '#cdb27c';
+    g.fillRect(0, 0, w, h);
+    g.globalAlpha = 0.16;
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = rng() < 0.5 ? '#8a6a38' : '#e6d2a4';
+      g.fillRect(rng() * w, rng() * h, rng() * 26, 1 + rng() * 1.5);
     }
-  });
-};
+    // somebody put a mug down on it
+    g.globalAlpha = 0.2;
+    g.strokeStyle = '#6b4420';
+    g.lineWidth = h * 0.035;
+    g.beginPath();
+    g.arc(w * 0.92, h * 0.94, h * 0.42, 0, 7);
+    g.stroke();
+    g.globalAlpha = 1;
+    const l = String(text).split('\n');
+    let s = (h * 0.8) / l.length;
+    const width = (t, z) => {
+      g.font = `italic 600 ${z}px ${HAND}`;
+      return g.measureText(t).width * 1.06;
+    };
+    s = Math.min(s, h * 0.34, ...l.map((t) => (s * (w * 0.88)) / Math.max(1, width(t, s))));
+    g.fillStyle = '#2b3150';
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    l.forEach((t, i) => {
+      let x = w * 0.06 + rng() * w * 0.03;
+      const y = h * 0.5 + (i - (l.length - 1) / 2) * s * 1.0;
+      const tilt = (rng() - 0.6) * 0.05;
+      for (const ch of t) {
+        const z = s * (0.94 + rng() * 0.12);
+        g.font = `italic 600 ${z}px ${HAND}`;
+        g.save();
+        g.translate(x, y + tilt * (x - w / 2) + (rng() - 0.5) * s * 0.09);
+        g.rotate((rng() - 0.5) * 0.14 + tilt);
+        g.fillText(ch, 0, 0);
+        g.restore();
+        x += g.measureText(ch).width * 1.05 + (rng() - 0.5) * s * 0.03;
+      }
+    });
+  };

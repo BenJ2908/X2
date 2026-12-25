@@ -177,7 +177,7 @@ export class LongRest extends Foe {
     l.g.kill();
     l.lamp = 0;
     for (let i = 0; i < 5; i++) this.burst(a.copy(l.pos).add(b.set(this.T.rng() - 0.5, this.T.rng() - 0.5, this.T.rng() - 0.5).multiplyScalar(60)).clone(), 5);
-    for (let i = 0; i < 4; i++) this.T.sky.puff(1, l.pos, this.pos.x * -0.004, this.pos.y * -0.004, this.pos.z * -0.004, 1.2 + i * 0.4, 20, 170 + i * 70, 1, 0.84, 0.56, 1.4);
+    for (let i = 0; i < 4; i++) this.T.sky.puff(1, l.pos, this.pos.x * -0.004, this.pos.y * -0.004, this.pos.z * -0.004, 1.2 + i * 0.4, 20, 150 + i * 60, 1, 0.8, 0.5, 0.8);
     this.list += 0.022;
     if (this.left) return true;
     this.state = 'go';

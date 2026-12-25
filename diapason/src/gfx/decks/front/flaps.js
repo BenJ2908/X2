@@ -33,7 +33,8 @@ export class FlapBoard {
     this.tex = new THREE.CanvasTexture(this.c);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
-    this.mat = new THREE.MeshBasicMaterial({ map: this.tex });
+    // the printed face behind it is a decal, pulled forward by the same trick: pull harder
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, polygonOffset: true, polygonOffsetFactor: -10, polygonOffsetUnits: -12 });
     this.geo = new THREE.PlaneGeometry(W, FLAPS.h).translate(0, FLAPS.h / 2, 0);
     this.meshes = faces.map((f) => {
       const m = new THREE.Mesh(this.geo, this.mat);

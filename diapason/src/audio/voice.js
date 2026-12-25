@@ -336,7 +336,7 @@ class Line {
   _level(n, t, next, soft) {
     const p = this.p;
     const E = this.amp.gain;
-    const g = n.g * (n.hum ? 1 : 1);
+    const g = n.g;
     const on = !!this.sounding;
     const a = Math.min(n.d * 0.4, p.a * (n.c === 'hum' || n.hum ? 2.2 : n.c === 'tap' ? 0.7 : 1));
     const join = next && !next.gasp && next.t - (n.t + n.d) < 0.03 && (next.slur || next.c === 'slur' || (p.legato && next.c !== 'tap'));

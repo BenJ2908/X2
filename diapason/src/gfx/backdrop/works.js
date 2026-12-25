@@ -269,7 +269,7 @@ export function keywork(g, s0, s1, put, district, rng, q = 1) {
 export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   const list = [];
   for (const b of bays) {
-    if (b.kind === 'case' || b.far > 0.5) continue;
+    if (b.kind === 'case' || b.far > 0.38) continue; // beyond that a house is smaller than a pixel
     const { Y, R } = b.tiers;
     const len = b.s1 - b.s0 - 2.2;
     const lod = b.far; // 0 near the root, 1 at the tips
@@ -309,7 +309,15 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   }
   const base = box.build();
   for (const k of ['position', 'normal', 'uv', 'aK']) geo.setAttribute(k, base.attributes[k]);
-  geo.setIndex(base.index);
+  // the short ends of the roof come to a point, which leaves half of each quad empty
+  const at = base.attributes.position;
+  const same = (i, j) => at.getX(i) === at.getX(j) && at.getY(i) === at.getY(j) && at.getZ(i) === at.getZ(j);
+  const tris = [];
+  for (let i = 0; i < base.index.count; i += 3) {
+    const [p, q1, r1] = [0, 1, 2].map((k) => base.index.getX(i + k));
+    if (!same(p, q1) && !same(q1, r1) && !same(r1, p)) tris.push(p, q1, r1);
+  }
+  geo.setIndex(tris);
   const aB = new Float32Array(list.length * 4);
   const mesh = new THREE.InstancedMesh(geo, mat, list.length);
   const m = new THREE.Matrix4();

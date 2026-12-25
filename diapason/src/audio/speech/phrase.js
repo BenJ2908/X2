@@ -41,7 +41,7 @@ const VOWELS = {
 function vowel(v, rest) {
   if (/^(ee|ea|ie|ei|y$|ey)/.test(v)) return 'ee';
   if (/^(oo|ou|ew|ue|ui)/.test(v)) return 'oo';
-  if (/^(ow|au|aw|oa|oe|o)/.test(v)) return /^o$/.test(v) && /^[^aeiouy]+$/.test(rest) ? 'o' : 'o';
+  if (/^(ow|au|aw|oa|oe|o)/.test(v)) return 'o';
   if (/^(ai|ay|a)/.test(v)) return /^a$/.test(v) && /^(r|h|lm)/.test(rest) ? 'ah' : v === 'a' ? 'a' : 'e';
   if (/^(e|u|i)r?/.test(v) && /^r/.test(rest)) return 'er';
   if (/^e/.test(v)) return 'e';

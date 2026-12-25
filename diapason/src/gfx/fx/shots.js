@@ -21,7 +21,24 @@ function hoops(fx, from, len, speed, gap, r, life, col, first) {
   const n = Math.min(7, Math.floor((len - first) / gap) + 1);
   for (let i = 0; i < n; i++) {
     const s = first + i * gap;
-    fx.r.put(RING.hoop, from.x + d.x * s, from.y + d.y * s, from.z + d.z * s, d.x, d.y, d.z, r * 0.2, r * (0.8 + Math.random() * 0.4), 0.012, life, col, 0.15, 0, 2.6, s / speed);
+    fx.r.put(
+      RING.hoop,
+      from.x + d.x * s,
+      from.y + d.y * s,
+      from.z + d.z * s,
+      d.x,
+      d.y,
+      d.z,
+      r * 0.2,
+      r * (0.8 + Math.random() * 0.4),
+      0.012,
+      life,
+      col,
+      0.15,
+      0,
+      2.6,
+      s / speed,
+    );
   }
 }
 const HOOP = glow(C.brass, 1.7);
@@ -49,7 +66,16 @@ const TRACERS = {
     const n = fx.p.count(Math.min(14, len * 0.7));
     for (let i = 0; i < n; i++) {
       const s = 1 + ((i + Math.random()) / n) * (len - 1);
-      fx.p.put(P.glint, from.x + d.x * s, from.y + d.y * s, from.z + d.z * s, (Math.random() - 0.5) * 0.9, (Math.random() - 0.4) * 0.9, (Math.random() - 0.5) * 0.9, 0.03);
+      fx.p.put(
+        P.glint,
+        from.x + d.x * s,
+        from.y + d.y * s,
+        from.z + d.z * s,
+        (Math.random() - 0.5) * 0.9,
+        (Math.random() - 0.4) * 0.9,
+        (Math.random() - 0.5) * 0.9,
+        0.03,
+      );
     }
   },
   chorus(fx, from, to, len, k, o) {
@@ -301,7 +327,22 @@ function marker(fx, s, m, dt) {
   l.left -= dt;
   const k = Math.min(1, Math.max(0, 1 - l.left / l.time));
   const r = s.blast?.r || 3;
-  fx.r.hold(RING.target, l.x + l.nx * 0.03, l.y + l.ny * 0.03, l.z + l.nz * 0.03, l.nx, l.ny, l.nz, r, r * 0.16, 0.05 + r * 0.008, k, TARGET, 0.8, 24);
+  fx.r.hold(
+    RING.target,
+    l.x + l.nx * 0.03,
+    l.y + l.ny * 0.03,
+    l.z + l.nz * 0.03,
+    l.nx,
+    l.ny,
+    l.nz,
+    r,
+    r * 0.16,
+    0.05 + r * 0.008,
+    k,
+    TARGET,
+    0.8,
+    24,
+  );
 }
 const TARGET = [2.8, 0.34, 0.07];
 function predict(fx, s) {
@@ -414,7 +455,24 @@ const MUZZLES = {
     fx.p.spray(P.seed, 8, x, y, z, d.x, d.y, d.z, 0.5, 5, 14);
     for (let i = 0; i < 3; i++) {
       const s = 0.2 + i * 1.3;
-      fx.r.put(RING.thud, x + d.x * s, y + d.y * s, z + d.z * s, d.x, d.y, d.z, 0.1 + i * 0.2, 0.9 + i * 0.7, 0.12, 0.42, [0.2, 1.8, 1.5], 0.9, 0, 2.4, i * 0.06);
+      fx.r.put(
+        RING.thud,
+        x + d.x * s,
+        y + d.y * s,
+        z + d.z * s,
+        d.x,
+        d.y,
+        d.z,
+        0.1 + i * 0.2,
+        0.9 + i * 0.7,
+        0.12,
+        0.42,
+        [0.2, 1.8, 1.5],
+        0.9,
+        0,
+        2.4,
+        i * 0.06,
+      );
     }
     fx.light(x, y, z, 0x35e0c4, 5, 9, 0.12);
     fx.screen.pulseAt(x + d.x, y, z + d.z, 0.4, 9);

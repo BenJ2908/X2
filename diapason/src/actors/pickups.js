@@ -112,7 +112,10 @@ export class Pickups {
   /** o: { n, still (placed rather than dropped), every (seconds until there is another), onTake(n) } */
   add(kind, at, o = {}) {
     kind = ALIAS[kind] || kind;
-    if (kind === 'ammo' || kind === 'any') kind = this.G.weapons.shortOf() || 'carbine';
+    const W = this.G.weapons;
+    // nobody leaves behind what you have no use for yet: a clapper before there is a pouch, rounds before there is a gun
+    if (kind === 'clapper' && !o.still && !W.has('clapper')) kind = 'ammo';
+    if (kind === 'ammo' || kind === 'any') kind = W.shortOf() || W.list.find((k) => W.ammo[k]) || 'tea';
     const def = KINDS[kind];
     if (!def) {
       console.warn(`Pickups: no such thing as "${kind}"`);

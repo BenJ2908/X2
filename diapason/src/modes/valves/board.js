@@ -197,7 +197,10 @@ export class Board {
     this.main = false; // is the main cock open?
     this.turns = 0;
     /** Ends that blow into the room. Only the first `ends.n` are current. */
-    this.ends = Object.assign(Array.from({ length: n * 3 }, () => ({ cell: 0, side: 0, key: 0 })), { n: 0 });
+    this.ends = Object.assign(
+      Array.from({ length: n * 3 }, () => ({ cell: 0, side: 0, key: 0 })),
+      { n: 0 },
+    );
     for (const q of [...this.outs, ...this.leaks]) Object.assign(q, { fed: false, level: 0 });
     this.pressure = 0;
     this.start = this.cells.map((c) => c.rot);

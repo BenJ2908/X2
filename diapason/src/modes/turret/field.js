@@ -7,7 +7,6 @@ import { DEG } from './models.js';
 const V = () => new THREE.Vector3();
 const [e, m, p, d, at, best, vel] = [V(), V(), V(), V(), V(), V(), V()];
 const REACH = 2500; // metres a bolt is worth following
-const WHITE = [1, 0.95, 0.85];
 
 /** Where a target has got to and how fast it is going: for the Long Rest, the lid that matters. */
 function aimed(f, dt, pos, v) {
@@ -131,11 +130,10 @@ export function marks(T, dt) {
   const g = T.grade;
   const near = clamp(1.2 - (mk.far - 900) / 900, 0.35, 1);
   T.toLevelDir(mk.bead, d);
-  const on = T.onto ? 1 : 0;
-  if (mk.k > 0.02 && g.lead) M.set(0, 0, d, 0.0085, 1.0 + on * 0.5, 0.74 + on * 0.5, 0.3 + on * 0.6, mk.k * g.lead * near);
+  if (mk.k > 0.02 && g.lead) M.set(0, 0, d, 0.0115, 1.35, 0.86, 0.26, mk.k * g.lead * near);
   else M.off(0);
   T.toLevelDir(mk.box, d);
-  if (mk.k > 0.02 && g.box) M.set(1, 1, d, mk.r * (1.5 - 0.5 * mk.k), ...WHITE, mk.k * g.box * 0.7);
+  if (mk.k > 0.02 && g.box) M.set(1, 1, d, mk.r * (1.5 - 0.5 * mk.k), 1.2, 1.12, 0.96, mk.k * g.box);
   else M.off(1);
   M.update(dt);
 }

@@ -77,7 +77,7 @@ export class StringRig {
     this.mat = root.matrixWorld;
     this.reach = o.reach || 1.9;
     const p = this.at(0, 0, -this.reach);
-    this.cable = o.cable || (L.cables || []).find((c) => Math.hypot(c.root.position.x - p.x, c.root.position.z - p.z) < 0.5);
+    this.cable = o.cable || (L.cables || []).find((c) => Math.hypot(c.foot.x - p.x, c.foot.z - p.z) < 0.5);
     if (!this.cable) {
       // one of the building's strings: put a sheath over it that can move
       const roof = L.phys?.ray?.(m.x, m.y + 2.2, m.z, 0, 1, 0, 60);

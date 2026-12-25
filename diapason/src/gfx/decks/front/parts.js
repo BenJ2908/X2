@@ -43,7 +43,10 @@ export function pipe(b, o) {
     b.mesh(lip, {
       tint: lip === 'enamel' ? t : null,
       gloss: 0.8,
-      pos: [-w / 2, y0, z0 - r * 0.24, w / 2, y0, z0 - r * 0.24, w * 0.42, y0 + r * 1.2, z1 - r * 0.12, 0, y1, z1, -w * 0.42, y0 + r * 1.2, z1 - r * 0.12],
+      pos: [
+        -w / 2, y0, z0 - r * 0.24, w / 2, y0, z0 - r * 0.24, w * 0.42, y0 + r * 1.2, z1 - r * 0.12, 0, y1, z1, -w * 0.42, y0 + r * 1.2,
+        z1 - r * 0.12,
+      ],
       nor: [-0.2, -0.22, 0.95, 0.2, -0.22, 0.95, 0.35, -0.1, 0.93, 0, 0, 1, -0.35, -0.1, 0.93],
       uv: [0, 0, w, 0, w, r, w / 2, r * 2, 0, r],
       idx: [0, 1, 2, 0, 2, 4, 4, 2, 3],
@@ -77,6 +80,7 @@ export function pipeRow(b, o) {
 export function post(b, o) {
   const h = o.h || 1.05;
   const r = o.r || 0.019;
+  if (!b.detail) return b.lathe(o.mat || 'brass', { at: o.at, profile: [[r * 2.2, 0], [r, 0.05], [r, h]], seg: 5, crease: 0.9 });
   b.lathe(o.mat || 'brass', {
     at: o.at,
     profile: [
@@ -97,7 +101,9 @@ export function brassRail(b, pts, y, o = {}) {
   const h = o.h || 1.02;
   const P = pts.map((p) => [p[0], y + h, p[1]]);
   b.tube('brass', { path: P, r: o.r || 0.028, radial: lod(b, 8, 6), bend: o.bend ?? 0.12, seg: o.seg || 2, caps: true });
-  for (const m of o.mid || [0.5]) b.tube('brass', { path: pts.map((p) => [p[0], y + h * m, p[1]]), r: 0.012, radial: 5, bend: o.bend ?? 0.12, seg: 2.5 });
+  for (const m of o.mid || [0.5]) b.tube('brass', {
+    path: pts.map((p) => [p[0], y + h * m, p[1]]), r: 0.012, radial: 5, bend: o.bend ?? 0.12, seg: 2.5,
+  });
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, az] = pts[i];
     const [cx, cz] = pts[i + 1];
@@ -187,7 +193,10 @@ export function knob(b, o) {
     // for boards with dozens: a stem that swells into the head, and a flat face
     const q = { seg: lod(b, 8, 6), crease: 1.1 };
     b.lathe(mt(b, o.wood || 'walnut'), { at: o.at, rot: [HALF, 0, 0], tint: o.tint, profile: [[r * 0.45, 0], [r * 0.5, l], [r, l + r * 0.7]], ...q });
-    b.lathe('enamel', { at: [o.at[0], o.at[1], o.at[2] + l + r * 0.7], rot: [HALF, 0, 0], tint: o.face || 'ivory', gloss: 0.5, profile: [[r, 0], [0, r * 0.22]], ...q });
+    b.lathe('enamel', {
+      at: [o.at[0], o.at[1], o.at[2] + l + r * 0.7], rot: [HALF, 0, 0], tint: o.face || 'ivory', gloss: 0.5, profile: [[r, 0], [0, r * 0.22]],
+      ...q,
+    });
     return;
   }
   b.lathe(mt(b, o.wood || 'walnut'), {
@@ -222,7 +231,9 @@ export function knob(b, o) {
 export function tablet(b, o) {
   const w = o.w || 0.021;
   const h = o.h || 0.058;
-  b.box('enamel', { at: o.at, rot: [o.on ? 0.34 : -0.05, 0, 0], size: [w, h, 0.007], tint: o.tint || 'ivory', gloss: 0.5, bevel: 0.0028, skip: 'z-' });
+  b.box('enamel', {
+    at: o.at, rot: [o.on ? 0.34 : -0.05, 0, 0], size: [w, h, 0.007], tint: o.tint || 'ivory', gloss: 0.5, bevel: 0.0028, skip: 'z-',
+  });
 }
 /** Domed jewel in a brass collar, facing +z. on: lit. */
 export function jewel(b, o) {
@@ -267,7 +278,7 @@ export function lever(b, o) {
   });
 }
 
-// ---- lamps ---------------------------------------------------------------------------------------------------------------
+// ---- lamps ----------------------------------------------------------------------------------------------------------
 /** Desk lamp: brass stem, green glass trough. Shade runs along x and throws light down and toward +z. */
 export function readingLamp(b, o) {
   const w = o.w || 0.27;
@@ -340,10 +351,16 @@ export function pictureLamp(b, o) {
         radial: 5,
         bend: 0.05,
       });
-    b.lathe('brass', { at: [-w / 2, 0.05, 0.2], rot: [0, 0, -HALF], profile: [[0.001, 0], [0.034, 0.002], [0.034, w - 0.002], [0.001, w]], seg: 8, arc: [-0.6, 3.4] });
+    b.lathe('brass', {
+      at: [-w / 2, 0.05, 0.2], rot: [0, 0, -HALF], profile: [[0.001, 0], [0.034, 0.002], [0.034, w - 0.002], [0.001, w]], seg: 8,
+      arc: [-0.6, 3.4],
+    });
     shine(b, 'box', { at: [0, 0.03, 0.2], size: [w - 0.03, 0.012, 0.03], tint: 0xffe2b4, power: 4, group: o.group });
     if (o.light !== false && !isModel(b))
-      b.light({ type: 'spot', at: [0, 0.02, 0.34], dir: [0, -1, -0.42], angle: 0.95, soft: 0.4, color: 0xffdca8, power: o.power ?? 1.5, range: o.range || 3, clear: 0.25 });
+      b.light({
+        type: 'spot', at: [0, 0.02, 0.34], dir: [0, -1, -0.42], angle: 0.95, soft: 0.4, color: 0xffdca8, power: o.power ?? 1.5,
+        range: o.range || 3, clear: 0.25,
+      });
   });
 }
 /** Milk-glass bowl on a brass bracket that throws its light up the wall. Wall frame: +z into the room. */

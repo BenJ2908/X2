@@ -1,6 +1,6 @@
 // People with rifles. They find cover, lean out, shoot, get down again, move when it stops being cover, and carry out what
 // the squad decides (squad.js). Hushes and vergers differ in their numbers, their manners and their `special()` tricks.
-import { Enemy } from './enemy.js';
+import { Enemy, markOf } from './enemy.js';
 import { until, rnd, chance } from './job.js';
 import { PRIO } from './voice.js';
 import { sneaking } from './squad.js';
@@ -42,6 +42,12 @@ export class Soldier extends Enemy {
   /** Crouched behind something and still in somebody's sights. */
   exposed() {
     return this.crouch > 0.5 && this.see && this.clear;
+  }
+  /** The first place it hides can be chosen for it, with cover: mark. */
+  _firstCover() {
+    if (this.led || !this.o.cover) return null;
+    this.led = true;
+    return this.findCover({ from: markOf(this.G, this.o.cover), reach: 4, min: 3, max: 45, within: null });
   }
   findCover(o = {}) {
     const S = this.spec;
@@ -108,7 +114,7 @@ export class Soldier extends Enemy {
     this.leaveSpot();
     this.act = 'think';
     yield until(() => M.think(), 0.6);
-    const spot = this.findCover();
+    const spot = this._firstCover() || this.findCover();
     if (!spot) return yield* this.skirmish();
     this.takeSpot(spot);
     this.stay = Math.round(rnd(1.6, 4.4));

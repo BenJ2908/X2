@@ -202,7 +202,7 @@ export function timpanist(seed = 0) {
     paints: paints(p, { '@coat': 0x7d3427, '@apron': 0x4a3123 }),
     bulk: 1.45,
     limbs: 1.35,
-    step: 'step_heavy',
+    step: ['step_boot', 1.5, 0.78],
     solid: true,
     cloth: { stiff: 1.4 },
     manner: { stoop: 0.2, sway: 1.9, width: 1.5, toes: 0.3, elbows: 0.5, bounce: 1.2, heavy: 1.6, tempo: 0.8 },

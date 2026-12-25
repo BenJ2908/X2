@@ -1,11 +1,10 @@
 // Deck style "console": walnut panelling, fluted pilasters, herringbone floors and a coffered ceiling lit from its cornice.
 // Used by Plan rooms: antechambers, lift lobbies, the Captain's landing. The bridge itself is bridge.js.
-import { STYLES, splitWall } from '../../kit.js';
+import { STYLES } from '../../kit.js';
 import { lod, polished } from './util.js';
 import { sconce } from './parts.js';
 import { panelling, pilaster } from './shell.js';
 
-const HALF = Math.PI / 2;
 
 /** Carpet runner between two points on the floor, brass-edged. o: from [x, z], to [x, z], w, y */
 export function runner(b, o) {
@@ -36,12 +35,18 @@ STYLES.console = {
     polished(b, () => {
       const q = (mat, x0, z0, x1, z1, yy, o) => b.quad(mat, { p: [[x0, yy, z1], [x1, yy, z1], [x1, yy, z0], [x0, yy, z0]], ...o });
       q('parquet', x[0] + m, z[0] + m, x[1] - m, z[1] - m, y, { seg: 1.1 });
-      for (const [x0, z0, x1, z1] of [[x[0], z[0], x[1], z[0] + m], [x[0], z[1] - m, x[1], z[1]], [x[0], z[0] + m, x[0] + m, z[1] - m], [x[1] - m, z[0] + m, x[1], z[1] - m]]) q('walnut', x0, z0, x1, z1, y, { seg: 1.2, gloss: 0.8 });
+      for (const [x0, z0, x1, z1] of [
+        [x[0], z[0], x[1], z[0] + m], [x[0], z[1] - m, x[1], z[1]], [x[0], z[0] + m, x[0] + m, z[1] - m], [x[1] - m, z[0] + m, x[1], z[1] - m],
+      ]) q('walnut', x0, z0, x1, z1, y, { seg: 1.2, gloss: 0.8 });
       for (const [k, w] of [[m, 0.016], [m * 0.72, 0.008]]) {
         const X = [x[0] + k, x[1] - k];
         const Z = [z[0] + k, z[1] - k];
-        for (const zz of Z) b.box('brass', { at: [(X[0] + X[1]) / 2, y, zz], size: [X[1] - X[0], 0.003, w * 2], bevel: 0, skip: 'y- z- z+ x- x+', seg: 3 });
-        for (const xx of X) b.box('brass', { at: [xx, y, (Z[0] + Z[1]) / 2], size: [w * 2, 0.003, Z[1] - Z[0]], bevel: 0, skip: 'y- z- z+ x- x+', seg: 3 });
+        for (const zz of Z) b.box('brass', {
+          at: [(X[0] + X[1]) / 2, y, zz], size: [X[1] - X[0], 0.003, w * 2], bevel: 0, skip: 'y- z- z+ x- x+', seg: 3,
+        });
+        for (const xx of X) b.box('brass', {
+          at: [xx, y, (Z[0] + Z[1]) / 2], size: [w * 2, 0.003, Z[1] - Z[0]], bevel: 0, skip: 'y- z- z+ x- x+', seg: 3,
+        });
       }
       if (r.runner) {
         const cx = r.runnerAt ?? (r.runner === 'z' ? (x[0] + x[1]) / 2 : (z[0] + z[1]) / 2);
@@ -76,7 +81,9 @@ STYLES.console = {
       // cornice: a box with the light inside it
       const line = [[0, 0, 0], [w.len, 0, 0]];
       const c = (mat, p, o) => b.at({ y: top }, () => b.sweep(mat, { path: line, profile: p, seg: 2.2, ...o }));
-      c('walnut', [[0, -0.12], [0.05, -0.1], [0.08, -0.03], [0.2, 0.05], [0.24, 0.12], [0.24, 0.21], [0.19, 0.22], [0.18, 0.1], [0, 0.1]], { crease: 0.5 });
+      c('walnut', [
+        [0, -0.12], [0.05, -0.1], [0.08, -0.03], [0.2, 0.05], [0.24, 0.12], [0.24, 0.21], [0.19, 0.22], [0.18, 0.1], [0, 0.1],
+      ], { crease: 0.5 });
       c('brass', [[0.24, 0.13], [0.252, 0.14], [0.252, 0.18], [0.24, 0.19]], { crease: 1.2, seg: 9 });
       b.at({ y: top }, () => b.glow('sweep', { path: line, profile: [[0.15, 0.104], [0.04, 0.104]], tint: 0xffcf96, power: 2.4, seg: 9 }));
       b.quad('burl', { p: [[0, top + 0.1, 0], [w.len, top + 0.1, 0], [w.len, H, 0], [0, H, 0]], seg: 1.6 });
@@ -84,7 +91,10 @@ STYLES.console = {
       for (let i = 0; i < n; i++) {
         const a = (w.len * i) / n + 0.35;
         const d = (w.len * (i + 1)) / n - 0.35;
-        if (d > a) b.light({ type: 'tube', at: [a, top + 0.24, 0.12], to: [d, top + 0.24, 0.12], color: 0xffcf98, power: (r.cove ?? 1) * 1.15 * (d - a), range: Math.max(5, H * 1.4), size: 0.1, clear: 0.2 });
+        if (d > a) b.light({
+          type: 'tube', at: [a, top + 0.24, 0.12], to: [d, top + 0.24, 0.12], color: 0xffcf98, power: (r.cove ?? 1) * 1.15 * (d - a),
+          range: Math.max(5, H * 1.4), size: 0.1, clear: 0.2,
+        });
       }
     });
   },
@@ -112,7 +122,9 @@ STYLES.console = {
             Q('burl', [B[q], B[p], E[p], E[q]]);
           }
           Q('brass', E, { tint: 0xf2dcb4, gloss: 1.9 });
-          b.lathe('brass', { at: [x0 + dx / 2, y + D, z0 + dz / 2], rot: [Math.PI, 0, 0], profile: [[0.09, 0], [0.07, 0.03], [0, 0.07]], seg: 4, crease: 0.2 });
+          b.lathe('brass', {
+            at: [x0 + dx / 2, y + D, z0 + dz / 2], rot: [Math.PI, 0, 0], profile: [[0.09, 0], [0.07, 0.03], [0, 0.07]], seg: 4, crease: 0.2,
+          });
         }
     });
     b.wall({ at: [(r.x[0] + r.x[1]) / 2, y + D, (r.z[0] + r.z[1]) / 2], size: [r.w, 0.3, r.d], noNav: true });
@@ -145,9 +157,17 @@ export function bowlLamp(b, o) {
       const a = (i / 3) * Math.PI * 2;
       b.tube('brass', { path: [[0, -0.05, 0], [Math.sin(a) * r * 0.97, -d + r * 0.42, Math.cos(a) * r * 0.97]], r: 0.0055, radial: 5, seg: 3 });
     }
-    b.glow('lathe', { at: [0, -d, 0], tint: 0xffe4bd, power: o.glow || 1.9, group: o.group, profile: [[0, 0], [r * 0.45, r * 0.05], [r * 0.82, r * 0.24], [r, r * 0.46], [r * 0.95, r * 0.47], [r * 0.6, r * 0.24], [0, r * 0.16]], seg, crease: 1.2 });
-    b.lathe('brass', { at: [0, -d, 0], profile: [[r * 1.0, r * 0.4], [r * 1.03, r * 0.42], [r * 1.03, r * 0.5], [r * 0.99, r * 0.51]], seg, crease: 1 });
+    b.glow('lathe', {
+      at: [0, -d, 0], tint: 0xffe4bd, power: o.glow || 1.9, group: o.group,
+      profile: [[0, 0], [r * 0.45, r * 0.05], [r * 0.82, r * 0.24], [r, r * 0.46], [r * 0.95, r * 0.47], [r * 0.6, r * 0.24], [0, r * 0.16]], seg,
+      crease: 1.2,
+    });
+    b.lathe('brass', {
+      at: [0, -d, 0], profile: [[r * 1.0, r * 0.4], [r * 1.03, r * 0.42], [r * 1.03, r * 0.5], [r * 0.99, r * 0.51]], seg, crease: 1,
+    });
     b.lathe('brass', { at: [0, -d - 0.05, 0], profile: [[0, 0], [0.022, 0.018], [0.04, 0.055]], seg: 8, crease: 1.2 });
-    if (o.light !== false) b.light({ at: [0, -d + r * 0.85, 0], color: 0xffdcae, power: o.power || 9, range: o.range || 11, size: r, clear: r + 0.15, group: o.group });
+    if (o.light !== false) b.light({
+      at: [0, -d + r * 0.85, 0], color: 0xffdcae, power: o.power || 9, range: o.range || 11, size: r, clear: r + 0.15, group: o.group,
+    });
   });
 }

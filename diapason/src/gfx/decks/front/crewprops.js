@@ -1,18 +1,15 @@
 // What the crew sleep in, sit on, eat off and hang up. Wall things: wall at z = 0, +z into the room. The rest face +z.
 import { sign } from '../../kit.js';
-import { cushion, frameOf, isModel, label, lod, polished, prism, prop } from './util.js';
+import { bright, cushion, frameOf, isModel, label, lod, prism, prop } from './util.js';
 import { keys, pipeRow, readingLamp } from './parts.js';
 import { stool } from './desks.js';
-import { basket, bookRow, bottle, boots, cup, hat, hungCoat, jar, kettle, newspaper, pie, plates, radio, teapot, telephone, typewriter } from './goods.js'; // prettier-ignore
+import {
+  basket, bookRow, bottle, boots, cup, hat, hungCoat, jar, kettle, newspaper, pie, plates, radio, teapot, telephone, typewriter,
+} from './goods.js'; // prettier-ignore
 import './signs.js';
 
 const HALF = Math.PI / 2;
 const each = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, n > 1 ? i / (n - 1) : 0.5));
-const bright = (fn) => (b, o = {}) => {
-  let F;
-  prop(b, o, () => polished(b, () => (F = fn(b, o))));
-  return F;
-};
 /** Zigzag for prism(): n folds from x0 to x1, d deep. */
 const pleats = (x0, x1, n, d) => each(n * 2 + 1, (i, t) => [x0 + (x1 - x0) * t, (i % 2 ? 1 : -1) * d * (0.7 + 0.3 * Math.sin(i * 2.3))]);
 /** Hanging cloth with folds, seen from both sides. */
@@ -22,7 +19,7 @@ function hang(b, x0, x1, y0, y1, z, tint, n = 5, d = 0.035) {
   prism(b, 'cloth', [...P].reverse().map(([x, q]) => [x, q - 0.006]), y0, y1, { crease: 1.2, tint });
 }
 
-// ---- sleeping ----------------------------------------------------------------------------------------------------------
+// ---- sleeping -------------------------------------------------------------------------------------------------------
 /**
  * Bunk beds against a wall, 2.05 long, 0.88 deep. o: tiers (2), h (1.92), tint (blankets, a list), frame (enamel tint), curtain (tint | false),
  * plate (text on the lower rail), made (true; false for just got up), shelf (true), ladder (1 | -1 | 0: which end), lamp (true).
@@ -46,14 +43,21 @@ export const bunk = bright((b, o) => {
     const y = 0.4 + k * 0.96;
     b.box('enamel', { at: [0, y - 0.09, D - 0.04], size: [W - 0.08, 0.1, 0.035], tint: T, bevel: 0.01, skip: 'x- x+' });
     b.box('enamel', { at: [0, y - 0.09, 0.05], size: [W - 0.08, 0.1, 0.03], tint: T, bevel: 0, skip: 'x- x+ z-' });
-    b.quad('enamel', { tint: 'cream', p: [[-W / 2 + 0.05, y - 0.02, 0.05], [W / 2 - 0.05, y - 0.02, 0.05], [W / 2 - 0.05, y - 0.02, D - 0.05], [-W / 2 + 0.05, y - 0.02, D - 0.05]] });
-    for (const x of [-W / 2 + 0.03, W / 2 - 0.03]) b.box('enamel', { at: [x, y - 0.06, D / 2], size: [0.03, 0.06, D - 0.1], tint: T, bevel: 0, skip: 'z- z+' });
+    b.quad('enamel', {
+      tint: 'cream',
+      p: [[-W / 2 + 0.05, y - 0.02, 0.05], [W / 2 - 0.05, y - 0.02, 0.05], [W / 2 - 0.05, y - 0.02, D - 0.05], [-W / 2 + 0.05, y - 0.02, D - 0.05]],
+    });
+    for (const x of [-W / 2 + 0.03, W / 2 - 0.03]) b.box('enamel', {
+      at: [x, y - 0.06, D / 2], size: [0.03, 0.06, D - 0.1], tint: T, bevel: 0, skip: 'z- z+',
+    });
     b.at({ x: 0, y, z: D / 2 }, () => cushion(b, 'cloth', { size: [W - 0.12, 0.13, D - 0.12], puff: 0.02, square: 6, tint: 0xe6dcc6 }));
     // blanket: tucked in, or thrown back
     const c = col[k % col.length];
     if (o.made === false && k === 0) {
       b.at({ x: 0.36, y: y + 0.1, z: D / 2 + 0.08, ry: 0.16 }, () => cushion(b, 'cloth', { size: [0.95, 0.13, 0.7], puff: 0.05, tint: c }));
-      b.at({ x: -0.62, y: y + 0.1, z: D / 2 + 0.12, ry: -0.5, rz: 0.06 }, () => cushion(b, 'cloth', { size: [0.46, 0.12, 0.3], puff: 0.05, tint: 'ivory' }));
+      b.at({
+        x: -0.62, y: y + 0.1, z: D / 2 + 0.12, ry: -0.5, rz: 0.06,
+      }, () => cushion(b, 'cloth', { size: [0.46, 0.12, 0.3], puff: 0.05, tint: 'ivory' }));
     } else {
       b.box('cloth', { at: [0.22, y + 0.02, D / 2], size: [W - 0.56, 0.135, D - 0.1], tint: c, bevel: 0.035, skip: 'y-', seg: 0.6 });
       b.box('cloth', { at: [-0.52, y + 0.124, D / 2], size: [0.2, 0.036, D - 0.098], tint: 'ivory', bevel: 0.012, skip: 'y-' });
@@ -74,7 +78,9 @@ export const bunk = bright((b, o) => {
   }
   if (o.lamp !== false) {
     const y = 0.4 + 0.62;
-    b.lathe('brass', { at: [-W / 2 + 0.72, y, 0.04], rot: [HALF - 0.5, 0, 0], profile: [[0.045, 0], [0.03, 0.05], [0.012, 0.06], [0.01, 0.1]], seg: 7 });
+    b.lathe('brass', {
+      at: [-W / 2 + 0.72, y, 0.04], rot: [HALF - 0.5, 0, 0], profile: [[0.045, 0], [0.03, 0.05], [0.012, 0.06], [0.01, 0.1]], seg: 7,
+    });
     b.glow('sphere', { at: [-W / 2 + 0.72, y - 0.02, 0.075], r: 0.022, seg: 6, rings: 4, tint: 0xffdca8, power: 5 });
     b.light({ at: [-W / 2 + 0.72, y - 0.04, 0.2], color: 0xffcf98, power: o.power ?? 1.1, range: 2.6, size: 0.05, clear: 0.1 });
     F.lamp = frameOf(b, [-W / 2 + 0.72, y, 0.08]);
@@ -82,7 +88,9 @@ export const bunk = bright((b, o) => {
   if (n > 1 && o.ladder !== 0) {
     const x = (o.ladder || 1) * (W / 2 - 0.3);
     for (const s of [-1, 1]) b.cyl('enamel', { at: [x + s * 0.17, 0, D + 0.05], r: 0.014, h: 1.5, seg: 5, tint: T });
-    for (let i = 0; i < 5; i++) b.cyl('enamel', { at: [x - 0.17, 0.26 + i * 0.27, D + 0.05], rot: [0, 0, -HALF], r: 0.011, h: 0.34, seg: 5, caps: false, tint: T });
+    for (let i = 0; i < 5; i++) b.cyl('enamel', {
+      at: [x - 0.17, 0.26 + i * 0.27, D + 0.05], rot: [0, 0, -HALF], r: 0.011, h: 0.34, seg: 5, caps: false, tint: T,
+    });
   }
   if (o.plate !== false) {
     sign(b, o.plate || '40-117\nONE PERSON ONLY', { style: 'plate', at: [-0.3, 0.315, D - 0.022], w: 0.5, h: 0.09, px: 300 });
@@ -96,17 +104,27 @@ export const bunk = bright((b, o) => {
   return F;
 });
 
-// ---- sitting -----------------------------------------------------------------------------------------------------------------
+// ---- sitting --------------------------------------------------------------------------------------------------------
 /** Bentwood chair. o: at, ry, tint (seat). Returns its seat frame. (190, 330) */
 export function bentChair(b, o = {}) {
   let F;
   prop(b, o, () => {
     const q = { radial: lod(b, 6, 4), seg: lod(b, 0.5, 1) };
     b.lathe('walnut', { at: [0, 0.43, 0], profile: [[0.19, 0], [0.205, 0.012], [0.2, 0.03], [0.17, 0.036]], seg: lod(b, 16, 10) });
-    b.lathe(o.tint ? 'leather' : 'cloth', { at: [0, 0.462, 0], tint: o.tint || 0xb58a4a, profile: [[0.172, 0], [0.1, 0.008], [0, 0.008]], seg: lod(b, 16, 10) });
+    b.lathe(o.tint ? 'leather' : 'cloth', {
+      at: [0, 0.462, 0], tint: o.tint || 0xb58a4a, profile: [[0.172, 0], [0.1, 0.008], [0, 0.008]], seg: lod(b, 16, 10),
+    });
     for (const s of [-1, 1]) b.tube('walnut', { path: [[s * 0.14, 0.44, 0.13], [s * 0.17, 0, 0.19]], r: 0.016, taper: (t) => 1 - 0.3 * t, ...q });
-    b.tube('walnut', { path: [[-0.17, 0, -0.2], [-0.16, 0.45, -0.15], [-0.17, 0.8, -0.2], [-0.09, 0.9, -0.22], [0.09, 0.9, -0.22], [0.17, 0.8, -0.2], [0.16, 0.45, -0.15], [0.17, 0, -0.2]], r: 0.016, bend: 0.07, ...q });
-    b.tube('walnut', { path: [[-0.08, 0.45, -0.17], [-0.085, 0.72, -0.2], [0, 0.8, -0.21], [0.085, 0.72, -0.2], [0.08, 0.45, -0.17]], r: 0.011, bend: 0.06, ...q });
+    b.tube('walnut', {
+      path: [
+        [-0.17, 0, -0.2], [-0.16, 0.45, -0.15], [-0.17, 0.8, -0.2], [-0.09, 0.9, -0.22], [0.09, 0.9, -0.22], [0.17, 0.8, -0.2],
+        [0.16, 0.45, -0.15], [0.17, 0, -0.2],
+      ],
+      r: 0.016, bend: 0.07, ...q,
+    });
+    b.tube('walnut', {
+      path: [[-0.08, 0.45, -0.17], [-0.085, 0.72, -0.2], [0, 0.8, -0.21], [0.085, 0.72, -0.2], [0.08, 0.45, -0.17]], r: 0.011, bend: 0.06, ...q,
+    });
     if (!isModel(b)) b.wall({ size: [0.38, 0.45, 0.4], noNav: true, surf: 'wood' });
     F = frameOf(b, [0, 0.47, 0]);
   });
@@ -119,8 +137,12 @@ export const sofa = bright((b, o) => {
   b.at({ rz: o.whole ? 0 : -0.012 }, () => {
     b.box('leather', { at: [0, 0.12, 0.4], size: [w - 0.1, 0.2, 0.72], tint: t, bevel: 0.03, seg: 0.8 });
     for (const s of [-1, 1]) {
-      b.at({ x: (s * (w - 0.42)) / 4, y: 0.3, z: 0.46 }, () => cushion(b, 'leather', { size: [(w - 0.42) / 2 - 0.01, 0.16, 0.62], puff: 0.035, tint: t }));
-      b.at({ x: (s * (w - 0.42)) / 4, y: 0.42, z: 0.19, rx: -0.2 }, () => cushion(b, 'leather', { size: [(w - 0.42) / 2 - 0.01, 0.46, 0.17], puff: 0.04, tint: t }));
+      b.at({ x: (s * (w - 0.42)) / 4, y: 0.3, z: 0.46 }, () => cushion(b, 'leather', {
+        size: [(w - 0.42) / 2 - 0.01, 0.16, 0.62], puff: 0.035, tint: t,
+      }));
+      b.at({ x: (s * (w - 0.42)) / 4, y: 0.42, z: 0.19, rx: -0.2 }, () => cushion(b, 'leather', {
+        size: [(w - 0.42) / 2 - 0.01, 0.46, 0.17], puff: 0.04, tint: t,
+      }));
       b.at({ x: s * (w / 2 - 0.12), y: 0.12, z: 0.4 }, () => cushion(b, 'leather', { size: [0.22, 0.5, 0.78], puff: 0.03, tint: t }));
     }
     b.box('leather', { at: [0, 0.12, 0.07], size: [w - 0.12, 0.74, 0.13], tint: t, bevel: 0.045, seg: 0.8 });
@@ -132,20 +154,33 @@ export const sofa = bright((b, o) => {
   });
   for (const [x, z] of [[-1, 0.12], [1, 0.12], [-1, 0.7]]) b.cyl('walnut', { at: [x * (w / 2 - 0.12), 0, z], r: 0.02, r2: 0.032, h: 0.13, seg: 6 });
   if (o.whole) b.cyl('walnut', { at: [w / 2 - 0.12, 0, 0.7], r: 0.02, r2: 0.032, h: 0.13, seg: 6 });
-  else each(4, (i) => b.box('leather', { at: [w / 2 - 0.13, i * 0.029, 0.68], ry: i * 0.3 - 0.4, size: [0.2, 0.028, 0.145], tint: ['oxblood', 'bottle', 'ochre', 'slate'][i], bevel: 0.004 }));
+  else each(4, (i) => b.box('leather', {
+    at: [w / 2 - 0.13, i * 0.029, 0.68], ry: i * 0.3 - 0.4, size: [0.2, 0.028, 0.145], tint: ['oxblood', 'bottle', 'ochre', 'slate'][i],
+    bevel: 0.004,
+  }));
   b.wall({ at: [0, 0, 0.42], size: [w, 0.45, 0.8], noNav: true, surf: 'cloth' });
   b.wall({ at: [0, 0.45, 0.08], size: [w, 0.42, 0.16], noNav: true, surf: 'cloth' });
   return { seats: [-1, 1].map((s) => frameOf(b, [(s * w) / 4.6, 0.46, 0.5])) };
 });
 
-// ---- eating, playing ---------------------------------------------------------------------------------------------------------------
-/** Long table with an oilcloth and a bench each side. o: at, ry (length along x), w (2.4), benches (true), laid (true | false), seed. Returns { seats }. (700 bare, 1.6k laid) */
+// ---- eating, playing ------------------------------------------------------------------------------------------------
+/**
+ * Long table with an oilcloth and a bench each side. o: at, ry (length along x), w (2.4), benches (true), laid (true | false), seed. Returns {
+ * seats }. (700 bare, 1.6k laid)
+ */
 export const messTable = bright((b, o) => {
   const w = o.w || 2.4;
   const d = 0.78;
   const S = o.seed || 0;
   b.box('walnut', { at: [0, 0.7, 0], size: [w, 0.045, d], bevel: 0.012, seg: 1 });
-  b.quad('lino', { tint: o.cloth, tile: 0.5, p: [[-w / 2 + 0.05, 0.747, d / 2 - 0.05], [w / 2 - 0.05, 0.747, d / 2 - 0.05], [w / 2 - 0.05, 0.747, -d / 2 + 0.05], [-w / 2 + 0.05, 0.747, -d / 2 + 0.05]], seg: 0.8 });
+  b.quad('lino', {
+    tint: o.cloth || (S % 2 ? 0xc98f7a : 0xb7c4a4), tile: 0.5,
+    p: [
+      [-w / 2 + 0.05, 0.747, d / 2 - 0.05], [w / 2 - 0.05, 0.747, d / 2 - 0.05], [w / 2 - 0.05, 0.747, -d / 2 + 0.05],
+      [-w / 2 + 0.05, 0.747, -d / 2 + 0.05],
+    ],
+    seg: 0.8,
+  });
   for (const s of [-1, 1]) {
     const x = s * (w / 2 - 0.32);
     b.tube('brass', { path: [[x, 0.02, d / 2 - 0.06], [x, 0.06, 0.12], [x, 0.7, 0.1]], r: 0.022, radial: 6, bend: 0.12 });
@@ -155,7 +190,14 @@ export const messTable = bright((b, o) => {
   if (o.benches !== false)
     for (const s of [-1, 1]) {
       b.box('walnut', { at: [0, 0.42, s * 0.66], size: [w - 0.1, 0.04, 0.26], bevel: 0.01, seg: 1.2 });
-      for (const q of [-1, 1]) b.tube('iron', { tint: 'ink', path: [[q * (w / 2 - 0.3), 0, s * 0.66 - 0.11], [q * (w / 2 - 0.3), 0.42, s * 0.66 - 0.07], [q * (w / 2 - 0.3), 0.42, s * 0.66 + 0.07], [q * (w / 2 - 0.3), 0, s * 0.66 + 0.11]], r: 0.014, radial: 5, bend: 0.03 });
+      for (const q of [-1, 1]) b.tube('iron', {
+        tint: 'ink',
+        path: [
+          [q * (w / 2 - 0.3), 0, s * 0.66 - 0.11], [q * (w / 2 - 0.3), 0.42, s * 0.66 - 0.07], [q * (w / 2 - 0.3), 0.42, s * 0.66 + 0.07],
+          [q * (w / 2 - 0.3), 0, s * 0.66 + 0.11],
+        ],
+        r: 0.014, radial: 5, bend: 0.03,
+      });
       b.wall({ at: [0, 0, s * 0.66], size: [w - 0.1, 0.46, 0.28], noNav: true, surf: 'wood' });
       each(Math.round(w / 0.65), (i, t) => F.seats.push(frameOf(b, [(t - 0.5) * (w - 0.7), 0.46, s * 0.66], { face: -s })));
     }
@@ -191,8 +233,12 @@ export const cardTable = bright((b, o) => {
     F.seats.push(bentChair(b, { at: [Math.sin(a) * 0.86, 0, Math.cos(a) * 0.86], ry: a + Math.PI + (i === 1 ? 0.5 : 0.06) }));
     if (o.game === false) continue;
     b.at({ x: Math.sin(a) * 0.3, y: 0.7375, z: Math.cos(a) * 0.3, ry: a }, () => {
-      if (i === 1) for (let c = 0; c < 4; c++) b.box('cloth', { at: [(c - 1.5) * 0.03, c * 0.0012, 0], ry: (1.5 - c) * 0.16, size: [0.058, 0.001, 0.088], tint: 'ivory', bevel: 0, skip: 'y-' });
-      else for (let c = 0; c < 3; c++) b.box('cloth', { at: [(c - 1) * 0.07, 0, 0], ry: (c - 1) * 0.1, size: [0.058, 0.0014, 0.088], tint: c === 1 ? 'oxblood' : 'ivory', bevel: 0, skip: 'y-' });
+      if (i === 1) for (let c = 0; c < 4; c++) b.box('cloth', {
+        at: [(c - 1.5) * 0.03, c * 0.0012, 0], ry: (1.5 - c) * 0.16, size: [0.058, 0.001, 0.088], tint: 'ivory', bevel: 0, skip: 'y-',
+      });
+      else for (let c = 0; c < 3; c++) b.box('cloth', {
+        at: [(c - 1) * 0.07, 0, 0], ry: (c - 1) * 0.1, size: [0.058, 0.0014, 0.088], tint: c === 1 ? 'oxblood' : 'ivory', bevel: 0, skip: 'y-',
+      });
     });
     cup(b, { at: [Math.sin(a + 0.6) * 0.38, 0.737, Math.cos(a + 0.6) * 0.38], ry: a });
   }
@@ -204,8 +250,11 @@ export const cardTable = bright((b, o) => {
   return F;
 });
 
-// ---- washing, warming --------------------------------------------------------------------------------------------------------------------
-/** Butler sink with two taps, a mirror and a shelf of mugs with one toothbrush each. o: at, ry, w (1.1), mirror (true). Returns { tap, stand }. (900, 1.3k) */
+// ---- washing, warming -----------------------------------------------------------------------------------------------
+/**
+ * Butler sink with two taps, a mirror and a shelf of mugs with one toothbrush each. o: at, ry, w (1.1), mirror (true). Returns { tap, stand }.
+ * (900, 1.3k)
+ */
 export const sink = bright((b, o) => {
   const w = o.w || 1.1;
   const y = 0.56;
@@ -218,13 +267,17 @@ export const sink = bright((b, o) => {
   b.box('enamel', { at: [0, y, d / 2 + 0.015], size: [w - 0.09, 0.05, d - 0.09], tint: 'ivory', gloss: 0.5, bevel: 0, skip: 'x- x+ z- z+' });
   b.cyl('brass', { at: [0.1, y + 0.05, 0.25], r: 0.025, h: 0.003, seg: 8 });
   for (const s of [-1, 1]) b.box('walnut', { at: [s * (w / 2 - 0.1), 0, d / 2], size: [0.07, y, d - 0.06], bevel: 0.01, skip: 'y- y+' });
-  b.tube('brass', { path: [[0.1, y, 0.25], [0.1, 0.34, 0.25], [0.1, 0.26, 0.18], [0.1, 0.34, 0.1], [0.1, 0.34, 0.0]], r: 0.021, radial: 6, bend: 0.06 });
+  b.tube('brass', {
+    path: [[0.1, y, 0.25], [0.1, 0.34, 0.25], [0.1, 0.26, 0.18], [0.1, 0.34, 0.1], [0.1, 0.34, 0.0]], r: 0.021, radial: 6, bend: 0.06,
+  });
   b.quad('tile', { tint: 'ivory', p: [[-w / 2, y + h, 0.012], [w / 2, y + h, 0.012], [w / 2, 1.3, 0.012], [-w / 2, 1.3, 0.012]], seg: 0.8 });
   b.box('walnut', { at: [0, 1.3, 0.05], size: [w + 0.04, 0.03, 0.12], bevel: 0.008, skip: 'z-' });
   each(4, (i) => {
     const x = -w / 2 + 0.16 + i * 0.2;
     cup(b, { at: [x, 1.33, 0.06], ry: i * 1.4, tea: false, tint: ['cream', 'celadon', 'coral', 'mustard'][i] });
-    b.cyl('walnut', { at: [x, 1.36, 0.06], rot: [0.25, 0, i % 2 ? 0.3 : -0.3], r: 0.004, h: 0.14, seg: 4, tint: ['coral', 'sky', 'ivory', 'bottle'][i] });
+    b.cyl('walnut', {
+      at: [x, 1.36, 0.06], rot: [0.25, 0, i % 2 ? 0.3 : -0.3], r: 0.004, h: 0.14, seg: 4, tint: ['coral', 'sky', 'ivory', 'bottle'][i],
+    });
   });
   for (const s of [-1, 1]) {
     b.tube('brass', { path: [[s * 0.13, 1.06, 0.01], [s * 0.13, 1.06, 0.16], [s * 0.13, 0.98, 0.18]], r: 0.014, radial: 6, bend: 0.05, caps: true });
@@ -240,25 +293,39 @@ export const sink = bright((b, o) => {
   b.wall({ at: [0, 0, d / 2], size: [w, y + h, d], surf: 'stone' });
   return { tap: frameOf(b, [-0.13, 1.1, 0.12]), stand: frameOf(b, [0, 0, d + 0.45]) };
 });
-/** Little iron range with a flue up to the ceiling. o: at, ry, h (ceiling height, 2.7), lit (true), pot (true). Returns { kettle, door, stand }. (1.2k, 1.6k) */
+/**
+ * Little iron range with a flue up to the ceiling. o: at, ry, h (ceiling height, 2.7), lit (true), pot (true). Returns { kettle, door, stand }.
+ * (1.2k, 1.6k)
+ */
 export const stove = bright((b, o) => {
   const H = o.h || 2.7;
   const w = 0.78;
   b.box('iron', { at: [0, 0.14, 0.36], size: [w, 0.64, 0.56], tint: 'ink', bevel: 0.02, skip: 'z-' });
   b.box('iron', { at: [0, 0.78, 0.36], size: [w + 0.06, 0.04, 0.62], tint: 'ink', bevel: 0.012 });
-  for (const s of [-1, 1]) for (const z of [0.14, 0.58]) b.lathe('iron', { at: [s * (w / 2 - 0.06), 0, z], tint: 'ink', profile: [[0.05, 0], [0.02, 0.04], [0.03, 0.15]], seg: 6 });
+  for (const s of [-1, 1]) for (const z of [0.14, 0.58]) b.lathe('iron', {
+    at: [s * (w / 2 - 0.06), 0, z], tint: 'ink', profile: [[0.05, 0], [0.02, 0.04], [0.03, 0.15]], seg: 6,
+  });
   b.box('iron', { at: [-0.14, 0.24, 0.645], size: [0.4, 0.42, 0.03], tint: 'soot', bevel: 0.01, skip: 'z-' });
   b.glow('box', { at: [-0.14, 0.32, 0.6615], size: [0.24, 0.1, 0.004], tint: 0xff7a2a, power: o.lit === false ? 0 : 4, flicker: 0.4 });
   for (let i = 0; i < 4; i++) b.box('iron', { at: [-0.23 + i * 0.06, 0.315, 0.665], size: [0.012, 0.11, 0.008], tint: 'soot', bevel: 0, skip: 'z-' });
   b.tube('brass', { path: [[-w / 2, 0.7, 0.66], [-w / 2, 0.7, 0.71], [w / 2, 0.7, 0.71], [w / 2, 0.7, 0.66]], r: 0.012, radial: 6, bend: 0.03 });
   b.box('cloth', { at: [0.2, 0.44, 0.712], size: [0.22, 0.28, 0.026], tint: 'ivory', bevel: 0.01 });
-  for (const x of [-0.18, 0.18]) b.lathe('iron', { at: [x, 0.82, 0.38], tint: 'soot', profile: [[0.13, 0], [0.125, 0.008], [0, 0.009]], seg: lod(b, 14, 10) });
+  for (const x of [-0.18, 0.18]) b.lathe('iron', {
+    at: [x, 0.82, 0.38], tint: 'soot', profile: [[0.13, 0], [0.125, 0.008], [0, 0.009]], seg: lod(b, 14, 10),
+  });
   const F = { kettle: frameOf(b, [-0.18, 0.829, 0.38]), door: frameOf(b, [-0.14, 0.45, 0.67]), stand: frameOf(b, [0, 0, 1.15]) };
   if (o.pot !== false) {
     kettle(b, { at: [-0.18, 0.829, 0.38], ry: 0.5 });
-    b.lathe('enamel', { at: [0.18, 0.829, 0.38], tint: 'bottle', gloss: 0.6, profile: [[0.12, 0], [0.125, 0.015], [0.125, 0.15], [0.13, 0.155], [0.08, 0.175], [0.02, 0.185], [0.024, 0.205], [0, 0.21]], seg: lod(b, 14, 10), crease: 0.8 });
+    b.lathe('enamel', {
+      at: [0.18, 0.829, 0.38], tint: 'bottle', gloss: 0.6,
+      profile: [[0.12, 0], [0.125, 0.015], [0.125, 0.15], [0.13, 0.155], [0.08, 0.175], [0.02, 0.185], [0.024, 0.205], [0, 0.21]],
+      seg: lod(b, 14, 10), crease: 0.8,
+    });
   }
-  b.lathe('iron', { at: [0.2, 0.82, 0.13], tint: 'ink', profile: [[0.09, 0], [0.075, 0.03], [0.075, H - 1.0], [0.1, H - 0.98], [0.1, H - 0.82]], seg: lod(b, 11, 8), vseg: 0.9 });
+  b.lathe('iron', {
+    at: [0.2, 0.82, 0.13], tint: 'ink', profile: [[0.09, 0], [0.075, 0.03], [0.075, H - 1.0], [0.1, H - 0.98], [0.1, H - 0.82]],
+    seg: lod(b, 11, 8), vseg: 0.9,
+  });
   basket(b, { at: [0.62, 0, 0.36], r: 0.17, h: 0.28, tint: 'soot', fill: 0x1c1a18 });
   if (o.lit !== false) b.light({ at: [-0.14, 0.36, 0.85], color: 0xff8a3c, power: 2.6, range: 3.4, size: 0.12, clear: 0.15 });
   b.wall({ at: [0, 0, 0.36], size: [w + 0.06, 0.84, 0.64] });
@@ -270,7 +337,9 @@ export const radiator = bright((b, o) => {
   const n = Math.round((o.w || 0.9) / 0.072);
   const t = o.tint || 'cream';
   for (let i = 0; i < n; i++)
-    b.box('enamel', { at: [(i - (n - 1) / 2) * 0.072, 0.1, 0.13], size: [0.05, h, 0.13], tint: t, bevel: lod(b, 0.022, 0), skip: lod(b, 'y-', 'y- z-'), seg: 1 });
+    b.box('enamel', {
+      at: [(i - (n - 1) / 2) * 0.072, 0.1, 0.13], size: [0.05, h, 0.13], tint: t, bevel: lod(b, 0.022, 0), skip: lod(b, 'y-', 'y- z-'), seg: 1,
+    });
   const x = (n * 0.072) / 2;
   for (const y of [0.16, h + 0.02]) b.cyl('enamel', { at: [-x, y, 0.13], rot: [0, 0, -HALF], r: 0.026, h: x * 2, seg: 6, tint: t });
   for (const s of [-1, 1]) b.box('enamel', { at: [s * (x - 0.036), 0, 0.13], size: [0.05, 0.11, 0.12], tint: t, bevel: 0.01, skip: 'y- y+' });
@@ -281,11 +350,26 @@ export const radiator = bright((b, o) => {
 });
 /** A sock over an edge, or on a line. Hangs from y. */
 function sock(b, x, y, z, tint) {
-  b.extrude('cloth', { at: [x, y, z], center: true, shape: [[-0.032, 0], [-0.034, -0.18], [-0.03, -0.23], [0.07, -0.235], [0.075, -0.19], [0.036, -0.165], [0.034, 0]], d: 0.018, bevel: 0, tint });
+  b.extrude('cloth', {
+    at: [x, y, z], center: true,
+    shape: [[-0.032, 0], [-0.034, -0.18], [-0.03, -0.23], [0.07, -0.235], [0.075, -0.19], [0.036, -0.165], [0.034, 0]], d: 0.018, bevel: 0, tint,
+  });
 }
 const WASH = {
-  shirt: { w: 0.62, s: [[-0.1, 0], [-0.31, -0.06], [-0.3, -0.34], [-0.2, -0.33], [-0.19, -0.18], [-0.19, -0.66], [0.19, -0.66], [0.19, -0.18], [0.2, -0.33], [0.3, -0.34], [0.31, -0.06], [0.1, 0]] },
-  johns: { w: 0.44, s: [[-0.19, 0], [-0.21, -0.4], [-0.2, -0.86], [-0.08, -0.86], [-0.04, -0.4], [0, -0.32], [0.04, -0.4], [0.08, -0.86], [0.2, -0.86], [0.21, -0.4], [0.19, 0]] },
+  shirt: {
+    w: 0.62,
+    s: [
+      [-0.1, 0], [-0.31, -0.06], [-0.3, -0.34], [-0.2, -0.33], [-0.19, -0.18], [-0.19, -0.66], [0.19, -0.66], [0.19, -0.18], [0.2, -0.33],
+      [0.3, -0.34], [0.31, -0.06], [0.1, 0],
+    ],
+  },
+  johns: {
+    w: 0.44,
+    s: [
+      [-0.19, 0], [-0.21, -0.4], [-0.2, -0.86], [-0.08, -0.86], [-0.04, -0.4], [0, -0.32], [0.04, -0.4], [0.08, -0.86], [0.2, -0.86],
+      [0.21, -0.4], [0.19, 0],
+    ],
+  },
   towel: { w: 0.46, s: [[-0.21, 0], [-0.21, -0.62], [0.21, -0.62], [0.21, 0]] },
   vest: { w: 0.4, s: [[-0.13, 0], [-0.16, -0.14], [-0.17, -0.5], [0.17, -0.5], [0.16, -0.14], [0.13, 0]] },
 };
@@ -310,7 +394,9 @@ export function washingLine(b, o) {
       b.at({ x: x + w / 2, y: y(x + w / 2) + 0.004, ry: ((i * 7) % 5) * 0.05 - 0.1, rx: ((i * 3) % 4) * 0.03 - 0.045 }, () => {
         if (g) b.extrude('cloth', { center: true, shape: g.s, d: 0.012, bevel: 0, tint: T[i % T.length] });
         else sock(b, 0, 0, 0, T[(i * 5) % T.length]);
-        for (const s of g ? [-1, 1] : [0]) b.box('walnut', { at: [s * w * (k === 'shirt' ? 0.15 : 0.36), -0.03, 0], size: [0.012, 0.06, 0.03], bevel: 0 });
+        for (const s of g ? [-1, 1] : [0]) b.box('walnut', {
+          at: [s * w * (k === 'shirt' ? 0.15 : 0.36), -0.03, 0], size: [0.012, 0.06, 0.03], bevel: 0,
+        });
       });
       x += w + 0.05;
       i++;
@@ -318,15 +404,20 @@ export function washingLine(b, o) {
   });
 }
 
-// ---- storing ------------------------------------------------------------------------------------------------------------------------------------
-/** Wall shelves with a household on them. at = the wall at floor level. o: w (1.4), ys ([1.3, 1.7]), seed, things (list of jar book cup kettle radio plates pot). (700 a metre and row) */
+// ---- storing --------------------------------------------------------------------------------------------------------
+/**
+ * Wall shelves with a household on them. at = the wall at floor level. o: w (1.4), ys ([1.3, 1.7]), seed, things (list of jar book cup kettle
+ * radio plates pot). (700 a metre and row)
+ */
 export const shelfOfThings = bright((b, o) => {
   const w = o.w || 1.4;
   const L = o.things || ['jar', 'jar', 'book', 'cup', 'jar', 'plates', 'kettle', 'jar', 'cup', 'radio', 'book', 'jar'];
   let i = o.seed || 0;
   for (const y of o.ys || [1.35, 1.75]) {
     b.box('walnut', { at: [0, y - 0.03, 0.12], size: [w, 0.03, 0.24], bevel: 0.007, skip: 'z-', seg: 1.4 });
-    for (const s of [-1, 1]) b.box('brass', { at: [s * (w / 2 - 0.12), y - 0.17, 0.02], rot: [0.95, 0, 0], size: [0.016, 0.02, 0.22], bevel: 0, skip: 'z- z+' });
+    for (const s of [-1, 1]) b.box('brass', {
+      at: [s * (w / 2 - 0.12), y - 0.17, 0.02], rot: [0.95, 0, 0], size: [0.016, 0.02, 0.22], bevel: 0, skip: 'z- z+',
+    });
     let x = -w / 2 + 0.03;
     for (let n = 0; n < 30; n++, i++) {
       const k = L[i % L.length];
@@ -344,7 +435,10 @@ export const shelfOfThings = bright((b, o) => {
     }
   }
 });
-/** Filing cabinet. o: at, ry, drawers (4), open (which drawer is out, -1), tint, label, top (true: things on it). Returns { drawers: [frame] }. (300, 560) */
+/**
+ * Filing cabinet. o: at, ry, drawers (4), open (which drawer is out, -1), tint, label, top (true: things on it). Returns { drawers: [frame] }.
+ * (300, 560)
+ */
 export const filingCabinet = bright((b, o) => {
   const n = o.drawers || 4;
   const w = 0.46;
@@ -363,18 +457,28 @@ export const filingCabinet = bright((b, o) => {
       sign(b, T[i % T.length], { style: 'small', at: [0, 0.17, 0.0255], w: 0.17, h: 0.06, px: 260 });
       F.drawers.push(frameOf(b, [0, 0.15, 0.03]));
       if (!out) return;
-      for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.03), 0.02, -out / 2], size: [0.012, 0.2, out], tint: t, bevel: 0, skip: 'z- z+' });
-      each(9, (k) => b.box('cloth', { at: [0, 0.03, -0.03 - k * 0.036], rot: [0.12, 0, 0], size: [w - 0.09, 0.21 + (k % 3) * 0.012, 0.012], tint: k % 4 ? 0xd8c08c : 'ivory', bevel: 0, skip: 'y-' }));
+      for (const s of [-1, 1]) b.box('enamel', {
+        at: [s * (w / 2 - 0.03), 0.02, -out / 2], size: [0.012, 0.2, out], tint: t, bevel: 0, skip: 'z- z+',
+      });
+      each(9, (k) => b.box('cloth', {
+        at: [0, 0.03, -0.03 - k * 0.036], rot: [0.12, 0, 0], size: [w - 0.09, 0.21 + (k % 3) * 0.012, 0.012], tint: k % 4 ? 0xd8c08c : 'ivory',
+        bevel: 0, skip: 'y-',
+      }));
     });
   }
   if (o.top !== false) {
-    b.at({ x: -0.06, y: h, z: 0.3, ry: 0.2 }, () => each(3, (i) => b.box('cloth', { at: [i * 0.01, i * 0.022, 0], ry: i * 0.09, size: [0.24, 0.022, 0.32], tint: ['ivory', 0xd8c08c, 'ivory'][i], bevel: 0, skip: 'y-' })));
+    b.at({ x: -0.06, y: h, z: 0.3, ry: 0.2 }, () => each(3, (i) => b.box('cloth', {
+      at: [i * 0.01, i * 0.022, 0], ry: i * 0.09, size: [0.24, 0.022, 0.32], tint: ['ivory', 0xd8c08c, 'ivory'][i], bevel: 0, skip: 'y-',
+    })));
     cup(b, { at: [0.13, h, 0.42], ry: 2 });
   }
   b.wall({ at: [0, 0, d / 2], size: [w, h, d] });
   return F;
 });
-/** Hooks along a wall with coats, hats over them and boots beneath. at = the wall at floor level. o: n (5), y (1.7), full (0.7: how many are taken), tints. (1.1k for five) */
+/**
+ * Hooks along a wall with coats, hats over them and boots beneath. at = the wall at floor level. o: n (5), y (1.7), full (0.7: how many are
+ * taken), tints. (1.1k for five)
+ */
 export const coatRow = bright((b, o) => {
   const n = o.n || 5;
   const w = n * 0.42;
@@ -393,8 +497,11 @@ export const coatRow = bright((b, o) => {
   return { hooks: each(n, (i) => frameOf(b, [(i - (n - 1) / 2) * 0.42, y, 0.03])) };
 });
 
-// ---- working ------------------------------------------------------------------------------------------------------------------------------------------
-/** Somebody's desk. o: at, ry (you sit on the +z side), w (1.5), type (typewriter, true), phone (true), chair (true), text (what is in the typewriter), lamp. Returns { stand, paper, phone, seat }. (2.2k, 3.6k) */
+// ---- working --------------------------------------------------------------------------------------------------------
+/**
+ * Somebody's desk. o: at, ry (you sit on the +z side), w (1.5), type (typewriter, true), phone (true), chair (true), text (what is in the
+ * typewriter), lamp. Returns { stand, paper, phone, seat }. (2.2k, 3.6k)
+ */
 export const officeDesk = bright((b, o) => {
   const w = o.w || 1.5;
   const d = 0.74;
@@ -405,7 +512,9 @@ export const officeDesk = bright((b, o) => {
     b.box('walnut', { at: [s * (w / 2 - 0.22), 0.04, -0.01], size: [0.4, y - 0.09, d - 0.08], bevel: 0.01, skip: 'y- y+' });
     for (let i = 0; i < 3; i++) {
       b.box('burl', { at: [s * (w / 2 - 0.22), 0.07 + i * 0.21, d / 2 - 0.045], size: [0.35, 0.19, 0.02], bevel: 0.006, skip: 'z-' });
-      b.lathe('brass', { at: [s * (w / 2 - 0.22), 0.165 + i * 0.21, d / 2 - 0.035], rot: [HALF, 0, 0], profile: [[0.012, 0], [0.018, 0.016], [0, 0.024]], seg: 6 });
+      b.lathe('brass', {
+        at: [s * (w / 2 - 0.22), 0.165 + i * 0.21, d / 2 - 0.035], rot: [HALF, 0, 0], profile: [[0.012, 0], [0.018, 0.016], [0, 0.024]], seg: 6,
+      });
     }
   }
   b.box('walnut', { at: [0, 0.3, -d / 2 + 0.05], size: [w - 0.8, y - 0.35, 0.03], bevel: 0, skip: 'x- x+ y- y+' });
@@ -418,7 +527,9 @@ export const officeDesk = bright((b, o) => {
   if (o.type !== false) typewriter(b, { at: [0.04, y + 0.003, -0.02], text: o.text });
   // trays: in, out, and under the tea
   b.at({ x: w / 2 - 0.24, y, z: 0.16 }, () => {
-    each(3, (i) => b.box('cloth', { at: [i * 0.006, i * 0.012, 0], ry: 0.05 * i - 0.04, size: [0.22, 0.012, 0.29], tint: i === 1 ? 0xd8c08c : 'ivory', bevel: 0, skip: 'y-' }));
+    each(3, (i) => b.box('cloth', {
+      at: [i * 0.006, i * 0.012, 0], ry: 0.05 * i - 0.04, size: [0.22, 0.012, 0.29], tint: i === 1 ? 0xd8c08c : 'ivory', bevel: 0, skip: 'y-',
+    }));
     cup(b, { at: [0.02, 0.037, 0.02], ry: 1.2 });
   });
   bookRow(b, { at: [-w / 2 + 0.3, y, -0.28], w: 0.34, d: 0.14, seed: o.seed || 3 });
@@ -427,7 +538,7 @@ export const officeDesk = bright((b, o) => {
   return F;
 });
 
-// ---- making a noise -----------------------------------------------------------------------------------------------------------------------------------------
+// ---- making a noise -------------------------------------------------------------------------------------------------
 /** Upright piano nobody tunes. Back at z = 0. o: at, ry, stool (true), lid (true: open). Returns { keys, music, stand, seat }. (1.9k, 2.5k) */
 export const piano = bright((b, o) => {
   const w = 1.42;
@@ -438,7 +549,9 @@ export const piano = bright((b, o) => {
   b.box('burl', { at: [0, 0.86, 0.372], size: [w - 0.2, 0.28, 0.012], bevel: 0.004, skip: 'z-' });
   for (const s of [-1, 1]) {
     b.box('walnut', { at: [s * (w / 2 - 0.05), 0.62, 0.52], size: [0.1, 0.19, 0.32], bevel: 0.024, skip: 'z-' });
-    b.lathe('walnut', { at: [s * (w / 2 - 0.06), 0, 0.6], profile: [[0.03, 0], [0.045, 0.05], [0.028, 0.16], [0.05, 0.5], [0.06, 0.62]], seg: 7, crease: 0.9 });
+    b.lathe('walnut', {
+      at: [s * (w / 2 - 0.06), 0, 0.6], profile: [[0.03, 0], [0.045, 0.05], [0.028, 0.16], [0.05, 0.5], [0.06, 0.62]], seg: 7, crease: 0.9,
+    });
     b.box('walnut', { at: [s * (w / 2 - 0.06), 0, 0.38], size: [0.1, 0.06, 0.5], bevel: 0.012, skip: 'y-' });
     // candles
     b.tube('brass', { path: [[s * 0.5, 0.98, 0.38], [s * 0.54, 0.96, 0.5], [s * 0.58, 1.02, 0.5]], r: 0.008, radial: 5, bend: 0.03 });
@@ -466,7 +579,9 @@ export const piano = bright((b, o) => {
   if (o.stool !== false) stool(b, { at: [0.1, 0, 1.05], h: 0.5 });
   b.light({ at: [0, 1.18, 0.72], color: 0xffb870, power: 1.5, range: 3, size: 0.1, clear: 0.1 });
   b.wall({ at: [0, 0, 0.34], size: [w, h, 0.66], surf: 'wood' });
-  return { keys: frameOf(b, [0, 0.712, 0.6]), music: frameOf(b, [0, 1, 0.45]), stand: frameOf(b, [0.1, 0, 1.35]), seat: frameOf(b, [0.1, 0.5, 1.05]) };
+  return {
+    keys: frameOf(b, [0, 0.712, 0.6]), music: frameOf(b, [0, 1, 0.45]), stand: frameOf(b, [0.1, 0, 1.35]), seat: frameOf(b, [0.1, 0.5, 1.05]),
+  };
 });
 
 const BLACK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
@@ -474,7 +589,9 @@ const PK = { kw: 0.036, n: 37, len: 0.2 };
 /** One key of the practice organ. Origin at its hinge (the back edge of its top), front toward +z: press by turning about x by 0.06. o: black */
 export function organKey(b, o = {}) {
   if (o.black) b.box('enamel', { at: [0, 0.0, 0.055], size: [PK.kw * 0.54, 0.018, 0.115], tint: 'ink', gloss: 0.45, bevel: 0.0035, skip: 'z-' });
-  else b.box('enamel', { at: [0, -0.024, PK.len / 2], size: [PK.kw - 0.0025, 0.024, PK.len], tint: 'ivory', gloss: 0.5, bevel: 0.002, skip: 'z- y-' });
+  else b.box('enamel', {
+    at: [0, -0.024, PK.len / 2], size: [PK.kw - 0.0025, 0.024, PK.len], tint: 'ivory', gloss: 0.5, bevel: 0.002, skip: 'z- y-',
+  });
 }
 /**
  * A small organ to practise on: one keyboard of three octaves from C, six stops, thirteen pipes, a treadle. Back at z = 0, 1.7 wide, 2.35 high.
@@ -514,7 +631,9 @@ export const practiceOrgan = bright((b, o) => {
     const s = i < 3 ? -1 : 1;
     b.at({ x: s * (0.47 + (i % 3) * 0.13), y: y + 0.21, z: 0.361 }, () => {
       b.lathe('brass', { rot: [HALF, 0, 0], profile: [[0.034, 0], [0.032, 0.006], [0.018, 0.008]], seg: 10 });
-      if (!o.live) b.lathe('walnut', { rot: [HALF, 0, 0], profile: [[0.012, 0], [0.012, 0.04], [0.03, 0.05], [0.03, 0.066], [0, 0.068]], seg: 10, tint: 'ink' });
+      if (!o.live) b.lathe('walnut', {
+        rot: [HALF, 0, 0], profile: [[0.012, 0], [0.012, 0.04], [0.03, 0.05], [0.03, 0.066], [0, 0.068]], seg: 10, tint: 'ink',
+      });
       F.stops.push(frameOf(b, [0, 0, 0.004], { name, travel: 0.045 }));
       label(b, name, { at: [0, -0.066, 0.0005], w: 0.1, h: 0.026, bg: '#efe6d2', px: 380 });
     });
@@ -534,13 +653,17 @@ export const practiceOrgan = bright((b, o) => {
   });
   for (const s of [-1, 1]) {
     b.box('walnut', { at: [s * (W / 2 - 0.05), y1, 0.24], size: [0.11, H - y1 - 0.12, 0.34], bevel: 0.014, seg: 1 });
-    b.lathe('brass', { at: [s * (W / 2 - 0.05), H - 0.12, 0.24], profile: [[0.05, 0], [0.06, 0.02], [0.03, 0.05], [0.045, 0.09], [0, 0.13]], seg: 8, crease: 1 });
+    b.lathe('brass', {
+      at: [s * (W / 2 - 0.05), H - 0.12, 0.24], profile: [[0.05, 0], [0.06, 0.02], [0.03, 0.05], [0.045, 0.09], [0, 0.13]], seg: 8, crease: 1,
+    });
   }
   b.box('cloth', { at: [0, y1, 0.07], size: [W - 0.2, H - y1 - 0.3, 0.02], tint: 'bottle', bevel: 0, skip: 'z- x- x+ y-', seg: 1 });
   b.box('walnut', { at: [0, H - 0.34, 0.09], size: [W - 0.2, 0.07, 0.05], bevel: 0.012 });
   // treadle, bench
   F.treadle = frameOf(b, [0, 0.12, 0.6]);
-  if (!o.live) for (const s of [-1, 1]) b.box('iron', { at: [s * 0.13, 0.05, 0.62], rot: [0.34, 0, 0], size: [0.2, 0.02, 0.26], tint: 'soot', bevel: 0.006 });
+  if (!o.live) for (const s of [-1, 1]) b.box('iron', {
+    at: [s * 0.13, 0.05, 0.62], rot: [0.34, 0, 0], size: [0.2, 0.02, 0.26], tint: 'soot', bevel: 0.006,
+  });
   sign(b, o.plate || 'PRACTICE ORGAN\nIT HAS HEARD WORSE', { style: 'plate', at: [0, 0.56, 0.5325], w: 0.62, h: 0.1, px: 300 });
   if (o.bench !== false) {
     b.box('walnut', { at: [0, 0.46, 1.1], size: [0.9, 0.05, 0.3], bevel: 0.014 });
@@ -562,7 +685,10 @@ export const gramophone = bright((b, o) => {
   b.box('burl', { at: [0, 0.04 * s, 0.1805 * s], size: [0.28 * s, 0.09 * s, 0.004], bevel: 0, skip: 'z-' });
   b.cyl('rubber', { at: [0, 0.18 * s, 0.02 * s], r: 0.14 * s, h: 0.008, seg: lod(b, 20, 12), tint: 'ink' });
   b.cyl('cloth', { at: [0, 0.19 * s, 0.02 * s], r: 0.045 * s, h: 0.002, seg: 10, tint: 'oxblood' });
-  b.tube('brass', { path: [[0.13, 0.2, -0.13], [0.14, 0.34, -0.15], [0.02, 0.4, -0.1], [0, 0.42, -0.02]].map((p) => p.map((v) => v * s)), r: 0.014 * s, taper: (t) => 0.8 + t * 0.8, radial: 6, bend: 0.06 * s });
+  b.tube('brass', {
+    path: [[0.13, 0.2, -0.13], [0.14, 0.34, -0.15], [0.02, 0.4, -0.1], [0, 0.42, -0.02]].map((p) => p.map((v) => v * s)), r: 0.014 * s,
+    taper: (t) => 0.8 + t * 0.8, radial: 6, bend: 0.06 * s,
+  });
   b.at({ y: 0.42 * s, z: -0.02 * s, rx: 0.95 }, () => {
     const P = [[0.02, 0], [0.035, 0.08], [0.07, 0.17], [0.15, 0.26], [0.24, 0.31]].map(([r, y]) => [r * s, y * s]);
     const n = lod(b, 16, 10);
@@ -573,20 +699,23 @@ export const gramophone = bright((b, o) => {
 });
 /** Oval rag rug in rings. o: at, ry, w (1.9), d (1.2), tints. (130, 190) */
 export function ragRug(b, o = {}) {
-  const T = o.tints || ['oxblood', 'cream', 'bottle', 'mustard', 'slate'];
+  const T = o.tints || ['felt', 'oxblood', 'rust', 'slate', 'oxblood', 'bottle', 'ochre', 'slate'];
+  const R = T.length;
   const w = o.w || 1.9;
   const d = o.d || 1.2;
   prop(b, o, () => {
     const n = lod(b, 26, 16);
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < R; k++) {
       const pos = [];
       const nor = [];
       const uv = [];
       const idx = [];
       for (let i = 0; i <= n; i++) {
         const a = (i / n) * Math.PI * 2;
-        for (const q of [k / 5, (k + 1) / 5]) {
-          pos.push((Math.sin(a) * w * q) / 2, 0.006 + (k === 4 && q === 1 ? -0.004 : 0), (Math.cos(a) * d * q) / 2);
+        for (const q of [k / R, (k + 1) / R]) {
+          // plaited, so nothing about it is quite round
+          const m = q * (1 + 0.012 * Math.sin(a * 5 + k));
+          pos.push((Math.sin(a) * w * m) / 2, 0.006 + (q === 1 ? -0.004 : 0), (Math.cos(a) * d * m) / 2);
           nor.push(0, 1, 0);
           uv.push(Math.sin(a) * q, Math.cos(a) * q);
         }

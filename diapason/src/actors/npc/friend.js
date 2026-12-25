@@ -127,7 +127,8 @@ export function* scare(n) {
       const done = over(n, 3);
       yield (dt) => {
         if (chance(dt * 0.5)) n.see(rnd(-1.6, 1.6), rnd(0, 0.3), rnd(0.6, 1.4));
-        return done(dt) || (!n.danger(20) && chance(dt * 0.12));
+        if (n.follower && n.distTo(n.G.player.pos) > 11) return true;
+        return done(dt) || (!n.danger(20) && chance(dt * (n.follower ? 0.5 : 0.12)));
       };
     } else {
       // too far off to be about them: down, a look round, and back to work

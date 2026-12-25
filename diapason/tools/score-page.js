@@ -92,6 +92,7 @@ function act(M, G, a) {
   if (a.card !== undefined) M.card(a.card);
   if (a.heat !== undefined) M.intensity = a.heat;
   if (a.duck) M.duck(...a.duck);
+  if (a.boss) G.events.emit('boss', a.boss);
   if (a.on) M.noteOn(a.on.midi, a.on.stop);
   if (a.off) M.noteOff(a.off.midi, a.off.stop);
   if (a.pause !== undefined) {
@@ -169,7 +170,31 @@ export function measure(ch, rate) {
 
 // ---- drawing -----------------------------------------------------------------------------------------------------------------------
 const INK = '#17130f';
-const COLORS = { open: '#f3ead6', flute: '#ece2c9', far: '#ffffff', piano: '#d9a441', pub: '#d9a441', celesta: '#f0cf87', pedal: '#7f8fd6', posaune: '#5f6fc6', strings: '#c4573c', short: '#e2624a', celeste: '#9fd8c2', oo: '#b98fd6', ah: '#cfa3ea', mm: '#a77fc0', crowd: '#ea9ac0', concertina: '#e89a7c', bass: '#8f9f6a', reed: '#ff7a45', bombarde: '#ff5a2a', tutti: '#ff8f5a', plenum: '#5fc0b0', principal: '#7fd0c0', hum: '#6a6a6a' }; // prettier-ignore
+const COLORS = {
+  open: '#f3ead6',
+  flute: '#ece2c9',
+  far: '#ffffff',
+  piano: '#d9a441',
+  pub: '#d9a441',
+  celesta: '#f0cf87',
+  pedal: '#7f8fd6',
+  posaune: '#5f6fc6',
+  strings: '#c4573c',
+  short: '#e2624a',
+  celeste: '#9fd8c2',
+  oo: '#b98fd6',
+  ah: '#cfa3ea',
+  mm: '#a77fc0',
+  crowd: '#ea9ac0',
+  concertina: '#e89a7c',
+  bass: '#8f9f6a',
+  reed: '#ff7a45',
+  bombarde: '#ff5a2a',
+  tutti: '#ff8f5a',
+  plenum: '#5fc0b0',
+  principal: '#7fd0c0',
+  hum: '#6a6a6a',
+};
 
 function draw(ch, rate, notes, ticks, out, o) {
   const W = o.width || 1700;

@@ -109,7 +109,7 @@ export function lung(b, { w, h, d, pleats = 5 }) {
     b.lathe('leather', { rot: out, profile: line, seg: 22, vseg: 99, crease: 0.4, tint: [0.16, 0.036, 0.022], gloss: 0.9 });
     for (let i = 1; i <= pleats; i++) {
       const [r, y] = line[i * 2];
-      b.lathe('glowing', { rot: out, profile: [[r + 0.006, y - 0.013], [r + 0.014, y], [r + 0.006, y + 0.013]], seg: 22, vseg: 99, crease: 1.4, tint: [1, 0.33, 0.07], power: 1.5 }); // prettier-ignore
+      b.lathe('glowing', { rot: out, profile: [[r + 0.004, y - 0.02], [r + 0.022, y], [r + 0.004, y + 0.02]], seg: 22, vseg: 99, crease: 1.4, tint: [1, 0.33, 0.07], power: 5 }); // prettier-ignore
     }
     b.lathe('brass', { rot: out, at: [0, 0, -d * 1.16], profile: [[0, 0], [0.15, 0], [0.15, 0.025], [0.05, 0.05], [0, 0.05]], seg: 14, crease: 0.6, tint: TINT.brass }); // prettier-ignore
   });

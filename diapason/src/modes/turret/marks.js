@@ -6,7 +6,7 @@ const N = 10;
 const VERT = /* glsl */ `
 attribute vec4 iA, iB; attribute float iK; varying vec2 vQ; varying vec4 vC; varying float vK, vS; uniform float uPx;
 void main(){
-  vec4 v = viewMatrix*vec4(cameraPosition + iA.xyz*8.0, 1.0); float px = -v.z/(projectionMatrix[1][1]*uPx), s = max(iA.w*8.0, px*7.0);
+  vec4 v = viewMatrix*vec4(cameraPosition + iA.xyz*8.0, 1.0); float px = -v.z/(projectionMatrix[1][1]*uPx), s = max(iA.w*8.0, px*8.0);
   vS = s/px; s += px*3.0; vQ = position.xy*(s/px); vC = iB; vK = iK; v.xy += position.xy*s;
   gl_Position = iB.a <= .004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix*v;
 }`;
@@ -17,14 +17,14 @@ void main(){
   // everything is in pixels: vS is the radius asked for
   float r = length(vQ), a = 0.0, o = 0.0;
   if (vK < .5){ // bead
-    a = max(ln(r - vS, 1.0), 1.0 - smoothstep(1.7, 2.8, r)); o = max(ln(r - vS, 2.4), 1.0 - smoothstep(3.2, 4.4, r));
+    a = max(ln(r - vS, 1.3), 1.0 - smoothstep(1.9, 3.0, r)); o = max(ln(r - vS, 3.1), 1.0 - smoothstep(3.8, 5.2, r));
   } else if (vK < 1.5){ // corners
     vec2 q = abs(vQ); float d = max(q.x, q.y) - vS, k = step(vS*.52, min(q.x, q.y));
-    a = ln(d, .8)*k; o = ln(d, 2.1)*k;
+    a = ln(d, 1.0)*k; o = ln(d, 2.6)*k;
   } else { // tick
     vec2 q = abs(vQ); float d = abs(q.x - q.y)*.7071; a = (1.0 - smoothstep(1.0, 2.1, d))*step(vS*.38, r)*step(r, vS); o = (1.0 - smoothstep(2.2, 3.4, d))*step(vS*.33, r)*step(r, vS + 1.0);
   }
-  float al = max(a, o*.62)*vC.a; if (al < .004) discard;
+  float al = max(a, o*.78)*vC.a; if (al < .004) discard;
   gl_FragColor = vec4(vC.rgb*a*vC.a, al);
 }`;
 

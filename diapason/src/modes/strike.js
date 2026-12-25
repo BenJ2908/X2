@@ -81,8 +81,14 @@ class Work {
     this.hands.take(h.main, h.grips[h.main], sec);
     if (this.eyes.name !== h.stand) this.eyes.stand(h.stand, 0.8);
     this.eyes.settle = true;
-    this.G.hud.prompt(null);
+    if (!this._thumb()) this.G.hud.prompt(null);
+    if (this.hinted) this.G.hud.hint?.(null);
+    this.hinted = false;
     this.play('paper', 0.12, 0.7); // a glove closing
+  }
+  /** On a touch screen the notice is the button; hiding it under a thumb would let go of it. */
+  _thumb() {
+    return this.G.input.device === 'touch' && this.G.input.down('use');
   }
   /** Take the hand away. keep: the thing has gone home and the hand may stay where it is. */
   drop(keep) {
@@ -272,7 +278,8 @@ class Proving extends Work {
     this.charge?.stop(1.2);
     this.charge = null;
     this.room.dispose(); // the show has one of its own
-    this.showing = strikeShow(G, L, 'proving', { eyes: this.eyes });
+    G.hud.letterbox?.(true, false);
+    this.showing = strikeShow(G, L, 'proving', { eyes: this.eyes, hands: this.hands });
     this.at = 0;
     o.on?.step?.('note');
     await this.until(() => this.at >= 1);
@@ -283,6 +290,7 @@ class Proving extends Work {
   }
   /** Everything goes home by itself, and nobody says anything. */
   async leave() {
+    this.G.hud.letterbox?.(false);
     this.home = 0.0001;
     this.hands.leave('left', 0.6);
     this.hands.leave('right', 0.7);
@@ -420,6 +428,7 @@ class Proving extends Work {
   _words() {
     const { G, now, cursor, o } = this;
     if (!now || this.h) {
+      if (this._thumb() && now) return;
       if (this.told) G.hud.prompt(null);
       this.told = false;
       return;
@@ -428,7 +437,8 @@ class Proving extends Work {
       G.hud.prompt(o.text?.[now.id] || now.text);
       this.told = true;
       if (this.hint) {
-        G.hud.hint(this.hint, 6);
+        G.hud.hint(this.hint, 8);
+        this.hinted = true;
         this.hint = null;
       }
     }
@@ -445,13 +455,14 @@ class Proving extends Work {
     if (!now || eyes.t < 0.9) return void cursor.bot(this.desk.center, false);
     const slip = bot?.o?.slips && now === this.all.key && this.c.n === 2 && this.c.drops < bot.o.slips;
     if (slip || this.bt < 0.4) return void cursor.bot(now, false);
-    if (this.free > 0.3 || this.h) cursor.bot(now, true);
-    else cursor.bot(now, false);
+    if (this.h) this.G.input.press('fire', true, 'bot');
+    else cursor.bot(now, this.free > 0.3);
   }
   dispose() {
     super.dispose();
     this.cursor.dispose();
     this.other?.dispose();
+    if (this.showing) this.G.hud.letterbox?.(false);
     this.showing?.dispose();
     if (!this.shown) {
       this.L.backdrop?.rock?.crumble?.(0);
@@ -497,11 +508,13 @@ class Final extends Work {
   _use(h) {
     const o = this.o;
     const few = () => this.cards < 6 && h.i >= this.cards;
+    // the yoke itself, not the top of what would go into it: otherwise it hides the lever
+    const pos = h.id === 'jam' ? h.base.getWorldPosition(new THREE.Vector3()) : h.at;
     return {
       h,
-      pos: h.at,
+      pos,
       reach: 2.1,
-      cone: 0.9,
+      cone: 0.93,
       thru: true,
       when: () => h.on && !this.h && !this.over,
       locked: () => h.id === 'card' && few(),
@@ -591,6 +604,8 @@ class Final extends Work {
       this.sit(this.last);
     }
     let d = 0;
+    const seen = !this.eyes && G.player.focus;
+    if (seen?.h && I.hit('fire') && !seen.locked()) this.want = seen.h;
     if (this.eyes && !this.how) {
       const hold = I.down('use') || I.down('fire');
       const px = innerHeight / ((G.engine.camera.fov * Math.PI) / 180);
@@ -607,9 +622,18 @@ class Final extends Work {
     this._work(dt, d);
     this._machine(dt);
     this._aims();
+    if (this.eyes) this._words();
     this._frame(dt);
     desk.glow(desk.s.locks, 0, all.key.pull.x > 0.9 ? 1 : 0, dt);
     if (this.away && this.eyes?.t >= 1) this._up();
+  }
+  /** What the notice says while you are at the desk. */
+  _words() {
+    const { G, last } = this;
+    if (G.input.device !== 'touch') return;
+    const can = last?.on && !this.away && !(last === this.all.card && last.i >= this.cards);
+    if (this.h ? this._thumb() : can) G.hud.prompt(this.o.text?.[last.id] || last.text);
+    else if (!this.h) G.hud.prompt(null);
   }
   /** Standing at the desk with nothing in the hand: take something again, or step away. */
   _idle(dt, hold) {
@@ -694,7 +718,7 @@ class Final extends Work {
     const far = Math.hypot(to.x - G.player.pos.x, to.z - G.player.pos.z);
     if (far > 0.35) bot.walkTo(to, dt);
     else {
-      bot.aimAt(h.at, dt, 7);
+      bot.aimAt(this.uses.find((u) => u.h === h).pos, dt, 7);
       if (G.player.focus?.h === h) I.press('use', this.bt % 0.5 < 0.35, 'bot');
     }
   }

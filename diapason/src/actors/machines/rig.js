@@ -22,9 +22,9 @@ export const TINT = {
   walnut: [0.112, 0.059, 0.032],
   walnutDark: [0.052, 0.027, 0.016],
   cork: [0.46, 0.27, 0.135],
-  felt: [0.05, 0.056, 0.108], // a little greyer than the empties' suits, because this much of it catches more light
+  felt: [0.036, 0.041, 0.098], // darker than the empties' suits, because this much of it catches more light
   feltDark: [0.021, 0.024, 0.048],
-  feltPale: [0.125, 0.135, 0.215],
+  feltPale: [0.095, 0.104, 0.195],
   wax: [0.19, 0.022, 0.018],
   thread: [0.62, 0.57, 0.45],
   ivory: [0.82, 0.74, 0.56],
@@ -375,7 +375,7 @@ if ( felt_ > .5 ) normal = normalize( normal + ( wnoise( vOP, 17.0 ).rgb - .5 ) 
 #include <clearcoat_normal_fragment_begin>`;
 const NAP = /* glsl */ `
 #include <aomap_fragment>
-if ( felt_ > .5 ) { float e_ = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); reflectedLight.indirectDiffuse += ( diffuseColor.rgb * .9 + .012 ) * uSH[0] * e_ * e_ * 1.5; }`;
+if ( felt_ > .5 ) { float e_ = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ); reflectedLight.indirectDiffuse += ( diffuseColor.rgb * .9 + vec3( .002, .0026, .006 ) ) * uSH[0] * e_ * e_ * 1.1; }`;
 
 /** The actors' material with walnut and felt added. Every machine shares one compiled program. */
 export function machineMaterial(mats, u) {

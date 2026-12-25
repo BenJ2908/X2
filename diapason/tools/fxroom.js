@@ -62,7 +62,20 @@ class Range {
     this.shots = [];
   }
   fire(o) {
-    const s = { r: 0.08, gravity: 0, life: 6, age: 0, dead: false, ...o, pos: o.from.clone(), prev: o.from.clone(), vel: o.dir.clone().normalize().multiplyScalar(o.speed || 40) };
+    const s = {
+      r: 0.08,
+      gravity: 0,
+      life: 6,
+      age: 0,
+      dead: false,
+      ...o,
+      pos: o.from.clone(),
+      prev: o.from.clone(),
+      vel: o.dir
+        .clone()
+        .normalize()
+        .multiplyScalar(o.speed || 40),
+    };
     this.shots.push(s);
     return s;
   }
@@ -98,39 +111,60 @@ export const SCENES = {
     cam: EYE,
     at: [0.008, 0.024, 0.045, 0.07, 0.12, 0.25],
     go(k) {
-      for (let i = 0; i < 9; i++) k.shoot('scatter', muz, V(0.3 + Math.sin(i * 2.4) * 0.28 * Math.sqrt(i), 1.6 + Math.cos(i * 2.4) * 0.28 * Math.sqrt(i), -8.8), i);
+      for (let i = 0; i < 9; i++)
+        k.shoot('scatter', muz, V(0.3 + Math.sin(i * 2.4) * 0.28 * Math.sqrt(i), 1.6 + Math.cos(i * 2.4) * 0.28 * Math.sqrt(i), -8.8), i);
     },
   },
   reed: { cam: EYE, at: [0.01, 0.05, 0.1, 0.18, 0.28, 0.4], go: (k) => k.shoot('reed', muz, V(-1.2, 1.5, -8.8)) },
   chorus: {
     cam: EYE,
     at: [0.05, 0.2, 0.5, 0.9, 1.3, 1.5],
-    go: (k) =>
-      k.every(1 / 14, 1.3, (t) => k.shoot('chorus', muz, V(-0.9, 1.5, -8.8), 0, { build: Math.min(1, t / 1.1) })),
+    go: (k) => k.every(1 / 14, 1.3, (t) => k.shoot('chorus', muz, V(-0.9, 1.5, -8.8), 0, { build: Math.min(1, t / 1.1) })),
   },
   turret: { cam: EYE, at: [0.01, 0.03, 0.05, 0.09, 0.18, 0.35], go: (k) => k.shoot('turret', V(0.5, 1.2, 2.4), V(0.9, 1.6, -8.8)) },
   // the same from the side, to see the shape of them
-  'tone, side': { cam: [-5.5, 1.7, -2.5, -Math.PI / 2, 0, 60], at: [0.012, 0.024, 0.036, 0.06, 0.12, 0.2], go: (k) => k.shoot('tone', V(-1, 1.5, 3), V(-1, 1.5, -8.8)) },
-  'reed, side': { cam: [-5.5, 1.7, -2.5, -Math.PI / 2, 0, 60], at: [0.01, 0.05, 0.1, 0.18, 0.28, 0.4], go: (k) => k.shoot('reed', V(-1, 1.5, 3), V(-1, 1.5, -8.8)) },
+  'tone, side': {
+    cam: [-5.5, 1.7, -2.5, -Math.PI / 2, 0, 60],
+    at: [0.012, 0.024, 0.036, 0.06, 0.12, 0.2],
+    go: (k) => k.shoot('tone', V(-1, 1.5, 3), V(-1, 1.5, -8.8)),
+  },
+  'reed, side': {
+    cam: [-5.5, 1.7, -2.5, -Math.PI / 2, 0, 60],
+    at: [0.01, 0.05, 0.1, 0.18, 0.28, 0.4],
+    go: (k) => k.shoot('reed', V(-1, 1.5, 3), V(-1, 1.5, -8.8)),
+  },
   'chorus, side': {
     cam: [-4, 1.7, -2.5, -Math.PI / 2, 0, 60],
     at: [0.05, 0.2, 0.5, 0.9, 1.3, 1.5],
     go: (k) => k.every(1 / 14, 1.3, (t) => k.shoot('chorus', V(-1, 1.5, 1), V(-1, 1.5, -8.8), 0, { build: Math.min(1, t / 1.1) })),
   },
-  bell: { cam: EYE, at: [0.06, 0.2, 0.33, 0.4, 0.55, 0.9], go: (k) => k.fire('bell', muz, V(-0.05, 0.06, -1), 34, { blast: { r: 2.6 }, gravity: 3 }) },
-  clapper: { cam: EYE, at: [0.1, 0.35, 0.62, 0.7, 0.85, 1.3], go: (k) => k.fire('clapper', V(0.2, 1.7, 2.6), V(-0.05, 0.35, -1), 12, { blast: { r: 4.5 }, gravity: 12 }) },
+  bell: {
+    cam: EYE,
+    at: [0.06, 0.2, 0.33, 0.4, 0.55, 0.9],
+    go: (k) => k.fire('bell', muz, V(-0.05, 0.06, -1), 34, { blast: { r: 2.6 }, gravity: 3 }),
+  },
+  clapper: {
+    cam: EYE,
+    at: [0.1, 0.35, 0.62, 0.7, 0.85, 1.3],
+    go: (k) => k.fire('clapper', V(0.2, 1.7, 2.6), V(-0.05, 0.35, -1), 12, { blast: { r: 4.5 }, gravity: 12 }),
+  },
   // ---- shots, seen by whoever they were meant for ----
   hush: { cam: EYE, at: [0.05, 0.12, 0.2, 0.26, 0.34, 0.6], go: (k) => k.fire('hush', V(-1.6, 1.4, -7), V(0.13, 0.02, 1), 34) },
   verger: { cam: EYE, at: [0.05, 0.1, 0.16, 0.2, 0.26, 0.4], go: (k) => k.fire('verger', V(1.6, 1.4, -7), V(-0.1, 0.02, 1), 46) },
   officer: { cam: EYE, at: [0.05, 0.1, 0.16, 0.2, 0.26, 0.4], go: (k) => k.fire('officer', V(1.6, 1.4, -7), V(-0.1, 0.02, 1), 46) },
   metronome: { cam: EYE, at: [0.05, 0.15, 0.26, 0.38, 0.45, 0.6], go: (k) => k.fire('metronome', V(-2.2, 1.3, -7), V(0.16, 0.02, 1), 22) },
-  mortar: { cam: EYE, at: [0.2, 0.6, 1, 1.25, 1.36, 1.6], go: (k) => k.fire('mortar', V(3.4, 1.4, -7), V(-0.42, 1.1, 0.72), 8.6, { gravity: 9.8, blast: { r: 2.6 } }) },
+  mortar: {
+    cam: EYE,
+    at: [0.2, 0.6, 1, 1.25, 1.36, 1.6],
+    go: (k) => k.fire('mortar', V(3.4, 1.4, -7), V(-0.42, 1.1, 0.72), 8.6, { gravity: 9.8, blast: { r: 2.6 } }),
+  },
   'mine, drifting': { cam: EYE, at: [0.3, 1, 1.7, 2.4, 3.1, 3.8], go: (k) => k.fire('mine', V(-1.4, 1.5, -5), V(0.14, 0, 1), 1.5, { r: 0.25 }) },
   grand: {
     cam: EYE,
     at: [0.1, 0.25, 0.4, 0.55, 0.7, 0.85],
     go(k) {
-      for (let i = 0; i < 5; i++) k.fire('grand', V(-3 + i * 1.5, 1.2 + (i % 2) * 0.5, -8), V((2 - i) * 0.05, 0, 1), 15, { look: { length: 1 + (i % 3) * 0.5 } });
+      for (let i = 0; i < 5; i++)
+        k.fire('grand', V(-3 + i * 1.5, 1.2 + (i % 2) * 0.5, -8), V((2 - i) * 0.05, 0, 1), 15, { look: { length: 1 + (i % 3) * 0.5 } });
     },
   },
   'grand, beam': { cam: EYE, at: [0.05, 0.2, 0.4, 0.6, 0.8, 1], go: (k) => k.fx.beam('g', k.p(2.5, 2.6, -8), k.p(-2.4, 0.1, 1), { kind: 'grand' }) },
@@ -161,11 +195,27 @@ const ON = { nx: 0.3, ny: 0.1, nz: 0.95, t: 4, x: 0, y: 1.4, z: 0 };
 Object.assign(SCENES, {
   'hits an empty': { cam: PORTRAIT, at: [0.02, 0.06, 0.14, 0.3, 0.6, 1.2], go: (k) => k.body({ ...ON, actor: TEAM.actor, part: 'body' }, 'tone') },
   'hits its eye': { cam: PORTRAIT, at: [0.02, 0.06, 0.14, 0.3, 0.6, 1.2], go: (k) => k.body({ ...ON, actor: TEAM.actor, part: 'head' }, 'reed') },
-  'hits its shield': { cam: PORTRAIT, at: [0.02, 0.06, 0.14, 0.3, 0.6, 1.2], go: (k) => k.body({ ...ON, actor: TEAM.actor, part: 'shield' }, 'tone') },
+  'hits its shield': {
+    cam: PORTRAIT,
+    at: [0.02, 0.06, 0.14, 0.3, 0.6, 1.2],
+    go: (k) => k.body({ ...ON, actor: TEAM.actor, part: 'shield' }, 'tone'),
+  },
   'hits a verger': { cam: PORTRAIT, at: [0.02, 0.06, 0.14, 0.3, 0.6, 1.2], go: (k) => k.body({ ...ON, actor: TEAM.verger, part: 'body' }, 'reed') },
-  'hush hits enamel': { cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60], at: [0.012, 0.05, 0.12, 0.25, 0.45, 0.9], go: (k) => k.hit('enamel', 'hush', panelX(1), 1.6) },
-  'verger hits enamel': { cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60], at: [0.012, 0.035, 0.08, 0.16, 0.35, 0.8], go: (k) => k.hit('enamel', 'verger', panelX(1), 1.6) },
-  'reed hits enamel': { cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60], at: [0.012, 0.05, 0.12, 0.25, 0.45, 0.9], go: (k) => k.hit('enamel', 'reed', panelX(1), 1.6) },
+  'hush hits enamel': {
+    cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60],
+    at: [0.012, 0.05, 0.12, 0.25, 0.45, 0.9],
+    go: (k) => k.hit('enamel', 'hush', panelX(1), 1.6),
+  },
+  'verger hits enamel': {
+    cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60],
+    at: [0.012, 0.035, 0.08, 0.16, 0.35, 0.8],
+    go: (k) => k.hit('enamel', 'verger', panelX(1), 1.6),
+  },
+  'reed hits enamel': {
+    cam: [panelX(1) + 0.5, 1.75, -7.1, 0.3, -0.12, 60],
+    at: [0.012, 0.05, 0.12, 0.25, 0.45, 0.9],
+    go: (k) => k.hit('enamel', 'reed', panelX(1), 1.6),
+  },
 });
 const WIDE = [0, 1.9, 5.4, 0, -0.2, 74];
 const MID = [0, 1.7, 2.6, 0, -0.14, 66];
@@ -190,7 +240,11 @@ Object.assign(SCENES, {
   'burst glass': burst('glass', [0.02, 0.08, 0.2, 0.4, 0.7, 1.2], 1.5, { dir: V(0.2, 0, 1) }, MID, -0.8),
   'burst confetti': burst('confetti', [0.08, 0.25, 0.6, 1.1, 1.8, 2.8], 1, {}, MID, -0.6),
   'burst key_hit': burst('key_hit', [0.015, 0.05, 0.1, 0.18, 0.3, 0.5], 1.4, { normal: V(0.3, 0.1, 1) }, MID, 0),
-  'burst spawn_cut': { cam: [panelX(1), 1.7, -5.6, 0, 0, 74], at: [0.3, 0.8, 1.35, 1.72, 1.95, 2.5], go: (k) => k.fx.burst('spawn_cut', k.p(panelX(1), 1.7, -8.79), { r: 1, normal: V(0, 0, 1) }) },
+  'burst spawn_cut': {
+    cam: [panelX(1), 1.7, -5.6, 0, 0, 74],
+    at: [0.3, 0.8, 1.35, 1.72, 1.95, 2.5],
+    go: (k) => k.fx.burst('spawn_cut', k.p(panelX(1), 1.7, -8.79), { r: 1, normal: V(0, 0, 1) }),
+  },
   'burst string_snap': burst('string_snap', [0.015, 0.05, 0.12, 0.22, 0.4, 0.8], 2, { r: 5, dir: V(1, 0.15, 0) }),
   'burst stamp': burst('stamp', [0.03, 0.1, 0.22, 0.4, 0.8, 1.5], 0, { r: 3 }),
   'burst wax': burst('wax', [0.03, 0.1, 0.25, 0.5, 1, 2], 1.5, { dir: V(0.3, 0.1, 1) }, MID, -0.8),
@@ -392,7 +446,16 @@ export function storm(G, sec = 6) {
       fx.tracer(V(0.2, 1.4, 3), to, kind);
       fx.impact({ t: 10, x: to.x, y: to.y, z: to.z, nx: 0, ny: 0, nz: 1, surf: PANELS[Math.floor(Math.random() * PANELS.length)][0] }, kind);
     }
-    if (Math.random() < 10 * dt) G.combat.fire({ kind: shots[Math.floor(Math.random() * shots.length)], from, dir: V(r(0.4), 0.1, 1).normalize(), speed: 16, dmg: 0, team: 'none', gravity: 1 });
+    if (Math.random() < 10 * dt)
+      G.combat.fire({
+        kind: shots[Math.floor(Math.random() * shots.length)],
+        from,
+        dir: V(r(0.4), 0.1, 1).normalize(),
+        speed: 16,
+        dmg: 0,
+        team: 'none',
+        gravity: 1,
+      });
     if (t - last > 0.4) {
       last = t;
       fx.burst(bursts[Math.floor(Math.random() * bursts.length)], V(r(5), 0.6, r(3) - 2), {});

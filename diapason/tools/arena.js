@@ -118,7 +118,7 @@ function dressHall(b) {
   floorSign(b, 'STAND HERE', { at: [0, 0, 15], h: 0.5, w: 2.4 });
   for (const [x, z] of [[-9, 12], [9, 12], [-9, -3], [9, -3], [0, 5], [0, -9], [-9, -16], [9, -16], [-14.6, 0], [0, 17.5]]) {
     globe(b, { at: [x, 6.6, z], r: 0.24, stem: 0.9 });
-    b.light({ at: [x, 6.1, z], color: 0xffe2b8, power: 26, r: 0.24 });
+    b.light({ at: [x, 6.1, z], color: 0xffe2b8, power: 60, r: 0.24 });
   }
 }
 
@@ -480,7 +480,7 @@ export default {
   seed: 'arena',
   start: 'start',
   music: 'fight',
-  ambient: [0.05, 0.048, 0.045],
+  ambient: [0.11, 0.106, 0.1],
   sky: [0.05, 0.055, 0.07],
   enemies: ['hush'],
   build,

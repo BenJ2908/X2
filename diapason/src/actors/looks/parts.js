@@ -108,7 +108,9 @@ export function seams(n, at, o = {}) {
   const cols = [];
   for (let i = 0; i <= n; i++) cols.push(-Math.PI + (TAU * i) / n);
   for (const s of at) {
-    for (let i = cols.length - 2; i > 0; i--) if (Math.abs(cols[i] - s) < (TAU / n) * 0.42) cols.splice(i, 1);
+    // make room for the seam, but keep the two ends, or the loft would not close
+    for (let i = cols.length - 1; i >= 0; i--)
+      if (Math.abs(cols[i]) < Math.PI - 1e-6 && Math.abs(cols[i] - s) < (TAU / n) * 0.42) cols.splice(i, 1);
     if (Math.PI - Math.abs(s) < w) cols.push(w - Math.PI, Math.PI - w); // down the back, where the columns meet
     else cols.push(s - w, s, s + w);
   }
@@ -223,7 +225,7 @@ export function trunk(K, rig, W, o = {}) {
 /** Half width, front and back of a loft at height y, plus some room: to cut skirts and aprons to fit. */
 export function fit(L, y, off = 0) {
   const t = L.tAt(y);
-  return { top: y, wTop: L.c(t, 0) + off, fTop: L.c(t, 1) + off, kTop: L.c(t, 2) + off, z: L.c(t, 6) };
+  return { top: y, wTop: L.c(t, 0) + off, fTop: L.c(t, 1) + off, kTop: L.c(t, 2) + off, z: L.c(t, 6), over: off > 0 ? L : null, clear: off };
 }
 
 // ---- arms ------------------------------------------------------------------------------------------------------------
@@ -486,21 +488,26 @@ function sole(K, x, z0, s, fat, heel, tint) {
 // ---- skirts of coats, aprons and dresses ----------------------------------------------------------------------------------------
 /**
  * Hanging cloth from the waist down. o: { top (height), hem (height), wTop, fTop, kTop, wHem, fHem, kHem, gap (half opening at the front, radians),
- *   back (half opening at the back), fold (depth of the folds at the hem), n (folds), mat, tint, lining, arc, lap (front edges overlap), rows }
+ *   back (half opening at the back), fold (depth of the folds at the hem), n (folds), mat, tint, lining, arc, lap (front edges overlap), rows,
+ *   over (a loft to stay outside of, by `clear`; fit() fills in both) }
  */
 export function skirt(K, rig, W, o) {
   const { top, hem } = o;
+  const B = o.over;
+  const floor = B ? B.c(0, 5) : 9; // where the thing underneath ends
   const mk = (off) =>
     [0, 0.16, 0.45, 0.75, 1].map((u) => {
       const e = Math.pow(u, o.bell ?? 0.8);
-      return {
-        at: [0, lerp(top, hem, u), lerp(o.z ?? -0.004, o.zHem ?? -0.012, u)],
-        w: lerp(o.wTop, o.wHem, e) + off,
-        f: lerp(o.fTop, o.fHem, e) + off,
-        k: lerp(o.kTop ?? o.fTop, o.kHem ?? o.fHem, e) + off,
-        n: 2.2,
-        sub: 1,
-      };
+      const y = lerp(top, hem, u);
+      const z = lerp(o.z ?? -0.004, o.zHem ?? -0.012, u);
+      const size = [lerp(o.wTop, o.wHem, e), lerp(o.fTop, o.fHem, e), lerp(o.kTop ?? o.fTop, o.kHem ?? o.fHem, e)];
+      if (y > floor - 0.03) {
+        // out over a belly or a pair of hips
+        const q = B.tAt(Math.max(y, floor));
+        const shift = B.c(q, 6) - z;
+        [0, shift, -shift].forEach((s, i) => (size[i] = Math.max(size[i], B.c(q, i) + s + o.clear)));
+      }
+      return { at: [0, y, z], w: size[0] + off, f: size[1] + off, k: size[2] + off, n: 2.2, sub: 1 };
     });
   const deep = o.fold ?? 0.012;
   const n = o.n ?? 6;

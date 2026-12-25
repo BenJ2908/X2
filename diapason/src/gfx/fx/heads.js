@@ -40,10 +40,19 @@ export class Heads {
     this.pool = new Pool(rows, ['iA', 'iB', 'iC', 'iD', 'iE']);
     this.rows = rows;
     this.n = 0;
-    const m = new THREE.ShaderMaterial({ name: 'fx-heads', vertexShader: VERT, fragmentShader: SOLID_FRAG, uniforms: shared, side: THREE.DoubleSide });
+    const m = new THREE.ShaderMaterial({
+      name: 'fx-heads',
+      vertexShader: VERT,
+      fragmentShader: SOLID_FRAG,
+      uniforms: shared,
+      side: THREE.DoubleSide,
+    });
     this.geo = this.pool.geometry(mergeShapes(HEADS));
     this.mesh = new THREE.Mesh(this.geo, m);
     this.mesh.frustumCulled = false;
+    this.spans = spansOf(this.geo);
+    this.first = 99;
+    this.end = -1;
   }
   /** One head for this frame. q: quaternion taking -z to the way it is going. more: wobble of a hoop, length of a bar. */
   hold(name, p, q, size, tint, glow, hi, lo, more = 0) {
@@ -70,13 +79,30 @@ export class Heads {
     d[o + 17] = lo.g;
     d[o + 18] = lo.b;
     d[o + 19] = more;
+    this.first = Math.min(this.first, HEADS_ID[name]);
+    this.end = Math.max(this.end, HEADS_ID[name]);
     this.pool.touch(this.n++);
   }
   update(warm) {
     this.geo.instanceCount = Math.max(1, this.n);
     if (!this.n) this.pool.data[3] = 0;
     this.mesh.visible = warm || this.n > 0;
+    // only the kinds that are in the air: all of them together are nearly four thousand triangles for each shot
+    const from = this.n ? this.spans[this.first].from : 0;
+    this.geo.setDrawRange(from, (this.n ? this.spans[this.end].to : this.geo.index.count) - from);
+    this.first = 99;
+    this.end = -1;
     this.n = 0;
     this.pool.flush();
   }
+}
+
+/** Where each shape's triangles begin and end in a merged geometry. */
+function spansOf(geo) {
+  const spans = [];
+  for (let i = 0; i < geo.index.count; i++) {
+    const id = geo.attributes.aShape.getX(geo.index.getX(i));
+    (spans[id] ??= { from: i, to: 0 }).to = i + 1;
+  }
+  return spans;
 }

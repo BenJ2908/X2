@@ -12,7 +12,7 @@ export const RIGHT = 1;
 /** What the twelve measures of wind can be spent on. The order is the order of the sliders. */
 export const USES = ['guns', 'shutters', 'repair', 'trim'];
 export const MEASURES = 12;
-export const START = [3, 3, 3, 3]; // how Accounts left it
+export const START = [4, 0, 4, 4]; // how Accounts left it
 
 const deg = Math.PI / 180;
 const TX = 0.27; // middle of a tine
@@ -76,7 +76,7 @@ export const PHASES = {
     waves: [
       { at: 1.5, from: 'ahead', ships: [[0, 'moths', 34, 'b2', 0.1]] },
       { at: 17, from: 'left', ships: [[0, 'bombers', 74, 'd2', 0.1], [6, 'moths', -30, 'b4', -0.1]] },
-      { at: 35, from: 'right', ships: [[0, 'tender', -132, 'd4', 0.12], [5, 'bombers', -66, 'd6', -0.08]] },
+      { at: 35, from: 'right', ships: [[0, 'tender', -136, 'd4', -0.05], [5, 'bombers', -66, 'd6', -0.08]] },
     ],
   },
   // both sides at once: what you shut on one side you cannot see from

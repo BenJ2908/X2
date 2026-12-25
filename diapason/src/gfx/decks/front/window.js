@@ -24,7 +24,10 @@ export function windowWall(b, o) {
     return [r * Math.sin(t), y, R - r * Math.cos(t)];
   };
   const fin = o.fin || 0.34;
-  const out = { facets: [], R, half, edge: (inset, m = n) => Array.from({ length: m + 1 }, (_, i) => pt(-half + (2 * half * i) / m, y0, inset)).map((p) => [p[0], p[2]]) };
+  const out = {
+    facets: [], R, half,
+    edge: (inset, m = n) => Array.from({ length: m + 1 }, (_, i) => pt(-half + (2 * half * i) / m, y0, inset)).map((p) => [p[0], p[2]]),
+  };
   const tilt = Math.atan2(lean, H);
   const L = Math.hypot(H, lean);
   prop(b, o, () => {
@@ -56,7 +59,9 @@ export function windowWall(b, o) {
       });
     }
     // head and foot
-    const line = (y, sx, prof) => b.sweep('brass', { path: Array.from({ length: n + 1 }, (_, i) => pt(th(i), y)), profile: prof, seg: 9, crease: 0.4 });
+    const line = (y, sx, prof) => b.sweep('brass', {
+      path: Array.from({ length: n + 1 }, (_, i) => pt(th(i), y)), profile: prof, seg: 9, crease: 0.4,
+    });
     line(y0, 1, [
       [0.0, -0.02],
       [0.2, 0],

@@ -66,7 +66,7 @@ const MOON = 70 * DEG;
 /** What the three settings mean to a gunner. Slack is in degrees of forgiveness round the line of the shot. */
 const GRADES = [
   { lead: 1, box: 0.9, harm: 0.5, pace: 1.35, heat: 0.8, slack: 0.95, fly: 0.85, tough: 0.8, lid: 1.3, drink: 9 },
-  { lead: 0.5, box: 0.6, harm: 1, pace: 1, heat: 1, slack: 0.62, fly: 1, tough: 1, lid: 1, drink: 6 },
+  { lead: 0.8, box: 0.6, harm: 1, pace: 1, heat: 1, slack: 0.62, fly: 1, tough: 1, lid: 1, drink: 6 },
   { lead: 0, box: 0, harm: 1.5, pace: 0.8, heat: 1.15, slack: 0.42, fly: 1.12, tough: 1.15, lid: 0.85, drink: 4.5 },
 ];
 const NAMES = { drogue: 'drogues', moth: 'moths', bomber: 'bombers', mute: 'mutes', tender: 'tenders', mine: 'mines', rest: 'lids' };
@@ -238,7 +238,10 @@ class Turret {
     this.sky.puff(0, at, 0, 0, 0, 0.9, 3, 9, 0.3, 0.28, 0.46, 0.8);
     this.sound('impact_felt', at, { vol: 0.8, rate: 0.45 });
     this.event('swallow', { kind: f.kind });
-    if (f.big) this.event('rest', { phase: 'lidmiss', n: f.order[f.step] });
+    if (f.big && this.t > (this.nagged || 0)) {
+      this.nagged = this.t + 4;
+      this.event('rest', { phase: 'lidmiss', n: f.order[f.step] });
+    }
     this._dry();
   }
   wide() {
@@ -287,7 +290,9 @@ class Turret {
     this._chalk(kind);
   }
   _chalk(kind) {
-    const n = this.run.left[kind] || 0;
+    const { left } = this.run;
+    if (!left[kind]) kind = Object.keys(left).find((k) => left[k] && k !== 'rest') || kind;
+    const n = left[kind] || 0;
     const row = this.streak > 2 ? `${this.streak} in a row` : '';
     if (n) this.mount.write(`#${n}\n${n === 1 ? NAMES[kind].replace(/s$/, '') : NAMES[kind]} left\n${row}`);
     else this.mount.write(`#None\n${row}`);
@@ -768,7 +773,7 @@ class Turret {
         const id = `gun tender ${f.street.i % 3}`;
         this.tags.set(f, id);
         f.spot = V();
-        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos)) : null), { label: f.street.name, kind: 'danger', icon: 'lamp' });
+        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos).setY(f.pos.y + 62)) : null), { label: f.street.name, kind: 'danger', icon: 'lamp' });
       }
       if (f.alive && f.state === 'dive' && f.pos.dot(v1) < f.pos.length() * 0.8 && (!worst || f.dive > worst.dive)) worst = f;
     }

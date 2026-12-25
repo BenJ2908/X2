@@ -1,5 +1,5 @@
 // The tuning mode, looked at and touched. Uses tools/tuneroom.js.
-//   node tools/tunehands.mjs hands [mouse|touch|keys|pad|stick ...]   tunes a string through the browser's own events
+//   node tools/tunehands.mjs hands [mouse|loose|touch|keys|pad|stick ...]   tunes a string through the browser's own events
 //   node tools/tunehands.mjs look --size 1280x720 --out f.png [--tier low] [--only string,clamped,pipe,round]   chosen moments
 //   node tools/tunehands.mjs leave      restarts half way through every kind and counts what is left behind
 import { createRequire } from 'node:module';
@@ -60,7 +60,8 @@ async function byHand(kind) {
   const p = await open({ touch: kind === 'touch', size: kind === 'touch' ? '844x390' : '960x540', pad: kind === 'pad' || kind === 'stick' });
   const cdp = await p.context().newCDPSession(p);
   await p.evaluate('at("plain")');
-  await p.evaluate('diapason.input.lockRefused = true; diapason.menus.close?.()');
+  // 'loose' is a page that refuses to hold the pointer, which then runs out of room; everybody else has it held
+  await p.evaluate((q) => ((window.diapason.input[q] = true), window.diapason.menus.close?.()), kind === 'loose' || kind === 'keys' ? 'lockRefused' : 'locked');
   const step = (t) => p.evaluate((x) => window.step(x), t);
   const see = () => p.evaluate(() => { const T = window.diapason.mode?.tune; return T && { c: T.peg.goal, gain: T.s.gain, state: T.state, held: T.held, tol: T.tol }; }); // prettier-ignore
   let x = 480;
@@ -74,7 +75,13 @@ async function byHand(kind) {
     best = Math.max(best, T.held);
     const n = T.state === 'work' ? -T.c / T.gain : 0;
     const go = Math.abs(n) < 1 ? 0 : n;
-    if (kind === 'mouse') {
+    if (kind === 'loose') {
+      // to the edge, lean on it, and back a hand's breadth when it is nearly there
+      const to = x + Math.max(-60, Math.min(60, go * 15));
+      if (go && to < 955 && to > 5) await p.mouse.move((x = to), y);
+      else if (!go && x > 864) await p.mouse.move((x = 700), y);
+      else if (!go && x < 96) await p.mouse.move((x = 260), y);
+    } else if (kind === 'mouse') {
       const dx = Math.max(-60, Math.min(60, go * 15));
       if (x + dx > 900 || x + dx < 60) (x = 480), await p.mouse.move(x, y), await p.evaluate('diapason.input._lx = 0');
       if (dx) await p.mouse.move((x += dx), y);
@@ -142,15 +149,49 @@ async function look() {
   console.log('SHEET', get('out', '/tmp/tune.png'), cells.length);
 }
 
+// ---- leave ----------------------------------------------------------------------------------------------------------
+/** Start each kind, restart half way through it, several times over. Nothing may pile up. */
+async function leave() {
+  const p = await open({ size: '480x270' });
+  for (const beat of get('only', 'lesson,clamped,pipe,round').split(',')) {
+    const seen = [];
+    await p.evaluate((q) => window.at(q), beat);
+    for (let i = 0; i < 4; i++) {
+      await p.evaluate(() => window.step(12, true, "T?.state==='work' && T.sec>1.2"));
+      await p.evaluate('diapason.draw()');
+      const during = await p.evaluate(() => !!window.diapason.mode);
+      await p.evaluate(async () => {
+        const G = window.diapason;
+        await G.restart();
+        await window.step(0.2);
+        G.draw();
+      });
+      const r = await p.evaluate(() => {
+        const G = window.diapason;
+        const m = G.engine.renderer.info.memory;
+        const on = [...G.events.map.values()].reduce((a, q) => a + q.size, 0);
+        return { geo: m.geometries, tex: m.textures, prog: G.engine.renderer.info.programs.length, things: G.level.things.length, on, mode: !!G.mode, layout: G.touch.name, active: G.player.active, timer: G.hud.clock.text, kids: G.level.scene.children.length }; // prettier-ignore
+      });
+      seen.push({ during, ...r });
+    }
+    const a = seen[1];
+    const z = seen[3];
+    const ok = seen.every((q) => q.during && !q.mode && q.active && !q.timer) && ['geo', 'tex', 'things', 'on', 'kids'].every((k) => z[k] <= a[k]);
+    if (!ok) bad++;
+    console.log(ok ? 'ok  ' : 'FAIL', beat.padEnd(8), JSON.stringify(a), ok ? '' : JSON.stringify(z));
+  }
+}
+
 try {
-  if (what === 'try') {
+  if (what === 'leave') await leave();
+  else if (what === 'try') {
     // node tools/tunehands.mjs try beat "until" "expression"
     const p = await open({ size: get('size', '960x540') });
     await p.evaluate((q) => window.at(q), a[1]);
     await p.evaluate((u) => window.step(60, true, u), a[2]);
     console.log(JSON.stringify(await p.evaluate((x) => new Function('G', 'T', `return ${x}`)(window.diapason, window.diapason.mode?.tune), a[3])));
   } else if (what === 'look') await look();
-  else if (what === 'hands') for (const k of a.slice(1).length ? a.slice(1) : ['mouse', 'touch', 'keys', 'pad', 'stick']) await byHand(k);
+  else if (what === 'hands') for (const k of a.slice(1).length ? a.slice(1) : ['mouse', 'loose', 'touch', 'keys', 'pad', 'stick']) await byHand(k);
 } catch (e) {
   bad++;
   console.log('STOPPED', String(e.message).slice(0, 300));

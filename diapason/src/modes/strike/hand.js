@@ -173,7 +173,7 @@ export class Hands {
     else {
       _x.set(0, 0, -1).applyQuaternion(cam.quaternion);
       const yaw = Math.atan2(-_x.x, -_x.z);
-      _s.set(s.sign * 0.2, -0.3, 0.02).applyAxisAngle(_y.set(0, 1, 0), yaw).add(cam.position);
+      _s.set(s.sign * 0.3, -0.4, 0.04).applyAxisAngle(_y.set(0, 1, 0), yaw).add(cam.position);
     }
     _z.subVectors(_s, s.pos);
     const d = _z.length();

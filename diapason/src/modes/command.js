@@ -99,7 +99,6 @@ class Command {
     this.desk = T.desk;
     this.cards = T.cards;
     T.busy = true;
-    T.quiet = false;
     this.b = new Battle({
       phases: o.phases,
       hard: o.hard ?? G.save?.data?.difficulty ?? 1,
@@ -129,6 +128,7 @@ class Command {
     G.audio.need?.(['stop', 'stop_push', 'tick', 'lock_on', 'switch', 'turret_fire', 'explosion_far', 'shutter_big', 'power_down', 'power_up', 'latch', 'clamp_release', 'bell_plate', 'goal_done', 'denied', 'glass_note', 'paper', 'card_chime', 'notice']); // prettier-ignore
     this.play('switch', 0.5);
     T.use(this.b, { scale: this.F.scale });
+    T.quiet = true;
     T.wake = 1;
   }
   play(name, vol = 0.6, rate = 1) {
@@ -155,11 +155,13 @@ class Command {
   place(sec = 0.9) {
     this.T.root.updateMatrixWorld(true);
     this.looking = 'down';
+    this.T.quiet = false;
     return this.view.to(this._world(this.F.pos), this._world(this.F.look), this.F.fov, sec);
   }
   /** Look up at the window for a moment; nothing moves on the table while you do. */
   glance(sec = 2.6) {
     this.looking = 'up';
+    this.T.quiet = true;
     const up = this.F.upright;
     this.view.to(this._world(v.set(0, up ? 1.75 : 1.5, up ? 2.5 : 2.2)), this._world(w.set(0, up ? -0.5 : 0.35, -6)), up ? 74 : 60, 0.9);
     this.emit('glance', { sec });
@@ -281,6 +283,7 @@ class Command {
     this.to('between');
     this.play('goal', 0.7);
     this.glance(3.2);
+    this.out.salute(1.8);
   }
   on_won() {
     this.to('won');
@@ -288,6 +291,7 @@ class Command {
     this.play('bell_plate', 0.6);
     this._hint(null);
     this.glance(3.4);
+    this.out.salute(2.6);
   }
   on_failed() {
     this.to('fail');
@@ -340,6 +344,7 @@ class Command {
   }
   _come() {
     if (this.st > 0.55) this.desk.rise = 1;
+    if (this.st > 0.9) this.T.quiet = false;
     if (this.st < 1.5) return;
     this.to('play');
     this.b.start(0);
@@ -587,7 +592,11 @@ class Command {
     for (const s of this.steps) {
       const it = s.when(b);
       if (!it) continue;
-      if (s.done(b)) continue;
+      if (s.done(b)) {
+        // they have found it out by themselves
+        this.steps.splice(this.steps.indexOf(s), 1);
+        return;
+      }
       L.step = s;
       L.thing = it;
       L.wait = 0;
@@ -631,6 +640,7 @@ class Command {
     T.use(null);
     T.wake = 0.4;
     T.hint = null;
+    T.quiet = true;
     T.busy = false;
     T.flags.mesh.visible = T.poles.visible = false;
   }

@@ -26,7 +26,7 @@ const v3 = new THREE.Vector3();
 const col = new THREE.Color();
 
 /** The board, the rails, the pipes. Faces +z. */
-function board(b, sheet) {
+function board(b) {
   b.box('walnut', { at: [0, -0.32, -0.02], size: [WIDE, 0.64, 0.036], bevel: 0.012, tint: 0xb98a62 });
   for (const [x, y, w, h] of [[0, 0.312, WIDE + 0.008, 0.014], [0, -0.326, WIDE + 0.008, 0.014], [-WIDE / 2, -0.32, 0.014, 0.64], [WIDE / 2, -0.32, 0.014, 0.64]]) // prettier-ignore
     b.box('brass', { at: [x, y, -0.018], size: [w, h, 0.044], bevel: 0.004, gloss: 0.8 });
@@ -36,7 +36,7 @@ function board(b, sheet) {
     const top = LOW + MEASURES * STEP;
     b.box('enamel', { at: [x, LOW - 0.022, -0.001], size: [0.064, top - LOW + 0.044, 0.005], tint: 0x0d1210, gloss: 0.5, bevel: 0.001 });
     for (const s of [-1, 1]) {
-      b.box('brass', { at: [x + s * 0.0345, LOW - 0.026, 0.001], size: [0.006, top - LOW + 0.052, 0.015], bevel: 0.002, gloss: 0.7 });
+      b.box('brass', { at: [x + s * 0.0345, LOW - 0.026, 0.001], size: [0.006, top - LOW + 0.052, 0.013], bevel: 0.002, gloss: 2, tint: 0x8a6a3a });
       for (let i = 0; i <= MEASURES; i++) {
         const l = i % 3 ? 0.007 : 0.013;
         b.box('enamel', { at: [x + s * (0.041 + l / 2), LOW + i * STEP - 0.001, -0.0005], size: [l, i % 3 ? 0.0018 : 0.003, 0.002], tint: 0xf1e8d2, bevel: 0 });
@@ -46,25 +46,14 @@ function board(b, sheet) {
     b.cyl('brass', { at: [x, -0.296, 0.012], r: 0.0095, h: 0.03, seg: 10, gloss: 0.7 });
     b.lathe('brass', { at: [x, -0.27, 0.012], profile: [[0.0095, 0], [0.0135, 0.002], [0.0135, 0.008], [0.0095, 0.01]], seg: 12 });
     // enamel button with a picture on it
-    b.lathe('enamel', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], tint: CAP[k], gloss: 0.7, profile: [[0.0235, 0], [0.0225, 0.005], [0.0195, 0.0075], [0, 0.0078]], seg: 22 });
-    b.lathe('brass', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], profile: [[0.0265, 0], [0.026, 0.004], [0.0232, 0.005]], seg: 22 });
+    b.lathe('enamel', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], tint: CAP[k], gloss: 0.7, profile: [[0.0315, 0], [0.0305, 0.004], [0.027, 0.0066], [0, 0.0068]], seg: 22 });
+    b.lathe('brass', { at: [x, 0.258, -0.001], rot: [HALF, 0, 0], profile: [[0.035, 0], [0.0345, 0.0035], [0.031, 0.0045]], seg: 22 });
   }
   b.tube('brass', { path: [[-0.27, -0.298, 0.012], [0.27, -0.298, 0.012]], r: 0.011, radial: 9, caps: true, gloss: 0.7 });
   for (const s of [-1, 1]) b.sphere('brass', { at: [s * 0.27, -0.312, 0.012], r: 0.0145, seg: 10, rings: 6 });
   // the stand goes down behind and takes hold of the table
   b.tube('brass', { path: [[0, -0.1, -0.03], [0, -0.24, -0.075], [0.05, -0.62, -0.13], [0.09, -0.9, -0.2]], r: 0.017, radial: 10, bend: 0.1, seg: 0.05 });
   b.box('brass', { at: [0, -0.16, -0.036], size: [0.12, 0.12, 0.02], bevel: 0.005 });
-  void sheet;
-}
-function lettering(b, sheet) {
-  const lay = (name, x, y, w, h, z) => {
-    const [u0, v0, u1, v1] = sheet.at[name];
-    b.quad('enamel', { tint: 0xffffff, gloss: 0.9, p: [[x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z], [x + w / 2, y + h / 2, z], [x - w / 2, y + h / 2, z]], uv01: [u0, v0, u1, v1], nu: 1, nv: 1 }); // prettier-ignore
-  };
-  for (let k = 0; k < 4; k++) {
-    lay(WORDS[k], cx(k), -0.236, 0.14, 0.0385, 0.0012);
-    lay(`icon${k}`, cx(k), 0.258, 0.034, 0.034, 0.0075);
-  }
 }
 const saddle = (b) => {
   b.box('brass', { at: [0, -0.021, 0.006], size: [0.116, 0.042, 0.018], bevel: 0.006, gloss: 0.7 });
@@ -85,8 +74,6 @@ export class Desk {
     this.home = { p: new THREE.Vector3(), down: new THREE.Vector3(), s: 1 };
     this.u = mats.actorUniforms();
     this.mat = mats.actor(this.u, { weave: false });
-    this.print = mats.actor(this.u, { weave: false });
-    this.print.map = table.map;
     this.geos = [];
     const model = (fn, mat = this.mat, n = 0) => {
       const b = new ModelBuilder();
@@ -98,12 +85,11 @@ export class Desk {
       this.root.add(m);
       return m;
     };
-    model((b) => board(b, table.sheet));
-    model((b) => lettering(b, table.sheet), this.print);
+    model(board);
     this.pips = model((b) => b.box('glowing', { at: [0, -0.5, 0], size: [1, 1, 1], tint: 0xffffff, power: 4, bevel: 0 }), this.mat, 48);
     this.saddles = model(saddle, this.mat, 4);
     this.caps = model(cap, this.mat, 4);
-    this.digits = new Quads(table.map, 4);
+    this.digits = new Quads(table.map, 12); // numbers, names, pictures
     this.root.add(this.digits.mesh);
     this.x = [3, 3, 3, 3]; // where the knobs are
     this.v = [0, 0, 0, 0];
@@ -193,6 +179,9 @@ export class Desk {
       const f = 0.86 + this.warm[k] * 0.5;
       this.caps.setColorAt(k, c.multiplyScalar(f));
       this.digits.set(k, _p.set(cx(k), y, (mine ? -0.002 : 0) + 0.0346), _a.set(0.0262 * s, 0, 0), _b.set(0, 0.0162 * s, 0), this.table.sheet.at[`n${wind[k]}`], 0.8);
+      const lit = this.hint === k ? 0.85 + 0.35 * Math.sin(this.t * 7) : 0.62 + this.warm[k] * 0.25;
+      this.digits.set(4 + k, _p.set(cx(k), -0.237, 0.0014), _a.set(0.07, 0, 0), _b.set(0, 0.0192, 0), this.table.sheet.at[WORDS[k]], lit, lit * 0.96, lit * 0.85);
+      this.digits.set(8 + k, _p.set(cx(k), 0.258, 0.0076), _a.set(0.0205, 0, 0), _b.set(0, 0.0205, 0), this.table.sheet.at[`icon${k}`], 0.72);
       this._column(k, dt);
       this.root.localToWorld(this.knob[k].set(cx(k), y, 0.03));
     }
@@ -218,7 +207,6 @@ export class Desk {
     this.root.traverse((o) => o.isInstancedMesh && o.dispose());
     this.digits.dispose();
     this.mat.dispose();
-    this.print.dispose();
   }
 }
 const _p = new THREE.Vector3();
@@ -245,9 +233,9 @@ export function frame(W, H) {
   const r = f.clone().cross(_p.set(0, 1, 0)).normalize();
   const u = r.clone().cross(f);
   const k = H / 2 / tan; // pixels to a metre, one metre off
-  const w = upright ? Math.min(W * 0.92, H * 0.37) : Math.min(W * 0.285, H * 0.56);
-  const mx = upright ? W / 2 : w / 2 + Math.max(14, W * 0.018);
-  const my = upright ? H - w / 2 - H * 0.125 : H - w / 2 - Math.max(8, H * 0.022);
+  const w = upright ? Math.min(W * 0.9, H * 0.36) : Math.min(W * 0.272, H * 0.54);
+  const mx = upright ? W / 2 : w / 2 + Math.max(18, W * 0.026);
+  const my = upright ? H - w / 2 - H * 0.125 : H - w / 2 - Math.max(14, H * 0.045);
   const d = upright ? 1.7 : 1.2;
   const dir = f.clone().addScaledVector(r, (mx - W / 2) / k).addScaledVector(u, (H / 2 - my) / k);
   const p = pos.clone().addScaledVector(dir, d);

@@ -88,7 +88,23 @@ const FIGURES = [
 export class Surface {
   constructor() {
     this.u = waveUniforms;
-    this.list = Array.from({ length: WAVES }, () => ({ on: false, x: 0, y: 0, z: 0, t: 0, life: 1, r0: 0, r: 1, ease: 2, c: [1, 1, 1], w: 0.1, tail: 1, k: 20, push: 0, shade: 0 }));
+    this.list = Array.from({ length: WAVES }, () => ({
+      on: false,
+      x: 0,
+      y: 0,
+      z: 0,
+      t: 0,
+      life: 1,
+      r0: 0,
+      r: 1,
+      ease: 2,
+      c: [1, 1, 1],
+      w: 0.1,
+      tail: 1,
+      k: 20,
+      push: 0,
+      shade: 0,
+    }));
     this.plate = { t: 9, life: 1, r: 1 };
     this.turn = 0;
   }

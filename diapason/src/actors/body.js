@@ -46,7 +46,8 @@ export class Body {
     this._measure();
     this.limbs = limb.limbInfo(rig);
     this.gait = new Gait(rig, this.m);
-    this.gait.onStep = (side, v) => this._step(side, v);
+    this.gait.onStep = (side, v) => this._step(v);
+    this.tread = { vol: 0, range: 0, rate: 1 };
     this.cloth = new Cloth(rig, def.cloth);
     this.cloth.hem = L.hem;
     this.life = new Life(this);
@@ -444,12 +445,15 @@ export class Body {
       for (let j = 0; j < 3; j++) sk.P[i * 3 + j] = lerp(sk.P[i * 3 + j], r.P[i * 3 + j], w);
     }
   }
-  _step(side, v) {
+  /** A foot comes down at v metres a second. def.step: a sound, [sound, how loud, how high], or null for none. */
+  _step(v) {
     const s = this.def.step;
     if (s === null || this.G.level?.quiet) return;
-    const p = this.root.position;
-    this.G.audio?.at?.(s || 'step_boot', p, { vol: clamp(0.16 + v * 0.11, 0.1, 0.6), range: 6 + v * 4, rate: 0.94 + Math.random() * 0.12 });
-    void side;
+    const [name, loud, high] = Array.isArray(s) ? s : [s || 'step_boot', 1, 1];
+    this.tread.vol = clamp(0.16 + v * 0.11, 0.1, 0.6) * loud;
+    this.tread.range = (6 + v * 4) * loud;
+    this.tread.rate = (0.94 + Math.random() * 0.12) * high;
+    this.G.audio?.at?.(name, this.root.position, this.tread);
   }
   _shadow(a) {
     const { shadows: S, patch: i, gait, sk } = this;

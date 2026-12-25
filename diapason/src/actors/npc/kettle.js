@@ -275,6 +275,11 @@ export class Kettle extends NPC {
     this.back = o.stay === true ? 0 : (o.stay ?? 1.5) || 0.01;
     return true;
   }
+  set(what, o = {}) {
+    this.rest = o.hover ?? (what === 'sleep' ? 0.3 : HOVER);
+    this.follower = this.after = null;
+    return super.set(what, o);
+  }
   follow(on = true, o = {}) {
     super.follow(on, o);
     this.after = null;

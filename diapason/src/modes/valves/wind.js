@@ -78,7 +78,12 @@ function glass(shape) {
         else idx.push(a, a + 1, b, b, a + 1, b + 1);
       }
   };
-  const side = [[0, 1], [1, 0], [0, -1], [-1, 0]]; // prettier-ignore
+  const side = [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+  ];
   const straight = (s, from) => {
     const [dx, dy] = side[s];
     const f = (k) => {
@@ -119,7 +124,11 @@ function glass(shape) {
       const base = pos.length / 3;
       const n = 20;
       const r = 0.0242;
-      for (const [k, z] of [[0, 0.0322], [0.55, 0.0314], [1, 0.0282]]) // prettier-ignore
+      for (const [k, z] of [
+        [0, 0.0322],
+        [0.55, 0.0314],
+        [1, 0.0282],
+      ])
         for (let i = 0; i <= n; i++) {
           const a = (i / n) * Math.PI * 2;
           pos.push(Math.cos(a) * r * k, Math.sin(a) * r * k, z);

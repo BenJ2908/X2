@@ -51,7 +51,7 @@ export function strike(G, def) {
   const st = G.save.data.stats;
   const hits = st.hits;
   G.combat.land(hit, {
-    dmg: def.dmg * (back ? 2.4 : 1),
+    dmg: def.dmg * (back ? 2.6 : 1), // an officer is 115
     dir: hit.dir,
     by: P,
     team: 'player',

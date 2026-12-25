@@ -26,6 +26,59 @@ export default {
       rustle(p, { dur: 0.13, bp: 1400, g: 0.4 });
     },
   },
+  /** Somebody who works in an office: heel, then toe. */
+  step_shoe: {
+    loud: -28,
+    dur: 0.26,
+    n: 6,
+    pr: 2,
+    max: 5,
+    ref: 3,
+    range: 20,
+    vary: 0.05,
+    make(p) {
+      const toe = p.rand(0.05, 0.07);
+      p.hit(p.rand(560, 640), 'wood', { d: 0.045, soft: 0.0003, g: 0.9 });
+      p.tone([260, 140], { a: 0.001, d: 0.045, glide: 0.012, g: 0.5 });
+      p.noise({ color: 'pink', a: 0.0008, d: 0.03, bp: 1500, q: 0.6, g: 1 });
+      p.hit(p.rand(380, 430), 'wood', { at: toe, d: 0.04, soft: 0.0008, g: 0.5 });
+      p.noise({ color: 'pink', at: toe, a: 0.003, d: 0.05, bp: 1100, q: 0.6, g: 0.9 });
+    },
+  },
+  /** The Quiet wear three pairs. You hear cloth, and the floor giving. */
+  step_felt: {
+    loud: -29,
+    dur: 0.3,
+    n: 6,
+    pr: 3,
+    max: 5,
+    ref: 3,
+    range: 20,
+    vary: 0.05,
+    make(p) {
+      p.tone([208, 104], { a: 0.004, d: 0.08, glide: 0.03, g: 0.7 });
+      p.noise({ color: 'pink', a: 0.004, d: 0.07, bp: 620, q: 0.6, g: 1.8 });
+      p.noise({ color: 'cloth', at: 0.03, a: 0.012, d: 0.12, bp: p.rand(1000, 1500), q: 0.5, g: 1.6 });
+    },
+  },
+  /** Twenty stone and a drum, or a mattress with a man in it. */
+  step_heavy: {
+    loud: -22,
+    dur: 0.5,
+    n: 5,
+    pr: 5,
+    max: 4,
+    ref: 4.5,
+    range: 34,
+    vary: 0.04,
+    make(p) {
+      clunk(p, { f: 118, g: 0.8, d: 0.15, bright: 0.5 });
+      p.hit(247, 'wood', { d: 0.12, soft: 0.0008, g: 0.9 });
+      p.noise({ color: 'pink', a: 0.002, d: 0.12, bp: [900, 380], q: 0.5, g: 2 });
+      p.squeak({ at: 0.1, dur: 0.22, rate: [38, 26], modes: [[420, 1, 0.022], [760, 0.6, 0.014]], g: 0.24 }); // prettier-ignore
+      rustle(p, { at: 0.05, dur: 0.24, bp: 1000, g: 0.7 });
+    },
+  },
   shove_wind: {
     ...NEAR,
     loud: -22,

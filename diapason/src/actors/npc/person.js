@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { angleDelta, dampAngle, smooth } from '../../core/util.js';
 import { CAST } from '../../story/cast.js';
+import { HIT } from '../../world/physics.js';
 import { addUse } from '../../world/script.js';
 import { Actor } from '../actor.js';
 import { makeBody } from '../bodies.js';
@@ -61,7 +62,7 @@ export class NPC extends Actor {
     Object.assign(this, { leg: 0, roam: 0, slow: 1, crouch: 0, aiming: false, settled: false, doing: null });
     Object.assign(this, { fixed: false, slide: null, asleep: false, held: null, carried: null });
     Object.assign(this, { errand: null, chatting: false, follower: null, fighter: null, fright: null });
-    Object.assign(this, { asideT: 0, offT: 0, seeT: 0, rising: 0, upAt: 15, greetAt: 0, dangerT: rnd(0, 0.6), calmT: 0 });
+    Object.assign(this, { asideT: 0, offT: 0, seeT: 0, rising: 0, upAt: 15, greetAt: 0, dangerT: rnd(0, 0.6), deck: null, deckT: 0 });
     this.job = new Job();
     this.gl = { on: 0, rest: rnd(0, 2), check: rnd(0, 0.4), near: 0 }; // glancing at the player
     this.lines = Array.isArray(o.chat) ? [...o.chat] : null;
@@ -220,6 +221,7 @@ export class NPC extends Actor {
   // ---- every frame ------------------------------------------------------------------------------------------------
   update(dt) {
     if (this.down && this.downT > this.upAt) this.getUp();
+    if (!this.fly) this._ride(dt);
     super.update(dt);
     if (this.carried) poseTool(this.carried, this.carried.name, this.body, this.speed);
     this.born = true;
@@ -239,6 +241,22 @@ export class NPC extends Actor {
     if (this._aside(dt)) return;
     if (this.follower) return this.follower.step(dt);
     this._chores(dt);
+  }
+  /** On a lift: go where the floor goes. Walking finds that out by itself, standing and sitting do not. */
+  _ride(dt) {
+    if ((this.deckT -= dt) <= 0) {
+      this.deckT = 0.4;
+      const h = this.L.phys.ray(this.pos.x, this.pos.y + 0.45, this.pos.z, 0, -1, 0, 0.9, HIT.MOVE);
+      this.deck = h?.c.vel ? h.c : null;
+      if (this.deck && !this.fixed && !this.down) this.pos.y = h.y;
+    }
+    const c = this.deck;
+    if (!c?.on || this._res.on === c) return;
+    for (const p of this.settled || this.fixed ? [this.pos, this.place] : [this.pos]) {
+      p.x += c.vel[0] * dt;
+      p.y += c.vel[1] * dt;
+      p.z += c.vel[2] * dt;
+    }
   }
   /** Getting on and off seats is a slide, sitting is staying put; the rest is walking. */
   _steer(dt) {
@@ -600,6 +618,7 @@ export class NPC extends Actor {
     if (this.fighter || this.o.alert === 'stay') return false;
     if (!this.fright) {
       if ((this.dangerT -= dt) > 0) return false;
+      if (this.follower && this.distTo(this.G.player.pos) > 10) return false; // more frightened of being left
       this.dangerT = rnd(0.5, 0.9);
       const foe = this.danger();
       if (!foe && this.alarmed !== 'new') return false;

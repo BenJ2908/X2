@@ -21,6 +21,9 @@ export class Patrol extends Piece {
     const { stats } = F;
     if (first) stats.rounds++;
     const n = stats.rounds;
+    // it never stops getting faster, or less forgiving
+    F.pace = 1 + Math.min(0.5, (n - 1) * 0.055);
+    F.toll = 1 + Math.min(3, (n - 1) * 0.2);
     const rng = makeRng(`patrol${n}`);
     this.waves = [];
     // hoops wander off the lane, and get smaller, as the night goes on

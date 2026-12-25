@@ -69,10 +69,18 @@ function crate(G) {
   const [w, h, d] = [3.4, 2.5, 2.2];
   b.box('walnut', { at: [0, -h / 2, 0], size: [w - 0.1, h - 0.06, d - 0.1], tint: 0x9a7a52, bevel: 0.01 });
   for (const z of [-1, 1])
-    for (let i = 0; i < 5; i++) b.box('walnut', { at: [0, -h / 2 + 0.03 + i * (h / 5), (z * d) / 2 - z * 0.03], size: [w - 0.16, h / 5 - 0.03, 0.05], tint: i % 2 ? 0xb08c5e : 0xa27f54, bevel: 0.008 });
+    for (let i = 0; i < 5; i++)
+      b.box('walnut', {
+        at: [0, -h / 2 + 0.03 + i * (h / 5), (z * d) / 2 - z * 0.03],
+        size: [w - 0.16, h / 5 - 0.03, 0.05],
+        tint: i % 2 ? 0xb08c5e : 0xa27f54,
+        bevel: 0.008,
+      });
   for (const x of [-1, 1])
-    for (const z of [-1, 1]) b.box('walnut', { at: [x * (w / 2 - 0.09), -h / 2, z * (d / 2 - 0.02)], size: [0.18, h, 0.12], tint: 0x8a6a44, bevel: 0.015 });
-  for (const y of [-h / 2, h / 2 - 0.16]) for (const z of [-1, 1]) b.box('walnut', { at: [0, y, z * (d / 2 - 0.01)], size: [w, 0.16, 0.12], tint: 0x8a6a44, bevel: 0.015 }); // prettier-ignore
+    for (const z of [-1, 1])
+      b.box('walnut', { at: [x * (w / 2 - 0.09), -h / 2, z * (d / 2 - 0.02)], size: [0.18, h, 0.12], tint: 0x8a6a44, bevel: 0.015 });
+  for (const y of [-h / 2, h / 2 - 0.16])
+    for (const z of [-1, 1]) b.box('walnut', { at: [0, y, z * (d / 2 - 0.01)], size: [w, 0.16, 0.12], tint: 0x8a6a44, bevel: 0.015 });
   for (const x of [-1.2, 1.2]) b.box('iron', { at: [x, -h / 2 - 0.01, 0], size: [0.08, h + 0.05, d + 0.08], tint: 'ink', bevel: 0.01 });
   const u = mats.actorUniforms();
   const mat = mats.actor(u, { weave: false });
@@ -83,7 +91,19 @@ function crate(G) {
   const p = new ModelBuilder();
   for (const s of [-1, 1])
     p.at({ z: s * (d / 2 + 0.006), y: 0.1, ry: s > 0 ? 0 : Math.PI }, () =>
-      p.quad('enamel', { p: [[-0.8, -0.38, 0], [0.8, -0.38, 0], [0.8, 0.38, 0], [-0.8, 0.38, 0]], uv01: S.uv('name'), nu: 1, nv: 1, tint: 'white' })); // prettier-ignore
+      p.quad('enamel', {
+        p: [
+          [-0.8, -0.38, 0],
+          [0.8, -0.38, 0],
+          [0.8, 0.38, 0],
+          [-0.8, 0.38, 0],
+        ],
+        uv01: S.uv('name'),
+        nu: 1,
+        nv: 1,
+        tint: 'white',
+      }),
+    );
   const paint = mats.actor(u, { weave: false });
   paint.map = S.texture();
   root.add(new THREE.Mesh(p.geometry(), paint));
@@ -105,12 +125,25 @@ function built(G, build) {
 function thing(G, obj) {
   const root = new THREE.Group();
   root.add(obj);
-  return { root, u: obj.userData.u || G.engine.mats.actorUniforms(), ...measure(root), pieces: () => [], mend() {}, dispose: () => root.removeFromParent() };
+  return {
+    root,
+    u: obj.userData.u || G.engine.mats.actorUniforms(),
+    ...measure(root),
+    pieces: () => [],
+    mend() {},
+    dispose: () => root.removeFromParent(),
+  };
 }
 function measure(root) {
   const s = new THREE.Box3().setFromObject(root);
   const w = Math.min(-s.min.x, s.max.x);
-  return { kind: 'thing', half: [(s.max.x - s.min.x) / 2, (s.max.z - s.min.z) / 2], bottom: -s.min.y, grab: s.max.y, reach: Math.max(0.6, w * 1.3) };
+  return {
+    kind: 'thing',
+    half: [(s.max.x - s.min.x) / 2, (s.max.z - s.min.z) / 2],
+    bottom: -s.min.y,
+    grab: s.max.y,
+    reach: Math.max(0.6, w * 1.3),
+  };
 }
 function own(root, u, o, mats) {
   return {

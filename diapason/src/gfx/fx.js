@@ -105,7 +105,8 @@ export class FX {
   /** How generous to be: fewer of everything on slow machines, and when the player has asked for calm. */
   _pace() {
     const n = this.tier.particles;
-    const calm = this.G.settings?.reduce ? 0.55 : 1;
+    this.calm = !!this.G.settings?.reduce;
+    const calm = this.calm ? 0.55 : 1;
     this.p.k = (n <= 600 ? 0.62 : n <= 1300 ? 0.85 : 1.15) * calm;
     this.d.k = (n <= 600 ? 0.6 : n <= 1300 ? 0.9 : 1.15) * calm;
   }
@@ -139,6 +140,7 @@ export class FX {
     if (!L) return;
     this.now += dt;
     if (this.now > WIND_BACK) this._windBack();
+    if (this.calm !== !!this.G.settings?.reduce) this._pace(); // changed in the pause menu
     const now = this.now;
     const u = this.shared;
     const cam = this.camera;
@@ -404,4 +406,16 @@ export class FX {
 /** Spark styles are already brass coloured; this turns them into some other colour just as bright. */
 const paler = (c) => [c[0] * 1.1, c[1] * 1.9 + 0.05, c[2] * 5 + 0.05];
 const PUFF = { ...P.steam, life: [1, 1], size: [0.1, 0.4], hop: 0 };
-const MARK_AS = { scorch: 'burn', hole: 'dent', bullet: 'dent', stone: 'chip', wood: 'split', glass: 'crack', tile: 'crack', cloth: 'scuff', wool: 'felt', ring: 'figure', chladni: 'figure' };
+const MARK_AS = {
+  scorch: 'burn',
+  hole: 'dent',
+  bullet: 'dent',
+  stone: 'chip',
+  wood: 'split',
+  glass: 'crack',
+  tile: 'crack',
+  cloth: 'scuff',
+  wool: 'felt',
+  ring: 'figure',
+  chladni: 'figure',
+};

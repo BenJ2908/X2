@@ -518,7 +518,7 @@ export function gestures(P, b, t, k) {
 /** What the arms do when there is nothing to do: everyone has a habit. */
 export function habit(P, b, t, k) {
   const m = b.m;
-  if (b.armed || k < 0.02) return;
+  if (b.armed || b.propHand || k < 0.02) return;
   if (m.behind) {
     // hands clasped behind a straight back
     for (const s of [-1, 1])

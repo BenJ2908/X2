@@ -32,14 +32,14 @@ export const WELLS = [
 ];
 
 /** Walkways: height, the bridges across at each, and the stairs. */
-export const GALLERY = { wall: 7.4, w: 2.2, south: 30.6, north: -31, topSouth: 26.2, topNorth: -19.6 };
-export const BRIDGES = { floor: [20, -20], five: [6.6, -9.7], ten: [-2.2] };
+export const GALLERY = { wall: 7.4, w: 2.2, south: 30.6, north: -31, topSouth: 26.2, topNorth: -20.05 };
+export const BRIDGES = { floor: [20, -20], five: [6.6, -10.17], ten: [-2.2] };
 export const STAIRS = {
   // side, foot z, top z. All of them climb toward the breach.
   east5: { x: 10.85, z: 14.4, y: 0 },
   east10: { x: 10.85, z: 5.6, y: 5 },
-  west5: { x: -10.85, z: -1.95, y: 0 },
-  west10: { x: -10.85, z: -10.75, y: 5 },
+  west5: { x: -10.85, z: -2.4, y: 0 },
+  west10: { x: -10.85, z: -11.2, y: 5 },
 };
 export const RUN = 6.75;
 export const LANDING = { x: 6.4, z: 31.8, steps: 4.6 };
@@ -47,7 +47,7 @@ export const LANDING = { x: 6.4, z: 31.8, steps: 4.6 };
 /** The far gantry: ten metres up, over the breach, and nothing the crew owns leads to it. */
 export const GANTRY = { y: 10, z: -28.6, x0: -14.98, x1: 11.4, w: 2.4 };
 /** Doors high in the walls: where the second and the last lot come out. */
-export const HIGH = { east: { x: 15, z: 22.6, y: 10 }, west: { x: -15, z: -28.6, y: 10 } };
+export const HIGH = { east: { x: 15, z: 24.2, y: 10 }, west: { x: -15, z: -28.6, y: 10 } };
 export const BREACH = [0, 0, -35];
 
 /** Offices. */

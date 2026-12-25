@@ -69,7 +69,7 @@ export function* lookAbout(e, sec) {
 // ---- off duty, in spirit ---------------------------------------------------------------------------
 function* sleep(e) {
   e.stir = 0;
-  e.pose(e.o.sleep || 'sleep', { loop: true });
+  e.pose(typeof e.o.asleep === 'string' ? e.o.asleep : 'sleep', { loop: true });
   for (;;) {
     yield rnd(3.2, 4.2);
     e.stir = Math.max(0, e.stir - 0.22);

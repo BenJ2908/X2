@@ -13,6 +13,7 @@ export class Hand {
     this.to = new THREE.Vector3();
     this.rest = 0.8;
     this.set = false;
+    this.idle = 0;
   }
   _go(where, press, sec) {
     this.todo.push([where, press, sec]);
@@ -50,10 +51,16 @@ export class Hand {
     if (L?.step && L.wait > 1.2) {
       const s = L.step;
       this.rest = 0.6;
+      this.idle = 0;
       if (s.slider !== undefined) this._slide(s.slider, s.to);
-      else if (L.thing) this._tap((o) => M.T.at(L.thing.x, L.thing.y, 0.03, o));
+      else {
+        const it = L.thing; // it may be gone from the lesson before the finger is down
+        this._tap((o) => M.T.at(it.x, it.y, 0.03, o));
+      }
       return;
     }
+    // somebody new does what the notice says and waits for the next one
+    if (M.steps.length && M.b.phase?.name === 'lesson' && (this.idle += dt) < 7) return;
     const a = this.pilot.next(dt);
     if (!a) return;
     if (a.do === 'give') this._slide(a.use, a.n);

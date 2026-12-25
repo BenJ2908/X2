@@ -23,6 +23,7 @@ export const SEEDS = { tuner: 4, gunner: 4, clerk: 4, rigger: 4, cook: 3, pilot:
 export const ALSO = {
   mabbutt: ['tuner', 3],
   teale: ['tuner', 1],
+  binns: ['tuner', 2],
   wicks: ['clerk', 3],
   threlkeld: ['gunner', 0],
   merriweather: ['gunner', 1],
@@ -37,6 +38,7 @@ export const ALSO = {
   pruett: ['officer', 1],
   nine: ['hush', 0],
   quiet: ['hush', 0],
+  linnet: ['hush', 0],
 };
 
 const cache = new Map();

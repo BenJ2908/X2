@@ -12,8 +12,8 @@
 // OPTIONS
 //   path      'dissent' | 'loyal'     which course (default: the player's own path, else 'dissent')
 //   course    'dissent' | 'loyal' | 'tour' | 'picket', or a list of your own (see flight/course.js and flight/courses.js)
-//   from, to  ids of pieces: start at one, stop after another. Built-in ids: drop open coupler1 coupler2 narrows coupler3
-//             coupler4 tram chase (dissent) or quarry (loyal) gate squeeze
+//   from, to  ids of pieces: start at one, stop after another. Built-in ids: drop open coupler1 coupler2 door (dissent)
+//             narrows coupler3 coupler4 tram chase (dissent) or quarry (loyal) gate squeeze
 //   endless   true for the duty board: the picket round, for ever, with a score (same as course: 'picket')
 //   lesson    true: short hints, once each, at the moment they are wanted
 //   card      false: the tone card in the dead tram has been taken already
@@ -27,6 +27,7 @@
 //     dark {}                         after the second coupler: lamps out down one side, trams stopped
 //     guard { n, want }  bomber { n } muffled { weight, limit }  kept { n }  lost { n }            the loyal road
 //     again { n, how }                flew past a coupler and is being brought round for the n-th time
+//     door { pos }                    the safety curtain is down across the Gap, and the way out is on the left (dissent)
 //     tram { pos }  card {}           the old number nine is near; the tone card is aboard
 //     chase {}  overshoot { n }  twice {}  choice { who }  saved {}  left {}                       Captain Stroud
 //     quarry {}  lined { who }  shot {}  spared {}                                                 Obuya
@@ -73,9 +74,9 @@ import { Pilot } from './flight/pilot.js';
 export { COURSES, PIECES };
 
 export const MEDALS = [
-  ['gold', 900],
-  ['silver', 450],
-  ['bronze', 180],
+  ['gold', 1800],
+  ['silver', 800],
+  ['bronze', 300],
 ];
 const TICK = [0.6, 1, 1.5]; // how much everything hurts, by difficulty
 const DUST = [0.62, 0.37, 0.235];
@@ -86,7 +87,9 @@ const nextFrame = () => new Promise((ok) => setTimeout(ok, 0));
 
 /** Build a flight now and keep it for when S.mode('flight', …) asks for it with the same course. */
 export async function prepare(G, L, o = {}) {
-  ready.get(L)?.dispose();
+  const old = ready.get(L);
+  if (old && !old.gone && old.key === keyOf(G, o)) return old.built;
+  old?.dispose();
   const F = new Flight(G, L, o);
   ready.set(L, F);
   const off = G.events.on('state', () => {
@@ -95,19 +98,23 @@ export async function prepare(G, L, o = {}) {
     if (ready.get(L) === F) F.dispose();
     ready.delete(L);
   });
-  await F.build();
+  return (F.built = F.build());
 }
 
 export async function create(G, L, o = {}) {
+  const S = G.script;
   let F = ready.get(L);
   if (F && !F.gone && F.key === keyOf(G, o)) {
     ready.delete(L);
     F.adopt(o);
+    await F.built;
   } else {
     F = new Flight(G, L, o);
     await F.build();
   }
-  F.begin();
+  // somebody may have left, or begun again, while the walls were going up
+  if (G.script !== S || G.level !== L || F.gone) F.dispose();
+  else F.begin();
   return F;
 }
 
@@ -186,6 +193,7 @@ class Flight {
     this.quiet = false; // true while nobody may shoot
     this.busy = null; // a change of scene in progress
     this.engineK = 1;
+    this.pace = this.toll = 1;
     this.eye.out = !!this.o.outside;
     this.slowT = 0;
     this.flashV = 0;
@@ -386,7 +394,7 @@ class Flight {
   _hurt(k, why) {
     const { boat } = this;
     if (this.busy || this.ending || boat.free) return;
-    boat.paint = Math.max(0, boat.paint - k * TICK[this.diff] * (1 - 0.45 * this.mercy));
+    boat.paint = Math.max(0, boat.paint - k * this.toll * TICK[this.diff] * (1 - 0.45 * this.mercy));
     this.said.idle = 0;
     this.streak = 0;
     if (this.time - this.said.hit > 9) {
@@ -528,7 +536,7 @@ class Flight {
     h.it.flash = 1.2;
     this.streak++;
     this.score(10);
-    this.boat.paint = Math.min(1, this.boat.paint + 0.06);
+    this.boat.paint = Math.min(1, this.boat.paint + 0.06 / this.toll);
     this.snd.one('coin', { vol: 0.9, rate: Math.min(1.8, 0.9 + this.streak * 0.06), gap: 0 });
     this.fx.burst(W.set(h.it.x, h.it.y, h.it.z), null, 14, { speed: 40, with: this.boat.vel, life: 0.6, size: 0.4, c: [6, 4, 1.8] });
     if (this.streak === 5 || this.streak === 12) this._say('good', 10);
@@ -687,7 +695,7 @@ class Flight {
       const s = `${Math.floor(this.stats.score)}|${this.times}`;
       if (s !== this.shownScore) {
         this.shownScore = s;
-        H.gauge?.('score', { label: `Score${this.times > 1 ? `, times ${this.times}` : ''}`, value: clamp(((this.times || 1) - 1) / 3), text: String(Math.floor(this.stats.score)), icon: 'medal' });
+        H.gauge?.('score', { label: this.times > 1 ? `Score ×${this.times}` : 'Score', value: clamp(((this.times || 1) - 1) / 3), text: String(Math.floor(this.stats.score)), icon: 'medal' });
       }
     }
     // where to go

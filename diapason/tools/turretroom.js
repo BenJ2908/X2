@@ -14,6 +14,8 @@ const hear = (name, info = {}) => {
   const G = globalThis.diapason;
   (globalThis.gunlog ||= []).push([G?.time || 0, name, info]);
   for (const s of [globalThis.snapOn?.[name] ?? []].flat()) (globalThis.snaps ||= []).push((G?.time || 0) + s);
+  // `window.handsOff = true`: nobody fires, to see what happens to people who do not
+  if (name === 'seated' && globalThis.handsOff) G.mode.auto = () => {};
   if (['hit', 'peel', 'glint', 'enter', 'swallow'].includes(name)) return;
   const text = JSON.stringify(info, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v?.isVector3 ? undefined : v));
   console.log(`[gun ${(G?.time || 0).toFixed(1)}] ${name} ${text}`);
@@ -48,7 +50,7 @@ export default {
   start: 'foot',
   ambient: [0.05, 0.042, 0.038],
   sky: [[0.62, 0.42, 0.33], [0.2, 0.12, 0.1]], // prettier-ignore
-  sunShadow: { dir: sunIn('battery'), color: [1, 0.82, 0.58], power: 3.2, radius: 10 },
+  sunShadow: { dir: sunIn('battery'), color: [1, 0.82, 0.58], power: 2.5, radius: 10 },
   music: 'calm',
   build(b, L) {
     L.backdrop = makeBackdrop(L.G, L, { view: 'battery' });

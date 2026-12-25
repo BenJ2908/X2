@@ -32,11 +32,11 @@ function stage(b, L) {
     b.at({ z: -14 }, () => (frames = strikeDesk(b, { live: true })));
     for (const x of [-5.5, 5.5]) {
       b.glow('sphere', { at: [x, 6.6, -9], r: 0.32, tint: 0xffe2b4, power: 5 });
-      b.light({ at: [x, 6.6, -9], color: 0xffd9a6, power: 60, range: 18, size: 0.3 });
+      b.light({ at: [x, 6.6, -9], color: 0xffd9a6, power: 42, range: 18, size: 0.3 });
     }
     b.light({ type: 'spot', at: [1.2, 8.6, -8], dir: [-0.14, -0.72, -0.68], angle: 0.32, soft: 0.7, color: 0xfff0d6, power: 60, range: 18, size: 0.2 });
     // what comes in through the window
-    b.light({ at: [3, 5, -25], color: 0xffb98a, power: 90, range: 24, size: 2 });
+    b.light({ at: [3, 5, -25], color: 0xffb98a, power: 50, range: 24, size: 2 });
   });
   return frames;
 }

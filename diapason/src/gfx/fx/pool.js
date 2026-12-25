@@ -8,8 +8,10 @@ export class Pool {
   /**
    * rows: how many. names: attribute names, four floats each.
    * keep: rows at the front that take() never hands out, for things that are rewritten every frame.
+   * packed: always fill the first gap, so that only the front of the buffer needs drawing. For the heavier shapes.
    */
-  constructor(rows, names, keep = 0) {
+  constructor(rows, names, keep = 0, packed = false) {
+    this.packed = packed;
     this.rows = rows;
     this.names = names;
     this.keep = keep;
@@ -38,9 +40,11 @@ export class Pool {
 
   /** Claim a row until `dies`. Prefers one that has finished; otherwise the one nearest its end. Returns its offset in `data`. */
   take(now, dies) {
-    let best = this.head;
-    for (let i = 0; i < 6; i++) {
-      let r = this.head + i;
+    const from = this.packed ? this.keep : this.head;
+    const tries = this.packed ? this.rows - this.keep : 6;
+    let best = from;
+    for (let i = 0; i < tries; i++) {
+      let r = from + i;
       if (r >= this.rows) r += this.keep - this.rows;
       if (this.dies[r] <= now) {
         best = r;
@@ -53,6 +57,13 @@ export class Pool {
     if (dies > this.last) this.last = dies;
     this.touch(best);
     return best * this.stride;
+  }
+
+  /** How many rows from the front have to be drawn to show everything that is alive. */
+  used(now) {
+    let r = this.rows;
+    while (r > 0 && this.dies[r - 1] <= now) r--;
+    return r;
   }
 
   /** Mark a row as changed. */

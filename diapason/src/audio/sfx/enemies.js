@@ -226,9 +226,10 @@ export default {
     ref: 4,
     range: 40,
     make(p) {
+      const jaw = p.drive(2);
       p.rattle([[0, 0.7], [0.028, 0.8], [0.054, 0.9], [0.078, 1]], [[1250, 1, 0.022], [2350, 0.6, 0.015]], { g: 0.5 }); // prettier-ignore
-      p.rattle([[0.1, 1]], FELT, { g: 1.6 });
-      p.tone([240, 96], { at: 0.1, a: 0.001, d: 0.13, glide: 0.03, g: 1 });
+      p.rattle([[0.1, 1]], FELT, { g: 1.6, to: jaw });
+      p.tone([240, 96], { at: 0.1, a: 0.001, d: 0.14, glide: 0.03, g: 0.9, to: jaw });
       p.squeak({ at: 0.14, dur: 0.24, rate: [120, 260], modes: [[1180, 1, 0.012], [1960, 0.6, 0.01]], g: 0.3 }); // prettier-ignore
     },
   },

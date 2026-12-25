@@ -53,8 +53,13 @@ class Show {
   look(t, stand, sec) {
     this.at(t, () => this.eyes?.stand(stand, sec));
   }
-  let(t) {
-    this.at(t, () => (this.hands?.leave('right', 0.9), this.hands?.leave('left', 0.8)));
+  /** Take a hand away, or both. */
+  let(t, side) {
+    this.at(t, () => {
+      const h = this.hands || this.o.hands;
+      if (side !== 'left') h?.leave('right', 0.9);
+      if (side !== 'right') h?.leave('left', 0.8);
+    });
   }
   /** Take the picture over from wherever the hand on the lever left it. */
   _eyes() {
@@ -70,6 +75,7 @@ class Show {
     this.hands = last?.hands || null; // still holding on
     if (last) last.hands = null;
     if (last) this.own.now.f = last.f;
+    G.hud.letterbox?.(true, false);
     this.wasActive = G.player.active;
     G.player.active = false;
     G.weapons?.holster?.(true);
@@ -108,6 +114,7 @@ class Show {
     this.say(19, 'glass_note', 0.12, 0.5, -0.5);
     this.say(22, 'glass_note', 0.2, 0.75, 0.5);
     this.say(24.6, 'glass_note', 0.3, 1, 0);
+    this.let(4.4, 'left');
     this.look(5, 'tea', 2.6);
     this.look(12.2, 'window', 4.5);
     this.look(21, 'far', 9);
@@ -236,6 +243,7 @@ class Show {
     this.moon?.dispose();
     this.hands?.dispose();
     if (this.own) {
+      this.G.hud.letterbox?.(false);
       this.G.player.active = this.wasActive;
       this.G.weapons?.holster?.(false);
       this.G.snapCamera?.();

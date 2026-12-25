@@ -13,10 +13,20 @@ import { goal, secret, promote, reveal, down, win, card, CARDS } from './score/s
 export { CARDS, PHRASES };
 
 // ---- the tune and its answer, for people who want to draw them, tune to them or listen for them ----------------------------
-const spell = (text) => readNotes(text).ev.map((e) => ({ midi: e.m, name: nameOf(e.m), at: e.b, beats: e.d }));
-/** The Morning Note, eight phrases: [{ midi, name, at, beats }]. `at` and `beats` count from the start of the phrase. Each is eight long. */
+const LETTERS = 'CDEFGAB';
+/** Places above the bottom line of a treble stave: E4 is 0, F4 is 1, and even numbers sit on a line. */
+const step = (name) => LETTERS.indexOf(name[0]) + 7 * +name.at(-1) - 30;
+const spell = (text) =>
+  readNotes(text).ev.map((e) => {
+    const name = nameOf(e.m);
+    return { midi: e.m, name, at: e.b, beats: e.d, step: step(name), sharp: name[1] === '#' };
+  });
+/**
+ * The Morning Note, eight phrases of eight beats: [{ midi, name, at, beats, step, sharp }]. `at` is the beat a note starts on, from 0.
+ * Nothing is ever written on beats 6 and 7.
+ */
 export const TUNE = PHRASES.map(spell);
-/** What belongs in the hole after each phrase, in the same form. Every one begins on beat 6 of its phrase. */
+/** What belongs in the hole after each phrase, in the same form, `at` counted from its own first note: that is beat 6 of the phrase. */
 export const ANSWER = REPLY.map(spell);
 /** The four notes on the wall of the cell: C sharp, D, F sharp, E. They begin the last phrase of the answer (and are all of the second). */
 export const FOUR = ANSWER[7].slice(0, 4).map((n) => n.midi);
@@ -76,11 +86,22 @@ export function crossing(from = 'none', to) {
       wait: again ? 1.2 : 0.9,
       out: again ? 0.2 : 0.35,
       fill: [['wind', 0.42, 2]],
-      hit: [['piston', 0.7], ['rail', 0.34], ['boom', 0.5]], // prettier-ignore
+      hit: [
+        ['piston', 0.7],
+        ['rail', 0.34],
+        ['boom', 0.5],
+      ],
     };
   }
   if (from === 'fight') {
-    const last = [['piston', 0.6], ['boom', 0.5], ['pedal', 0.4, 33], ['plenum', 0.22, 57], ['plenum', 0.22, 64], ['plenum', 0.2, 69]]; // prettier-ignore
+    const last = [
+      ['piston', 0.6],
+      ['boom', 0.5],
+      ['pedal', 0.4, 33],
+      ['plenum', 0.22, 57],
+      ['plenum', 0.22, 64],
+      ['plenum', 0.2, 69],
+    ];
     return { on: 'bar', wait: 2.4, out: 0.3, gap: to === 'tense' ? 1.2 : 2.6, fade: to === 'end' ? 0 : 2.4, hit: last };
   }
   if (to === 'end') return { on: 'bar', wait: 1.6, out: 3, gap: 1, fade: 0 };

@@ -8,7 +8,7 @@
 //     patrol      [marks or {at, wait, clip}] rounds it walks until something happens; patrolBack: true to go there and back
 //     asleep      true, or the name of a clip such as 'sit'  chat      key shared by people who stand and talk; lines: [[n, text], …]
 //     alert       true: fights at once (the default, unless it has rounds, a nap or a chat). false: stands about at first
-//     hold        true, metres, or a mark (r on it): stays near there
+//     hold        true, metres, or a mark (r on it): stays near there      cover   mark: the first thing it hides behind is there
 //     hp shield silent look who name team lamp clip         keep: true keeps the body if it is knocked out
 //     arrest      vergers tell you to stand still before they do anything else
 //     drops       false: leaves nothing behind               onDown(e, hit)

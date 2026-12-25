@@ -55,12 +55,12 @@ export const moths = [
 /** A line of three that has to be led, and the moths that come with it. */
 export const bombers = [
   { wave: 'bombers', breath: 2.4, music: 'fight' },
-  { t: 0, call: 'bombers', from: [64, 24, 3000], n: 3 },
-  { t: 2.4, kind: 'bomber', n: 3, from: [66, 22, 2500], to: [-52, 34, 1500], speed: 92 },
+  { t: 0, call: 'bombers', from: [68, 11, 2600], n: 3 },
+  { t: 2.4, kind: 'bomber', n: 3, from: [74, 10, 1700], to: [-82, 13, 2000], speed: 92 },
   { t: 8, kind: 'moth', n: 3, from: [-40, 20, 2400], at: [-26, 18, 410], pack: 1, every: 3.4, side: -1 },
   { gate: 1, breath: 1.4 },
-  { t: 0, call: 'bombers', from: [-60, 26, 3000], n: 3 },
-  { t: 2, kind: 'bomber', n: 3, from: [-64, 25, 2500], to: [50, 36, 1500], speed: 104 },
+  { t: 0, call: 'bombers', from: [-62, 12, 2600], n: 3 },
+  { t: 2, kind: 'bomber', n: 3, from: [-70, 11, 1700], to: [80, 14, 2000], speed: 104 },
   { t: 6, kind: 'moth', n: 4, from: [34, 24, 2400], at: [20, 20, 410], pack: 2, every: 3.8, side: 1 },
 ];
 
@@ -79,7 +79,7 @@ export const tenders = [
 /** The Long Rest. */
 export const rest = [
   { wave: 'rest', breath: 3, music: 'tense' },
-  { t: 0, kind: 'rest', from: [20, 9, 6200], at: [3, 12, 1050], order: [2, 5, 1, 4, 6, 3], open: 2.6, hp: 7 },
+  { t: 0, kind: 'rest', from: [20, 9, 6200], at: [3, 11, 800], order: [2, 5, 1, 4, 6, 3], open: 2.6, hp: 9 },
 ];
 
 export const SCRIPTS = { drill, moths, bombers, tenders, rest };
@@ -110,7 +110,7 @@ const flock = (r, t, n, k, side = r.sign()) => {
 };
 const line = (r, t, n, k) => {
   const s = r.sign();
-  return { t, kind: 'bomber', n, from: [s * r.range(56, 70), r.range(18, 26), 2500], to: [-s * r.range(46, 58), r.range(26, 38), 1500], speed: 90 + k * 3 };
+  return { t, kind: 'bomber', n, from: [s * r.range(66, 78), r.range(9, 13), 1700], to: [-s * r.range(74, 84), r.range(11, 16), 2000], speed: 90 + k * 3 };
 };
 const boat = (r, t, to) => ({ t, kind: 'tender', from: [STREETS[to].at[0] * 0.6 + r.range(-12, 12), r.range(6, 14), 2700], to, speed: r.range(60, 72) });
 const balls = (r, t, n) => ({ t, kind: 'mine', n, from: [r.range(-20, 20), r.range(8, 16), 640], spread: [30, 8, 110], speed: 15 });
@@ -122,7 +122,7 @@ const balls = (r, t, n) => ({ t, kind: 'mine', n, from: [r.range(-20, 20), r.ran
 export function survival(k) {
   const r = makeRng(k * 7919 + 17);
   const w = { wave: `wave ${k}`, n: k, breath: k === 1 ? 1.6 : 4, music: 'fight' };
-  if (k % 10 === 0) return [w, { ...rest[1], order: r.shuffle([1, 2, 3, 4, 5, 6]), hp: 6 + Math.floor(k / 10) }];
+  if (k % 10 === 0) return [w, { ...rest[1], order: r.shuffle([1, 2, 3, 4, 5, 6]), hp: 8 + Math.floor(k / 10) }];
   const more = Math.floor(k / 2);
   const first = flock(r, 2.4, Math.min(12, 3 + more), k);
   const out = [w, { t: 0, call: 'moths', from: [first.from[0], first.from[1], 2700], n: first.n }, first];

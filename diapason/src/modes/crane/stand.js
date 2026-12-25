@@ -72,14 +72,45 @@ export class Stand {
     for (const s of [-1, 1])
       b.at({ x: s * 0.27, y: DESK, z: -0.84, ry: s < 0 ? slot : Q }, () => {
         b.box('iron', { size: [0.2, 0.018, 0.13], tint: 'ink', bevel: 0.006 });
-        for (const e of [-1, 1]) for (const f of [-1, 1]) b.cyl('steel', { at: [e * 0.086, 0.018, f * 0.052], r: 0.007, h: 0.005, seg: 6, bevel: 0.001, caps: 'top' });
         for (const e of [-1, 1])
-          b.at({ z: e * 0.032, rx: Q }, () => b.lathe('brass', { seg: 30, crease: 0.5, tint: s < 0 ? 0xd7a856 : 0xc9903f, profile: [[0, -0.013], [0.078, -0.013], [0.083, -0.009], [0.083, 0.009], [0.078, 0.013], [0, 0.013]] })); // prettier-ignore
-        b.at({ rx: Q }, () => b.lathe('iron', { seg: 24, crease: 0.5, tint: 'ink', profile: [[0.068, -0.02], [0.068, 0.02]] }));
+          for (const f of [-1, 1]) b.cyl('steel', { at: [e * 0.086, 0.018, f * 0.052], r: 0.007, h: 0.005, seg: 6, bevel: 0.001, caps: 'top' });
+        for (const e of [-1, 1])
+          b.at({ z: e * 0.032, rx: Q }, () =>
+            b.lathe('brass', {
+              seg: 30,
+              crease: 0.5,
+              tint: s < 0 ? 0xd7a856 : 0xc9903f,
+              profile: [
+                [0, -0.013],
+                [0.078, -0.013],
+                [0.083, -0.009],
+                [0.083, 0.009],
+                [0.078, 0.013],
+                [0, 0.013],
+              ],
+            }),
+          );
+        b.at({ rx: Q }, () =>
+          b.lathe('iron', {
+            seg: 24,
+            crease: 0.5,
+            tint: 'ink',
+            profile: [
+              [0.068, -0.02],
+              [0.068, 0.02],
+            ],
+          }),
+        );
         // notches round the rim
         for (let i = -4; i <= 4; i++) {
           const a = i * 0.17;
-          for (const e of [-1, 1]) b.box('steel', { at: [Math.sin(a) * 0.084, Math.cos(a) * 0.084, e * 0.032], rot: [0, 0, -a], size: [0.004, i % 4 ? 0.005 : 0.009, 0.022], bevel: 0.001 });
+          for (const e of [-1, 1])
+            b.box('steel', {
+              at: [Math.sin(a) * 0.084, Math.cos(a) * 0.084, e * 0.032],
+              rot: [0, 0, -a],
+              size: [0.004, i % 4 ? 0.005 : 0.009, 0.022],
+              bevel: 0.001,
+            });
         }
         if (s > 0) b.box('enamel', { at: [-0.03, 0.09, 0.032], rot: [0, 0, 0.36], size: [0.05, 0.004, 0.016], tint: 'oxide', bevel: 0.001 });
       });
@@ -87,16 +118,32 @@ export class Stand {
     b.box('walnut', { at: [0, DESK + 0.046, -1.12], size: [0.3, 0.02, 0.09], tint: 0x7a4a2c, bevel: 0.005 });
     b.box('enamel', { at: [0, DESK + 0.0665, -1.12], size: [0.27, 0.003, 0.07], tint: 0x6d7a70, bevel: 0.001 });
     for (const s of [-1, 1]) b.cyl('brass', { at: [s * 0.125, DESK + 0.066, -1.12], r: 0.004, h: 0.124, seg: 8 });
-    for (const z of [-0.008, 0.008]) b.box('enamel', { at: [0, DESK + 0.186, -1.12 + z], size: [0.262, 0.007, 0.004], tint: 'mustard', bevel: 0.001 });
+    for (const z of [-0.008, 0.008])
+      b.box('enamel', { at: [0, DESK + 0.186, -1.12 + z], size: [0.262, 0.007, 0.004], tint: 'mustard', bevel: 0.001 });
     this._mesh(b);
     // enamel plates that say which is which
     const S = new Sheet(512);
     S.add('along', 300, 84, namePlate('RUNS IT ALONG'));
     S.add('go', 300, 84, namePlate('LETS IT GO'));
     const p = new ModelBuilder();
-    for (const [n, s] of [['along', -1], ['go', 1]]) // prettier-ignore
+    for (const [n, s] of [
+      ['along', -1],
+      ['go', 1],
+    ])
       p.at({ x: s * 0.27, y: DESK + 0.006, z: -0.704, rx: -0.95 }, () =>
-        p.quad('enamel', { p: [[-0.075, -0.021, 0], [0.075, -0.021, 0], [0.075, 0.021, 0], [-0.075, 0.021, 0]], uv01: S.uv(n), nu: 1, nv: 1, tint: 'white' })); // prettier-ignore
+        p.quad('enamel', {
+          p: [
+            [-0.075, -0.021, 0],
+            [0.075, -0.021, 0],
+            [0.075, 0.021, 0],
+            [-0.075, 0.021, 0],
+          ],
+          uv01: S.uv(n),
+          nu: 1,
+          nv: 1,
+          tint: 'white',
+        }),
+      );
     this.paper = this.G.engine.mats.actor(this.u, { weave: false });
     this.paper.map = S.texture();
     this._mesh(p, this.paper);
@@ -112,8 +159,27 @@ export class Stand {
       const b = new ModelBuilder();
       b.at({ y: 0.05 }, () => {
         b.box('brass', { at: [0, 0, 0], size: [0.017, SHAFT - 0.03, 0.03], bevel: 0.004, tint: 0xe2b566 });
-        b.lathe('brass', { at: [0, SHAFT - 0.034, 0], seg: 16, crease: 0.6, tint: 0xd7a856, profile: [[0.012, 0], [0.018, 0.006], [0.018, 0.012], [0.011, 0.018], [0.011, 0.03]] }); // prettier-ignore
-        b.sphere(s < 0 ? 'walnut' : 'enamel', { at: [0, SHAFT - 0.012, 0], r: KNOB, tint: s < 0 ? 0x6b3b22 : 0xb4402c, gloss: 0.6, seg: 20, rings: 12 });
+        b.lathe('brass', {
+          at: [0, SHAFT - 0.034, 0],
+          seg: 16,
+          crease: 0.6,
+          tint: 0xd7a856,
+          profile: [
+            [0.012, 0],
+            [0.018, 0.006],
+            [0.018, 0.012],
+            [0.011, 0.018],
+            [0.011, 0.03],
+          ],
+        });
+        b.sphere(s < 0 ? 'walnut' : 'enamel', {
+          at: [0, SHAFT - 0.012, 0],
+          r: KNOB,
+          tint: s < 0 ? 0x6b3b22 : 0xb4402c,
+          gloss: 0.6,
+          seg: 20,
+          rings: 12,
+        });
       });
       this._mesh(b, this.mat, arm);
       return { s, arm, knob: new THREE.Vector3() };
@@ -123,7 +189,8 @@ export class Stand {
   _model(kind) {
     const t = new ModelBuilder();
     t.box('enamel', { at: [0, 0, 0], size: [0.026, 0.008, 0.03], tint: 'oxide', bevel: 0.002 });
-    for (const x of [-0.008, 0.008]) for (const z of [-0.012, 0.012]) t.at({ x, y: 0.001, z, rx: Q }, () => t.cyl('brass', { at: [0, -0.002, 0], r: 0.004, h: 0.004, seg: 10 }));
+    for (const x of [-0.008, 0.008])
+      for (const z of [-0.012, 0.012]) t.at({ x, y: 0.001, z, rx: Q }, () => t.cyl('brass', { at: [0, -0.002, 0], r: 0.004, h: 0.004, seg: 10 }));
     this.mini = this._mesh(t);
     this.string = this._mesh(line());
     const c = new ModelBuilder();
@@ -134,8 +201,36 @@ export class Stand {
     this.toyV = 0;
   }
   _toy(c) {
-    c.at({ rz: -Q }, () => c.lathe('enamel', { seg: 12, crease: 1.2, tint: 'cream', profile: [[0, -0.024], [0.005, -0.021], [0.0085, -0.008], [0.0085, 0.008], [0.006, 0.02], [0, 0.026]] })); // prettier-ignore
-    for (const z of [-1, 1]) c.at({ z: z * 0.013, x: -0.006, rz: -Q }, () => c.lathe('enamel', { seg: 10, crease: 0.9, tint: 'oxide', profile: [[0.003, -0.012], [0.0055, -0.008], [0.0055, 0.009], [0.0045, 0.012], [0, 0.012]] })); // prettier-ignore
+    c.at({ rz: -Q }, () =>
+      c.lathe('enamel', {
+        seg: 12,
+        crease: 1.2,
+        tint: 'cream',
+        profile: [
+          [0, -0.024],
+          [0.005, -0.021],
+          [0.0085, -0.008],
+          [0.0085, 0.008],
+          [0.006, 0.02],
+          [0, 0.026],
+        ],
+      }),
+    );
+    for (const z of [-1, 1])
+      c.at({ z: z * 0.013, x: -0.006, rz: -Q }, () =>
+        c.lathe('enamel', {
+          seg: 10,
+          crease: 0.9,
+          tint: 'oxide',
+          profile: [
+            [0.003, -0.012],
+            [0.0055, -0.008],
+            [0.0055, 0.009],
+            [0.0045, 0.012],
+            [0, 0.012],
+          ],
+        }),
+      );
     c.box('enamel', { at: [-0.003, -0.0015, 0], size: [0.01, 0.003, 0.028], tint: 'bottle', bevel: 0.0008 });
   }
 
@@ -177,7 +272,10 @@ export class Stand {
     const s = l.s;
     l.arm.parent.updateMatrix();
     l.arm.updateMatrix();
-    l.knob.set(0, 0.05 + SHAFT - 0.012, 0).applyMatrix4(l.arm.matrix).applyMatrix4(l.arm.parent.matrix);
+    l.knob
+      .set(0, 0.05 + SHAFT - 0.012, 0)
+      .applyMatrix4(l.arm.matrix)
+      .applyMatrix4(l.arm.parent.matrix);
     const arm = s < 0 ? this.arms.left : this.arms.right;
     // fingers over the top and down the far side
     _q.setFromEuler(_e.set(-0.2, s * 0.22, s * -0.16, 'YXZ'));
@@ -189,7 +287,9 @@ export class Stand {
     arm.hand.quaternion.copy(_q);
     arm.setFingers(lerpPose(this.pose, this.grip, this.open, loose));
     const w = arm.hand.position;
-    _z.set(s * ELBOW[0] + (w.x - s * 0.27) * 0.4, ELBOW[1], ELBOW[2]).sub(w).normalize();
+    _z.set(s * ELBOW[0] + (w.x - s * 0.27) * 0.4, ELBOW[1], ELBOW[2])
+      .sub(w)
+      .normalize();
     _y.set(0, 1, 0).applyQuaternion(_q);
     _y.addScaledVector(_z, -_y.dot(_z)).normalize();
     _x.crossVectors(_y, _z);

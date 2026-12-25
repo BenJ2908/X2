@@ -7,6 +7,23 @@ const N = 24;
 /** Where each battery sits out there, in the backdrop's units (100 m): across, up, along. */
 const GUNS = [[-21, 5, -58], [-21, 7, -205], [0, -9, -150], [21, 7, -205], [21, 5, -58]]; // prettier-ignore
 
+const BIG_VERT = /* glsl */ `varying vec3 vN, vW, vO; void main(){ vO = position; vec4 w = modelMatrix*vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
+const BIG_FRAG = /* glsl */ `
+uniform float uTime, uK, uFeed; varying vec3 vN, vW, vO;
+void main(){
+  vec3 see = vW - cameraPosition; float far = length(see); see /= far; vec3 n = normalize(vN);
+  float rim = pow(1.0 - abs(dot(n, see)), 2.6), a = atan(vO.x, vO.z), y = vO.y;
+  vec3 c = vec3(.030,.026,.062)*(.6 + .4*n.y) + vec3(.16,.11,.13)*rim; // felt: it gives back nothing but the dust behind it
+  float seam = smoothstep(.05, .0, abs(fract(y*3.5) - .5) - .44); c *= 1.0 - .35*seam;
+  // three rows of courteous little windows
+  float row = floor(y*7.0), u = fract(a*14.0/6.2832*2.0 + row*.37), v = fract(y*7.0); float on = step(abs(row + 1.0), 1.5)*step(.36, u)*step(u, .64)*step(.40, v)*step(v, .60);
+  c += vec3(.62,.46,1.5)*on*(1.1 + .5*sin(uTime*2.0 + a*3.0));
+  // the mouth is underneath, and it is open when it feeds
+  float m = smoothstep(-.62, -.90, y); c += vec3(.75,.42,1.9)*m*uFeed*(1.2 + .5*sin(uTime*7.0 - length(vO.xz)*16.0));
+  c = mix(c, vec3(.33,.20,.18), 1.0 - exp(-pow(far*.0021, 1.4)));
+  gl_FragColor = vec4(c, uK);
+}`;
+
 export class Outside {
   constructor(L) {
     const B = L.backdrop;
@@ -34,7 +51,52 @@ export class Outside {
     this.points = new THREE.Points(g, m);
     this.points.frustumCulled = false;
     this.points.renderOrder = 9;
-    (B.scene || L.scene).add(this.points);
+    this.sky = B.scene || L.scene;
+    this.sky.add(this.points);
+    this.volley = 0;
+    // the big one, eight hundred metres across the shoulders
+    const geo = new THREE.SphereGeometry(1, 40, 22);
+    const mat = new THREE.ShaderMaterial({
+      name: 'bigone',
+      transparent: true,
+      uniforms: { uTime: { value: 0 }, uK: { value: 0 }, uFeed: { value: 0 } },
+      vertexShader: BIG_VERT,
+      fragmentShader: BIG_FRAG,
+    });
+    this.big = new THREE.Mesh(geo, mat);
+    this.big.scale.set(7.6, 4.4, 7.6);
+    this.big.position.set(0, 26, -330);
+    this.big.visible = false;
+    this.big.renderOrder = 8;
+    this.sky.add(this.big);
+  }
+  /** A ragged round from everybody, for the look of it. */
+  salute(sec) {
+    this.volley = sec;
+  }
+  /** It comes in high, and then it sits down on somebody. */
+  _big(dt, b) {
+    const m = this.big;
+    const c = b?.big;
+    const here = c && c.state !== 'gone';
+    const u = m.material.uniforms;
+    u.uK.value = damp(u.uK.value, here ? 1 : 0, here ? 1.6 : 2.4, dt);
+    m.visible = u.uK.value > 0.01;
+    if (!m.visible) return;
+    u.uTime.value += dt;
+    u.uFeed.value = damp(u.uFeed.value, here && c.state === 'open' ? 1 : 0, 2, dt);
+    const f = here && c.state === 'open' ? c.food : null;
+    // over the district it was given: root to tip is 40 to 300 along
+    const x = f?.side ? f.side * 17 : 0;
+    const y = f?.side ? 15 : 24;
+    const z = f?.side ? -(70 + f.k * 42) : -300;
+    if (!here) m.position.y += dt * 5;
+    else {
+      m.position.x = damp(m.position.x, x, 1.5, dt);
+      m.position.y = damp(m.position.y, y + Math.sin(u.uTime.value * 0.6) * 0.4, 1.5, dt);
+      m.position.z = damp(m.position.z, z, 1.5, dt);
+    }
+    m.rotation.y += dt * 0.05;
   }
   flash(i) {
     if (!this.B) return;
@@ -53,6 +115,8 @@ export class Outside {
       const v = damp(this.now[i], to, 2.4, dt);
       if (Math.abs(v - this.now[i]) > 1e-4) B.setDistrict(i, (this.now[i] = v));
     }
+    this._big(dt, b);
+    if ((this.volley -= dt) > 0 && this.rng() < dt * 13) this.flash(this.rng.int(0, 4));
     const a = this.points.geometry.attributes;
     let any = 0;
     for (let k = 0; k < N; k++) {
@@ -67,8 +131,10 @@ export class Outside {
   dispose(dark) {
     if (!this.B) return;
     if (!dark) this.was.forEach((v, i) => this.B.setDistrict(i, v));
-    this.points.removeFromParent();
-    this.points.geometry.dispose();
-    this.points.material.dispose();
+    for (const o of [this.points, this.big]) {
+      o.removeFromParent();
+      o.geometry.dispose();
+      o.material.dispose();
+    }
   }
 }

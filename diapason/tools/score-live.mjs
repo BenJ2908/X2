@@ -58,10 +58,22 @@ const look = () =>
     }
     const now = M.ctx ? M.ctx.currentTime : 0;
     return {
-      name: M.name, state: G.state, live: M.live, held: M.held, t: +M.t.toFixed(3), n: M.beat.n, bpm: +M.beat.bpm.toFixed(1), phase: +M.beat.phase.toFixed(2),
-      sounding: M.voices.at(now), listed: M.voices.list.length, lost: M.voices.lost, decks: M.decks.length, db: +(20 * Math.log10(level + 1e-9)).toFixed(1), heat: +M.heat.toFixed(2),
+      name: M.name,
+      state: G.state,
+      live: M.live,
+      held: M.held,
+      t: +M.t.toFixed(3),
+      n: M.beat.n,
+      bpm: +M.beat.bpm.toFixed(1),
+      phase: +M.beat.phase.toFixed(2),
+      sounding: M.voices.at(now),
+      listed: M.voices.list.length,
+      lost: M.voices.lost,
+      decks: M.decks.length,
+      db: +(20 * Math.log10(level + 1e-9)).toFixed(1),
+      heat: +M.heat.toFixed(2),
       ctx: M.ctx?.state,
-    }; // prettier-ignore
+    };
   });
 await wait(1500);
 let r = await look();
@@ -179,10 +191,17 @@ const cost = await p.evaluate(() => {
   }
   window.gc();
   return {
-    ticks: w.ticks.length, skipped, fps: +(w.frames / 15).toFixed(1), msPerFrame: +(w.cost / w.frames).toFixed(3), worst: +w.most.toFixed(1),
-    voices: M.voices.peak, lost: M.voices.lost, tones: +(M.tones.bytes / 1e6).toFixed(1), heapGrew: +((performance.memory.usedJSHeapSize - w.heap) / 1e6).toFixed(2),
+    ticks: w.ticks.length,
+    skipped,
+    fps: +(w.frames / 15).toFixed(1),
+    msPerFrame: +(w.cost / w.frames).toFixed(3),
+    worst: +w.most.toFixed(1),
+    voices: M.voices.peak,
+    lost: M.voices.lost,
+    tones: +(M.tones.bytes / 1e6).toFixed(1),
+    heapGrew: +((performance.memory.usedJSHeapSize - w.heap) / 1e6).toFixed(2),
     beatError: +(1000 * (late.reduce((q, v) => q + v, 0) / late.length)).toFixed(1),
-  }; // prettier-ignore
+  };
 });
 check('fifteen seconds of the full fight', !cost.skipped && cost.voices <= 60 && !cost.lost, JSON.stringify(cost));
 await b.close();

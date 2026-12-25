@@ -209,7 +209,17 @@ function tuft(c, mass, rx, ry, ends) {
     const turn = rng() < 0.5 ? 1 : -1;
     const lean = a + turn * rng.range(1.1, 1.9); // along the tangle rather than out of it, or it looks like a spider
     const w = rng.range(0.011, 0.024);
-    c.hair(Math.cos(a) * r * rx, Math.sin(a) * r * ry, lean, rng.range(0.16, 0.42), w, turn * rng.range(2, 9), 7, rng.range(0.35, 0.85), rng.range(0, 0.75));
+    c.hair(
+      Math.cos(a) * r * rx,
+      Math.sin(a) * r * ry,
+      lean,
+      rng.range(0.16, 0.42),
+      w,
+      turn * rng.range(2, 9),
+      7,
+      rng.range(0.35, 0.85),
+      rng.range(0, 0.75),
+    );
   }
   for (let i = 0; i < ends; i++) {
     const a = rng() * TAU;
@@ -232,26 +242,40 @@ function rough(rng, n, rx, ry) {
 }
 
 const SHAPES = {
-  dot: (c) => c.fill((x, y) => {
-    const r = Math.hypot(x, y);
-    return [Math.exp(-r * r * 9) * vignette(r), Math.exp(-r * r * 34)];
-  }),
+  dot: (c) =>
+    c.fill((x, y) => {
+      const r = Math.hypot(x, y);
+      return [Math.exp(-r * r * 9) * vignette(r), Math.exp(-r * r * 34)];
+    }),
   // head at +x, tail thinning out toward -x
-  streak: (c) => c.fill((x, y) => {
-    const s = clamp((x + 0.94) / 1.78);
-    const w = 0.5 * Math.pow(s, 0.8) * (x > 0.6 ? Math.sqrt(clamp(1 - ((x - 0.6) / 0.34) ** 2)) : 1) + 1e-4;
-    const d = Math.abs(y) / w;
-    return [Math.exp(-d * d * 2.2) * Math.pow(s, 1.4) * smoothstep(0.96, 0.9, x), Math.exp(-d * d * 8) * smoothstep(0.35, 0.95, s)];
-  }),
+  streak: (c) =>
+    c.fill((x, y) => {
+      const s = clamp((x + 0.94) / 1.78);
+      const w = 0.5 * Math.pow(s, 0.8) * (x > 0.6 ? Math.sqrt(clamp(1 - ((x - 0.6) / 0.34) ** 2)) : 1) + 1e-4;
+      const d = Math.abs(y) / w;
+      return [Math.exp(-d * d * 2.2) * Math.pow(s, 1.4) * smoothstep(0.96, 0.9, x), Math.exp(-d * d * 8) * smoothstep(0.35, 0.95, s)];
+    }),
   // a slice of a ring, bulging toward +x: how a cartoonist draws a bell ringing
-  arc: (c) => c.fill((x, y) => {
-    const r = Math.hypot(x + 0.62, y);
-    const a = Math.atan2(y, x + 0.62);
-    const w = 0.075 * Math.pow(clamp(1 - (a / 0.68) ** 2), 0.7) + 1e-4;
-    const d = (r - 1.28) / w;
-    return [Math.exp(-d * d) * smoothstep(0.7, 0.5, Math.abs(a)), Math.exp(-d * d * 4)];
-  }),
-  fleck: (c) => c.facet([[-0.8, -0.12], [0.1, -0.3], [0.86, 0.02], [0.2, 0.26], [-0.6, 0.18]], [0.2, 0.5], 0.3),
+  arc: (c) =>
+    c.fill((x, y) => {
+      const r = Math.hypot(x + 0.62, y);
+      const a = Math.atan2(y, x + 0.62);
+      const w = 0.075 * Math.pow(clamp(1 - (a / 0.68) ** 2), 0.7) + 1e-4;
+      const d = (r - 1.28) / w;
+      return [Math.exp(-d * d) * smoothstep(0.7, 0.5, Math.abs(a)), Math.exp(-d * d * 4)];
+    }),
+  fleck: (c) =>
+    c.facet(
+      [
+        [-0.8, -0.12],
+        [0.1, -0.3],
+        [0.86, 0.02],
+        [0.2, 0.26],
+        [-0.6, 0.18],
+      ],
+      [0.2, 0.5],
+      0.3,
+    ),
   // a curl of brass off the lathe
   filing: (c) => {
     const n = 26;
@@ -269,14 +293,16 @@ const SHAPES = {
       a -= 0.075 + t * t * 0.34;
     }
   },
-  ringlet: (c) => c.fill((x, y) => {
-    const d = (Math.hypot(x, y) - 0.72) / 0.085;
-    return [Math.exp(-d * d) + Math.exp(-d * d * 0.12) * 0.16 * smoothstep(0.97, 0.8, Math.hypot(x, y)), Math.exp(-d * d * 3)];
-  }),
-  bar: (c) => c.fill((x, y) => {
-    const d = Math.hypot(Math.max(0, Math.abs(x) - 0.66), Math.max(0, Math.abs(y) - 0.2)) - 0.18;
-    return [smoothstep(0.02, -0.02, d), smoothstep(0, -0.16, d), clamp(-d) * 2];
-  }),
+  ringlet: (c) =>
+    c.fill((x, y) => {
+      const d = (Math.hypot(x, y) - 0.72) / 0.085;
+      return [Math.exp(-d * d) + Math.exp(-d * d * 0.12) * 0.16 * smoothstep(0.97, 0.8, Math.hypot(x, y)), Math.exp(-d * d * 3)];
+    }),
+  bar: (c) =>
+    c.fill((x, y) => {
+      const d = Math.hypot(Math.max(0, Math.abs(x) - 0.66), Math.max(0, Math.abs(y) - 0.2)) - 0.18;
+      return [smoothstep(0.02, -0.02, d), smoothstep(0, -0.16, d), clamp(-d) * 2];
+    }),
   grains: (c) => grains(c, 54, 0.88),
   puff: (c) => puff(c, 9, 1.1),
   puff2: (c) => puff(c, 6, 1.3),
@@ -292,12 +318,32 @@ const SHAPES = {
     for (let i = 0; i < 150; i++) {
       const a = rng() * TAU;
       const r = Math.sqrt(rng()) * 0.5;
-      c.hair(Math.cos(a) * r, Math.sin(a) * r, a + rng.range(1, 2.1), rng.range(0.25, 0.6), rng.range(0.012, 0.03), rng.range(2, 5), 5, rng.range(0.2, 0.6), rng() * 0.8);
+      c.hair(
+        Math.cos(a) * r,
+        Math.sin(a) * r,
+        a + rng.range(1, 2.1),
+        rng.range(0.25, 0.6),
+        rng.range(0.012, 0.03),
+        rng.range(2, 5),
+        5,
+        rng.range(0.2, 0.6),
+        rng() * 0.8,
+      );
     }
     for (let i = 0; i < 150; i++) {
       const a = rng() * TAU;
       const r = rng.range(0.4, 0.62);
-      c.hair(Math.cos(a) * r, Math.sin(a) * r, a + rng.range(0.4, 1.7), rng.range(0.18, 0.42), rng.range(0.008, 0.014), rng.range(1, 6), 7, rng.range(0.2, 0.6), rng() * 0.4);
+      c.hair(
+        Math.cos(a) * r,
+        Math.sin(a) * r,
+        a + rng.range(0.4, 1.7),
+        rng.range(0.18, 0.42),
+        rng.range(0.008, 0.014),
+        rng.range(1, 6),
+        7,
+        rng.range(0.2, 0.6),
+        rng() * 0.4,
+      );
     }
     c.carve((x, y, v) => v * vignette(Math.hypot(x, y)));
   },
@@ -315,21 +361,46 @@ const SHAPES = {
   chip: (c) => c.facet(rough(c.rng, 6, 0.74, 0.6), [0.3, 0.8]),
   chip2: (c) => c.facet(rough(c.rng, 5, 0.8, 0.44), [-0.4, 0.7]),
   splinter: (c) => {
-    c.facet([[-0.92, -0.02], [-0.3, -0.12], [0.5, -0.085], [0.92, 0.03], [0.35, 0.07], [-0.35, 0.1]], [0, 0.9]);
+    c.facet(
+      [
+        [-0.92, -0.02],
+        [-0.3, -0.12],
+        [0.5, -0.085],
+        [0.92, 0.03],
+        [0.35, 0.07],
+        [-0.35, 0.1],
+      ],
+      [0, 0.9],
+    );
     c.line(-0.7, 0.0, 0.6, -0.01, 0.012, 0.004, 1, 0.8);
   },
-  shard: (c) => c.facet([[-0.66, -0.5], [0.78, -0.24], [-0.12, 0.74]], [0.5, 0.6], 0.1),
-  drop: (c) => c.fill((x, y) => {
-    const r = Math.hypot(x, y) / 0.62;
-    const g = Math.exp(-((x + 0.2) ** 2 + (y - 0.24) ** 2) * 26);
-    return [smoothstep(1.02, 0.94, r) * (0.35 + 0.65 * smoothstep(0.4, 1, r)), clamp(g + smoothstep(0.8, 1, r) * 0.35), Math.sqrt(clamp(1 - r * r))];
-  }),
+  shard: (c) =>
+    c.facet(
+      [
+        [-0.66, -0.5],
+        [0.78, -0.24],
+        [-0.12, 0.74],
+      ],
+      [0.5, 0.6],
+      0.1,
+    ),
+  drop: (c) =>
+    c.fill((x, y) => {
+      const r = Math.hypot(x, y) / 0.62;
+      const g = Math.exp(-((x + 0.2) ** 2 + (y - 0.24) ** 2) * 26);
+      return [
+        smoothstep(1.02, 0.94, r) * (0.35 + 0.65 * smoothstep(0.4, 1, r)),
+        clamp(g + smoothstep(0.8, 1, r) * 0.35),
+        Math.sqrt(clamp(1 - r * r)),
+      ];
+    }),
   // one stitch of thick thread
-  stitch: (c) => c.fill((x, y) => {
-    const d = Math.hypot(Math.max(0, Math.abs(x) - 0.62), y) / 0.26;
-    const twist = 0.5 + 0.5 * Math.sin(x * 15 + y * 9);
-    return [smoothstep(1.05, 0.8, d), smoothstep(1, 0.1, d) * (0.6 + twist * 0.4), Math.sqrt(clamp(1 - d * d)) * 0.4 + twist * 0.08];
-  }),
+  stitch: (c) =>
+    c.fill((x, y) => {
+      const d = Math.hypot(Math.max(0, Math.abs(x) - 0.62), y) / 0.26;
+      const twist = 0.5 + 0.5 * Math.sin(x * 15 + y * 9);
+      return [smoothstep(1.05, 0.8, d), smoothstep(1, 0.1, d) * (0.6 + twist * 0.4), Math.sqrt(clamp(1 - d * d)) * 0.4 + twist * 0.08];
+    }),
   crumb: (c) => {
     const { rng } = c;
     for (let i = 0; i < 9; i++) {
@@ -340,10 +411,11 @@ const SHAPES = {
     }
   },
   // the little oblong punched out of a card
-  chad: (c) => c.fill((x, y) => {
-    const d = Math.hypot(Math.max(0, Math.abs(x) - 0.62), Math.max(0, Math.abs(y) - 0.32)) - 0.1;
-    return [smoothstep(0.015, -0.015, d), smoothstep(-0.12, 0, d) * 0.6, x * 0.3 + 1];
-  }),
+  chad: (c) =>
+    c.fill((x, y) => {
+      const d = Math.hypot(Math.max(0, Math.abs(x) - 0.62), Math.max(0, Math.abs(y) - 0.32)) - 0.1;
+      return [smoothstep(0.015, -0.015, d), smoothstep(-0.12, 0, d) * 0.6, x * 0.3 + 1];
+    }),
 
   // ---- marks left on surfaces: green is pale (1) or dark (0) ----
   dent: (c) => {

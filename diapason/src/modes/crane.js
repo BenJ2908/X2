@@ -9,13 +9,14 @@
 //   build:  gantryCrane(b, { at: [0, 0, -14], span: 34, h: 15, rails: 0 });              // legs and girders, from the works kit
 //           controlBooth(b, { at: [0, 6, 45.6], ry: Math.PI, w: 9, d: 4, under: 6, desk: false });
 //           L.mark('booth', 0, 6, 45, 0);                                             // where the player stands, and which way
-//   setup:  S.crane = new Crane(L, { rail: [[-15, 15, -14], [15, 15, -14]], load: 'cutter' });
+//   setup:  S.crane = new Crane(L, { rail: [[-11, 15.6, -14], [11, 15.6, -14]], load: 'cutter' });
 //   beat:   const r = await S.mode('crane', { crane: S.crane, booth: 'booth', zone: [[-6, 0, -20, 4, 4, -8]], lesson: true,
 //             onMiss: () => S.say('hook_miss'), onIdle: () => S.say('hook_idle') });
 //
 // ROOM. rail: the two ends of the trolley's travel, at the height of the top of the rails: for a gantryCrane at [x, 0, z] with
-// span and h that is [[x - span/2 + 2, h, z], [x + span/2 - 2, h, z]]. It works best running across the view, 20 to 45 m
-// from the booth, 13 to 18 m up: the load hangs about 7 m below the rail and wants as much again to fall. A rail that runs away
+// span and h that is [[x - span/2 + 6, h + 0.6, z], [x + span/2 - 6, h + 0.6, z]], six metres short of the legs, because the
+// cutter sticks out that far on both sides of the hook. It works best running across the view, 20 to 45 m from the booth and
+// 13 to 18 m up: the load hangs about 7 m below the rail and wants as much again to fall. A rail that runs away
 // from the booth works too (the lever then goes away and back) but distances are harder to judge. Booth: a floor to stand on,
 // ideally 5 to 8 m up, facing the glass and not more than 2.5 m from it (controlBooth with desk: false; the mode brings the desk
 // and steps up to the window). The load is 11 m long and 6 wide; nothing is checked on its way, so keep the space under the rail open.
@@ -261,7 +262,12 @@ class Drop {
     const run = this.across ? 'runs it along the rail' : 'runs it out and back';
     const pad = this.G.input.device === 'pad';
     const keys = pad ? '{move}' : this.across ? '{sl} {sr}' : '{fwd} {back}';
-    this.G.hud?.hint?.(touch ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.` : `${keys} ${run}. {fire} lets go. {${pad ? 'crouch' : 'jump'}} is the brake.`, 9);
+    this.G.hud?.hint?.(
+      touch
+        ? `Left thumb ${run}. {fire} lets go. {crouch} is the brake.`
+        : `${keys} ${run}. {fire} lets go. {${pad ? 'crouch' : 'jump'}} is the brake.`,
+      9,
+    );
   }
   _work(dt) {
     this._opening(dt);
@@ -285,7 +291,7 @@ class Drop {
   _fall() {
     const d = this.crane.drop;
     if (this.hushed && d.t > HANG * 0.9) this._sound();
-    this.punch = smoothUp(d.t / d.sec) * 0.6;
+    if (!this.G.settings.reduce) this.punch = smoothUp(d.t / d.sec) * 0.6;
   }
   /** Let the world be heard again. */
   _sound() {
@@ -306,10 +312,10 @@ class Drop {
     if (hit) this.hits++;
     this.G.freeze?.(0.07);
     this.jolt.kick(-26);
-    this.punch = 1;
+    this.punch = G.settings.reduce ? 0 : 1;
     this.stand.rattle.kick(22);
     G.input.rumble?.(1, 1, 700);
-    G.fx?.pulse?.(0.5, 0.55, 0.6);
+    if (!G.settings.reduce) G.fx?.pulse?.(0.5, 0.55, 0.6);
     this.o.onDrop?.(at, { hit, down, n: this.drops });
     this.last = hit;
     this.state = 'after';
@@ -328,12 +334,33 @@ class Drop {
       const [x, z] = c.along(a.pos);
       if (Math.abs(x - x0) > hx + 0.8 || Math.abs(z - z0) > hz + 0.8 || Math.abs(a.pos.y - at.y) > 4) continue;
       _v.set(a.pos.x - at.x, 2.4, a.pos.z - at.z).normalize();
-      a.hurt?.({ dmg: 4000, dir: _v.clone(), by: G.player, team: 'player', kind, push: 9, from: at, at: a.center?.() || a.pos, part: 'body', blast: true });
+      a.hurt?.({
+        dmg: 4000,
+        dir: _v.clone(),
+        by: G.player,
+        team: 'player',
+        kind,
+        push: 9,
+        from: at,
+        at: a.center?.() || a.pos,
+        part: 'body',
+        blast: true,
+      });
       if (out(a)) G.events.emit('hit', { actor: a, part: 'body', dmg: 4000, kill: true });
     }
-    G.combat?.blast?.({ at: { x: at.x, y: at.y + 1.5, z: at.z }, r: this.o.blast ?? 8, dmg: 190, push: 15, team: 'player', by: G.player, kind, quiet: true });
+    G.combat?.blast?.({
+      at: { x: at.x, y: at.y + 1.5, z: at.z },
+      r: this.o.blast ?? 8,
+      dmg: 190,
+      push: 15,
+      team: 'player',
+      by: G.player,
+      kind,
+      quiet: true,
+    });
     // everybody else on the deck is off his feet for a moment
-    for (const a of this.L.actors) if (!out(a) && a.stagger && a.pos.distanceTo(at) < 26 && a.team !== 'player') a.stagger(0.5 + Math.random() * 0.5);
+    for (const a of this.L.actors)
+      if (!out(a) && a.stagger && a.pos.distanceTo(at) < 26 && a.team !== 'player') a.stagger(0.5 + Math.random() * 0.5);
     return list.filter(out).length;
   }
   _inZone(at) {
@@ -345,7 +372,7 @@ class Drop {
   }
   _after(dt) {
     const c = this.crane;
-    this.punch = damp(this.punch, 0.35, 1.6, dt);
+    this.punch = damp(this.punch, this.G.settings.reduce ? 0 : 0.35, 1.6, dt);
     this.wait -= dt;
     if (this.wait > 0) return;
     if (!this.o.free && (this.hits >= this.need || (this.hits && !this._targets().some((a) => !out(a)) && !this.o.zone))) return void this._go({});

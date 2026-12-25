@@ -22,7 +22,14 @@ const LEAF_OPEN = 1.92;
 export const CHORD = [[0.7937], [0.7937, 1.1892], [0.7937, 1, 1.1892], [0.7937, 1, 1.1892, 1.5874], [0.5946, 0.7937, 1, 1.1892, 1.5874]];
 /** The wind plays its way along the pipes: F G A C D, and up. */
 const STEPS = [0.7937, 0.8909, 1, 1.1892, 1.3348, 1.5874, 1.7818, 2, 2.3784, 2.6697, 3.1748, 3.5636, 4];
-const NOTES = ['This one sticks.\nHit it.', 'Tighten to taste.', 'If it whistles\nit is not finished.', 'Not that one.', 'Frog is staff.\nDo not feed.', 'Left it better\nthan I found it.\nFound it worse.'];
+const NOTES = [
+  'This one sticks.\nHit it.',
+  'Tighten to taste.',
+  'If it whistles\nit is not finished.',
+  'Not that one.',
+  'Frog is staff.\nDo not feed.',
+  'Left it better\nthan I found it.\nFound it worse.',
+];
 const NAMES = ['NORTH\nTRUNK', 'GALLERY\nLAMPS', 'LIFT\nNINE', 'CANTEEN\nHOIST', 'TOWEL\nPRESS'];
 const OTHERS = ['LAVATORIES', 'TEA URN', 'TARPAULINS', 'BARBER', 'CHOIR\nSTORES'];
 
@@ -37,7 +44,20 @@ const _c = new THREE.Color();
 function measure(b) {
   const X = (b.w * PITCH) / 2;
   const Y = (b.h * PITCH) / 2;
-  return { x0: -X - 0.27, x1: X + 0.25, y0: -Y - 0.09, y1: Y + 0.34, front: 0.24, depth: 0.24 + BACK, lamp: 0.175, dialR: 0.058, dialY: 0.108, spill: 0.088, X, Y };
+  return {
+    x0: -X - 0.27,
+    x1: X + 0.25,
+    y0: -Y - 0.09,
+    y1: Y + 0.34,
+    front: 0.24,
+    depth: 0.24 + BACK,
+    lamp: 0.175,
+    dialR: 0.058,
+    dialY: 0.108,
+    spill: 0.088,
+    X,
+    Y,
+  };
 }
 
 export class Chest {
@@ -98,7 +118,11 @@ export class Chest {
       type: 'box',
       c: [p.x + s * 0.16, p.y + h / 2, p.z + c * 0.16],
       h: [this.width / 2, h / 2, 0.16],
-      ax: [[c, 0, -s], [0, 1, 0], [s, 0, c]], // prettier-ignore
+      ax: [
+        [c, 0, -s],
+        [0, 1, 0],
+        [s, 0, c],
+      ],
       surf: 'wood',
     });
     // where a hand would reach for the cover: S.use({ at: chest.front, label: 'Open the wind-chest' })
@@ -186,7 +210,19 @@ export class Chest {
     this.shade = new Shade(this, B);
     const kinds = new Map();
     this.fits = B.cells.map((c) => {
-      const f = { c, i: c.i, x: this.px(c.i), y: this.py(c.i), spin: new Spring(460, 27, c.rot * Q), lift: 0, glow: 0, shake: 0, seated: true, dirty: true, depth: 0 };
+      const f = {
+        c,
+        i: c.i,
+        x: this.px(c.i),
+        y: this.py(c.i),
+        spin: new Spring(460, 27, c.rot * Q),
+        lift: 0,
+        glow: 0,
+        shake: 0,
+        seated: true,
+        dirty: true,
+        depth: 0,
+      };
       if (c.shape !== 'blank') {
         const key = `${c.shape}${c.way ? ' way' : ''}${c.rust ? ' rust' : ''}`;
         if (!kinds.has(key)) kinds.set(key, []);
@@ -224,7 +260,9 @@ export class Chest {
     };
     put(0, x0 + 0.022, sy, 1, -X - x0 - 0.068, 0.0343 / 0.0265);
     B.outs.forEach((q, k) => put(1 + k, this.px(q.cell), Y + 0.022, 0, dialY - dialR - 0.012));
-    B.leaks.forEach((q, k) => put(1 + B.outs.length + k, q.side === 1 ? X + 0.021 : this.px(q.cell), q.side === 1 ? this.py(q.cell) : Y + 0.021, q.side, spill - 0.038));
+    B.leaks.forEach((q, k) =>
+      put(1 + B.outs.length + k, q.side === 1 ? X + 0.021 : this.px(q.cell), q.side === 1 ? this.py(q.cell) : Y + 0.021, q.side, spill - 0.038),
+    );
     _s.set(1, 1, 1);
     this.fixed.instanceMatrix.needsUpdate = true;
     const cracked = this.fits.filter((f) => f.c.crack);
@@ -255,7 +293,17 @@ export class Chest {
   }
   _drain() {
     const D = this.D;
-    this.frog = { at: [D.x1 - 0.1, D.y0 + 0.002, 0.15], ry: -0.32, wet: 0, blink: 3, lid: 0, look: [0, 0], to: [0, 0], hop: new Spring(180, 11), drop: null };
+    this.frog = {
+      at: [D.x1 - 0.1, D.y0 + 0.002, 0.15],
+      ry: -0.32,
+      wet: 0,
+      blink: 3,
+      lid: 0,
+      look: [0, 0],
+      to: [0, 0],
+      hop: new Spring(180, 11),
+      drop: null,
+    };
     const f = this.frog;
     f.root = new THREE.Group();
     f.root.position.fromArray(f.at);
@@ -277,7 +325,21 @@ export class Chest {
     const S = (this.sheet = new print.Sheet(1024));
     const b = new ModelBuilder();
     const quad = (name, x, y, z, w, h, tilt = 0) =>
-      b.at({ x, y, z, rz: tilt }, () => b.quad('enamel', { p: [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], uv01: S.uv(name), nu: 1, nv: 1, tint: 'white', gloss: name === 'tag' ? 2.4 : 1 })); // prettier-ignore
+      b.at({ x, y, z, rz: tilt }, () =>
+        b.quad('enamel', {
+          p: [
+            [-w / 2, -h / 2, 0],
+            [w / 2, -h / 2, 0],
+            [w / 2, h / 2, 0],
+            [-w / 2, h / 2, 0],
+          ],
+          uv01: S.uv(name),
+          nu: 1,
+          nv: 1,
+          tint: 'white',
+          gloss: name === 'tag' ? 2.4 : 1,
+        }),
+      );
     S.add('dial', 256, 256, print.dial(this.mark, 'WIND'));
     S.add('main', 256, 256, print.dial(0.2, 'MAIN'));
     if (this.clock) S.add('clock', 256, 256, print.clockFace());
@@ -309,7 +371,17 @@ export class Chest {
       const y = this.py(B.source.cell) - (low ? 0.122 : 0.11);
       const x = this.mainDial.x - 0.006;
       quad('tag', x, y, AXIS + (low ? 0.02 : 0.05), 0.15, 0.086, -0.07);
-      b.tube('cloth', { path: [[x - 0.064, y + 0.034, AXIS + 0.021], [x - 0.05, y + 0.07, AXIS + 0.034], [x - 0.02, y + 0.1, AXIS + 0.02]], r: 0.0013, bend: 0.01, radial: 4, tint: 'bone' }); // prettier-ignore
+      b.tube('cloth', {
+        path: [
+          [x - 0.064, y + 0.034, AXIS + 0.021],
+          [x - 0.05, y + 0.07, AXIS + 0.034],
+          [x - 0.02, y + 0.1, AXIS + 0.02],
+        ],
+        r: 0.0013,
+        bend: 0.01,
+        radial: 4,
+        tint: 'bone',
+      });
     }
     S.add('title', 640, 104, print.namePlate(o.title || 'WIND CHEST'));
     S.add('frog', 200, 60, print.otherPlate('DRAIN'));
@@ -321,7 +393,20 @@ export class Chest {
     t.box('brass', { at: [0, this.face.position.y + D.y0 - 0.232, D.depth + 0.02], size: [0.5, 0.082, 0.008], bevel: 0.003 });
     this._mesh(t.geometry(), this.metal);
     const n = new ModelBuilder();
-    n.at({ y: this.face.position.y + D.y0 - 0.191, z: D.depth + 0.0286 }, () => n.quad('enamel', { p: [[-0.244, -0.037, 0], [0.244, -0.037, 0], [0.244, 0.037, 0], [-0.244, 0.037, 0]], uv01: S.uv('title'), nu: 1, nv: 1, tint: 'white' })); // prettier-ignore
+    n.at({ y: this.face.position.y + D.y0 - 0.191, z: D.depth + 0.0286 }, () =>
+      n.quad('enamel', {
+        p: [
+          [-0.244, -0.037, 0],
+          [0.244, -0.037, 0],
+          [0.244, 0.037, 0],
+          [-0.244, 0.037, 0],
+        ],
+        uv01: S.uv('title'),
+        nu: 1,
+        nv: 1,
+        tint: 'white',
+      }),
+    );
     const m = this.G.engine.mats.actor(this.uOut, { weave: false });
     m.map = this.paper.map;
     this.junk.push(m);
@@ -398,7 +483,10 @@ export class Chest {
   }
   pipeTop(k) {
     const p = this.pipes[k];
-    return _p.set(p.x, this.top + p.h + 0.02, this.D.depth * 0.5).applyMatrix4(this.root.matrixWorld).clone();
+    return _p
+      .set(p.x, this.top + p.h + 0.02, this.D.depth * 0.5)
+      .applyMatrix4(this.root.matrixWorld)
+      .clone();
   }
   /** Turn a fitting d quarters clockwise. False if it will not go. */
   turn(i, d = 1) {
@@ -438,7 +526,7 @@ export class Chest {
   }
   /** Open or shut the cover. */
   cover(open) {
-    if ((this.open.target > 0.5) === !!open) return;
+    if (this.open.target > 0.5 === !!open) return;
     this.open.target = open ? 1 : 0;
     this.sound('locker', this.point(0, 0, 0.2), { vol: 0.6, range: 18, rate: open ? 0.9 : 1 });
   }
@@ -507,7 +595,11 @@ export class Chest {
     this.jolt = Math.max(0, this.jolt - dt * (this.jolt > 1 ? 1.1 : 3.4));
     this.joy = Math.max(0, this.joy - dt * 0.55);
     const k = this.jolt * this.jolt * 0.0022 * (G.settings.reduce ? 0.25 : 1);
-    this.root.position.set(this.home.x + Math.sin(this.t * 83) * k, this.home.y + Math.sin(this.t * 71 + 1) * k, this.home.z + Math.sin(this.t * 97 + 2) * k * 0.5);
+    this.root.position.set(
+      this.home.x + Math.sin(this.t * 83) * k,
+      this.home.y + Math.sin(this.t * 71 + 1) * k,
+      this.home.z + Math.sin(this.t * 97 + 2) * k * 0.5,
+    );
   }
   /** The lamp along the top is its own light: it comes from above and in front, and swells with the pressure. */
   _light(dt) {
@@ -526,8 +618,14 @@ export class Chest {
     const p = (0.94 + 0.1 * this.board.pressure) * dim;
     v[0].set(0.6, 0.485, 0.335).multiplyScalar(p).addScaledVector(r[0], 0.3);
     v[2].set(0.36, 0.29, 0.2).multiplyScalar(p).addScaledVector(r[2], 0.2);
-    v[1].set(0.17, 0.14, 0.1).multiplyScalar(p * fx).addScaledVector(r[1], 0.25);
-    v[3].set(0.17, 0.14, 0.1).multiplyScalar(p * fz).addScaledVector(r[3], 0.25);
+    v[1]
+      .set(0.17, 0.14, 0.1)
+      .multiplyScalar(p * fx)
+      .addScaledVector(r[1], 0.25);
+    v[3]
+      .set(0.17, 0.14, 0.1)
+      .multiplyScalar(p * fz)
+      .addScaledVector(r[3], 0.25);
     this.uIn.uRim.value.setRGB(0.1, 0.075, 0.045);
   }
   _covers(dt) {
@@ -600,7 +698,9 @@ export class Chest {
       u.uSurge.value = this.surge ?? -9;
     }
     // the lamp, seen from where the camera is
-    this.point((this.D.x0 + this.D.x1) / 2, this.D.y1 - 0.03, this.D.lamp + 0.05, u.uLamp.value).applyMatrix4(this.G.engine.camera.matrixWorldInverse);
+    this.point((this.D.x0 + this.D.x1) / 2, this.D.y1 - 0.03, this.D.lamp + 0.05, u.uLamp.value).applyMatrix4(
+      this.G.engine.camera.matrixWorldInverse,
+    );
   }
   _needles(dt) {
     const B = this.board;
@@ -727,7 +827,8 @@ export class Chest {
     }
     const leaks = B.leaks.reduce((s, q) => s + (q.fed ? 1 : 0), 0);
     const loud = this.live ? Math.min(1, n * 0.34 + leaks * 0.6) : 0;
-    if (loud && !this.hiss) this.hiss = this.G.audio?.loop?.(`chest${this.seed}${this.home.x}`, 'steam', this.point(0, 0, 0.1), { vol: 0, rate: 1.5, range: 16 });
+    if (loud && !this.hiss)
+      this.hiss = this.G.audio?.loop?.(`chest${this.seed}${this.home.x}`, 'steam', this.point(0, 0, 0.1), { vol: 0, rate: 1.5, range: 16 });
     this.hiss?.set?.({ vol: loud * 0.5, rate: 1.35 + 0.3 * (1 - B.pressure) });
     if (!loud && this.hiss) {
       this.hiss.stop(0.15);
@@ -795,14 +896,44 @@ function disc(b, x, y, z, r, uv) {
 /** Case and wall bracket of a dial that is not clamped to a pipe. */
 function bracket(b, d) {
   P.dialCase(b, d.r);
-  b.at({ rx: Q, z: -(DIAL_Z - 0.0242) }, () => b.lathe('brass', { seg: 20, crease: 0.5, tint: 0xb98b48, profile: [[d.r * 0.78, 0], [d.r * 0.78, 0.006], [d.r * 0.4, 0.014], [d.r * 0.4, 0.07]] })); // prettier-ignore
+  b.at({ rx: Q, z: -(DIAL_Z - 0.0242) }, () =>
+    b.lathe('brass', {
+      seg: 20,
+      crease: 0.5,
+      tint: 0xb98b48,
+      profile: [
+        [d.r * 0.78, 0],
+        [d.r * 0.78, 0.006],
+        [d.r * 0.4, 0.014],
+        [d.r * 0.4, 0.07],
+      ],
+    }),
+  );
 }
 /** Two little gongs on the clock, because it means it. */
 function bell(b, c) {
   for (const s of [-1, 1])
     b.at({ x: c.x + s * c.r * 0.62, y: c.y + c.r * 0.98, z: DIAL_Z - 0.012, rz: -s * 0.55 }, () => {
-      b.lathe('brass', { seg: 18, crease: 0.9, tint: 0xe2b566, profile: [[0.0235, 0], [0.022, 0.009], [0.014, 0.017], [0, 0.02]] }); // prettier-ignore
-      b.lathe('steel', { at: [0, 0.019, 0], seg: 8, profile: [[0.004, 0], [0.004, 0.004], [0, 0.005]] });
+      b.lathe('brass', {
+        seg: 18,
+        crease: 0.9,
+        tint: 0xe2b566,
+        profile: [
+          [0.0235, 0],
+          [0.022, 0.009],
+          [0.014, 0.017],
+          [0, 0.02],
+        ],
+      });
+      b.lathe('steel', {
+        at: [0, 0.019, 0],
+        seg: 8,
+        profile: [
+          [0.004, 0],
+          [0.004, 0.004],
+          [0, 0.005],
+        ],
+      });
     });
 }
 

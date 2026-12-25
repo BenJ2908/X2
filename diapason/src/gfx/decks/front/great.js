@@ -7,10 +7,11 @@
 import { banquette } from './decor.js';
 import { grandStair, medallion, mezzanine } from './hall.js';
 import { shopfront } from './shops.js';
+import { departureBoard, hallClock, liftBank, promenadeWindow, tramStop } from './station.js';
 import {
-  banner, bunting, departureBoard, dutyBoard, hallBench, hallClock, kiosk, letterBox, liftBank, litterBin, lostProperty, corkBoard, planter,
-  posterFrame, posterPillar, promenadeWindow, sentryBox, telescope, tramStop,
-} from './station.js'; // prettier-ignore
+  banner, bunting, corkBoard, dutyBoard, hallBench, kiosk, letterBox, litterBin, lostProperty, planter, posterFrame, posterPillar, sentryBox,
+  telescope,
+} from './furniture.js'; // prettier-ignore
 
 const HALF = Math.PI / 2;
 /** Where each shop stands: side, middle, width. */
@@ -86,7 +87,7 @@ function dress(b, L, o, F, dim) {
   F.window = promenadeWindow(b, { at: [0, 0, -96], w: 20, h: 9, rise: 5, light: (o.window ?? 1) * 44 });
   const bank = liftBank(b, { ry: Math.PI, live, ...o.lifts });
   F.lifts = bank.lifts;
-  F.liftClock = hallClock(b, { at: [0, 0, -0.02], ry: Math.PI, wall: 6.1, r: 0.72 });
+  F.liftClock = hallClock(b, { at: [0, 0, -0.02], ry: Math.PI, wall: 6.1, r: 0.85, flat: true, out: 0.62 });
   F.duty = dutyBoard(b, { at: [7.6, 0, 0], ry: Math.PI, cards: o.cards });
   F.notice = corkBoard(b, { at: [-7.6, 0.95, 0], ry: Math.PI, w: 3.6, h: 1.5, title: 'NOTICES', items: notices(o) });
 
@@ -95,7 +96,7 @@ function dress(b, L, o, F, dim) {
     at: [-10, 0, -48],
     ry: HALF,
     w: 84,
-    posts: [-41.7, -34.1, -26.1, -18.1, -10.1, -2.2, 5.8, 13.85, 21.9, 29.6, 41.7],
+    posts: [-41.7, -34.1, -26.1, -18.1, -10.1, 5.8, 13.85, 21.9, 29.6, 41.7], // none in front of Pell's sign
     lamps: [-38, -31, 25.6, 32.5, 39],
     power: 5 * dim,
     gaps: [[-38, -35.6], [35.6, 38]], // prettier-ignore
@@ -109,7 +110,7 @@ function dress(b, L, o, F, dim) {
     const q = o.shops?.[kind];
     if (q === false) continue;
     const s = side === 'w' ? -1 : 1;
-    const extra = kind === 'canteen' ? { menu: o.menu, split: true } : null;
+    const extra = kind === 'canteen' ? { menu: o.menu } : null;
     F.shops[kind] = shopfront(b, { at: [s * 10, 0, z], ry: -s * HALF, kind, w, roof: s > 0, power: 9 * dim, ...extra, ...q });
   }
   F.kiosk = kiosk(b, { at: [7.2, 0, -49.2], ry: -HALF, papers: o.mastheads });
@@ -129,7 +130,9 @@ function dress(b, L, o, F, dim) {
   if (o.seats !== false)
     for (const [x, z] of [[4.1, -21], [-3.7, -24], [4.1, -38], [-3.7, -60], [3.6, -76], [3.8, -88]]) seats(b, F, x, z); // prettier-ignore
   F.clocks.push(hallClock(b, { at: [4.7, 0, -59.6], ry: 0.0, text: 'NOT THIS ONE' }));
-  F.posters.push(...posterPillar(b, { at: [3.9, 0, -9.6], items: o.posters }), ...posterPillar(b, { at: [-3.5, 0, -73.5], ry: 0.5, items: o.posters }));
+  F.posters.push(
+    ...posterPillar(b, { at: [3.9, 0, -9.6], items: o.posters }), ...posterPillar(b, { at: [-3.5, 0, -73.5], ry: 0.5, items: o.posters })
+  );
   F.telescope = telescope(b, { at: [5.2, 0, -93.1], live });
   for (const [x, z] of [[-6.4, -37.9], [6.7, -37.6], [6.9, -84.5], [-6.4, -70.8]]) litterBin(b, { at: [x, 0, z] }); // prettier-ignore
 
@@ -146,7 +149,9 @@ function dress(b, L, o, F, dim) {
     if (side !== 'e' || !P.length) return;
     for (const s of [-1, 1]) {
       const q = P[(i + (s > 0 ? 2 : 0)) % P.length];
-      F.posters.push(posterFrame(b, { at: [8.75, 1.3, z + s * (w / 2 + 0.004)], ry: s > 0 ? 0 : Math.PI, text: q.text, art: q.art, w: 1.05, h: 1.5, lamp: false }));
+      F.posters.push(posterFrame(b, {
+        at: [8.75, 1.3, z + s * (w / 2 + 0.004)], ry: s > 0 ? 0 : Math.PI, text: q.text, art: q.art, w: 1.05, h: 1.5, lamp: false,
+      }));
     }
   });
   wall('w', -8.1, 0, 1.1);
@@ -158,7 +163,12 @@ function dress(b, L, o, F, dim) {
   // ---- overhead
   if (o.banners !== false)
     for (const [i, z] of [-14.4, -28.8, -57.6, -72, -86.4].entries())
-      for (const s of [-1, 1]) banner(b, { at: [s * 8.4, 8.2, z], ry: 0, text: (i + (s > 0 ? 1 : 0)) % 2 ? 'ONE\nNOTE' : 'FORTY\nONE\nWORLDS', bg: s > 0 ? undefined : '#1f4a3f', drop: 1.2 });
+      for (const s of [-1, 1]) {
+        // to port they hang clear of the gallery; the rods go up to the vault (a circle of radius 12.5 about y 1.5)
+        const x = s > 0 ? 8.4 : -6.3;
+        const text = (i + (s > 0 ? 1 : 0)) % 2 ? 'ONE\nNOTE' : 'FORTY\nONE\nWORLDS';
+        banner(b, { at: [x, 8.6, z], text, bg: s > 0 ? undefined : '#1f4a3f', drop: 1.5 + Math.sqrt(156.25 - x * x) - 8.6 });
+      }
   for (let i = 0; i < (o.bunting || 0); i++) {
     const z = -14 - ((i * 37) % 72);
     bunting(b, { from: [-7, 5.4 + (i % 2) * 0.5, z], to: [9.6, 6.6, z - 3 + (i % 3) * 3], sag: 1.3 });
@@ -179,7 +189,10 @@ function notices(o) {
   if (!N.length && !o.drawing) return undefined;
   const out = N.map((text, i) => {
     const big = text.length > 120;
-    return { text, x: 0.42 + (i % 5) * 0.5, y: i < 5 ? 0.62 : 0.1, w: big ? 0.52 : 0.46, h: big ? 0.78 : 0.62, bg: ['#efe6d2', '#e2e6d4', '#f0dcc4'][i % 3] };
+    return {
+      text, x: 0.42 + (i % 5) * 0.5, y: i < 5 ? 0.62 : 0.1, w: big ? 0.52 : 0.46, h: big ? 0.78 : 0.62,
+      bg: ['#efe6d2', '#e2e6d4', '#f0dcc4'][i % 3],
+    };
   });
   out.push({ x: 3.05, y: 0.72, w: 0.86, h: 0.66, style: 'drawing', text: o.drawing || 'OUR TRAM' });
   out.push({ x: 3.0, y: 0.08, w: 0.7, h: 0.56, style: 'rota', text: 'CHOIR|Bunks,Time|600 to 619,Six|620 to 639,Six|640,See us' });

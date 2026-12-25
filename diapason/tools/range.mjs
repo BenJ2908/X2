@@ -578,6 +578,7 @@ async function rules() {
 
     // things on the floor
     await fresh('carbine');
+    W.give('clapper'); // the pouch
     P.pos.set(0, 0, -2);
     for (const [kind, get] of [
       ['carbine', () => W.ammo.carbine.spare],
@@ -602,6 +603,12 @@ async function rules() {
     G.dropPickup(G, { x: 0.5, y: 0, z: -2.3 }, 'shutter');
     await run(1.5);
     ok('nothing is wasted on full pockets', G.pickups.all.length === n1 + 1);
+    W.restore(null);
+    const at = { x: 0, y: 0, z: -20 };
+    const left = [G.dropPickup(G, at, 'clapper').kind, G.dropPickup(G, at, 'ammo').kind];
+    W.give('carbine');
+    left.push(G.dropPickup(G, at, 'clapper').kind, G.spawnPickup(G, at, 'clapper').kind);
+    ok('nobody drops what you have no use for yet', left.join() === 'tea,tea,carbine,clapper', left.join());
     up();
     return out;
   });

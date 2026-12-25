@@ -227,7 +227,7 @@ export class Deck {
     const { M } = this;
     const { tr } = this.seats[e.k];
     const m = e.m + this.up;
-    if (tr.show) M.shows.push({ t, midi: m, vel: e.v, dur: d, stop: Array.isArray(tr.i) ? tr.i[0] : tr.i, part: tr.id || tr.i });
+    if (tr.show) M.shows.push({ deck: this, t, midi: m, vel: e.v, dur: d, stop: Array.isArray(tr.i) ? tr.i[0] : tr.i, part: tr.id || tr.i });
     if (!this.strips) return;
     const v = e.v * (tr.heat || tr.layer ? 0.86 + 0.14 * M.heat : 1);
     const stops = Array.isArray(tr.i) ? tr.i : [tr.i];

@@ -44,14 +44,18 @@ export function awning(b, o) {
         const N = [0, out / l, fall / l];
         face([[x0, -fall, out], [x1, -fall, out], [x1, 0, 0], [x0, 0, 0]], N);
         face([[x0, -0.012, 0], [x1, -0.012, 0], [x1, -fall - 0.012, out], [x0, -fall - 0.012, out]], N.map((v) => -v));
-        const drop = [[x1, -fall, out], [x1, -fall - 0.12, out + 0.012], [m, -fall - 0.2, out + 0.016], [x0, -fall - 0.12, out + 0.012], [x0, -fall, out]].reverse();
+        const drop = [
+          [x1, -fall, out], [x1, -fall - 0.12, out + 0.012], [m, -fall - 0.2, out + 0.016], [x0, -fall - 0.12, out + 0.012], [x0, -fall, out],
+        ].reverse();
         face(drop, [0, 0, 1]);
         face([...drop].reverse().map(([x, y, z]) => [x, y, z - 0.006]), [0, 0, -1]);
       }
       b.mesh('cloth', { tint: t, pos, nor, uv, idx });
     }
     b.cyl('brass', { at: [-w / 2, -fall - 0.012, out], rot: [0, 0, -HALF], r: 0.014, h: w, seg: 6 });
-    for (const q of [-1, 1]) b.tube('brass', { path: [[q * (w / 2 - 0.04), -fall - 0.45, 0], [q * (w / 2 - 0.04), -fall - 0.02, out - 0.02]], r: 0.01, radial: 5 });
+    for (const q of [-1, 1]) b.tube('brass', {
+      path: [[q * (w / 2 - 0.04), -fall - 0.45, 0], [q * (w / 2 - 0.04), -fall - 0.02, out - 0.02]], r: 0.01, radial: 5,
+    });
   });
 }
 /** Roller shutter with a padlock and something chalked on it. Fills x0..x1, 0..h at z. About 5 triangles a slat per 2 m. */
@@ -63,7 +67,9 @@ export function rollShutter(b, o) {
   for (let i = 0; i < n; i++) P.push([0, i * s], [0.028, (i + 0.3) * s], [0.028, (i + 0.72) * s]);
   P.push([0, h]);
   b.sweep('enamel', { path: [[x0, 0, o.z || 0], [x1, 0, o.z || 0]], profile: P, tint: o.tint || 0x8c9484, gloss: 0.9, crease: 0.4, seg: 2.4 });
-  if (o.chalk) sign(b, o.chalk, { style: 'chalk', at: [(x0 + x1) / 2, h * 0.52, (o.z || 0) + 0.032], w: Math.min(x1 - x0 - 0.3, 3.4), h: 0.62, px: 80 });
+  if (o.chalk) sign(b, o.chalk, {
+    style: 'chalk', at: [(x0 + x1) / 2, h * 0.52, (o.z || 0) + 0.032], w: Math.min(x1 - x0 - 0.3, 3.4), h: 0.62, px: 80,
+  });
 }
 /** Enamel cone lamp on a flex. at = where it hangs from. o: drop, r, tint, power, group. (130, 190) */
 export function coneLamp(b, o) {
@@ -72,10 +78,18 @@ export function coneLamp(b, o) {
   b.at({ x: o.at[0], y: o.at[1], z: o.at[2] }, () => {
     const n = lod(b, 14, 9);
     b.cyl('iron', { at: [0, -d + r * 0.75, 0], r: 0.007, h: d - r * 0.75, seg: 4, caps: false, tint: 'ink' });
-    b.lathe('enamel', { at: [0, -d, 0], tint: o.tint || 'bottle', gloss: 0.5, profile: [[r, 0], [r * 1.02, 0.012], [r * 0.4, r * 0.55], [r * 0.18, r * 0.62], [r * 0.18, r * 0.95], [0, r]], seg: n, crease: 0.7 });
-    b.lathe('enamel', { at: [0, -d, 0], tint: 'cream', gloss: 0.5, profile: [[r * 0.16, r * 0.55], [r * 0.38, r * 0.52], [r * 0.98, 0.004]], seg: n, crease: 0.7 });
+    b.lathe('enamel', {
+      at: [0, -d, 0], tint: o.tint || 'bottle', gloss: 0.5,
+      profile: [[r, 0], [r * 1.02, 0.012], [r * 0.4, r * 0.55], [r * 0.18, r * 0.62], [r * 0.18, r * 0.95], [0, r]], seg: n, crease: 0.7,
+    });
+    b.lathe('enamel', {
+      at: [0, -d, 0], tint: 'cream', gloss: 0.5, profile: [[r * 0.16, r * 0.55], [r * 0.38, r * 0.52], [r * 0.98, 0.004]], seg: n, crease: 0.7,
+    });
     b.glow('sphere', { at: [0, -d + r * 0.08, 0], r: r * 0.24, seg: 7, rings: 5, tint: 0xffe2b4, power: o.glow || 5, group: o.group });
-    if (o.light !== false) b.light({ type: 'spot', at: [0, -d + r * 0.2, 0], dir: [0, -1, 0], angle: 1.15, soft: 0.7, color: 0xffd8a2, power: o.power ?? 9, range: o.range || 7, size: 0.12, clear: 0.14, group: o.group });
+    if (o.light !== false) b.light({
+      type: 'spot', at: [0, -d + r * 0.2, 0], dir: [0, -1, 0], angle: 1.15, soft: 0.7, color: 0xffd8a2, power: o.power ?? 9, range: o.range || 7,
+      size: o.size || 0.12, clear: 0.14, group: o.group,
+    });
   });
 }
 /** Boards on the back wall, with item(row, column, x, y) called at every place along them. */
@@ -104,12 +118,16 @@ export function counter(b, o) {
     const x = x0 + (w * (i + 0.5)) / n;
     const k = w / n - 0.16;
     for (const y of [0.22, h - 0.24]) b.box('brass', { at: [x, y, z + 0.004], size: [k, 0.016, 0.012], bevel: 0, skip: 'z- x- x+' });
-    for (const s of [-1, 1]) b.box('brass', { at: [x + (s * (k - 0.016)) / 2, 0.236, z + 0.004], size: [0.016, h - 0.476, 0.012], bevel: 0, skip: 'z- y- y+' });
+    for (const s of [-1, 1]) b.box('brass', {
+      at: [x + (s * (k - 0.016)) / 2, 0.236, z + 0.004], size: [0.016, h - 0.476, 0.012], bevel: 0, skip: 'z- y- y+',
+    });
   }
   if (o.rail !== false) {
     b.tube('brass', { path: [[x0 + 0.08, 0.17, z + 0.13], [x1 - 0.08, 0.17, z + 0.13]], r: 0.02, radial: 6, seg: 2.4, caps: true });
     const k = Math.max(1, Math.round(w / 1.8));
-    for (let i = 0; i <= k; i++) b.cyl('brass', { at: [x0 + 0.12 + ((w - 0.24) * i) / k, 0.17, z], rot: [HALF, 0, 0], r: 0.01, h: 0.13, seg: 5, caps: false });
+    for (let i = 0; i <= k; i++) b.cyl('brass', {
+      at: [x0 + 0.12 + ((w - 0.24) * i) / k, 0.17, z], rot: [HALF, 0, 0], r: 0.01, h: 0.13, seg: 5, caps: false,
+    });
   }
   if (o.solid !== false) b.wall({ at: [c, 0, z - d / 2 + 0.02], size: [w, h, d + 0.06], surf: 'wood' });
 }
@@ -131,22 +149,37 @@ const GOODS = {
       b.glow('box', { at: [0.8, 0.27, 0.647], size: [0.46, 0.13, 0.006], tint: 0xff7a2a, power: 3.2, flicker: 0.4 });
       // soup, and then the others
       for (const [x, r, h] of [[-0.75, 0.27, 0.42], [-0.05, 0.2, 0.26], [0.5, 0.16, 0.2]]) {
-        b.lathe(x < -0.5 ? 'brass' : 'steel', { at: [x, 0.955, 0.34], gloss: 0.8, profile: [[r * 0.96, 0], [r, 0.02], [r, h], [r * 1.05, h + 0.012], [r * 0.95, h + 0.01], [r * 0.95, h - 0.05]], seg: lod(b, 16, 11), crease: 0.8 });
-        b.lathe('enamel', { at: [x, 0.955 + h - 0.05, 0.34], tint: x < -0.5 ? 0xa4521c : 0x6b4a22, gloss: 0.4, profile: [[r * 0.95, 0], [0, 0.002]], seg: 11 });
-        for (const s of [-1, 1]) b.torus('brass', { at: [x + s * r * 1.05, 0.955 + h * 0.72, 0.34], R: 0.04, r: 0.008, seg: 7, tubeSeg: 4, rot: [0, 0, HALF] });
+        b.lathe(x < -0.5 ? 'brass' : 'steel', {
+          at: [x, 0.955, 0.34], gloss: 0.8,
+          profile: [[r * 0.96, 0], [r, 0.02], [r, h], [r * 1.05, h + 0.012], [r * 0.95, h + 0.01], [r * 0.95, h - 0.05]], seg: lod(b, 16, 11),
+          crease: 0.8,
+        });
+        b.lathe('enamel', {
+          at: [x, 0.955 + h - 0.05, 0.34], tint: x < -0.5 ? 0xa4521c : 0x6b4a22, gloss: 0.4, profile: [[r * 0.95, 0], [0, 0.002]], seg: 11,
+        });
+        for (const s of [-1, 1]) b.torus('brass', {
+          at: [x + s * r * 1.05, 0.955 + h * 0.72, 0.34], R: 0.04, r: 0.008, seg: 7, tubeSeg: 4, rot: [0, 0, HALF],
+        });
       }
       b.tube('steel', { path: [[-0.62, 1.32, 0.36], [-0.5, 1.72, 0.42]], r: 0.009, radial: 5 });
       kettle(b, { at: [1.02, 0.955, 0.36], ry: 0.6 });
       // hood
-      b.extrude('enamel', { at: [0, 2.25, 0], rot: [0, -HALF, 0], center: true, shape: [[0, 0], [0.72, 0], [0.72, 0.14], [0.3, 0.75], [0, 0.75]], d: 2.7, bevel: 0.012, tint: 'bottle' });
+      b.extrude('enamel', {
+        at: [0, 2.25, 0], rot: [0, -HALF, 0], center: true, shape: [[0, 0], [0.72, 0], [0.72, 0.14], [0.3, 0.75], [0, 0.75]], d: 2.7,
+        bevel: 0.012, tint: 'bottle',
+      });
       b.box('brass', { at: [0, 2.24, 0.72], size: [2.74, 0.03, 0.03], bevel: 0.006 });
       each(5, (i) => b.at({ x: -0.9 + i * 0.42, y: 2.2, z: 0.62 }, () => {
         b.cyl('iron', { at: [0, -0.02, 0], r: 0.004, h: 0.07, seg: 4, caps: false });
-        b.lathe('steel', { at: [0, -0.24 - (i % 2) * 0.05, 0], rot: [HALF, 0, 0], profile: [[0.09 + (i % 3) * 0.02, 0], [0.08, 0.03], [0, 0.034]], seg: 9 });
+        b.lathe('steel', {
+          at: [0, -0.24 - (i % 2) * 0.05, 0], rot: [HALF, 0, 0], profile: [[0.09 + (i % 3) * 0.02, 0], [0.08, 0.03], [0, 0.034]], seg: 9,
+        });
         b.box('iron', { at: [0, -0.15, 0], size: [0.018, 0.14, 0.008], bevel: 0, tint: 'ink' });
       }));
     });
-    sign(b, S.o.menu || "TODAY|Soup .. 1|Pie .. 2|Pie, from yesterday .. 1|Pudding .. 1|Second pudding .. ask", { style: 'menu', at: [w * 0.115, 1.42, 0.075], w: 1.5, h: 1.55, px: 200 });
+    sign(b, S.o.menu || "TODAY|Soup .. 1|Pie .. 2|Pie, from yesterday .. 1|Pudding .. 1|Second pudding .. ask", {
+      style: 'menu', at: [w * 0.115, 1.42, 0.075], w: 1.5, h: 1.55, px: 200,
+    });
     b.box('walnut', { at: [w * 0.115, 1.36, 0.045], size: [1.62, 1.67, 0.05], bevel: 0.012, skip: 'z-' });
     F.menu = frameOf(b, [w * 0.115, 1.42, 0.08], { w: 1.5, h: 1.55 });
     shelving(b, { x0: w * 0.2, x1: w / 2 - 0.2, ys: [1.35, 1.8, 2.25], every: 0.56, item: (r, i, x, y, z) => {
@@ -155,7 +188,12 @@ const GOODS = {
       else if (i % 2) cup(b, { at: [x, y, z], ry: i, tea: false });
       else bottle(b, { at: [x, y, z], tint: ['deepgreen', 0x5a2d17][i % 2] });
     } });
-    shelving(b, { x0: -w / 2 + 0.2, x1: -w * 0.16 - 1.5, ys: [1.35, 1.8], every: 0.56, item: (r, i, x, y, z) => (r ? jar(b, { at: [x, y, z], r: 0.075, h: 0.24, tint: ['cream', 'rust', 'ochre'][i % 3] }) : plates(b, { at: [x, y, z], r: 0.13, n: 4 })) });
+    shelving(b, {
+      x0: -w / 2 + 0.2, x1: -w * 0.16 - 1.5, ys: [1.35, 1.8], every: 0.56,
+      item: (r, i, x, y, z) => (r ? jar(b, {
+        at: [x, y, z], r: 0.075, h: 0.24, tint: ['cream', 'rust', 'ochre'][i % 3],
+      }) : plates(b, { at: [x, y, z], r: 0.13, n: 4 })),
+    });
     counter(b, { x0: -w / 2 + 0.14, x1: w / 2 - 0.14, z: S.z, d: 0.62, mat: 'tile', tint: 'cream', top: 'terrazzo', topTint: 'bottle' });
     const y = 1.02;
     const zc = S.z - 0.3;
@@ -164,7 +202,9 @@ const GOODS = {
     till(b, { at: [w * 0.07, y, zc - 0.04], text: '2 SCRIP' });
     counterBell(b, { at: [w * 0.07 + 0.42, y, zc + 0.12] });
     for (const x of [-w * 0.24, -w * 0.13]) {
-      b.lathe('brass', { at: [x, y, zc], profile: [[0.08, 0], [0.02, 0.02], [0.02, 0.09], [0.17, 0.1], [0.17, 0.112], [0, 0.112]], seg: lod(b, 14, 10) });
+      b.lathe('brass', {
+        at: [x, y, zc], profile: [[0.08, 0], [0.02, 0.02], [0.02, 0.09], [0.17, 0.1], [0.17, 0.112], [0, 0.112]], seg: lod(b, 14, 10),
+      });
       each(3, (i) => pie(b, { at: [x + Math.sin(i * 2.1) * 0.075, y + 0.112, zc + Math.cos(i * 2.1) * 0.075], r: 0.066 }));
     }
     label(b, 'YESTERDAY', { at: [-w * 0.13, y, zc + 0.2], w: 0.2, h: 0.06, bg: '#efe6d2' });
@@ -186,16 +226,26 @@ const GOODS = {
       b.box('brass', { at: [x, 1.15, 0.05], size: [1.1, 1.25, 0.03], bevel: 0.01, skip: 'z-' });
       b.box('enamel', { at: [x, 1.2, 0.07], size: [1.0, 1.15, 0.02], bevel: 0, skip: 'z- x- x+ y- y+', tint: 0xb9cdcb, gloss: 0.12 });
       b.box('terrazzo', { at: [x, 0.98, 0.16], size: [1.3, 0.04, 0.26], bevel: 0.01 });
-      each(4, (k) => bottle(b, { at: [x - 0.42 + k * 0.1, 1.02, 0.14], h: 0.17 + (k % 2) * 0.05, r: 0.03, tint: ['ochre', 'sky', 'coral', 'bottle'][k] }));
+      each(4, (k) => bottle(b, {
+        at: [x - 0.42 + k * 0.1, 1.02, 0.14], h: 0.17 + (k % 2) * 0.05, r: 0.03, tint: ['ochre', 'sky', 'coral', 'bottle'][k],
+      }));
       barberChair(b, { at: [x, 0, 1.15], ry: i ? 0.35 : -0.1 });
     }
-    shelving(b, { x0: w * 0.3, x1: w / 2 - 0.2, ys: [1.2, 1.6, 2.0], every: 0.2, item: (r, i, x, y, z) => bottle(b, { at: [x, y, z], h: 0.2, tint: ['ochre', 'coral', 'sky', 'cream', 'bottle'][(i + r) % 5] }) });
+    shelving(b, {
+      x0: w * 0.3, x1: w / 2 - 0.2, ys: [1.2, 1.6, 2.0], every: 0.2,
+      item: (r, i, x, y, z) => bottle(b, { at: [x, y, z], h: 0.2, tint: ['ochre', 'coral', 'sky', 'cream', 'bottle'][(i + r) % 5] }),
+    });
     sign(b, 'STYLES|The Regulation. The Other Regulation. Off.', { style: 'notice', at: [-w * 0.42, 1.4, 0.06], w: 0.72, h: 0.8, px: 150 });
   },
 
   boots(b, S) {
     const { w } = S;
-    shelving(b, { x0: -w / 2 + 0.3, x1: w / 2 - 0.3, ys: [0.9, 1.4, 1.9], every: 0.86, item: (r, i, x, y, z) => boots(b, { at: [x, y, z - 0.03], tidy: (i + r) % 4 !== 1, tint: [0x2a1c14, 0x4a2a16, 0x5a1f18, 0x1b1d1c][(i * 3 + r) % 4] }) });
+    shelving(b, {
+      x0: -w / 2 + 0.3, x1: w / 2 - 0.3, ys: [0.9, 1.4, 1.9], every: 0.86,
+      item: (r, i, x, y, z) => boots(b, {
+        at: [x, y, z - 0.03], tidy: (i + r) % 4 !== 1, tint: [0x2a1c14, 0x4a2a16, 0x5a1f18, 0x1b1d1c][(i * 3 + r) % 4],
+      }),
+    });
     counter(b, { x0: -w * 0.32, x1: w * 0.06, z: 1.55, d: 0.5, h: 0.86, solid: false, rail: false });
     b.at({ x: -w * 0.2, y: 0.86, z: 1.3 }, () => {
       b.box('iron', { size: [0.16, 0.05, 0.16], tint: 'ink', bevel: 0.01 });
@@ -228,12 +278,17 @@ const GOODS = {
     each(9, (i) => {
       const s = 0.2 + i * 0.062;
       const x = -w * 0.05 - 1.15 + i * 0.28;
-      b.tube('brass', { path: [[x - s * 0.13, 1.1 + s, 0.1], [x - s * 0.13, 1.1 + s * 0.3, 0.1], [x + s * 0.13, 1.1 + s * 0.3, 0.1], [x + s * 0.13, 1.1 + s, 0.1]], r: s * 0.034, radial: 5, bend: s * 0.12, caps: true });
+      b.tube('brass', {
+        path: [[x - s * 0.13, 1.1 + s, 0.1], [x - s * 0.13, 1.1 + s * 0.3, 0.1], [x + s * 0.13, 1.1 + s * 0.3, 0.1], [x + s * 0.13, 1.1 + s, 0.1]],
+        r: s * 0.034, radial: 5, bend: s * 0.12, caps: true,
+      });
       b.cyl('brass', { at: [x, 1.1, 0.1], r: s * 0.034, h: s * 0.28, seg: 5 });
     });
     for (const x of [-w * 0.36, w * 0.33]) {
       b.lathe('brass', { at: [x, 0, 1.5], profile: [[0.2, 0], [0.2, 0.02], [0.17, 0.03], [0.19, 0.5], [0.2, 0.52]], seg: 12 });
-      each(6, (i) => b.at({ x: x + Math.sin(i) * 0.1, y: 0.06, z: 1.5 + Math.cos(i * 1.7) * 0.1, rx: Math.sin(i * 2) * 0.1, rz: Math.cos(i * 3) * 0.1 }, () => {
+      each(6, (i) => b.at({
+        x: x + Math.sin(i) * 0.1, y: 0.06, z: 1.5 + Math.cos(i * 1.7) * 0.1, rx: Math.sin(i * 2) * 0.1, rz: Math.cos(i * 3) * 0.1,
+      }, () => {
         b.lathe('cloth', { profile: [[0.006, 0], [0.032, 0.2], [0.036, 0.62], [0.01, 0.68]], seg: 6, tint: T[(i * 2) % 7], crease: 1 });
         b.tube('walnut', { path: [[0, 0.66, 0], [0, 0.88, 0], [0.05, 0.91, 0], [0.07, 0.85, 0]], r: 0.012, radial: 5, bend: 0.03 });
       }));
@@ -250,17 +305,25 @@ const GOODS = {
     const k = 0.26;
     b.box('walnut', { at: [X0 + (nx * k) / 2, 1.0, 0.06], size: [nx * k + 0.08, ny * k + 0.08, 0.05], bevel: 0.008, skip: 'z-' });
     for (let i = 0; i <= nx; i++) b.box('walnut', { at: [X0 + i * k, 1.04, 0.2], size: [0.016, ny * k, 0.24], bevel: 0, skip: 'z- y- y+' });
-    for (let j = 0; j <= ny; j++) b.box('walnut', { at: [X0 + (nx * k) / 2, 1.033 + j * k, 0.2], size: [nx * k, 0.016, 0.24], bevel: 0, skip: 'z- x- x+', seg: 2 });
+    for (let j = 0; j <= ny; j++) b.box('walnut', {
+      at: [X0 + (nx * k) / 2, 1.033 + j * k, 0.2], size: [nx * k, 0.016, 0.24], bevel: 0, skip: 'z- x- x+', seg: 2,
+    });
     for (let i = 0; i < nx * ny; i += 1) {
       if ((i * 29) % 7 > 3) continue;
       const x = X0 + ((i % nx) + 0.5) * k;
       const y = 1.052 + Math.floor(i / nx) * k;
-      b.box('cloth', { at: [x, y, 0.19], rot: [0, 0, ((i * 13) % 5) * 0.05 - 0.1], size: [0.17, 0.05 + ((i * 7) % 5) * 0.028, 0.2], tint: i % 11 ? 'ivory' : 0xc4d3cf, bevel: 0, skip: 'z- y-' });
+      b.box('cloth', {
+        at: [x, y, 0.19], rot: [0, 0, ((i * 13) % 5) * 0.05 - 0.1], size: [0.17, 0.05 + ((i * 7) % 5) * 0.028, 0.2],
+        tint: i % 11 ? 'ivory' : 0xc4d3cf, bevel: 0, skip: 'z- y-',
+      });
     }
     counter(b, { x0: -w / 2 + 0.14, x1: w / 2 - 0.14, z: S.z, d: 0.6 });
     grille(b, -w / 2 + 0.2, w / 2 - 0.2, 1.02, 2.34, S.z - 0.12, [[-w * 0.16, 0.9], [w * 0.2, 0.9]]);
     scales(b, { at: [w * 0.02, 1.02, S.z - 0.34] });
-    each(5, (i) => parcel(b, { at: [w * 0.33 + (i % 2) * 0.36, i > 2 ? 0.24 : 0.0, 0.9 + (i % 3) * 0.3], ry: i * 0.4, size: [0.34, 0.24, 0.26], tint: [0xa8814e, 0x8d6a3c, 0xb79767][i % 3], solid: false }));
+    each(5, (i) => parcel(b, {
+      at: [w * 0.33 + (i % 2) * 0.36, i > 2 ? 0.24 : 0.0, 0.9 + (i % 3) * 0.3], ry: i * 0.4, size: [0.34, 0.24, 0.26],
+      tint: [0xa8814e, 0x8d6a3c, 0xb79767][i % 3], solid: false,
+    }));
     b.box('cloth', { at: [-w * 0.4, 0, 0.9], size: [0.6, 0.85, 0.5], tint: 0x9b7b4b, bevel: 0.12 });
     sign(b, 'HELD POST|K to N. Do not ask who is holding it.', { style: 'notice', at: [-w * 0.4, 1.5, 0.05], w: 0.72, h: 0.8, px: 150 });
     F.counter = frameOf(b, [-w * 0.16, 1.02, S.z + 0.1]);
@@ -270,12 +333,18 @@ const GOODS = {
   hats(b, S) {
     const { w } = S;
     const T = ['deepgreen', 'oxide', 'ink', 'slate', 'mustard', 'oxblood', 'cream', 'felt'];
-    shelving(b, { x0: -w / 2 + 0.3, x1: w / 2 - 0.3, ys: [1.0, 1.55, 2.1], every: 0.62, item: (r, i, x, y, z) => hat(b, { at: [x, y, z], ry: (i * r) % 3 - 1, kind: (i + r) % 3 ? 'cap' : 'bowler', tint: T[(i * 3 + r * 5) % 8] }) });
+    shelving(b, {
+      x0: -w / 2 + 0.3, x1: w / 2 - 0.3, ys: [1.0, 1.55, 2.1], every: 0.62,
+      item: (r, i, x, y, z) => hat(b, { at: [x, y, z], ry: (i * r) % 3 - 1, kind: (i + r) % 3 ? 'cap' : 'bowler', tint: T[(i * 3 + r * 5) % 8] }),
+    });
     // hats on necks, in the window
     each(5, (i) => {
       const x = -w * 0.3 + i * w * 0.12;
       const h = [1.25, 1.5, 1.1, 1.42, 1.2][i];
-      b.lathe('walnut', { at: [x, 0, 1.6 + (i % 2) * 0.24], profile: [[0.13, 0], [0.12, 0.03], [0.025, 0.06], [0.022, h - 0.16], [0.07, h - 0.08], [0.085, h], [0, h + 0.05]], seg: 8, crease: 1 });
+      b.lathe('walnut', {
+        at: [x, 0, 1.6 + (i % 2) * 0.24],
+        profile: [[0.13, 0], [0.12, 0.03], [0.025, 0.06], [0.022, h - 0.16], [0.07, h - 0.08], [0.085, h], [0, h + 0.05]], seg: 8, crease: 1,
+      });
       hat(b, { at: [x, h, 1.6 + (i % 2) * 0.24], ry: -0.4 + i * 0.2, kind: i % 2 ? 'bowler' : 'cap', tint: T[i] });
     });
     sign(b, 'ONE SIZE|If it does not fit, it is not the hat.', { style: 'notice', at: [w * 0.42, 1.0, 1.0], ry: -0.5, w: 0.6, h: 0.7, px: 150 });
@@ -288,7 +357,10 @@ const GOODS = {
       if (i % 4 === 3) b.box('cloth', { at: [x, y, z], ry: 0.2, size: [0.27, 0.15, 0.16], tint: t, bevel: 0.05, gloss: 0.8 });
       else b.sphere('cloth', { at: [x, y, z], r: 0.098, sy: 0.7, seg: lod(b, 9, 7), rings: 4, tint: t, gloss: 0.8 });
     };
-    shelving(b, { x0: -w / 2 + 0.3, x1: w * 0.12, ys: [0.95, 1.45, 1.95], every: 0.3, item: (r, i, x, y, z) => ((i * 7 + r) % 9 ? loaf(x, y, z, i + r) : null) });
+    shelving(b, {
+      x0: -w / 2 + 0.3, x1: w * 0.12, ys: [0.95, 1.45, 1.95], every: 0.3,
+      item: (r, i, x, y, z) => ((i * 7 + r) % 9 ? loaf(x, y, z, i + r) : null),
+    });
     // the oven, which is the only warm place aboard, and everybody knows it
     b.at({ x: w * 0.3, z: 0.05 }, () => {
       b.box('tile', { at: [0, 0, 0.35], size: [1.9, 2.35, 0.7], tint: 'cream', bevel: 0.01, skip: 'z- y-', seg: 1.2 });
@@ -316,12 +388,21 @@ const GOODS = {
     const W2 = [-w * 0.22, w * 0.16];
     counter(b, { x0: -w / 2 + 0.14, x1: w / 2 - 0.14, z: S.z, d: 0.5, top: 'terrazzo', topTint: 'cream' });
     grille(b, -w / 2 + 0.2, w / 2 - 0.2, 1.02, 2.34, S.z - 0.12, W2.map((x) => [x, 0.8]));
-    W2.forEach((x, i) => label(b, i ? 'FERRIES\nclosed' : 'TRAMS', { at: [x, 2.42, S.z - 0.075], w: 0.8, h: 0.26, bg: '#1f4a3f', fg: '#ece2c9', px: 130 }));
-    sign(b, 'TRAMS|Where,When,How long|North Tine,Every 9 min,41 min|South Tine,Every 4 min,38 min|Candlewick,On the hour,2 h|Tacet,Suspended,6 years', { style: 'rota', at: [-w * 0.05, 1.1, 0.07], w: 2.6, h: 1.4, px: 200 });
+    W2.forEach((x, i) => label(b, i ? 'FERRIES\nclosed' : 'TRAMS', {
+      at: [x, 2.42, S.z - 0.075], w: 0.8, h: 0.26, bg: '#1f4a3f', fg: '#ece2c9', px: 130,
+    }));
+    sign(
+      b,
+      'TRAMS|Where,When,How long|North Tine,Every 9 min,41 min|South Tine,Every 4 min,38 min|Candlewick,On the hour,2 h|Tacet,Suspended,6 years',
+      { style: 'rota', at: [-w * 0.05, 1.1, 0.07], w: 2.6, h: 1.4, px: 200 }
+    );
     b.box('walnut', { at: [-w * 0.05, 1.04, 0.04], size: [2.72, 1.52, 0.05], bevel: 0.01, skip: 'z-' });
     // rack of tickets, by colour, which mean nothing
     b.box('walnut', { at: [w * 0.34, 1.15, 0.12], size: [1.1, 1.0, 0.16], bevel: 0.008, skip: 'z-' });
-    each(40, (i) => b.box('cloth', { at: [w * 0.34 - 0.45 + (i % 8) * 0.128, 1.22 + Math.floor(i / 8) * 0.18, 0.2], size: [0.09, 0.12, 0.012], tint: ['coral', 'celadon', 'mustard', 'cream', 'sky'][Math.floor(i / 8)], bevel: 0, skip: 'z- y-' }));
+    each(40, (i) => b.box('cloth', {
+      at: [w * 0.34 - 0.45 + (i % 8) * 0.128, 1.22 + Math.floor(i / 8) * 0.18, 0.2], size: [0.09, 0.12, 0.012],
+      tint: ['coral', 'celadon', 'mustard', 'cream', 'sky'][Math.floor(i / 8)], bevel: 0, skip: 'z- y-',
+    }));
     F.counter = frameOf(b, [W2[0], 1.02, S.z + 0.1]);
     F.keeper = frameOf(b, [W2[0], 0, S.z - 0.95]);
     F.h = h;
@@ -332,7 +413,9 @@ const GOODS = {
     const { w } = S;
     shelving(b, { x0: -w / 2 + 0.25, x1: w / 2 - 0.25, ys: [0.45, 1.05, 1.65, 2.2], d: 0.45, every: 0.62, item: (r, i, x, y, z) => {
       const k = (i * 5 + r * 3) % 7;
-      if (k < 2) b.box('enamel', { at: [x, y, z], size: [0.38, 0.26, 0.32], tint: ['bottle', 'ochre', 'slate'][k + (r % 2)], bevel: 0.014, skip: 'y-' });
+      if (k < 2) b.box('enamel', {
+        at: [x, y, z], size: [0.38, 0.26, 0.32], tint: ['bottle', 'ochre', 'slate'][k + (r % 2)], bevel: 0.014, skip: 'y-',
+      });
       else if (k === 2) b.torus('rubber', { at: [x, y + 0.05, z], R: 0.14, r: 0.05, seg: 12, tubeSeg: 6, tint: 'ink' });
       else if (k === 3) parcel(b, { at: [x, y, z], size: [0.34, 0.2, 0.26] });
       else if (k === 4) each(3, (q) => jar(b, { at: [x - 0.13 + q * 0.13, y, z], tint: ['ochre', 'oxblood', 'bottle'][q], h: 0.2 }));
@@ -365,7 +448,9 @@ export function barberChair(b, o) {
     b.box('leather', { at: [0, 0.6, -0.27], rot: [-0.24, 0, 0], size: [0.54, 0.66, 0.12], tint: 'oxblood', bevel: 0.045 });
     b.box('leather', { at: [0, 1.28, -0.44], rot: [-0.24, 0, 0], size: [0.28, 0.17, 0.09], tint: 'oxblood', bevel: 0.035 });
     for (const s of [-1, 1]) {
-      b.tube('brass', { path: [[s * 0.3, 0.5, -0.2], [s * 0.33, 0.76, -0.22], [s * 0.33, 0.76, 0.2], [s * 0.3, 0.5, 0.24]], r: 0.017, radial: 6, bend: 0.07 });
+      b.tube('brass', {
+        path: [[s * 0.3, 0.5, -0.2], [s * 0.33, 0.76, -0.22], [s * 0.33, 0.76, 0.2], [s * 0.3, 0.5, 0.24]], r: 0.017, radial: 6, bend: 0.07,
+      });
       b.box('leather', { at: [s * 0.33, 0.772, -0.02], size: [0.075, 0.04, 0.34], tint: 'oxblood', bevel: 0.015 });
       b.tube('brass', { path: [[s * 0.2, 0.48, 0.24], [s * 0.2, 0.2, 0.52]], r: 0.013, radial: 5 });
     }
@@ -449,7 +534,9 @@ function toolRow(b, w) {
         bar(0, 0, 0.018, 0.09 * s);
       } else if (kind === 'spanner') {
         b.box('steel', { size: [0.026, 0.3 * s, 0.012], bevel: 0.004 });
-        for (const q of [0, 0.3 * s]) b.lathe('steel', { at: [0, q, -0.006], rot: [HALF, 0, 0], profile: [[0.036, 0], [0.036, 0.018], [0.018, 0.02]], seg: 6 });
+        for (const q of [0, 0.3 * s]) b.lathe('steel', {
+          at: [0, q, -0.006], rot: [HALF, 0, 0], profile: [[0.036, 0], [0.036, 0.018], [0.018, 0.02]], seg: 6,
+        });
       } else if (kind === 'hammer') {
         b.cyl('walnut', { r: 0.013, h: 0.32 * s, seg: 6 });
         b.box('iron', { at: [0, 0.3 * s, 0], size: [0.15, 0.05, 0.045], bevel: 0.012, tint: 'ink' });
@@ -470,7 +557,7 @@ export const TOOLS = [
 ];
 setToolBoard(TOOLS);
 
-// ---- the front --------------------------------------------------------------------------------------------------------
+// ---- the front ------------------------------------------------------------------------------------------------------
 /** What each kind looks like unless told otherwise. open: counter with no glass. door: which end the door is. */
 export const SHOP = {
   canteen: { sign: "MOTHER PELL'S", sub: 'Soup and others', tint: 'oxblood', awning: ['cream', 'oxblood'], open: true, w: 15.6 },
@@ -506,16 +593,25 @@ export function shopfront(b, o) {
       else {
         if (K.walkIn) GOODS[o.kind](b, S, F);
         else coarse(b, () => GOODS[o.kind](b, S, F));
-        if (o.kind !== 'canteen') b.light({ at: [0, h - 0.75, d * 0.48], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group });
-        else for (const s of [-1, 1]) b.light({ at: [s * w * 0.26, h - 0.6, 1.0], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group });
-        if (!K.walkIn) b.wall({ at: [0, K.open ? 1.02 : 0, d - 0.1], size: [w, h - (K.open ? 1.02 : 0), 0.12], see: true, noNav: true, shot: !K.open });
+        if (o.kind !== 'canteen') b.light({
+          at: [0, h - 0.75, d * 0.48], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group,
+        });
+        else for (const s of [-1, 1]) b.light({
+          at: [s * w * 0.26, h - 0.6, 1.0], color: 0xffd9a6, power: o.power ?? 9, range: 7, size: 0.35, clear: 0.3, group: o.group,
+        });
+        if (!K.walkIn) b.wall({
+          at: [0, K.open ? 1.02 : 0, d - 0.1], size: [w, h - (K.open ? 1.02 : 0), 0.12], see: true, noNav: true, shot: !K.open,
+        });
       }
       F.front = frameOf(b, [0, 0, d + 0.9]);
     }),
   );
   return F;
 }
-const SIDE = ['HAVE YOU SUNG TODAY|You will feel the difference. So shall we.', 'LEND AN EAR|We are building one.', 'WARM HANDS|It is the pipes. You are welcome.'];
+const SIDE = [
+  'HAVE YOU SUNG TODAY|You will feel the difference. So shall we.', 'LEND AN EAR|We are building one.',
+  'WARM HANDS|It is the pipes. You are welcome.',
+];
 /** Floor, back, sides and ceiling of the little room. */
 function room(b, S, K) {
   const { w, h, d } = S;
@@ -529,20 +625,30 @@ function room(b, S, K) {
     b.at({ x: s * (x - 0.104), z: d / 2 - 0.05, ry: -s * HALF }, () => {
       quad(b, 'tile', -d / 2 + 0.08, d / 2 - 0.1, 0, 0.9, 0, { tint: K.tint, seg: 1.2 });
       b.box('walnut', { at: [0, 0.88, 0], size: [d - 0.18, 0.06, 0.03], bevel: 0.006, skip: 'z- x- x+' });
-      if (!K.walkIn) sign(b, s > 0 ? K.poster || SIDE[S.o.kind.length % SIDE.length] : SIDE[(K.sign.length * 3) % SIDE.length], { style: 'poster', art: s > 0 ? 'cup' : 'ear', at: [0.1, 1.2, 0], w: 0.8, h: 1.12, px: 130 });
+      if (!K.walkIn) sign(
+        b, s > 0 ? K.poster || SIDE[S.o.kind.length % SIDE.length] : SIDE[(K.sign.length * 3) % SIDE.length],
+        { style: 'poster', art: s > 0 ? 'cup' : 'ear', at: [0.1, 1.2, 0], w: 0.8, h: 1.12, px: 130 }
+      );
     });
   b.box('walnut', { at: [0, 0.88, 0.035], size: [w - 0.2, 0.06, 0.03], bevel: 0.006, skip: 'z- x- x+' });
   quad(b, 'enamel', -x + 0.1, x - 0.1, 0.9, h - 0.04, 0.03, { tint: K.inside || 0xe2d2ae, seg: 1.1 });
   quad(b, 'tile', -x + 0.1, x - 0.1, 0, 0.9, 0.03, { tint: K.tint, seg: 1.1 });
-  b.quad('lino', { tint: K.floor, p: [[-x + 0.1, 0.012, d - 0.12], [x - 0.1, 0.012, d - 0.12], [x - 0.1, 0.012, 0.03], [-x + 0.1, 0.012, 0.03]], seg: 1.1 });
-  b.quad('enamel', { tint: 'cream', p: [[-x + 0.1, h - 0.04, 0.03], [x - 0.1, h - 0.04, 0.03], [x - 0.1, h - 0.04, d - 0.1], [-x + 0.1, h - 0.04, d - 0.1]], seg: 1.2 });
+  b.quad('lino', {
+    tint: K.floor, p: [[-x + 0.1, 0.012, d - 0.12], [x - 0.1, 0.012, d - 0.12], [x - 0.1, 0.012, 0.03], [-x + 0.1, 0.012, 0.03]], seg: 1.1,
+  });
+  b.quad('enamel', {
+    tint: 'cream', p: [[-x + 0.1, h - 0.04, 0.03], [x - 0.1, h - 0.04, 0.03], [x - 0.1, h - 0.04, d - 0.1], [-x + 0.1, h - 0.04, d - 0.1]],
+    seg: 1.2,
+  });
 }
 /** For a shop with nothing over it: a cornice, a flat roof, a brass ball at each corner. */
 function roof(b, { w, h, d }, K) {
   b.box('enamel', { at: [0, h - 0.02, d / 2 + 0.05], size: [w + 0.16, 0.12, d + 0.2], tint: 'cream', bevel: 0.03, skip: 'z-', seg: 1.6 });
   b.box('brass', { at: [0, h + 0.1, d / 2 + 0.05], size: [w + 0.04, 0.03, d + 0.08], bevel: 0.008, skip: 'z- y-', seg: 1.8 });
   for (const s of [-1, 1]) {
-    b.lathe('brass', { at: [s * (w / 2 - 0.14), h + 0.12, d - 0.05], profile: [[0.1, 0], [0.09, 0.05], [0.03, 0.09], [0.03, 0.14]], seg: 8, crease: 0.8 });
+    b.lathe('brass', {
+      at: [s * (w / 2 - 0.14), h + 0.12, d - 0.05], profile: [[0.1, 0], [0.09, 0.05], [0.03, 0.09], [0.03, 0.14]], seg: 8, crease: 0.8,
+    });
     b.sphere('brass', { at: [s * (w / 2 - 0.14), h + 0.24, d - 0.05], r: 0.09, seg: lod(b, 10, 7), rings: 5 });
     if (K.awning !== undefined) quadSide(b, s, w, h, d, K);
   }
@@ -576,7 +682,10 @@ function face(b, S, K, F) {
     // a trough under the board that lights it
     b.box('brass', { at: [0, fy + 0.02, 0.24], size: [sw + 0.3, 0.05, 0.05], bevel: 0.012 });
     b.glow('box', { at: [0, fy + 0.07, 0.235], size: [sw + 0.2, 0.006, 0.03], tint: 0xffdcae, power: S.o.closed ? 0.2 : 3 });
-    if (!S.o.closed) b.light({ type: 'tube', at: [-sw / 2, fy + 0.16, 0.36], to: [sw / 2, fy + 0.16, 0.36], color: 0xffd6a4, power: 2.6, range: 3.6, size: 0.1, clear: 0.24 });
+    if (!S.o.closed) b.light({
+      type: 'tube', at: [-sw / 2, fy + 0.16, 0.36], to: [sw / 2, fy + 0.16, 0.36], color: 0xffd6a4, power: 2.6, range: 3.6, size: 0.1,
+      clear: 0.24,
+    });
     const X0 = -x + 0.28;
     const X1 = x - 0.28;
     if (S.o.closed) {
@@ -587,13 +696,19 @@ function face(b, S, K, F) {
     // milk-glass top lights: a warm band all along the street
     const door = K.open ? 0 : 1.05;
     const n = Math.max(2, Math.round((X1 - X0) / 0.62));
-    b.glow('quad', { p: [[X0, head + 0.05, 0.02], [X1, head + 0.05, 0.02], [X1, fy - 0.03, 0.02], [X0, fy - 0.03, 0.02]], tint: 0xffc67e, power: 0.8, seg: 2.4 });
-    for (let i = 1; i < n; i++) b.box('brass', { at: [X0 + ((X1 - X0) * i) / n, head + 0.04, 0.032], size: [0.022, fy - head - 0.06, 0.022], bevel: 0, skip: 'z- y- y+' });
+    b.glow('quad', {
+      p: [[X0, head + 0.05, 0.02], [X1, head + 0.05, 0.02], [X1, fy - 0.03, 0.02], [X0, fy - 0.03, 0.02]], tint: 0xffc67e, power: 0.8, seg: 2.4,
+    });
+    for (let i = 1; i < n; i++) b.box('brass', {
+      at: [X0 + ((X1 - X0) * i) / n, head + 0.04, 0.032], size: [0.022, fy - head - 0.06, 0.022], bevel: 0, skip: 'z- y- y+',
+    });
     b.box('walnut', { at: [0, head, 0.04], size: [X1 - X0, 0.06, 0.1], bevel: 0.012 });
     if (K.awning) {
       const n = S.o.split ? 2 : 1;
       const aw = (X1 - X0 + 0.2) / n - (n - 1) * 0.3;
-      for (let i = 0; i < n; i++) awning(b, { at: [n > 1 ? (i ? 1 : -1) * (aw / 2 + 0.3) : 0, fy - 0.02, 0.16], w: aw, out: 0.9, fall: 0.44, tints: K.awning });
+      for (let i = 0; i < n; i++) awning(b, {
+        at: [n > 1 ? (i ? 1 : -1) * (aw / 2 + 0.3) : 0, fy - 0.02, 0.16], w: aw, out: 0.9, fall: 0.44, tints: K.awning,
+      });
     }
     if (K.sub) label(b, K.sub, { at: [0, fy - 0.27, 0.045], w: Math.min(3.2, K.sub.length * 0.118), h: 0.18, bg: '#efe6d2', fg: '#3a2a1e', px: 120 });
     if (K.open) return;
@@ -604,7 +719,9 @@ function face(b, S, K, F) {
     b.box('walnut', { at: [(gx + X1) / 2, sill - 0.03, 0.03], size: [X1 - gx, 0.05, 0.2], bevel: 0.012 });
     b.quad('glass', { p: [[gx, sill, 0.03], [X1, sill, 0.03], [X1, head, 0.03], [gx, head, 0.03]], nu: 1, nv: 1 });
     const m = Math.max(2, Math.round((X1 - gx) / 1.5));
-    for (let i = 0; i <= m; i++) b.box('brass', { at: [gx + ((X1 - gx) * i) / m, sill, 0.035], size: [0.04, head - sill, 0.045], bevel: 0.008, skip: 'y- y+' });
+    for (let i = 0; i <= m; i++) b.box('brass', {
+      at: [gx + ((X1 - gx) * i) / m, sill, 0.035], size: [0.04, head - sill, 0.045], bevel: 0.008, skip: 'y- y+',
+    });
     b.at({ x: X0 + door / 2 - 0.02 }, () => {
       for (const s of [-1, 1]) b.box('walnut', { at: [s * 0.45, 0, 0.02], size: [0.11, head, 0.07], bevel: 0.01, skip: 'y-' });
       b.box('walnut', { at: [0, 0.02, 0.02], size: [0.8, 0.72, 0.06], bevel: 0.01 });
@@ -617,8 +734,12 @@ function face(b, S, K, F) {
     if (K.pole)
       b.at({ x: X0 + door + 0.02, y: 1.5, z: 0.3 }, () => {
         const P = each(8, (i) => i);
-        for (const i of P) b.cyl('enamel', { at: [0, i * 0.11, 0], r: 0.062, h: 0.11, seg: lod(b, 12, 9), caps: false, tint: i % 2 ? 'cream' : 'oxblood' });
-        for (const y of [-0.05, 0.88]) b.lathe('brass', { at: [0, y, 0], profile: [[0.04, 0], [0.078, 0.012], [0.078, 0.05], [0.04, 0.06]], seg: 10 });
+        for (const i of P) b.cyl('enamel', {
+          at: [0, i * 0.11, 0], r: 0.062, h: 0.11, seg: lod(b, 12, 9), caps: false, tint: i % 2 ? 'cream' : 'oxblood',
+        });
+        for (const y of [-0.05, 0.88]) b.lathe('brass', {
+          at: [0, y, 0], profile: [[0.04, 0], [0.078, 0.012], [0.078, 0.05], [0.04, 0.06]], seg: 10,
+        });
         b.sphere('brass', { at: [0, 0.93, 0], r: 0.055, seg: 9, rings: 6 });
         for (const y of [0.0, 0.82]) b.box('brass', { at: [0, y, -0.14], size: [0.03, 0.03, 0.22], bevel: 0.006 });
       });

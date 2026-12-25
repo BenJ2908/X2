@@ -18,3 +18,5 @@ export * from './works/punch.js';
 export * from './works/ducts.js';
 export * from './works/hull.js';
 export * from './works/hull-props.js';
+export * from './works/battery.js';
+export * from './works/choir.js';

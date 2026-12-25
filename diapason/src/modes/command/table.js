@@ -13,7 +13,7 @@ import * as P from './pieces.js';
 
 const LIFT = 0.046; // the drum stands this far above the table's own glass
 const DOT = 0.0012; // ink lies just over the glass
-const AMBER = [1.0, 0.5, 0.14];
+const AMBER = [1.0, 0.44, 0.1];
 const GOLD = [1.0, 0.68, 0.26];
 const RED = [1.0, 0.16, 0.07];
 const MINT = [0.3, 0.92, 0.66];
@@ -114,6 +114,8 @@ export class Table {
     this.alarm = 0;
     this.hover = null; // what the pointer is over
     this.picked = null; // a battery waiting to be told what to shoot at
+    this.crew = 0; // 0: nobody has a hand on the table, 1: everybody
+    this.quiet = true; // no flags and no hands: you are looking at something else
     this.falls = [];
     this.sparks = [];
     this.kick = new Float32Array(5);
@@ -356,7 +358,7 @@ export class Table {
       const k = this.kick[i] * 0.012;
       const sag = q && !q.lamps ? 0.12 : 0;
       q4.setFromEuler(e3.set(-sag, a, 0));
-      this.guns.setMatrixAt(i, m4.compose(v3.set(g.x + Math.sin(a) * k, 0, -g.y + Math.cos(a) * k), q4, s3.setScalar(1.08)));
+      this.guns.setMatrixAt(i, m4.compose(v3.set(g.x + Math.sin(a) * k, 0, -g.y + Math.cos(a) * k), q4, s3.setScalar(1.36)));
       const f = q ? (q.lamps ? 1 : 0.3) : 1;
       this.guns.setColorAt(i, col.setRGB(f, f, f));
     }
@@ -432,6 +434,10 @@ export class Table {
   }
   _rakes(dt) {
     const list = this.b?.contacts || NONE;
+    this.crew = damp(this.crew, this.b && !this.quiet ? 1 : 0, this.quiet ? 6 : 3.2, dt);
+    const off = 1 - this.crew;
+    this.rakes.visible = this.sleeves.visible = off < 0.97;
+    if (off >= 0.97) return;
     this.hands.forEach((p, i) => {
       p.hold -= dt;
       if (p.c && (p.c.state !== 'lane' || p.hold < 0)) p.c = null;
@@ -465,13 +471,17 @@ export class Table {
       p.lift = damp(p.lift, clamp(far * 0.9, 0, 0.12) + (c ? 0 : 0.03), 9, dt);
       const yaw = Math.atan2(p.sx - p.x, -(p.sy - p.y)); // the stick runs back along +z
       q4.setFromEuler(e3.set(0, yaw, 0));
-      this.rakes.setMatrixAt(i, m4.compose(v3.set(p.x, p.lift, -p.y), q4, s3.setScalar(1)));
-      // the hand is where the stick crosses the edge of the table
+            // the hand is where the stick crosses the edge of the table
       const ux = Math.sin(yaw);
       const uy = -Math.cos(yaw);
       const along = p.x * ux + p.y * uy;
       const D = -along + Math.sqrt(Math.max(0, along * along - (p.x * p.x + p.y * p.y) + 1.255 * 1.255));
-      v3.set(p.x + Math.sin(yaw) * D, p.lift + 0.025 + D * 0.1, -p.y + Math.cos(yaw) * D);
+      const long = D + 0.24; // no more stick behind the hand than somebody would leave
+      const down = -off * 0.75;
+      const ox = Math.sin(yaw) * off * 0.5;
+      const oz = Math.cos(yaw) * off * 0.5;
+      this.rakes.setMatrixAt(i, m4.compose(v3.set(p.x + ox, p.lift + down, -p.y + oz), q4, s3.set(1, 1, long / 1.75)));
+      v3.set(p.x + ux * D + ox, p.lift + 0.025 + 0.17 * (D / long) + down, -(p.y + uy * D) + oz);
       q4.setFromEuler(e3.set(-0.1, yaw + (i % 2 ? -0.3 : 0.3), 0));
       this.sleeves.setMatrixAt(i, m4.compose(v3, q4, s3.setScalar(1.06)));
     });
@@ -630,7 +640,7 @@ export class Table {
   // ---- flags: they face you, so they are set just before the picture ----------------------------------------------------------
   draw(cam) {
     const px = innerHeight / (2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.distanceTo(this.root.position));
-    const w = clamp(74 / px, 0.17, 0.5) * 0.5;
+    const w = clamp(clamp(innerWidth * 0.088, 84, 132) / px, 0.2, 0.62) * 0.5;
     // the camera's right and up, in the table's own frame
     q4.copy(this.root.quaternion).invert().multiply(cam.quaternion);
     _a.set(1, 0, 0).applyQuaternion(q4);

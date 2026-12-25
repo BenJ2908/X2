@@ -119,8 +119,7 @@ export class Audio {
   }
   /** Have these ready soon. A level can call this in setup for the big moments it knows are coming. */
   need(names) {
-    if (!this.mix_) return;
-    for (const n of [names].flat()) if (SFX[n]) this.bank.want(n, true).catch(() => {});
+    if (this.mix_) this.bank.soon([names].flat().filter((n) => SFX[n]));
   }
 
   // ---- one sound ----------------------------------------------------------------------------------------------
@@ -135,6 +134,7 @@ export class Audio {
   /** One footfall on a kind of floor. */
   step(surface, o = {}) {
     const s = SURFACE[surface] || surface || 'metal';
+    if (s === 'felt') return this._fire('step_carpet', o, o.at || null); // step_felt is what the Quiet wear, not a floor
     return this._fire(SFX['step_' + s] ? 'step_' + s : 'step_metal', o, o.at || null);
   }
   _find(name) {
