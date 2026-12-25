@@ -179,9 +179,9 @@ async function campaign() {
     const n = watches.indexOf(get('from'));
     Object.assign(d(), { chapter: n, unlocked: n + 1, path: n > 5 ? road : null, difficulty: 1 });
   }
-  for (const id of watches.slice(0, +get('cards', 0))) if (!d().tones.includes(id)) d().tones.push(id);
   const t0 = performance.now();
   const go = has('from') ? G.goto(get('from')) : G.newGame(1);
+  for (const id of watches.slice(0, +get('cards', 0))) if (!d().tones.includes(id)) d().tones.push(id); // a new game has none
   go.catch((e) => fault(e));
   let stuck = false;
   for (let quiet = 0; G.state !== 'title' && !stuck && quiet < 600; ) {

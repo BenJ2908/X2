@@ -62,8 +62,10 @@ await p.evaluate(
       const n = WATCHES.indexOf(o.from);
       Object.assign(d, { chapter: n, unlocked: n + 1, path: n > 5 ? o.road : null, difficulty: 1 });
     }
-    for (const id of WATCHES.slice(0, o.cards)) if (!d.tones.includes(id)) d.tones.push(id);
-    await (o.from ? G.goto(o.from) : G.newGame(1));
+    const go = o.from ? G.goto(o.from) : G.newGame(1);
+    const { tones } = G.save.data; // a new game has none
+    for (const id of WATCHES.slice(0, o.cards)) if (!tones.includes(id)) tones.push(id);
+    await go;
   },
   { road, ending, from, sheets: !!dir, mortal: has('mortal'), open: has('open'), cards: +get('cards', 0) },
 );

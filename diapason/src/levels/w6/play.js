@@ -32,7 +32,17 @@ export function toys(S, L, D) {
 }
 /** The first of these who has nothing better to do goes to see about it. */
 function send(men, task) {
-  return men.find((e) => e && !e.down && !e.dead && e.send(task)) || null;
+  return men.find((e) => e && !e.down && !e.dead && errand(e, task)) || null;
+}
+/** Off the chair and onto the floor behind it, and then wherever it is. Chairs are solid, and there is no way anywhere from on top of one. */
+export function errand(e, task) {
+  if (e.state !== 'unaware' || e.asleep) return false;
+  if (e.o.clip === 'sit' && e.pos.y > 0.2) {
+    e.pos.x += Math.sin(e.yaw) * 0.75;
+    e.pos.z += Math.cos(e.yaw) * 0.75;
+    e.pos.y = 0;
+  }
+  return e.send(task);
 }
 const nth = (list, n) => list[n % list.length];
 

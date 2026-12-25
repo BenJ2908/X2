@@ -3,6 +3,7 @@ import T from '../../story/lines/w6.js';
 import { HATCH, SHAFT } from './map.js';
 import { rearm } from './arms.js';
 import { her } from './cell.js';
+import { errand } from './play.js';
 import { quietly } from './stage.js';
 import { spawnPickup } from '../../actors/pickups.js';
 
@@ -36,6 +37,7 @@ export const out = {
     const D = taken(S, L);
     if (!D) return;
     const P = S.G.player;
+    L.custody.off = true; // that was for a visitor. From here on, knocked out is knocked out
     const she = her(S, L, 'h_near');
     D.free(false);
     D.doors.east.locked = D.doors.spoke.locked = true;
@@ -109,7 +111,7 @@ async function cardPlayers(S, L, she) {
   const P = S.G.player;
   const men = sittingUp(S, L);
   D.awake.push(...men);
-  await S.reach({ x: 13.4, y: 0, z: 3.1 }, { text: WALK, r: 1.7 });
+  await S.reach({ x: 13.4, y: 0, z: 4.6 }, { text: WALK, r: 1.1 }); // round the corner: nobody at the table can see this far
   const quiet = () => calm(men);
   await Promise.race([together(S, she), S.until(() => !quiet())]);
   if (quiet())
@@ -121,9 +123,9 @@ async function cardPlayers(S, L, she) {
       await S.wait(0.8);
       D.kettle.whistle(false);
       await S.wait(1.1);
-      men[0].send({ at: 'kettle', wait: 13, line: T.out_kettle[0], there: () => D.kettle.stop() });
+      errand(men[0], { at: 'kettle', wait: 16, line: T.out_kettle[0], there: () => D.kettle.stop() });
       await S.wait(1.3);
-      men[1].send({ at: 'mug', wait: 13, line: T.out_kettle[1] });
+      errand(men[1], { at: 'mug', wait: 16, line: T.out_kettle[1] });
       await Promise.race([S.until(() => !quiet() || men.every((e) => e.pos.z > 2.4)), S.wait(14)]);
       if (quiet()) S.bark(...T.out_now[0]);
     });
@@ -258,6 +260,7 @@ export const lobby = {
     if (!D) return;
     const { G } = S;
     const P = G.player;
+    L.custody.off = true;
     const she = her(S, L, 'sillmid');
     she.follow(true, { near: 1.8, far: 5 });
     const front = L.doors.get('front');

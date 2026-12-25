@@ -239,7 +239,7 @@ function marks(L) {
   m('c3', 7.9, 0.4, N);
   m('trolley', 2.9, 4.3, N);
   m('e_sing', 9.5, 1.2, E);
-  m('b_ear', 13.3, 2.5, N);
+  m('b_ear', 13.2, 3.6, N);
   m('sp_out', 0.2, 12.9, S);
   m('sp_out2', -0.7, 12.7, S);
   m('sp_w', -5.4, 12.2, N);

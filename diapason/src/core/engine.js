@@ -83,6 +83,7 @@ export class Engine {
     this.maxPixels = 2.6e6;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
     this.auto = tierName === 'auto';
+    this.hand = inHand();
     const { name, start } = this.auto ? this._choose(able) : { name: tierName, start: 1 };
     this.tier = TIERS[name] || TIERS.medium;
     this.renderer.autoClear = false;
@@ -133,7 +134,7 @@ export class Engine {
     const card = told || (ASK && tryCard(this.renderer.getContext(), word === 'try'));
     const took = performance.now() - t;
     if (!told) this.renderer.resetState();
-    const touch = inHand();
+    const touch = this.hand;
     // nearly the whole screen even if the window is small now, because it may not stay so
     const area = Math.max((this.canvas.clientWidth || innerWidth) * (this.canvas.clientHeight || innerHeight), 0.75 * screen.width * screen.height, touch ? 0 : 1e6);
     const view = { area, own: devicePixelRatio || 1, touch, mem: navigator.deviceMemory, cap: this.maxPixels };

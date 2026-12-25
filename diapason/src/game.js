@@ -22,6 +22,7 @@ import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
 import { fetchFaces, warmPortraits } from './ui/portraits.js';
 import { Talk } from './story/talk.js';
+import { Brink, fell } from './core/brink.js';
 import { restLooks } from './actors/looks.js';
 import { Cine } from './story/cine.js';
 import { LEVELS, MODES, WATCHES } from './levels/index.js';
@@ -32,8 +33,10 @@ export class Game {
     this.state = 'boot'; // boot | title | loading | play | pause | dead | slip
     this.save = new Save();
     this.settings = this.save.settings;
+    fell(this.save);
     this.held = this._held();
     this.engine = new Engine(canvas, this.settings.quality, this.held);
+    this.brink = new Brink(this);
     this.engine.onStrain = () => this._strained();
     this.events.on('state', (e) => this._eased(e.now));
     this.engine.mats.fallbackEnv = makeStudioEnv(this.engine.renderer, this.engine.tier.env);
@@ -566,6 +569,7 @@ export class Game {
         // whatever has gone wrong in there is reported, and the picture goes on
         if (this.state === 'play') this.engine.adapt(ms); // before the picture: a new size wipes the canvas
         this.draw();
+        this.brink.frame(ms);
       }
     };
     requestAnimationFrame(f);

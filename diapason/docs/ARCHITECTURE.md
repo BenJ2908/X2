@@ -1,9 +1,11 @@
 # How Diapason is put together
 
-Plain ES modules, Three.js r170 (vendored), no build step, no image or audio files. Everything you see and hear is made in code.
+Plain ES modules, Three.js r170 (vendored), no build step, no audio files. Everything you see and hear is made in code; the only
+pictures are two kinds the game made itself, the portraits and the finished light (see the README).
 
 ```
-src/core     engine (renderer, tiers), input, save, util
+src/core     engine (renderer, tiers), card (what can this graphics card do?), pace (sharpness that follows the machine),
+             brink (a phone whose page died gets a plainer picture), input, save, util
 src/gfx      builder, materials, texgen, signs, kit + decks (architecture), bake, post, fx, backdrop, ships
 src/world    level, physics, nav, doors, mover, script
 src/actors   player, weapons, combat, actor (base), body + looks, enemies, npc
