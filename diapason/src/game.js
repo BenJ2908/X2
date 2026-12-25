@@ -22,6 +22,7 @@ import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
 import { fetchFaces, warmPortraits } from './ui/portraits.js';
 import { Talk } from './story/talk.js';
+import { restLooks } from './actors/looks.js';
 import { Cine } from './story/cine.js';
 import { LEVELS, MODES, WATCHES } from './levels/index.js';
 
@@ -322,7 +323,9 @@ export class Game {
     this.cine?.reset();
     this.fx.leave?.();
     this.audio.stopLoops?.();
+    this.engine.keepPrograms();
     this.level?.dispose();
+    restLooks();
     this.level = null;
     this.engine.scene = new THREE.Scene();
     this.engine.backdrop = null;

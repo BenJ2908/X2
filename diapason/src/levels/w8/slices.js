@@ -12,10 +12,13 @@ export function slice(L, cell, cuts, { min = 900, view = null } = {}) {
   if (!group || group.userData.sliced) return;
   const parts = (group.userData.sliced = []);
   const cull = L.cull.bind(L);
+  const panes = view ? strips(view, 4) : null;
+  const seen = (box) => L._f.intersectsBox(box);
   L.cull = (camera) => {
     cull(camera);
     if (group.visible) for (const m of parts) m.visible = L._f.intersectsBox(m.geometry.boundingBox);
-    if (view && L.backdrop) L.backdrop.visible = L.backdrop.visible && L._f.intersectsBox(view);
+    if (panes && L.backdrop) L.backdrop.visible = L.backdrop.visible && panes.some(seen);
+    if (L.small) leaveOut(L.small, camera);
   };
   for (const mesh of [...group.children]) {
     const g = mesh.geometry;
@@ -34,6 +37,35 @@ export function slice(L, cell, cuts, { min = 900, view = null } = {}) {
     L.meshes.splice(L.meshes.indexOf(mesh), 1);
     for (const list of lists) if (list.length) parts.push(add(L, group, mesh, list));
   }
+}
+
+/** The window, a strip at a time: a box as wide as that is never quite outside anything that is tested one side after another. */
+function strips(box, n) {
+  const w = (box.max.x - box.min.x) / n;
+  return Array.from({ length: n }, (_, i) => {
+    const b = box.clone();
+    b.min.x = box.min.x + w * i;
+    b.max.x = b.min.x + w;
+    return b;
+  });
+}
+
+/**
+ * Small things on a desk, each of them a mesh of its own: from across the room they are a dozen pixels, and are left out.
+ * It is done with layers, because the desk uses `visible` itself, and needs a room that has been through slice().
+ */
+export function upClose(L, root) {
+  const small = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    if (o.geometry.boundingSphere.radius < 0.25) small.push(o);
+  });
+  L.small = { at: root.getWorldPosition(new THREE.Vector3()), list: small };
+}
+function leaveOut({ at, list }, camera) {
+  const d = camera.position.distanceTo(at);
+  for (const o of list) o.layers.set(d > o.geometry.boundingSphere.radius * 110 ? 31 : 0);
 }
 
 function add(L, group, mesh, list) {

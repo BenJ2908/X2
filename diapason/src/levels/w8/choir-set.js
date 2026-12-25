@@ -46,6 +46,7 @@ export function choir(b, L) {
     W.organ = practiceOrgan(b, { ...ORGAN, live: true, tune: 'The Morning Note', plate: 'FOR LISTENING WITH' });
     lampAndChair(b);
     torchere(b, { at: [-7.9, Y, 43.7], h: 1.75 });
+    b.light({ type: 'spot', at: [-6.3, Y + 5.6, 48.6], dir: [-0.46, -0.71, -0.53], angle: 0.46, soft: 0.8, color: 0xf2eee2, power: 85, range: 14, size: 0.3 });
     sign(b, 'THE CHOIR IS NOT TO BE\nJOINED IN WITH.', { at: [2.6, Y + 1.6, 95.98], ry: PI, h: 0.46, w: 1.6, style: 'plate' });
     sign(b, 'THE CONSOLE\nWIPE YOUR FEET', { at: [WAYOUT, Y + 2.95, CHOIR.z[0] + 0.02], h: 0.42, w: 1.7, style: 'plate' });
   });

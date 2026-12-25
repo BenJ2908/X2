@@ -13,6 +13,7 @@ export const TIERS = {
     fxaa: true,
     bloom: 3,
     tex: 512,
+    surfaces: 22, // so many painted surfaces are kept from one deck to the next (gfx/texgen.js)
     aniso: 2,
     lights: 2,
     particles: 500,
@@ -30,6 +31,7 @@ export const TIERS = {
     fxaa: true,
     bloom: 4,
     tex: 512,
+    surfaces: 28,
     aniso: 4,
     lights: 3,
     particles: 1100,
@@ -47,6 +49,7 @@ export const TIERS = {
     fxaa: false,
     bloom: 5,
     tex: 1024,
+    surfaces: 24,
     aniso: 8,
     lights: 4,
     particles: 2200,
@@ -149,6 +152,15 @@ export class Engine {
     const all = pairs.filter(Boolean).map(([s, c]) => r.compileAsync(s, c).catch(() => {}));
     r.setRenderTarget(null);
     await Promise.race([Promise.all(all), new Promise((ok) => setTimeout(ok, patience))]);
+  }
+  /** Before a place is taken down: its programs stay, for most decks are drawn with the same few dozen. */
+  keepPrograms() {
+    this.kept ??= new Set();
+    for (const p of this.renderer.info?.programs || []) {
+      if (this.kept.has(p)) continue;
+      this.kept.add(p);
+      p.usedTimes++; // three throws a program away when nobody uses it any more
+    }
   }
   /** Everything there is to draw at the moment, for compile(). */
   views() {

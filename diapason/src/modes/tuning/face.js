@@ -19,10 +19,8 @@ const PX = 1240; // texels to a metre on the ring
 /** was: a face printed before, to print over. */
 export function printFace(plate, number, was) {
   const c = was?.image || document.createElement('canvas');
-  if (!was) {
-    c.width = W;
-    c.height = H;
-  }
+  c.width = W;
+  c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = PAPER;
   g.fillRect(0, 0, W, H);
@@ -34,6 +32,7 @@ export function printFace(plate, number, was) {
     return was;
   }
   const t = new THREE.CanvasTexture(c);
+  t.onUpdate = () => (c.width = c.height = 1); // the card has it now, and to print over it everything is drawn afresh
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   t.name = 'strobe face';

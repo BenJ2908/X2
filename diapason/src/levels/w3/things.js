@@ -212,7 +212,8 @@ class Net {
       this.safe = P.pos.clone();
     }
     const [, cy, cz] = CAR;
-    const deep = cell?.name === 'tine' ? cy - 2.5 + Math.max(0, (cz - P.pos.z) / 2) - 2 : SHAFT.y - 1;
+    const room = cell?.name;
+    const deep = room === 'tine' ? cy - 4.5 + Math.max(0, (cz - P.pos.z) / 2) : (room === 'low' ? LOW.y : SHAFT.y) - 1;
     if ((cell && P.pos.y > deep) || !this.safe) return;
     P.pos.copy(this.last || this.safe);
     P.vel.set(0, 0, 0);

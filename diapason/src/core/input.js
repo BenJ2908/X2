@@ -116,6 +116,7 @@ export class Input {
     this._drag = null;
     this._swung = this._taken = -1e9; // when the mouse last moved the view, and when the browser gave it to us
     this._sx = this._sy = 0; // that last movement
+    this._fresh = false;
     addEventListener('keydown', (e) => {
       if (e.target?.closest?.('input,textarea,select')) return;
       const a = this.keys[e.code];
@@ -160,7 +161,8 @@ export class Input {
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       if (this.locked || (this.lockRefused && G.state === 'play' && G.wantsLock?.())) {
-        if (e.timeStamp - this._taken < 80) return; // the jump some browsers make as they take the mouse
+        // the jump some browsers make as they take the mouse: the first movement, however late it comes, and what follows at once
+        if (this._fresh || e.timeStamp - this._taken < 80) return void (this._fresh = false);
         const more = e.timeStamp - this._swung < 120 ? 2 : 0;
         this._sx = believed(e.movementX, this._sx * more);
         this._sy = believed(e.movementY, this._sy * more);
@@ -180,7 +182,7 @@ export class Input {
       const was = this.locked;
       this.locked = document.pointerLockElement === el;
       if (this.locked) this.lockRefused = false;
-      if (this.locked) this._taken = performance.now();
+      if (this.locked) [this._fresh, this._taken] = [true, performance.now()];
       if (this.locked && G.state === 'pause') return this.release(); // granted too late: a menu needs the mouse free
       if (was && !this.locked) {
         this._freed = performance.now();

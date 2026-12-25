@@ -36,7 +36,8 @@ export class SunShadow {
     const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     dt.compareFunction = THREE.LessEqualCompare;
     dt.minFilter = dt.magFilter = THREE.LinearFilter;
-    this.rt = new THREE.WebGLRenderTarget(w, h, { depthTexture: dt, generateMipmaps: false });
+    // nobody looks at its colours: one byte each will do
+    this.rt = new THREE.WebGLRenderTarget(w, h, { depthTexture: dt, generateMipmaps: false, format: THREE.RedFormat });
     this.mat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5,
       polygonOffsetUnits: 4 });
     this.matrix = new THREE.Matrix4().multiplyMatrices(BIAS, this.cam.projectionMatrix).multiply(this.cam.matrixWorldInverse);

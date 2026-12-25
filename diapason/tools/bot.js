@@ -220,12 +220,15 @@ export class Bot {
       if (!far && ((W.cur === 'reed' && f.d < 26) || (W.cur !== 'key' && W.ammo[W.cur] && !left(W.cur)))) {
         const n = ['carbine', 'shutter', 'bell', 'reed'].find((g) => g !== W.cur && left(g));
         if (n && this.swapT !== n) W.select((this.swapT = n));
-      } else this.swapT = null;
+      } else if (!far && W.cur === 'carbine' && W.ammo.carbine.mag === 0 && f.d < 11 && left('shutter')) W.select('shutter'); // no time to load
+      else if (!far && W.cur === 'shutter' && (f.d > 16 || W.ammo.shutter.mag === 0) && left('carbine')) W.select('carbine');
+      else this.swapT = null;
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
       if (far) I.press('aim', true, 'bot');
       if (off < (far ? 0.008 : 0.12) && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
       if (shut && this.useT++ % 40 === 0) I.tap('reload');
-      if (f.d < 2 && !key && this.useT++ % 20 === 0) I.tap('melee');
+      const held = G.level.actors.some((a) => a.latched && a.host === P); // a tick on the face: strike it off, whoever else there is
+      if ((f.d < 2 || held) && !key && this.useT++ % 20 === 0) I.tap('melee');
       if (key && f.d < 8 && G.weapons.ringReady >= 1 && this.useT++ % 20 === 0) I.tap('ring');
       if (!(at && goal.kind === 'use')) {
         if (f.d > (key ? 1.5 : 16) && !far) this.walkTo(f.a.pos, dt, false);

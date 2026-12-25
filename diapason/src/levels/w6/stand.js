@@ -1,5 +1,6 @@
 // The loyal road: four minutes in a small room with somebody you have just given away, and people coming through the wall for her.
 import T from '../../story/lines/w6.js';
+import { spawnPickup } from '../../actors/pickups.js';
 import { addUse } from '../../world/script.js';
 import { her } from './cell.js';
 import { yourThings } from './out.js';
@@ -23,18 +24,24 @@ export const stand = {
     await S.wait(1.5);
     void S.talk(T.stand);
     await north;
+    // she had a pot on. It is a long wait, and she is a good host
+    const mug = (x, z) => spawnPickup(G, { x, y: 0.02, z }, 'tea');
+    spawnPickup(G, { x: 2.7, y: 0.02, z: -2.4 }, 'shutter');
+    mug(-2.3, -3.6);
     S.music('fight');
     S.alert('amber');
     void watching(S);
-    await D.north.send('one', ['hush', 'hush', 'hush', 'hush'], { gap: 1.1 });
+    await D.north.send('one', ['hush', 'hush', 'hush'], { gap: 1.6 });
     await S.clear('one', { text: 'Hold the cell.', left: 1, markAt: 2 });
-    await S.wait(1.5);
+    mug(0.5, -4.2);
+    await S.wait(3);
     await D.west.open();
     await D.west.send('two', ['hush', 'hush', 'muffler'], { gap: 1.2 });
     await S.clear(['one', 'two'], { text: 'Hold the cell.', left: 1, markAt: 2 });
-    await S.wait(2.5);
-    void D.north.send('three', ['hush', 'hush', 'hush'], { gap: 1 });
-    await D.west.send('four', ['muffler', 'hush', 'hush'], { gap: 1.2 });
+    mug(2.4, -3.8);
+    await S.wait(4);
+    void D.north.send('three', ['hush', 'hush'], { gap: 1.8 });
+    await D.west.send('four', ['muffler', 'hush'], { gap: 1.8 });
     await S.clear(['one', 'two', 'three', 'four'], { text: 'Hold the cell.', markAt: 3 });
     S.done();
     S.music('calm');

@@ -118,7 +118,7 @@ export const rest = {
       if (name !== 'rest') return undefined;
       if (info.phase === 'silence') {
         S.talk(T.rest_silence);
-        chalk('SIX LIDS\nHIT THEM WHEN\nIT BREATHES');
+        chalk('SIX LIDS.\nHIT THEM\nOPEN');
       }
       if (info.phase === 'breathe') S.objective('Hit the six lids as they open.', null, { sound: false });
       if (info.phase === 'lid' && n < 5) S.bark(...T.rest_hit[n++]);

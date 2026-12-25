@@ -70,6 +70,13 @@ export function getLook(name, seed = 0, detail = 1) {
   }
   return look;
 }
+/** Nobody is on stage: the card forgets every body, and is sent those it needs when they are next drawn. */
+export function restLooks() {
+  for (const look of cache.values()) {
+    look.geometry.dispose();
+    for (const [, g] of look.steps || []) g.dispose();
+  }
+}
 /** front: how far the belly comes forward (folded arms have to go round it); hem: how low the coat hangs. Metres. */
 function measure(g, rig) {
   const p = g.attributes.position;

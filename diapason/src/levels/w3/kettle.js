@@ -19,12 +19,13 @@ export const kettle = {
     S.G.weapons.stow(true);
     W.threl.watchFor(S.G.player);
     W.bao.watchFor(S.G.player);
-    await round(S, { x: 0.1, y: 1.5, z: 5.3 });
+    await round(S, { x: 0.35, y: 1.5, z: 5.3 });
     await S.talk(T.kettle);
     S.music('calm');
+    // he gets the cups out; she lets him go first, because the way in is one gunner wide
     W.bao.goToMark('b-mess', { do: 'work', low: false });
+    S.wait(1.8).then(() => W.threl.goToMark('t-tea', { do: 'idle' }));
     W.blank.root.visible = false; // it has been a good day, and somebody has written it down
-    W.threl.goToMark('t-tea', { do: 'idle' });
     past(S, L);
     await S.use({
       at: { x: TABLE.at[0] + 0.3, y: 0.85, z: TABLE.at[2] },

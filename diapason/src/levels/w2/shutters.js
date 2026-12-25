@@ -130,7 +130,7 @@ export class Shutter extends LouvreBay {
 
 /** The deck is lit from outside. This keeps the lamps, the dust and the fog in step with how much of the wall is open. */
 /** How much of the deck's light is on, all shut and all open. The sun has not been told about the alarm. */
-const DAY = { green: [0.62, 1], amber: [1.2, 1.45], red: [1.9, 2.4] };
+const DAY = { green: [0.85, 1], amber: [1.2, 1.35], red: [1.35, 1.7] };
 
 export class Daylight {
   constructor(L, shutters) {

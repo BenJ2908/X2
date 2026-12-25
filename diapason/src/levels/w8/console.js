@@ -8,7 +8,7 @@ import { House } from './house.js';
 import { DESK, SEAT, Y } from './map.js';
 import { Lines, T, chatter, loyal, on } from './say.js';
 import { Screens } from './screens.js';
-import { slice } from './slices.js';
+import { slice, upClose } from './slices.js';
 
 const PI = Math.PI;
 export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Stop the last one.' };
@@ -19,6 +19,7 @@ export function setupConsole(S, L) {
   Object.assign(L, { rest: null, hands: null, cobb: null, lightowler: null, obuya: null, heard: false, over: false, asked: false, badAt: 0 }); // after a death too
   slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -27.8), new THREE.Vector3(20, 15, -26.8)) });
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
+  upClose(L, L.strikeDesk.root);
   L.house = new House(L, 'bridge', 0.72);
   L.screens = new Screens(L);
   L.organ = L.addActor(new Console(G, { x: SEAT.at[0], y: Y, z: SEAT.at[2], yaw: SEAT.ry }, { group: 'boss', helpers: ['b.wing.port', 'b.wing.starboard'], hold: 5 }));

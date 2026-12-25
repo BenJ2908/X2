@@ -196,6 +196,7 @@ export class Level {
     for (const c of b.cells.values()) for (const n of c.keys()) if (!UNBAKED.has(n) && n !== 'decal') names.add(n);
     let i = 0;
     names.add('cloth'); // whatever moves is dressed in it
+    mats.gen.makeRoom?.(names, eng.tier.surfaces);
     await mats.gen.prepare(names);
     if (this.disposed) return this;
     for (const n of names) {
@@ -542,11 +543,19 @@ export class Level {
     this._env?.forEach((e) => e.dispose());
     this.signTex?.dispose();
     this.backdrop?.dispose?.();
+    // and whatever else still hangs in here: its shape, its paint, and the pictures drawn for it. Somebody may go on using one of
+    // these: then the card is simply sent it again
+    const paints = new Set();
     this.scene.traverse((o) => {
-      if (o.isMesh) {
+      if (o.isMesh || o.isPoints || o.isLine) {
         o.geometry?.dispose?.();
+        for (const m of [o.material].flat()) if (m) paints.add(m);
       }
-      if (o.isLight) o.dispose?.();
+      if (o.isLight || o.isInstancedMesh) o.dispose?.();
     });
+    for (const m of paints) {
+      for (const t of Object.values(m)) if (t?.isCanvasTexture) t.dispose();
+      m.dispose();
+    }
   }
 }

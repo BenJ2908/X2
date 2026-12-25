@@ -162,7 +162,7 @@ export class Stage {
     const E = this.G.engine;
     const r = E.renderer;
     r.setRenderTarget(E.post.hdr);
-    const all = Promise.all([r.compileAsync(this.scene, E.camera), r.compileAsync(this.inner, this.vm)]);
+    const all = Promise.all([r.compileAsync(this.scene, E.camera), r.compileAsync(this.inner, this.vm), r.compileAsync(this.bd.scene, this.bd.camera)]);
     r.setRenderTarget(null);
     await Promise.race([all.catch(() => {}), new Promise((ok) => setTimeout(ok, 9000))]);
   }

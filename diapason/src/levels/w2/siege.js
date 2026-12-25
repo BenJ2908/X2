@@ -111,8 +111,8 @@ export class Siege {
   }
   /** Is there room for so many more? And once the last of them is down nobody comes for a while: a fight has to breathe. */
   room(n) {
-    const most = [4, 5, 7][this.G.save?.data?.difficulty ?? 1];
-    return this.alive ? this.alive + n <= most : this.lull > 6;
+    const most = [5, 7, 9][this.G.save?.data?.difficulty ?? 1];
+    return this.alive ? this.alive + n <= most : this.lull > 5;
   }
   get shut() {
     return this.W.home.filter(Boolean).length;
@@ -150,7 +150,7 @@ export class Siege {
       await S.until(() => !this.on || (S.time > this.deaf && this.room(w.length)));
       await this.wave(w);
       const t = S.time;
-      await S.until(() => !this.on || S.alive('ramp') <= (S.time - t > 34 ? 2 : 0));
+      await S.until(() => !this.on || S.alive('ramp') <= (S.time - t > 22 ? 2 : 0));
       if (!this.on) return;
       await S.wait(lull);
     }
@@ -254,7 +254,8 @@ export class Siege {
     for (let n = 0; this.on && !W.home[2]; n++) {
       const k = counts(n);
       if (!k) return;
-      await S.until(() => !this.on || W.home[2] || this.room(k));
+      // the first two come whatever else is going on: whoever starts with this shutter would never meet them
+      await S.until(() => !this.on || W.home[2] || (!n && this.alive < 5) || this.room(k));
       for (let i = 0; i < k && this.on && !W.home[2]; i++) {
         this.bead(i);
         await S.wait(0.55);

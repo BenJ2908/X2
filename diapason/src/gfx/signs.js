@@ -365,6 +365,7 @@ export class SignAtlas {
   }
   texture(aniso = 4) {
     const t = new THREE.CanvasTexture(this.c);
+    t.onUpdate = () => (this.c.width = this.c.height = 1); // the card has it now: four megabytes the page need not keep
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = aniso;
     t.generateMipmaps = true;

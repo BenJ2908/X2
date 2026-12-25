@@ -49,7 +49,7 @@ function open(S, W) {
   W.lockerOn = true;
 }
 
-/** How many of them come: fewer by day, more on Graveyard. */
+/** How many of them come: fewer by day. On Graveyard it is they that are worse, and not the number. */
 const some = (S, list) => {
   const d = S.G.save?.data?.difficulty ?? 1;
   return d === 0 ? list.slice(0, Math.ceil(list.length * 0.6)) : list;

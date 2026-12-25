@@ -229,10 +229,10 @@ function words(b) {
     const text = String((360 - i * 30) % 360).padStart(3, '0');
     about(deg(i * 30), 5.12, (x, z, ry) => sign(b, text, { at: [x, 2.045, z], ry, h: 0.12, w: 0.3 }));
   }
-  const say = (d, text, y, o) => about(deg(d), R - 0.012, (x, z, ry) => sign(b, text, { at: [x, y, z], ry, ...o }));
+  const say = (d, text, y, o, r = R - 0.012) => about(deg(d), r, (x, z, ry) => sign(b, text, { at: [x, y, z], ry, ...o }));
   say(16, 'BATTERY SIX', 1.42, { h: 0.3 });
   say(-16, 'SPEAK UP', 1.42, { h: 0.3 });
   say(118, 'MIND THE BREECH.\nIT DOES NOT MIND YOU.', 1.3, { h: 0.36 });
   say(-117, 'THE CHAIR TURNS', 1.4, { h: 0.24 });
-  say(170, 'HAVE YOU GOT\nYOUR EARS?', 1.36, { h: 0.34 });
+  say(160, 'HAVE YOU GOT\nYOUR EARS?', 1.36, { h: 0.34, w: 1.1 }, R - 0.04); // beside the doorway, not across it
 }

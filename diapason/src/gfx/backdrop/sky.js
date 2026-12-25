@@ -156,7 +156,7 @@ function* paint(renderer, target, frag, uniforms) {
   mat.dispose();
 }
 function* bake(renderer, size, steps) {
-  const opts = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter };
+  const opts = { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, depthBuffer: false };
   const raw = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearFilter, generateMipmaps: false });
   const rt = new THREE.WebGLCubeRenderTarget(size, { ...opts, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
   yield* paint(renderer, raw, MARCH, { tN: { value: dustVolume() }, uSun: { value: SUN }, uSteps: { value: steps } });

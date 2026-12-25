@@ -225,8 +225,8 @@ function marks(L, foot) {
   m('b-mess', STOVE[0] + 0.72, 0, STOVE[2] + 0.58, 0.92);
   m('t-neck', 0.62, 0, 8.75, S);
   m('t-gun', 1.75, 0, 4.0, 0.5);
-  m('t-kettle', 0.62, 0, 5.0, 0.5);
-  m('b-kettle', -0.85, 0, 5.15, -0.6);
+  m('t-kettle', 1.02, 0, 4.98, 0.55); // either side of the way out, and neither of them in it
+  m('b-kettle', -1.2, 0, 4.9, -0.6);
   m('b-gun', -2.35, 0, 3.55, -0.6);
   m('t-tea', 0.6, 0, 11.6, W);
   m('t-door', 0.75, 0, 14.6, W);

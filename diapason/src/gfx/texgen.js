@@ -387,6 +387,10 @@ const paint = (rec) =>
     SHEET,
   );
 const COPY = 'uniform sampler2D t; void main(){ o = texelFetch(t, ivec2(gl_FragCoord.xy), 0); }';
+// on small tiers gloss and shade come at half the size: a third of the weight, and only a nose against the wall could tell
+const HALF = /* glsl */ `uniform sampler2D t; void main(){ ivec2 p = ivec2(gl_FragCoord.xy)*2;
+  o = (texelFetch(t,p,0) + texelFetch(t,p+ivec2(1,0),0) + texelFetch(t,p+ivec2(0,1),0) + texelFetch(t,p+1,0))*.25; }`;
+const KEEP = ['cloth', 'strand', 'walnut']; // things that move, and the hands-on work, ask for these at any time
 const NORMAL = /* glsl */ `uniform sampler2D t; uniform float k; void main(){ vec2 e = vec2(1.0/float(textureSize(t,0).x), 0.0);
   float l=texture(t,vUv-e.xy).r, r=texture(t,vUv+e.xy).r, d=texture(t,vUv-e.yx).r, u=texture(t,vUv+e.yx).r;
   vec3 n = normalize(vec3((l-r)*.5*k, (d-u)*.5*k, 1.0)); o = vec4(n*.5+.5, texture(t,vUv).r); }`;
@@ -407,6 +411,7 @@ export class TexGen {
     this.paints = new Map(); // recipe name -> its program, compiled but not used yet
     this.sheet = null;
     this.copy = passMaterial(COPY, { t: { value: null } });
+    this.half = size < 1024 ? passMaterial(HALF, { t: { value: null } }) : null;
     this.normal = passMaterial(NORMAL, { t: { value: null }, k: { value: 1 } });
   }
 
@@ -469,6 +474,19 @@ export class TexGen {
     const all = this.renderer.compileAsync(s, this.cam).catch(() => {}); // what does not compile will say so when it is used
     await Promise.race([all, new Promise((ok) => setTimeout(ok, patience))]);
   }
+  /** Before `names` are painted: what is not among them makes room, the longest unused first, until there are `most` in all. */
+  makeRoom(names, most = Infinity) {
+    const want = new Set([...KEEP, ...names]);
+    let n = this.cache.size;
+    for (const k of names) if (!this.cache.has(k)) n++;
+    for (const [k, t] of this.cache) {
+      if (n <= most) return;
+      if (want.has(k)) continue;
+      t.free();
+      this.cache.delete(k);
+      n--;
+    }
+  }
   /** Nothing more to paint for now: give the scratch sheet back. */
   tidy() {
     this.sheet?.dispose();
@@ -477,14 +495,19 @@ export class TexGen {
 
   /** Returns { map, normalMap, ormMap, tile } for a recipe, building it on first use. */
   get(name) {
-    if (this.cache.has(name)) return this.cache.get(name);
+    const had = this.cache.get(name);
+    if (had) {
+      this.cache.delete(name); // to the end of the line, for makeRoom()
+      this.cache.set(name, had);
+      return had;
+    }
     const rec = RECIPES[name];
     if (!rec) throw new Error(`No texture recipe called "${name}"`);
     const size = rec.res ? this.size * rec.res : this.size;
     const sheet = this._sheet(size);
     const alb = this.target(size, true),
       nor = this.target(size),
-      orm = this.target(size);
+      orm = this.target(this.half ? size / 2 : size);
     const p = this.paints.get(name) || paint(rec);
     this.run(p, sheet);
     p.dispose();
@@ -495,10 +518,11 @@ export class TexGen {
       m.uniforms.t.value = null;
     };
     carry(this.copy, 0, alb);
-    carry(this.copy, 1, orm);
+    carry(this.half || this.copy, 1, orm);
     this.normal.uniforms.k.value = (rec.relief * size) / rec.tile;
     carry(this.normal, 2, nor);
     const out = { map: alb.texture, normalMap: nor.texture, ormMap: orm.texture, tile: rec.tile, alpha: !!rec.alpha };
+    out.free = () => [alb, nor, orm].forEach((t) => t.dispose());
     this.cache.set(name, out);
     return out;
   }

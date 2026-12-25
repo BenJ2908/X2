@@ -26,7 +26,8 @@ export const hold = {
     S.talk(T.hold);
     chatter(S, L, W, siege);
     siege.ramp((n) => RAMP[siege.shut > 0 ? 1 : 0][n % 3], 9);
-    S.wait(4.5).then(async () => {
+    // one new thing at a time: the ramp, then the rails, then the gallery
+    S.wait(17).then(async () => {
       await siege.queue();
       if (W.home[0] || siege.pulled) return;
       siege.extend();
@@ -41,7 +42,7 @@ export const hold = {
         20,
       );
     });
-    S.wait(24).then(() => siege.rails((n) => [2, 3, 3][n % 3], 20));
+    S.wait(13).then(() => siege.rails((n) => [2, 3, 3][n % 3], 16));
     await goal;
     siege.stop();
     L.w2kept = null;

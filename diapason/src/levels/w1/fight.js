@@ -179,7 +179,7 @@ async function ticks(S, L) {
   if (spots.length < 6) spots = ring(L, L.marks.get('round'));
   for (const at of spots) {
     S.spawn('ticks', [['tick', at, { drop: 9 }]]);
-    await S.wait(0.2);
+    await S.wait(0.5);
   }
 }
 

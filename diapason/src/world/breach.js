@@ -328,7 +328,7 @@ export class Breach {
     this.floorCol = box(0, 0.05, 2.0, 1.5, 0.05, 1.8);
     const tilt = 0.243; // the bottom petal is the way down
     this.cols = [
-      box(0, 0.3, -0.75, 0.8, 0.32, 1.4, 0, { surf: 'cloth' }),
+      box(0, 0.3, -0.75, 1.25, 0.32, 1.4, 0, { surf: 'cloth' }), // from side to side: whoever looks in must not find a gap
       box(0, 0.32, 1.66, 0.82, 0.06, 1.1, tilt, { surf: 'cloth' }),
       ...[-1, 1].map((q) => box(q * 1.45, CY, -0.75, 0.25, 1.6, 1.4, 0, { surf: 'cloth' })),
       ...[-1, 1].map((q) => box(q * 2.45, 1.6, 0.6, 0.85, 1.6, 0.5, 0, { surf: 'cloth' })),

@@ -1500,6 +1500,9 @@ Options
 - `onEvent(name, info)`: see section 3.
 - `enter` (1.1) and `leave` (0.9): seconds to get into and out of the seat.
 - `lost`: streets already dark when it begins, any of ['candlewick', 'tallow', 'reedham'].
+- `stay: true`: an empty sky is not the end. The event `ready` says so (with the result so far), `G.mode.T.more(waves)` goes on in the same seat,
+  `G.mode.T.up()` gets the player out of it, and only then does `S.mode` resolve. src/levels/w3/seat.js does this for four beats running.
+- While it runs, `G.mode.T.empty = true` stops the hoist: the gun only clicks (event `empty`, once a pull) and the battery cannot be lost.
 - `seed`: for the chances it takes.
 
 Resolves with `{ won, score, hits, shots, accuracy, streak, kills, lost, dark, wave, fails, helped }`
