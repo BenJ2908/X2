@@ -27,6 +27,11 @@ export function gather(S, L) {
   L.lightowler?.goToMark({ x: 0.8, y: 2.7, z: 10.1, yaw: 0 }, { do: 'idle' });
 }
 
+/** What is about to be looked at for a minute and a half has nobody lying in it. They have been helped to a chair. */
+function clearAway(L) {
+  for (const a of [...L.actors]) if (a.down && !a.settled) a.remove();
+}
+
 export const desk = [
   {
     id: 'desk',
@@ -84,6 +89,7 @@ export const desk = [
       over.yes = true;
       const show = strikeShow(G, L, how);
       P.active = false;
+      clearAway(L);
       await ending(S, L, how, show);
       G.cineCam = null;
       const rank = how === 'strike' ? { rank: 6 } : {};

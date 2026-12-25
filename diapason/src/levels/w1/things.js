@@ -67,14 +67,17 @@ class Net {
   update(dt) {
     const P = this.G.player;
     if (P.dead || this.G.state !== 'play') return;
-    if (P.grounded && P.pos.y > -1.7 && (this.t -= dt) < 0) {
+    const { x, y, z } = P.pos;
+    const out = !this.L.cellAt(x, y + 0.5, z);
+    // off the platform on to the track, or over the edge of everything there is. The holes they come out of are no rooms
+    // either, but they have a floor, and one may look into them
+    const lost = out && ((x < -13 && z > 36) || (!P.grounded && this.L.phys.floor(x, z, y + 0.5, 30) === null));
+    if (!lost && P.grounded && y > -1.7 && (this.t -= dt) < 0) {
       this.t = 0.25;
       this.last = this.safe;
       this.safe = P.pos.clone();
     }
-    // over the edge of everything there is; but the holes they come out of have a floor too, and one may look into them
-    const lost = !this.L.cellAt(P.pos.x, P.pos.y + 0.5, P.pos.z) && !P.grounded && this.L.phys.floor(P.pos.x, P.pos.z, P.pos.y + 0.5, 30) === null;
-    if ((!lost && P.pos.y > (P.grounded ? -2 : -6)) || !this.safe) return;
+    if ((!lost && y > (P.grounded ? -2 : -6)) || !this.safe) return;
     const back = this.last || this.safe;
     P.pos.copy(back);
     P.vel.set(0, 0, 0);

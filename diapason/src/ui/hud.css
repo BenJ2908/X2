@@ -1468,6 +1468,9 @@ html[data-state='dead'] .hud > :not(.h-under) {
   pointer-events: auto;
   min-height: 48px;
 }
+.hud.pointing[data-device='touch'] .h-prompt {
+  pointer-events: none;
+}
 .hud.scene[data-device='touch'] .h-talk {
   width: min(42em, calc(100% - 2em));
   bottom: calc(11vh + 0.8em);

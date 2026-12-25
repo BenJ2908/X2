@@ -48,6 +48,8 @@ export class Touch {
     this.pads = el('div', { class: 't-btns' });
     for (const [a, [art, name]] of Object.entries(BUTTONS)) this.btns[a] = this._button(a, art, name);
     this.pauseBtn = el('button', { class: 'tb tb-pause', type: 'button', 'aria-label': 'Break', html: icon('pause') });
+    // no click comes of a tap in here: see touchstart below
+    this.pauseBtn.addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && G.pause());
     this.pauseBtn.addEventListener('click', () => G.pause());
     this.pads.append(...Object.values(this.btns).map((b) => b.e), this.pauseBtn);
     this.el.append(this.surface, this.stick, this.pads);
@@ -97,6 +99,8 @@ export class Touch {
       if (!on) this.release();
     }
     setClass(this.el, 'scene', !!G.cineCam);
+    // where a finger is the mouse, the prompt is only something to read: it must not catch the hand on its way to the wheel
+    if (G.hud?.el) setClass(G.hud.el, 'pointing', !!this.map?.point);
   }
   measure() {
     this.W = innerWidth;
@@ -126,9 +130,9 @@ export class Touch {
     addEventListener('pointerdown', (e) => e.pointerType === 'touch' && G.input.setDevice('touch'), { capture: true, passive: true });
     // holding still is walking or firing here: Windows would open a menu for it
     for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
-    // An iPhone takes a tap followed by a hold for a wish to see the page under a magnifying glass. The break button is spared: it
-    // waits for a click, and a touch that is held back never becomes one
-    this.el.addEventListener('touchstart', (e) => e.target.closest('.tb-pause') || e.preventDefault(), { passive: false });
+    // An iPhone takes a tap followed by a hold for a wish to see the page under a magnifying glass. Held back like this a touch never
+    // becomes a click: whatever is put in here has to answer pointerdown
+    this.el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     const s = this.surface;
     s.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') {

@@ -42,13 +42,11 @@ export const hold = {
         20,
       );
     });
-    S.wait(13).then(() => siege.rails((n) => [2, 3, 3][n % 3], 16));
+    S.wait(13).then(() => siege.rails((n) => [1, 2, 3][n % 3], 14));
     await goal;
-    siege.stop();
     L.w2kept = null;
-    await S.wait(1.5);
-    await S.clear(['ramp', 'gallery', 'rails'], { left: 1, text: 'Clear the deck.' });
     S.done();
+    await siege.recall();
   },
   skip(S, L) {
     const W = L.w2;
@@ -84,6 +82,8 @@ function supplies(S) {
   spawnPickup(G, { x: STORES.x - 0.8, y: 0, z: STORES.z + 2.2 }, 'clapper', { n: 3, every: 40 });
   for (const [x, z] of [[-27, -40.4], [25.6, -40]]) spawnPickup(G, { x, y: 0, z }, 'shutter', { every: 40 }); // prettier-ignore
   for (const [x, z] of [[-20, 0.4], [18.6, -21]]) spawnPickup(G, { x, y: 0, z }, 'tea', { every: 60 }); // prettier-ignore
+  // and somebody has left a mug in the lee of every screen
+  CRANKS.forEach(([x, z], i) => spawnPickup(G, { x: x + (i ? 1.55 : -1.55), y: 0, z: z + 1.5 }, 'tea', { every: 45 }));
   spawnPickup(G, { x: -18.6, y: 1.62, z: -10 }, 'clapper', { n: 2, every: 45 });
 }
 
@@ -126,11 +126,10 @@ function cranks(S, L, W, siege) {
   const far = (i) => Math.hypot(P.pos.x - CRANKS[i][0], P.pos.z - CRANKS[i][1]) + (i === 1 ? 30 : 0);
   for (const i of left()) {
     W.wheels[i].use.off = false;
-    G.hud.marker(
-      `crank${i}`,
-      () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== spots[i] ? { ...spots[i], y: 1.9 } : null),
-      { label: NAMES[i], minor: true },
-    );
+    G.hud.marker(`crank${i}`, () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== spots[i] ? { ...spots[i], y: 1.9 } : null), {
+      label: NAMES[i],
+      minor: true,
+    });
   }
   S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 1.7, note: `${siege.shut} of 3` });
   S.nag(T.hold_idle, 30);

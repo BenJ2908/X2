@@ -111,7 +111,7 @@ export class Siege {
   }
   /** Is there room for so many more? And once the last of them is down nobody comes for a while: a fight has to breathe. */
   room(n) {
-    const most = [5, 7, 9][this.G.save?.data?.difficulty ?? 1];
+    const most = [5, 6, 9][this.G.save?.data?.difficulty ?? 1];
     return this.alive ? this.alive + n <= most : this.lull > 5;
   }
   get shut() {
@@ -154,6 +154,30 @@ export class Siege {
       if (!this.on) return;
       await S.wait(lull);
     }
+  }
+
+  /** They have had enough for now: everybody who can still stand goes back up the ramp at a run. Resolves when the deck is empty. */
+  async recall() {
+    const { S, L } = this;
+    this.stop();
+    const all = ['ramp', 'rails', 'gallery'].flatMap((g) => (S.groups.get(g) || []).filter((e) => !e.down && !e.dead));
+    all.forEach((e, i) => {
+      const seat = this.W.whale.seat(i % 6);
+      e.leaveSpot?.();
+      e.fly = e.aiming = e.watch = false;
+      e.crouch = 0;
+      e.foe = null;
+      first(e, function* () {
+        yield* e.go({ x: ((i % 3) - 1) * 0.9, y: 0, z: LIP + 2.4 }, { run: true, near: 1.3, sec: 15 });
+        yield* e.go({ x: seat.x * 0.6, y: 0, z: LIP - 4 }, { direct: true, run: true, near: 0.8, sec: 4 });
+        e.retire();
+        L.remove(e);
+      });
+      e.state = 'arriving';
+      e.job.start('arrive', e.arrive());
+    });
+    const t = S.time;
+    await S.until(() => !this.alive || S.time > t + 12);
   }
 
   // ---- the gangway ---------------------------------------------------------------------------------------------------------

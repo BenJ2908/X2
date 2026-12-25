@@ -12,8 +12,9 @@ const CELLS = [0, 0.05, 0.12, 0.22];
 const LEAST = 1500; // triangles: below that it is not worth the trouble
 const SKIP = new Set(['decal', 'glow', 'glass']);
 const SMALL = new Set(['houses', 'couplers', 'tramline', 'hammer', 'bracket']); // outside the window, by name
+let sooner = 0; // on the smallest pictures a pixel is that much larger, and every list has its turn one slab nearer
 /** Which list for a slab so many slabs off. */
-const list = (d) => (d <= 2 ? 0 : d <= 4 ? 1 : d <= 6 ? 2 : 3);
+const list = (d) => (d + sooner <= 2 ? 0 : d + sooner <= 4 ? 1 : d + sooner <= 6 ? 2 : 3);
 
 const slabOf = (z) => Math.max(0, Math.min(N - 1, Math.floor(-z / SLAB)));
 
@@ -24,6 +25,7 @@ export class FarEnd {
     this.cell = cell;
     this.window = window;
     this.at = -1;
+    sooner = L.G.engine.tier.name === 'low' ? 1 : 0;
     this.todo = [];
     this.f = new THREE.Frustum();
     this.m = new THREE.Matrix4();

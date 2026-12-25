@@ -1,7 +1,8 @@
 // Several robots on one machine take turns. Every tool that opens a browser asks here first, and only a few are let in at a
 // time: a computer that is drawing six stations at once finishes none of them. First come, first served. A turn ends when the
 // tool does, or after some minutes, whichever comes first. FIRST=1 goes to the head of the line: only for the last checks of a copy
-// that people are waiting for.
+// that people are waiting for. For those there can also be a quiet time, in which nothing else starts, because a check with a stop
+// watch says nothing on a busy machine:   node tools/turns.mjs quiet 15   (minutes; 0 ends it)
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,7 @@ let LINE = join(DIR, 'line'); // one empty file for everybody who is waiting, na
 let SEATS = Math.max(1, cpus().length - 1);
 const HOLD = 420e3; // milliseconds a seat may be kept
 const PATIENCE = 1500e3; // after this long a tool goes ahead anyway
+const QUIET = join(DIR, 'quiet'); // holds the time until which only FIRST may start
 let mine = null; // one seat to a process is enough
 
 const alive = (pid) => {
@@ -28,6 +30,16 @@ const drop = (f) => {
     // somebody else was quicker, or it never was
   }
 };
+
+/** Is somebody checking against the clock, and is it not me? */
+function hush() {
+  if (process.env.FIRST) return false;
+  try {
+    return +readFileSync(QUIET, 'utf8') > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 /** Take seat n if it is free, or kept too long, or its owner has gone. */
 function take(n) {
@@ -76,7 +88,7 @@ export async function turn(kind, seats) {
   });
   for (let said = false; Date.now() - t0 < PATIENCE; ) {
     const k = before(me);
-    for (let n = 0; k < SEATS && n < SEATS && !mine; n++) mine = take(n);
+    for (let n = 0; k < SEATS && n < SEATS && !mine && !hush(); n++) mine = take(n);
     if (mine) {
       drop(join(LINE, me));
       if (said) console.log(`My turn after ${Math.round((Date.now() - t0) / 1000)} s.`);
@@ -92,4 +104,9 @@ export async function turn(kind, seats) {
   }
   drop(join(LINE, me));
   console.log('Nobody made room in all this time, so this goes ahead anyway.');
+}
+
+if (process.argv[1]?.endsWith('turns.mjs') && process.argv[2] === 'quiet') {
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(QUIET, String(Date.now() + 60e3 * (process.argv[3] ?? 15)));
 }

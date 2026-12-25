@@ -1,12 +1,13 @@
 // Do the desks of the bridge (Watch Five) work for every kind of hand? Does all five with a real mouse, a real finger, the keyboard
 // alone and a (pretend) gamepad, through the browser's own events.
-//   node tools/deskhands.mjs [mouse|touch|keys|pad ...] [--only wind,plot,helm,signals,organ]
+//   node tools/deskhands.mjs [mouse|touch|keys|pad ...] [--only wind,plot,helm,signals,organ] [--debug]
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const args = process.argv.slice(2);
+const debug = args.includes('--debug') && args.splice(args.indexOf('--debug'), 1);
 const oi = args.indexOf('--only');
 const only = oi < 0 ? null : args.splice(oi, 2)[1].split(',');
 const kinds = args.length ? args : ['mouse', 'touch', 'keys', 'pad'];
@@ -108,7 +109,11 @@ for (const kind of kinds) {
   };
   const DO = {
     async wind() {
-      await E(() => window.toy('wind5'));
+      await E(() => {
+        const D = window.diapason.level.W5.wind;
+        for (const [i, out] of [[1, true], [0, false], [8, false], [10, false]]) D.set(i, out); // somebody has been at it
+        window.toy('wind5');
+      });
       await step(1.6);
       const todo = await E(() => [...Array(12).keys()].filter((i) => window.diapason.mode.D.out[i] !== [0, 3, 4, 8, 10].includes(i)));
       for (const i of todo) {
@@ -154,6 +159,7 @@ for (const kind of kinds) {
         const e = -q.e;
         if (n === 14 && Math.abs(e) > Math.abs(last)) sign = -sign; // that was the wrong way
         const k = Math.max(-1, Math.min(1, e * 60)) * sign;
+        if (debug && n % 25 === 0) console.log('   helm', n, 'e', e.toFixed(4), 'k', k.toFixed(2), 'at', at().map(Math.round).join(), await E(() => { const { mode: m, input: I } = window.diapason; return JSON.stringify({ a: m?.H?.a, last: m?.last, fire: I.down('fire'), p: [I.pointer.x, I.pointer.y], which: m?.which }); })); // prettier-ignore
         if (hand) {
           a -= k * 0.09;
           kind === 'mouse' ? await p.mouse.move(...at()) : await finger('touchMove', ...at());
@@ -183,10 +189,12 @@ for (const kind of kinds) {
         if (!(await till(() => window.res || window.diapason.mode?.turn, 14))) return 'never my turn';
         if (await E(() => !!window.res)) break;
         const w = await E(() => window.seen.splice(0));
+        if (debug) console.log('   they sent', w.join(), await E(() => JSON.stringify({ said: window.diapason.mode.said, word: window.diapason.mode.word, turn: window.diapason.mode.turn })));
         for (const i of w) {
           const [x, y] = await E((n) => window.target(n), i);
           if (!(await to(x, y, i))) return `cannot reach lamp ${i}`;
           await press(x, y, 0.12);
+          if (debug) console.log('   press', i, Math.round(x), Math.round(y), await E(() => { const m = window.diapason.mode; return JSON.stringify({ said: m?.said, misses: m?.misses, over: m?.cur?.over?.i, at: [m?.cur?.x, m?.cur?.y] }); })); // prettier-ignore
         }
         await step(0.3);
       }

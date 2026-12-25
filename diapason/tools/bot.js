@@ -220,8 +220,8 @@ export class Bot {
       if (!far && ((W.cur === 'reed' && f.d < 26) || (W.cur !== 'key' && W.ammo[W.cur] && !left(W.cur)))) {
         const n = ['carbine', 'shutter', 'bell', 'reed'].find((g) => g !== W.cur && left(g));
         if (n && this.swapT !== n) W.select((this.swapT = n));
-      } else if (!far && W.cur === 'carbine' && W.ammo.carbine.mag === 0 && f.d < 11 && left('shutter')) W.select('shutter'); // no time to load
-      else if (!far && W.cur === 'shutter' && (f.d > 16 || W.ammo.shutter.mag === 0) && left('carbine')) W.select('carbine');
+      } else if (!far && W.cur === 'carbine' && W.ammo.carbine.mag === 0 && f.d < 11 && W.ammo.shutter?.mag > 0) W.select('shutter'); // no time to load
+      else if (!far && W.cur === 'shutter' && (f.d > 16 || W.ammo.shutter.mag === 0) && W.ammo.carbine?.mag > 0) W.select('carbine');
       else this.swapT = null;
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
       if (far) I.press('aim', true, 'bot');
