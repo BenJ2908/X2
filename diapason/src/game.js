@@ -20,7 +20,7 @@ import { Audio } from './audio/audio.js';
 import { Music } from './audio/music.js';
 import { Hud } from './ui/hud.js';
 import { Menus } from './ui/menus.js';
-import { warmPortraits } from './ui/portraits.js';
+import { fetchFaces, warmPortraits } from './ui/portraits.js';
 import { Talk } from './story/talk.js';
 import { Cine } from './story/cine.js';
 import { LEVELS, MODES, WATCHES } from './levels/index.js';
@@ -65,6 +65,12 @@ export class Game {
     addEventListener('resize', () => this.engine.resize());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'play') this.pause();
+    });
+    // neither a pad nor listening counts as being there: without this a phone goes dark in the middle of a conversation
+    this.events.on('state', async ({ now }) => {
+      const was = this._lit;
+      this._lit = now === 'play' ? navigator.wakeLock?.request('screen').catch(() => null) : null;
+      (await was)?.release().catch(() => {});
     });
     // gone to the chat beside the game or to another window: the keys go there too. A finger needs no keyboard and plays on
     addEventListener('blur', () => {
@@ -272,7 +278,7 @@ export class Game {
     this.tick(1 / 60);
     this.opening = true;
     await this.engine.compile(this.engine.views()); // what the first beat has brought in
-    if (job !== this._job) return;
+    if (job !== this._job || this.engine.lost) return; // phones drop the picture when they run short, and that is now
     this.draw(); // and the rest while the loading card still covers the view
     await nextFrame();
     if (job !== this._job) return;
@@ -302,6 +308,7 @@ export class Game {
     const to = LEVELS[id];
     if (!to || to.soon) return;
     to.load().catch(() => {});
+    fetchFaces();
     aheadLight(lightName(id, to.part?.(beat, this), this.engine.tier));
   }
   _quit() {

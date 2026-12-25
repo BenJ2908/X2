@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { spawnPickup } from '../../actors/pickups.js';
 import { Mover } from '../../world/mover.js';
 import { placeDesk } from '../../modes/strike.js';
-import { StrikeGlass } from './glass.js';
 import { Console } from './grand.js';
 import { House } from './house.js';
 import { DESK, SEAT, Y } from './map.js';
@@ -18,13 +17,12 @@ export function setupConsole(S, L) {
   const { G } = S;
   const F = L.W.bridge;
   Object.assign(L, { rest: null, hands: null, cobb: null, lightowler: null, obuya: null, heard: false, over: false, asked: false, badAt: 0 }); // after a death too
-  slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -28), new THREE.Vector3(20, 15, -22)) });
+  slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -27.8), new THREE.Vector3(20, 15, -26.8)) });
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
   L.house = new House(L, 'bridge', 0.72);
-  L.glass = new StrikeGlass(L).set(1);
   L.screens = new Screens(L);
   L.organ = L.addActor(new Console(G, { x: SEAT.at[0], y: Y, z: SEAT.at[2], yaw: SEAT.ry }, { group: 'boss', helpers: ['b.wing.port', 'b.wing.starboard'], hold: 5 }));
-  L.organ.body.farAt = 13; // the room behind it is heavy: only from close by is it all there
+  L.organ.body.farAt = 7.5; // the room round it is heavy: only from close by is it all there
   const V = L.ante.vergers;
   if (loyal(S) || S.flag('mercy')) {
     const at = (f, s) => ({ x: f.x + s * 0.1, y: Y, z: f.z + 0.5, yaw: PI });
@@ -161,6 +159,7 @@ function grand(S, L, n) {
   const g = L.organ;
   if (g.folded && !g.called) g.wake(n);
   if (!S.groups.has('boss')) S.groups.set('boss', [g]);
+  g.body.farAt = 10.5;
   if (n) L.house.set(1);
   if (!L.heard) listen(S, L);
   L.heard = true;

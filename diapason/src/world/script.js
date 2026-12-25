@@ -17,7 +17,7 @@ export class Script {
     this.auto = null;
   }
   // ---- plumbing --------------------------------------------------------------------
-  /** Resolve when test() is truthy; checked every frame. */
+  /** Resolve when test(dt) is truthy; checked every frame. dt: seconds since the last look, for whoever counts them. */
   until(test, tag = null) {
     return new Promise((ok) => {
       const w = { test, ok, tag };
@@ -45,7 +45,7 @@ export class Script {
     for (const w of [...this.waits]) {
       let v;
       try {
-        v = w.test();
+        v = w.test(dt);
       } catch (e) {
         console.error('Script wait failed', e);
         v = true;

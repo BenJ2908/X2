@@ -70,7 +70,10 @@ export class Physics {
     c.on = false;
   }
 
-  *_near(x0, z0, x1, z1) {
+  /** What might touch this square. The next call fills the same list again: be through with it before you ask anew. */
+  _near(x0, z0, x1, z1) {
+    const found = (this._found ||= []);
+    found.length = 0;
     const st = ++this.stamp,
       a = Math.floor(x0 / CELL),
       b = Math.floor(x1 / CELL),
@@ -83,11 +86,12 @@ export class Physics {
           for (const o of l)
             if (o.stamp !== st) {
               o.stamp = st;
-              if (o.on) yield o;
+              if (o.on) found.push(o);
             }
       }
-    for (const o of this.big) if (o.on) yield o;
-    for (const o of this.dynamic) if (o.on) yield o;
+    for (const o of this.big) if (o.on) found.push(o);
+    for (const o of this.dynamic) if (o.on) found.push(o);
+    return found;
   }
 
   /** Closest point on a collider to p, with outward normal and signed distance. */
@@ -96,7 +100,7 @@ export class Physics {
       const dx = x - c.c[0],
         dz = z - c.c[2],
         dy = y - c.c[1],
-        r = Math.hypot(dx, dz) || 1e-6,
+        r = Math.sqrt(dx * dx + dz * dz) || 1e-6, // hypot() leaves garbage, and this is asked thousands of times a second
         qy = Math.max(-c.hh, Math.min(c.hh, dy));
       if (r <= c.r && Math.abs(dy) <= c.hh) {
         const side = c.r - r,
@@ -120,7 +124,7 @@ export class Physics {
         ex = dx - px,
         ey = dy - qy,
         ez = dz - pz,
-        d = Math.hypot(ex, ey, ez) || 1e-6;
+        d = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1e-6;
       out.nx = ex / d;
       out.ny = ey / d;
       out.nz = ez / d;
@@ -141,7 +145,7 @@ export class Physics {
     let ex = p - cp,
       ey = q - cq,
       ez = s - cs,
-      d = Math.hypot(ex, ey, ez);
+      d = Math.sqrt(ex * ex + ey * ey + ez * ez);
     if (d < 1e-6) {
       const m = [h[0] - Math.abs(p), h[1] - Math.abs(q), h[2] - Math.abs(s)],
         i = m[0] < m[1] ? (m[0] < m[2] ? 0 : 2) : m[1] < m[2] ? 1 : 2,

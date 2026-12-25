@@ -32,15 +32,14 @@ export const snap = {
     S.alert('red');
     S.music('tense');
     const pair = arrive(S, L, W);
-    await S.wait(1.2);
-    const talk = S.talk(T.snap_gantry);
-    await S.wait(3.4);
-    fraying(S, W);
-    await talk;
-    S.talk(T.snap_fray); // goes on while they run
-    await hitIt(S, L, W);
-    S.G.talk.reset();
+    const hit = struck(S, L, W);
+    cries(S, L, W);
+    await hit;
+    // nobody speaks while it goes
+    S.hush();
+    S.G.talk.fast = true;
     await letGo(S, L, W, pair);
+    S.G.talk.fast = false;
     await quiet(S, L, W);
   },
   skip(S, L) {
@@ -60,7 +59,7 @@ function arrive(S, L, W) {
   W.screens.raise();
   const pair = S.spawn(
     'gantry',
-    PAIR.map(([kind, x]) => [kind, { x, y: GANTRY.y, z: GANTRY.z - 0.1, yaw: Math.PI }, { from: 'gantrydoor', hold: 1.6, drops: false }]),
+    PAIR.map(([kind, x]) => [kind, { x, y: GANTRY.y, z: GANTRY.z - 0.1, yaw: Math.PI }, { from: 'gantrydoor', hold: 1.6, drops: false, keep: true }]),
   );
   for (const e of pair)
     e.armor = (_, hit) => {
@@ -91,49 +90,70 @@ function fraying(S, W) {
   });
 }
 
-async function hitIt(S, L, W) {
+const away = (P) => Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y); // from the foot of string Nine
+
+/** Everything that is said, and written on the glass, until somebody hits it. */
+async function cries(S, L, W) {
   const P = S.G.player;
-  const guns = S.G.weapons;
-  const at = { x: NX, y: 1.25, z: NZ };
+  const { talk } = S.G;
+  const unless = () => W.gone;
   const plate = L.marks.get('string9'); // where they stood to tune it, an hour ago
-  const away = () => Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y);
-  const cry = [T.snap_fray[3][1], T.snap_fray[4][1]]; // not before Dunnock has said it
-  await S.until(() => !S.G.talk.now || cry.includes(S.G.talk.now.text));
+  await S.wait(1.2);
+  const about = S.talk(T.snap_gantry, { unless });
+  S.objective('Get to string Nine.', 'string9', { up: 1.6 });
+  await S.wait(3.4);
+  W.frays = true;
+  fraying(S, W);
+  await about;
+  S.talk(T.snap_fray, { unless }); // goes on while they run
+  const from = (i) => () => W.gone || !talk.now || T.snap_fray.slice(i).some((l) => l[1] === talk.now.text);
+  await S.until(from(3)); // 'Hit it!'
+  W.cried = true;
+  await S.until(from(5)); // 'The key!'
+  if (W.gone) return;
   // from across the hall the mark is over the plate they have to stand on; as they come up to it, it moves on to the string itself
-  const mark = () => ({ x: NX + (plate.x - NX) * clamp(away() - 3), y: 0, z: NZ });
+  const mark = () => ({ x: NX + (plate.x - NX) * clamp(away(P) - 3), y: 0, z: NZ });
   S.objective('Hit string Nine with the key.', mark, { kind: 'use', up: 2.1 });
   S.nag(T.snap_idle, 13);
   // where to stand, then what to press, and both again for as long as it takes
   let said = '';
   let until = 0;
   S.until(() => {
-    const near = away() < 3.4;
-    const tip = near ? `${guns.cur === 'key' ? '{fire}' : '{melee}'} Hit the string` : 'Stand on the plate by string Nine, where you tuned it';
+    if (W.gone) return true;
+    const near = away(P) < 3.4;
+    const tip = near ? `${S.G.weapons.cur === 'key' ? '{fire}' : '{melee}'} Hit the string` : 'Stand on the plate by string Nine, where you tuned it';
     if (tip !== said || S.time > until) {
       if (tip !== said || near) S.hint(tip, 14);
       said = tip;
       until = S.time + 20;
     }
-    return W.gone;
+    return false;
   });
+}
+
+/** The first swing that meets the string, from the moment it begins to give: there are those who have been here before. */
+async function struck(S, L, W) {
+  const P = S.G.player;
+  const guns = S.G.weapons;
   await new Promise((ok) => {
     let done = false;
-    const go = () => !done && ((done = true), ok());
+    const go = () => !done && W.frays && ((done = true), ok());
     // no team: then everybody's swing can meet it. And a swing that only comes near it will do, because nobody aims at a time like this
     const t = L.addTarget({ pos: { x: NX + 0.35, y: 1.3, z: NZ }, r: NR + 0.62, hp: 1e9, surf: 'metal', onHit: (h) => h?.kind === 'key' && go() });
     S.until(() => {
-      t.off = done || away() > 3.4; // out of the way of everything else that flies about
-      if (!SWING.has(guns.doing) || away() > 3.1) return done;
+      t.off = done || !W.frays || away(P) > 3.4; // out of the way of everything else that flies about
+      if (!W.frays || !SWING.has(guns.doing) || away(P) > 3.1) return done;
       const [dx, dz] = [NX - P.pos.x, NZ - P.pos.z];
       if ((dx * P.dir.x + dz * P.dir.z) / (Math.hypot(dx, dz) || 1) > 0.3) S.wait(0.17).then(go);
       return done;
     });
     const u = addUse(L, {
-      pos: at,
+      pos: { x: NX, y: 1.25, z: NZ },
       label: 'Hit it',
       reach: 2.9,
       cone: 0.35,
       thru: true,
+      when: () => W.cried,
       fn: () => {
         guns.act('melee');
         S.wait(0.17).then(go);

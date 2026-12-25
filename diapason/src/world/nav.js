@@ -226,7 +226,9 @@ export class Nav {
       for (const mi of n.n) {
         const m = N[mi];
         if (m.closed === st || (this.blocks.size && m !== g && this._blocked(mi))) continue;
-        let c = Math.hypot(m.x - n.x, m.z - n.z) + Math.abs(m.y - n.y) * 0.6 + (m.n.length < 8 ? 0.22 : 0);
+        const ex = m.x - n.x;
+        const ez = m.z - n.z;
+        let c = Math.sqrt(ex * ex + ez * ez) + Math.abs(m.y - n.y) * 0.6 + (m.n.length < 8 ? 0.22 : 0);
         if (opts.cost) c += opts.cost(m);
         const ng = n.g + c;
         if (m.st !== st || ng < m.g) {

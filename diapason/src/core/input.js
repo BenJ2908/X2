@@ -108,6 +108,8 @@ export class Input {
     this._pour = 0;
     this._need = 0;
     this._drag = null;
+    this._swung = -1e9; // when the mouse last moved the view, and by how much
+    this._swing = 0;
     addEventListener('keydown', (e) => {
       if (e.target?.closest?.('input,textarea,select')) return;
       const a = this.keys[e.code];
@@ -118,17 +120,22 @@ export class Input {
       this._set('k' + e.code, a, true);
     });
     addEventListener('keyup', (e) => {
+      // a Mac says nothing of keys that are let go while Command is down, so after it none of them can be trusted
+      if (/^(Meta|OS)/.test(e.code)) for (const src of this.held.keys()) if (src[0] === 'k') this.held.delete(src);
       const a = this.keys[e.code];
       if (a) this._set('k' + e.code, a, false);
     });
     addEventListener('blur', () => this.clear());
     el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // the thumb buttons of a mouse mean back and forward to a browser, and would leave the game
+    for (const t of ['mousedown', 'mouseup', 'auxclick']) addEventListener(t, (e) => e.button > 2 && e.preventDefault());
     el.addEventListener('mousedown', (e) => {
       if (e.sourceCapabilities?.firesTouchEvents) return;
+      if (e.button === 1) e.preventDefault(); // or a page around the game starts scrolling by itself
       this.setDevice('mouse');
       this.pointer.down = true;
       if (G.state === 'play' && G.wantsLock?.() && !this.locked) {
-        this.capture();
+        this.capture(true);
         if (!this.lockRefused) return;
         this._drag = [e.clientX, e.clientY];
       }
@@ -147,8 +154,12 @@ export class Input {
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       if (this.locked || (this.lockRefused && G.state === 'play' && G.wantsLock?.())) {
-        const mx = clamp(e.movementX || 0, -180, 180),
-          my = clamp(e.movementY || 0, -180, 180);
+        // now and then a browser reports one great leap that nobody made. A real flick builds up, so what is believed grows with it
+        const most = 180 + (e.timeStamp - this._swung < 120 ? 2 * this._swing : 0);
+        const mx = clamp(e.movementX || 0, -most, most),
+          my = clamp(e.movementY || 0, -most, most);
+        this._swing = Math.max(Math.abs(mx), Math.abs(my));
+        this._swung = e.timeStamp;
         this.addLook(mx * 0.0022, my * 0.0022);
       }
     });
@@ -164,6 +175,7 @@ export class Input {
       const was = this.locked;
       this.locked = document.pointerLockElement === el;
       if (this.locked) this.lockRefused = false;
+      if (this.locked && G.state === 'pause') return this.release(); // granted too late: a menu needs the mouse free
       if (was && !this.locked) {
         this._freed = performance.now();
         this.clear();
@@ -172,9 +184,12 @@ export class Input {
     });
     document.addEventListener('pointerlockerror', () => this._refused());
   }
-  /** Browsers turn down a grab for about a second after Esc. Only treat it as a real "no" outside that window. */
+  /**
+   * Browsers turn down a grab for about a second after Esc, and later still if no click stands behind it (a break that was ended
+   * with Esc). Only outside of that is it a real "no".
+   */
   _refused() {
-    if (performance.now() - (this._freed ?? -1e9) > 2500) this.lockRefused = true;
+    if (this._meant && performance.now() - (this._freed ?? -1e9) > 2500) this.lockRefused = true;
   }
   setDevice(d) {
     if (this.device !== d) {
@@ -182,13 +197,14 @@ export class Input {
       this.G.events.emit('device', d);
     }
   }
-  /** Call from a click. Falls back to plain mouse movement when the frame refuses pointer lock. */
-  capture() {
+  /** Call from a click (click: it was one, on the view). Falls back to plain mouse movement when the frame refuses pointer lock. */
+  capture(click = false) {
     if (this.device === 'touch' || this.locked) return;
     if (!this.el.requestPointerLock) {
       this.lockRefused = true;
       return;
     }
+    this._meant = click || !!navigator.userActivation?.isActive;
     try {
       this.el.requestPointerLock()?.catch?.(() => this._refused());
     } catch {
@@ -220,7 +236,8 @@ export class Input {
    * steps: one for each click; one as a swipe gets going, and another for every hand's breadth of a long one.
    */
   _notch(e) {
-    const way = Math.sign(e.deltaY);
+    const d = e.deltaY || (e.shiftKey ? e.deltaX : 0); // Shift, which is also how one runs, turns a wheel sideways
+    const way = Math.sign(d);
     if (!way) return;
     const gap = e.timeStamp - this._turned;
     this._turned = e.timeStamp;
@@ -228,9 +245,9 @@ export class Input {
       this._pour = 0;
       this._need = 30;
     }
-    this._pour += e.deltaY;
+    this._pour += d;
     // counted in lines, or in whole clicks of 120, or (a slow wheel on a Mac) small and far from the one before
-    const click = e.deltaMode || (e.wheelDeltaY && e.wheelDeltaY % 120 === 0) || (gap > 70 && Math.abs(e.deltaY) >= 4);
+    const click = e.deltaMode || (e.wheelDelta && e.wheelDelta % 120 === 0) || (gap > 70 && Math.abs(d) >= 4);
     if (!click && Math.abs(this._pour) < this._need) return;
     this._pour = way * 1e-6;
     this._need = 400;
@@ -239,6 +256,7 @@ export class Input {
   clear() {
     this.held.clear();
     this.vmove.x = this.vmove.y = 0;
+    this.pointer.out = true; // until it moves it is resting on a menu, not pushing against an edge
   }
   down(a) {
     return this.now.has(a);
@@ -290,12 +308,27 @@ export class Input {
     this.wheel = clamp(this.wheel - this.scroll, -3, 3);
     if (this.scroll) this.now.add(this.scroll > 0 ? 'next' : 'prev');
   }
+  /** The pad in use: of several, the one a button was last pressed on. */
+  _gamepad() {
+    let pad = null;
+    try {
+      for (const g of navigator.getGamepads?.() || []) {
+        if (!g?.connected || g.mapping !== 'standard') continue;
+        if (g.buttons.some((b) => b.pressed)) this._padNo = g.index;
+        if (!pad || g.index === this._padNo) pad = g;
+      }
+    } catch {
+      this._gamepad = () => null; // a page may forbid its frame the very question
+    }
+    return pad;
+  }
   _pad(dt) {
-    const p = navigator.getGamepads?.()?.find?.((g) => g && g.connected && g.mapping === 'standard');
+    const p = this._gamepad();
     if (!p) return null;
     const dz = (v) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84),
       a = p.axes.map(dz);
-    let any = a.some((v) => v);
+    // an old stick never quite comes to rest: only a button or a real push says that this is what is being played on
+    let any = p.axes.some((v, i) => i < 4 && Math.abs(v) > 0.5);
     p.buttons.forEach((b, i) => {
       if (b.pressed || b.value > 0.4) {
         any = true;
@@ -306,6 +339,7 @@ export class Input {
       }
     });
     if (any) this.setDevice('pad');
+    if (this.device !== 'pad') return null;
     const k = 2.9 * dt * (this.now.has('aim') ? 0.55 : 1);
     this.addLook(a[2] * Math.abs(a[2]) * k, a[3] * Math.abs(a[3]) * k * 0.8);
     return [a[0], -a[1]];
@@ -324,9 +358,8 @@ export class Input {
     this._rumbleV = v;
     try {
       if (this.device === 'pad') {
-        const p = navigator.getGamepads?.()?.find?.((g) => g && g.connected && g.mapping === 'standard');
-        p?.vibrationActuator
-          ?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(heavy * k), weakMagnitude: clamp(light * k) })
+        this._gamepad()
+          ?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(heavy * k), weakMagnitude: clamp(light * k) })
           ?.catch?.(() => {});
       } else if (this.device === 'touch' && v > 0.25) navigator.vibrate?.(Math.round(ms * 0.35));
     } catch {

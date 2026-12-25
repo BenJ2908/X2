@@ -5,7 +5,13 @@ import { addUse } from '../../world/script.js';
 import { BELL } from './arrival.js';
 import { openCrib } from './wayin.js';
 import { stock } from './things.js';
-import { F } from './map.js';
+import { CRIB, F } from './map.js';
+
+/** For S.talk's `unless`: too late to begin with it once test() is true. What has been begun is finished. */
+export const late = (test) => {
+  let begun = false;
+  return () => !begun && (test() || !(begun = true));
+};
 
 // ---- a hole in the wall ------------------------------------------------------------------------------------------------
 
@@ -15,8 +21,10 @@ export const breach = {
   async run(S, L) {
     const W = L.w1;
     W.fighting = true;
+    S.hush();
     S.alert('amber');
     S.music('tense');
+    const rack = crib(S, L, W);
     S.talk(T.breach_tannoy);
     W.leave();
     const br = W.breach;
@@ -25,10 +33,12 @@ export const breach = {
     await br.open({ sec: 5 });
     S.music('fight');
     await br.send('first', ['hush', 'hush', 'hush'], { gap: 1.5 });
-    S.talk(T.breach_ring);
-    people(S, W);
     W.dunnock.goToMark('d-crib', { run: true });
-    await carbine(S, L, W);
+    if (!W.armed) carbine(S, W, rack);
+    await rack.got;
+    S.done();
+    await S.wait(0.5);
+    S.talk(T.breach_carbine);
   },
   skip(S, L) {
     const W = L.w1;
@@ -41,44 +51,53 @@ export const breach = {
   },
 };
 
+/**
+ * The alarm shuts the crib. The plate and the rack behind it answer from the first moment, for whoever has done this before.
+ * up(): the shutter is on its way. got: settles when the carbine is off its rack.
+ */
+function crib(S, L, W) {
+  const P = S.G.player;
+  let up = P.pos.x > CRIB.x[0] - 0.8 && P.pos.z > CRIB.z[0] - 0.4; // nobody is shut in with it
+  if (!up) W.crib.to(0, 0.8);
+  W.bell.onRung = () => {
+    W.bell.onRung = null;
+    up = true;
+    S.hint('', 0);
+    openCrib(S, W, 1.1);
+  };
+  const got = new Promise((ok) => {
+    const u = addUse(L, { pos: W.gun.point, label: 'Take the carbine', reach: 2.3, cone: 0.55, when: () => up, fn: () => (u.remove(), ok()) });
+  }).then(() => {
+    armed(S, W);
+    S.sound('pickup');
+    S.G.music.sting?.('goal');
+  });
+  return { up: () => up, got };
+}
+
+/** Three of them in the hall, and nothing in your hands but a key. */
+function carbine(S, W, rack) {
+  const P = S.G.player;
+  const plate = { x: BELL[0] - 0.45, y: F, z: BELL[2] };
+  S.talk(T.breach_ring, { unless: () => W.armed });
+  people(S, W);
+  S.objective('Get the carbine from the crib.', () => (rack.up() ? W.gun.point : plate), { kind: 'ring', up: 2.15 });
+  S.nag(T.breach_idle, 15);
+  let told = false;
+  S.until(() => {
+    if (!told && !rack.up() && Math.hypot(P.pos.x - plate.x, P.pos.z - plate.z) < 4.8) {
+      told = true;
+      S.hint('{ring} Ring the plate', 8);
+    }
+    return rack.up();
+  }).then(() => S.goal && Object.assign(S.goal, { kind: 'use', up: 0.5 }));
+}
+
 /** One of them, reeling, tries to say something. */
 function people(S, W) {
   const P = S.G.player;
   const reeling = () => (S.groups.get('first') || []).find((e) => !e.down && !e.dead && e.stunned && e.pos.distanceTo(P.pos) < 7);
-  S.until(() => W.armed || reeling()).then(() => !W.armed && S.talk(T.breach_people));
-}
-
-async function carbine(S, L, W) {
-  const P = S.G.player;
-  const plate = { x: BELL[0] - 0.45, y: F, z: BELL[2] };
-  let up = false;
-  W.bell.onRung = () => {
-    if (up) return;
-    up = true;
-    W.bell.onRung = null;
-    S.hint('', 0);
-    openCrib(S, W, 1.1);
-  };
-  S.objective('Get the carbine from the crib.', () => (up ? W.gun.point : plate), { kind: 'ring', up: 2.15 });
-  S.nag(T.breach_idle, 15);
-  let told = false;
-  S.until(() => {
-    if (!told && !up && Math.hypot(P.pos.x - plate.x, P.pos.z - plate.z) < 4.8) {
-      told = true;
-      S.hint('{ring} Ring the plate', 8);
-    }
-    return up;
-  });
-  await new Promise((ok) => {
-    const u = addUse(L, { pos: W.gun.point, label: 'Take the carbine', reach: 2.3, cone: 0.55, when: () => up, fn: () => (u.remove(), ok()) });
-    S.until(() => up).then(() => S.goal && Object.assign(S.goal, { kind: 'use', up: 0.5 }));
-  });
-  S.done();
-  armed(S, W);
-  S.sound('pickup');
-  S.G.music.sting?.('goal');
-  await S.wait(0.5);
-  S.talk(T.breach_carbine);
+  S.until(() => W.armed || reeling()).then(() => S.talk(T.breach_people, { unless: late(() => W.armed) }));
 }
 
 function armed(S, W) {
@@ -109,18 +128,23 @@ export const shift = {
     await S.wait(2);
     W.top.to(1, 1.2);
     S.sound('shutter_big', L.marks.get('topdoor'));
+    S.hush();
     S.talk(T.shift_top);
     S.spawn('two', [['hush', 'top-a', { from: 'topdoor' }], ['hush', 'top-b', { from: 'topdoor' }], ['hush', 'top-c', { from: 'topdoor' }]]); // prettier-ignore
     await S.clear(['first', 'one', 'two'], { text: 'Hold the String Hall.', left: 1, markAt: 2 });
     // three: up out of the duct, both ends
     await S.wait(2);
+    S.hush();
     S.talk(T.shift_duct);
-    S.spawn('three', [['hush', 'duct-a', { from: 'ductwest' }], ['hush', 'duct-b', { from: 'ducteast' }], ['hush', 'duct-c', { from: 'ductwest' }], ['hush', 'duct-d', { from: 'ducteast' }]]); // prettier-ignore
+    await wells(S, L);
     await S.clear(['first', 'one', 'two', 'three'], { text: 'Hold the String Hall.', left: 1, markAt: 2 });
+    // and the roof. Somebody sees them just before they let go
     await S.wait(1.5);
-    ticks(S);
+    S.hush();
     S.talk(T.shift_ticks);
-    await S.clear(['first', 'one', 'two', 'three', 'ticks'], { text: 'Hold the String Hall.', markAt: 3 });
+    await S.wait(1.2);
+    await ticks(S, L);
+    await S.clear(['first', 'one', 'two', 'three', 'ticks'], { text: 'Hold the String Hall.', markAt: 9 });
     S.done();
     S.music('tense');
     await S.wait(1);
@@ -134,16 +158,52 @@ export const shift = {
   },
 };
 
-/** Off the ceiling, all round, never on top of anybody. */
-function ticks(S) {
+/** Up the ramps, one after another, and not out of the well that somebody is standing at. */
+async function wells(S, L) {
   const P = S.G.player;
-  const list = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.4;
-    const p = S.L.nav.node({ x: P.pos.x + Math.sin(a) * 7, y: P.pos.y, z: P.pos.z + Math.cos(a) * 7 }) || P.pos;
-    list.push(['tick', { x: p.x, y: p.y, z: p.z, yaw: a }, { drop: 9 }]);
+  const taken = (m) => P.pos.y < 3 && Math.hypot(P.pos.x - m.x, P.pos.z - m.z) < 5.5;
+  for (const [post, side, other] of [
+    ['duct-a', 'well-w', 'well-e'],
+    ['duct-b', 'well-e', 'well-w'],
+    ['duct-c', 'well-w', 'well-e'],
+    ['duct-d', 'well-e', 'well-w'],
+  ]) {
+    S.spawn('three', [['hush', post, { from: taken(L.marks.get(side)) ? other : side }]]);
+    await S.wait(0.8);
   }
-  S.spawn('ticks', list);
+}
+
+/** Off the ceiling, all round, never on top of anybody. Whoever is under a roof has them come down at the foot of the landing. */
+async function ticks(S, L) {
+  let spots = ring(L, S.G.player.pos);
+  if (spots.length < 6) spots = ring(L, L.marks.get('round'));
+  for (const at of spots) {
+    S.spawn('ticks', [['tick', at, { drop: 9 }]]);
+    await S.wait(0.2);
+  }
+}
+
+/** Six places round c: open deck on the same floor, five to nine metres off, nothing over them, and no two together. */
+function ring({ nav, phys }, c) {
+  const home = nav.node(c.x, c.y, c.z);
+  const free = (n) => [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([x, z]) => !phys.ray(n.x + x, n.y + 0.4, n.z + z, 0, 1, 0, 9.4)); // prettier-ignore
+  const spots = [];
+  for (const [r, turn] of [
+    [7, 0],
+    [5.6, 0],
+    [8.8, 0],
+    [7, 0.5],
+    [5.6, 0.5],
+    [8.8, 0.5],
+  ])
+    // prettier-ignore
+    for (let i = 0; i < 6 && spots.length < 6; i++) {
+      const a = ((i + turn) / 6) * Math.PI * 2 + 0.4;
+      const n = nav.node(c.x + Math.sin(a) * r, c.y, c.z + Math.cos(a) * r, 1);
+      if (!n || n.c !== home?.c || Math.abs(n.y - c.y) > 1.5 || Math.hypot(n.x - c.x, n.z - c.z) < 4.6) continue;
+      if (free(n) && spots.every((q) => Math.hypot(q.x - n.x, q.z - n.z) > 1.8)) spots.push({ x: n.x, y: n.y, z: n.z, yaw: a });
+    }
+  return spots;
 }
 
 /** Things people shout. */

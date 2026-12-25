@@ -686,7 +686,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 9.4em 1fr;
+  grid-template: minmax(0, 1fr) / 9.4em 1fr; /* no higher than the form, however many tabs there are */
 }
 /* index tabs down the side; the open one joins the page */
 .se-tabs {
@@ -1141,6 +1141,29 @@
   .admit,
   .roster .lead {
     display: none;
+  }
+}
+/* a phone on its side, under a browser's bars: the button that closes the form goes up beside its name, and the tabs share the rest */
+@media (max-height: 400px) and (orientation: landscape) {
+  .settings > .stubs {
+    position: absolute;
+    top: 0.5em;
+    right: 0.9em;
+    margin: 0;
+  }
+  .settings .stub-note,
+  .settings .sh-form {
+    display: none;
+  }
+  .settings .sh-head {
+    min-height: 44px;
+  }
+  .se-tabs {
+    gap: 2px;
+  }
+  .se-tab {
+    flex: 1 1 0;
+    min-height: 0;
   }
 }
 @media (orientation: portrait) {

@@ -73,6 +73,8 @@ export class Engine {
     this.tier = TIERS[tierName] || TIERS.medium;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
     this.renderer.autoClear = false;
+    // asking after every shader whether it went well makes the page wait for each one: only where they are being written
+    this.renderer.debug.checkShaderErrors = globalThis.checkShaders ?? /^(localhost|127\.)/.test(location.hostname);
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.info.autoReset = false;

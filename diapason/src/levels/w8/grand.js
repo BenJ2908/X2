@@ -38,7 +38,7 @@ export class Console extends Grand {
     }
     if (!this.folded) return super.think(dt);
     this.t += dt;
-    if (!this.job.step(dt)) this.job.start('organ', this.sit());
+    if (!this.job.step(dt) && this.folded) this.job.start('organ', this.sit());
   }
   _steer(dt) {
     if (this.marching) return this._advance(dt);
@@ -122,7 +122,7 @@ export class Console extends Grand {
   ready() {
     const [x, z] = WAY.at(-1);
     Object.assign(this.post, { x, z, y: 0, yaw: Math.PI });
-    this.folded = this.ghost = false; // and immortal it stays: see finale()
+    this.folded = this.ghost = this.immortal = false;
     this.up = true;
     this.setTarget(this.G.player);
     this.spot?.();
@@ -147,9 +147,14 @@ export class Console extends Grand {
 
   // ---- when it is over ------------------------------------------------------------------------------------------------------
   /** It has no breath left. It does not fall, and it does not burst. It goes and sits down. */
+  fall() {
+    if (!this.beaten) this.finale();
+  }
   finale() {
     const { G } = this;
-    this.beaten = this.ghost = true;
+    this.beaten = this.ghost = this.immortal = true;
+    this.hp = 0;
+    G.save.data.stats.kills++;
     this.watch = this.aiming = this.open = false;
     this.shoulder = -1;
     for (const n of TUNE.flat()) this.hush(n.midi);
@@ -189,7 +194,7 @@ export class Console extends Grand {
   settle() {
     const [x, z] = ASIDE.at(-1);
     this.job.stop();
-    this.beaten = this.ghost = this.settled = this.folded = true;
+    this.beaten = this.ghost = this.immortal = this.settled = this.folded = true;
     this.pos.set(x, 0, z);
     this.yaw = this.wantYaw = ASIDE_YAW;
     this.chest.fill(0);
@@ -291,8 +296,7 @@ export class Console extends Grand {
   /** Whoever hits it in the gap is, note by note, playing what belongs there. */
   onHurt(hit, d) {
     super.onHurt(hit, d);
-    if (this.chest.every((c) => c <= 0)) return this.finale();
-    if (this.movement < 2) return;
+    if (this.movement < 2 || this.hp <= 0) return;
     const now = this.G.time;
     if (now - (this.rang || 0) < 0.16) return;
     this.rang = now;

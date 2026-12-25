@@ -62,10 +62,13 @@ export class Siege {
     this.root.visible = false;
     this.near = { k: 0, to: 0, t: 0 };
     this.lines = {};
+    this.lull = 99; // the first lot is not kept waiting
     this.gullet();
     L.add(this);
   }
   update(dt) {
+    if (this.alive) this.lull = 0;
+    else this.lull += dt;
     const n = this.near;
     n.t += dt;
     n.k += Math.sign(n.to - n.k) * Math.min(Math.abs(n.to - n.k), dt / (n.to ? 5 : 7));
@@ -106,6 +109,11 @@ export class Siege {
   get alive() {
     return ['ramp', 'gallery', 'rails'].reduce((n, g) => n + this.S.alive(g), 0);
   }
+  /** Is there room for so many more? And once the last of them is down nobody comes for a while: a fight has to breathe. */
+  room(n) {
+    const most = [4, 5, 7][this.G.save?.data?.difficulty ?? 1];
+    return this.alive ? this.alive + n <= most : this.lull > 6;
+  }
   get shut() {
     return this.W.home.filter(Boolean).length;
   }
@@ -138,7 +146,7 @@ export class Siege {
     for (let n = 0; this.on; n++) {
       const w = waves(n);
       if (!w) return;
-      await S.until(() => !this.on || S.time > this.deaf);
+      await S.until(() => !this.on || (S.time > this.deaf && this.room(w.length)));
       await this.wave(w);
       const t = S.time;
       await S.until(() => !this.on || S.alive('ramp') <= (S.time - t > 34 ? 2 : 0));
@@ -185,7 +193,7 @@ export class Siege {
     for (let n = 0; this.on && !this.pulled; n++) {
       const list = squads(n);
       if (!list) return;
-      await S.until(() => !this.on || this.pulled || this.alive < 5);
+      await S.until(() => !this.on || this.pulled || this.room(list.length));
       for (let i = 0; i < list.length && this.on && !this.pulled; i++) {
         this.across(list[i], i);
         await S.wait(1.3);
@@ -245,7 +253,7 @@ export class Siege {
     for (let n = 0; this.on && !W.home[2]; n++) {
       const k = counts(n);
       if (!k) return;
-      await S.until(() => !this.on || W.home[2] || this.alive < 5);
+      await S.until(() => !this.on || W.home[2] || this.room(k));
       for (let i = 0; i < k && this.on && !W.home[2]; i++) {
         this.bead(i);
         await S.wait(0.55);

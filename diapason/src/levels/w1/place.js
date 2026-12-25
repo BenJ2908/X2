@@ -53,6 +53,8 @@ function marks(L) {
   m('round', 2.9, 0, 28.6, W);
   m('ductwest', -9.9, 0, 0, E);
   m('ducteast', 9.9, 0, 0, W);
+  m('well-w', -7.9, -1.1, 0, W); // down on the ramps, out of sight
+  m('well-e', 7.9, -1.1, 0, E);
   m('gantry', -1, GANTRY.y, GANTRY.z, Math.PI);
   m('gantrydoor', HIGH.west.x - 1.3, HIGH.west.y, HIGH.west.z, E);
   m('topdoor', HIGH.east.x + 1.3, HIGH.east.y, HIGH.east.z, W);

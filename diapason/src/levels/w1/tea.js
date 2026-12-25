@@ -5,7 +5,6 @@ import { DESK, F } from './map.js';
 export const tea = {
   id: 'tea',
   at: 'round-door',
-  save: false,
   async run(S, L) {
     const W = L.w1;
     S.alert('green');

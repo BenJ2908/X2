@@ -1,4 +1,5 @@
 // Who is who: builds and keeps the sculptures, and paints them for whoever asks.
+import { steps } from './body/plainer.js';
 import { Sculpt, paintOver } from './looks/shape.js';
 import { I, makeRig } from './body/rig.js';
 import { buildHead } from './looks/head.js';
@@ -95,7 +96,7 @@ function next(L, name) {
 }
 /**
  * The look for a new body. name: a look, a name from ALSO, or 'crew' for anybody. o.seed picks who; left out, people take turns.
- * Returns the near sculpture with `far`, the plainer one for the distance, or null if nobody goes by that name.
+ * Returns the near sculpture with `steps`, the plainer ones for the distance (body/plainer.js), or null if nobody goes by that name.
  */
 export function castLook(G, name, o = {}, detail = 1) {
   const L = G.level;
@@ -108,6 +109,6 @@ export function castLook(G, name, o = {}, detail = 1) {
   const n = SEEDS[look] || 1;
   const s = (seed ?? next(L, look)) % n;
   const near = getLook(look, s, detail);
-  if (detail && near.far === undefined) near.far = getLook(look, s, 0).geometry;
+  near.steps ??= steps(near.geometry, detail ? getLook(look, s, 0).geometry : near.geometry);
   return near;
 }

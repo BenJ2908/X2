@@ -80,6 +80,7 @@ export default {
   id: 'w1',
   title: 'Clock In',
   start: 'start',
+  hour: 'day',
   ambient: [0.02, 0.019, 0.018],
   fog: { color: [0.125, 0.145, 0.132], density: 0.0095 },
   enemies: ['hush', 'tick', 'muffler', 'stopper'],

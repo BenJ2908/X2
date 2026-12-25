@@ -14,13 +14,12 @@ import { hitShapes, rayBody } from './body/hits.js';
 import { Layers } from './body/layers.js';
 import { Life } from './body/life.js';
 import * as limb from './body/limbs.js';
+import { worn } from './body/plainer.js';
 import { ARM, C, pose, soft } from './body/pose.js';
 import { I, NB } from './body/rig.js';
 import { Shadows } from './body/shadow.js';
 import { Shield } from './body/shield.js';
 import { Skeleton, Skin } from './body/skeleton.js';
-
-const NEAR = 15; // metres: past this the plainer sculpture will do
 
 export class Body {
   constructor(G, look, o = {}) {
@@ -223,9 +222,11 @@ export class Body {
     const dx = p.x - cam.position.x;
     const dz = p.z - cam.position.z;
     const d = Math.hypot(dx, dz, p.y - cam.position.y);
-    const far = this.look.far && d > (this.skin.geometry === this.look.far ? NEAR * 0.9 : NEAR);
-    const g = far ? this.look.far : this.look.geometry;
-    if (this.skin.geometry !== g) this.skin.geometry = g;
+    if (this.look.steps) {
+      const scale = (this.G.engine.canvas?.height * cam.projectionMatrix.elements[5]) / 2 / d;
+      const g = worn(this.look.steps, this.skin.geometry, scale || 99);
+      if (this.skin.geometry !== g) this.skin.geometry = g;
+    }
     const e = cam.matrixWorld.elements;
     const behind = d > 6 && dx * -e[8] + dz * -e[10] < 0;
     if (behind) return d > 25 ? 0.2 : 0.09;

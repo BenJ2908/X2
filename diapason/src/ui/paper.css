@@ -13,6 +13,16 @@
   padding: calc(1em + var(--st)) calc(1em + var(--sr)) calc(1em + var(--sb)) calc(1em + var(--sl));
   background: var(--ink);
 }
+/* a notice with more on it than the window is high, on a phone held sideways say, can be pushed up like any paper */
+.load:has(> .off) {
+  justify-content: flex-start;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.ticket.off {
+  flex: none;
+  margin: auto 0;
+}
 .ticket {
   position: relative;
   display: grid;
@@ -136,7 +146,29 @@
   font-size: 2.3em;
 }
 .ticket .stubs {
+  flex-wrap: wrap;
+  gap: 0.5rem 0;
   margin: 0.7em 0 0;
+}
+/* no room for a picture beside bad news */
+@media (max-width: 340px), (max-width: 740px) and (max-height: 400px) {
+  .ticket.off {
+    grid-template: auto / var(--s) minmax(0, 1fr);
+  }
+  .ticket.off .tk-art {
+    display: none;
+  }
+}
+/* torn off one below the other where three of them do not fit side by side */
+@media (max-width: 480px) {
+  .ticket .stubs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+  .ticket .stub + .stub::before {
+    content: none;
+  }
 }
 .leaving {
   z-index: 1;

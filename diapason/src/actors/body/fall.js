@@ -403,7 +403,7 @@ export class Fall extends Frame {
     for (let i = 0; i < lim.length; i += 4) {
       const a = lim[i] * 3;
       const b = lim[i + 1] * 3;
-      const l = Math.hypot(x[b] - x[a], x[b + 1] - x[a + 1], x[b + 2] - x[a + 2]);
+      const l = Math.sqrt((x[b] - x[a]) ** 2 + (x[b + 1] - x[a + 1]) ** 2 + (x[b + 2] - x[a + 2]) ** 2);
       if (l < lim[i + 2] * k) this._pair(lim[i], lim[i + 1], lim[i + 2] * k, 0.7);
       else if (l > lim[i + 3] * k) this._pair(lim[i], lim[i + 1], lim[i + 3] * k, 0.7);
     }

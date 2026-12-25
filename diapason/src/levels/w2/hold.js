@@ -21,6 +21,7 @@ export const hold = {
     supplies(S);
     keep(S, L, W);
     const siege = (W.siege = new Siege(S, L, W));
+    siege.pulled = W.wheels[0].k > 0.42; // from before you were knocked over
     const goal = cranks(S, L, W, siege);
     S.talk(T.hold);
     chatter(S, L, W, siege);
@@ -162,18 +163,21 @@ async function runaway(S, W) {
   S.talk(T.hold_stuck);
 }
 
-/** What you have shut stays shut, even if you do not stay up. */
+/** A crank stays where you leave it, even if you do not stay up yourself. */
 function keep(S, L, W) {
-  for (const i of [0, 2]) {
-    if (!L.w2kept?.[i]) continue;
-    W.shutters[i].put(0, 0);
-    W.home[i] = true;
-    W.wheels[i].reset(1);
-    W.wheels[i].use.off = W.wheels[i].done = true;
-  }
+  const was = L.w2kept;
   L.w2kept = null;
+  W.wheels.forEach((w, i) => {
+    const k = was?.k[i] || 0;
+    if (!k) return;
+    w.reset(k);
+    W.shutters[i].crank(k);
+    if (i === 1) W.stuck = k > 0.2;
+    else if ((W.home[i] = was.home[i])) W.shutters[i].put(0, 0);
+    w.use.off = w.done = W.home[i] || (i === 1 && W.stuck);
+  });
   const off = S.G.events.on('state', (e) => {
-    if (e.now === 'dead' && !S.dead) L.w2kept = W.home.slice();
+    if (e.now === 'dead' && !S.dead) L.w2kept = { home: W.home.slice(), k: W.wheels.map((w) => w.k) };
     if (S.dead || e.now === 'dead') off();
   });
 }

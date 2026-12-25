@@ -1,7 +1,6 @@
 // Who is about, where, and what they are getting on with. What the named ones say is in talk.js.
 //
 // The numbers are mornings: [0, 6] is there from the visitor's pass to the sixth, and has gone to their post by the last one.
-import { lookThinner } from './thin.js';
 
 const E = Math.PI / 2; // facing port, at the shops under the gallery
 const W = -Math.PI / 2; // facing starboard
@@ -185,7 +184,6 @@ export function crowd(S, L) {
       glance: !L.tonight.hidden,
     });
     npc.q = q;
-    lookThinner(npc.body);
     out.push(npc);
   }
   return out;
@@ -200,7 +198,6 @@ export function redCoats(S, L) {
     const a = stop(p.route[0]);
     const lead = S.npc('verger', { ...a, yaw: 0 }, { seed: i, route: p.route.map(stop), pause: [4, 9], do: 'watch', alert: 'stay' });
     const mate = S.npc('verger', { x: a.x + 0.9, y: a.y, z: a.z + 0.6, yaw: 0 }, { seed: i + 1, alert: 'stay' });
-    for (const v of [lead, mate]) lookThinner(v.body);
     out.push(new Pair(S, L, lead, mate));
   }
   return out;

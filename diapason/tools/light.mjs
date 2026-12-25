@@ -1,5 +1,6 @@
 // Works out the light of every finished deck and puts it in light/, so that players do not have to (src/gfx/light.js).
-//   node tools/light.mjs                  every deck players can enter; what is up to date is left alone
+//   node tools/light.mjs                  every deck players can enter, and the cast's photographs (tools/faces.mjs); what is up to
+//                                         date is left alone
 //   node tools/light.mjs w1 hub           only these, open to players or not
 //   node tools/light.mjs --check          only say what is out of date; the exit code is 1 if anything is
 //   node tools/light.mjs --luck 8         average this many bakes (default 6): more is smoother, smaller and slower
@@ -12,6 +13,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { constants, crc32, deflateSync } from 'node:zlib';
+import { faces } from './faces.mjs';
 import { serve } from './serve.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -139,5 +141,6 @@ if (!check) {
   const text = `${top}export const LIGHT = {${rows.length ? '\n' + rows.join('\n') + '\n' : ''}};\n`;
   if (text !== readFileSync(LIST, 'utf8')) writeFileSync(LIST, text);
 }
-if (check) console.log(late ? `${late} to do: node tools/light.mjs` : 'All the light is up to date.');
+if (!wanted.length) late += await faces({ check });
+if (check) console.log(late ? `${late} to do: node tools/light.mjs` : 'Everything is up to date.');
 process.exit(bad || (check && late) ? 1 : 0);

@@ -20,7 +20,7 @@ export const boarders = {
     await S.talk(T.boarders);
     G.weapons.stow(false);
     S.alert('red');
-    W.mood.to(1.15, 1.6, 2.7, 1.5); // the alarm is red over blue: the lamps go, and the window does not
+    W.mood.to(1.9, 2.4, 3.9, 1.5); // the alarm is red over blue: the lamps go, and the window does not
     W.chairs.knock();
     people.duck();
     vergers(S, W);

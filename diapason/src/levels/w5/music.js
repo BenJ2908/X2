@@ -96,7 +96,7 @@ async function evening(S, L) {
   people.play(true);
   S.music('bridge');
   people.still(true);
-  W.wind.dim(0.5, 9);
+  W.wind.dim(0.64, 9);
   S.G.music?.duck?.(0, 0);
   const t0 = S.time;
   // out over the bridge, if they have not gone for a look themselves: it is all still down there

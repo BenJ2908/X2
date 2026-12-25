@@ -44,7 +44,8 @@ export default {
   title: 'Eight Bells',
   start: 'start',
   ambient: [0.02, 0.019, 0.019],
-  sky: [0.6, 0.38, 0.3],
+  sky: [0.3, 0.38, 0.6],
+  hour: 'night',
   fog: { color: [0.06, 0.05, 0.045], density: 0.008 },
   killY: -70,
   build(b, L) {
@@ -53,6 +54,7 @@ export default {
     Object.assign(L.def, {
       start: up ? 'sill' : 'start',
       music: up ? 'bridge' : 'tense',
+      ambient: up ? [0.024, 0.023, 0.028] : [0.046, 0.046, 0.05], // white tile throws a lot of light about
       // only what this road and this building need is modelled while the card is up
       enemies: up ? (road === 'loyal' ? ['grand', 'rest', 'tick'] : ['grand', 'metronome']) : foes[road],
       crew: up ? ['ambry', 'cobb', 'obuya', 'fipple', 'helm', 'signals', 'wind'] : ['stroud', 'fipple'],

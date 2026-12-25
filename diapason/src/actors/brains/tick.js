@@ -160,7 +160,14 @@ export class Tick extends Enemy {
     f.shake(0.45);
     f.kick(-1.2, this.side * 1.4);
     this.G.events.emit('clamped', { actor: this });
-    if ((this.G.level.tickHints = (this.G.level.tickHints || 0) + 1) <= 2) this.G.hud?.hint?.('It has hold of you. Strike it, or Ring.', 3);
+    if ((this.G.level.tickHints = (this.G.level.tickHints || 0) + 1) <= 2) this._tell(true);
+  }
+  /** What to do about it, for as long as it holds on. */
+  _tell(on) {
+    const { hud, weapons } = this.G;
+    if (!on && this.tip && hud?.tip?.text === this.tip) hud.hint('', 0);
+    this.tip = on && `It has hold of you. ${weapons?.cur === 'key' ? '{fire}' : '{melee}'} Strike it${weapons?.ringReady ? ', or {ring} Ring' : ''}.`;
+    if (on) hud?.hint?.(this.tip, HOLD + 1);
   }
   *hang() {
     let next = 0.35;
@@ -193,6 +200,7 @@ export class Tick extends Enemy {
   shakeOff(dir, dmg = 0) {
     if (!this.latched) return;
     const h = this.host;
+    this._tell(false);
     this.latched = false;
     this.host = null;
     this.struck = 0;
@@ -234,6 +242,7 @@ export class Tick extends Enemy {
     this.speed = 0;
   }
   gone() {
+    this._tell(false);
     this.latched = this.air = false;
     this.host = null;
   }

@@ -3,7 +3,6 @@ import T from '../../story/lines/hub.js';
 import { pick, teller } from '../../story/say.js';
 import { still } from './moving.js';
 import { breadLid } from './tables.js';
-import { lookThinner } from './thin.js';
 
 const E = Math.PI / 2;
 /** Behind the counter, a step along from the till, where you can see her. */
@@ -71,7 +70,6 @@ export function company(S, L) {
   const C = {};
   const put = (who, at, o) => {
     C[who] = S.npc(who, at, { alert: 'stay', ...o });
-    lookThinner(C[who].body);
     return C[who];
   };
   const falls = d.slips[`w${n}`]?.deaths;

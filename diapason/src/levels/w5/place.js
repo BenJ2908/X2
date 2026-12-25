@@ -12,9 +12,9 @@ import { ANTE, BACK, C, CLOTH, H, LIFT, NICHES, POD, R, Y, on } from './map.js';
 const PI = Math.PI;
 
 // The room answers the window: midnight blue wherever nobody has to touch it, wood wherever they do, brass wherever they like to.
-const PAINT = { field: 0x2f4a7c, vault: 0x274878, pipes: 0x1d3058 };
-const SKYLIGHT = { color: 0x86a8e8, power: 420, range: 64 }; // what falls in: slate, wide and weak
-const WASH = 0.55; // and what is left of the warm troughs along the walls, so that the small lamps are the warm ones
+const PAINT = { field: 0x4470b4, vault: 0x4a78bc, pipes: 0x2c4a86 };
+const SKYLIGHT = { color: 0x86a8e8, power: 720, range: 64 }; // what falls in: slate, wide and weak
+const WASH = 0.85; // and what is left of the warm troughs along the walls, so that the small lamps are the warm ones
 
 export function build(b, L) {
   // every carpet up here is the blue one

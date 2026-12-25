@@ -17,7 +17,7 @@ export const action = {
       people.sit('round');
     }
     S.sound('bell_plate', people.obuya.pos);
-    W.wind.dim(0.62, 2); // battle lighting: the lamps go down, and the table does not
+    W.wind.dim(0.72, 2); // battle lighting: the lamps go down, and the table does not
     await S.wait(0.5);
     await S.talk(T.action);
     S.music('tense');

@@ -24,13 +24,9 @@ export const BOOTH = [26.6, UP, -2.25]; // the odd quarter puts its door where p
 export const STORES = { x: 24.4, z: -2 };
 export const CHEST = [31.4, 0, -24.7]; // half way between two ribs
 
-/** The service trench: a low way up the deck, 1.25 m down, with gratings over parts of it. */
-export const TRENCH = { x0: 9.4, x1: 10.8, z0: -41, z1: 11, y: -1.25, run: 3 };
-export const GRATES = [
-  [-34, -29],
-  [-19, -13],
-  [-4, 0],
-];
+/** The service way: a passage under the deck with a ramp at each end and gratings over the whole of the rest. Nobody can fall into it. */
+export const TRENCH = { x0: 9.4, x1: 10.8, z0: -41, z1: 11, y: -2.05, run: 4 };
+export const GRATES = [[TRENCH.z0 + TRENCH.run, TRENCH.z1 - TRENCH.run]];
 
 /** The tender, once it has let itself in. It hangs in the air with its chin on the deck. */
 export const WHALE = { x: 0, y: 3.75, z: -40.5 };

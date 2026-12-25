@@ -1,12 +1,15 @@
 // Small photographs of whoever is speaking, for the card beside the subtitles.
 //   portrait(G, who)      -> a cached 192 x 192 canvas, or null when there is no face to show (the tannoy, "Crew")
-//   warmPortraits(G, L)   for G.warmers: takes a level's photographs while its loading card is up
-// Each is the real sculpture, lit like a studio picture and taken once with the game's own renderer.
+//   warmPortraits(G, L)   for G.warmers: takes those of a level's photographs that did not come with the game
+//   fetchFaces()          fetches the ones that did: call it early
+// Each is the real sculpture, lit like a studio picture and taken once with the game's own renderer. Taking them makes shaders
+// and waits for the card, so tools/faces.mjs has done it for everybody in the cast; anybody else is taken on the spot.
 import * as THREE from 'three';
 import { makeBody } from '../actors/bodies.js';
 import { ALSO, LOOKS } from '../actors/looks.js';
 import { MACHINES } from '../actors/machines.js';
 import { CAST } from '../story/cast.js';
+import { COLS, FACES } from './faces-list.js';
 
 const SIZE = 192;
 const FINE = 2; // taken at twice the size and shrunk, which is all the smoothing it needs
@@ -41,12 +44,36 @@ export function portrait(G, who) {
   if (DRAWN[who]) return keep(who, () => DRAWN[who](who));
   const [look, seed] = sitter(G, who);
   if (!look) return null;
-  return keep(`${look}|${seed}`, () => take(G, who, look, seed));
+  const key = `${look}|${seed}`;
+  if (FACES[key] === undefined) return keep(key, () => take(G, who, look, seed));
+  fetchFaces();
+  return sheet === false ? keep(key, () => take(G, who, look, seed)) : sheet && keep(key, () => cut(FACES[key]));
 }
+let sheet = null; // the photographs that came with the game; false if they did not come after all
+let coming = null;
+export function fetchFaces() {
+  if (coming) return coming;
+  const img = new Image();
+  img.src = './src/ui/faces.jpg'; // from the page, not from this file: packed copies keep it in the same place
+  coming = img.decode().then(() => (sheet = img), () => (sheet = false));
+  return coming;
+}
+function cut(i) {
+  const c = document.createElement('canvas');
+  c.width = c.height = SIZE;
+  c.getContext('2d').drawImage(sheet, (i % COLS) * SIZE, Math.floor(i / COLS) * SIZE, SIZE, SIZE, 0, 0, SIZE, SIZE);
+  return c;
+}
+/** For tools/faces.mjs: everybody in the cast who has a face, as [name, look and seed]. */
+export const sitters = (G) =>
+  Object.keys(CAST)
+    .filter((w) => !DRAWN[w] && sitter(G, w)[0])
+    .map((w) => [w, sitter(G, w).join('|')]);
 /** Photograph a level's speakers in advance. The definition may list them as `speakers`; its `crew` are taken too. */
 export function warmPortraits(G, L) {
   const all = new Set([...(L.def.speakers || []), ...(L.def.crew || []).map((c) => (typeof c === 'string' ? c : c.look))]);
   for (const who of all) {
+    if (!CAST[who]) continue; // somebody without a name says nothing
     try {
       portrait(G, who);
     } catch (e) {
@@ -90,6 +117,7 @@ function take(G, who, look, seed) {
     aim(S.camera, at, shot);
     expose(G.engine.renderer, S);
   } finally {
+    S.scene.remove(body.root); // machines do not see to that themselves, and would stand in front of the next sitter
     body.dispose();
   }
   return PLATES[look] ? print(S, PLATES[look]) : print(S, CAST[who]?.color || '#c9b98f', 0.8);

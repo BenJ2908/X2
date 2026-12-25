@@ -388,7 +388,7 @@ export class Rest extends Machine {
       } else if (pose === 'sweep' && i === this.arm) {
         this._swingRound(h, w, T, k);
         h.flat = 0;
-        this._reach(i, n, k, h);
+        this._reach(i, n, k, h, dt);
         continue;
       } else if (pose === 'kneel') w.y += Math.sin(this.t * 5) * 0.012;
       else if (pose === 'collapse') {
@@ -437,7 +437,7 @@ export class Rest extends Machine {
       h.p.addScaledVector(h.v, d);
     }
   }
-  _reach(i, n, k, h) {
+  _reach(i, n, k, h, dt = 0) {
     const { j } = this;
     _a.set((JOINT.arm[0] - JOINT.chest[0]) * k, JOINT.arm[1] - JOINT.chest[1], JOINT.arm[2] - JOINT.chest[2]).applyMatrix4(this.toChest);
     _b.copy(h.p);
@@ -459,8 +459,8 @@ export class Rest extends Machine {
     const p = j[`pad${n}`];
     const out = clamp(_k.x * k, -0.3, 1);
     const fwd = clamp(-_k.z, -0.7, 1);
-    p.rotation.z = damp(p.rotation.z, k * (clamp(_k.y + 0.75, 0, 1.6) * 0.42 + out * 0.12), 14, 1 / 60);
-    p.rotation.x = damp(p.rotation.x, fwd * 0.34, 14, 1 / 60);
+    p.rotation.z = damp(p.rotation.z, k * (clamp(_k.y + 0.75, 0, 1.6) * 0.42 + out * 0.12), 14, dt);
+    p.rotation.x = damp(p.rotation.x, fwd * 0.34, 14, dt);
   }
 
   // ---- legs and skirts -------------------------------------------------------------------------

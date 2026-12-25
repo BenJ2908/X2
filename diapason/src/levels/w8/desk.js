@@ -36,7 +36,6 @@ export const desk = [
       L.clock.stop();
       S.music('silence');
       L.house.to(0.5, 4);
-      L.glass.move(0); // there is nothing to be shielded from now
       L.strikeDesk.put('ready');
       G.weapons.holster?.(true);
       gather(S, L);

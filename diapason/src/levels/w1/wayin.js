@@ -16,38 +16,35 @@ async function teach(S, text, done, patience = 9) {
   if (done()) return;
   S.hint(text, patience);
   await S.until(() => done() || S.time - t > patience);
-  S.hint('', 0);
+  if (S.G.hud.tip?.text === text) S.hint('', 0); // there may be another up by now
 }
 
 // ---- the tram -------------------------------------------------------------------------------------------------------
 
-/** Nine lines nobody is meant to be listening to. The one about the B flat waits until there is somebody to look guilty. */
+const FLAT = 6; // the line about the B flat
+
+/** Eight lines nobody is meant to be listening to. The ninth waits until there is somebody to look guilty: see run. */
 async function induction(S, W) {
-  const list = T.tram_induction.map((l, i) => ({ l, i }));
+  const list = T.tram_induction.map((l, i) => ({ l, i })).filter((q) => q.i !== FLAT);
   const talk = S.G.talk;
   while (list.length && !W.off) {
-    await S.until(() => W.off || (!talk.now && !talk.choice && !W.busy));
+    await S.until(() => W.off || (!talk.now && !talk.choice && !W.busy && S.time > (W.lull || 0)));
     if (W.off) return;
-    const flat = W.oiled ? list.findIndex((q) => q.i === 6) : -1;
-    const last = W.coming ? list.findIndex((q) => q.i === 8) : -1;
-    const n = flat >= 0 ? flat : last >= 0 ? last : list[0].i === 6 && list.length > 1 ? 1 : 0;
-    const [q] = list.splice(n, 1);
-    await S.say(...q.l);
+    const last = W.coming ? list.findIndex((q) => q.i === 8) : 0;
+    const [q] = list.splice(Math.max(0, last), 1);
+    const { time, hushed } = S;
+    await S.talk([q.l], { unless: () => W.off });
+    if (S.hushed !== hushed && S.time - time < 2.5) list.unshift(q); // cut off before anybody could tell what it was about
     if (q.i === 1) W.squeak = true;
-    if (q.i === 6) {
-      W.flat = true;
-      if (W.oiled) await S.talk(T.tram_bflat);
-    }
     await S.wait(W.oiled ? 1.6 : 3.4);
   }
 }
 
 async function firstSteps(S, P) {
+  const from = { x: P.pos.x, z: P.pos.z };
   await S.wait(1.6);
-  const y0 = P.yaw;
-  const p0 = P.pitch;
   let turned = 0;
-  let [y, p] = [y0, p0];
+  let [y, p] = [P.yaw, P.pitch];
   const looked = () => {
     turned += Math.abs(P.yaw - y) + Math.abs(P.pitch - p);
     [y, p] = [P.yaw, P.pitch];
@@ -55,7 +52,6 @@ async function firstSteps(S, P) {
   };
   await teach(S, '{look} Look around', looked, 10);
   await S.wait(0.8);
-  const from = { x: P.pos.x, z: P.pos.z };
   await teach(S, '{move} Walk', () => !near(P.pos, from, 0.9), 10);
 }
 
@@ -78,8 +74,10 @@ export const tram = {
     W.busy = false;
     await find(S, L, W, P);
     await oil(S, L, W);
-    W.coming = true;
-    await Promise.all([W.ride.arrive(), S.talk(T.tram_oiled)]);
+    W.coming = W.busy = true;
+    S.hush();
+    await Promise.all([W.ride.arrive(), S.talk([...T.tram_oiled, T.tram_induction[FLAT], ...T.tram_bflat])]);
+    W.busy = false;
     await S.wait(0.5);
     S.sound('tram_bell', { x: TX, y: F + 2, z: TZ }, { vol: 0.5 });
     W.tram.doors.to(1);
@@ -87,6 +85,7 @@ export const tram = {
     S.talk(T.tram_doors);
     S.objective('Get off at the Yoke.', 'alight', { up: 1.4 });
     S.nag(T.tram_idle, 14);
+    if (P.crouched) teach(S, '{crouch} Stand up', () => !P.crouched, 8);
     await S.until(() => P.pos.x > TX + 1.9, { reach: L.marks.get('alight') });
     S.done();
     W.off = true;
@@ -107,7 +106,7 @@ async function find(S, L, W, P) {
   S.objective('Find the squeak.', eye, { kind: 'use', up: 0.42 });
   S.nag(T.tram_squeak_idle, 11);
   let found = false;
-  const use = addUse(L, { pos: eye, label: 'Look under the bench', reach: 2.1, cone: 0.6, fn: () => ((found = true), (P.crouched = true)) });
+  const use = addUse(L, { pos: eye, label: 'Look under the bench', reach: 2.1, cone: 0.6, fn: () => ((found = true), kneel(S, W, P)) });
   let told = false;
   await S.until(() => {
     if (!told && near(P.pos, UNDER, 2.6)) {
@@ -120,9 +119,20 @@ async function find(S, L, W, P) {
   S.hint('', 0);
   S.done();
   W.busy = true;
+  S.hush();
   W.fipple.found();
   await S.talk(T.tram_found);
   W.busy = false;
+  W.lull = S.time + 8; // their hands are full
+}
+
+/** The prompt put them on their knees, so it is not for them to find out how to get up: the first step does it, or Fipple coming free. */
+function kneel(S, W, P) {
+  if (P.crouched) return;
+  const { move } = S.G.input;
+  const t = S.time;
+  P.crouched = true;
+  S.until(() => !P.crouched || W.oiled || (S.time - t > 0.8 && Math.hypot(move.x, move.y) > 0.3)).then(() => (P.crouched = false));
 }
 
 async function oil(S, L, W) {
@@ -172,6 +182,7 @@ async function clockIn(S, L, W) {
   S.nag(T.punch_clock_idle, 16);
   await W.clock.done;
   S.done();
+  S.hush();
   clockedIn(S, W);
   await S.wait(0.7);
   S.talk(T.punch_clock);
@@ -234,16 +245,18 @@ async function plate(S, L, W) {
   const P = S.G.player;
   const at = { x: BELL[0] - 0.45, y: F, z: BELL[2] };
   W.dunnock.goToMark('d-plate');
-  const talk = S.talk(T.punch_ring);
+  let rung = false;
+  const talk = S.talk(T.punch_ring, { unless: () => rung });
   S.objective('Ring the bell-plate by the crib.', at, { kind: 'ring', up: 2.2 });
   S.nag(T.punch_ring_idle, 16);
-  let rung = false;
   W.bell.onRung = () => (rung = true);
-  W.bell.onFar = () => S.time > 0 && teller(S, T.punch_ring_idle, 5)();
+  W.bell.onFar = teller(S, T.punch_ring_idle, 5);
+  // the button is shown when he has got to it, or has nothing more to say
+  const asked = () => !S.G.talk.now || S.G.talk.now.text === T.punch_ring[2][1];
   let told = false;
   await S.until(
     () => {
-      if (!told && near(P.pos, at, 4.6)) {
+      if (!told && near(P.pos, at, 4.6) && asked()) {
         told = true;
         S.hint('{ring} Ring the key', 30);
       }
@@ -254,8 +267,7 @@ async function plate(S, L, W) {
   S.hint('', 0);
   S.done();
   W.bell.onRung = W.bell.onFar = null;
-  await talk;
-  await openCrib(S, W);
+  await Promise.all([openCrib(S, W), talk]);
   await S.talk(T.punch_ring_done);
   S.door('strings').unlock();
 }

@@ -528,7 +528,7 @@ export function slope(f, p, e = 0.12) {
   const a = f(x + e, y, z) - f(x - e, y, z);
   const b = f(x, y + e, z) - f(x, y - e, z);
   const c = f(x, y, z + e) - f(x, y, z - e);
-  const l = Math.hypot(a, b, c) || 1;
+  const l = len(a, b, c) || 1;
   return [a / l, b / l, c / l];
 }
 // distances (centimetres in heads, but unitless)
@@ -540,20 +540,22 @@ export const smax = (a, b, k) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.max(a, b) + h * h * k * 0.25;
 };
-export const ball = (x, y, z, cx, cy, cz, r) => Math.hypot(x - cx, y - cy, z - cz) - r;
+/** Math.hypot takes such care over the last digit that it is many times slower, and these are asked a million times. */
+const len = (a, b, c) => Math.sqrt(a * a + b * b + c * c);
+export const ball = (x, y, z, cx, cy, cz, r) => len(x - cx, y - cy, z - cz) - r;
 export const egg = (x, y, z, cx, cy, cz, rx, ry, rz) => {
   const a = (x - cx) / rx;
   const b = (y - cy) / ry;
   const c = (z - cz) / rz;
-  const k = Math.hypot(a, b, c);
-  return k < 1e-6 ? -Math.min(rx, ry, rz) : (k * (k - 1)) / Math.hypot(a / rx, b / ry, c / rz);
+  const k = len(a, b, c);
+  return k < 1e-6 ? -Math.min(rx, ry, rz) : (k * (k - 1)) / len(a / rx, b / ry, c / rz);
 };
 export const stick = (x, y, z, ax, ay, az, bx, by, bz, r, r2 = r) => {
   const dx = bx - ax;
   const dy = by - ay;
   const dz = bz - az;
   const t = clamp(((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz));
-  return Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - (r + (r2 - r) * t);
+  return len(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - (r + (r2 - r) * t);
 };
 
 // ---- shade ---------------------------------------------------------------------------------------------
@@ -607,43 +609,52 @@ function soften(b, a, e, size, ao, strength) {
   const ox = lo[0] - size;
   const oy = lo[1] - size;
   const oz = lo[2] - size;
-  const at = (x, y, z) => Math.floor((x - ox) / size) + nx * (Math.floor((y - oy) / size) + ny * Math.floor((z - oz) / size));
   for (let i = 0; i < b.ni; i += 3) {
     const p = b.idx[i];
     if (p < a || p >= e) continue;
     const q = b.idx[i + 1] * 3;
     const r = b.idx[i + 2] * 3;
     const o = p * 3;
-    const u = [pos[q] - pos[o], pos[q + 1] - pos[o + 1], pos[q + 2] - pos[o + 2]];
-    const v = [pos[r] - pos[o], pos[r + 1] - pos[o + 1], pos[r + 2] - pos[o + 2]];
-    const n = Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v)) / (size * 0.8)) + 1;
-    for (let s = 0; s <= n; s++)
+    // everything in cells from here on: whole numbers are what is wanted, and there are a great many of them
+    const X = (pos[o] - ox) / size;
+    const Y = (pos[o + 1] - oy) / size;
+    const Z = (pos[o + 2] - oz) / size;
+    const ux = (pos[q] - pos[o]) / size;
+    const uy = (pos[q + 1] - pos[o + 1]) / size;
+    const uz = (pos[q + 2] - pos[o + 2]) / size;
+    const vx = (pos[r] - pos[o]) / size;
+    const vy = (pos[r + 1] - pos[o + 1]) / size;
+    const vz = (pos[r + 2] - pos[o + 2]) / size;
+    const n = Math.ceil(Math.max(len(ux, uy, uz), len(vx, vy, vz)) / 0.8) + 1;
+    for (let s = 0; s <= n; s++) {
+      const f = s / n;
       for (let t = 0; t <= n - s; t++) {
-        const f = s / n;
         const g = t / n;
-        _vox[at(pos[o] + u[0] * f + v[0] * g, pos[o + 1] + u[1] * f + v[1] * g, pos[o + 2] + u[2] * f + v[2] * g)] = 1;
+        _vox[((X + ux * f + vx * g) | 0) + nx * (((Y + uy * f + vy * g) | 0) + ny * ((Z + uz * f + vz * g) | 0))] = 1;
       }
+    }
   }
   const reach = 7;
   for (let i = a; i < e; i++) {
     const X = b.nor[i * 4] / 32767;
     const Y = b.nor[i * 4 + 1] / 32767;
     const Z = b.nor[i * 4 + 2] / 32767;
-    const x = pos[i * 3] + X * size * 1.6;
-    const y = pos[i * 3 + 1] + Y * size * 1.6;
-    const z = pos[i * 3 + 2] + Z * size * 1.6;
+    const x = (pos[i * 3] - ox) / size + X * 1.6;
+    const y = (pos[i * 3 + 1] - oy) / size + Y * 1.6;
+    const z = (pos[i * 3 + 2] - oz) / size + Z * 1.6;
     let lit = 0;
     let all = 0;
-    for (const d of DIRS) {
+    for (let j = 0; j < DIRS.length; j++) {
+      const d = DIRS[j];
       const c = d[0] * X + d[1] * Y + d[2] * Z;
       if (c < 0.12) continue;
       all += c;
       let open = 1;
       for (let s = 0; s < reach; s++) {
-        const k = size * (0.6 + s * 1.05);
-        const gx = Math.floor((x + d[0] * k - ox) / size);
-        const gy = Math.floor((y + d[1] * k - oy) / size);
-        const gz = Math.floor((z + d[2] * k - oz) / size);
+        const k = 0.6 + s * 1.05;
+        const gx = Math.floor(x + d[0] * k);
+        const gy = Math.floor(y + d[1] * k);
+        const gz = Math.floor(z + d[2] * k);
         if (gx < 0 || gy < 0 || gz < 0 || gx >= nx || gy >= ny || gz >= nz) break;
         if (_vox[gx + nx * (gy + ny * gz)]) {
           open = (s / reach) * 0.7;

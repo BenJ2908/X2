@@ -24,7 +24,7 @@ export function building(b, L) {
   for (const x of BAYS) p.cut('deck', 'n', { at: x, w: BAY.w, h: BAY.h, y0: 0, kind: 'louvre' });
   planShaft(p);
   p.build();
-  L.cells.get('deck').box[1] = -1.7; // the trench belongs to it too
+  L.cells.get('deck').box[1] = -2.6; // the service way belongs to it too
   shaft(b, L);
   b.inCell('deck', () => {
     ends(b);
@@ -84,13 +84,13 @@ function trench(b) {
     strut(b, 'brass', [x + s * 0.05, 0.012, z0], [x + s * 0.05, 0.012, z1], { w: 0.1, t: 0.03, seg: 4 });
   }
   for (const [px, py, r, m] of [
-    [x1 - 0.12, -0.5, 0.075, 'brass'],
-    [x1 - 0.1, -0.75, 0.05, 'steel'],
+    [x1 - 0.12, -0.42, 0.075, 'brass'],
+    [x1 - 0.1, -0.66, 0.05, 'steel'],
   ])
     b.at({ x: px, y: py, z: c, rx: -Q }, () => b.cyl(m, { r, h: c - a, seg: 10 }));
-  for (const z of [6, -9, -24, -37]) {
-    b.glow('box', { at: [x0 + 0.05, -0.42, z], size: [0.07, 0.1, 0.4], tint: 0xffc27a, power: 6, group: 2 });
-    b.light({ at: [x0 + 0.25, -0.45, z], color: 0xffb765, power: 2.4, range: 5 });
+  for (const z of [5, -3, -11, -19, -27, -35]) {
+    b.glow('box', { at: [x0 + 0.05, -0.62, z], size: [0.07, 0.1, 0.4], tint: 0xffc27a, power: 6, group: 2 });
+    b.light({ at: [x0 + 0.3, -0.66, z], color: 0xffb765, power: 4.5, range: 6 });
   }
   for (const [g0, g1] of GRATES) {
     b.quad('grate', { seg: 1.1, p: trios([x0, 0.004, g1, x1, 0.004, g1, x1, 0.004, g0, x0, 0.004, g0]) });
@@ -114,18 +114,20 @@ function ends(b) {
     b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.2, z - 0.5], [x, 3.2, z + 0.75]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
     caged(b, { at: [x, 3.16, z + 0.72], power: 30, range: 10 });
   });
-  // something to crouch behind beside each, on the side the weather comes from; nothing at your back
-  windScreen(b, CRANKS[0][0] + 1.9, CRANKS[0][1] + 1.5, Q);
-  windScreen(b, CRANKS[1][0] - 1.9, CRANKS[1][1] + 1.5, -Q);
-  windScreen(b, CRANKS[2][0] - 1.9, CRANKS[2][1] + 1.5, -Q);
+  // a corner to turn it in, between two screens, on the sides the weather comes from. The way in is from the side of the hull
+  CRANKS.forEach(([x, z], i) => {
+    const s = i ? -1 : 1;
+    windScreen(b, x + s * 1.75, z + 0.85, s * Q, 3.5);
+    windScreen(b, x + s * 0.75, z + 2.65, 0, 2.1);
+  });
   sign(b, 'SWELL DECK', { at: [0, 7.4, LONG - 0.03], ry: Math.PI, h: 2.1, w: 15, style: 'paint', fg: '#3a6156', px: 90 });
   sign(b, 'LIFT. DOWN ONLY.\nFOR UP, SEE STAIRS.', { at: [3.9, 1.5, LONG - 0.02], ry: Math.PI, h: 0.62, w: 1.9, style: 'plate' });
   fireHose(b, { at: [-4.2, 1.25, LONG - 0.02], ry: Math.PI });
 }
 
 /** Chest high, so that whoever is on the crank does not lose a hat. */
-function windScreen(b, x, z, ry) {
-  const [w, h] = [2.3, 1.22];
+function windScreen(b, x, z, ry, w = 2.3) {
+  const h = 1.44; // covers a chest, not a pair of eyes
   b.at({ x, y: 0, z, ry }, () => {
     b.box('panel', { at: [0, 0.14, 0], size: [w - 0.1, h - 0.2, 0.05], tint: 'bottle', bevel: 0.008 });
     for (const y of [0.1, h - 0.08]) b.box('enamel', { at: [0, y, 0], size: [w, 0.08, 0.1], tint: 'oxide', bevel: 0.02 });
@@ -133,7 +135,7 @@ function windScreen(b, x, z, ry) {
       b.box('enamel', { at: [(s * (w - 0.08)) / 2, 0, 0], size: [0.08, h, 0.1], tint: 'oxide', bevel: 0.02 });
       b.box('iron', { at: [(s * (w - 0.4)) / 2, 0, 0], size: [0.12, 0.07, 0.7], tint: 'ink', bevel: 0.02 });
     }
-    for (const [d, r] of [[0.031, 0], [-0.031, Math.PI]]) sign(b, 'MIND THE DRAUGHT', { at: [0, 0.7, d], ry: r, h: 0.24, w: 1.5, style: 'plate' }); // prettier-ignore
+    for (const [d, r] of [[0.031, 0], [-0.031, Math.PI]]) sign(b, 'MIND THE DRAUGHT', { at: [0, 0.8, d], ry: r, h: 0.24, w: 1.5, style: 'plate' }); // prettier-ignore
     b.wall({ at: [0, 0, 0], size: [w, h, 0.14], surf: 'metal' });
   });
 }

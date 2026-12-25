@@ -124,7 +124,7 @@ export class Boat {
     const close = clamp((20 - near) / 15) * clamp((v - 90) / 120);
     this.nerve = damp(this.nerve, close, close > this.nerve ? 12 : 1.1, dt);
     this.stuck = hit && v < 45 ? this.stuck + dt : Math.max(0, this.stuck - dt * 2);
-    if (this.stuck > 0.9) this._shake_loose();
+    if (this.stuck > 0.9) this._shake_loose(dt);
   }
   /** Something solid, n pointing away from it. A glancing blow costs paint and speed; a square one costs a good deal. */
   _contact(n, what, v, dt) {
@@ -167,10 +167,10 @@ export class Boat {
     this.touch = 0.25;
   }
   /** Nose against a wall and nothing happening: come round by yourself. */
-  _shake_loose() {
+  _shake_loose(dt) {
     this.F.ahead(200, V).sub(this.pos).normalize();
-    this.aimYaw += clamp(wrap(Math.atan2(-V.x, -V.z) - this.aimYaw), -0.12, 0.12);
-    this.aimPitch += clamp(Math.asin(V.y) - this.aimPitch, -0.08, 0.08);
-    this.vel.addScaledVector(V, 3);
+    this.aimYaw += clamp(wrap(Math.atan2(-V.x, -V.z) - this.aimYaw), -3.6 * dt, 3.6 * dt);
+    this.aimPitch += clamp(Math.asin(V.y) - this.aimPitch, -2.4 * dt, 2.4 * dt);
+    this.vel.addScaledVector(V, 90 * dt);
   }
 }

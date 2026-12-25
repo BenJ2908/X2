@@ -1,5 +1,51 @@
 // Progress and settings, kept in this browser. Works (without memory) when storage is refused.
 const KEY = 'diapason.v1';
+
+/*
+ * Safari, and so every browser on an iPhone, remembers what a frame on somebody else's page writes here only until it is closed.
+ * What lies in the page's cache it does keep, so each record goes there as well, and is fetched back when the first one is gone.
+ */
+const SPARE = '/diapason-progress'; // an address that nobody ever asks a server for
+let sure = false; // the spare has been looked at, so it may be written over
+let newest = null;
+let busy = false;
+
+/** Once, before anything reads the record. */
+export async function recall() {
+  let late = false;
+  const look = async () => {
+    const r = await (await caches.open(KEY)).match(SPARE);
+    const text = r && (await r.text());
+    if (late) return; // the game has begun without it: leave it for the next visit
+    if (text) localStorage.setItem(KEY, text);
+    sure = true;
+  };
+  try {
+    if (localStorage.getItem(KEY)) sure = true;
+    else await Promise.race([look(), new Promise((ok) => setTimeout(ok, 2500))]);
+  } catch {
+    /* refused, here or there: one copy has to do */
+  }
+  late = true;
+}
+/** One after the other, and only the newest of those that are waiting. */
+async function spare(text) {
+  newest = text;
+  if (busy || !sure) return;
+  busy = true;
+  try {
+    const shelf = await caches.open(KEY);
+    while (newest) {
+      const r = new Response(newest);
+      newest = null;
+      await shelf.put(SPARE, r);
+    }
+  } catch {
+    /* refused or full: one copy has to do */
+  }
+  busy = false;
+}
+
 const FRESH = () => ({
   v: 1,
   chapter: 0, // Watches finished
@@ -100,8 +146,10 @@ export class Save {
   }
   write() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ data: this.data, settings: this.settings }));
+      const text = JSON.stringify({ data: this.data, settings: this.settings });
+      localStorage.setItem(KEY, text);
       this.ok = true;
+      spare(text);
     } catch {
       this.ok = false;
     }

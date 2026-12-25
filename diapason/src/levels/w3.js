@@ -13,7 +13,8 @@ export default {
   title: 'Battery Six',
   start: 'start',
   ambient: [0.05, 0.042, 0.038],
-  sky: [[0.62, 0.42, 0.33], [0.2, 0.12, 0.1]], // prettier-ignore
+  hour: 'haze', // golden cloud, lavender shadows
+  sky: [[0.6, 0.45, 0.42], [0.2, 0.14, 0.15]], // prettier-ignore
   sunShadow: { dir: sunIn('battery'), color: [1, 0.82, 0.58], power: 2.5, radius: 10 },
   fog: { color: [0.05, 0.04, 0.03], density: 0.004 },
   enemies: ['tick'],

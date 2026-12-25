@@ -37,7 +37,8 @@ export const back = {
     const got = await Promise.race([S.until(home).then(() => true), clock.out.then((dry) => !dry)]);
     if (!got) {
       P.hurt({ dmg: 9999, kind: 'wave', from: { x: P.pos.x, y: P.pos.y, z: P.pos.z - 5 } });
-      return S.until(() => false);
+      if (P.dead) return S.until(() => false);
+      await S.until(home); // nothing hurts them (tests): late, but home
     }
     clock.stop();
     S.done();

@@ -243,6 +243,7 @@ export class Mind {
       k = this.skill.aim * lerp(0.4, 1, this.prey.settle) * (d < 8 ? 1 : remap(d, 8, 42, 1, 0.42));
       if (this.G.player.crouched) k *= 0.8;
       if (!this.onScreen(e.pos)) k *= 0.6;
+      if (this.handsFull) k *= 0.6;
     } else k = remap(d, 5, 42, 0.5, 0.25);
     if (e.speed > 0.9) k *= 0.7;
     if (e.brave) k *= 1.3;
@@ -259,6 +260,10 @@ export class Mind {
   }
 
   // ---- turns ----------------------------------------------------------------------------------
+  /** Both of the player's hands are on a wheel, or something else that takes its time. One at a time, please, and not too carefully. */
+  get handsFull() {
+    return this.G.player.focus?.hold > 1 && this.G.input.down('use');
+  }
   limit(kind) {
     const S = this.skill;
     if (kind === 'rush') return S.rushers;
@@ -268,7 +273,7 @@ export class Mind {
     const b = this.nets.size && this._playerSeenFor();
     if (b < 3.5) n--; // a fight opens slowly
     if (this.prey.weak && this.G.save?.data?.difficulty < 2) n--;
-    return Math.max(1, n);
+    return this.handsFull ? 1 : Math.max(1, n);
   }
   _playerSeenFor() {
     let first = this.time;

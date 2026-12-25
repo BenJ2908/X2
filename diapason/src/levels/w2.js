@@ -9,7 +9,7 @@
 //      |^    f     [ ramp ]  :     ^|
 //      |#|  fff                 :  [d]|           f where they dig in, right under the crane
 //      |#|   |      .    o   :     H|             H the wind-chest
-//      |#| [d]              :      |#|            : the trench, 1.25 m down, half of it under gratings
+//      |#| [d]              :      |#|            : the service way, under gratings, with a ramp at each end
 //      |#| [d]|     o        :   BBB|             B the booth, 6 m up; under it the stores, and a counter with Wicks under it
 //      |#|    |              :   BBB|
 //      |#|    |    .         :     ^|             d docks: something to stand on, something to crawl under

@@ -260,7 +260,7 @@ export const RECIPES = {
     vec2 g2 = fract(g+.5)-.5; float dia = line(abs(g2.x)+abs(g2.y)-.10,.018);
     float weave = .5+.5*sin(uv.x*PI*2.0*160.0)*sin(uv.y*PI*2.0*160.0); float big=fbm(uv,vec2(3.0),5), fz=fbm(uv,vec2(128.0),2);
     float mot = clamp(ring+bar+dot_+dia,0.0,1.0);
-    s.alb = mix(vec3(.026,.064,.200), vec3(.62,.47,.24), mot*.85)*mix(.72,1.1,weave)*mix(.82,1.08,big)*mix(.85,1.15,fz);
+    s.alb = mix(vec3(.036,.090,.270), vec3(.62,.47,.24), mot*.85)*mix(.72,1.1,weave)*mix(.82,1.08,big)*mix(.85,1.15,fz);
     s.h = .4+weave*.35+mot*.18; s.r = .95; s.m = 0.0; s.ao = mix(.8,1.0,weave);`,
   },
 

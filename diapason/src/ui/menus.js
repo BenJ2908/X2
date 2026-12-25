@@ -48,6 +48,7 @@ export class Menus {
   }
   /** Put everything away and show this one. */
   show(screen) {
+    if (this.top?.name === 'lost') return screen; // without a picture nothing else is any use: not a pause, not a death
     this._drop(0);
     this._add(screen);
     return screen;
@@ -143,6 +144,7 @@ export class Menus {
   lost() {
     this.G.input.release();
     this.show(lostScreen());
+    if (this.G.state === 'play') this.G.setState('pause'); // nobody should be shot at in the dark
   }
   pause() {
     this.show(pauseScreen(this));
@@ -182,7 +184,7 @@ export class Menus {
   close() {
     this._strike();
     const s = this.top;
-    if (!s) return;
+    if (!s || s.name === 'lost') return; // whatever has finished loading meanwhile
     if (!s.leave) {
       this._drop(0);
       setHidden(this.el, true);
