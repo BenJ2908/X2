@@ -64,6 +64,7 @@ export class Hud {
     G.events.on('checkpoint', () => this._kept());
     G.events.on('mode', (name) => {
       this.touch.mode(name);
+      this.el.dataset.mode = name || '';
       if (!name) this.reticle(null); // whatever a mode asked for goes with it
     });
     addEventListener('resize', () => this.measure());

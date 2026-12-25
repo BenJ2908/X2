@@ -17,11 +17,23 @@ async function coach(S, L) {
   const any = (test) => L.actors.some((e) => e.team === 'verger' && !e.down && !e.dead && test(e));
   const back = (e) => (P.pos.x - e.pos.x) * -Math.sin(e.yaw) + (P.pos.z - e.pos.z) * -Math.cos(e.yaw) < -0.6;
   const told = [
-    [() => any((e) => e.state === 'curious' && far(e) < 22), 'He has an idea that there is somebody. Out of the light, stand still, and he will have another one.'],
-    [() => any((e) => (e.state === 'fighting' || e.state === 'searching') && far(e) < 26), 'Seen. Running is allowed, and so is a cell with its door open. Two corners, and they lose you.'],
-    [() => any((e) => e.state === 'unaware' && far(e) < 4.5 && back(e)), '{melee} from behind and he sleeps till morning. Then you can take him under the arms, out of the light.'],
+    [
+      () => any((e) => e.state === 'curious' && far(e) < 22),
+      'He has an idea that there is somebody. Out of the light, stand still, and he will have another one.',
+    ],
+    [
+      () => any((e) => (e.state === 'fighting' || e.state === 'searching') && far(e) < 26),
+      'Seen. Running is allowed, and so is a cell with its door open. Two corners, and they lose you.',
+    ],
+    [
+      () => any((e) => e.state === 'unaware' && far(e) < 4.5 && back(e)),
+      '{melee} from behind and he sleeps till morning. Then you can take him under the arms, out of the light.',
+    ],
     [() => P.noise > 8, 'That was plate, at a run. It carries. {crouch} to go quietly, or keep to the mats.'],
-    [() => P.pos.z < 14.6 && any((e) => e.state === 'unaware' && far(e) < 17), 'They see what is in the light. Keep to the dark, let the lamp go by, and follow it.'],
+    [
+      () => P.pos.z < 14.6 && any((e) => e.state === 'unaware' && far(e) < 17),
+      'They see what is in the light. Keep to the dark, let the lamp go by, and follow it.',
+    ],
   ];
   let rest = 0;
   while (told.length && ['down', 'rings', 'find'].includes(S.beat)) {
@@ -79,7 +91,17 @@ export const rings = {
     caught(S, L);
     void coach(S, L);
     void inside(S, P, pruett);
-    await S.use({ at: D.belt.pos, label: 'Take the key', text: 'Get the key to C 11.', hold: 1.3, reach: 1.9, cone: 0.7, thru: true, sound: 'pickup', goal: { up: 0.5 } });
+    await S.use({
+      at: D.belt.pos,
+      label: 'Take the key',
+      text: 'Get the key to C 11.',
+      hold: 1.3,
+      reach: 1.9,
+      cone: 0.7,
+      thru: true,
+      sound: 'pickup',
+      goal: { up: 0.5 },
+    });
     hasKey(L);
     S.toast('The key to C 11');
     cap(S, L);

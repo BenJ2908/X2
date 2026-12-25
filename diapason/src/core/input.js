@@ -107,6 +107,9 @@ export class Input {
     this.lockRefused = false;
     this.sens = 1;
     this.invert = false;
+    this.stay = false; // aiming stays on until it is pressed again
+    this.sighted = false; // ... and is on just now
+    this.wasAim = false;
     this.enabled = true;
     this.wheel = 0; // steps still to be handed on
     this.scroll = 0;
@@ -263,6 +266,7 @@ export class Input {
   }
   clear() {
     this.held.clear();
+    this.sighted = this.wasAim = false;
     this.vmove.x = this.vmove.y = 0;
     this.pointer.out = true; // until it moves it is resting on a menu, not pushing against an edge
   }
@@ -281,6 +285,15 @@ export class Input {
     if (!this.lockRefused || this.locked || p.out || this.device !== 'mouse' || this.G.state !== 'play' || !this.G.wantsLock?.()) return;
     const push = (v, size, band) => (v < band ? v / band - 1 : v > size - band ? 1 - (size - v) / band : 0);
     this.addLook(push(p.x, innerWidth, innerWidth * 0.12) * 2.6 * dt, push(p.y, innerHeight, innerHeight * 0.1) * 1.1 * dt);
+  }
+  /** For hands that cannot hold one button and press another, and for trackpads, which cannot either. Running puts the gun down. */
+  _keepAim() {
+    const on = this.now.has('aim');
+    if (on && !this.wasAim) this.sighted = !this.sighted;
+    this.wasAim = on;
+    if (this.now.has('sprint')) this.sighted = false;
+    if (this.sighted) this.now.add('aim');
+    else this.now.delete('aim');
   }
   /** Once per simulated frame, before anything reads it. */
   update(dt) {
@@ -301,6 +314,7 @@ export class Input {
         y += g[1];
       }
     }
+    if (this.stay && this.device !== 'touch') this._keepAim(); // the button on the glass stays on by itself
     const l = Math.hypot(x, y);
     if (l > 1) {
       x /= l;

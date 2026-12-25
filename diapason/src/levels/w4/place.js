@@ -275,14 +275,13 @@ function marks(L) {
   L.zone('house', [-4, F - 1, 71.9, 4, F + 4, 86]);
 }
 
-/** Round the side of the platform that looks to the radiators: enamel, as high as somebody on their knees. */
+/** Along the side of the platform that looks to the radiators: enamel, as high as somebody on their knees. Boxes stand on their `at`. */
 function windScreen(b) {
-  const [x, h, d] = [3.03, 1.06, 5.7];
-  b.box('enamel', { at: [x, 0.06 + h / 2, 0], size: [0.03, h, d], tint: 'bottle', bevel: 0.008 });
-  b.box('enamel', { at: [x - 0.017, 0.06 + h * 0.8, 0], size: [0.004, 0.07, d - 0.06], tint: 'cream', bevel: 0 });
-  b.box('brass', { at: [x, 0.07 + h, 0], size: [0.055, 0.03, d + 0.02], bevel: 0.01 });
-  for (const z of [-d / 2, -d / 6, d / 6, d / 2])
-    b.box('iron', { at: [x - 0.03, 0.05 + h / 2, z], size: [0.04, h, 0.05], tint: 'soot', bevel: 0.008 });
-  sign(b, 'WIND SCREEN\nIF IN DOUBT, GET DOWN BEHIND IT', { at: [x - 0.022, 0.62, -0.95], ry: -Math.PI / 2, h: 0.24, w: 0.95, style: 'plate' });
-  b.wall({ at: [x, 0.05, 0], size: [0.09, h + 0.04, d], noBake: true });
+  const [x, y, h, d] = [3.03, 0.05, 1.06, 5.7];
+  b.box('enamel', { at: [x, y, 0], size: [0.03, h, d], tint: 'bottle', bevel: 0.008 });
+  b.box('enamel', { at: [x - 0.017, y + h * 0.82, 0], size: [0.004, 0.07, d - 0.06], tint: 'cream', bevel: 0 });
+  b.box('brass', { at: [x, y + h, 0], size: [0.055, 0.03, d + 0.02], bevel: 0.01 });
+  for (const z of [-d / 2, -d / 6, d / 6, d / 2]) b.box('iron', { at: [x - 0.03, y, z], size: [0.04, h, 0.05], tint: 'soot', bevel: 0.008 });
+  sign(b, 'WIND SCREEN\nIF IN DOUBT, GET DOWN BEHIND IT', { at: [x - 0.022, y + 0.5, -0.95], ry: -Math.PI / 2, h: 0.24, w: 0.95, style: 'plate' });
+  b.wall({ at: [x, y, 0], size: [0.09, h + 0.04, d], noBake: true });
 }

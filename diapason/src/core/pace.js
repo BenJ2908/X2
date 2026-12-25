@@ -44,7 +44,7 @@ export class Pace {
     else {
       this.from = null;
       const prompt = this.late > LATE ? this.late * 0.84 : PROMPT;
-      if (f < prompt && this.scale < this.most && this.n > this.wait) this._to(this.scale + 0.1, true);
+      if (f < prompt && this.scale < this.most - 0.01 && this.n > this.wait) this._to(this.scale + 0.1, true);
     }
   }
   /** Begin a new page of notes: a new place. */

@@ -112,6 +112,7 @@ export class Game {
     if (s.quality !== 'auto') s.able = s.climb = ''; // chosen by hand; back on Auto we guess afresh
     this.engine.post.u.gam.value = 2 ** ((0.5 - s.bright) * 1.4);
     this.input.sens = s.sens;
+    this.input.stay = s.aimhold === false;
     this.input.invert = s.invert;
     this.audio.applySettings?.(s);
     this.hud.applySettings?.(s);

@@ -114,7 +114,7 @@ export default {
   ],
   cards_kettle: [
     [1, 'Tea?'],
-    [0, "You put it on. It whistles. I have to get up."],
+    [0, 'You put it on. It whistles. I have to get up.'],
     [1, "That's how it works."],
     [0, "It's never you that gets up."],
     [1, "That's also how it works."],
@@ -123,7 +123,7 @@ export default {
     [0, "Where's he off to?"],
     [1, "He's having his smoke. Every time that lamp by the grille starts buzzing."],
     [0, "It's no smoking down here."],
-    [1, "He says it helps the lamp."],
+    [1, 'He says it helps the lamp.'],
   ],
   // Said by whoever gets up for it.
   kettle: ["That's the kettle.", 'All right. All right. I heard you.', "That's never boiled already."],

@@ -172,11 +172,11 @@ on the napkin, and on her door, is **C 11**.
 
 | Beat | In order | When it happens |
 |---|---|---|
-| `ask` | `ask`; `ask_count` as the player gets up | `ask_idle` |
+| `ask` | `ask`; `ask_things` once the napkin is turned over; `ask_count` as the player gets up | `ask_idle` |
 | `down` | `down`: Fipple stays at the hatch; the hum stops, **four seconds**, `down_hum`; `down_foam` from two backs walking away | |
-| `rings` | `rings_pruett` at the guard room; take the key | Overheard, any order: `rings_soup`, `rings_exam` (Lightowler first), `rings_boots` (Cobb first). `rings_cap` if his cap is put back on: set `cap`, `mercy`. `rings_caught` first time seen. Records: `rings_post`, `rings_letter_ferry`, `rings_letter_cups`, `rings_letter_school`, `rings_letter_unison`, `rings_register`, each on its own paper |
-| `cell` | `cell`, before we can see her; `cell_talk`; hold Use to hum the A, she sings a third above it; `cell_third`; hum again, **as long as they like**; `cell_ear`; `cell_ask` | `cell_idle` |
-| `choice` | ask `choice` (or two things to use: the lock and the bell), set `path` | |
+| `rings` | `rings_pruett` at the guard room; take the key | Overheard, any order: `rings_soup`, `rings_exam` (Lightowler first), `rings_boots` (Cobb first). `rings_cap` if his cap is put back on: set `cap`, `mercy`. `rings_caught` first time seen. Records: `rings_post`, `rings_letter_ferry`, `rings_letter_cups`, `rings_letter_school`, `rings_letter_unison`, `rings_register`, each on its own paper. At the card table `cards`, `cards_kettle`, `cards_smoke`; `kettle`, `lamps`, `ears`, `smoke` from whoever is called away by one of those; `lodger` at the window of A 8. `custody`, one scene in the dark each time the player is taken: they wake up in A 6, and the card table is empty for a while |
+| `cell` | `cell`, before we can see her; `cell_talk`; hold Use to hum the A, she sings a third above it; `cell_third`; hum again, **as long as they like**; `cell_ear`; `cell_ask` | `cell_idle`; `cell_sit` while her chair is empty |
+| `choice` | two things to use, side by side, lit and marked alike: the wheel of her door, and the telephone to Captain Stroud. Then `choice.replies`; set `path` | |
 | `out` *(dissent)* | `out_walk` one line at a time; `out_door`, then she sings and it opens; the spoke is bolted, so round by the guard room: `out_cards`, she sings and the kettle starts, `out_kettle`, `out_now`; `out_lodger` passing A 8; `out_bolt`, `out_lamps`, she sings and the lamps go, `out_lamps_after`; `out_hum` at the threshold; `out_shutter` while it is wound up; `out_lobby`; the fight in two waves, `out_phone` between them; `out_yield` when the last Verger is let go: set `back`, `mercy`; `out_done` | `out_after` after a fight in the passages. `out_fight` from under the desk, `out_help` once when it is going badly, `out_drum` and `out_behind` with the second wave. If he is shot instead, leave `out_yield` out |
 | `stand` *(loyal)* | `stand`; the fight; `stand_done`; `stand_notes`; `stand_ambry` on the wall telephone | `stand_watch` from her bed |
 

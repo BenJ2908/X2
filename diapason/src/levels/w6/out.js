@@ -12,6 +12,7 @@ const WALK = 'Walk her out.';
 /** What was sent down under the soup. Does nothing if you have it. */
 export async function yourThings(S, L) {
   if (S.G.weapons.list.length > 1) return;
+  L.w6.under.off = true; // one thing at a time: the note under the cloth has had its day
   await S.use({ at: L.w6.under.pos, label: 'Take your guns', text: 'Get your things. They came down with the soup.', reach: 2.1, cone: 0.5, thru: true, sound: 'cloth', goal: { up: 0.7 } }); // prettier-ignore
   rearm(S);
 }
@@ -175,7 +176,7 @@ async function bolted(S, L, she) {
     S.hush?.();
     note(S, she);
     await S.wait(0.75);
-    burst(S, L, 'as', LAMPS_A, 0.16);
+    burst(S, L, 'as', LAMPS_A, 0.5);
     dazzle(S, men, 2.6);
     await S.wait(1.3);
     S.talk(T.out_lamps_after);
@@ -233,7 +234,13 @@ async function remarks(S, P) {
     still = P.speed < 0.3 ? still + dt : 0;
     loud = P._res.surf === 'metal' && P.speed > 2.4 ? loud + dt : Math.max(0, loud - dt);
   };
-  const when = [() => P.pos.z > 4.6, () => P.pos.x > 5.8 && P.pos.z < 5.6, () => loud > 0.9, () => P.pos.x > 11.9, () => P.pos.x > 23 && (still > 2.2 || P.pos.z > 6)];
+  const when = [
+    () => P.pos.z > 4.6,
+    () => P.pos.x > 5.8 && P.pos.z < 5.6,
+    () => loud > 0.9,
+    () => P.pos.x > 11.9,
+    () => P.pos.x > 23 && (still > 2.2 || P.pos.z > 6),
+  ];
   for (let i = 0; i < when.length; i++) {
     await S.until(() => (clock(), when[i]() && !S.G.talk.now));
     await S.say(...T.out_walk[i]);
@@ -265,7 +272,15 @@ export const lobby = {
       ['timpanist', 'l_drum', { alert: false }],
     ]);
     const two = [S.npc('cobb', 'l_cobb', { alert: 'stay', held: 'verger' }), S.npc('lightowler', 'l_light', { alert: 'stay', held: 'verger' })];
-    for (const [kind, x, z] of [['tea', -3.1, 21.2], ['tea', 3.3, 21.2], ['tea', -6.9, 24.4], ['clapper', 1.9, 23.2], ['carbine', -1.9, 23.2], ['carbine', 6.9, 24.4]]) spawnPickup(G, { x, y: 0.02, z }, kind);
+    for (const [kind, x, z] of [
+      ['tea', -3.1, 21.2],
+      ['tea', 3.3, 21.2],
+      ['tea', -6.9, 24.4],
+      ['clapper', 1.9, 23.2],
+      ['carbine', -1.9, 23.2],
+      ['carbine', 6.9, 24.4],
+    ])
+      spawnPickup(G, { x, y: 0.02, z }, kind);
     await windUp(S, D);
     S.objective(WALK, { x: 0, y: 0, z: 19.4 });
     await S.until(() => P.pos.z > 18.2);
@@ -316,7 +331,11 @@ async function secondWave(S, L, front) {
   S.sound('telephone_up', desk);
   await S.talk(T.out_phone);
   front.force(true);
-  const down = (...list) => S.spawn('late', list.map(([kind, at], i) => [kind, at, { from: i % 2 ? 'l_stairs2' : 'l_stairs' }]));
+  const down = (...list) =>
+    S.spawn(
+      'late',
+      list.map(([kind, at], i) => [kind, at, { from: i % 2 ? 'l_stairs2' : 'l_stairs' }]),
+    );
   down(['officer', 'l_officer'], ['verger', 'l_1']);
   await S.wait(3);
   down(['verger', 'l_3']);
@@ -325,7 +344,10 @@ async function secondWave(S, L, front) {
     await S.wait(5);
     S.bark(...T.out_behind[0]);
     await S.wait(1.6);
-    S.spawn('late', ['l_n1', 'l_n2'].slice(0, awake).map((at, i) => ['verger', at, { from: i ? 'first' : 'sillmid' }]));
+    S.spawn(
+      'late',
+      ['l_n1', 'l_n2'].slice(0, awake).map((at, i) => ['verger', at, { from: i ? 'first' : 'sillmid' }]),
+    );
   }
   // the rest of it, once there is room
   const t = S.time;

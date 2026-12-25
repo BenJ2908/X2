@@ -109,6 +109,7 @@ export const SETTINGS_FORM = [
       { key: 'sens', name: 'Turning speed', line: 'For mouse, right stick and thumb alike.', range: [0.2, 3, 0.05], times: true },
       { key: 'invert', name: 'Invert up and down', line: 'Push forward to look down.', toggle: true },
       { key: 'hold', name: 'Hold to crouch', line: 'Off: one press down, one press up.', toggle: true },
+      { key: 'aimhold', name: 'Hold to aim', line: 'Off: one press up, one press down. Easier on a trackpad.', toggle: true },
       { key: 'assist', name: 'Steady hand', line: 'A little help lining up, on a pad or a touch screen.', toggle: true },
       { key: 'autofire', name: 'Fire by itself', line: 'On a touch screen, the gun fires when it is pointed at someone.', toggle: true },
     ],

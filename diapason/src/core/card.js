@@ -127,7 +127,8 @@ export function suit(card, { area, own = 1, touch = false, mem = 8, cap = 2.6e6 
     const asked = Math.min(room, dpr);
     const ms = (WORK[all[i]] * area * asked * asked) / 1000 / card;
     if (ms > allow && i < 2) continue;
-    const start = Math.min(Math.floor(Math.sqrt(allow / ms) * 20) / 20, able ? 1 : most, room / asked);
+    // the first picture may be a little bolder than that: the pace takes sharpness away in seconds, and gives it back slowly
+    const start = Math.min(Math.floor(Math.sqrt((allow * 1.25) / ms) * 20) / 20, able ? 1 : most, room / asked);
     return { name: all[i], ms, start: Math.max(0.5, Math.round(start * 100) / 100) };
   }
 }

@@ -35,7 +35,13 @@ export class Custody {
     if (o.rescue !== false) this.G.player.rescue = (hit) => this._saved(hit);
     L.add(this);
   }
-  update() {}
+  /** The beat may get further while you are being looked after, and then it wants something else: that is what comes back. */
+  update() {
+    const { beat, goal } = this.S;
+    if (this.on && beat !== this.beat) this.goal = goal === this.seen ? null : goal;
+    this.beat = beat;
+    this.seen = goal;
+  }
   dispose() {
     this.G.player.rescue = null;
     if (this.L.custody === this) this.L.custody = null;
@@ -70,7 +76,6 @@ export class Custody {
     const { S, L, G, o } = this;
     const P = G.player;
     const n = ++this.count;
-    const goal = S.goal;
     this.on = true;
     P.frozen = true;
     P.vel.set(0, 0, 0);
@@ -89,7 +94,9 @@ export class Custody {
     await S.fade(0, 0.9);
     P.frozen = false;
     G.weapons.holster(false);
+    this.goal = S.goal; // not before now: only the feet were held while it went dark, and the hand may have finished what it was at
     await o.held?.(n);
+    const { goal } = this;
     if (goal) S.objective(goal.text, goal.at, { ...goal, sound: false });
     else S.done();
     this.on = false;

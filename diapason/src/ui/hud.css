@@ -1656,13 +1656,30 @@ html[data-state='dead'] .hud > :not(.h-under) {
   width: calc(100% - 1.6em);
 }
 
+/* ---- the chart table: its levers stand at the lower left, or right across the bottom of an upright window (frame() in
+   src/modes/command/desk.js), so speech goes beside them, or over them ---- */
+.hud[data-mode='command'][data-lay] .h-talk {
+  left: 65.5%;
+  width: min(42em, 66%);
+}
+@media (max-aspect-ratio: 27/25) {
+  .hud[data-mode='command'][data-lay] .h-talk {
+    left: 50%;
+    top: 53%;
+    bottom: calc(38.5% + 0.3em);
+    width: min(42em, calc(100% - 2em));
+  }
+}
+
 /* ---- a scene, and a question: everything else steps aside ---- */
-.hud.scene[data-lay] .h-talk {
+.hud.scene[data-lay][data-lay] .h-talk {
+  left: 50%;
   top: 40%;
   bottom: calc(var(--bar) + 0.8em);
   width: min(46em, calc(100% - 2em));
 }
-.hud.asking[data-lay] .h-talk {
+.hud.asking[data-lay][data-lay] .h-talk {
+  left: 50%;
   top: calc(4.2em + var(--st));
   bottom: calc(1.1em + var(--sb));
   width: min(44em, calc(100% - 2em));
@@ -1678,10 +1695,13 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .hud.asking[data-lay='low'] .h-right {
   top: calc(0.7em + var(--st));
 }
+.hud.asking[data-lay='low'][data-device='touch'] .h-right {
+  padding-right: calc(var(--edge) + var(--sr) + 56px); /* beside the break button */
+}
 .hud.asking[data-lay='tall'] .h-cols {
   top: calc(10px + 48px + 0.4em + var(--st)); /* under the break button */
 }
-.hud.asking[data-lay='tall'] .h-talk {
+.hud.asking[data-lay='tall'][data-lay] .h-talk {
   top: calc(10px + 48px + 3.2em + var(--st));
 }
 

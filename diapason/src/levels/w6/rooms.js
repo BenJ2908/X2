@@ -31,7 +31,13 @@ export function canteen(b, L, F) {
   urn(b, { at: [-13.2, UP + 0.995, 23], s: 1.1 });
   dishes(b, { at: [-12.3, UP + 0.995, 23], n: 9 });
   jar(b, { at: [-11.8, UP + 0.995, 22.95], r: 0.05, h: 0.16 });
-  sign(b, 'THURSDAY|carrot .. 2|carrot, again .. 2|the other soup .. off', { at: [-12.5, UP + 1.45, z[0] + 0.03], h: 0.8, w: 1.1, style: 'menu', px: 230 });
+  sign(b, 'THURSDAY|carrot .. 2|carrot, again .. 2|the other soup .. off', {
+    at: [-12.5, UP + 1.45, z[0] + 0.03],
+    h: 0.8,
+    w: 1.1,
+    style: 'menu',
+    px: 230,
+  });
   sign(b, 'STAFF CORNER\nWHAT IS SAID HERE STAYS WARM', { at: [-17.6, UP + 1.75, z[0] + 0.03], h: 0.3, w: 1.5, ...SMALL });
   coatRow(b, { at: [x[0] + 0.02, UP, 25.2], ry: W, n: 4 });
   corkBoard(b, { at: [x[0] + 0.03, UP + 1.35, 28.4], ry: W, w: 1.5, h: 0.9, seed: 4 });
@@ -50,7 +56,12 @@ export function canteen(b, L, F) {
 export function shaft(b) {
   const { x, z } = ROOMS.shaft;
   ladder(b, { at: [x[0] + 0.01, 0, HATCH.z], ry: W, h: HATCH.y - 0.08 });
-  for (const [px, r, tint] of [[-9.9, 0.07, 'cream'], [-9.62, 0.045, 'rust'], [-9.4, 0.045, 'celadon']]) // prettier-ignore
+  for (const [px, r, tint] of [
+    [-9.9, 0.07, 'cream'],
+    [-9.62, 0.045, 'rust'],
+    [-9.4, 0.045, 'celadon'],
+  ])
+    // prettier-ignore
     b.cyl('iron', { at: [px, 0, z[1] - 0.12], r, h: ROOMS.shaft.h, tint, seg: 10, caps: false });
   for (const y of [2.9, 5.6]) hoodedLamp(b, { at: [-9, y, 26.55], stem: 0.4, power: 7, spill: 0.6, color: 0xffd9a0 });
   hoodedLamp(b, { at: [-9.2, 9, 27.2], stem: 0.5, power: 9, spill: 0.6, color: 0xffd9a0 });
@@ -70,13 +81,29 @@ export function lobby(b, L, F) {
   F.slippers = { x: -3.7, y: 1.75, z: z[0] + 0.3 };
   // four stout piers hold the station off
   for (const [px, pz] of [[-4.6, 23.4], [4.6, 23.4], [-4.6, 28.4], [4.6, 28.6]]) pier(b, px, pz, 4.3); // prettier-ignore
-  for (const [px, pz, ry] of [[-6.6, 25.6, W], [6.9, 25.8, E]]) bench(b, { at: [px, 0, pz], ry, w: 2.2 });
-  for (const [px, pz, w] of [[-2.1, 28.7, 1.7], [2.2, 27.9, 1.5], [-3.2, 22, 1.7], [3.4, 22, 1.7]]) counterBox(b, px, pz, w);
+  for (const [px, pz, ry] of [
+    [-6.6, 25.6, W],
+    [6.9, 25.8, E],
+  ])
+    bench(b, { at: [px, 0, pz], ry, w: 2.2 });
+  for (const [px, pz, w] of [
+    [-2.1, 28.7, 1.7],
+    [2.2, 27.9, 1.5],
+    [-3.2, 22, 1.7],
+    [3.4, 22, 1.7],
+  ])
+    counterBox(b, px, pz, w);
   filingCabinet(b, { at: [7.96, 0, 21.4], ry: E, drawers: 4, label: 'LOST SOUNDS' });
   filingCabinet(b, { at: [7.96, 0, 22.05], ry: E, drawers: 4, open: 1, label: 'FOUND' });
   corkBoard(b, { at: [x[0] + 0.03, 1.5, 24.2], ry: W, w: 1.6, h: 1, seed: 12 });
   posterFrame(b, { at: [x[0] + 0.03, 1.55, 29.4], ry: W, w: 0.8, h: 1.1, text: 'QUIET\nIS FREE' });
-  sign(b, 'ALL VISITORS|are asked to leave by the way they were not brought in.', { at: [-1.6, 1.6, z[1] - 0.02], ry: S, h: 0.7, w: 0.9, style: 'notice' });
+  sign(b, 'ALL VISITORS|are asked to leave by the way they were not brought in.', {
+    at: [-1.6, 1.6, z[1] - 0.02],
+    ry: S,
+    h: 0.7,
+    w: 0.9,
+    style: 'notice',
+  });
   sign(b, 'STAIRS\nMIND THE NOISE', { at: [4, 2.95, z[1] - 0.02], ry: S, h: 0.3, w: 1.3, ...SMALL });
 }
 function pier(b, x, z, h) {
@@ -239,7 +266,10 @@ export function deepCell(b, L, F) {
     b.wall({ size: [3.5, 2.66, 0.5] });
   });
   // on the back of it, side by side and lit alike: what lets her go, and what rings upstairs
-  for (const [px, text] of [[-0.85, 'THE DOOR'], [0.85, 'CAPTAIN STROUD']]) {
+  for (const [px, text] of [
+    [-0.85, 'THE DOOR'],
+    [0.85, 'CAPTAIN STROUD'],
+  ]) {
     box(b, 'enamel', [px, 0.78, 0.96], [1, 0.96, 0.1], { tint: 'soot' });
     box(b, 'enamel', [px, 0.8, 0.9], [0.94, 0.92, 0.04], { tint: 'cream' });
     sign(b, text, { at: [px, 1.84, 0.975], ry: S, h: 0.2, w: 0.98, style: 'plate', px: 300 });
@@ -250,7 +280,8 @@ export function deepCell(b, L, F) {
   // a rod along the floor from the wheel to the door, so that nobody can say they were not told
   b.cyl('brass', { at: [-0.85, 0.05, 0.95], rot: [Math.PI / 2, 0, 0], r: 0.018, h: 2, seg: 8 });
   // folded napkins, six years of them, in order
-  for (let i = 0; i < 9; i++) box(b, 'cloth', [2.45, 0.02 + i * 0.022, z[0] + 0.85], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
+  for (let i = 0; i < 9; i++)
+    box(b, 'cloth', [2.45, 0.02 + i * 0.022, z[0] + 0.85], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
 }
 const RED = 0xa63b2b;
 const WHITE = 0xfff1de;

@@ -32,7 +32,8 @@ export const plain = {
     const three = W.mines.deal(2, { text: 'Find the third mine.' });
     dawdle(S, T.plain_idle.slice(1), 40);
     fight(S, 'three');
-    S.until(() => near(P, L.marks.get('plate'), 9)).then(() => S.talk(T.plain_plate));
+    const here = () => S.beat === 'plain';
+    S.until(() => near(P, L.marks.get('plate'), 9) || !here()).then(() => here() && S.talk(T.plain_plate));
     await three;
     await owing;
     await S.talk(T.plain_three);

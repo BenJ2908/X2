@@ -208,7 +208,10 @@ export class Bot {
     // close enough to put a hand on it: do that, whoever is shooting (and every few seconds shoot back after all)
     // across the floor; and a place on another storey is not near, however exactly it lies below one's feet
     const gap = at ? Math.hypot(at.x - P.pos.x, at.z - P.pos.z) + (Math.abs((at.y ?? P.pos.y) - P.pos.y) > 3 ? 4 : 0) : 0;
-    const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && gap < 1.7;
+    // not everything can be walked right up to (string Nine stands on a plinth): where the way ends, the arm has to do
+    const end = this.path?.length === 1 && Math.hypot(this.path[0].x - P.pos.x, this.path[0].z - P.pos.z) < 0.3;
+    const arm = end ? 2.4 : 1.7;
+    const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && gap < arm;
     const far = goal?.snipe; // goal.snipe: shoot them from here, through the glass
     const urgent = f && f.see && f.d < (far ? 95 : 45) && !hands;
     if (urgent) {
@@ -261,7 +264,7 @@ export class Bot {
           if (!urgent) this.aimAt(this.thing(at), dt);
           return;
         }
-        if (d < 1.7) this.aimAt(this.thing(at), dt);
+        if (d < arm) this.aimAt(this.thing(at), dt);
         if (d > 0.9) this.walkTo(at, dt, d >= 1.7);
       } else this.walkTo(at, dt, !urgent);
       // a plate to be rung at: stop short of it, look at it, ring

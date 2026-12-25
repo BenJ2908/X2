@@ -20,8 +20,7 @@ export function cage(b, x, z, o = {}) {
     b.cyl('iron', { r: 0.022, h: 0.2, tint: 'soot', seg: 6, caps: false });
     b.cyl('brass', { at: [0, 0.2, 0], r: 0.055, h: 0.03, seg: 10 });
     b.glow('sphere', { at: [0, 0.285, 0], r: 0.042, tint: WARM, power: 9, seg: 8, rings: 5 });
-    for (const ry of [0, Math.PI / 2])
-      b.at({ ry }, () => b.tube('iron', { path: HOOP, r: 0.006, bend: 0.04, radial: 4, tint: 'soot' }));
+    for (const ry of [0, Math.PI / 2]) b.at({ ry }, () => b.tube('iron', { path: HOOP, r: 0.006, bend: 0.04, radial: 4, tint: 'soot' }));
     b.light({ at: [0, 0.34, 0], color: WARM, power: o.power ?? 2.6, range: 5, size: 0.12, clear: 0.3 });
   });
 }
@@ -60,9 +59,26 @@ export function warning(b, x, y, z, power = 8) {
 export function ringLamps(b) {
   const row = (cell, list) => b.inCell(cell, () => list.forEach(([x, z, power]) => cage(b, x, z, { power })));
   row('as', [[-18.7, 13.45], [-8.5, 13.45], [-1.55, 12], [1.55, 12], [8.6, 13.45], [17.8, 13.45]]); // prettier-ignore
-  row('aw', [[-24.7, -7.3], [-24.7, 1.7]]);
-  row('ae', [[24.7, -8.2], [24.7, -0.2]]);
-  row('an', [[-14, -17], [-6, -16.95], [5.8, -17], [14.7, -17]]);
-  row('bs', [[-4.7, 9.65], [5.3, 9.65]]);
-  row('cs', [[-5.6, 6.2], [6, 6.2]]);
+  row('aw', [
+    [-24.7, -7.3],
+    [-24.7, 1.7],
+  ]);
+  row('ae', [
+    [24.7, -8.2],
+    [24.7, -0.2],
+  ]);
+  row('an', [
+    [-14, -17],
+    [-6, -16.95],
+    [5.8, -17],
+    [14.7, -17],
+  ]);
+  row('bs', [
+    [-4.7, 9.65],
+    [5.3, 9.65],
+  ]);
+  row('cs', [
+    [-5.6, 6.2],
+    [6, 6.2],
+  ]);
 }

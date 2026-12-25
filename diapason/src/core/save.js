@@ -84,6 +84,7 @@ const SETTINGS = () => ({
   autofire: false,
   assist: true,
   hold: false,
+  aimhold: true,
   reduce: matchMedia?.('(prefers-reduced-motion: reduce)').matches || false,
 });
 const LIMITS = {

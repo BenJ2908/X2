@@ -7,6 +7,7 @@ import { NAMES } from './map.js';
 export async function tour(S, L) {
   const W = L.w2;
   arrived(L, W);
+  S.G.player.spawn(L.marks.get('lift')); // the lift is down here already: at its usual beginning there is only the shaft
   S.alert('green');
   S.G.weapons.stow(false);
   W.shutters[2].crook = 0;

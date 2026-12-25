@@ -85,7 +85,16 @@ function hers(S, L, W) {
   W.wheel = new Wheel(L, { at: [-0.85, 1.22, 0.88], ry: Math.PI, r: 0.24, hold: 1.8, label: 'Open the cell', spokes: 5 });
   W.wheel.use.off = true;
   W.bell = { x: 0.85, y: 1.2, z: 0.74 };
-  W.bellUse = addUse(L, { pos: W.bell, label: 'Ring for Captain Stroud', hold: 1.8, reach: 2, cone: 0.7, thru: true, fn: () => W.ring?.(), off: true });
+  W.bellUse = addUse(L, {
+    pos: W.bell,
+    label: 'Ring for Captain Stroud',
+    hold: 1.8,
+    reach: 2,
+    cone: 0.7,
+    thru: true,
+    fn: () => W.ring?.(),
+    off: true,
+  });
   W.choosing = (on) => (W.wheel.use.off = W.bellUse.off = !on);
   W.free = (now) => (now ? W.c11.set(1) : W.c11.to(1, 1.6));
   W.phone = new Mover(L, { at: [0.85, 1.08, 0.8], ry: Math.PI, build: (b) => telephone(b, { at: [0, 0, 0] }) });
@@ -132,7 +141,9 @@ function custody(S, L, W) {
     dark: () => {
       door.set(0);
       // there is no form, so one has to be made, and everybody who can spell is sent for
-      W.men?.cards.forEach((e, i) => !e.down && !e.dead && e.send({ at: { x: -20.2 + i * 1.5, y: 0, z: 1.1, yaw: 0 }, wait: 48, clip: 'look' }));
+      W.men?.cards.forEach(
+        (e, i) => !e.down && !e.dead && e.send({ at: { x: -20.2 + i * 1.5, y: 0, z: 1.1, yaw: 0 }, wait: 48, clip: 'look', run: true }),
+      );
     },
     held: async () => {
       await S.use({ at: [CELLS.hold.at - 0.25, 1.0, 14.6], label: 'Put your arm through the hatch', hold: 2.4, text: 'Do not put your arm through the hatch.', reach: 2.2, cone: 0.6, thru: true, sound: 'latch' }); // prettier-ignore

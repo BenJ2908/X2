@@ -43,7 +43,8 @@ export function hang(S, L) {
   kettle(S, L);
   flasks(L);
   const near = () => L.G.player.pos.distanceTo(W.mug.part.pos) < 3.2;
-  S.until(() => W.mug.going || (near() && W.voice() && !L.G.talk.now)).then(() => W.mug.going || S.talk(T.plain_hut));
+  // not on the run home: nobody stops to discuss a mug
+  S.until(() => W.mug.going || (near() && W.voice() && !L.G.talk.now && S.beat !== 'back')).then(() => W.mug.going || S.talk(T.plain_hut));
   /** Suit on, lock gone through: as it is from the moment they are outside. */
   W.dressed = () => {
     W.peg.show(false);
