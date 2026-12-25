@@ -12,6 +12,7 @@ export class Cine {
   reset() {
     if (this.run) this._finish();
     this.held = undefined;
+    this.G.cineCam = null; // an ending holds this by hand between its shots
   }
   /**
    * keys: [{ t, pos:[x,y,z], look:[x,y,z], fov, roll, cut }] times in seconds; `cut` jumps instead of gliding.

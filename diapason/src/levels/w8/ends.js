@@ -28,6 +28,11 @@ function shot(S, a, b, sec) {
   const key = (t, [pos, look, fov]) => ({ t, pos, look, fov });
   S.camera([key(0, a), key(sec, b), key(sec * 2, [on(a[0], b[0]), on(a[1], b[1]), 2 * b[2] - a[2]])], { skip: false, hold: true });
 }
+/** The same of the whole room, in which the organ is a small thing a long way off and need not be all there. */
+function room(S, L, a, b, sec) {
+  L.organ.body.farAt = 2;
+  shot(S, a, b, sec);
+}
 const seconds = (S, t0, t) => S.until(() => S.time >= t0 + t);
 
 // ---- the note --------------------------------------------------------------------------------------------------------------
@@ -44,7 +49,7 @@ async function note(S, L, show) {
 }
 /** Whoever is still in the room stands and looks at the window. */
 function quiet(S, L) {
-  for (const n of [L.obuya, L.cobb, L.lightowler]) n?.face?.({ x: 0, y: 3, z: -40 });
+  for (const n of [L.obuya, L.cobb, L.lightowler, ...(L.hands || [])]) n?.face?.({ x: 0, y: 3, z: -40 });
 }
 
 // ---- the mute --------------------------------------------------------------------------------------------------------------
@@ -59,7 +64,7 @@ async function jammed(S, L, show) {
   show.dispose();
   G.player.active = false;
   // the whole room from the door, with nothing going on in it
-  shot(S, [[0, 6.4, 24.2], [0, 3, -20], 54], [[0, 5.9, 20.6], [0, 3, -20], 52], 22);
+  room(S, L, [[0, 6.4, 24.2], [0, 3, -20], 54], [[0, 5.9, 20.6], [0, 3, -20], 52], 22);
   await S.talk(T.end_mute_roll);
   await S.wait(1.5);
   const [six, wait, ...rest] = T.end_mute_six;
@@ -83,6 +88,7 @@ async function jammed(S, L, show) {
 /** Ambry, from in front and a little to one side, wherever his organ has got to. */
 function portrait(S, L, sec, near = 1) {
   const g = L.organ;
+  g.body.farAt = 13;
   const h = g.body.player.head?.(g.pos.clone()) ?? { x: g.pos.x, y: g.pos.y + 2.2, z: g.pos.z };
   const f = { x: -Math.sin(g.yaw), z: -Math.cos(g.yaw) };
   const at = (d, side, up) => [h.x + f.x * d + f.z * side, h.y + up, h.z + f.z * d - f.x * side];
@@ -99,6 +105,7 @@ const COATS = [
 /** Ten past six, in the Great. Everybody has their coat on. */
 async function walkout(S, L) {
   const { G } = S;
+  for (const n of L.hands || []) n.remove();
   const [x, , z] = STAIR.at;
   const step = (dx, n) => ({ x: x + dx, y: (n * STAIR.rise) / STAIR.steps, z: z - ((n - 0.45) * STAIR.run) / STAIR.steps, yaw: Math.PI });
   const crowd = COATS.map(([who, dx, n, held]) => S.npc(who, step(dx, n), { do: 'idle', held }));
@@ -176,7 +183,7 @@ async function turned(S, L, show) {
   await S.talk(T.end_turn);
   // everybody on the bridge, standing still
   away();
-  shot(S, [[4.6, 2.1, -25.2], [-0.6, 3.6, 4], 58], [[3.2, 2.1, -25.2], [-0.4, 3.6, 4], 57], 22);
+  room(S, L, [[4.6, 2.1, -25.2], [-0.6, 3.6, 4], 58], [[3.2, 2.1, -25.2], [-0.4, 3.6, 4], 57], 22);
   await S.talk(loyal(S) ? T.end_turn_here_loyal : T.end_turn_here_dissent);
   back();
   if (loyal(S) && !S.flag('fled')) await S.talk(T.end_turn_door);
@@ -203,7 +210,7 @@ async function turned(S, L, show) {
   await seconds(S, t0, 5);
   G.music.noteOn(69, 'flute', 0.34);
   await seconds(S, t0, 14);
-  shot(S, [[0, 6.4, 23.6], [0, 4.2, -20], 50], [[0, 6.1, 20], [0, 4.2, -20], 48], 16);
+  room(S, L, [[0, 6.4, 23.6], [0, 4.2, -20], 50], [[0, 6.1, 20], [0, 4.2, -20], 48], 16);
   await seconds(S, t0, 26);
   back();
   eyes?.stand?.('moon', 0.01);

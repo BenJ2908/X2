@@ -10,7 +10,9 @@
 //     alert       true: fights at once (the default, unless it has rounds, a nap or a chat). false: stands about at first
 //     hold        true, metres, or a mark (r on it): stays near there      cover   mark: the first thing it hides behind is there
 //     hp shield silent look who name team lamp clip         keep: true keeps the body if it is knocked out
-//     arrest      vergers tell you to stand still before they do anything else (event arrest { actor })
+//     arrest      vergers tell you to stand still before they do anything else (event arrest { actor }). In a level with L.custody
+//                 (world/custody.js) somebody who does stand still is taken there; without it, it is only a warning
+//     beside      an enemy: walks wherever that one walks, a step behind (its rounds are the other's)
 //     drops       false: leaves nothing behind               onDown(e, hit)
 //     barks       { event: [lines] }: what this one says instead of the usual shouts, for people with a name. An event that is not
 //                 in it stays unsaid. Lines are texts or [who, text]
@@ -23,6 +25,9 @@
 //                 something else (event touch { actor, n }). After the fourth she lowers the gun, says a yield line if there is one and
 //                 stays standing there: never knocked out, S.clear and S.alive count her as done, nothing can hurt her, and G.events
 //                 emits yield { actor }. Pose her after that with actor.pose('sit', { loop: true })
+//   e.send({ at: mark, wait, clip, run, line, there(), done() })   an errand for somebody calm (the kettle, a lamp); false if it cannot
+//   e.walk(marks)               sets off on a round from now on, as with patrol
+//   e.forget()                  back at its post as if nothing had happened     L.mind.standDown('verger')   the same for all of them
 //   e.setTarget(actorOrPlayer | null)   fight that one     e.spot()  has seen the foe     e.retire()  leaves the fight
 //   e.state     arriving | unaware | curious | searching | fighting        e.aware 0..1
 //   G.events    noticed { actor, level }   spotted { actor, target }   calmed { actor }   takedown { actor }   alarm { actor, at }

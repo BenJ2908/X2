@@ -26,6 +26,7 @@
 //   stay      true, together with hold: another part of the same flight follows at once. The picture then goes on, cockpit, dust
 //             and all, until that one takes over, so that nothing at all shows where a beat ends (see src/levels/w7/air.js)
 //   rack      how many clappers the boat carries: 3
+//   hour      what hour it is outside (HOURS in gfx/backdrop/sky.js), if it is not the level's own; prepare() wants it too
 //   outside   true: begin with the outside view (the player can change it: {melee}, or Y on a pad)
 //   count     { couplers, kept, lost }: how many of each there were before this flight began, for a course flown in pieces
 //   onEvent   (name, info) => …       said once for everything worth a line. The mode says nothing itself. Names:
@@ -160,7 +161,7 @@ class Flight {
 
     this.targets = []; // everything a shot can hit
     this.time = 0; // never set back: the sounds count on it
-    this.stage = new Stage(G, L);
+    this.stage = new Stage(G, L, o.hour);
     this.fx = new Fx(this);
     this.herds = new Herds(this);
     this.debris = new Debris(this);

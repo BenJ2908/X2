@@ -55,7 +55,7 @@ export default {
       music: up ? 'bridge' : 'tense',
       // only what this road and this building need is modelled while the card is up
       enemies: up ? (road === 'loyal' ? ['grand', 'rest', 'tick'] : ['grand', 'metronome']) : foes[road],
-      crew: up ? ['ambry', 'cobb', 'obuya', 'fipple'] : ['stroud', 'fipple'],
+      crew: up ? ['ambry', 'cobb', 'obuya', 'fipple', 'helm', 'signals', 'wind'] : ['stroud', 'fipple'],
     });
     L.W = build(b, L);
   },

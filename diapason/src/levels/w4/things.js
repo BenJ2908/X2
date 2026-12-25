@@ -37,6 +37,7 @@ export function hang(S, L) {
   W.reed = reed(L);
   W.scope = new Scope(S, L, W);
   W.mug = new Mug(S, L, W);
+  kettle(S, L);
   const near = () => L.G.player.pos.distanceTo(W.mug.part.pos) < 3.2;
   S.until(() => W.mug.going || (near() && W.voice() && !L.G.talk.now)).then(() => W.mug.going || S.talk(T.plain_hut));
   /** Suit on, lock gone through: as it is from the moment they are outside. */
@@ -104,6 +105,23 @@ function loosePlate(b) {
   // prettier-ignore
   for (const [x, z] of [[-1, 0.1], [1, 0.1], [-1, d - 0.12]]) b.cyl('brass', { at: [x * (w / 2 - 0.12), 0.02, z], r: 0.035,
     h: 0.022, seg: 6 });
+}
+
+const KETTLE = [-1.3, 1.02, -1.02]; // on the stove in the hut (works/hull-props.js)
+/** Whoever was here last left it on. Seeing to it is the least you can do. */
+function kettle(S, L) {
+  const [x, y, z] = point(HUT.x, HUT.z, HUT.ry, KETTLE);
+  const at = { x, y, z };
+  addUse(L, {
+    pos: at,
+    label: 'See to the kettle',
+    reach: 2.1,
+    cone: 0.75,
+    fn: () => {
+      S.sound('kettle', at);
+      S.wait(1.7).then(() => S.G.fx?.burst?.('steam_burst', { x, y: y + 0.12, z }, { r: 0.35, dir: { x: 0, y: 1, z: 0 } }));
+    },
+  });
 }
 
 /** A mug on the floor of the hut, the wrong way up. */

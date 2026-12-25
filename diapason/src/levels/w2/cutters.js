@@ -81,6 +81,8 @@ const shape = () => {
   return (shapes = { clamp: make(clampShape), lamp: make(lampShape) });
 };
 
+const FLOOR = 2.1; // how high it is when it stands on its own wheels
+
 export class Hers {
   constructor(L) {
     this.L = L;
@@ -166,22 +168,30 @@ export class Hers {
     this.loop?.set?.({ rate: 1.5, vol: 1 });
     return new Promise((ok) => (this.ok = ok));
   }
-  /** Shove: it goes on at this speed until its bow is at z. */
-  push(v, stop) {
-    this.state = 'push';
-    this.v = v;
-    this.stop = stop;
-    return new Promise((ok) => (this.ok = ok));
+  /** Engine off, and there is nothing holding it up. */
+  settle() {
+    this.state = 'settle';
+    this.fall = 0;
+    this.ship.burn(0);
+    this.loop?.stop?.(0.4);
+    this.loop = null;
   }
   /** For `skip`: it is over there now, on its wheels, and nobody is in it. */
   park() {
     for (const c of this.clamps) c.g.visible = c.on = false;
     this.state = 'parked';
-    this.pos.set(HERS.x, 2.1, -41);
+    this.pos.set(HERS.x, FLOOR, -41.9);
     this.root.rotation.set(0, 0, 0);
     this.ship.burn(0);
     this.loop?.stop?.(1);
     this.loop = null;
+    this._solid();
+  }
+  /** Down on the deck it is as solid as anything else. */
+  _solid() {
+    const { x, y, z } = this.pos;
+    const box = (c, h) => this.L.phys.addDynamic({ type: 'box', c: [x + c[0], y + c[1], z + c[2]], h, surf: 'metal' });
+    this.cols = [box([0, -0.2, -0.9], [1.45, 1.4, 4.2]), ...[-3.2, 3.2].map((s) => box([s, -0.5, 0.6], [0.75, 1.2, 1.8]))];
   }
   _pose() {
     this.root.rotation.set(this.tilt.x, 0, this.roll.x);
@@ -195,7 +205,7 @@ export class Hers {
     L.light(ship.u, pos.x, pos.y - 1, near);
     L.light(this.u, HERS.x, HERS.rail - 1, HERS.z);
     // the engine lights the deck under it, in gasps
-    if (this.state === 'lit' || this.state === 'dash' || this.state === 'push') {
+    if (this.state === 'lit' || this.state === 'dash' || this.state === 'lean') {
       if ((this.light -= dt) <= 0) {
         this.light = 0.07;
         const k = this.state === 'lit' ? 2 : 3;
@@ -228,19 +238,33 @@ export class Hers {
       this.root.rotation.z += Math.sin(this.t * 0.6) * 0.006;
       return;
     }
-    if (this.state !== 'dash' && this.state !== 'push') return;
-    if (this.state === 'dash') this.v = Math.min(30, this.v + dt * 17);
+    if (this.state === 'settle') {
+      this.fall += 11 * dt;
+      pos.y -= this.fall * dt;
+      this.tilt.to = 0;
+      this.tilt.step(dt);
+      this._pose();
+      if (pos.y > FLOOR) return;
+      pos.y = FLOOR;
+      this.state = 'parked';
+      this.root.rotation.set(0, 0, 0);
+      this._solid();
+      this.G.audio?.at?.('machine_down', pos, { vol: 0.9, range: 110 });
+      this.G.fx?.burst?.('dust', { x: pos.x, y: 0.1, z: pos.z }, { r: 4 });
+      return;
+    }
+    if (this.state !== 'dash') return;
+    this.v = Math.min(30, this.v + dt * 17);
     const bow = pos.z - 5.4 - this.v * dt;
     pos.z -= this.v * dt;
-    pos.y = damp(pos.y, 4.15, this.state === 'dash' ? 1.5 : 3, dt);
-    this.tilt.to = this.state === 'dash' ? -0.09 : 0.02;
+    pos.y = damp(pos.y, 4.15, 1.5, dt);
+    this.tilt.to = -0.09;
     this.tilt.step(dt);
     this.roll.to = 0;
     this.roll.step(dt);
     this._pose();
     if (bow > this.stop) return;
     pos.z = this.stop + 5.4;
-    if (this.state === 'push') this.state = 'done';
     this.ok?.();
   }
   _clamp(c, dt) {
@@ -262,6 +286,7 @@ export class Hers {
   }
   dispose() {
     this.loop?.stop?.(0.2);
+    for (const c of this.cols || []) this.L.phys.remove(c);
     for (const c of this.clamps) c.g.removeFromParent();
     this.mat.dispose();
     this.lampMat.dispose();

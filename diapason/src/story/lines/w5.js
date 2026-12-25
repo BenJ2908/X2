@@ -259,7 +259,7 @@ export default {
 
   // A pod comes through the side gallery.
   boarders: [
-    ['quiet', "Good evening. Is this the bridge? We're so sorry about the window."],
+    ['quiet', "Good evening. Is this the bridge? We're so sorry about the wall."],
     ['ambry', "Anyone who isn't armed, on the floor, please. Mind the glass. Mind Mrs Tansley."],
   ],
 

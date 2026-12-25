@@ -32,6 +32,6 @@ export const LEDGE = [4.02, SHAFT.y + 1.02, 15.3];
 export const STOVE = [1.62, 0, 8.95];
 export const TABLE = { at: [-1.75, 0, 10.9], ry: Math.PI / 2 };
 /** Merriweather's. Beside the stove, and beside the door to the shaft. */
-export const SOFA = { at: [3.36, 0, 11.05], ry: -Math.PI / 2, w: 2 };
+export const SOFA = { at: [3.36, 0, 11.45], ry: -Math.PI / 2, w: 1.95 };
 /** The bell that says the car is in. */
 export const BELL = [-1.95, 2.55, 17.3];

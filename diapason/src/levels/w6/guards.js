@@ -2,7 +2,7 @@
 import T from '../../story/lines/w6.js';
 import { overheard } from './stage.js';
 
-const [W, E, S_] = [Math.PI / 2, -Math.PI / 2, Math.PI];
+const [W, S_] = [Math.PI / 2, Math.PI];
 const ROUND = ['as1', 'as0', 'aw1', 'aw0', 'an3', 'an2', 'an1', 'an0', 'ae1', 'ae0', 'as4', 'as3', 'as2'].map((at) => ({ at, wait: 0.6 }));
 const RING_B = ['bs2', 'bs1', 'bs0', 'bw1', 'bw0', 'bn3', 'bn2', 'bn1', 'bn0', 'be1', 'be0', 'bs3'];
 const arrest = true;
@@ -13,7 +13,7 @@ export function onDuty(S, L) {
   if (D.men) return D.men;
   const M = (D.men = {});
   const { seats } = L.F.cards;
-  [M.cobb] = S.spawn('rounds', [['verger', { x: -4.4, y: 0, z: 12.55, yaw: W }, { who: 'cobb', name: 'Cobb', look: 'cobb', patrol: ROUND, lamp: true, arrest, pace: 1.3 }]]); // prettier-ignore
+  [M.cobb] = S.spawn('rounds', [['verger', { x: -4.4, y: 0, z: 12.55, yaw: W }, { who: 'cobb', name: 'Cobb', look: 'cobb', lamp: true, arrest, pace: 1.3 }]]); // prettier-ignore
   [M.lightowler] = S.spawn('rounds', [['verger', { x: -3.3, y: 0, z: 13.6, yaw: W }, { who: 'lightowler', name: 'Lightowler', look: 'lightowler', beside: M.cobb, lamp: false, arrest, pace: 1.3 }]]); // prettier-ignore
   [M.lone] = S.spawn('rounds', [['verger', 'bn1', { patrol: RING_B, lamp: true, arrest, pace: 1.25 }]]);
   const at = (i) => ({ x: seats[i].x, y: 0, z: seats[i].z, yaw: seats[i].ry + S_ });
@@ -23,7 +23,7 @@ export function onDuty(S, L) {
   ]);
   M.pruett = S.npc('pruett', { ...L.F.pruett }, { do: 'sit', alert: 'stay', glance: false });
   M.pruett.body.eyes?.(0);
-  void E;
+  void S.until(() => D.walk).then(() => D.men === M && M.cobb.walk(ROUND));
   gossip(S, M);
   called(S, L);
   snoring(S, L, M.pruett);
@@ -60,12 +60,11 @@ async function called(S, L) {
 }
 function snoring(S, L, who) {
   let t = 1;
-  const off = L.add({
+  L.add({
     update(dt) {
       if ((t -= dt) > 0) return;
       t = 3.6 + Math.random() * 0.8;
       S.sound('snore', who.pos, { range: 13, vol: 0.55 });
     },
   });
-  void off;
 }

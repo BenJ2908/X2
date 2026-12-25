@@ -101,7 +101,17 @@ export class Trouble {
     this.G.audio?.at?.('coupler_break', l.up.pos, { vol: 1, range: 80 });
     l.m.moveTo([l.x, 0.02, l.z], 0.72, { ease: 'fall', ry: 0.9 }).then(() => {
       const at = { x: l.x, y: 0.5, z: l.z };
-      this.G.combat.blast({ at, r: 3.9, dmg: 420, push: 9, team: 'player', by: by || this.G.player, kind: 'blast', self: 0.1, sound: 'crane_drop' });
+      this.G.combat.blast({
+        at,
+        r: 3.9,
+        dmg: 420,
+        push: 9,
+        team: 'player',
+        by: by || this.G.player,
+        kind: 'blast',
+        self: 0.1,
+        sound: 'crane_drop',
+      });
       this.G.fx?.burst?.('dust', at, { r: 3 });
       // and there it stays: something else to stand behind
       l.col = this.L.phys.addDynamic({ type: 'box', c: [l.x, 0.85, l.z], h: [1.05, 0.85, 1.05], surf: 'cloth' });
@@ -224,7 +234,17 @@ function cart(b) {
   b.cyl('enamel', { at: [0.42, 1.6, 0.032], r: 0.105, h: 0.006, rot: [Math.PI / 2, 0, 0], seg: 18, tint: 'cream' });
   b.box('enamel', { at: [0.46, 1.62, 0.042], size: [0.1, 0.014, 0.006], rot: [0, 0, 0.5], tint: 'coral' });
   b.tube('leather', { path: [[-0.98, 0.7, 0.2], [-1.25, 0.5, 0.3], [-1.2, 0.14, 0.4], [-0.7, 0.1, 0.62], [0.3, 0.06, 0.66]], r: 0.035, radial: 6, bend: 0.14, tint: 0x3a2c24 }); // prettier-ignore
-  b.tube('steel', { path: [[1.05, 0.4, -0.3], [1.4, 0.85, -0.3], [1.4, 0.85, 0.3], [1.05, 0.4, 0.3]], r: 0.025, radial: 6, bend: 0.1 });
+  b.tube('steel', {
+    path: [
+      [1.05, 0.4, -0.3],
+      [1.4, 0.85, -0.3],
+      [1.4, 0.85, 0.3],
+      [1.05, 0.4, 0.3],
+    ],
+    r: 0.025,
+    radial: 6,
+    bend: 0.1,
+  });
 }
 /** Eleven days of washing in a net. */
 function bundle(b) {
@@ -232,7 +252,12 @@ function bundle(b) {
   const tints = [0xe9dcc2, 0xc9d6cf, 0xe3c8a0, 0xd8d3c4, 0xeee4d0, 0xb9c8c4, 0xd9b48f];
   bags.forEach(([x, y, z, r], i) => b.sphere('cloth', { at: [x, y - r * 0.82, z], r, sy: 0.82, seg: 14, rings: 8, tint: tints[i] }));
   const cord = { tint: 0x7a5a3a };
-  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+  for (const [x, z] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ]) {
     const path = [[x * 0.15, 0.02, z * 0.15], [x * 0.84, 0.3, z * 0.84], [x * 0.84, 1.05, z * 0.84], [x * 0.3, 1.95, z * 0.3], [0, 2.42, 0]]; // prettier-ignore
     b.tube('leather', { path, r: 0.03, radial: 5, bend: 0.2, ...cord });
   }

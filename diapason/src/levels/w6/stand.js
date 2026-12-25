@@ -24,7 +24,7 @@ export const stand = {
     void S.talk(T.stand);
     await north;
     S.music('fight');
-    S.alert('red');
+    S.alert('amber');
     void watching(S);
     await D.north.send('one', ['hush', 'hush', 'hush', 'hush'], { gap: 1.1 });
     await S.clear('one', { text: 'Hold the cell.', left: 1, markAt: 2 });

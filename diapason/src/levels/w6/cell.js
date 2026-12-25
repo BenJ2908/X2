@@ -5,7 +5,7 @@ import T from '../../story/lines/w6.js';
 import { addUse } from '../../world/script.js';
 import { rearm } from './arms.js';
 import { dismiss } from './guards.js';
-import { quietly, rise, sit, staged } from './stage.js';
+import { hushHud, quietly, rise, sit, staged } from './stage.js';
 
 const SEAT = (L) => ({ x: L.F.chair.x, y: 0, z: L.F.chair.z, yaw: L.F.chair.yaw });
 
@@ -30,6 +30,7 @@ export const cell = {
     D.sneak.on = false;
     S.G.combat.setHostile('verger', 'player', false);
     L.mind?.standDown();
+    S.alert('green');
     const she = her(S, L);
     D.belt.root.visible = false;
     void D.c11.to(1);
@@ -38,6 +39,7 @@ export const cell = {
     await S.until(() => P.pos.z < 2.35 && Math.abs(P.pos.x) < 5);
     S.done();
     dismiss(S, L);
+    hushHud(S, true);
     void D.c11.to(0, 1.6);
     S.sound('door_foam', { x: 0, y: 1.2, z: 3.3 });
     await S.wait(1.2);
@@ -92,7 +94,6 @@ async function hum(S, L, she, again) {
     return at;
   };
   S.goal = { text: 'Hum the A.', at: here, kind: 'use' };
-  S.G.hud.objective('Hum the A.');
   let own = null;
   let third = null;
   let held = 0;
@@ -158,6 +159,8 @@ export const choice = {
     const { data } = S.G.save;
     D.sneak.on = false;
     S.G.combat.setHostile('verger', 'player', false);
+    S.alert('green');
+    hushHud(S, true);
     const she = her(S, L, 'h_wall2');
     she.watchFor(true);
     D.choosing(true);
@@ -170,6 +173,7 @@ export const choice = {
     });
     D.choosing(false);
     S.done();
+    hushHud(S, false);
     data.path = path;
     S.G.save.write();
     if (path === 'loyal') S.sound('telephone_up', D.bell);

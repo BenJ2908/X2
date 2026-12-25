@@ -1,6 +1,7 @@
 // Several robots on one machine take turns. Every tool that opens a browser asks here first, and only a few are let in at a
 // time: a computer that is drawing six stations at once finishes none of them. First come, first served. A turn ends when the
-// tool does, or after some minutes, whichever comes first.
+// tool does, or after some minutes, whichever comes first. FIRST=1 goes to the head of the line: only for the last checks of a copy
+// that people are waiting for.
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,7 +63,7 @@ export async function turn() {
   if (mine) return;
   mkdirSync(LINE, { recursive: true });
   const t0 = Date.now();
-  const me = `${t0}-${process.pid}`;
+  const me = `${process.env.FIRST ? '0' : ''}${t0}-${process.pid}`; // sorted as words, so a nought comes before everybody
   writeFileSync(join(LINE, me), '');
   process.on('exit', () => {
     drop(join(LINE, me));

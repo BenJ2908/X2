@@ -7,7 +7,7 @@ import { teller } from '../../story/say.js';
 import { LampRun } from '../../gfx/decks/works.js';
 import { LEES, LOCK, ground, leeAt, loose, point, sheltered } from './map.js';
 import { LENSES } from './place.js';
-import { bend, lift, rattle } from './slates.js';
+import { Curtain, bend, lift, rattle } from './slates.js';
 
 export const EVERY = 75;
 const LAMPS = 10; // seconds of warning
@@ -22,6 +22,7 @@ export class Pulse {
   constructor(S, L, W) {
     Object.assign(this, { S, L, W, G: L.G, next: null, phase: 'rest', t: 0, front: FROM, count: 0 });
     this.lamps = new LampRun(L, { at: LENSES, dir: [0, 0, 1], width: WIDE, power: 30 });
+    this.curtain = new Curtain(L);
     this.slow = teller(S, T.pulse_idle, 6);
     this.dir = new THREE.Vector3(0, 0, 1);
     L.add(this);
@@ -127,6 +128,7 @@ export class Pulse {
   _rest() {
     this.phase = 'rest';
     rattle(0, 0);
+    this.curtain.show(0);
     this.lamps.run(-1);
     this.L.backdrop.pulse?.(0);
     lift(FROM, 0);
@@ -142,6 +144,7 @@ export class Pulse {
     this.front += FAST * dt;
     lift(this.front, this.big ? 0.75 : 0.5, this.big ? 22 : 13);
     rattle(this.big ? 0.03 : 0.012, this.t);
+    this.curtain.show(this.big ? 9 : 4.5);
     // and the lamps with it
     this.lamps.run(Math.min(0.999, Math.max(0.001, (this.front - this.lamps.lo) / (this.lamps.hi - this.lamps.lo))));
     const now = this.at(P.pos.x);

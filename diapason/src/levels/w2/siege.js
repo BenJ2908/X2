@@ -264,7 +264,8 @@ export class Siege {
 function plank(b) {
   const len = GANG.z0 - GANG.z1;
   for (let i = 0; i < 5; i++) b.box('walnut', { at: [-0.48 + i * 0.24, -0.06, 0], size: [0.225, 0.07, len], tint: 0x6b4a30, bevel: 0.012 });
-  for (let i = 0; i < 12; i++) b.box('leather', { at: [0, 0.005, -len / 2 + 0.5 + i * 0.76], size: [1.16, 0.035, 0.08], tint: 0xc8a06a, bevel: 0.01 });
+  for (let i = 0; i < 12; i++)
+    b.box('leather', { at: [0, 0.005, -len / 2 + 0.5 + i * 0.76], size: [1.16, 0.035, 0.08], tint: 0xc8a06a, bevel: 0.01 });
   for (const s of [-1, 1]) {
     for (let i = 0; i < 6; i++) b.cyl('brass', { at: [s * 0.62, -0.02, -len / 2 + 0.6 + i * 1.6], r: 0.018, h: 0.95, seg: 6 });
     b.box('felt', { at: [s * 0.62, 0.9, 0], size: [0.05, 0.07, len - 1], tint: 0x474f78, bevel: 0.02 });

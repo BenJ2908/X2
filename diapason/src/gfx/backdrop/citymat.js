@@ -233,7 +233,8 @@ void main(){
   vec3 amb = skyAt(N, 6.0), env = skyAt(R, mix(6.0, 2.0, gloss));
   vec3 c = alb*(1.0 - metal)*(uSunC*sun + amb*uAmb*ao);
   #ifdef PAINT
-    c += alb*(1.0 - metal)*COOL*(.60 - .40*nl)*ao; // whatever is turned from the sun is turned to the other city, and that is green
+    // whatever is turned from the sun is turned to the other city, and that is green, or whatever colour the hour is
+    c += alb*(1.0 - metal)*mix(COOL, uMood.rgb*.36, uMood.a*.85)*(.60 - .40*nl)*ao;
   #endif
   vec3 F = mix(vec3(.035), alb, metal); F += (1.0 - F)*fres*gloss*.75;
   float sp = pow(max(dot(R, uSun), 0.0), exp2(3.0 + gloss*6.0))*(.4 + gloss*3.0);

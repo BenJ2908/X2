@@ -457,7 +457,7 @@ export class Mind {
     if (this.alarmed) return;
     this.alarmed = true;
     this.wasAlert = this.L.alert;
-    this.L.setAlert('red');
+    this.L.setAlert(this.L.def.alarm || 'red');
     this.G.audio?.at?.('alarm', at, { range: 90 });
     this.G.events.emit('alarm', { actor: e, at });
     this.stirUp(e, 70);

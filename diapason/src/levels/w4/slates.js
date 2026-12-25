@@ -113,6 +113,60 @@ function depth() {
   return m;
 }
 
+const CURTAIN_VERT = /* glsl */ `
+uniform vec4 uSlate; uniform float uHigh; varying vec2 vP;
+float hull( vec2 p ) {
+  vec2 k = p / vec2( 62.0, 74.0 ); k *= k; k *= k;
+  float d = max( 0.0, pow( k.x + k.y, .25 ) - 1.0 ) * 65.0;
+  return - dot( p, p ) / 3400.0 - d * d / 160.0;
+}
+void main() {
+  float x = position.x, z = uSlate.x + 3.2 * sin( x * .045 ) + 1.4 * sin( x * .13 + 1.0 ) - uSlate.z * .3 - position.y * 1.5;
+  vP = position.xy;
+  gl_Position = projectionMatrix * viewMatrix * vec4( x, hull( vec2( x, z ) ) + position.y * uHigh, z, 1.0 );
+}`;
+const CURTAIN_FRAG = /* glsl */ `
+uniform vec4 uSlate; uniform float uTime; varying vec2 vP;
+void main() {
+  float x = vP.x, slit = .5 + .5 * sin( x * 2.3 + 3.0 * sin( x * .37 ) + uTime * 2.0 );
+  slit = .25 + .75 * slit * ( .5 + .5 * sin( x * .71 - uTime * 3.1 + 1.7 * sin( x * .19 ) ) );
+  float a = pow( 1.0 - vP.y, 2.6 ) * slit * smoothstep( ${HALF}.0, ${HALF - 24}.0, abs( x ) );
+  gl_FragColor = vec4( vec3( 1.0, .46, .13 ) * a * uSlate.y * 1.5, 1.0 );
+}`;
+/** The light that gets out as it goes by: a low curtain all along the front, to be seen coming from the far end of the hull. */
+export class Curtain {
+  constructor(L) {
+    const g = new THREE.PlaneGeometry(HALF * 2, 1, 88, 1).translate(0, 0.5, 0);
+    this.u = { uSlate, uTime: { value: 0 }, uHigh: { value: 3 } };
+    const m = new THREE.ShaderMaterial({
+      name: 'curtain',
+      uniforms: this.u,
+      vertexShader: CURTAIN_VERT,
+      fragmentShader: CURTAIN_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    this.root = new THREE.Mesh(g, m);
+    this.root.frustumCulled = false;
+    this.root.visible = false;
+    L.add(this);
+  }
+  /** How high it stands, in metres; 0 puts it out. */
+  show(high) {
+    this.root.visible = high > 0;
+    this.u.uHigh.value = high;
+  }
+  update(dt) {
+    if (this.root.visible) this.u.uTime.value += dt;
+  }
+  dispose() {
+    this.root.geometry.dispose();
+    this.root.material.dispose();
+  }
+}
+
 /** For every vertex: the line its plate is hinged on, how freely it hangs and a number of its own, how high the hinge is, its middle. */
 function plates(g) {
   const p = g.attributes.position.array;

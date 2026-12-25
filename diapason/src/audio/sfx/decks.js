@@ -343,7 +343,7 @@ export default {
       const s = p.shape([[0, 0], [0.35, 1], [2, 0.8], [3.8, 0.24], [4.7, 0]]); // prettier-ignore
       p.noise({ color: 'pink', a: 0.01, hold: 4.6, d: 0.05, bp: [1100, 620, 260], q: 0.8, g: 1, to: s });
       p.noise({ color: 'brown', a: 0.01, hold: 4.6, d: 0.05, lp: 300, g: 0.4, to: s });
-      for (const [f, g] of [[55, 0.4], [110, 0.6], [164.81, 0.4], [220, 0.36], [440, 0.14]]) p.tone([f * 0.97, f, f, f * 0.94], { type: 'stopped', a: 0.5, hold: 2.6, d: 1.4, glide: 4.4, g, to: s }); // prettier-ignore
+      for (const [f, g] of [[55, 0.4], [110, 0.6], [164.81, 0.4], [220, 0.36], [440, 0.3], [660, 0.12]]) p.tone([f * 0.97, f, f, f * 0.94], { type: 'stopped', a: 0.5, hold: 2.6, d: 1.4, glide: 4.4, g, to: s }); // prettier-ignore
       const paper = p.gain(0.5, p.shape([[0, 0], [0.5, 0.5], [2.2, 0.3], [3.4, 0]])); // prettier-ignore
       p.lfo(paper.gain, 13, 0.4);
       p.noise({ color: 'cloth', a: 0.01, hold: 3.4, d: 0.05, bp: 2300, q: 0.6, g: 0.9, to: paper });
@@ -384,7 +384,7 @@ export default {
       const s = p.shape([[0, 0], [1.7, 1], [2.9, 0.8], [4.6, 0]], p.filter('lowpass', 620, 0.6)); // prettier-ignore
       p.noise({ color: 'pink', a: 0.01, hold: 4.6, d: 0.05, bp: [170, 330, 190], q: 0.9, g: 0.7, to: s });
       p.noise({ color: 'brown', a: 0.01, hold: 4.6, d: 0.05, lp: 200, g: 0.25, to: s });
-      for (const [f, g] of [[82.41, 0.4], [164.81, 0.4], [246.94, 0.2], [329.63, 0.1]]) p.tone([f * 0.99, f, f * 0.98], { type: 'stopped', a: 0.8, hold: 2.4, d: 1.3, glide: 4, g, to: s }); // prettier-ignore
+      for (const [f, g] of [[82.41, 0.4], [164.81, 0.4], [246.94, 0.2], [329.63, 0.24], [493.88, 0.1]]) p.tone([f * 0.99, f, f * 0.98], { type: 'stopped', a: 0.8, hold: 2.4, d: 1.3, glide: 4, g, to: s }); // prettier-ignore
       p.squeak({ at: 1.4, dur: 1.6, rate: [9, 14], rough: 0.5, modes: TIMBER, g: 0.5, to: s });
     },
   },

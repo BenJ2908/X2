@@ -25,4 +25,12 @@ export function people(S, L, W) {
   };
   /** Achterberg has gone up to her cutter. She goes while you are looking at something else. */
   W.slip = () => W.her.gone || W.her.remove();
+  /** And she has got out of it again, a little warm. now: she is standing there already. */
+  W.back = (now) => {
+    W.hers.ship.parts.crew.visible = false;
+    W.slip();
+    const spot = { x: 3.1, y: 0, z: -19.2, yaw: -0.6 };
+    W.her = S.npc('achterberg', now ? spot : { x: 5.6, y: 0, z: -40.4, yaw: Math.PI }, { do: 'idle', alert: 'stay' });
+    if (!now) S.wait(4).then(() => W.her.goTo(spot, { near: 0.4 }));
+  };
 }

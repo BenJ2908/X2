@@ -13,7 +13,7 @@ await Promise.all([document.fonts.load('40px Federo'), document.fonts.load('600 
 const engine = new Engine(document.getElementById('c'), q.get('tier') || 'medium');
 engine.adaptive = false;
 const G = { engine, events: new Emitter(), settings: {}, rngSeed: 1 };
-engine.mats.fallbackEnv = makeStudioEnv(engine.renderer);
+engine.mats.fallbackEnv = makeStudioEnv(engine.renderer, engine.tier.env);
 const mod = await import(q.get('mod') || '../tools/testroom.js'),
   def = mod.default,
   L = new Level(G, def);

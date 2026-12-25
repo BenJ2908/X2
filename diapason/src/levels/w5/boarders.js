@@ -31,18 +31,19 @@ export const boarders = {
     // his hands go on. You cannot hear them, and neither can he
     people.play(true);
     S.music('bridge');
-    await pod.send('two', ['damper', ['stopper', { hold: 6 }]]);
-    const damper = S.groups.get('two')?.find((e) => e.kind === 'damper') || S.groups.get('two')?.[0];
+    const [, damper] = (await pod.send('two', [['stopper', { hold: 6 }], 'damper'])).slice(-2);
     const quiet = new HUSHED(S, L, damper, people);
-    await S.until(() => quiet.on || damper.down || S.time > W.from + 90);
+    S.objective('Clear the bridge.', () => (quiet.over ? null : damper.pos), { kind: 'fight', up: 2.7, sound: false });
+    const from = S.time;
+    // the rest of them come while nobody can hear them coming
+    await S.until(() => quiet.over || (quiet.on && S.time > from + 9));
+    if (!quiet.over) await pod.send('three', ['hush', 'hush']);
     await S.until(() => quiet.over);
-    // it all comes back at once, in the middle of a bar
+    // and it all comes back at once, in the middle of a bar
     S.shake(0.15);
-    await pod.send('three', ['hush', ['muffler', { hold: 4 }]]);
-    await S.clear('one', { text: 'Clear the bridge.', left: 0, markAt: 1, mark: 'g-one' });
-    await S.clear('two', { text: 'Clear the bridge.' });
-    await S.clear('three', { text: 'Clear the bridge.', left: 0, markAt: 1 });
-    S.done();
+    await S.wait(1.4);
+    await pod.send('four', S.groups.get('three') ? ['muffler'] : ['hush', 'muffler']);
+    await S.clear(['one', 'two', 'three', 'four'], { text: 'Clear the bridge.', markAt: 2 });
     await pod.drag();
     pod.seal();
     S.alert('green');

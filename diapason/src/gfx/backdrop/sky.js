@@ -16,6 +16,14 @@ export const SUN_COLOR = new THREE.Color(1.0, 0.86, 0.62);
 // colour while the light in it stays the colour of peach skin: rgb is that colour, as bright as white is, and w how far they
 // go. Shared by everything that takes its colour from the dust; whichever outside is about to be drawn sets it.
 export const mood = { value: new THREE.Vector4(1, 1, 1, 0) };
+/** The hours there are. A level asks for one in its definition, hour: 'dusk', and everything it sees outside follows. */
+export const HOURS = {
+  day: [1, 1, 1, 0], // peach skin and strong tea: the title and the first days
+  haze: [0.5, 1.05, 1.8, 0.45], // mauve
+  dusk: [0.5, 1.05, 1.8, 0.75], // slate blue behind gold
+  late: [0.8, 0.95, 1.9, 0.75], // violet
+  night: [0.32, 0.62, 1.3, 0.92], // deep blue, and only the brightest edges still lit
+};
 export const MOOD = /* glsl */ `
 uniform vec4 uMood;
 vec3 inMood(vec3 c){ float l = dot(c, vec3(.30,.59,.11)); return mix(c, l*uMood.rgb, uMood.a*(1.0 - smoothstep(.16, .72, l))); }`;

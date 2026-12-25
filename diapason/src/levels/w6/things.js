@@ -22,6 +22,7 @@ const FOAM = [[0xb9b2a4, 6, 'cloth']];
 export function hang(S, L) {
   const { F } = L;
   const W = (L.w6 = { S, L, F, doors: {}, cells: {} });
+  W.after = (sec, fn) => void S.wait(sec).then(fn);
   upstairs(L, W);
   for (const [id, d] of Object.entries(DOORS)) W.doors[id] = new FoamDoor(L, { id, ...d, squeak: id === 'east' });
   for (const k in CELLS) W.cells[k] = cellLeaf(L, k, k === 'empty' || k === 'hold' ? 0.72 : 0);

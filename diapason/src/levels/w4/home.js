@@ -16,14 +16,15 @@ export const back = {
     W.outer.set(1);
     const her = S.npc('achterberg', 'achterberg', { do: 'sit' });
     wedge(W.inner);
+    // the clock is honest: it is at the door when the clock says so, and it has come the length of the hull to get there
+    W.pulse.stop();
+    W.pulse.call({ lead: CLOCK - (LOCK.z - FROM) / FAST, big: true });
+    // everybody who was out here has run for a lee. These three have not been told
     S.spawn('last', [
       ['hush', 'h-a', { alert: false }],
       ['hush', 'h-b', { alert: false }],
       ['tick', 'h-c', { alert: false }],
     ]);
-    // the clock is honest: it is at the door when the clock says so, and it has come the length of the hull to get there
-    W.pulse.stop();
-    W.pulse.call({ lead: CLOCK - (LOCK.z - FROM) / FAST, big: true });
     S.talk(T.back);
     S.objective('Get back to the lock.', 'inside', { up: 1.6 });
     const clock = S.timer('THE WAVE', CLOCK);

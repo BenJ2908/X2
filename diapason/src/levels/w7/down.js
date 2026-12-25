@@ -1,6 +1,6 @@
 // Inside. The flight leaves the screen black, and this opens it.
 import T from '../../story/lines/w7.js';
-import { INTAKE, STEP } from './map.js';
+import { INTAKE, STEP, WRECK } from './map.js';
 import { empty } from './people.js';
 import { road } from './scramble.js';
 import { gloves, step } from './things.js';

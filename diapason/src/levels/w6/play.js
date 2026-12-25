@@ -151,9 +151,10 @@ class Smoke {
       this.L.setPower('ae', this.L.cells.get('ae').power === 1 ? 0.72 : 1);
     }
     if (this.t > 0) return;
-    this.t = 90;
     this.L.setPower('ae', 1);
-    send([men.lone], { at: 'smoke', wait: 20, clip: 'lean', line: nth(T.smoke, this.n++) });
+    const off = send([men.lone], { at: 'smoke', wait: 20, clip: 'lean', line: nth(T.smoke, this.n) });
+    this.t = off ? 90 : 7; // the lamp nags until somebody comes
+    if (off) this.n++;
   }
 }
 

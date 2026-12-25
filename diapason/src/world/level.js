@@ -223,6 +223,12 @@ export class Level {
         this.meshes.push(mesh);
       }
     }
+    if (def.fog)
+      this.scene.fog = new THREE.FogExp2(new THREE.Color(...(Array.isArray(def.fog.color) ? def.fog.color : [0.1, 0.1, 0.1])), def.fog.density);
+    this._dynLights();
+    // fog and lamps are in, so the shaders can be made; the driver does that while we see to the light and the floor
+    const bd = this.backdrop,
+      shaders = eng.compile([[this.scene, eng.camera], bd && [bd.scene, bd.camera]]);
     // light
     progress(0.34, 'Hanging lamps');
     await nextFrame();
@@ -259,9 +265,8 @@ export class Level {
     this.nav = def.nav === false ? null : new Nav(this.phys, [...boxes, ...sills.map((p) => [...p.box.min, ...p.box.max])]);
     progress(0.84, 'Polishing brass');
     await nextFrame();
-    if (def.fog)
-      this.scene.fog = new THREE.FogExp2(new THREE.Color(...(Array.isArray(def.fog.color) ? def.fog.color : [0.1, 0.1, 0.1])), def.fog.density);
-    this._dynLights();
+    await shaders;
+    if (this.disposed) return this;
     await this._captureEnv(progress);
     for (const c of b.cells.values()) c.clear();
     this.b.cells.clear();

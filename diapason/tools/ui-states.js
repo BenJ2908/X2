@@ -318,7 +318,7 @@ Object.assign(STATES, {
   async 'menu-soon'() {
     campaign();
     await G.title();
-    G.menus.soon('w2');
+    G.menus.soon('w3');
   },
   async 'menu-roster'() {
     campaign();

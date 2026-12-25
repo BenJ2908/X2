@@ -19,7 +19,14 @@ export class Shutter extends LouvreBay {
     this.curtain = new PressureCurtain(L, { at: [BAYS[i], 0, -49.1], w: BAY.w, h: BAY.h, k: 0.9 });
     if (this.rays) this._patch(this.rays.material);
     // the curtain holds the air in, and people who have not thought about it
-    this.rail = L.phys.addDynamic({ type: 'box', c: [BAYS[i], i ? 10 : 2.6, -49.9], h: [8, i ? 10 : 2.6, 0.2], see: true, noShot: true, surf: 'cloth' });
+    this.rail = L.phys.addDynamic({
+      type: 'box',
+      c: [BAYS[i], i ? 10 : 2.6, -49.9],
+      h: [8, i ? 10 : 2.6, 0.2],
+      see: true,
+      noShot: true,
+      surf: 'cloth',
+    });
     this.wind = L.G.audio?.loop?.(`w2:wind${i}`, 'wind_curtain', { x: BAYS[i], y: 7, z: -48 }, { vol: 0, range: 60 });
     this._pose();
   }

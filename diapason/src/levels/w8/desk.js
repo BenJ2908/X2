@@ -5,11 +5,25 @@ import { ending } from './ends.js';
 import { T, loyal, on } from './say.js';
 
 const TEXT = 'Put your hand on the desk';
+const PI = Math.PI;
+const WINDOW = { x: 0, y: 3, z: -40 };
 
 /** What is said when the roll is read, for the week this player has had. */
 function roll(S) {
   if (loyal(S)) return [...T.desk_roll_loyal, ...(S.flag('fled') ? T.desk_roll_audience_fled : T.desk_roll_audience_shot)];
   return [...T.desk_roll_dissent, ...(S.flag('mercy') ? T.desk_roll_stroud : T.desk_roll_cobb), ...T.desk_roll_audience_dissent];
+}
+
+/** Those who hid come back to their desks, and whoever was at the door comes in. Nobody says anything. */
+function gather(S, L) {
+  L.hands = [['helm', 'port', 0], ['signals', 'port', 1.6], ['wind', 'starboard', 0]].map(([who, side, back]) => {
+    const m = L.marks.get(`b.wing.${side}`);
+    const n = S.npc(who, { x: m.x, y: m.y, z: m.z + back, yaw: PI }, { do: 'idle', glance: false });
+    n.goToMark(`b.crew.${who}`, { do: 'idle' }).then(() => n.face?.(WINDOW));
+    return n;
+  });
+  L.cobb?.goToMark({ x: -1.9, y: 2.7, z: 9.8, yaw: 0 }, { do: 'idle' });
+  L.lightowler?.goToMark({ x: 1.9, y: 2.7, z: 10.4, yaw: 0 }, { do: 'idle' });
 }
 
 export const desk = [
@@ -25,6 +39,7 @@ export const desk = [
       L.glass.move(0); // there is nothing to be shielded from now
       L.strikeDesk.put('ready');
       G.weapons.holster?.(true);
+      gather(S, L);
       S.talk(on(S, 'desk'));
       await S.reach('b.strike', { text: TEXT, r: 2.4 });
       S.done();
@@ -70,6 +85,7 @@ export const desk = [
       const show = strikeShow(G, L, how);
       P.active = false;
       await ending(S, L, how, show);
+      G.cineCam = null;
       const rank = how === 'strike' ? { rank: 6 } : {};
       return S.end({ ending: how, next: 'title', beat: 'desk', ...rank });
     },

@@ -162,8 +162,11 @@ export class Physics {
     return out;
   }
 
-  /** Push a standing capsule (feet at pos) out of the world. Mutates pos {x,y,z}. Returns contact info. */
-  resolve(pos, r, h, res = {}) {
+  /**
+   * Push a standing capsule (feet at pos) out of the world. Mutates pos {x,y,z}. Returns contact info.
+   * step: a lip no higher than this above the feet is climbed, not run into, however little of it was reached this time.
+   */
+  resolve(pos, r, h, res = {}, step = 0) {
     res.ground = false;
     res.wall = false;
     res.ceil = false;
@@ -179,11 +182,12 @@ export class Physics {
         const cy =
           c.type === 'cyl' || Math.abs(c.ax[1][1]) > 0.999 ? Math.max(y0, Math.min(y1, Math.max(c.b[1], Math.min(c.b[4], (y0 + y1) / 2)))) : null;
         const ys = cy === null ? [y0, (y0 + y1) / 2, y1] : [cy, y0];
+        const feet = pos.y; // where ys were measured from: whoever has been lifted meanwhile is higher up, and is not lifted twice
         for (const y of ys) {
-          this._closest(c, pos.x, y, pos.z, o);
+          this._closest(c, pos.x, y + pos.y - feet, pos.z, o);
           if (o.d >= r - 1e-4) continue;
           const k = r - o.d;
-          if (o.ny > 0.6) {
+          if (o.ny > 0.6 || (o.ny > 0.25 && c.b[4] - pos.y < step)) {
             pos.y += k / o.ny;
             res.ground = true;
             res.surf = c.surf;

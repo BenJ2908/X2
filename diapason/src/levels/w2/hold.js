@@ -29,7 +29,16 @@ export const hold = {
       await siege.queue();
       if (W.home[0] || siege.pulled) return;
       siege.extend();
-      siege.gallery((n) => [['hush', 'hush'], ['hush', 'stopper'], ['hush', 'hush'], ['hush', 'stopper']][n % 4], 20);
+      siege.gallery(
+        (n) =>
+          [
+            ['hush', 'hush'],
+            ['hush', 'stopper'],
+            ['hush', 'hush'],
+            ['hush', 'stopper'],
+          ][n % 4],
+        20,
+      );
     });
     S.wait(24).then(() => siege.rails((n) => [2, 3, 3][n % 3], 20));
     await goal;
@@ -52,8 +61,16 @@ export const hold = {
 const M = ['muffler'];
 /** What comes down the ramp: three waves over and over, heavier once a shutter is home. */
 const RAMP = [
-  [['hush', 'hush', 'hush'], ['hush', 'hush', 'stopper'], ['hush', 'hush', 'hush']],
-  [[M, 'hush'], ['hush', 'hush', 'stopper'], [M, 'hush', 'hush']],
+  [
+    ['hush', 'hush', 'hush'],
+    ['hush', 'hush', 'stopper'],
+    ['hush', 'hush', 'hush'],
+  ],
+  [
+    [M, 'hush'],
+    ['hush', 'hush', 'stopper'],
+    [M, 'hush', 'hush'],
+  ],
 ];
 
 /** Wicks's idea of a well-stocked fight. */
@@ -105,7 +122,11 @@ function cranks(S, L, W, siege) {
   const far = (i) => Math.hypot(P.pos.x - CRANKS[i][0], P.pos.z - CRANKS[i][1]) + (i === 1 ? 30 : 0);
   for (const i of left()) {
     W.wheels[i].use.off = false;
-    G.hud.marker(`crank${i}`, () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== W.wheels[i].use.pos ? { ...W.wheels[i].use.pos, y: 1.9 } : null), { label: NAMES[i], minor: true });
+    G.hud.marker(
+      `crank${i}`,
+      () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== W.wheels[i].use.pos ? { ...W.wheels[i].use.pos, y: 1.9 } : null),
+      { label: NAMES[i], minor: true },
+    );
   }
   S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 0.6, note: `${siege.shut} of 3` });
   S.nag(T.hold_idle, 30);

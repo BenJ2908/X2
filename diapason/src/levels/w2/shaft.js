@@ -63,8 +63,10 @@ export function mend(b) {
     put(x, -x, hole.door, 9, 'cream', 1.6);
     put(x, -x, 9, FLOORS.gap, 'celadon', 2.6);
     for (const s of [-1, 1]) put(s < 0 ? x : WIDE / 2, s < 0 ? -WIDE / 2 : -x, FLOORS.gap, FLOORS.gap + HIGH, 'celadon', 2.6);
-    for (const y of [FLOORS.gap - 0.12, FLOORS.gap + HIGH]) b.box('enamel', { at: [0, y, 0.05], size: [WIDE + 0.5, 0.16, 0.22], tint: 'oxide', bevel: 0.03 });
-    for (const s of [-1, 1]) b.box('enamel', { at: [s * (WIDE / 2 + 0.12), FLOORS.gap, 0.05], size: [0.2, HIGH, 0.18], tint: 'oxide', bevel: 0.03 });
+    for (const y of [FLOORS.gap - 0.12, FLOORS.gap + HIGH])
+      b.box('enamel', { at: [0, y, 0.05], size: [WIDE + 0.5, 0.16, 0.22], tint: 'oxide', bevel: 0.03 });
+    for (const s of [-1, 1])
+      b.box('enamel', { at: [s * (WIDE / 2 + 0.12), FLOORS.gap, 0.05], size: [0.2, HIGH, 0.18], tint: 'oxide', bevel: 0.03 });
     b.box('enamel', { at: [0, 9 - 0.12, 0.05], size: [-2 * x, 0.24, 0.2], tint: 'cream', bevel: 0.04 });
   });
   b.wall({ at: [0, hole.door, 50.18], size: [-2 * x, FLOORS.gap - hole.door, 0.35], surf: 'metal' });
@@ -76,7 +78,8 @@ export function shaft(b, L) {
   L.portal('shaft', 'deck', [-1.45, FLOORS.gap, 50, 1.45, FLOORS.gap + HIGH, z]);
   b.inCell('shaft', () => {
     // guides for the car, and lamps on the back wall that slide up past it
-    for (const s of [-1, 1]) strut(b, 'steel', [s * (SHAFT.x - 0.06), -0.4, LIFT.z], [s * (SHAFT.x - 0.06), SHAFT.h, LIFT.z], { w: 0.1, t: 0.07, seg: 5 });
+    for (const s of [-1, 1])
+      strut(b, 'steel', [s * (SHAFT.x - 0.06), -0.4, LIFT.z], [s * (SHAFT.x - 0.06), SHAFT.h, LIFT.z], { w: 0.1, t: 0.07, seg: 5 });
     for (const y of [4, 8.8, 13.6, 18.6, 23.4, 28.2, 33, 36.4]) {
       b.glow('box', { at: [1.3, y, SHAFT.z[1] - 0.09], size: [0.5, 0.12, 0.1], tint: 0xffd9a0, power: 7 });
       b.light({ at: [1.3, y, SHAFT.z[1] - 0.25], color: 0xffcf95, power: 5.5, range: 6 });
@@ -106,9 +109,14 @@ const lamp = (b, x, z, power = 9, color = 0xffd49c) => {
 const VIEWS = {
   /** Shirts. Every shirt aboard is the same shirt. */
   laundry(b) {
-    box(b, { tintF: 'celadon', tint: 'white' });
-    lamp(b, 0.4, -1.4, 11, 0xffe2b8);
-    for (const [z, off] of [[-0.8, 0], [-1.7, 0.3], [-2.5, 0.1]]) { // prettier-ignore
+    box(b, { tintF: 'celadon', tint: 'bone' });
+    lamp(b, 0.4, -1.4, 5.5, 0xffe2b8);
+    for (const [z, off] of [
+      [-0.8, 0],
+      [-1.7, 0.3],
+      [-2.5, 0.1],
+    ]) {
+      // prettier-ignore
       rope(b, [-2.05, 1.95, z], [2.05, 1.95, z], { r: 0.012, sag: 0.08 });
       for (let i = 0; i < 6; i++) shirt(b, -1.6 + off + i * 0.58, 1.9, z, i % 5 === 3 ? 'mustard' : 'white');
     }
@@ -124,7 +132,12 @@ const VIEWS = {
       for (let i = 0; i < 9; i++)
         for (const z of [-2.2, -2.6]) {
           if (r === 2 && i === 4 && z > -2.4) continue; // hers
-          b.lathe('leather', { at: [-1.72 + i * 0.43, y + 0.05, z], tint: 0xb9772f, seg: 10, profile: pairs([0.13, 0, 0.17, 0.09, 0.15, 0.11, 0.05, 0.13, 0, 0.13]) });
+          b.lathe('leather', {
+            at: [-1.72 + i * 0.43, y + 0.05, z],
+            tint: 0xb9772f,
+            seg: 10,
+            profile: pairs([0.13, 0, 0.17, 0.09, 0.15, 0.11, 0.05, 0.13, 0, 0.13]),
+          });
         }
     }
     sign(b, 'PIES\nRESTING', { at: [0, 0.52, -1.9], h: 0.4, w: 1, style: 'plate' });
@@ -144,7 +157,8 @@ const VIEWS = {
   never(b) {
     face(b, 'enamel', -1.5, 1.5, 0, HIGH, { tint: 'slate', z: 0.1, seg: 1.2 });
     for (let r = 0; r < 6; r++)
-      for (let i = 0; i < 6; i++) b.box('iron', { at: [-1.3 + i * 0.52 + (r % 2) * 0.12, r * 0.4 + 0.01, 0.12], size: [0.49, 0.37, 0.09], tint: 0x8a5a44, bevel: 0.02 });
+      for (let i = 0; i < 6; i++)
+        b.box('iron', { at: [-1.3 + i * 0.52 + (r % 2) * 0.12, r * 0.4 + 0.01, 0.12], size: [0.49, 0.37, 0.09], tint: 0x8a5a44, bevel: 0.02 });
     sign(b, 'THIS FLOOR IS\nFOR NEXT YEAR', { at: [0, 0.95, 0.19], h: 0.5, w: 1.5, style: 'plate' });
   },
   /** Lost property. */
@@ -156,7 +170,12 @@ const VIEWS = {
       b.box('walnut', { at: [0, y, -2.5], size: [3.9, 0.05, 0.7], bevel: 0.012 });
       for (let i = 0; i < 7; i++) {
         const tint = ['bottle', 'soot', 'oxide', 'slate', 'mustard'][(i * 3 + r) % 5];
-        b.lathe('cloth', { at: [-1.65 + i * 0.55, y + 0.05, -2.45], tint, seg: 14, profile: pairs([0.2, 0, 0.21, 0.02, 0.12, 0.03, 0.115, 0.16, 0.08, 0.19, 0, 0.19]) });
+        b.lathe('cloth', {
+          at: [-1.65 + i * 0.55, y + 0.05, -2.45],
+          tint,
+          seg: 14,
+          profile: pairs([0.2, 0, 0.21, 0.02, 0.12, 0.03, 0.115, 0.16, 0.08, 0.19, 0, 0.19]),
+        });
       }
     }
     crate(b, { at: [-1.3, 0, -1.4], label: 'GLOVES, LEFT' });
@@ -185,7 +204,8 @@ function carBody(b) {
   const panel = (x, z, w, turn) =>
     b.at({ x, z, ry: turn }, () => {
       b.box('walnut', { at: [0, 0, 0], size: [w, 1.02, 0.05], bevel: 0.01 });
-      for (let i = 0; i < 4; i++) b.box('walnut', { at: [-w / 2 + (w * (i + 0.5)) / 4, 0.14, 0.03], size: [w / 4 - 0.12, 0.72, 0.02], tint: 0xa06a3c, bevel: 0.02 });
+      for (let i = 0; i < 4; i++)
+        b.box('walnut', { at: [-w / 2 + (w * (i + 0.5)) / 4, 0.14, 0.03], size: [w / 4 - 0.12, 0.72, 0.02], tint: 0xa06a3c, bevel: 0.02 });
       b.box('brass', { at: [0, 1.02, 0.02], size: [w, 0.04, 0.08], bevel: 0.01 });
       b.box('enamel', { at: [0, 1.06, 0], size: [w, TALL - 1.06, 0.04], tint: 'cream', bevel: 0 });
       b.cyl('brass', { at: [-w / 2 + 0.15, 1.2, 0.08], r: 0.018, h: w - 0.3, seg: 8, rot: [0, 0, -Math.PI / 2] });

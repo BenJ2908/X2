@@ -23,14 +23,14 @@ void main(){
 }`;
 
 export class Stage {
-  constructor(G, L) {
+  constructor(G, L, hour) {
     this.G = G;
     this.scene = new THREE.Scene();
     this.scene.name = 'flight';
     this.inner = new THREE.Scene();
     this.inner.name = 'cockpit';
     this.vm = new THREE.PerspectiveCamera(60, 1.7, 0.03, 40);
-    this.bd = makeBackdrop(G, L, { view: 'flight' });
+    this.bd = makeBackdrop(G, L, { view: 'flight', hour });
     this.sun = this.bd.sun;
     this.pupil = 1;
     this.veil = 0; // dust over the glass, 0..1

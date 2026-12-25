@@ -8,7 +8,12 @@ import { FORT, LIP } from './map.js';
 const MOUTH = { x: -0.6, y: 1.7, z: LIP - 2 }; // where the cushions come from
 
 const WALL = []; // [x, y, z, turn] of each cushion, from the middle of the fort
-for (const [y, n, r] of [[0, 7, 3.5], [0.52, 6, 3.46], [1.04, 5, 3.42]]) // prettier-ignore
+for (const [y, n, r] of [
+  [0, 7, 3.5],
+  [0.52, 6, 3.46],
+  [1.04, 5, 3.42],
+])
+  // prettier-ignore
   for (let i = 0; i < n; i++) {
     const a = ((i + 0.5) / n - 0.5) * 2.5 + (y === 0.52 ? 0.02 : 0);
     WALL.push([Math.sin(a) * r, y, Math.cos(a) * r * 0.86, a]);
@@ -17,7 +22,15 @@ for (const [y, n, r] of [[0, 7, 3.5], [0.52, 6, 3.46], [1.04, 5, 3.42]]) // pret
 function cushion(b) {
   b.box('felt', { at: [0, 0, 0], size: [1.36, 0.52, 0.62], tint: 0x474f78, bevel: 0.16, bevelSeg: 2 });
   for (const s of [-1, 1]) b.box('leather', { at: [s * 0.36, 0.01, 0], size: [0.07, 0.52, 0.64], tint: 0x9a7448, bevel: 0.03 });
-  for (const s of [-1, 0, 1]) b.sphere('leather', { at: [s * 0.36 + 0.18 * (s ? 0 : 1) - 0.18 * (s ? 0 : 1), 0.27, 0.31], r: 0.04, sy: 0.7, seg: 8, rings: 5, tint: 0x9a7448 });
+  for (const s of [-1, 0, 1])
+    b.sphere('leather', {
+      at: [s * 0.36 + 0.18 * (s ? 0 : 1) - 0.18 * (s ? 0 : 1), 0.27, 0.31],
+      r: 0.04,
+      sy: 0.7,
+      seg: 8,
+      rings: 5,
+      tint: 0x9a7448,
+    });
 }
 
 /** Where the five of them stand. */
@@ -41,7 +54,17 @@ export class Fort {
     this.root.frustumCulled = false;
     this.root.visible = false;
     this.rng = makeRng('fort');
-    this.list = WALL.map(([x, y, z, a], i) => ({ x: FORT.x + x, y, z: FORT.z + z, a, wait: 0.5 + i * 0.13, k: 0, v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler() }));
+    this.list = WALL.map(([x, y, z, a], i) => ({
+      x: FORT.x + x,
+      y,
+      z: FORT.z + z,
+      a,
+      wait: 0.5 + i * 0.13,
+      k: 0,
+      v: new THREE.Vector3(),
+      spin: new THREE.Vector3(),
+      rot: new THREE.Euler(),
+    }));
     this.cols = [];
     L.add(this);
   }

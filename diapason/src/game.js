@@ -35,7 +35,7 @@ export class Game {
     const able = ['medium', 'low'].includes(this.settings.able) && this.settings.able;
     this.engine = new Engine(canvas, q === 'auto' ? able || guessTier() : q);
     this.engine.onStrain = () => this._strained();
-    this.engine.mats.fallbackEnv = makeStudioEnv(this.engine.renderer);
+    this.engine.mats.fallbackEnv = makeStudioEnv(this.engine.renderer, this.engine.tier.env);
     this.input = new Input(this, canvas);
     this.time = 0; // seconds of play, stops when paused
     this.real = 0; // seconds since boot
@@ -192,11 +192,11 @@ export class Game {
       const L = new Level(this, { ...def, id });
       L.part = part;
       this.next = L;
+      this.player.enter(L); // before anything is compiled for it: another lamp means other shaders
       await L.load((p, s) => job === this._job && this.menus.progress(p, s));
       if (job !== this._job) return L.dispose();
       this.level = L;
       this.engine.scene = L.scene;
-      this.player.enter(L);
       this.fx.enter(L);
       this.weapons.enter(L);
       this.engine.resize();
@@ -227,13 +227,10 @@ export class Game {
     const g = new THREE.Group();
     for (const w of this.warmers) for (const o of w(this, L) || []) g.add(o);
     L.scene.add(g);
-    const r = this.engine.renderer;
-    r.setRenderTarget(this.engine.post.hdr);
-    const all = Promise.all([r.compileAsync(L.scene, this.engine.camera), r.compileAsync(this.engine.vmScene, this.engine.vmCamera)]);
-    r.setRenderTarget(null);
+    this.engine.backdrop = L.backdrop || null;
+    const all = this.engine.compile(this.engine.views());
     L.scene.remove(g);
-    // the driver works on them side by side; whatever is not ready in time is simply finished at the first picture
-    await Promise.race([all.catch(() => {}), new Promise((ok) => setTimeout(ok, 12000))]);
+    await all;
     g.traverse((o) => o.userData.throwaway && o.geometry?.dispose());
   }
 
@@ -267,8 +264,10 @@ export class Game {
     this.setState('play');
     this.hud.show(true);
     this.tick(1 / 60);
-    this.draw(); // compile everything while the loading card still covers the view
     this.opening = true;
+    await this.engine.compile(this.engine.views()); // what the first beat has brought in
+    if (job !== this._job) return;
+    this.draw(); // and the rest while the loading card still covers the view
     await nextFrame();
     if (job !== this._job) return;
     this.opening = false;
@@ -304,6 +303,7 @@ export class Game {
     if (this.mode) this._endMode();
   }
   _leave() {
+    this.opening = false;
     this._quit();
     this.talk?.reset();
     this.cine?.reset();
@@ -519,9 +519,9 @@ export class Game {
     let last = performance.now();
     const f = (now) => {
       requestAnimationFrame(f);
-      if (this.manual) return;
       const ms = Math.max(0, now - last); // on a busy machine the first frame is stamped before `last` was
       last = now;
+      if (this.manual || this.opening) return; // nothing moves, and nothing is drawn, until the shaders are ready
       const dt = Math.min(0.1, ms / 1000);
       const n = dt > 0.04 ? 2 : 1;
       for (let i = 0; i < n; i++) this.tick(dt / n);

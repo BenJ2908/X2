@@ -24,7 +24,7 @@ export function canteen(b, L, F) {
   F.table = messTable(b, { at: [-16.2, UP, 28.3], ry: W, laid: true, seed: 3, paper: false });
   messTable(b, { at: [-16.4, UP, 24.4], ry: W, laid: true, seed: 8 });
   // the counter, shut, with an urn that is never off
-  box(b, 'enamel', [-12.5, UP, x[0] ? 23.02 : 0], [2.6, 0.95, 0.62], { tint: 'celadon' });
+  box(b, 'enamel', [-12.5, UP, 23.02], [2.6, 0.95, 0.62], { tint: 'celadon' });
   box(b, 'walnut', [-12.5, UP + 0.95, 23.05], [2.7, 0.045, 0.72], {});
   solid(b, [-12.5, UP, 23.02], [2.6, 0.99, 0.66]);
   urn(b, { at: [-13.2, UP + 0.995, 23], s: 1.1 });
@@ -103,8 +103,6 @@ export function ringA(b) {
   b.inCell('ae', () => { for (const [a, c] of [[-15, -9], [-7.4, -1], [0.6, 10.4]]) mat(b, 25, 26.1, a, c); }); // prettier-ignore
   b.inCell('an', () => { for (const [a, c] of [[-26, -15], [-13, -7.4], [-4.6, 5], [6.6, 14], [15.4, 26]]) mat(b, a, c, -18.4, -17.4); }); // prettier-ignore
   b.inCell('sill', () => mat(b, -1.2, 1.2, 15.8, 16.8));
-  const ring = (cell, at, ry, text) => b.inCell(cell, () => sign(b, text, { at, ry, h: 0.46, w: 0.46, style: 'round', px: 200 }));
-  void ring;
   hung(b, 'as', 'A', [1.75, 2.75, 11.96], N, '  B  C  ');
 }
 /** A little enamel plate on two rods, over where the ways part. */
@@ -124,7 +122,6 @@ export function ringB(b, L, F) {
   b.inCell('bn', () => { for (const [a, c] of [[-15, -9.4], [-8, -4], [-2.6, 3], [4.4, 9], [10.4, 15]]) mat(b, a, c, -14.6, -13.6); }); // prettier-ignore
   sign(b, 'RING C\nBY APPOINTMENT ONLY\nNO APPOINTMENTS', { at: [0, 1.55, 7.62 + 0.45], h: 0.5, w: 1.3, ...SMALL });
   box(b, 'enamel', [0, 1.45, 7.62 + 0.4], [1.5, 0.7, 0.05], { tint: 'bone' });
-  void F;
   b.inCell('be', () => sign(b, 'THIS DOOR SQUEAKS\nPLEASE HOLD IT', { at: [12.33, 0.72, 1.62], ry: W, h: 0.3, w: 0.8, ...SMALL }));
   b.inCell('ae', () => {
     sign(b, 'NO SMOKING\nIT HAS NOWHERE TO GO', { at: [26.2, 1.6, -11.6], ry: E, h: 0.26, w: 0.9, ...SMALL });
@@ -169,8 +166,6 @@ export function scullery(b, L, F) {
   for (const s of [-1, 1]) box(b, 'walnut', [17 + s * 0.48, 0, 2.95], [0.06, 0.78, 0.5], {});
   teapot(b, { at: [16.9, 0.82, 2.9], cosy: 'mustard' });
   cup(b, { at: [17.25, 0.82, 3.05], tea: true });
-  void kettle;
-  void x;
 }
 
 const SACK = [[0, 0], [0.3, 0.02], [0.36, 0.16], [0.35, 0.4], [0.27, 0.62], [0.1, 0.74], [0.07, 0.78], [0.13, 0.9], [0.1, 0.93], [0, 0.9]]; // prettier-ignore
@@ -248,7 +243,4 @@ export function littleCells(b, L, F) {
       if (k === 'hold') sign(b, 'PLEASE DO NOT|put your arm through the hatch and turn the handle on the outside.', { at: [c.at + 0.85, 1.4, 15.42 + 0.0], h: 0.5, w: 0.42, style: 'notice', px: 330 }); // prettier-ignore
       if (k === 'chat') newspaper(b, { at: [c.at + 0.7, 0.005, 16.9], ry: 0.5 });
     });
-  void silentEar;
-  void floorSign;
-  void trolley;
 }

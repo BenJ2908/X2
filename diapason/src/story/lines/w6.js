@@ -325,6 +325,16 @@ export default {
   ],
   // She sings one small note, and the door opens like something waking up.
 
+  // Two Vergers with lamps, coming the other way. She sings again, and every lamp in the passage goes.
+  out_lamps: [
+    ['caesura', 'Two of them. One has new boots.'],
+    ['caesura', "Shut your eyes a moment. I've wanted to do this for six years."],
+  ],
+  out_lamps_after: [
+    ['verger', "Who's had the lamps?"],
+    ['caesura', 'Oh dear. I chose those as well.'],
+  ],
+
   // At the threshold the hum comes back. She stops with one hand on the wall. Wait for her.
   out_hum: [
     ['caesura', 'Wait.', { hold: 1.5 }],
@@ -348,6 +358,9 @@ export default {
     ['caesura', "Is it always this loud? I'm not complaining. I'd only like to know."],
     ['caesura', 'I have had a bite of the sandwich.'],
   ],
+
+  // From under the desk, once, when it is going badly for the player. Then the lamps go.
+  out_help: [['caesura', 'Would it help if I did the lamps? I shall do the lamps.']],
 
   // One Verger left, on his knees, hands up. Letting him go sets mercy.
   out_yield: [

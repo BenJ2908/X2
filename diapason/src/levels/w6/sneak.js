@@ -72,7 +72,7 @@ export class Sneak {
   /** They come along behind like a sledge. */
   _haul(P, dt) {
     const e = this.load;
-    if (!e.down || e.gone) return this.drop();
+    if (!e.down || !this.L.actors.includes(e)) return this.drop();
     const dx = P.pos.x - e.pos.x;
     const dz = P.pos.z - e.pos.z;
     const d = Math.hypot(dx, dz);

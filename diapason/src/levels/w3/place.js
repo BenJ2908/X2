@@ -49,7 +49,7 @@ function rooms(b, L) {
   p.room('mess', { ...MESS, y: 0, style: 'battery', reverb: 'room', cove: 0.7, lamp: 2.6, label: 'Gunners’ Mess' });
   const [hx, , hz] = HOIST.at;
   const hole = [hx - 0.6, hz - 0.8, hx + 0.04, hz + 0.8]; // where the chains go
-  p.room('shaft', { ...SHAFT, style: 'battery', shaft: true, holes: [hole], reverb: 'hall', label: 'Hoist Shaft' });
+  p.room('shaft', { ...SHAFT, style: 'battery', shaft: true, lamp: 3.6, holes: [hole], reverb: 'hall', label: 'Hoist Shaft' });
   p.cut('neck', 'n', { at: 0, w: 1.66, h: 2.05, y0: 0, kind: 'hole' });
   p.link('neck', 'mess', { w: 1.4, h: 2.1, at: 0, trim: 'bottle' });
   p.link('mess', 'top', { w: 1.6, h: 2.2, at: 0, trim: 'bottle' });
@@ -124,7 +124,7 @@ function mess(b) {
   D.bunkRack(b, { at: [x[0] + 0.02, 0, 14.15], ry: W });
   D.roundRack(b, { at: [x[0] + 0.02, 0, 9.3], ry: W, w: 1.5 });
   washingLine(b, { from: [x[0] + 0.1, 2.32, 12.7], to: [-0.95, 2.36, z[0] + 0.1], sag: 0.12, items: ['johns', 'sock', 'sock', 'vest', 'towel', 'johns'] });
-  ragRug(b, { at: [1.7, 0.004, 11.05], ry: W, w: 2, d: 1.2 });
+  ragRug(b, { at: [1.6, 0.004, 11.45], ry: W, w: 2, d: 1.2 });
   // the north wall
   shelfOfThings(b, { at: [2.65, 0, z[0] + 0.02], w: 1.1, ys: [1.5], seed: 'six', things: ['jar', 'cup', 'cup', 'plates', 'cup'] });
   sign(b, 'IT IS VERY QUIET IN HERE.\nWE THINK.', { at: [-2.05, 1.5, z[0] + 0.02], h: 0.36, w: 1.4, style: 'plate' });
@@ -150,10 +150,14 @@ function shaft(b) {
   crate(b, { at: [6.7, y, 15.7], ry: 0.3, size: [0.8, 0.7, 0.8], label: 'LIDS' });
   crate(b, { at: [6.4, y, 9.6], ry: -0.2, size: [0.9, 0.8, 0.9], label: 'CHAIN' });
   crate(b, { at: [7.3, y, 9.4], ry: 0.4, size: [0.6, 0.5, 0.6] });
+  // light where there is work: the trough, the lever, the bench under the gallery
+  D.swanLamp(b, { at: [x[1] - 0.02, y + 3.1, 13.7], ry: E, power: 7, range: 8, reach: 0.7 });
+  D.swanLamp(b, { at: [x[0] + 0.02, y + 2.75, 12.6], ry: W, power: 5, range: 7 });
+  D.swanLamp(b, { at: [x[0] + 0.02, 2.55, 12.5], ry: W, power: 5, range: 7 });
   // under the gallery, where the work is done; and how the gun-house can be heard down here
   D.toolWall(b, { at: [x[0] + 0.02, y + 1.0, 11.7], ry: W, w: 2.2, h: 1.4, gone: [5] });
   D.toolChest(b, { at: [x[0] + 0.5, y, 13.7], ry: W, open: 1 });
-  D.cableReel(b, { at: [10.3, y, 8.5], ry: 0.2 });
+  D.cableReel(b, { at: [10.5, y, 9.7], ry: 1.4 });
   D.speakingTubes(b, { at: [x[0] + 0.02, 0, 15.2], ry: W, n: 2, top: 3.2, labels: ['GUN', 'MESS'] });
   sign(b, 'IF IT STOPS, SHOUT.', { at: [x[1] - 0.02, y + 2.5, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
   sign(b, 'IF IT STARTS, SHOUT.', { at: [x[1] - 0.02, y + 2.2, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
@@ -171,7 +175,7 @@ function ironwork(b) {
     size: [w, g.z[1] - g.z[0]],
     legs: 0,
     rails: 'en',
-    gaps: { n: [[-w / 2, STEPS.w - w / 2 + 0.06]] },
+    gaps: { n: [[0, STEPS.w + 0.06]] }, // measured from its west end
   });
   D.ironStairs(b, { at: [g.x[0] + STEPS.w / 2, LANDING.y, LANDING.z[1]], ry: S, ...STEPS });
   const l = LANDING;

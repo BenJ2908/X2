@@ -102,6 +102,15 @@ export class Post {
     this.u.px.value.set(1 / w, 1 / h);
     this.u.asp.value = w / h;
   }
+  /** Start on the shaders at once, side by side, so that they are ready for the first picture. */
+  prepare() {
+    for (const [m, target] of [[this.down, this.hdr], [this.up, this.hdr], [this.comp, null]]) {
+      this.tri.material = m;
+      this.r.setRenderTarget(target);
+      this.r.compile(this.scene, this.cam);
+    }
+    this.r.setRenderTarget(null);
+  }
   pass(m, target, clear) {
     this.tri.material = m;
     this.r.setRenderTarget(target);

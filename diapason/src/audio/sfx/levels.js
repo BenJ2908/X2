@@ -105,7 +105,8 @@ export default {
       for (let i = 0; i < 44; i++) {
         const at = i * 0.0415 + p.rand(0, 0.003);
         const breath = 0.6 + 0.4 * Math.cos((at / 1.82) * Math.PI * 4);
-        p.noise({ color: 'brown', at, a: 0.006, d: 0.028, bp: [170, 130], q: 0.9, g: breath });
+        p.noise({ color: 'brown', at, a: 0.006, d: 0.028, bp: [230, 170], q: 0.9, g: breath });
+        p.noise({ color: 'pink', at, a: 0.004, d: 0.018, bp: [620, 480], q: 0.8, g: breath * 0.22 }); // what a small speaker has of it
       }
     },
   },

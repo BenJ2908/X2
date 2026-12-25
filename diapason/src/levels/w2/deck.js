@@ -64,7 +64,11 @@ function trench(b) {
   const [a, c] = [z0 + run, z1 - run];
   b.quad('tread', { tint: 'slate', seg: 1.4, p: trios([x0, y, c, x1, y, c, x1, y, a, x0, y, a]) });
   b.wall({ at: [cx, y - 0.3, (a + c) / 2], size: [w + 0.6, 0.3, c - a + 0.4], surf: 'metal' });
-  for (const [foot, top] of [[c, z1], [a, z0]]) { // prettier-ignore
+  for (const [foot, top] of [
+    [c, z1],
+    [a, z0],
+  ]) {
+    // prettier-ignore
     const s = Math.sign(top - foot);
     const p = s > 0 ? trios([x0, 0, top, x1, 0, top, x1, y, foot, x0, y, foot]) : trios([x0, y, foot, x1, y, foot, x1, 0, top, x0, 0, top]);
     b.quad('tread', { seg: 1.4, p });
@@ -79,7 +83,10 @@ function trench(b) {
     b.wall({ at: [x + s * 0.15, y - 0.2, (z0 + z1) / 2], size: [0.3, -y + 0.16, z1 - z0], noNav: true });
     strut(b, 'brass', [x + s * 0.05, 0.012, z0], [x + s * 0.05, 0.012, z1], { w: 0.1, t: 0.03, seg: 4 });
   }
-  for (const [px, py, r, m] of [[x1 - 0.12, -0.5, 0.075, 'brass'], [x1 - 0.1, -0.75, 0.05, 'steel']])
+  for (const [px, py, r, m] of [
+    [x1 - 0.12, -0.5, 0.075, 'brass'],
+    [x1 - 0.1, -0.75, 0.05, 'steel'],
+  ])
     b.at({ x: px, y: py, z: c, rx: -Q }, () => b.cyl(m, { r, h: c - a, seg: 10 }));
   for (const z of [6, -9, -24, -37]) {
     b.glow('box', { at: [x0 + 0.05, -0.42, z], size: [0.07, 0.1, 0.4], tint: 0xffc27a, power: 6, group: 2 });
@@ -153,7 +160,11 @@ function galleries(b) {
   // stairs: at the south end and at the north end of both
   const x = SIDE - w - 1;
   const stairs = (at, turn) => ironStairs(b, { at, ry: turn, rise: UP, w: 1.7 });
-  for (const [s, z] of [[-1, 25], [1, 5]]) { // prettier-ignore
+  for (const [s, z] of [
+    [-1, 25],
+    [1, 5],
+  ]) {
+    // prettier-ignore
     platform(b, { at: [s * x, UP, z], size: [2, 2], rails: s > 0 ? 'nw' : 'ne', legs: UP });
     stairs([s * x, 0, z + 9.1], 0);
   }
@@ -183,7 +194,8 @@ function catwalk(b) {
   platform(b, { at: [WALK.x, WALK.y, WALK.z1 - 1.1], size: [3.4, 3], rails: 'nwe' });
   for (let s = 38; s > WALK.z1; s -= 10)
     for (const e of [-1, 1]) strut(b, 'steel', [WALK.x + e * 0.83, WALK.y, s], [WALK.x + e * 0.83, H, s], { w: 0.07, t: 0.07, seg: 6 });
-  for (const e of [-1, 1]) strut(b, 'steel', [WALK.x + e * 1.6, WALK.y, WALK.z1 - 1.1], [WALK.x + e * 1.6, H, WALK.z1 - 1.1], { w: 0.07, t: 0.07, seg: 6 });
+  for (const e of [-1, 1])
+    strut(b, 'steel', [WALK.x + e * 1.6, WALK.y, WALK.z1 - 1.1], [WALK.x + e * 1.6, H, WALK.z1 - 1.1], { w: 0.07, t: 0.07, seg: 6 });
   crate(b, { at: [WALK.x - 1.05, WALK.y, WALK.z1 - 2], ry: 0.1, size: [0.6, 0.45, 0.6], label: 'LUNCH' });
 }
 
@@ -200,7 +212,11 @@ function booth(b) {
     b.wall({ at: [0, 0.98, -0.28], size: [4.9, 0.07, 0.86], surf: 'wood', noNav: true });
     sign(b, 'STORES', { at: [0, 0.3, 0.063], h: 0.44, w: 2, style: 'plate' });
     // a brass bell nobody is to ring, a book on a string, and a tray of washers sorted by mood
-    b.lathe('brass', { at: [1.7, 1.05, -0.2], profile: pairs([0.09, 0, 0.09, 0.015, 0.07, 0.05, 0.03, 0.075, 0.012, 0.08, 0.012, 0.1, 0, 0.1]), seg: 16 });
+    b.lathe('brass', {
+      at: [1.7, 1.05, -0.2],
+      profile: pairs([0.09, 0, 0.09, 0.015, 0.07, 0.05, 0.03, 0.075, 0.012, 0.08, 0.012, 0.1, 0, 0.1]),
+      seg: 16,
+    });
     b.box('leather', { at: [-0.7, 1.05, -0.3], size: [0.44, 0.05, 0.32], tint: 'bottle', bevel: 0.01, ry: 0.15 });
     b.box('steel', { at: [0.8, 1.05, -0.34], size: [0.5, 0.05, 0.34], bevel: 0.01 });
     sign(b, 'IF YOU NEED IT NOW\nYOU NEEDED IT YESTERDAY', { at: [0, 2.35, 0.1], h: 0.5, w: 2.6, style: 'plate' });
@@ -215,7 +231,12 @@ function booth(b) {
       for (let i = 0; i < 9; i++) {
         const [px, r] = [((i % 3) - 1) * 0.62, Math.floor(i / 3)];
         const h = 0.3 + ((i * 7) % 4) * 0.07;
-        b.box(i % 4 === 1 ? 'walnut' : 'enamel', { at: [px, 0.17 + r * 0.72, ((i * 5) % 3) * 0.06 - 0.05], size: [0.46, h, 0.46], tint: ['cream', 'mustard', 'bottle', 'slate'][(i * 3) % 4], bevel: 0.02 });
+        b.box(i % 4 === 1 ? 'walnut' : 'enamel', {
+          at: [px, 0.17 + r * 0.72, ((i * 5) % 3) * 0.06 - 0.05],
+          size: [0.46, h, 0.46],
+          tint: ['cream', 'mustard', 'bottle', 'slate'][(i * 3) % 4],
+          bevel: 0.02,
+        });
       }
       b.wall({ at: [0, 0, 0], size: [2.2, 2.5, 0.7] });
     });
@@ -232,6 +253,8 @@ export const COATS = {
 function rails(b) {
   for (const x of [WEST, EAST]) overheadRail(b, [[x, RAIL_Y, 46], [x, RAIL_Y, -47]], { hang: H - RAIL_Y - 0.3, step: 10 }); // prettier-ignore
   overheadRail(b, [[HERS.x, HERS.rail, 44], [HERS.x, HERS.rail, -47]], { hang: H - HERS.rail - 0.3, step: 10 }); // prettier-ignore
+  // across the deck just inside the shutters, from one line to the other: Ticks think it is there for them
+  overheadRail(b, [[WEST, RAIL_Y, -45], [EAST, RAIL_Y, -45]], { hang: H - RAIL_Y - 0.3, step: 10 }); // prettier-ignore
   for (const z of COATS.west) cutterHanger(b, { at: [WEST, RAIL_Y - 0.24, z], ry: Q, span: 3 });
   for (const z of COATS.east) cutterHanger(b, { at: [EAST, RAIL_Y - 0.24, z], ry: Q, span: 3 });
   // the crane: two rails a metre and a half apart
@@ -259,7 +282,14 @@ function paint(b) {
   floorSign(b, 'LOOK UP', { at: [RUN.x, 0, 4], h: 1.2, w: 4.2, style: 'paint' });
   floorSign(b, 'NOW LOOK DOWN', { at: [RUN.x, 0, 0], h: 0.9, w: 4.6, style: 'paint' });
   floorDrain(b, { at: [0, 0, 8], size: [8, 0.4] });
-  for (const [x, z, w, v] of [[-12, 17, 3, 0], [15, -5, 2.4, 1], [-3, -14, 2.8, 0], [19, -33, 2.6, 1], [2, 27, 3.4, 0]]) // prettier-ignore
+  for (const [x, z, w, v] of [
+    [-12, 17, 3, 0],
+    [15, -5, 2.4, 1],
+    [-3, -14, 2.8, 0],
+    [19, -33, 2.6, 1],
+    [2, 27, 3.4, 0],
+  ])
+    // prettier-ignore
     wear(b, 'blot', { at: [x, 0, z], flat: true, w, h: w * 0.75, gloss: 0.1, v });
 }
 

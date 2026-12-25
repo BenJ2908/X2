@@ -2,6 +2,7 @@
 // an ending, credits, title. The bot plays; the save, the kit and everything remembered carry over as they do for a person.
 //   node tools/campaign.mjs [--road dissent|loyal] [--ending strike|mute|turn] [--cards 8] [--from w4] [--to w6] [--mortal]
 //                           [--sheets dir] [--each 900 (most game seconds in one place)] [--size 640x360]
+//                           [--open (go into decks that are still shut to players; otherwise it ends at the notice, as they do)]
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from './serve.mjs';
@@ -47,7 +48,7 @@ await p.evaluate(
     // answers that mean something are given on purpose; the rest take the first
     const wants = [o.road, o.ending, 'go', 'next', 'work'];
     const pick = (opts) => Math.max(0, opts.findIndex((x) => wants.includes(x.id)));
-    window.bot = new window.Bot(G, { god: !o.mortal, pick });
+    window.bot = new window.Bot(G, { god: !o.mortal, pick, closed: !o.open });
     window.trail = [];
     G.events.on('beat', (id) => window.trail.push([G.level?.id || G.next?.id, id, G.time]));
     G.events.on('script-error', (e) => window.trail.push(['script-error', String(e?.message || e), G.time]));
@@ -59,7 +60,7 @@ await p.evaluate(
     for (const id of WATCHES.slice(0, o.cards)) if (!d.tones.includes(id)) d.tones.push(id);
     await (o.from ? G.goto(o.from) : G.newGame(1));
   },
-  { road, ending, from, sheets: !!dir, mortal: has('mortal'), cards: +get('cards', 0) },
+  { road, ending, from, sheets: !!dir, mortal: has('mortal'), open: has('open'), cards: +get('cards', 0) },
 );
 
 const each = +get('each', 900);
@@ -73,7 +74,15 @@ for (let leg = 0; leg < 24 && !done; leg++) {
   if (shut) {
     console.log(`"${shut}" is not open yet, and a notice says so`);
     if (dir) await p.screenshot({ path: `${dir}/${String(leg).padStart(2, '0')}-notice.png` });
-    break;
+    const on = await p.evaluate(() => {
+      const e = [...document.querySelectorAll('.ticket.off .stub')].find((x) => /^Skip/.test(x.innerText));
+      e?.click();
+      return e?.innerText.replace(/\s*\n\s*/g, ': ');
+    });
+    if (!on) break;
+    console.log(`  "${on}"`);
+    await p.waitForFunction("!document.querySelector('.ticket.off')", null, { timeout: 30000 }).catch(() => errors.push('the notice does not let you past'));
+    continue;
   }
   const id = await p.evaluate('diapason.level?.id');
   const start = await p.evaluate(() => ({ t: diapason.time, deaths: diapason.save.data.stats.deaths }));
@@ -84,7 +93,11 @@ for (let leg = 0; leg < 24 && !done; leg++) {
     state = await p.evaluate(async () => {
       const G = window.diapason;
       const n = G.level?.id;
-      await G.sim(20, 1 / 30, (dt) => G.state === 'slip' || G.state === 'title' || G.level?.id !== n || window.bot.step(dt));
+      // a notice stands where the next place would have been, and nothing goes on behind it
+      let seen;
+      const notice = new Promise((ok) => (seen = setInterval(() => document.querySelector('.ticket.off') && ok(), 200)));
+      await Promise.race([G.sim(20, 1 / 30, (dt) => G.state === 'slip' || G.state === 'title' || G.level?.id !== n || window.bot.step(dt)), notice]);
+      clearInterval(seen);
       return { s: G.state, id: G.level?.id };
     });
     spent += 20;
@@ -123,7 +136,7 @@ for (let leg = 0; leg < 24 && !done; leg++) {
       if (now !== 'slip') break;
       await p.waitForTimeout(250);
     }
-    await p.waitForFunction("['play','title'].includes(diapason.state)", null, { timeout: 60000 }).catch(() => errors.push(`nothing after the slip of ${id}`));
+    await p.waitForFunction("['play','title'].includes(diapason.state) || document.querySelector('.ticket.off')", null, { timeout: 60000 }).catch(() => errors.push(`nothing after the slip of ${id}`));
   }
   const now = await p.evaluate(() => ({ s: diapason.state, d: diapason.save.data }));
   if (now.s === 'title') {

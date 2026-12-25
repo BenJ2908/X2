@@ -25,7 +25,14 @@ export const close = {
       off = n;
       S.talk(said[n - 1]);
       W.coats.rock(0.5);
-      if (n < 3) siege.wave([['hush', 'hush'], ['hush', 'hush', 'tick']][n - 1], 0.8);
+      if (n < 3)
+        siege.wave(
+          [
+            ['hush', 'hush'],
+            ['hush', 'hush', 'tick'],
+          ][n - 1],
+          0.8,
+        );
     });
     await talk;
     S.talk(T.close.slice(2));
@@ -53,6 +60,7 @@ export const close = {
     W.home[1] = true;
     W.wicks.warp(L.marks.get('spot'), 0.5);
     W.wicks.set('idle');
+    W.back(true);
     S.alert('green');
   },
 };
@@ -139,10 +147,7 @@ async function slam(S, L, W) {
   W.coats.rock(1.2);
   S.G.fx?.burst?.('dust', { x: 0, y: 0.1, z: -48 }, { r: 6 });
   S.music('silence');
-  hers.ship.burn(0);
-  hers.loop?.stop?.(0.5);
-  hers.loop = null;
-  hers.state = 'parked';
+  hers.settle();
   S.alert('green');
 }
 
@@ -168,6 +173,7 @@ async function quiet(S, W, film) {
   W.wicks.goTo({ x: 6.2, y: 0, z: -23.6 }, { near: 0.8 });
   const m = W.spanner;
   await S.wait(2.6);
+  W.back(); // while you are looking at a bench
   // it has been thinking about it since the bang
   const t0 = S.time;
   await S.until(() => {
@@ -222,7 +228,16 @@ export const sign = {
     W.form.sign(0);
     await S.talk(T.sign);
     S.nag(T.sign_idle, 14);
-    await S.use({ at, label: 'Sign for everything', text: 'Sign for everything.', hold: 1.3, reach: 2.6, cone: 0.4, sound: 'stamp', onHold: (k) => W.form.sign(k) });
+    await S.use({
+      at,
+      label: 'Sign for everything',
+      text: 'Sign for everything.',
+      hold: 1.3,
+      reach: 2.6,
+      cone: 0.4,
+      sound: 'stamp',
+      onHold: (k) => W.form.sign(k),
+    });
     W.form.sign(1);
     await S.wait(0.4);
     W.form.countersign();

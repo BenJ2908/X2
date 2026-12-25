@@ -132,7 +132,7 @@ class Drawing extends Toy5 {
     super(G, L, o);
     const D = (this.D = this.W.wind);
     this.say = o.miss ? remark(this.S, o.miss, 5) : () => false;
-    this.look(D.F.stand, [0, 1.64, 0.04], [0, 1.16, -1.3], 56, 62, 1.1);
+    this.look(D.F.stand, [0, 1.56, -0.16], [0, 1.17, -1.3], 52, 66, 1.1);
     this.cur = new Cursor(G);
     this.cur.targets = D.F.stops.map((f, i) => ({ i, at: pointOf(f, 0, 0, 0.05), r: 0.06, px: 24 }));
     G.music?.prepare?.('stop/flute', 'stop/reed', 'stop/principal', 'stop/pedal');

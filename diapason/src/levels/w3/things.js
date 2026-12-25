@@ -165,7 +165,7 @@ class Siege {
       this.t = 3.2 + L.rng() * 4.5;
       this.thud();
     }
-    const goal = this.on ? 0.62 : 1;
+    const goal = this.on ? 0.8 : 1;
     this.k += (goal - this.k) * Math.min(1, dt * 1.8);
     if (Math.abs(this.k - this.shown) < 0.004) return;
     this.shown = this.k;
@@ -173,7 +173,7 @@ class Siege {
     S.power('mess', 0.35 + 0.65 * this.k);
   }
   thud() {
-    this.k = 0.25;
+    this.k = 0.4;
     this.S.sound('hull_hit', { x: 0, y: 3, z: 0 }, { vol: 0.9, rate: 0.7 + this.L.rng() * 0.25, range: 60 });
     this.S.shake(0.22);
   }

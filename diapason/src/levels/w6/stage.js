@@ -2,7 +2,7 @@
 import { angleDelta, clamp, lerp, smooth } from '../../core/util.js';
 import { HATCH, SHAFT, UP } from './map.js';
 
-const [N, W, E] = [0, Math.PI / 2, -Math.PI / 2];
+const [W, E] = [Math.PI / 2, -Math.PI / 2];
 const SEATED = 1.33; // how tall somebody is on a chair; the eyes are a little under it
 const TALL = 1.78;
 
@@ -92,7 +92,6 @@ export async function climb(S, up, lines = []) {
   P.spawn(up ? { ...m, yaw: W } : { ...m, yaw: E });
   await done;
   void over;
-  void N;
 }
 
 /** A goal for the ears only: no words, no marker. (The robot that plays the level for us needs to be told where things are.) */
@@ -100,4 +99,8 @@ export function quietly(S, at, kind = 'use') {
   S.done();
   S.goal = { text: '', at, kind };
   return S.goal;
+}
+/** Nothing on the screen but the words, and a prompt when there is something to do. */
+export function hushHud(S, on) {
+  S.G.hud.el.classList.toggle('still', on);
 }

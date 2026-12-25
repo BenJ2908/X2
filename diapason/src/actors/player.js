@@ -9,7 +9,8 @@ export const MOVE = {
   aim: 2.7,
   accel: 13,
   air: 3.2,
-  jump: 5.1,
+  jump: 5.34, // up to 0.98 m
+  step: 0.23, // a lip this high is walked up, at any number of pictures a second
   gravity: 14.5,
   radius: 0.36,
   tall: 1.78,
@@ -42,6 +43,7 @@ export class Player {
     this.bob = 0;
     this.stepAcc = 0;
     this.stamina = 1;
+    this.winded = false;
     this.noise = 0;
     this.roll = new Spring(90, 12);
     this.dip = new Spring(170, 17);
@@ -80,12 +82,16 @@ export class Player {
     this.grounded = true;
     this.punch.x.set(0);
     this.punch.y.set(0);
+    this.dip.set(0); // they lay on the floor when we last saw them
+    this.roll.set(0);
+    this.coyote = this.jumpBuf = this.noise = 0;
     this.focus = null;
     this.wind.set(0, 0, 0);
     this._camera(0);
   }
   /** Attach the shoulder lamp to the current level's scene (always present so shaders stay put). */
   enter(L) {
+    this.lampLight.intensity = 0;
     L.scene.add(this.lampLight, this.lampLight.target);
   }
 
@@ -133,7 +139,10 @@ export class Player {
     if (hold && !I.down('crouch')) this.crouched = false;
     const wantsRun = I.down('sprint') && m.y > 0.4 && !this.aiming;
     if (wantsRun && this.crouched) this.crouched = false;
-    this.sprinting = wantsRun && this.stamina > 0.02 && Math.hypot(m.x, m.y) > 0.5;
+    // out of breath: walk until some of it is back, instead of stopping and starting with every picture
+    if (this.stamina < 0.02) this.winded = true;
+    else if (this.stamina > 0.25 || !wantsRun) this.winded = false;
+    this.sprinting = wantsRun && !this.winded && Math.hypot(m.x, m.y) > 0.5;
     this.stamina = clamp(this.stamina + (this.sprinting ? -dt / 9 : dt / 4));
     const tall = this.crouched ? MOVE.low : MOVE.tall;
     if (tall > this.height) {
@@ -150,13 +159,14 @@ export class Player {
       k = this.grounded ? MOVE.accel : MOVE.air * (this.gravity < 0.6 ? 0.35 : 1);
     this.vel.x = damp(this.vel.x, wx, k, dt);
     this.vel.z = damp(this.vel.z, wz, k, dt);
-    this.vel.y -= MOVE.gravity * this.gravity * dt;
+    const g = MOVE.gravity * this.gravity;
+    this.vel.y -= g * dt;
     if (this.vel.y < -26) this.vel.y = -26;
     this.coyote = this.grounded ? 0.12 : this.coyote - dt;
     this.jumpBuf = I.hit('jump') ? 0.14 : this.jumpBuf - dt;
     if (this.jumpBuf > 0 && this.coyote > 0) {
       if (this.crouched) this.crouched = false;
-      this.vel.y = MOVE.jump * (this.gravity < 0.6 ? 0.8 : 1);
+      this.vel.y = MOVE.jump * (this.gravity < 0.6 ? 0.78 : 1) - g * dt;
       this.coyote = this.jumpBuf = 0;
       this.grounded = false;
       G.audio?.play?.('jump');
@@ -164,7 +174,9 @@ export class Player {
     const n = Math.max(1, Math.ceil(((this.vel.length() + this.wind.length()) * dt) / 0.18)),
       h = dt / n,
       was = this.grounded,
-      fall = this.vel.y;
+      fall = this.vel.y,
+      mid = was ? 0 : 0.5 * g * dt, // in the air: the speed half way through the step, so that a jump is as high at 30 a second as at 240
+      step = was ? MOVE.step : 0;
     let ground = false;
     const r = this._res;
     if (was && r.on?.vel && r.on.on) {
@@ -173,12 +185,12 @@ export class Player {
       this.pos.y += r.on.vel[1] * dt;
       this.pos.z += r.on.vel[2] * dt;
     }
+    const y0 = this.pos.y;
     for (let i = 0; i < n; i++) {
-      const y0 = this.pos.y;
       this.pos.x += (this.vel.x + this.wind.x) * h;
       this.pos.z += (this.vel.z + this.wind.z) * h;
-      this.pos.y += (this.vel.y + this.wind.y) * h;
-      L.phys.resolve(this.pos, this.radius, this.height, r);
+      this.pos.y += (this.vel.y + mid + this.wind.y) * h;
+      L.phys.resolve(this.pos, this.radius, this.height, r, step);
       if (r.ground) {
         ground = true;
         if (this.vel.y < 0) this.vel.y = 0;
@@ -194,13 +206,14 @@ export class Player {
       if (was && !ground && this.vel.y <= 0.01) {
         const f = L.phys.floor(this.pos.x, this.pos.z, this.pos.y + 0.3, 0.7);
         if (f !== null && this.pos.y - f < 0.36 && this.pos.y - f > -0.3) {
-          this.pos.y = f;
+          this.pos.y = f - 0.0005;
+          L.phys.resolve(this.pos, this.radius, this.height, r, step); // f is under the middle of the foot: on a slope the heel stands higher
           ground = true;
           this.vel.y = 0;
         }
       } // hug stairs and ramps
-      if (this.pos.y - y0 > 0.02) this.dip.x -= Math.min(0.12, this.pos.y - y0) * 0.5; // step up smoothly
     }
+    if (was && ground) this.dip.x -= clamp(this.pos.y - y0, -0.3, 0.12) * 0.5; // the eye follows the feet up and down steps smoothly
     this.grounded = ground;
     if (ground && !was && fall < -3) {
       this.dip.kick(clamp(fall * 0.16, -2.4, 0));

@@ -105,6 +105,7 @@ export class Engine {
       this.lost = true; // main.js puts up the notice
     });
     this.resize();
+    this.post.prepare();
   }
   resize() {
     const w = Math.max(2, this.canvas.clientWidth || innerWidth),
@@ -133,6 +134,23 @@ export class Engine {
       this.camera.fov = v;
       this.camera.updateProjectionMatrix();
     }
+  }
+  /**
+   * Have the shaders for these [scene, camera] pairs made, all at once: at the first picture they would be made one after the
+   * other, and some drivers take a second over each. Resolves when they are ready, or after a while whatever happens.
+   */
+  async compile(pairs, patience = 12000) {
+    if (this.blind || this.lost) return;
+    const r = this.renderer;
+    r.setRenderTarget(this.post.hdr);
+    const all = pairs.filter(Boolean).map(([s, c]) => r.compileAsync(s, c).catch(() => {}));
+    r.setRenderTarget(null);
+    await Promise.race([Promise.all(all), new Promise((ok) => setTimeout(ok, patience))]);
+  }
+  /** Everything there is to draw at the moment, for compile(). */
+  views() {
+    const bd = this.backdrop;
+    return [[this.scene, this.camera], [this.vmScene, this.vmCamera], bd && [bd.scene, bd.camera]];
   }
   /** One frame took this long: be softer or sharper accordingly (core/pace.js). */
   adapt(ms) {

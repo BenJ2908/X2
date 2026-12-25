@@ -37,10 +37,12 @@ function theNote(p, { power, join, high, gone, end }) {
     const to = p.pan(side, all);
     felt(p, { at, g: 2.6 * power, to });
     p.hit(110, 'fork', { at, d: 8, soft: 0.0012, g: 0.6 * power, to });
-    p.hit(220 + side, 'fork', { at, d: 7, soft: 0.0012, g: 0.5 * power, to });
-    p.hit(440, 'fork', { at, d: 5, soft: 0.0008, g: 0.2 * power, to });
+    p.hit(220 + side, 'fork', { at, d: 7, soft: 0.0012, g: 0.8 * power, to });
+    p.hit(440, 'fork', { at, d: 5, soft: 0.0008, g: 0.36 * power, to });
+    // what a small loudspeaker hears of it: the brass, not the sub
+    p.hit(330, [[1, 1, 0.5], [1.51, 0.8, 0.34], [2.66, 0.6, 0.2], [4.1, 0.35, 0.1]], { at, soft: 0.0016, g: 0.9 * power, to }); // prettier-ignore
   }
-  p.thump(27.5, { d: 3.2, g: 2 * power, from: 4, drop: 0.2, to: all });
+  p.thump(27.5, { d: 3.2, g: 1.3 * power, from: 4, drop: 0.2, to: all });
   // the tines: very nearly the same note, so the whole sky leans slowly from side to side
   const tine = [[0, 0], [0.5, 0.16], [high[0] * 0.5, 0.55], [high[0], 1], [high[1], 0.92], [gone, 0.5], [end - 0.2, 0]]; // prettier-ignore
   for (const [f, g] of [

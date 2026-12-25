@@ -105,6 +105,7 @@ export class Hud {
   }
   reset() {
     this.marks.reset();
+    setClass(this.el, 'still', false);
     this.compass.reset();
     for (const p of [this.duty, this.tip, this.chits, this.clock, this.jamb, this.gauges, this.ret, this.dial, this.rack]) p.reset();
     this.gauge('', null);

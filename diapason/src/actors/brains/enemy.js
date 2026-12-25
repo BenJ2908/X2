@@ -126,6 +126,12 @@ export class Enemy extends Actor {
   _stop(p) {
     return typeof p === 'object' && p.at ? { ...markOf(this.G, p.at), ...p } : markOf(this.G, p);
   }
+  /** Sets off on a round from now on: marks, as for `patrol`. */
+  walk(list) {
+    this.route = list.map((p) => this._stop(p));
+    this.leg = this.step = undefined;
+    if (this.state === 'unaware') this.job.stop();
+  }
   _hold(h) {
     if (h === undefined || h === null || h === false) return null;
     if (h === true || typeof h === 'number') return { ...this.post, r: h === true ? 2.5 : h };
@@ -298,7 +304,7 @@ export class Enemy extends Actor {
     L.probes.sample(t.pos.x, t.pos.y + 1, t.pos.z, _sh);
     const power = L.cellAt(t.pos.x, t.pos.y + 1, t.pos.z)?._p ?? 1;
     const lum = (_sh[0].x * 0.3 + _sh[0].y * 0.59 + _sh[0].z * 0.11) * power;
-    let k = clamp(0.28 + lum * 3.2, 0.28, 1);
+    let k = clamp(0.28 + (lum * 0.72) / (L.def.bright || 0.225), 0.28, 1);
     for (const e of this.mind.men) if (e.hasLamp && !e.asleep && e.lampHits?.(t)) k = 1.25;
     if (t.lamp) k = Math.max(k, 1.3);
     return k;

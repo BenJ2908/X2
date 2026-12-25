@@ -83,7 +83,7 @@ async function page() {
   const engine = new Engine(document.getElementById('c'), q.get('tier') || 'low');
   engine.adaptive = false;
   const G = { engine, events: new Emitter(), settings: {}, time: 0, real: 0, rngSeed: 1 };
-  engine.mats.fallbackEnv = makeStudioEnv(engine.renderer);
+  engine.mats.fallbackEnv = makeStudioEnv(engine.renderer, engine.tier.env);
   const gl = engine.renderer.getContext();
   const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   const info = () => {

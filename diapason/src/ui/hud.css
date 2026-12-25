@@ -50,6 +50,15 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .plain .h-rack {
   visibility: hidden;
 }
+/* a conversation in the player's own eyes (Watch 6): the words, and a prompt when there is something to do */
+.still .h-compass,
+.still .h-dial,
+.still .h-rack,
+.still .h-left,
+.still .h-status,
+.still .h-figures {
+  visibility: hidden;
+}
 .h-scope {
   position: fixed;
   inset: 0;

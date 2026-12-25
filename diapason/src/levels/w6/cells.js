@@ -16,14 +16,14 @@ export function lodgers(S, L, D) {
     reach: 2,
     cone: 0.8,
     thru: true,
-    when: () => !S.G.talk.now && !D.quietPlease,
     fn: () => {
       D.lodger.goToMark(at('chat', 0, 15.6), { near: 0.2 });
       D.lodger.watchFor(true);
+      S.G.talk.reset(); // whoever is further away can wait
       S.talk(T.lodger[Math.min(n++, T.lodger.length - 1)]);
     },
   });
-  addUse(L, { pos: at('asleep', 0, 14.15, 1.5), label: 'Look in', reach: 2, cone: 0.8, thru: true, when: () => !S.G.talk.now, fn: () => S.hint('Asleep. The card on the door says what for. He is doing it again, very quietly, in his sleep.', 5) }); // prettier-ignore
+  addUse(L, { pos: at('asleep', 0, 14.15, 1.5), label: 'Look in', reach: 2, cone: 0.8, thru: true, fn: () => S.hint('Asleep. The card on the door says what for. He is doing it again, very quietly, in his sleep.', 5) }); // prettier-ignore
   let t = 2;
   L.add({
     update(dt) {
@@ -43,7 +43,7 @@ export function records(S, L) {
       label,
       reach: 1.9,
       cone: 0.84,
-      when: () => !S.G.mode && !S.G.talk.now && !S.G.player.frozen,
+      when: () => !S.G.mode && !S.G.player.frozen,
       fn: async () => {
         const lines = T[scene];
         await read(S, { title, sub, sheets: [{ text: lines.filter((l) => l[0] === 'post').map((l) => l[1]) }] });
