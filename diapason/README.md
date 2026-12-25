@@ -51,6 +51,7 @@ docs/WORLD.md             the story, the people, the tone, and what to keep out
 docs/WATCHES.md           the eight Watches, beat by beat
 docs/SCRIPT.md            every word anybody says
 docs/ARCHITECTURE.md      how it is put together and how to test it
+docs/STATE.md             where it stands: what has been tested, what never has, and the known weak points
 docs/SYSTEMS.md           what each finished system offers to a level: enemies, crew, guns, sound, music, the hands-on jobs
 docs/KIT-FRONT.md         the parts the public decks are made of: concourse, bridge, crew rooms
 docs/KIT-WORKS.md         the parts the working decks are made of: tram, String Hall, hangar, pipes, cells, hull, battery, choir
@@ -71,6 +72,8 @@ node tools/dry.mjs --level w1 --mortal    the same robot without a browser: a wh
 node tools/dry.mjs --campaign --mortal    ... and the whole story in a minute or two
 node tools/firstminute.mjs mouse phone    the first minute through the browser's own events, as a stranger has it
 node tools/soak.mjs w1 hub w2             goes round and round, to see whether anything piles up
+node tools/ui.mjs --check                 does anything on the screen cover anything else, at thirteen window sizes
+node tools/fingers.mjs                    does everything that can be pressed answer to a finger
 node tools/shot.mjs --mod ../src/levels/w1.js --out pictures --cam hall:0,1.7,4,0,0
 ```
 
@@ -85,6 +88,8 @@ node tools/light.mjs                      works out the light of every deck whos
 node tools/pack.mjs                       writes the whole site to dist/
 SITE=dist node tools/play.mjs --level w1  the robot plays the packed copy
 ```
+
+`tools/release.sh` does all of this on a frozen copy, and plays it from end to end before anybody else has to.
 
 ## Credits and licences
 

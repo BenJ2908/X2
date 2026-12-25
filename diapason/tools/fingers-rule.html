@@ -1,0 +1,10 @@
+<!doctype html><meta name="viewport" content="width=device-width"><style>*{touch-action:none;margin:0}button{position:fixed;width:140px;height:50px;left:20px}.y{position:fixed;left:0;right:0;height:60px}[hidden]{display:none}</style>
+<button id="plain" style="top:20px">1</button>
+<button id="menuUnderHeld" style="top:260px">menu</button><button id="menuUnderFree" style="top:340px">menu</button>
+<div class="y held" style="top:95px"><button id="heldBack" style="top:100px">2</button></div>
+<div class="y held" style="top:175px"><button id="answersDown" style="top:180px">3</button></div>
+<div class="y held" id="M" style="top:255px"><button id="hidesHeld" style="top:260px">4</button></div>
+<div class="y" id="N" style="top:335px"><button id="hidesFree" style="top:340px">5</button></div>
+<script>window.log=[];['pointerdown','touchstart','touchend','mousedown','click'].forEach(function(t){addEventListener(t,function(e){log.push(t+'@'+(e.target.id||e.target.tagName))},true)});
+document.querySelectorAll('.held').forEach(function(l){l.addEventListener('touchstart',function(e){e.preventDefault()},{passive:false})});
+hidesHeld.addEventListener('pointerdown',function(){M.hidden=true});hidesFree.addEventListener('pointerdown',function(){N.hidden=true});</script>
