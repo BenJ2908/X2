@@ -150,7 +150,7 @@ function marks(L) {
   m('s_three', -2.6, 1.7, N);
   m('s_note', 2.6, -1.4, W);
   m('s_wall2', 4.4, -3.4, E);
-  m('s_wall', -1.15, 16.7, W);
+  m('s_wall', -0.72, 16.7, W);
   // the lobby
   m('l_officer', 0.4, 27, N);
   m('l_1', -4.6, 26.6, N);

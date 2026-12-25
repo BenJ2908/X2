@@ -8,7 +8,7 @@ import {
 import { cutRects, floorWithHoles, pairs, strut, trios } from '../../gfx/decks/works/common.js';
 import { guard } from '../../gfx/decks/works/ironwork.js';
 import { ribLines } from '../../gfx/decks/works/hangar.js';
-import { COUNTER, CROSS, DECK, DOOR, GALLERY, GANTRY, HERS, INTAKE, LEDGE, RAILS, RAIL_Y, STAIRS, STORES, UP, WELL, WRECK } from './map.js';
+import { DOCK_Y, COUNTER, CROSS, DECK, DOOR, GALLERY, GANTRY, HERS, INTAKE, LEDGE, RAILS, RAIL_Y, STAIRS, STORES, UP, WELL, WRECK } from './map.js';
 
 const Q = Math.PI / 2;
 const HOLE = [WELL.x0, WELL.z0, WELL.x1, WELL.z1];
@@ -201,7 +201,6 @@ function clutter(b) {
   locker(b, { at: [-23.7, 0, -2.75], ry: Q });
   bench(b, { at: [-23.4, 0, 0], w: 2, ry: Q });
 }
-const DOCK_Y = 1.5;
 /** A low stage under a cutter: over it, or round it. */
 function dock(b, x, z, d) {
   platform(b, { at: [x, DOCK_Y, z], size: [3.4, d], rails: '', legs: DOCK_Y });

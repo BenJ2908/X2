@@ -25,8 +25,8 @@ const LEG_END = (dark) => ({ leg: { seed: 'end', width: 470, wires: 4, wrecks: 0
 const TRAM = {
   id: 'tram',
   piece: 'tram',
-  len: 3300, // the thing itself early on, and then time to listen to what was in it
-  tram: 1050,
+  len: 5300, // the thing itself early on, and then time to listen to what was in it
+  tram: 1700,
   w: 40,
   path: [
     [0, 20, 0.05],
@@ -95,7 +95,7 @@ export const COURSES = {
     { id: 'drop', piece: 'drop' },
     out({ len: 4200, dress: ['bollards', { frames: 720 }, { washing: 105 }, { hoops: 420 }], hints: [...LEARN, { at: 3000, text: '{melee} for a look at her from outside.', sec: 5 }] }), // prettier-ignore
     LEG_CHASE(false),
-    { ...TRAM, len: 2400 },
+    { ...TRAM, len: 2800, tram: 1100 },
     narrows({ id: 'streets', len: 3600, path: [[0, 20, 0.05], [100, -30, 0.2], [30, -130, 0.36], [-110, -70, 0.55], [-60, 70, 0.76], [0, 60, 1]], dress: ['bollards', { washing: 70 }, { hoops: 420 }] }), // prettier-ignore
   ],
   /** For ever. Two stretches, turn and turn about, with new company each time. */

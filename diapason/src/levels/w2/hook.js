@@ -2,7 +2,8 @@
 import T from '../../story/lines/w2.js';
 import { teller } from '../../story/say.js';
 import { Fort, POSTS } from './fort.js';
-import { FORT, RUN, UP } from './map.js';
+import { first, one, through } from './siege.js';
+import { FORT, LIP, RUN, UP } from './map.js';
 
 export const hook = {
   id: 'hook',
@@ -54,10 +55,14 @@ export const hook = {
 /** Up out of the tender with their arms full of cushions. */
 async function digIn(S, L, W) {
   W.fort.raise();
-  POSTS.forEach(([kind, x, z], i) => {
+  for (let i = 0; i < POSTS.length; i++) {
+    const [kind, x, z] = POSTS[i];
     const post = { x: FORT.x + x, y: 0, z: FORT.z + z, yaw: Math.PI };
-    S.wait(i * 0.25).then(() => S.spawn('fort', [[kind, post, { hold: 0.7, hp: 3900, shield: kind === 'muffler' ? 1e5 : undefined, drops: false }]]));
-  });
+    const from = W.whale.seat(i);
+    const e = one(S, 'fort', kind, post, { from, hold: 0.7, hp: 3900, shield: kind === 'muffler' ? 1e5 : undefined, drops: false });
+    first(e, (_, at) => through(e, at, [{ x: from.x * 0.5, y: 0, z: LIP - 4 }, { x: -1.2, y: 0, z: LIP + 1.6 }, { x: FORT.x + x, y: 0, z: FORT.z - 3 }, post])); // prettier-ignore
+    await S.wait(0.45);
+  }
   await S.wait(2);
 }
 

@@ -28,3 +28,4 @@ export const HERS = { x: 0, y: 3.8, z: -18.2, rail: 7.35 };
 export const INTAKE = { x: [62, 80], z: [-15, 17], y: -40, h: 10 };
 export const WRECK = { x: 71.6, z: 1.5 };
 export const LEDGE = { z: -8.6, y: -37.4 }; // where the stairs go up to the door
+export const DOCK_Y = 1.5; // the low stages under the cutters

@@ -344,6 +344,7 @@ class Turret {
     const { mount } = this;
     const { glass } = mount;
     this.battery = Math.max(0, this.battery - (k * this.grade.harm) / this.kind);
+    if (this.empty) this.battery = Math.max(0.12, this.battery); // nobody can be blamed for what they cannot shoot at
     this.hurts++;
     this._streak(0);
     const bearing = Math.atan2(-pos.x, -pos.z);

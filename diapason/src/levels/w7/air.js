@@ -31,7 +31,7 @@ async function fly(S, L, W, o, says = {}) {
     ...says,
   };
   const tally = (W.tally ||= {});
-  const r = await S.mode('flight', { path: road(S), hold: true, card: !G.save.data.tones.includes(L.id), count: tally, ...o, onEvent: (name, info) => all[name]?.(info) });
+  const r = await S.mode('flight', { path: road(S), hold: true, card: !G.save.data.tones.includes(L.id), count: tally, rack: G.save.data.flags?.clapper7 ? 4 : 3, ...o, onEvent: (name, info) => all[name]?.(info) });
   Object.assign(tally, { couplers: r.couplers, kept: r.kept, lost: r.lost });
   return r;
 }
@@ -56,7 +56,7 @@ export const couplers = {
     const seat = T.scramble_seat_dissent;
     S.objective(text, null, { kind: 'info', sound: false, note: '0 of 4' });
     await fly(S, L, W, { to: 'coupler2', lesson: true, stay: true }, {
-      hang: () => (loyal ? S.wait(2.2) : air.tell(radio(seat, 3))),
+      hang: () => (loyal ? S.wait(2.2) : Promise.resolve(W.seat).then(() => air.tell(radio(seat, 4)))),
       fly: () => air.tell(T.fly).then(() => air.tell(loyal ? T.couplers_loyal : T.couplers_dissent)),
       coupler: ({ n }) => {
         score(S, text, n);
@@ -131,12 +131,12 @@ export const chase = {
     const sure = T.chase_sure_loyal;
     await fly(S, L, W, { from: 'tram', to: loyal ? 'quarry' : 'chase', stay: true }, {
       piece: ({ id }) => id === 'tram' && S.music('calm'),
-      tram: () => air.tell(T.fly_tram, { within: 4 }),
+      tram: () => air.tell(T.fly_tram, { within: 9 }),
       card: () => tone(S, L, air),
       chase: () => {
         S.objective(text, null, { kind: 'info' });
         S.music('fight');
-        air.tell(T.chase_dissent);
+        return air.tell(T.chase_dissent, { now: true });
       },
       twice: () => air.tell(T.chase_twice_dissent, { now: true }),
       choice: () => {

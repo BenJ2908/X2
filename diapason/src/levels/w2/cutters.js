@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { makeShip } from '../../gfx/ships.js';
 import { ModelBuilder } from '../../gfx/builder.js';
-import { ball, pairs } from '../../gfx/decks/works/common.js';
+import { pairs } from '../../gfx/decks/works/common.js';
 import { damp, Spring } from '../../core/util.js';
 import { COATS } from './deck.js';
 import { EAST, HERS, RAIL_Y, WEST } from './map.js';
@@ -68,7 +68,7 @@ function clampShape(b) {
   b.box('iron', { at: [0, -HANG + 0.86, 0], size: [0.5, 0.14, 0.3], tint: 'soot', bevel: 0.03 });
 }
 function lampShape(b) {
-  for (const s of [-1, 1]) ball(b, 'glowing', [s * 0.3, -0.47, 0], 0.13, { tint: 0xff3b22, power: 14, seg: 12, rings: 8 });
+  for (const s of [-1, 1]) b.sphere('glowing', { at: [s * 0.3, -0.6, 0], r: 0.13, tint: 0xff3b22, power: 14, seg: 12, rings: 8 });
 }
 let shapes = null;
 const shape = () => {

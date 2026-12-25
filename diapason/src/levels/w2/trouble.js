@@ -2,7 +2,7 @@
 // hanging by one hook each, and four joints in the steam main. All of it belongs to the station, so it may be as loud as it likes:
 // what the player sets off counts as theirs, shoves them if they are close, and never does them much harm.
 import { Mover } from '../../world/mover.js';
-import { ball, chain } from '../../gfx/decks/works/common.js';
+import { chain } from '../../gfx/decks/works/common.js';
 import { clamp } from '../../core/util.js';
 import { LIP } from './map.js';
 
@@ -12,7 +12,7 @@ const CARTS = [
   { x: 16.8, z: -31.2, ry: 1.9 },
 ];
 const LOADS = [
-  { x: 6.6, z: -21.4 },
+  { x: 3.4, z: -24.4 },
   { x: -5.6, z: -29.2 },
 ];
 /** Joints, and which way they let go. */
@@ -206,11 +206,11 @@ export class Trouble {
 
 /** The kit's fuel cart, plainer, and in the red that means what it says. */
 function cart(b) {
-  const lie = { rz: Math.PI / 2, seg: 22 };
+  const lie = { rot: [0, 0, Math.PI / 2], seg: 22 };
   for (const x of [-0.78, 0.78])
     for (const z of [-0.5, 0.5]) {
-      b.cyl('rubber', { at: [x, 0.25, z - 0.06], r: 0.25, h: 0.12, bevel: 0.03, rx: Math.PI / 2, seg: 16 });
-      b.cyl('enamel', { at: [x, 0.25, z + 0.055 * Math.sign(z) - 0.01], r: 0.12, h: 0.03, rx: Math.PI / 2, seg: 12, tint: 'mustard' });
+      b.cyl('rubber', { at: [x, 0.25, z - 0.06], r: 0.25, h: 0.12, bevel: 0.03, rot: [Math.PI / 2, 0, 0], seg: 16 });
+      b.cyl('enamel', { at: [x, 0.25, z + 0.055 * Math.sign(z) - 0.01], r: 0.12, h: 0.03, rot: [Math.PI / 2, 0, 0], seg: 12, tint: 'mustard' });
     }
   b.box('enamel', { at: [0, 0.3, 0], size: [2.1, 0.12, 0.8], tint: 'soot', bevel: 0.03 });
   b.cyl('enamel', { at: [0.98, 0.92, 0], r: 0.48, h: 1.96, bevel: 0.1, ...lie, tint: 'coral' });
@@ -220,9 +220,9 @@ function cart(b) {
   b.torus('enamel', { at: [-0.3, 1.58, 0], R: 0.15, r: 0.022, tubeSeg: 6, seg: 16, tint: 'coral' });
   b.cyl('brass', { at: [0.42, 1.36, 0], r: 0.05, h: 0.14, seg: 8 });
   // the dial: it has been in the red since the summer
-  b.cyl('brass', { at: [0.42, 1.6, -0.04], r: 0.13, h: 0.07, rx: Math.PI / 2, seg: 18 });
-  b.cyl('enamel', { at: [0.42, 1.6, 0.032], r: 0.105, h: 0.006, rx: Math.PI / 2, seg: 18, tint: 'cream' });
-  b.box('enamel', { at: [0.46, 1.62, 0.042], size: [0.1, 0.014, 0.006], rz: 0.5, tint: 'coral' });
+  b.cyl('brass', { at: [0.42, 1.6, -0.04], r: 0.13, h: 0.07, rot: [Math.PI / 2, 0, 0], seg: 18 });
+  b.cyl('enamel', { at: [0.42, 1.6, 0.032], r: 0.105, h: 0.006, rot: [Math.PI / 2, 0, 0], seg: 18, tint: 'cream' });
+  b.box('enamel', { at: [0.46, 1.62, 0.042], size: [0.1, 0.014, 0.006], rot: [0, 0, 0.5], tint: 'coral' });
   b.tube('leather', { path: [[-0.98, 0.7, 0.2], [-1.25, 0.5, 0.3], [-1.2, 0.14, 0.4], [-0.7, 0.1, 0.62], [0.3, 0.06, 0.66]], r: 0.035, radial: 6, bend: 0.14, tint: 0x3a2c24 }); // prettier-ignore
   b.tube('steel', { path: [[1.05, 0.4, -0.3], [1.4, 0.85, -0.3], [1.4, 0.85, 0.3], [1.05, 0.4, 0.3]], r: 0.025, radial: 6, bend: 0.1 });
 }
@@ -230,25 +230,25 @@ function cart(b) {
 function bundle(b) {
   const bags = [[-0.45, 0.46, -0.4, 0.58], [0.5, 0.46, -0.35, 0.56], [-0.4, 0.48, 0.5, 0.58], [0.48, 0.46, 0.46, 0.58], [0, 1.1, 0, 0.7], [0.35, 1.32, 0.4, 0.42], [-0.45, 1.3, -0.3, 0.44]]; // prettier-ignore
   const tints = [0xe9dcc2, 0xc9d6cf, 0xe3c8a0, 0xd8d3c4, 0xeee4d0, 0xb9c8c4, 0xd9b48f];
-  bags.forEach(([x, y, z, r], i) => ball(b, 'cloth', [x, y, z], r, { sy: 0.82, seg: 12, rings: 8, tint: tints[i] }));
+  bags.forEach(([x, y, z, r], i) => b.sphere('cloth', { at: [x, y - r * 0.82, z], r, sy: 0.82, seg: 14, rings: 8, tint: tints[i] }));
   const cord = { tint: 0x7a5a3a };
   for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     const path = [[x * 0.15, 0.02, z * 0.15], [x * 0.84, 0.3, z * 0.84], [x * 0.84, 1.05, z * 0.84], [x * 0.3, 1.95, z * 0.3], [0, 2.42, 0]]; // prettier-ignore
     b.tube('leather', { path, r: 0.03, radial: 5, bend: 0.2, ...cord });
   }
   for (const [y, R] of [[0.4, 1.02], [1.05, 1]]) b.torus('leather', { at: [0, y, 0], R, r: 0.026, tubeSeg: 5, seg: 24, ...cord }); // prettier-ignore
-  b.torus('brass', { at: [0, 2.5, 0], R: 0.1, r: 0.026, tubeSeg: 6, seg: 14, rx: Math.PI / 2 });
+  b.torus('brass', { at: [0, 2.5, 0], R: 0.1, r: 0.026, tubeSeg: 6, seg: 14, rot: [Math.PI / 2, 0, 0] });
 }
 /** The one hook it hangs by, striped so that you cannot say nobody told you, and a chain to the roof. */
 function hook(b) {
   for (let i = 0; i < 4; i++) b.cyl('enamel', { at: [0, 0.1 + i * 0.15, 0], r: 0.24, h: 0.15, seg: 14, tint: i % 2 ? 'mustard' : 'ink' });
   b.cyl('enamel', { at: [0, 0.7, 0], r: 0.3, r2: 0.12, h: 0.2, seg: 14, tint: 'oxide' });
-  ball(b, 'glowing', [0, 0.02, 0], 0.09, { tint: 0xff5a2a, power: 5, seg: 10, rings: 6 });
+  b.sphere('glowing', { at: [0, -0.07, 0], r: 0.09, seg: 10, rings: 6, tint: 0xff5a2a, power: 5 });
   chain(b, [0, 0.9, 0], [0, 17.2, 0], { r: 0.09 });
 }
 /** Two plates and six bolts that somebody has been meaning to look at, and the main behind them. */
 function flange(b, y) {
-  const across = { rx: Math.PI / 2, seg: 16 };
+  const across = { rot: [Math.PI / 2, 0, 0], seg: 16 };
   b.tube('enamel', { path: [[0, 0.02 - y, -0.42], [0, 4.1, -0.42]], r: 0.11, radial: 12, tint: 0x9c8f78 }); // prettier-ignore
   b.cyl('enamel', { at: [0, 0, -0.42], r: 0.1, h: 0.32, ...across, tint: 0x9c8f78 });
   b.cyl('brass', { at: [0, 0, -0.12], r: 0.2, h: 0.08, ...across });
@@ -256,6 +256,6 @@ function flange(b, y) {
   b.cyl('brass', { at: [0, 0, 0.03], r: 0.13, h: 0.12, ...across });
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
-    b.cyl('steel', { at: [Math.cos(a) * 0.18, Math.sin(a) * 0.18, 0.02], r: 0.026, h: 0.06, rx: Math.PI / 2, seg: 6 });
+    b.cyl('steel', { at: [Math.cos(a) * 0.18, Math.sin(a) * 0.18, 0.02], r: 0.026, h: 0.06, rot: [Math.PI / 2, 0, 0], seg: 6 });
   }
 }

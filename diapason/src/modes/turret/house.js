@@ -63,6 +63,7 @@ function deck(b) {
   ring(2.9, 2.98, 0.012, 'brass', { vseg: 99 });
   // the well the ring turns in
   b.cyl('iron', { at: [0, -0.2, 0], r: 2.98, h: 0.21, seg: 40, tint: 'ink', bevel: 0 });
+  b.wall({ at: [0, -0.3, 0], size: [R * 2 + 0.5, 0.3, R * 2 + 0.5], shot: false, noBake: true });
   // a person's foot steps up 0.14 at the most
   for (const [w, d] of [[4.1, 4.1], [5.7, 1.9], [1.9, 5.7]]) b.wall({ at: [0, 0, 0], size: [w, 0.13, d], shot: false }); // prettier-ignore
   b.wall({ at: [0, 0.13, -0.05], size: [2.6, 3.23, 3.9] });

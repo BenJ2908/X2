@@ -11,6 +11,7 @@ export const kettle = {
     S.music('silence');
     W.kettle.boil = 1;
     await S.wait(2);
+    W.threl.goToMark('t-kettle', { do: 'idle' });
     await W.seat.up();
     S.G.weapons.stow(true);
     await S.talk(T.kettle);

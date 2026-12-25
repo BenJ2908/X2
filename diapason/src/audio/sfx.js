@@ -43,6 +43,9 @@ import desk from './sfx/desk.js';
 import ui from './sfx/ui.js';
 import levels from './sfx/levels.js';
 import flight from './sfx/flight.js';
+import strike from './sfx/strike.js';
+import jobs from './sfx/jobs.js';
+import decks from './sfx/decks.js';
 
 export const SFX = {
   ...guns,
@@ -58,13 +61,16 @@ export const SFX = {
   ...ui,
   ...levels,
   ...flight,
+  ...strike,
+  ...jobs,
+  ...decks,
 };
 
 // Not every sound needs every sample. These have next to nothing above 10 kHz (first list) or 14 kHz (second), so they are made at
 // half or three quarters of the rate, which saves a quarter of the memory and a good deal of the time.
 const DARK = `explosion_far tines_still step_hull organ_note glass_note damper_hum power_down low_health tone_card secret timpanist_roll
   shot_chorus breach_knock shutter_big tannoy_chime tuned bell_plate breath_suit goal alarm hoist latch heal hammer_slam hurt medal
-  step_grate rest_step strike_note goal_done clapper_ring mortar_fall ready_mortar grand_step string_hum telephone stop promote
+  step_grate rest_step goal_done clapper_ring mortar_fall ready_mortar grand_step string_hum telephone stop promote
   breach_drag turret_turn reload_chorus_in shot_stopper tick_clamp shot_grand grand_rise door_heavy lift_run crane_run engine_stop
   rest_fall damper_drop damper_pulse grand_beam_low`;
 const DIM = `shot_mortar tram_run crank_run reload_chorus_out metal_crash clamp_release pulse_wave snore stopper_aim hull_hit kettle pour

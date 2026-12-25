@@ -31,7 +31,7 @@ export const boarders = {
     // his hands go on. You cannot hear them, and neither can he
     people.play(true);
     S.music('bridge');
-    await pod.send('two', [['damper', { hold: 0 }], ['stopper', { hold: 6 }]]);
+    await pod.send('two', ['damper', ['stopper', { hold: 6 }]]);
     const damper = S.groups.get('two')?.find((e) => e.kind === 'damper') || S.groups.get('two')?.[0];
     const quiet = new HUSHED(S, L, damper, people);
     await S.until(() => quiet.on || damper.down || S.time > W.from + 90);

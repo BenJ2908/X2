@@ -349,17 +349,33 @@ export const RECIPES = {
 
 const VERT = `out vec2 vUv; void main(){ vUv = position.xy*.5+.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-function passMaterial(frag, uniforms = {}, glslOut = 'out vec4 o;') {
+function passMaterial(frag, uniforms = {}, out = 'out vec4 o;') {
   return new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
     vertexShader: `precision highp float; in vec3 position; ${VERT}`,
-    fragmentShader: `${COMMON}\nin vec2 vUv;\n${glslOut}\n${frag}`,
+    fragmentShader: `${COMMON}\nin vec2 vUv;\n${out}\n${frag}`,
     uniforms,
     depthTest: false,
     depthWrite: false,
     blending: THREE.NoBlending,
   });
 }
+
+// One heavy program paints everything about a surface at once, on to a scratch sheet; three small ones, the same for every
+// surface, carry it over to the textures that stay. Compiling is what takes the time here (some drivers need a second for
+// each recipe), so there is only one program to a recipe, and prepare() has many of them compiled side by side.
+const SHEET = 'layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(location = 2) out vec4 o2;';
+const paint = (rec) =>
+  passMaterial(
+    `Surf surf(vec2 uv){ Surf s; s.alb=vec3(.5); s.h=.5; s.r=.5; s.m=0.0; s.ao=1.0; s.a=1.0; ${rec.body} return s; }
+    void main(){ Surf s = surf(vUv); o0 = vec4(clamp(s.alb,0.0,1.0), s.a); o1 = vec4(clamp(s.ao,0.0,1.0), clamp(s.r,.04,1.0), clamp(s.m,0.0,1.0), 1.0); o2 = vec4(s.h, 0.0, 0.0, 1.0); }`,
+    {},
+    SHEET,
+  );
+const COPY = 'uniform sampler2D t; void main(){ o = texelFetch(t, ivec2(gl_FragCoord.xy), 0); }';
+const NORMAL = /* glsl */ `uniform sampler2D t; uniform float k; void main(){ vec2 e = vec2(1.0/float(textureSize(t,0).x), 0.0);
+  float l=texture(t,vUv-e.xy).r, r=texture(t,vUv+e.xy).r, d=texture(t,vUv-e.yx).r, u=texture(t,vUv+e.yx).r;
+  vec3 n = normalize(vec3((l-r)*.5*k, (d-u)*.5*k, 1.0)); o = vec4(n*.5+.5, texture(t,vUv).r); }`;
 
 export class TexGen {
   constructor(renderer, { size = 1024, aniso = 4 } = {}) {
@@ -374,6 +390,10 @@ export class TexGen {
     this.scene = new THREE.Scene();
     this.scene.add(this.tri);
     this.cache = new Map();
+    this.paints = new Map(); // recipe name -> its program, compiled but not used yet
+    this.sheet = null;
+    this.copy = passMaterial(COPY, { t: { value: null } });
+    this.normal = passMaterial(NORMAL, { t: { value: null }, k: { value: 1 } });
   }
 
   run(material, target) {
@@ -386,23 +406,57 @@ export class TexGen {
     r.render(this.scene, this.cam);
     r.setRenderTarget(prev);
     r.autoClear = ac;
-    material.dispose();
   }
 
-  target(size, { srgb = false, float = false, mip = true } = {}) {
-    const t = new THREE.WebGLRenderTarget(size, size, {
+  target(size, srgb = false) {
+    return new THREE.WebGLRenderTarget(size, size, {
       depthBuffer: false,
-      type: float ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      type: THREE.UnsignedByteType,
       format: THREE.RGBAFormat,
       wrapS: THREE.RepeatWrapping,
       wrapT: THREE.RepeatWrapping,
       magFilter: THREE.LinearFilter,
-      minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter,
-      generateMipmaps: mip,
-      anisotropy: mip ? this.aniso : 1,
+      minFilter: THREE.LinearMipmapLinearFilter,
+      generateMipmaps: true,
+      anisotropy: this.aniso,
       colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace,
     });
-    return t;
+  }
+  /** The scratch sheet: colour, occlusion/roughness/metal, height. */
+  _sheet(size) {
+    if (this.sheet?.width === size) return this.sheet;
+    this.sheet?.dispose();
+    const s = new THREE.WebGLRenderTarget(size, size, {
+      count: 3,
+      depthBuffer: false,
+      wrapS: THREE.RepeatWrapping,
+      wrapT: THREE.RepeatWrapping,
+      magFilter: THREE.NearestFilter,
+      minFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+    });
+    s.textures[0].colorSpace = THREE.SRGBColorSpace;
+    s.textures[2].type = THREE.HalfFloatType;
+    return (this.sheet = s);
+  }
+
+  /** Have the programs for these recipes compiled side by side, off the page's own thread where the browser can do that. */
+  async prepare(names, patience = 20000) {
+    const s = new THREE.Scene();
+    for (const n of names) {
+      if (this.cache.has(n) || this.paints.has(n) || !RECIPES[n]) continue;
+      const m = paint(RECIPES[n]);
+      this.paints.set(n, m);
+      s.add(new THREE.Mesh(this.tri.geometry, m));
+    }
+    if (!s.children.length) return;
+    const all = this.renderer.compileAsync(s, this.cam).catch(() => {}); // what does not compile will say so when it is used
+    await Promise.race([all, new Promise((ok) => setTimeout(ok, patience))]);
+  }
+  /** Nothing more to paint for now: give the scratch sheet back. */
+  tidy() {
+    this.sheet?.dispose();
+    this.sheet = null;
   }
 
   /** Returns { map, normalMap, ormMap, tile } for a recipe, building it on first use. */
@@ -411,31 +465,23 @@ export class TexGen {
     const rec = RECIPES[name];
     if (!rec) throw new Error(`No texture recipe called "${name}"`);
     const size = rec.res ? this.size * rec.res : this.size;
-    const surf = `Surf surf(vec2 uv){ Surf s; s.alb=vec3(.5); s.h=.5; s.r=.5; s.m=0.0; s.ao=1.0; s.a=1.0; ${rec.body} return s; }`;
-    const h = this.target(size, { float: true, mip: false });
-    const alb = this.target(size, { srgb: true }),
+    const sheet = this._sheet(size);
+    const alb = this.target(size, true),
       nor = this.target(size),
       orm = this.target(size);
-    this.run(passMaterial(`${surf} void main(){ Surf s = surf(vUv); o = vec4(s.h, s.r, s.m, s.ao); }`), h);
-    this.run(passMaterial(`${surf} void main(){ Surf s = surf(vUv); o = vec4(clamp(s.alb,0.0,1.0), s.a); }`), alb);
-    const k = (rec.relief * size) / rec.tile;
-    this.run(
-      passMaterial(
-        `uniform sampler2D t; void main(){ vec2 e = vec2(1.0/${size}.0, 0.0);
-      float l=texture(t,vUv-e.xy).r, r=texture(t,vUv+e.xy).r, d=texture(t,vUv-e.yx).r, u=texture(t,vUv+e.yx).r;
-      vec3 n = normalize(vec3((l-r)*.5*float(${k.toFixed(5)}), (d-u)*.5*float(${k.toFixed(5)}), 1.0)); o = vec4(n*.5+.5, texture(t,vUv).r); }`,
-        { t: { value: h.texture } },
-      ),
-      nor,
-    );
-    this.run(
-      passMaterial(
-        `uniform sampler2D t; void main(){ vec4 s = texture(t,vUv); o = vec4(clamp(s.a,0.0,1.0), clamp(s.g,.04,1.0), clamp(s.b,0.0,1.0), 1.0); }`,
-        { t: { value: h.texture } },
-      ),
-      orm,
-    );
-    h.dispose();
+    const p = this.paints.get(name) || paint(rec);
+    this.run(p, sheet);
+    p.dispose();
+    this.paints.delete(name);
+    const carry = (m, from, to) => {
+      m.uniforms.t.value = sheet.textures[from];
+      this.run(m, to);
+      m.uniforms.t.value = null;
+    };
+    carry(this.copy, 0, alb);
+    carry(this.copy, 1, orm);
+    this.normal.uniforms.k.value = (rec.relief * size) / rec.tile;
+    carry(this.normal, 2, nor);
     const out = { map: alb.texture, normalMap: nor.texture, ormMap: orm.texture, tile: rec.tile, alpha: !!rec.alpha };
     this.cache.set(name, out);
     return out;

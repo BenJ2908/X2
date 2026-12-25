@@ -319,6 +319,29 @@ export const BEDS = {
       p.grains({ dur: 18, n: 220, f: [900, 3000], d: [0.01, 0.03], g: 0.05, dirt: 0.7 });
     },
   },
+  /** Wind in the wires between the tines, each finding its own note and losing it again. What the title screen hears. */
+  wires: {
+    ...BED,
+    loud: -37,
+    dur: 19,
+    lap: 3,
+    rate: 22050,
+    make(p) {
+      const T = 19;
+      const wires = [[110, -0.7, 2, 0.5], [164.81, 0.6, 3, 0.36], [220, -0.3, 1, 0.4], [246.94, 0.85, 2, 0.22], [329.63, -0.85, 3, 0.28], [440, 0.35, 1, 0.2], [659.26, -0.5, 2, 0.12], [880, 0.7, 3, 0.07]]; // prettier-ignore
+      for (const [f, side, turns, g] of wires) {
+        const s = p.gain(0.5, p.pan(side));
+        p.lfo(s.gain, turns / T, side > 0 ? 0.5 : -0.5);
+        for (const k of [-2, 1]) p.tone(fit(f, T, k), { type: 'stopped', a: 0.001, hold: p.len, d: 0.1, g: g * 0.36, to: s });
+        p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: f, q: 34, g: g * 2.4, to: s });
+      }
+      for (const side of [-1, 1]) {
+        const gust = p.gain(0.5, p.pan(side * 0.9));
+        p.lfo(gust.gain, 2 / T, side * 0.4);
+        p.noise({ color: 'pink', a: 0.001, hold: p.len, d: 0.1, bp: side > 0 ? 420 : 560, q: 0.6, g: 0.5, to: gust });
+      }
+    },
+  },
   /** Through the soles of your boots: the same station, with the air taken away. */
   contact: {
     ...BED,

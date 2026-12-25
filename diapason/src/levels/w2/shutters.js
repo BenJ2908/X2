@@ -122,6 +122,9 @@ export class Shutter extends LouvreBay {
 }
 
 /** The deck is lit from outside. This keeps the lamps, the dust and the fog in step with how much of the wall is open. */
+/** How much of the deck's light is on, all shut and all open. The sun has not been told about the alarm. */
+const DAY = { green: [0.55, 1], amber: [0.85, 1.2], red: [1.2, 1.85] };
+
 export class Daylight {
   constructor(L, shutters) {
     this.L = L;
@@ -129,7 +132,6 @@ export class Daylight {
     this.root = new THREE.Group();
     this.fog = L.scene.fog.color.clone();
     this.k = this.value;
-    this.floor = 0.4;
     this.update(0);
     L.add(this);
   }
@@ -139,7 +141,8 @@ export class Daylight {
   update(dt) {
     const { L } = this;
     this.k = dt ? damp(this.k, this.value, 5, dt) : this.value;
-    const p = this.floor + (1 - this.floor) * Math.pow(this.k, 0.75);
+    const [shut, open] = DAY[L.alert] || DAY.green;
+    const p = shut + (open - shut) * Math.pow(this.k, 0.75);
     L.setPower('deck', p);
     if (!dt) L.cells.get('deck')._p = p;
     L.scene.fog.color.copy(this.fog).multiplyScalar(0.3 + 0.7 * this.k);

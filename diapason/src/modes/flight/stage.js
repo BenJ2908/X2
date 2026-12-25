@@ -126,6 +126,7 @@ export class Stage {
     this.veilRate = 1 / Math.max(sec, 0.01);
     this.plain = !!colour; // a flat colour over everything (the dark), or a bank of dust outside the glass
     if (colour) this.colour.setRGB(...colour);
+    else this.colour.setRGB(0.55, 0.33, 0.21);
   }
   update(dt) {
     const d = this.veilTo - this.veil;

@@ -29,7 +29,7 @@ export function people(S, L, W) {
       else n.goToMark(at, { do: 'watch' });
     }
   };
-  W.pair = new Mover(L, { at: [0, 1.25, 8.4], ry: 0, build: (b) => ears(b, [0, 0, 0], 'oxblood') });
+  W.pair = new Mover(L, { at: [0.62, 1.02, 9.12], ry: Math.PI / 2, build: (b) => ears(b, [0, 0, 0], 'oxblood') });
   W.pair.root.visible = false;
 }
 

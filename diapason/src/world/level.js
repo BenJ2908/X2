@@ -194,12 +194,16 @@ export class Level {
     const names = new Set();
     for (const c of b.cells.values()) for (const n of c.keys()) if (!UNBAKED.has(n) && n !== 'decal') names.add(n);
     let i = 0;
+    names.add('cloth'); // whatever moves is dressed in it
+    await mats.gen.prepare(names);
+    if (this.disposed) return this;
     for (const n of names) {
       mats.gen.get(n);
       progress(0.12 + 0.2 * (++i / names.size), 'Mixing paint');
       await nextFrame();
       if (this.disposed) return this;
     }
+    mats.gen.tidy();
     this.signTex = this.signs.map.size ? this.signs.texture(eng.tier.aniso) : null;
     const env0 = mats.fallbackEnv;
     for (const [cn, bs] of b.cells) {

@@ -21,7 +21,7 @@ export const one = (S, group, kind, at, o) => S.spawn(group, [[kind, at, o]]).at
  * Do this first, then arrive as usual. Nobody is talked out of it half way down a ramp or along a rail, and somebody who has been
  * knocked about on the way goes on from where they were: steps(e, at) gets a note to itself, { n: 0 }, to keep its place in.
  */
-function first(e, steps) {
+export function first(e, steps) {
   const { arrive } = e;
   const at = { n: 0 };
   e.entering = true;
@@ -36,7 +36,7 @@ function first(e, steps) {
   };
 }
 /** Walk through these points in turn. */
-function* through(e, at, pts) {
+export function* through(e, at, pts) {
   for (; at.n < pts.length; at.n++) yield* e.go(pts[at.n], { direct: true, run: true, near: 0.6, sec: 5 });
 }
 

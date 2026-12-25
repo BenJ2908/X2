@@ -36,7 +36,7 @@ export function tables(b, F, T) {
   sign(b, 'IIII IIII IIII|IIII IIII III', { style: 'notice', at: [at('obuya', -0.05, 0.08)[0], 0.7395, at('obuya', -0.05, 0.08)[2]], rot: [-Math.PI / 2, 0, -0.2], w: 0.2, h: 0.2, px: 420 });
 }
 
-const BIN = { x: -7.62, y: 1.02, z: -48.9 };
+const BIN = { x: -7.69, y: 1.02, z: -48.9 };
 /** The bread bin on Pell's counter, open at the top. The lid is hung by whoever is hiding in it. Returns its hinge. */
 export function breadBin(b, shut) {
   const { x, y, z } = BIN;

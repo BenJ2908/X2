@@ -3,10 +3,12 @@ import { addUse } from '../../world/script.js';
 import { still } from './moving.js';
 import { CAT } from './words.js';
 
-const AT = { x: -7.44, y: 1.02, z: -45.22, q: [0, Math.sin(0.5), 0, Math.cos(0.5)] };
+const TURN = -1.25; // so that its face is to the customers
+const AT = { x: -7.7, y: 1.02, z: -45.22, q: [0, Math.sin(TURN / 2), 0, Math.cos(TURN / 2)] };
 const R = 0.112; // of the curl, along the backbone
 const NECK = -0.5;
 const RUMP = 3.95;
+const OUT = -1.25; // which way it looks, between the two
 
 export function cat(S, L) {
   const m = still(L, AT, build);
@@ -24,7 +26,7 @@ export function cat(S, L) {
   addUse(L, {
     pos: { x: AT.x, y: AT.y + 0.12, z: AT.z },
     label: 'Stroke the cat',
-    reach: 1.9,
+    reach: 2.1,
     fn() {
       glad = 1;
       S.sound('purr', AT);
@@ -48,21 +50,21 @@ export function build(b) {
     band(b, i / 22, (i + 1) / 22, tail, i > 18 ? 'cream' : i % 4 === 1 ? 'rust' : 'ochre', 8);
   }
   end(b, RUMP + 1.85, 0.015, 'cream', R + 0.078, 0.021);
-  const at = [Math.cos(NECK - 0.42) * (R + 0.012), 0.012, Math.sin(NECK - 0.42) * (R + 0.012)];
-  b.at({ at, ry: 0.35 }, () => head(b));
+  // it looks out of the gap in the curl, with its chin on its tail
+  b.at({ x: Math.cos(OUT) * 0.142, y: 0.02, z: Math.sin(OUT) * 0.142, ry: -Math.PI / 2 - OUT, s: 1.12 }, () => head(b));
 }
 /** The head, from the ground under it, looking toward -z. */
 function head(b) {
-  b.sphere('cloth', { r: 0.055, sy: 0.88, seg: 18, rings: 12, tint: 'ochre' });
-  b.sphere('cloth', { at: [0, 0.012, -0.038], r: 0.026, sy: 0.78, seg: 12, rings: 8, tint: 'cream' });
-  b.sphere('cloth', { at: [0, 0.036, -0.0635], r: 0.0045, seg: 8, rings: 6, tint: 'coral' });
+  b.sphere('cloth', { r: 0.06, sy: 0.88, seg: 18, rings: 12, tint: 'ochre' });
+  b.sphere('cloth', { at: [0, 0.012, -0.042], r: 0.028, sy: 0.78, seg: 12, rings: 8, tint: 'cream' });
+  b.sphere('cloth', { at: [0, 0.038, -0.0695], r: 0.0055, seg: 8, rings: 6, tint: 'coral' });
   for (const s of [-1, 1]) {
-    b.cyl('cloth', { at: [s * 0.032, 0.076, 0.004], rot: [0.1, 0, -s * 0.34], r: 0.019, r2: 0.002, h: 0.04, seg: 10, bevel: 0.001, tint: 'ochre' });
-    b.cyl('cloth', { at: [s * 0.031, 0.079, -0.007], rot: [0.02, 0, -s * 0.34], r: 0.011, r2: 0.001, h: 0.028, seg: 8, bevel: 0.001, tint: 'coral' });
+    b.cyl('cloth', { at: [s * 0.034, 0.083, 0.002], rot: [0.1, 0, -s * 0.34], r: 0.022, r2: 0.002, h: 0.046, seg: 10, bevel: 0.001, tint: 'ochre' });
+    b.cyl('cloth', { at: [s * 0.033, 0.087, -0.011], rot: [0.02, 0, -s * 0.34], r: 0.013, r2: 0.001, h: 0.032, seg: 8, bevel: 0.001, tint: 'coral' });
     // eyes shut, corners up
-    const eye = [[s * 0.013, 0.056, -0.0495], [s * 0.021, 0.0525, -0.0475], [s * 0.029, 0.0555, -0.0425]]; // prettier-ignore
-    b.tube('cloth', { path: eye, r: 0.0016, radial: 6, bend: 0.004, tint: 'ink' });
-    b.box('cloth', { at: [s * 0.012, 0.087, -0.022], rot: [0.5, 0, 0], size: [0.006, 0.004, 0.026], bevel: 0.0015, tint: 'rust' });
+    const eye = [[s * 0.013, 0.063, -0.0565], [s * 0.022, 0.0585, -0.0545], [s * 0.032, 0.062, -0.049]]; // prettier-ignore
+    b.tube('cloth', { path: eye, r: 0.0021, radial: 6, bend: 0.004, tint: 'ink' });
+    b.box('cloth', { at: [s * 0.012, 0.0965, -0.022], rot: [0.5, 0, 0], size: [0.007, 0.005, 0.028], bevel: 0.0015, tint: 'rust' });
   }
 }
 

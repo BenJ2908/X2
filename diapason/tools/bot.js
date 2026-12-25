@@ -204,7 +204,9 @@ export class Bot {
     const at = goal && (typeof goal.at === 'function' ? goal.at() : goal.at);
     const f = this.foe();
     // close enough to put a hand on it: do that, whoever is shooting (and every few seconds shoot back after all)
-    const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && Math.hypot(at.x - P.pos.x, at.z - P.pos.z) < 1.7;
+    // across the floor; and a place on another storey is not near, however exactly it lies below one's feet
+    const gap = at ? Math.hypot(at.x - P.pos.x, at.z - P.pos.z) + (Math.abs((at.y ?? P.pos.y) - P.pos.y) > 3 ? 4 : 0) : 0;
+    const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && gap < 1.7;
     const far = goal?.snipe; // goal.snipe: shoot them from here, through the glass
     const urgent = f && f.see && f.d < (far ? 95 : 45) && !hands;
     if (urgent) {
@@ -231,7 +233,7 @@ export class Bot {
       return;
     }
     if (at) {
-      const d = Math.hypot(at.x - P.pos.x, at.z - P.pos.z);
+      const d = gap;
       // something to be shot off something: from wherever it can be seen
       if (goal.kind === 'shoot' && !urgent && d < 45 && G.level.phys.sees(P.eye.x, P.eye.y, P.eye.z, at.x, at.y, at.z, 2)) {
         if (G.weapons.cur === 'shutter' && d > 9) G.weapons.select('carbine');

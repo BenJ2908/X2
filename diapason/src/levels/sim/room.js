@@ -186,11 +186,11 @@ function changing(b) {
   for (let i = 0; i < 5; i++) locker(b, { at: [-3.32, 0, z + 1.5 + i * 0.62], ry: Q });
   bench(b, { at: [-2.1, 0, z + 2.8], ry: Q });
   // a board with pegs, for the guns
-  b.box('walnut', { at: [3.56, 0.72, z + 2.75], size: [0.06, 1.5, 3.7], bevel: 0.012 });
-  for (const y of [0.7, 2.2]) b.box('brass', { at: [3.54, y, z + 2.75], size: [0.09, 0.05, 3.76], bevel: 0.012 });
-  sign(b, 'ONE EACH', { at: [3.5, 2.32, z + 2.75], ry: -Q, h: 0.24 });
+  b.box('walnut', { at: [3.56, 0.72, z + 1.7], size: [0.06, 1.5, 2.1], bevel: 0.012 });
+  for (const y of [0.7, 2.2]) b.box('brass', { at: [3.54, y, z + 1.7], size: [0.09, 0.05, 2.16], bevel: 0.012 });
+  sign(b, 'ONE EACH', { at: [3.5, 2.32, z + 1.7], ry: -Q, h: 0.24 });
   sign(b, 'CHANGING ROOM\nPLEASE CHANGE', { at: [-3.58, 2.28, z + 2.8], ry: Q, h: 0.42 });
-  sign(b, 'NOTHING IN THERE IS REAL\nEXCEPT THE WALLS, THE FLOOR\nAND THE BRUISES', { at: [-2.45, 1.3, z + T + 0.01], h: 0.62, w: 1.5, style: 'small' });
+  sign(b, 'NOTHING IN THERE IS REAL\nEXCEPT THE WALLS, THE FLOOR\nAND THE BRUISES', { at: [-2.45, 1.75, z + T + 0.01], h: 0.62, w: 1.9 });
   vent(b, { at: [2.4, 2.3, z + 5.78], ry: Math.PI });
 }
 

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
 import { STYLES, bench, crate, face, sign } from '../../gfx/kit.js';
-import { ball, pairs, rope, strut, trios } from '../../gfx/decks/works/common.js';
+import { pairs, rope, strut, trios } from '../../gfx/decks/works/common.js';
 import { Mover } from '../../world/mover.js';
 import { clamp, damp, smooth } from '../../core/util.js';
 import { FLOORS, LIFT, SHAFT } from './map.js';
@@ -188,7 +188,7 @@ function carBody(b) {
       for (let i = 0; i < 4; i++) b.box('walnut', { at: [-w / 2 + (w * (i + 0.5)) / 4, 0.14, 0.03], size: [w / 4 - 0.12, 0.72, 0.02], tint: 0xa06a3c, bevel: 0.02 });
       b.box('brass', { at: [0, 1.02, 0.02], size: [w, 0.04, 0.08], bevel: 0.01 });
       b.box('enamel', { at: [0, 1.06, 0], size: [w, TALL - 1.06, 0.04], tint: 'cream', bevel: 0 });
-      b.cyl('brass', { at: [-w / 2 + 0.15, 1.2, 0.08], r: 0.018, h: w - 0.3, seg: 8, rz: -Math.PI / 2 });
+      b.cyl('brass', { at: [-w / 2 + 0.15, 1.2, 0.08], r: 0.018, h: w - 0.3, seg: 8, rot: [0, 0, -Math.PI / 2] });
     });
   panel(-R, 0, 2 * R, Math.PI / 2);
   panel(R, 0, 2 * R, -Math.PI / 2);
@@ -197,7 +197,7 @@ function carBody(b) {
   b.box('enamel', { at: [0, TALL - 0.24, -R + 0.02], size: [2 * R, 0.24, 0.12], tint: 'oxide', bevel: 0.02 });
   // a dome lamp that has always been about to be cleaned
   b.lathe('brass', { at: [0, TALL - 0.1, 0], profile: pairs([0.24, 0, 0.26, 0.04, 0.2, 0.1, 0, 0.1]), seg: 20 });
-  ball(b, 'glowing', [0, TALL - 0.12, 0], 0.16, { sy: 0.5, tint: 0xffd49a, power: 6, seg: 16, rings: 8 });
+  b.sphere('glowing', { at: [0, TALL - 0.2, 0], r: 0.16, sy: 0.5, tint: 0xffd49a, power: 6, seg: 16, rings: 8 });
   // the stool she has got
   b.at({ x: 0.92, z: 0.62 }, () => {
     b.cyl('walnut', { at: [0, 0.42, 0], r: 0.19, h: 0.05, seg: 18 });

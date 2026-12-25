@@ -64,7 +64,7 @@ await bundle.close();
 
 // everything that is not a module goes along as it is, in the same place
 for (const f of walk(join(ROOT, 'src')).filter((f) => !f.endsWith('.js'))) cpSync(f, join(OUT, relative(ROOT, f)));
-for (const f of ['style.css', 'fonts', 'vendor', 'light']) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
+for (const f of ['style.css', 'fonts', 'vendor']) cpSync(join(ROOT, f), join(OUT, f), { recursive: true });
 // the light worked out in advance (tools/light.mjs), for the decks that are open
 const lit = Object.values(LIGHT).filter((f) => !closed.some((id) => f.split('-')[0] === id) && existsSync(join(ROOT, 'light', `${f}.png`)));
 for (const f of lit) cpSync(join(ROOT, 'light', `${f}.png`), join(OUT, 'light', `${f}.png`));

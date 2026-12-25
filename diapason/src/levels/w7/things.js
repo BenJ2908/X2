@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { makeShip } from '../../gfx/ships.js';
 import { Mover } from '../../world/mover.js';
 import { Spring } from '../../core/util.js';
-import { HANG, HERS, INTAKE, RAILS, RAIL_Y, WRECK } from './map.js';
+import { addUse } from '../../world/script.js';
+import { COUNTER, DOCK_Y, HANG, HERS, INTAKE, RAILS, RAIL_Y, WRECK } from './map.js';
 
 const UPV = { x: 0, y: 1, z: 0 };
 
@@ -47,6 +48,7 @@ export class Hers {
     this.root = this.ship.root;
     this.root.position.set(HERS.x, HERS.y, HERS.z);
     this.crew(false);
+    this.cols = [];
     this.roll = new Spring(7, 1.1, 0);
     this.state = 'hung';
     this.t = 0;
@@ -67,6 +69,12 @@ export class Hers {
     this.state = neat ? 'down' : 'wreck';
     this.ship.burn(0);
     const p = this.root.position;
+    // something to walk round
+    const [s, c] = [Math.sin(neat ? 0.06 : 0.5), Math.cos(neat ? 0.06 : 0.5)];
+    const hard = (at, h) => this.cols.push(this.L.phys.addDynamic({ type: 'box', c: at, h, ax: [[c, 0, -s], [0, 1, 0], [s, 0, c]], surf: 'metal' })); // prettier-ignore
+    hard([WRECK.x, INTAKE.y + 1.6, WRECK.z], [neat ? 1.5 : 2, 1.6, 4.6]);
+    if (neat) for (const e of [-2.3, 2.3]) hard([WRECK.x + e * c, INTAKE.y + 1.8, WRECK.z + 1.4 - e * s], [0.9, 1, 2.2]);
+    else hard([WRECK.x + 4.4, INTAKE.y + 0.9, WRECK.z + 6.6], [1.1, 0.9, 1.1]);
     if (neat) {
       p.set(WRECK.x, INTAKE.y + 1.86, WRECK.z);
       this.root.rotation.set(0, 0.06, 0);
@@ -102,6 +110,7 @@ export class Hers {
   dispose() {
     this.ship.dispose();
     this.engine?.removeFromParent();
+    for (const c of this.cols) this.L.phys.remove(c);
   }
 }
 
@@ -120,9 +129,44 @@ export function gloves(L, at) {
   });
 }
 
+/** One clapper that is not on anybody's list, for whoever looks on the dock. The boat takes it as well as its own three. */
+function spare(S, L) {
+  const at = { x: -10, y: DOCK_Y, z: 2.4 };
+  const box = new Mover(L, {
+    at: [at.x, at.y, at.z],
+    build: (b) => {
+      b.box('enamel', { at: [0, 0, 0], size: [0.62, 0.3, 0.4], tint: 'mustard', bevel: 0.02 });
+      b.box('walnut', { at: [0, 0.3, 0], size: [0.56, 0.02, 0.34], tint: 0x3a2a20 });
+      b.cyl('steel', { at: [-0.2, 0.36, 0], rot: [0, 0, -Math.PI / 2], r: 0.05, h: 0.3, seg: 14 });
+      b.sphere('brass', { at: [0.14, 0.38, 0], r: 0.12, seg: 18, rings: 12 });
+    },
+  });
+  addUse(L, {
+    pos: { x: at.x, y: at.y + 0.4, z: at.z },
+    label: 'Take the spare clapper',
+    reach: 2.4,
+    cone: 0.5,
+    once: true,
+    fn() {
+      S.sound('pickup', at, { vol: 1 });
+      box.group.visible = false;
+      S.flag('clapper7', true);
+      S.toast('One more clapper for the boat', { icon: 'clapper', sec: 4 });
+    },
+  });
+}
+
+/** Wicks's bell. It is there to be rung, and somebody is. */
+function bell(S, L) {
+  const at = { x: COUNTER.x - 0.2, y: 1.12, z: COUNTER.z - 1.5 };
+  addUse(L, { pos: at, label: 'Ring the bell', reach: 2, cone: 0.5, fn: () => S.sound('button_ting', at, { vol: 1.2, rate: 0.9 }) });
+}
+
 export function hang(S, L) {
   const W = (L.w7 = { S, L });
   W.coats = new Coats(L);
   W.hers = new Hers(L);
+  bell(S, L);
+  if (!S.G.touring && !S.G.side) spare(S, L);
   return W;
 }

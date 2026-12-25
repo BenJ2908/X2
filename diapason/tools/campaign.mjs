@@ -22,9 +22,12 @@ const to = get('to', null);
 const dir = get('sheets', null);
 if (dir) mkdirSync(dir, { recursive: true });
 const s = await serve();
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--enable-precise-memory-info'] });
 const p = await b.newPage({ viewport: { width: W, height: H } });
 const errors = [];
+// if the walk ends here, was it the page that fell over, or did somebody close the browser?
+p.on('crash', () => console.log('THE PAGE FELL OVER'));
+b.on('disconnected', () => console.log('THE BROWSER WENT AWAY'));
 p.on('pageerror', (e) => errors.push((e.stack || e.message).slice(0, 700)));
 p.on('console', (m) => {
   const t = m.text();
@@ -91,7 +94,11 @@ for (let leg = 0; leg < 24 && !done; leg++) {
   const end = await p.evaluate(() => ({ t: diapason.time, deaths: diapason.save.data.stats.deaths, beat: diapason.script?.beat, goal: diapason.script?.goal?.text, at: window.bot.where(), d: diapason.save.data }));
   const beats = await p.evaluate(() => window.trail.splice(0).map((x) => `${x[1]}@${Math.round(x[2])}`).join(' '));
   const stuck = state.s !== 'slip' && state.s !== 'title' && state.id === id;
-  console.log(`${stuck ? 'STUCK ' : ''}${id} ${Math.round(end.t - start.t)} s of play, ${end.deaths - start.deaths} deaths, ${((Date.now() - real) / 1000).toFixed(0)} s real. ${beats}`);
+  const held = await p.evaluate(() => {
+    const { memory } = diapason.engine.renderer.info;
+    return `${Math.round(performance.memory.usedJSHeapSize / 1e6)} MB, ${memory.geometries} shapes, ${memory.textures} surfaces`;
+  });
+  console.log(`${stuck ? 'STUCK ' : ''}${id} ${Math.round(end.t - start.t)} s of play, ${end.deaths - start.deaths} deaths, ${((Date.now() - real) / 1000).toFixed(0)} s real, ${held}. ${beats}`);
   if (dir) {
     await p.evaluate('diapason.draw()');
     await p.screenshot({ path: `${dir}/${String(leg).padStart(2, '0')}-${id}.png` });

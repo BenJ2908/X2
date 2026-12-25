@@ -14,16 +14,17 @@ export function outsides(b) {
 /** The number of the battery, as high as three people, so that it can be found from the Gap. */
 function six(b, x, y, z) {
   const path = [];
+  const put = (px, py) => path.push([px, 0, -py]); // drawn flat on the floor, then stood up against the wall
   for (let i = 0; i <= 10; i++) {
-    const a = (i / 10) * 1.75;
-    path.push([x + 1.0 - Math.sin(a) * 1.9, y + 2.75 - (1 - Math.cos(a)) * 2.0, z]);
+    const a = (i / 10) * 1.65;
+    put(0.95 - Math.sin(a) * 1.85, 2.9 - (1 - Math.cos(a)) * 2.1);
   }
-  for (let i = 1; i <= 18; i++) {
-    const a = Math.PI + (i / 18) * Math.PI * 2;
-    path.push([x + 0.02 + Math.cos(a) * 0.92, y + 0.55 + Math.sin(a) * 0.95, z]);
+  for (let i = 1; i <= 20; i++) {
+    const a = Math.PI + (i / 20) * Math.PI * 2;
+    put(0.03 + Math.cos(a) * 0.93, 0.6 + Math.sin(a) * 0.95);
   }
-  const flat = [[-0.26, -0.02], [0.26, -0.02], [0.26, 0.03], [-0.26, 0.03]]; // prettier-ignore
-  b.sweep('enamel', { path, profile: flat, closed: true, tint: 'cream', up: [0, 0, 1] });
+  const flat = [[-0.27, 0], [-0.27, 0.05], [0.27, 0.05], [0.27, 0]]; // prettier-ignore
+  b.at({ x, y, z, rx: Math.PI / 2 }, () => b.sweep('enamel', { path, profile: flat, tint: 'cream' }));
 }
 
 function roof(b) {

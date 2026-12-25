@@ -24,6 +24,7 @@ export function hang(S, L) {
   /** Can anybody be heard? Not in the field, until somebody has done something about it. */
   W.voice = () => !W.quiet?.in;
   W.outer = new D.Shutter(L, { at: [0, F, LOCK.z + 0.35], ry: Math.PI, w: 2.4, h: 2.5, n: 3, look: 'blast', id: 'outer' });
+  W.outer.root.traverse((m) => (m.castShadow = true)); // or the sun comes in round people's knees
   W.inner = S.door('inner');
   W.suit = new Suit(S, L, W);
   W.peg = new Part(L, hullSuit, { at: PEG, ry: -Math.PI / 2, light: [-0.6, -0.9, 0] });

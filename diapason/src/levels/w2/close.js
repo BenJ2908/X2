@@ -1,6 +1,5 @@
 // An engine is lit indoors. Three clamps, one tender, one shutter; then nobody says anything for a while.
 import T from '../../story/lines/w2.js';
-import { Mover } from '../../world/mover.js';
 import { Siege, one } from './siege.js';
 import { LIP } from './map.js';
 
@@ -62,27 +61,74 @@ export const close = {
 async function shove(S, L, W) {
   const { hers, whale, shutters } = W;
   W.trouble.tidy();
-  for (const g of ['ramp', 'rails', 'gallery']) for (const e of S.groups.get(g) || []) e.o.keep = false;
-  await hers.dash(whale.nose - 0.6);
-  S.sound('impact_felt', whale.pos, { vol: 1, range: 120, rate: 0.5 });
-  S.sound('explosion_far', whale.pos, { vol: 0.8, range: 160 });
-  S.shake(0.5);
-  W.coats.rock(1);
-  S.G.fx?.burst?.('dust', { x: 0, y: 1, z: LIP }, { r: 5 });
-  spill(S, W);
+  const film = S.camera(FILM(W));
+  await S.wait(1.5);
+  await hers.dash(whale.nose - 0.3);
+  thump(S, W);
   shutters[1].glide(1, 1, 0.8);
-  whale.shove(11);
-  S.talk(T.close_push);
-  S.until(() => {
-    if (whale.state === 'out' && hers.state === 'push') whale.v = hers.v;
-    return hers.state !== 'push';
-  });
-  await hers.push(9.5, -47.4);
+  await lean(S, W);
+  whale.press = 0;
   whale.v = 15;
   // what is left of them would rather not be here
   for (const g of ['ramp', 'rails', 'gallery']) for (const e of S.groups.get(g) || []) if (!e.down && !e.dead) e.hurt({ dmg: 9999, kind: 'blast' });
   await S.until(() => whale.nose < -52.5);
-  // and down it comes
+  await slam(S, L, W);
+  await quiet(S, W, film);
+  await plug(S, W);
+}
+
+/** Where to look from: under her as she goes over, from beside the tender's nose, and then at a bench. */
+const FILM = (W) => {
+  const her = () => W.hers.pos;
+  return [
+    { t: 0, pos: [8, 1.2, 4], look: her, fov: 56 },
+    { t: 3.05, pos: [8, 1.5, 2], look: her, fov: 62 },
+    { t: 3.05, cut: true, pos: [11.8, 3, -24.6], look: [0.4, 3.4, -33], fov: 58 },
+    { t: 5.2, pos: [11.4, 3, -24.2], look: [0.2, 3.6, -34.5], fov: 54 },
+    { t: 8.4, pos: [10.4, 3.3, -22.4], look: [0, 5.4, -48], fov: 52 },
+    { t: 11, pos: [10.3, 3.3, -22.2], look: [0, 5.4, -48], fov: 51 },
+    { t: 11, cut: true, pos: [6.5, 1.28, -18.5], look: [4.9, 0.95, -20.1], fov: 34 },
+    { t: 14.2, pos: [6.35, 1.26, -18.62], look: [4.92, 0.9, -20.1], fov: 32 },
+  ];
+};
+
+/** It is a cushion the size of a house, so nothing breaks. */
+function thump(S, W) {
+  const { whale } = W;
+  const at = { x: 0, y: 3.4, z: whale.nose };
+  whale.press = 1;
+  S.sound('impact_felt', at, { vol: 1, range: 120, rate: 0.45 });
+  S.sound('explosion_far', at, { vol: 0.8, range: 160 });
+  S.shake(0.5);
+  W.coats.rock(1);
+  S.G.fx?.burst?.('dust', { x: 0, y: 1, z: LIP }, { r: 5 });
+  S.G.fx?.ring?.({ x: 0, y: 0.1, z: LIP }, { r: 7, color: 0xffd9b0, life: 0.6, normal: { x: 0, y: 1, z: 0 } });
+  spill(S, W);
+}
+
+/** For a second nothing happens at all, very loudly. Then it goes, and once it is going it goes. */
+async function lean(S, W) {
+  const { hers, whale } = W;
+  const BOW = 5.4;
+  hers.state = 'lean';
+  hers.ship.burn(1.3);
+  hers.loop?.set?.({ rate: 2.1, vol: 1 });
+  S.wait(0.35).then(() => S.talk(T.close_push));
+  const t0 = S.time;
+  await S.until(() => {
+    const t = S.time - t0;
+    const going = Math.max(0, t - 1.25);
+    if (going && whale.state !== 'out') whale.shove(0);
+    whale.press = going ? 0.45 : 1;
+    whale.v = Math.min(10.5, going * 5.5);
+    hers.pos.z = whale.bow + BOW + (going ? 0 : Math.sin(t * 40) * 0.02);
+    return hers.pos.z - BOW < -47.3;
+  });
+}
+
+/** And down it comes, with nothing in the way of it. */
+async function slam(S, L, W) {
+  const { hers, shutters } = W;
   const s = shutters[1];
   await s.glide(0, 0.1, 0.62, 'fall');
   s.put(0, 0);
@@ -94,10 +140,10 @@ async function shove(S, L, W) {
   S.G.fx?.burst?.('dust', { x: 0, y: 0.1, z: -48 }, { r: 6 });
   S.music('silence');
   hers.ship.burn(0);
-  hers.loop?.stop?.(1.4);
+  hers.loop?.stop?.(0.5);
+  hers.loop = null;
   hers.state = 'parked';
   S.alert('green');
-  await quiet(S, L, W);
 }
 
 /** One of those who were waiting falls out of it, on to the ramp marks. Its lamp stays on. */
@@ -117,27 +163,29 @@ function spill(S, W) {
 }
 
 /** Nothing. Then one spanner makes up its mind. */
-async function quiet(S, L, W) {
+async function quiet(S, W, film) {
   W.wicks.getUp?.();
   W.wicks.goTo({ x: 6.2, y: 0, z: -23.6 }, { near: 0.8 });
-  await S.wait(3.4);
-  const m = new Mover(L, {
-    at: [4.9, 0.95, -20.1],
-    build: (b) => {
-      b.box('steel', { at: [0, 0, 0], size: [0.34, 0.03, 0.05], bevel: 0.01 });
-      for (const e of [-1, 1]) b.box('steel', { at: [e * 0.17, 0, 0], size: [0.08, 0.035, 0.11], bevel: 0.012 });
-    },
+  const m = W.spanner;
+  await S.wait(2.6);
+  // it has been thinking about it since the bang
+  const t0 = S.time;
+  await S.until(() => {
+    const t = S.time - t0;
+    m.root.rotation.z = -Math.sin(t * 9) * 0.05 * t;
+    return t > 1.2;
   });
-  await m.moveTo([5.4, 0.02, -19.7], 0.42, { ease: 'fall', ry: 2 });
+  await m.moveTo([5.42, 0.03, -19.7], 0.42, { ease: 'fall', ry: 2 });
+  m.root.rotation.z = 0;
   S.sound('metal_crash', m.pos, { vol: 0.9, range: 120, rate: 1.7 });
   await S.wait(0.35);
   S.sound('click', m.pos, { vol: 0.6, range: 60 });
-  await S.wait(2);
-  await plug(S, L, W);
+  await film;
+  await S.wait(0.6);
 }
 
 /** One of them is still talking. */
-async function plug(S, L, W) {
+async function plug(S, W) {
   const { wicks, last } = W;
   const at = last.e.pos;
   const P = S.G.player.pos;

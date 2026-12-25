@@ -86,8 +86,22 @@ async function ears(S, L, W) {
   S.nag(T.climb_idle, 16);
   W.threl.goToMark('t-neck', { do: 'idle' });
   W.bao.goToMark('b-gun', { do: 'watch' });
-  await S.until(() => P.pos.z < 10.2 && Math.abs(P.pos.x) < 2, { reach: L.marks.get('neck') });
-  await S.talk(T.climb_ears);
+  await S.until(() => P.pos.z < 10.4 && Math.abs(P.pos.x) < 2.2, { reach: L.marks.get('neck') });
+  await W.threl.goToMark('t-neck', { do: 'idle' });
+  W.threl.play('carry', { hold: true, wide: 0.09 });
+  W.pair.root.visible = true;
+  const [first, ...more] = T.climb_ears;
+  S.talk([first]);
+  let on = false;
+  const take = addUse(L, { pos: W.pair.pos, label: 'Put them on', reach: 2.2, fn: () => (on = true) });
+  S.objective('Go through to the gun.', W.pair.pos, { kind: 'use', up: 0.3, sound: false });
+  await S.until(() => on || P.pos.z < 5);
+  take.remove();
+  W.pair.root.visible = false;
+  W.threl.play('idle');
+  S.sound('impact_leather');
+  S.done();
   W.eared = true;
+  await S.talk(more);
   W.threl.goToMark('t-gun', { do: 'watch' });
 }

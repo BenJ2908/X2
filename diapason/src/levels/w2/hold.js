@@ -126,7 +126,13 @@ function cranks(S, L, W, siege) {
 function chatter(S, L, W, siege) {
   const { G } = S;
   const P = G.player;
-  S.until(() => siege.shut === 1).then(() => S.talk(T.hold_one));
+  S.until(() => siege.shut === 1).then(async () => {
+    S.talk(T.hold_one);
+    // Wicks has been through the bottom drawer
+    S.give('clapper', 3);
+    await S.wait(3);
+    if (!siege.deaf) S.hint('{grenade} throws a clapper. That ship has had its mouth open since it got here.', 9);
+  });
   S.until(() => siege.shut === 2).then(() => S.talk(T.hold_two));
   // shot off a crank with some of it done
   let was = 0;

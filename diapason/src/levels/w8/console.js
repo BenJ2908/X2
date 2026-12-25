@@ -1,6 +1,7 @@
 // EIGHT BELLS, the Console: the antechamber, the last thing Ambry has to say, and what stands between the player and the desk.
 import * as THREE from 'three';
 import { spawnPickup } from '../../actors/pickups.js';
+import { Mover } from '../../world/mover.js';
 import { placeDesk } from '../../modes/strike.js';
 import { StrikeGlass } from './glass.js';
 import { Console } from './grand.js';
@@ -16,7 +17,7 @@ export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Sto
 export function setupConsole(S, L) {
   const { G } = S;
   const F = L.W.bridge;
-  slice(L, 'bridge', [14, 2, -12]);
+  slice(L, 'bridge', [15.5, 6, -3, -13], { view: new THREE.Box3(new THREE.Vector3(-20, -1, -28), new THREE.Vector3(20, 15, -22)) });
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
   L.house = new House(L, 'bridge', 0.72);
   L.glass = new StrikeGlass(L).set(1);
@@ -29,7 +30,32 @@ export function setupConsole(S, L) {
     L.cobb = S.npc('cobb', at(V[0], 1), { do: 'idle' });
     L.lightowler = S.npc('lightowler', at(V[1], -1), { do: 'idle' });
   }
+  sundries(S, L, V);
   if (!loyal(S)) L.obuya = S.npc('obuya', 'b.crew.plot', { do: 'idle', alert: 'duck' });
+}
+
+/** What people have left behind them. */
+function sundries(S, L, V) {
+  if (loyal(S)) {
+    // one for every hour of the shift he stayed on for, and one for the pencil sharpener
+    const p = L.marks.get('b.plot');
+    new Mover(L, { at: [p.x, p.y, p.z], build: (b) => {
+      for (let i = 0; i < 32; i++) b.cyl('enamel', { at: [-0.62 + (i % 16) * 0.082, 0.93, -0.42 - Math.floor(i / 16) * 0.2], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.17, seg: 5, tint: 0xc9962f });
+    } }); // prettier-ignore
+  } else if (!S.flag('mercy')) {
+    // the two who used to stand here
+    for (const [i, f] of V.entries())
+      new Mover(L, { at: [f.x, Y, f.z], ry: i ? 0.3 : -0.12, build: (b) => chair(b, !i), cols: [{ c: [0, 0.45, 0], h: [0.24, 0.45, 0.24], surf: 'wood' }] });
+  }
+}
+function chair(b, helmet) {
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('walnut', { at: [x * 0.19, 0, z * 0.19], size: [0.045, z < 0 ? 0.98 : 0.45, 0.045], bevel: 0.006 }); // prettier-ignore
+  b.box('walnut', { at: [0, 0.44, 0], size: [0.46, 0.04, 0.44], bevel: 0.012 });
+  for (const y of [0.66, 0.84]) b.box('walnut', { at: [0, y, -0.19], size: [0.36, 0.07, 0.022], bevel: 0.006 });
+  if (!helmet) return;
+  b.sphere('enamel', { at: [0, 0.55, 0.02], r: 0.145, seg: 16, rings: 8, tint: 'oxblood' });
+  b.cyl('brass', { at: [0, 0.485, 0.02], r: 0.19, h: 0.016, seg: 18 });
+  b.box('brass', { at: [0, 0.56, 0.02], size: [0.018, 0.17, 0.27], bevel: 0.005 });
 }
 
 /** Lines hung on what the boss does. */
@@ -52,6 +78,7 @@ function listen(S, L) {
       else if (e.what === 'rise') next('grand_rise');
       else if (e.what === 'last') next('grand_last');
     } else if (e.what === 'hush') pair('rest_hush');
+    else if (e.what === 'sheltered') L.screens.spent(S.G.player.pos);
     else if (e.what === 'seal') next('rest_seal');
   });
   let piece = '';
@@ -128,11 +155,11 @@ const NOTES = ['Its lungs open when it breathes', 'The other two are on its side
 const goal = (S, L, n) => S.objective(GO.dissent, aim(L), { kind: 'fight', up: 0, note: NOTES[n], sound: !n });
 
 // ---- the Rest --------------------------------------------------------------------------------------------------------------------------
-function rest(S, L, n) {
+function rest(S, L, n, at = 'stage') {
   let r = L.rest;
-  if (n) L.house.set(1);
+  if (!r && n) L.house.set(0.9);
   if (!r || r.down) {
-    [r] = S.spawn('boss', [['rest', 'stage', { hold: 26, calls: true, helpers: ['b.wing.port', 'b.wing.starboard', 'b.stage.port'] }]]);
+    [r] = S.spawn('boss', [['rest', at, { hold: 26, calls: true, helpers: ['b.wing.port', 'b.wing.starboard', 'b.stage.port'] }]]);
     L.rest = r;
     for (let i = 0; i < n; i++) {
       r.seals[i] = 0;
@@ -255,22 +282,32 @@ function gone(S, L) {
   g.fall({ dir: { x: 0, y: 0, z: 1 }, dmg: 1, quiet: true });
 }
 
-/** The window goes the colour of the Quiet, and something comes through it. */
+/** The house lights go down, a row at a time. When they come up again there is somebody else on the stage. */
 async function arrival(S, L) {
   const { G } = S;
   S.objective('Put your hand on the desk', 'b.strike');
   await S.until(() => G.player.pos.y < 3.2);
   S.sound('quiet_chime', { x: 0, y: 6, z: -26 }, { range: 90 });
-  G.fx.tint?.([0.3, 0.75, 0.72], 0.25, 4);
+  await S.wait(1);
+  for (const [i, k] of [0.5, 0.28, 0.12, 0.03].entries()) {
+    S.sound('switch', { x: 0, y: 11, z: 20 - i * 13 }, { range: 80, vol: 0.9, rate: 0.8 });
+    S.sound('power_down', { x: 0, y: 11, z: 20 - i * 13 }, { range: 80, vol: 0.35, rate: 1.2 });
+    L.house.to(k, 0.18);
+    await S.wait(0.62);
+  }
   const said = S.talk(T.console_rest);
-  for (let i = 0; i < 6; i++)
-    S.wait(i * 0.7).then(() => G.fx.smoke({ x: (i % 3) * 3 - 3, y: 1 + i * 0.6, z: -25.4 }, { n: 8, size: 2.4, soft: true, life: 5, color: 0x7fc4bd }));
-  await S.wait(4.6);
-  S.sound('wind_curtain', { x: 0, y: 4, z: -24 }, { range: 90 });
-  S.shake(0.5);
-  rest(S, L, 0);
+  const wing = L.marks.get('b.wing.port');
+  for (let i = 0; i < 9; i++)
+    S.wait(i * 0.55).then(() => G.fx.smoke({ x: wing.x + i * 1.5, y: wing.y + 0.5, z: wing.z + Math.sin(i * 2) * 2 }, { n: 7, size: 2.6, soft: true, life: 7, color: 0x7f8fc6, alpha: 0.5 })); // prettier-ignore
+  await S.wait(1.6);
+  const r = rest(S, L, 0, { x: wing.x - 1, y: wing.y, z: wing.z, yaw: -Math.PI / 2 });
   chase(S, L);
   restock(S);
+  // it walks in front of the window, and that is all there is to see of it
+  const t0 = S.time;
+  await S.until(() => r.pos.x > -9 || S.time > t0 + 7 || r.left < 5);
+  S.sound('lamp_on', { x: 0, y: 12, z: 0 }, { range: 90, vol: 0.9, rate: 0.7 });
+  L.house.to(0.9, 3.5);
   await said;
   await seals(S, L, 3);
 }

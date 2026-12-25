@@ -433,12 +433,14 @@ export class Game {
       this.fetching = false;
     }
     if (S.dead) return S.later;
-    if (this.mode) this._endMode();
+    // stays: more of the same follows at once, and the picture goes on until it is ready
+    if (this.mode && !(this.mode.stays && this.mode.name === name)) this._endMode();
     const m = await mod.create(this, this.level, o);
     if (S.dead) {
       m.dispose?.(); // left, or begun again, while it was being built
       return S.later;
     }
+    if (this.mode && this.mode !== m) this._endMode();
     m.name = name;
     this.mode = m;
     if (m.player !== true) {
@@ -449,7 +451,7 @@ export class Game {
     this.events.emit('mode', name);
     const r = await m.done;
     if (S.dead) return S.later;
-    if (this.mode === m && !m.stays) this._endMode(); // stays: more of the same follows at once, and the picture goes on
+    if (this.mode === m && !m.stays) this._endMode();
     return r;
   }
   _endMode() {

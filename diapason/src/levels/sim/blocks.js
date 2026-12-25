@@ -212,7 +212,7 @@ export class Blocks {
       const old = b.off;
       b.k = clamp(b.k + (b.to ? dt / RISE : -dt / SINK));
       this._place(b, dt, old);
-      if (b.K.drop && b.to) this._mind(b, dt);
+      if (b.to) this._mind(b, dt);
       if (b.k === b.to) this._arrived(b);
     }
     this._pose();
@@ -241,25 +241,42 @@ export class Blocks {
       this.L.phys.touch(c);
     }
   }
-  /** Nobody is flattened. Whoever stands where something is coming down is shouldered out of the way by the padding. */
+  /**
+   * Nobody is flattened. Whoever stands where something is coming down is shouldered out of the way by the padding, and whoever
+   * stands where something is coming up goes up with it.
+   */
   _mind(b, dt) {
-    const P = this.G.player;
-    const foot = b.y + b.off;
-    if (foot < P.pos.y - 0.2 || foot > P.pos.y + 3.4) return;
-    const dx = P.pos.x - b.x;
-    const dz = P.pos.z - b.z;
+    if (this._shift(b, dt, this.G.player) && !this.nudged) {
+      this.nudged = true;
+      this.G.audio?.play?.('shove_hit', { vol: 0.5 });
+    }
+    for (const a of this.L.actors) if (!a.dead) this._shift(b, dt, a);
+  }
+  _shift(b, dt, who) {
+    const { pos } = who;
+    const dx = pos.x - b.x;
+    const dz = pos.z - b.z;
     const turned = Math.abs(Math.sin(b.a)) > 0.5;
-    const hx = (turned ? b.K.d : b.K.w) / 2 + 0.42;
-    const hz = (turned ? b.K.w : b.K.d) / 2 + 0.42;
-    if (b.kind === 'slab' && foot > 2) return; // it stops above their head
-    if (Math.abs(dx) > hx || Math.abs(dz) > hz) return;
-    const ex = hx - Math.abs(dx);
-    const ez = hz - Math.abs(dz);
-    const step = Math.min(7 * dt, Math.min(ex, ez));
-    if (ex < ez) P.pos.x += (dx < 0 ? -1 : 1) * step;
-    else P.pos.z += (dz < 0 ? -1 : 1) * step;
-    if (!this.nudged) this.G.audio?.play?.('shove_hit', { vol: 0.5 });
-    this.nudged = true;
+    const hx = (turned ? b.K.d : b.K.w) / 2;
+    const hz = (turned ? b.K.w : b.K.d) / 2;
+    const foot = b.y + b.off;
+    if (!b.K.drop) {
+      if (Math.abs(dx) > hx || Math.abs(dz) > hz) return false;
+      let top = foot + b.K.h;
+      if (b.kind === 'ramp') top = foot + b.K.h * clamp(0.5 - (dx * Math.sin(b.a) + dz * Math.cos(b.a)) / b.K.d);
+      if (pos.y > top || pos.y < top - 1.2 - b.K.h) return false;
+      pos.y = top;
+      if (who.vel) who.vel.y = Math.max(who.vel.y, 0);
+      return false;
+    }
+    if (b.kind === 'slab' || foot < pos.y - 0.2 || foot > pos.y + 3.4) return false; // a slab stops above their heads
+    const ex = hx + 0.42 - Math.abs(dx);
+    const ez = hz + 0.42 - Math.abs(dz);
+    if (ex < 0 || ez < 0) return false;
+    const step = Math.min(7 * dt, ex, ez);
+    if (ex < ez) pos.x += (dx < 0 ? -1 : 1) * step;
+    else pos.z += (dz < 0 ? -1 : 1) * step;
+    return true;
   }
   _arrived(b) {
     if (!b.to) return;

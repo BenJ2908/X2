@@ -17,6 +17,7 @@ export async function tour(S, L) {
   };
   W.freeable = true;
   W.onLever = () => (W.hoist.jammed ? W.hoist.free() : W.hoist.jam());
+  car(S, L, W);
   let busy = false;
   addUse(L, {
     pos: { x: 0, y: 1.0, z: 2.5 },
@@ -34,6 +35,44 @@ export async function tour(S, L) {
   await S.wait(1.5);
   await S.talk(T.tour);
   await S.until(() => false);
+}
+
+/** The car goes where the visitor sends it, with or without them. */
+function car(S, L, W) {
+  let busy = false;
+  const go = async () => {
+    if (busy) return;
+    busy = true;
+    const [from, to, k] = W.car.k > 0.5 ? ['top', 'bottom', 0] : ['bottom', 'top', 1];
+    await W.car.gate(from, 0);
+    S.sound('tram_bell', L.marks.get(k ? 'car' : 'top'), { vol: 0.5 });
+    await W.car.ride(k, 14);
+    if (k) W.bell.ring();
+    await W.car.gate(to, 1);
+    busy = false;
+  };
+  addUse(L, {
+    follow: () => ({ x: 0.95, y: W.car.car.pos.y + 1.9, z: W.car.car.pos.z }),
+    label: 'Ring for the driver',
+    reach: 1.7,
+    cone: 0,
+    when: () => !busy,
+    fn: go,
+  });
+  for (const [m, x] of [
+    ['top', 1.75],
+    ['start', 1.75],
+  ]) {
+    const p = L.marks.get(m);
+    const top = m === 'top';
+    addUse(L, {
+      pos: { x, y: p.y + 1.3, z: top ? p.z + 0.95 : p.z - 2.7 },
+      label: 'Call the car',
+      reach: 1.8,
+      when: () => !busy && W.car.k > 0.5 !== top,
+      fn: go,
+    });
+  }
 }
 
 /** Raiders brought down. */

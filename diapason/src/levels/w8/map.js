@@ -69,4 +69,5 @@ export const DESK = [0, 0, -14];
 export const SEAT = { at: [-8.6, Y, 18.6], ry: 0.3 }; // the organ, before it stands up
 
 // ---- a corner of the Great, for one of the endings: nobody can walk there from here ------------------------------------------------
-export const GREAT = { x: [112, 128], z: [-8, 9], h: 9 };
+export const GREAT = { x: [109, 131], z: [-10, 8], h: 7.6 };
+export const STAIR = { at: [120, 0, -0.8], w: 6, rise: 3.1, steps: 18, run: 5.02 };

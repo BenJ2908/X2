@@ -1,14 +1,14 @@
 // Everything in Battery Six that moves or can be used. hang() puts it all there, as it stands before anybody has come up
 // the hill, and returns it: the beats, their skips and the tour only ever talk to this.
 import * as D from '../../gfx/decks/works.js';
-import { layGun } from '../../actors/pickups.js';
+import { layGun, spawnPickup } from '../../actors/pickups.js';
 import { Battery } from '../../modes/turret/battery.js';
 import { placeCard } from '../../world/card.js';
 import { Lever } from '../../world/toys.js';
 import { Spring, clamp, smooth } from '../../core/util.js';
 import { Mover } from '../../world/mover.js';
 import { addUse } from '../../world/script.js';
-import { BAY, BELL, CAR, HOIST, LEDGE, LEN, MESS, SHAFT, STAND, STOVE, TOP } from './map.js';
+import { BAY, BELL, CAR, HOIST, LEDGE, LEN, MESS, SHAFT, STAND, STOVE, TABLE, TOP } from './map.js';
 import { CHIMNEY } from './outside.js';
 import { people } from './people.js';
 import { Seat } from './seat.js';
@@ -30,6 +30,7 @@ export function hang(S, L) {
   W.bell = new Bell(L);
   W.siege = new Siege(S, L, W);
   W.day = new Daylight(L);
+  W.net = new Net(L);
   /** The chain runs again. now: as if it had been running for a while. */
   W.freed = (now) => {
     W.freeable = true;
@@ -41,12 +42,21 @@ export function hang(S, L) {
   };
   W.seat = new Seat(S, L, W);
   people(S, L, W);
+  for (const [kind, x, y, z] of STOCK) spawnPickup(S.G, { x, y, z }, kind);
   W.card = placeCard(S, L, LEDGE, { ry: Math.PI / 2 });
   into(L, 'mess', W.coat);
   into(L, 'top', W.bell);
   into(L, 'shaft', W.locker, W.lever);
   return W;
 }
+
+/** What is lying about for the people who look. */
+const STOCK = [
+  ['tea', TABLE.at[0] - 0.1, 0.78, TABLE.at[2] - 0.75],
+  ['tea', 7.0, SHAFT.y, 15.0],
+  ['clapper', 5.4, 0, 15.6],
+  ['clapper', 9.0, SHAFT.y, 8.6],
+];
 
 /** Things that never leave a room are drawn with it, and not from behind a shut door. */
 export function into(L, cell, ...things) {
@@ -164,6 +174,33 @@ class Siege {
     this.shown = this.k;
     S.power('shaft', this.k);
     S.power('mess', 0.35 + 0.65 * this.k);
+  }
+  dispose() {}
+}
+
+/** Nobody falls off Battery Six for long. */
+class Net {
+  constructor(L) {
+    this.L = L;
+    this.t = 0;
+    L.add(this);
+  }
+  update(dt) {
+    const { L } = this;
+    const { player: P, state } = L.G;
+    if (P.dead || state !== 'play') return;
+    const cell = L.cellAt(P.pos.x, P.pos.y + 0.5, P.pos.z);
+    if (P.grounded && cell && cell.name !== 'tine' && (this.t -= dt) < 0) {
+      this.t = 0.25;
+      this.last = this.safe;
+      this.safe = P.pos.clone();
+    }
+    const [, cy, cz] = CAR;
+    const deep = cell?.name === 'tine' ? cy - 2.5 + Math.max(0, (cz - P.pos.z) / 2) - 2 : SHAFT.y - 1;
+    if ((cell && P.pos.y > deep) || !this.safe) return;
+    P.pos.copy(this.last || this.safe);
+    P.vel.set(0, 0, 0);
+    L.G.fx?.flashScreen?.(0.4);
   }
   dispose() {}
 }

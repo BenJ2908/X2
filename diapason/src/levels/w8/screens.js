@@ -33,6 +33,12 @@ export class Screens {
   topple(at, r) {
     for (const s of this.list) if (!s.down && Math.hypot(s.x - at.x, s.z - at.z) < r) s.fall(at);
   }
+  /** The one somebody has just been sheltering behind has done all it can. */
+  spent(p) {
+    let best = null;
+    for (const s of this.list) if (!s.down && Math.hypot(s.x - p.x, s.z - p.z) < (best ? best.d : 3.4)) best = { s, d: Math.hypot(s.x - p.x, s.z - p.z) };
+    if (best) best.s.due = 0.5;
+  }
   update(dt) {
     for (const s of this.list) s.update(dt);
   }
@@ -49,6 +55,7 @@ class Screen {
     this.u = mats.actorUniforms();
     this.mat = mats.actor(this.u, {});
     this.mesh = new THREE.Mesh(set.geo[i % 2], this.mat);
+    this.mesh.name = 'screens';
     this.mesh.rotation.order = 'YXZ';
     this.mesh.position.set(x, y, z);
     this.mesh.rotation.y = ry;
@@ -92,6 +99,7 @@ class Screen {
     this.col = null;
   }
   update(dt) {
+    if (this.due > 0 && (this.due -= dt) <= 0) this.fall({ x: 0, z: -20.4 });
     if (this.down && this.lean < 1.5) {
       this.rate += dt * 7;
       this.lean = Math.min(1.5, this.lean + this.rate * dt);
@@ -116,13 +124,13 @@ class Screen {
 /** Three leaves, the outer two folded forward a little, on brass feet, with somebody's notices pinned to the middle one. */
 function model(b, tint) {
   const leaf = (w) => {
-    b.box('felt', { at: [0, 0.16, 0], size: [w - 0.1, H - 0.26, 0.05], tint, bevel: 0.01, seg: 0.6 });
-    for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.035), 0.08, 0], size: [0.07, H - 0.08, 0.09], tint: 'ivory', bevel: 0.015 });
-    for (const y of [0.08, 0.92, H - 0.09]) b.box('enamel', { at: [0, y, 0], size: [w - 0.12, 0.09, 0.08], tint: 'ivory', bevel: 0.015 });
-    for (const s of [-1, 1]) b.sphere('brass', { at: [s * (w / 2 - 0.035), 0.04, 0], r: 0.045, seg: 8, rings: 5 });
+    b.box('felt', { at: [0, 0.16, 0], size: [w - 0.1, H - 0.26, 0.05], tint, bevel: 0 });
+    for (const s of [-1, 1]) b.box('enamel', { at: [s * (w / 2 - 0.035), 0.08, 0], size: [0.07, H - 0.08, 0.09], tint: 0xcfc2a4, bevel: 0.015 });
+    for (const y of [0.08, 0.92, H - 0.09]) b.box('enamel', { at: [0, y, 0], size: [w - 0.12, 0.09, 0.08], tint: 0xcfc2a4, bevel: 0 });
+    for (const s of [-1, 1]) b.sphere('brass', { at: [s * (w / 2 - 0.035), 0.04, 0], r: 0.045, seg: 6, rings: 3 });
   };
   leaf(0.94);
   for (const s of [-1, 1]) b.at({ x: s * 0.47, ry: s * 0.42 }, () => b.at({ x: s * 0.4 }, () => leaf(0.8)));
   for (const [x, y, r] of [[-0.18, 1.4, 0.05], [0.14, 1.5, -0.08], [0.2, 1.16, 0.03]]) // prettier-ignore
-    for (const s of [-1, 1]) b.box('paper', { at: [x * s, y, s * 0.03], rot: [0, 0, r], size: [0.2, 0.27, 0.004], bevel: 0.001 });
+    for (const s of [-1, 1]) b.box('cloth', { at: [x * s, y, s * 0.03], rot: [0, 0, r], size: [0.2, 0.27, 0.004], tint: 'cream', bevel: 0 });
 }

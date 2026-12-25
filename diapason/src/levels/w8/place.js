@@ -4,8 +4,8 @@ import { Plan } from '../../gfx/kit.js';
 import { bellowsHall, bellowsRooms } from './hall.js';
 import { choir, choirRooms } from './choir-set.js';
 import { anteRooms, bridge } from './bridge-set.js';
-import { corner } from './great-set.js';
-import { ANTE, CHOIR, GREAT, HALL, LOBBY, NOOKS, P, SHAFT, SILL1, SILL2, TOP, VESTRY, Y } from './map.js';
+import { corner, cornerRoom } from './great-set.js';
+import { ANTE, CHOIR, HALL, LOBBY, NOOKS, P, SHAFT, SILL1, SILL2, TOP, VESTRY, Y } from './map.js';
 
 export function build(b, L) {
   return L.part === 'console' ? upstairs(b, L) : downstairs(b, L);
@@ -38,12 +38,12 @@ function downstairs(b, L) {
 function upstairs(b, L) {
   const p = new Plan(b, L);
   anteRooms(p);
+  cornerRoom(p);
   p.build();
   const W = { bridge: bridge(b, L), great: corner(b, L) };
   L.navBoxes = [
     [ANTE.x[0], Y - 0.5, 26.6, ANTE.x[1], Y + 4, SILL2.z[1]],
     [-23, -0.5, -27, 23, Y + 5, 26.6],
-    [GREAT.x[0], -0.5, GREAT.z[0], GREAT.x[1], 7, GREAT.z[1]],
   ];
   return W;
 }

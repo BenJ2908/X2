@@ -440,10 +440,8 @@ export class NPC extends Actor {
     const e = this.errand;
     e.t += dt;
     if (e.lead && this._wait(e, dt)) return;
-    if (this.moving) {
-      if (e.limit && e.t > e.limit && (e.t > e.limit + 7 || unseen(this.G, this.pos))) this._put(e);
-      return;
-    }
+    if (e.limit && e.t > e.limit && (e.t > e.limit + 7 || unseen(this.G, this.pos))) return this._put(e); // also when the way ends short of it
+    if (this.moving) return;
     const to = e.do && this._isSeat(e) ? this.footOf(e.p) : e.p;
     // if the player is standing on the spot, a polite distance from them will do
     const P = this.G.player;

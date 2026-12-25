@@ -94,7 +94,6 @@ export const jam = {
     for (const s of W.shutters) s.put(0, 0);
     W.shutters[2].crook = 0;
     W.shutters[2]._pose();
-    W.chest.solve?.();
   },
 };
 

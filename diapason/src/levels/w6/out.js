@@ -52,12 +52,8 @@ export const out = {
     await S.reach({ x: 0, y: 0, z: 15.4 }, { text: WALK, r: 1.5 });
     // the threshold, from the other side
     S.done();
-let lt = 0; void S.until(() => { if (S.time - lt > 3) { lt = S.time; const e = she.errand; console.log('[w6] her', S.time.toFixed(0), she.pos.x.toFixed(1), she.pos.z.toFixed(1), 'errand', e && JSON.stringify({ t: +e.t.toFixed(1), limit: e.limit, fails: e.fails }), 'path', she.path?.length, 'slide', !!she.slide, 'chat', she.chatting, 'rise', she.rising, 'down', she.down, 'fix', she.fixed, S.G.state); } return S.time > 40; });
-console.log('[w6] sill', P.pos.x.toFixed(1), P.pos.z.toFixed(1), she.pos.x.toFixed(1), she.pos.z.toFixed(1));
     await she.goToMark('s_wall', { near: 0.2 });
-console.log('[w6] wall');
     await S.say(...T.out_hum[0]);
-console.log('[w6] wait');
     S.G.audio.ambience('offices', 3);
     await S.talk(T.out_hum.slice(1));
     S.G.audio.ambience(null, 2);

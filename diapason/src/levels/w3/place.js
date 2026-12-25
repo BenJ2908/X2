@@ -126,14 +126,14 @@ function mess(b) {
   washingLine(b, { from: [x[0] + 0.1, 2.32, 12.7], to: [-0.95, 2.36, z[0] + 0.1], sag: 0.12, items: ['johns', 'sock', 'sock', 'vest', 'towel', 'johns'] });
   ragRug(b, { at: [1.7, 0.004, 11.05], ry: W, w: 2, d: 1.2 });
   // the north wall
-  shelfOfThings(b, { at: [1.6, 0, z[0] + 0.02], w: 1.1, ys: [1.5], seed: 'six', things: ['jar', 'cup', 'cup', 'plates', 'cup'] });
+  shelfOfThings(b, { at: [2.65, 0, z[0] + 0.02], w: 1.1, ys: [1.5], seed: 'six', things: ['jar', 'cup', 'cup', 'plates', 'cup'] });
   sign(b, 'IT IS VERY QUIET IN HERE.\nWE THINK.', { at: [-2.05, 1.5, z[0] + 0.02], h: 0.36, w: 1.4, style: 'plate' });
   // the south wall
   D.coatPegs(b, { at: [1.95, 1.7, z[1] - 0.02], ry: S, w: 1.3, coats: ['bottle', null, 'slate'] });
   b.box('walnut', { at: [-1.35, 0.98, z[1] - 0.16], size: [0.5, 0.03, 0.28], bevel: 0.008 });
   telephone(b, { at: [-1.35, 1.01, z[1] - 0.16], ry: S });
   sign(b, 'TELEPHONE.\nIF IT IS RINGING,\nSAY SO.', { at: [-1.35, 1.6, z[1] - 0.02], ry: S, h: 0.36, w: 0.6, style: 'plate' });
-  radio(b, { at: [1.35, 1.53, z[0] + 0.14], ry: 0.2 });
+  radio(b, { at: [3.05, 1.53, z[0] + 0.14], ry: -0.2 });
   cup(b, { at: [TABLE.at[0] + 0.22, 0.77, 12.0], tea: true });
   D.swanLamp(b, { at: [x[1] - 0.02, 1.95, 9.75], ry: E, power: 3.4, range: 5, reach: 0.4, r: 0.16 });
 }
@@ -150,6 +150,11 @@ function shaft(b) {
   crate(b, { at: [6.7, y, 15.7], ry: 0.3, size: [0.8, 0.7, 0.8], label: 'LIDS' });
   crate(b, { at: [6.5, y, 9.9], ry: -0.2, size: [0.9, 0.8, 0.9], label: 'CHAIN' });
   crate(b, { at: [7.4, y, 9.8], ry: 0.4, size: [0.6, 0.5, 0.6] });
+  // under the gallery, where the work is done; and how the gun-house can be heard down here
+  D.toolWall(b, { at: [x[0] + 0.02, y + 1.0, 11.7], ry: W, w: 2.2, h: 1.4, gone: [5] });
+  D.toolChest(b, { at: [x[0] + 0.5, y, 13.7], ry: W, open: 1 });
+  D.cableReel(b, { at: [9.7, y, 8.5], ry: 0.2 });
+  D.speakingTubes(b, { at: [x[0] + 0.02, 0, 15.2], ry: W, n: 2, top: 3.2, labels: ['GUN', 'MESS'] });
   sign(b, 'IF IT STOPS, SHOUT.', { at: [x[1] - 0.02, y + 2.5, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
   sign(b, 'IF IT STARTS, SHOUT.', { at: [x[1] - 0.02, y + 2.2, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
   sign(b, 'BATTERY SIX. SHELLS UP. CREW DOWN.', { at: [x[0] + 0.02, 2.4, 14.1], ry: W, h: 0.2, w: 1.7, style: 'stencil' });
@@ -192,10 +197,11 @@ function marks(L, foot) {
   m('tea', -0.55, 0, 10.9, W);
   // the crew
   m('sprake', LOW.x[0] + 0.45, cy, LOW.z[0] + 2.5, E);
-  m('t-mess', 0.75, 0, 9.35, S - 0.2);
-  m('b-mess', STOVE[0] - 0.8, 0, STOVE[2] + 0.4, E - 0.6);
+  m('t-mess', 0.5, 0, 10.5, S);
+  m('b-mess', STOVE[0] + 0.72, 0, STOVE[2] + 0.58, 0.92);
   m('t-neck', 0.62, 0, 8.75, S);
   m('t-gun', 1.75, 0, 4.0, 0.5);
+  m('t-kettle', 0.95, 0, 4.7, S - 0.2);
   m('b-gun', -2.35, 0, 3.55, -0.6);
   m('t-tea', 0.6, 0, 11.6, W);
   m('t-door', 0.75, 0, 14.6, W);

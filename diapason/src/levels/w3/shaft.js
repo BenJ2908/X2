@@ -28,7 +28,7 @@ export const jam = {
     await S.until(() => click || S.time - t > 5);
     await S.talk(T.jam);
     open(S, W);
-    S.objective('See what has stopped the hoist.', 'shaftdoor', { up: 1.4 });
+    S.objective('See what has stopped the hoist.', 'gallery', { up: 1.4 });
     await W.seat.up();
     W.siege.on = true;
     await S.until(() => S.G.player.pos.x > 4, { reach: L.marks.get('gallery') });
@@ -102,4 +102,5 @@ async function arm(S, L, W) {
   S.objective('Take the bell-caster.', W.locker.use.pos, { kind: 'use', up: 0.4 });
   await S.until(() => have);
   S.done();
+  S.hint('Lob it over the rail. It bounces before it goes off.', 6);
 }

@@ -1,8 +1,9 @@
 // Everything on the deck that moves or can be worked. L.w2 holds it all: setup() builds it fresh at every start, and the beats and
 // their skips put it the way it should be.
+import { Mover } from '../../world/mover.js';
 import { Wheel } from '../../world/toys.js';
 import { placeCard } from '../../world/card.js';
-import { slice, thin } from '../../world/slices.js';
+import { slice, specks, thin } from '../../world/slices.js';
 import { Chest } from '../../modes/valves.js';
 import { Crane } from '../../modes/crane.js';
 import { Car } from './shaft.js';
@@ -37,16 +38,29 @@ export function hang(S, L) {
   W.whale = new Whale(L);
   placeCard(S, L, [WALK.x + 0.9, WALK.y + 0.02, WALK.z1 - 1.9], { ry: 0.6 });
   W.trouble = new Trouble(L, W);
+  W.spanner = new Mover(L, { at: [4.98, 0.99, -20.02], ry: 0.5, build: spanner });
   people(S, L, W);
   lighten(L, W);
   return W;
+}
+
+/** On the edge of the bench with HANDLES, ASSORTED on it. It has been there for years. It is about to have an afternoon. */
+function spanner(b) {
+  b.box('steel', { at: [0, 0, 0], size: [0.34, 0.03, 0.05], bevel: 0.01 });
+  for (const e of [-1, 1]) {
+    b.box('steel', { at: [e * 0.18, 0, 0.032], size: [0.09, 0.035, 0.036], bevel: 0.012 });
+    b.box('steel', { at: [e * 0.18, 0, -0.032], size: [0.09, 0.035, 0.036], bevel: 0.012 });
+    b.box('steel', { at: [e * 0.15, 0, 0], size: [0.04, 0.035, 0.09], bevel: 0.012 });
+  }
 }
 
 /** A hall this long is half behind you, and nobody can see a rivet at the far end of it. */
 function lighten(L, W) {
   slice(L, 'deck');
   thin(W.coats.root, { edge: 0.34, far: 20 });
-  for (const t of L.things) if (t.root && t !== W.coats) thin(t.root);
+  const all = L.things.filter((t) => t.root);
+  for (const t of all) if (t !== W.coats) thin(t.root);
+  specks(L, all);
   for (const s of W.shutters) thin(s.root, { edge: 0.25, far: 12 });
 }
 

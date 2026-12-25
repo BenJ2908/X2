@@ -50,7 +50,7 @@ export const PLACES = {
     ],
     each: 13,
   },
-  mess: { hum: 0.7, vent: 0.6, murmur: 0.4, far: [['cup', 0.7], ['pour', 0.6], ['locker', 0.3], ['kettle', 0.2]], each: 14 }, // prettier-ignore
+  mess: { hum: 0.7, vent: 0.6, murmur: 0.4, far: [['cup', 0.7], ['pour', 0.6], ['locker', 0.3], ['stove', 1, 1, 4], ['stove', 1, 0.9, 5]], each: 10 }, // prettier-ignore
   offices: {
     hum: 0.6,
     vent: 0.8,
@@ -78,12 +78,12 @@ export const PLACES = {
     each: 12,
   },
   strings: { hum: 1, strings: 1, works: 0.6, far: [['string_pluck', 0.09, 0.5], ['crank', 0.3], ['door_heavy', 0.25]], each: 19 }, // prettier-ignore
-  tram: { hum: 0.35, rails: 1 },
+  tram: { hum: 0.35, rails: 1, far: [['strap', 1, 1, 2], ['strap', 0.8, 0.86, 3]], each: 5 },
   bellows: { hum: 0.7, bellows: 1, pipes: 0.4 },
   choir: { hum: 0.5, choir: 1, gap: 0.4, far: [['organ_note', 0.12, 0.5], ['organ_note', 0.1, 0.75]], each: 24 }, // prettier-ignore
   bridge: { hum: 0.7, vent: 0.5, bridge: 1, far: [['paper', 0.4], ['switch', 0.4], ['telephone_up', 0.4]], each: 12 }, // prettier-ignore
   brig: { blood: 1 },
-  title: { hum: 0.5, gap: 0.6 },
+  title: { hum: 0.5, gap: 0.4, wires: 1, far: [['tram_far', 1, 1, 6]], each: 21 },
   silence: {},
 };
 /** These are inside the player's head or helmet: walls, dampers and hull do not touch them. */
@@ -133,7 +133,7 @@ export class Ambience {
       this._levels(m, L, cell, scene);
     }
     for (const l of this.layers.values()) this._run(l, L);
-    if (this.A.G?.state === 'play') this._elsewhere(dt);
+    if (this.A.G?.state === 'play' || !L) this._elsewhere(dt);
   }
   _levels(m, L, cell, scene) {
     for (const k in m) if (BEDS[k] && !this.layers.has(k)) this.layers.set(k, { name: k, want: 0, now: -1, src: null, g: null, off: 0 });
@@ -216,19 +216,19 @@ export class Ambience {
     this._halt(l, 0.5);
     this._start(l, buf, L, 0.16);
   }
-  /** Something, somewhere. Always behind a few walls. */
+  /** Something, somewhere. Behind a few walls, unless it says how many metres off it is. */
   _elsewhere(dt) {
     const m = this.mixture;
     if (!m.far || this.A.scene !== 'play' || (this.wait -= dt) > 0) return;
     this.wait = (m.each || 20) * (0.5 + this.rng());
-    const [name, vol = 0.4, rate = 1] = m.far[Math.floor(this.rng() * m.far.length)];
+    const [name, vol = 0.4, rate = 1, near = 0] = m.far[Math.floor(this.rng() * m.far.length)];
     const a = this.rng() * Math.PI * 2;
-    const r = 14 + this.rng() * 12;
+    const r = near ? near * (0.7 + this.rng() * 0.6) : 14 + this.rng() * 12;
     const p = this.A.ears.p;
     this.A.at(
       name,
-      { x: p.x + Math.cos(a) * r, y: p.y + (this.rng() - 0.4) * 6, z: p.z + Math.sin(a) * r },
-      { vol: vol * 1.15, rate: rate * (0.94 + this.rng() * 0.12), range: 60, ref: 9, walls: 0, lid: 850 },
+      { x: p.x + Math.cos(a) * r, y: p.y + (this.rng() - 0.4) * (near ? 1 : 6), z: p.z + Math.sin(a) * r },
+      { vol: vol * 1.15, rate: rate * (0.94 + this.rng() * 0.12), range: 60, ref: near ? 3 : 9, walls: 0, lid: near ? 0 : 850 },
     );
   }
 }

@@ -1,5 +1,5 @@
 // Builds the whole of Watch Four, still, and names the places in it.
-import { Plan, sign, floorSign } from '../../gfx/kit.js';
+import { Plan, caged, sign, floorSign } from '../../gfx/kit.js';
 import * as W from '../../gfx/decks/works.js';
 import { drape, slates } from './ground.js';
 import { hinge } from './slates.js';
@@ -32,9 +32,10 @@ export const LENSES = LAMPS.map(([x, z]) => point(x, z, 0, [0, 2.28, 0]));
 export function build(b, L) {
   const { warmers } = L.G;
   if (warmers && !warmers.includes(warm)) warmers.push(warm);
-  L.cell('hull', { box: [-90, -14, -90, 90, 31, 90], sky: true, reverb: 'hull', probe: [2, 2.6, 34] });
+  // 15 m down and not a metre less: the samples people are lit by are five metres apart, and this puts some inside the lock
+  L.cell('hull', { box: [-100, -15, -100, 100, 31, 100], sky: true, reverb: 'hull', probe: [2, 2.6, 34] });
   L.cell('slates', { probe: false, nav: false, sky: true, reverb: 'hull' });
-  L.portal('hull', 'slates', [-90, -30, -90, 90, 20, 90]);
+  L.portal('hull', 'slates', [-100, -30, -100, 100, 20, 100]);
   lock(b, L);
   b.inCell('slates', () => slates(b));
   b.inCell('hull', () => roof(b));
@@ -54,7 +55,7 @@ const warm = (G, L) => hinge(L);
 // ---- the lock --------------------------------------------------------------------------------------------------------
 function lock(b, L) {
   const p = new Plan(b, L);
-  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 44, dress: suits });
+  p.room('suits', { x: SUITS.x, z: SUITS.z, y: F, h: 2.9, style: 'battery', reverb: 'room', lamp: 16, dress: suits });
   p.room('chamber', { x: CHAMBER.x, z: CHAMBER.z, y: F, h: 2.7, style: 'battery', reverb: 'booth', lamp: 6, floor: 'tread' });
   p.link('chamber', 'suits', { at: 0, w: 1.5, h: 2.2, id: 'inner', door: { type: 'heavy', locked: true, auto: false } });
   p.cut('chamber', 'n', { at: 0, w: 2.4, h: 2.5 });
@@ -79,6 +80,9 @@ function lock(b, L) {
 function suits(b, r) {
   const y = r.y;
   const [w, e] = [r.x[0] + 0.02, r.x[1] - 0.02];
+  // light for the walls: the lamp in the ceiling only cares about the floor
+  for (const z of [79.7, 83.3])
+    for (const s of [-1, 1]) caged(b, { at: [s < 0 ? w : e, y + 2.3, z], wall: true, ry: (-s * Math.PI) / 2, power: 9, range: 7 });
   W.lockerBay(b, {
     at: [w, y, 81.4],
     ry: Math.PI / 2,

@@ -170,3 +170,34 @@ export function thin(root, o = {}) {
     };
   });
 }
+
+/**
+ * Small parts of moving things (a knob, a dial, a label on a pipe) are not drawn at all from further off than `k` times their own
+ * size: each of them costs a draw call of its own, however far away it is. Looks five times a second. roots: groups, or things with a
+ * root. o: { k (70) }. Gone again when the level resets.
+ */
+export function specks(L, roots, o = {}) {
+  const k = o.k || 70;
+  const list = [];
+  for (const r of roots)
+    (r.root || r).traverse((m) => {
+      if (!m.isMesh || m.isSkinnedMesh || !m.geometry.attributes.position?.count) return;
+      if (m.isInstancedMesh) m.computeBoundingSphere();
+      else if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      list.push(m);
+    });
+  const eye = L.G.engine.camera;
+  let t = 0;
+  return L.add({
+    update(dt) {
+      if ((t -= dt) > 0) return;
+      t = 0.2;
+      for (const m of list) {
+        const s = (m.isInstancedMesh && m.boundingSphere) || m.geometry.boundingSphere;
+        const d = _c.copy(s.center).applyMatrix4(m.matrixWorld).distanceTo(_b.min.setFromMatrixPosition(eye.matrixWorld));
+        if (d > (s.radius * m.matrixWorld.getMaxScaleOnAxis() + 0.02) * k) m.layers.disable(0);
+        else m.layers.enable(0);
+      }
+    },
+  });
+}

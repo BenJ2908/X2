@@ -21,6 +21,7 @@ export class Whale {
     this.t = 0;
     this.cols = [];
     this.nod = { x: 0, v: 0 };
+    this.press = this.squash = 0; // how hard something is leaning on its nose, and what that has done to it
     L.add(this);
   }
   /** Bring it in, nose first. Resolves when it has stopped. */
@@ -83,6 +84,10 @@ export class Whale {
   get nose() {
     return this.pos.z + 9.2;
   }
+  /** Where the nose is with somebody leaning on it. */
+  get bow() {
+    return this.pos.z + 9.2 * (1 - this.squash);
+  }
   /** Out it goes, tail first, pushed. v: how fast, m/s. */
   shove(v) {
     if (this.state !== 'out') {
@@ -122,6 +127,9 @@ export class Whale {
         if (!this.G.settings.reduce) this.G.player.shake(0.25);
       }
     }
+    this.squash = damp(this.squash, this.press * 0.17, this.press ? 7 : 3, dt);
+    const q = this.squash;
+    this.root.scale.set(1 + q * 0.5, 1 + q * 0.35, 1 - q);
     // it breathes
     const n = this.nod;
     n.v += (-n.x * 26 - n.v * 3) * dt;

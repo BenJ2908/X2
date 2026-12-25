@@ -28,7 +28,8 @@ export const BAY = { at: [4.8, 0, 16.36], ry: Math.PI, n: 3, green: 1 };
 /** A ledge under the gallery, where nobody has dusted since the last person looked. */
 export const LEDGE = [4.02, SHAFT.y + 1.02, 15.3];
 
-export const STOVE = [2.78, 0, 8.95];
+/** Beside the door to the gun, so that whoever gets down from the seat can see the kettle from there. */
+export const STOVE = [1.62, 0, 8.95];
 export const TABLE = { at: [-1.75, 0, 10.9], ry: Math.PI / 2 };
 /** Merriweather's. Beside the stove, and beside the door to the shaft. */
 export const SOFA = { at: [3.36, 0, 11.05], ry: -Math.PI / 2, w: 2 };

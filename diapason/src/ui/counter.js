@@ -212,7 +212,7 @@ const CSS = `
 .ct-turn { display: flex; align-items: center; gap: .7em; }
 .ct-turn span { min-width: 5.4em; text-align: center; font-weight: 600; }
 .ct-strip { position: fixed; left: 50%; bottom: calc(1.1em + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; display: flex; align-items: center;
-  gap: 0 1.3em; max-width: calc(100% - 2em); padding: .3em .35em .3em 1.1em; background: var(--ink); color: var(--bone); border: 1px solid var(--brass);
+  gap: 0 1.3em; width: max-content; max-width: calc(100% - 2em); padding: .3em .35em .3em 1.1em; background: var(--ink); color: var(--bone); border: 1px solid var(--brass);
   font: 500 clamp(14px, min(2vh, 1.5vw), 21px)/1.25 var(--text); }
 .ct-strip span + span { border-left: 1px solid var(--line); padding-left: 1.3em; }
 .ct-strip button { background: var(--brass); color: var(--ink); cursor: pointer; border-color: var(--brass) !important; }

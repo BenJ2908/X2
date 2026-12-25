@@ -2,8 +2,10 @@
 // shields up. Nothing from the floor gets through. Nobody has thought about upwards.
 import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
-import { clamp, makeRng, smooth } from '../../core/util.js';
-import { FORT } from './map.js';
+import { clamp, makeRng } from '../../core/util.js';
+import { FORT, LIP } from './map.js';
+
+const MOUTH = { x: -0.6, y: 1.7, z: LIP - 2 }; // where the cushions come from
 
 const WALL = []; // [x, y, z, turn] of each cushion, from the middle of the fort
 for (const [y, n, r] of [[0, 7, 3.5], [0.52, 6, 3.46], [1.04, 5, 3.42]]) // prettier-ignore
@@ -39,7 +41,7 @@ export class Fort {
     this.root.frustumCulled = false;
     this.root.visible = false;
     this.rng = makeRng('fort');
-    this.list = WALL.map(([x, y, z, a], i) => ({ x: FORT.x + x, y, z: FORT.z + z, a, wait: 0.2 + i * 0.09, k: 0, v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler() }));
+    this.list = WALL.map(([x, y, z, a], i) => ({ x: FORT.x + x, y, z: FORT.z + z, a, wait: 0.5 + i * 0.13, k: 0, v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler() }));
     this.cols = [];
     L.add(this);
   }
@@ -106,16 +108,21 @@ export class Fort {
       }
       if (c.k >= 1) continue;
       moving = true;
-      if ((c.wait -= dt) < 0) c.k = clamp(c.k + dt * 4);
+      if ((c.wait -= dt) >= 0) continue;
+      c.k = clamp(c.k + dt * 1.5);
+      if (c.k >= 1) this.G.audio?.at?.('impact_felt', c, { vol: 0.5, range: 34 });
     }
     if (moving) this._pose();
   }
   _pose() {
     this.list.forEach((c, i) => {
+      // handed out of the tender, one after another, by somebody with a good arm
       const k = c.k;
-      _e.set(c.rot.x, c.a + c.rot.y, c.rot.z);
-      _p.set(c.x, c.y + (1 - smooth(k)) * 1.6, c.z);
-      this.root.setMatrixAt(i, _m.compose(_p, _q.setFromEuler(_e), _s.setScalar(Math.max(1e-4, Math.min(1, k * 1.4)))));
+      const u = 1 - k;
+      const f = k * (0.55 + 0.45 * k);
+      _e.set(c.rot.x + u * 5, c.a + c.rot.y + u * 3, c.rot.z);
+      _p.set(MOUTH.x + (c.x - MOUTH.x) * f, MOUTH.y + (c.y - MOUTH.y) * f + Math.sin(Math.PI * k) * 2.6, MOUTH.z + (c.z - MOUTH.z) * f);
+      this.root.setMatrixAt(i, _m.compose(_p, _q.setFromEuler(_e), _s.setScalar(k > 0 ? Math.min(1, 0.4 + k * 2) : 1e-4)));
     });
     this.root.instanceMatrix.needsUpdate = true;
   }

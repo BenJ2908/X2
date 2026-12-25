@@ -1,6 +1,6 @@
 // The deck itself, everything about it that does not move: floor and trench, galleries, stairs, the catwalk by the crane, the
 // booth with the stores underneath, rails, paint, and what people have left standing about.
-import { Plan, bench, crate, drum, floorSign, locker, sign } from '../../gfx/kit.js';
+import { Plan, bench, caged, crate, drum, floorSign, locker, sign } from '../../gfx/kit.js';
 import {
   boardingSteps, cableReel, chocks, controlBooth, crankStand, cutterHanger, deckLamps, fireHose, floorDrain, fuelCart, gallery, bridge,
   ironStairs, lane, louvreFrame, overheadRail, platform, toolChest, wear,
@@ -101,10 +101,34 @@ function ends(b) {
     const color = i === 1 ? 0xffb488 : 0xffa27c;
     b.light({ type: 'rect', at: [x, 10, -50.4], dir: [0, -0.12, 1], u: [1, 0, 0], w: 15, h: 18, color, power: 620, range: 105, clear: 2.2 });
   });
-  CRANKS.forEach(([x, z], i) => crankStand(b, { at: [x, 0, z], n: i + 1, wheel: false }));
+  CRANKS.forEach(([x, z], i) => {
+    crankStand(b, { at: [x, 0, z], n: i + 1, wheel: false });
+    // a lamp on a stalk over each, so that they can be found from the other end of the deck
+    b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.2, z - 0.5], [x, 3.2, z + 0.75]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
+    caged(b, { at: [x, 3.16, z + 0.72], power: 30, range: 10 });
+  });
+  // something to crouch behind beside each, on the side the weather comes from; nothing at your back
+  windScreen(b, CRANKS[0][0] + 1.9, CRANKS[0][1] + 1.5, Q);
+  windScreen(b, CRANKS[1][0] - 1.9, CRANKS[1][1] + 1.5, -Q);
+  windScreen(b, CRANKS[2][0] - 1.9, CRANKS[2][1] + 1.5, -Q);
   sign(b, 'SWELL DECK', { at: [0, 7.4, LONG - 0.03], ry: Math.PI, h: 2.1, w: 15, style: 'paint', fg: '#3a6156', px: 90 });
   sign(b, 'LIFT. DOWN ONLY.\nFOR UP, SEE STAIRS.', { at: [3.9, 1.5, LONG - 0.02], ry: Math.PI, h: 0.62, w: 1.9, style: 'plate' });
   fireHose(b, { at: [-4.2, 1.25, LONG - 0.02], ry: Math.PI });
+}
+
+/** Chest high, so that whoever is on the crank does not lose a hat. */
+function windScreen(b, x, z, ry) {
+  const [w, h] = [2.3, 1.22];
+  b.at({ x, y: 0, z, ry }, () => {
+    b.box('panel', { at: [0, 0.14, 0], size: [w - 0.1, h - 0.2, 0.05], tint: 'bottle', bevel: 0.008 });
+    for (const y of [0.1, h - 0.08]) b.box('enamel', { at: [0, y, 0], size: [w, 0.08, 0.1], tint: 'oxide', bevel: 0.02 });
+    for (const s of [-1, 1]) {
+      b.box('enamel', { at: [(s * (w - 0.08)) / 2, 0, 0], size: [0.08, h, 0.1], tint: 'oxide', bevel: 0.02 });
+      b.box('iron', { at: [(s * (w - 0.4)) / 2, 0, 0], size: [0.12, 0.07, 0.7], tint: 'ink', bevel: 0.02 });
+    }
+    for (const [d, r] of [[0.031, 0], [-0.031, Math.PI]]) sign(b, 'MIND THE DRAUGHT', { at: [0, 0.7, d], ry: r, h: 0.24, w: 1.5, style: 'plate' }); // prettier-ignore
+    b.wall({ at: [0, 0, 0], size: [w, h, 0.14], surf: 'metal' });
+  });
 }
 
 function lobby(b) {

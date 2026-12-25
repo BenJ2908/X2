@@ -64,7 +64,7 @@ async function dissent(S, L, W) {
   });
   await S.reach('landing', { r: 1.8 });
   await S.reach('gantry', { r: 1.9 });
-  S.talk(T.scramble_seat_dissent.slice(0, 3));
+  W.seat = S.talk(T.scramble_seat_dissent.slice(0, 4)); // the rest of it once we are both in
   await climb(S);
 }
 

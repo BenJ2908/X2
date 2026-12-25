@@ -44,15 +44,15 @@ function footlight(b, a, r) {
     b.glow('sphere', { at: [0, 0.15, 0.05], r: 0.075, seg: 8, rings: 5, tint: 0xfff0d6, power: 5 });
   });
   const l = Math.hypot(x, z + 6.4) || 1;
-  b.light({ type: 'spot', at: [x * 0.985, 0.42, z * 0.985], dir: [-x / l, 0.34, -(z + 6.4) / l], angle: 0.72, soft: 0.8, color: 0xfff0dc, power: 95, range: 24, size: 0.25, clear: 0.3 }); // prettier-ignore
+  b.light({ type: 'spot', at: [x * 0.985, 0.42, z * 0.985], dir: [-x / l, 0.34, -(z + 6.4) / l], angle: 0.72, soft: 0.8, color: 0xfff0dc, power: 20, range: 24, size: 0.25, clear: 0.3 }); // prettier-ignore
 }
 
 /** Daylight, such as it is at ten to six, through blue glass. */
 function cold(b) {
-  b.light({ type: 'rect', at: [0, 8, -26.2], dir: [0, -0.16, 1], u: [1, 0, 0], w: 32, h: 11, color: COLD, power: 150, range: 60, clear: 0.6 });
+  b.light({ type: 'rect', at: [0, 8, -26.2], dir: [0, -0.16, 1], u: [1, 0, 0], w: 32, h: 11, color: COLD, power: 70, range: 60, clear: 0.6 });
   for (const [x, tx, tz] of [[-11, 3, -9], [0, 0, -14], [11, -3, -9]]) { // prettier-ignore
     const d = [tx - x, -12.6, tz + 26.2];
     const l = Math.hypot(...d);
-    b.light({ type: 'spot', at: [x, 12.6, -26.2], dir: d.map((v) => v / l), angle: 0.42, soft: 0.6, color: 0xc4dcf6, power: 620, range: 44, size: 0.5, clear: 0.4 }); // prettier-ignore
+    b.light({ type: 'spot', at: [x, 12.6, -26.2], dir: d.map((v) => v / l), angle: 0.42, soft: 0.6, color: 0xc4dcf6, power: 100, range: 44, size: 0.5, clear: 0.4 }); // prettier-ignore
   }
 }

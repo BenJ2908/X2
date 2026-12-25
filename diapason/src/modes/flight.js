@@ -117,18 +117,21 @@ export async function prepare(G, L, o = {}) {
 
 export async function create(G, L, o = {}) {
   const S = G.script;
-  let F = ready.get(L);
-  if (F?.holds(o)) {
-    F.adopt(o);
-    await F.built;
-    await F.renew();
-  } else {
-    F = new Flight(G, L, o);
-    await F.build();
-  }
+  const old = ready.get(L);
+  const F = old?.holds(o) ? old : new Flight(G, L, o);
+  const turn = (F.turn = (F.turn || 0) + 1);
+  await (F.built ||= F.build());
+  await F.renew(o);
   // somebody may have left, or begun again, while the walls were going up
-  if (G.script !== S || G.level !== L || F.gone) F.dispose();
-  else F.begin();
+  if (F.turn !== turn) return { dispose() {} };
+  if (G.script !== S || G.level !== L || F.scrapped) {
+    F.dispose();
+    return F;
+  }
+  // the part before this one is still on the screen, flying on through its bank of dust: now it may go
+  if (G.mode?.stays) G.mode.dispose();
+  F.adopt(o);
+  F.begin();
   return F;
 }
 
@@ -143,7 +146,7 @@ class Flight {
     this.hideHands = true;
     this.vm = true; // the cockpit is drawn where the hands usually are
     this.adopt(o);
-    const name = (this.name = Array.isArray(o.course) ? o.course : nameOf(G, o));
+    const name = (this.course = Array.isArray(o.course) ? o.course : nameOf(G, o));
     this.path = o.path || (name === 'loyal' ? 'loyal' : name === 'dissent' ? 'dissent' : G.save?.data?.path || 'dissent');
     this.endless = name === 'picket';
     const list = Array.isArray(o.course) ? o.course : COURSES[name];
@@ -170,6 +173,7 @@ class Flight {
     this.snd = new Sound(this);
     this.pilot = new Pilot(this);
     this.legs = [];
+    this.spent = []; // flown through, and about to be taken down
     this.lit = 1;
   }
   /** Asked by the game when a part is over: is there another one coming at once? Then the picture stays as it is. */
@@ -185,23 +189,22 @@ class Flight {
   }
   /** Can what has been built here be used for this? */
   holds(o) {
-    if (this.scrapped || this.name !== (Array.isArray(o.course) ? o.course : nameOf(this.G, o))) return false;
+    if (this.scrapped || this.course !== (Array.isArray(o.course) ? o.course : nameOf(this.G, o))) return false;
     return [o.from ?? this.ids[0], o.to ?? this.ids.at(-1)].every((id) => this.ids.includes(id));
   }
   /** The pieces that are wanted this time, and the legs they are in. */
-  _wanted() {
+  _wanted({ from, to } = this.o) {
     const all = this.plan.flatMap((p, i) => p.pieces.map((q) => ({ q, leg: this.legs[i] })));
-    const { from, to } = this.o;
     return all.slice(from ? this.ids.indexOf(from) : 0, (to ? this.ids.indexOf(to) : this.ids.length - 1) + 1);
   }
-  /** Stretches that have been flown before are full of holes: put up new ones, and only then take the old ones down (the
-   * shaders stay warm that way). */
-  async renew() {
-    const old = [...new Set(this._wanted().map((w) => w.leg))].filter((l) => l.used);
+  /** Stretches that have been flown before are full of holes: put up new ones. The old ones come down when the new part begins:
+   * one of them may still be on the screen, and the shaders stay warm that way. */
+  async renew(o) {
+    const old = [...new Set(this._wanted(o).map((w) => w.leg))].filter((l) => l.used);
     if (!old.length) return;
     for (const l of old) this.legs[this.legs.indexOf(l)] = new Leg(this, l.plan);
+    this.spent.push(...old);
     await this.stage.compile();
-    for (const l of old) l.dispose();
   }
   /** The slow part: walls, and every shader. */
   async build() {
@@ -265,6 +268,7 @@ class Flight {
     this.eye.update(1 / 60);
     this.cockpit.light(this.stage.sun, 1);
     this._picture(1 / 60);
+    for (const l of this.spent.splice(0)) l.dispose();
   }
   get piece() {
     return this.pieces[this.n]?.q.inst;
@@ -786,7 +790,7 @@ class Flight {
     const rack = shots.rack + Math.floor((shots.load / 4.2) * 5) / 5;
     if (rack !== this.shownRack) {
       this.shownRack = rack;
-      H.gauge?.('clappers', { label: 'Clappers', value: rack / 3, text: String(shots.rack), warn: !shots.rack, icon: 'clapper' });
+      H.gauge?.('clappers', { label: 'Clappers', value: rack / shots.full, text: String(shots.rack), warn: !shots.rack, icon: 'clapper' });
     }
     if (this.endless) {
       const s = `${Math.floor(this.stats.score)}|${this.times}`;
@@ -866,7 +870,7 @@ class Flight {
     this.scrapped = true;
     this.foes.dispose();
     this.sight.dispose();
-    for (const l of this.legs) l.dispose();
+    for (const l of [...this.legs, ...this.spent]) l.dispose();
     this.herds.dispose();
     this.hull.dispose();
     this.cockpit.dispose();

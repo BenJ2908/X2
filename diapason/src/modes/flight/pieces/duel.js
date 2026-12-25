@@ -98,13 +98,21 @@ export class Chase extends Duel {
     this.st_t = 0;
     this.shot = 2.6;
     this.x = this.y = 0;
-    if (first) F.event('chase', {});
+    this.ready = true;
+    if (first) this._hear(F.event('chase', {}));
   }
   leave() {
     this.F.G.hud.prompt?.(null);
   }
   get _calm() {
     return this.st === 'tail' || this.st === 'back';
+  }
+  /** She does not make mistakes while she is speaking to you: only when that is over can she be tricked into anything. */
+  _hear(said) {
+    if (!said?.then) return;
+    this.ready = false;
+    this.waited = 0;
+    said.then(() => (this.ready = true));
   }
   _go(st) {
     this.st = st;
@@ -123,7 +131,12 @@ export class Chase extends Duel {
       this.x = damp(this.x, bx, 3.2, dt);
       this.y = damp(this.y, by + 7, 3.2, dt);
       f.st = 'behind';
-      this._guns(f, dt);
+      if (!this.ready) {
+        a = TAIL - 45;
+        this.st_t = 0;
+        if (this.again) this._guns(f, dt);
+        if ((this.waited += dt) > 18) this.ready = true;
+      } else this._guns(f, dt);
       const slow = boat.brake > 0.55 && this.st_t > 1.2 && f.a > TAIL - 25;
       const wild = F.leg.solids.walls && Math.abs(boat.pos.x) > F.leg.width / 2 + 14 && this.st_t > 1.5;
       if (slow || wild) {
@@ -192,7 +205,7 @@ export class Chase extends Duel {
     if (this.hp <= this.full / 2 && !this.again) {
       this.again = true;
       this.hp = this.full / 2;
-      F.event('twice', {});
+      this._hear(F.event('twice', {}));
       if (this.st === 'front') this._go('back');
       return;
     }

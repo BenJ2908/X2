@@ -26,6 +26,24 @@ export async function tour(S, L) {
       S.music('calm');
     },
   });
+  // the stairs that everybody else takes: down to the intake, and up again
+  const door = (from, to, label) => {
+    const m = L.marks.get(from);
+    addUse(L, {
+      pos: { x: m.x, y: m.y + 1.4, z: m.z },
+      label,
+      reach: 2.6,
+      cone: 0.3,
+      async fn() {
+        await S.fade(1, 0.35);
+        S.sound('door_open');
+        G.player.spawn(L.marks.get(to));
+        S.fade(0, 0.5);
+      },
+    });
+  };
+  door('way-e', 'ledge', 'Take the stairs down');
+  door('ledge', 'way-e', 'Take the stairs up');
   await S.wait(1.5);
   await S.talk(T.tour);
   await S.until(() => false);

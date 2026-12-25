@@ -52,12 +52,16 @@ export class Shots {
     F.fx.beams.push((fx) => this._draw(fx));
     this.reset();
   }
+  /** How many clappers the rack holds: three, or as many as the level says. */
+  get full() {
+    return this.F.o.rack || RACK;
+  }
   reset() {
     for (const s of this.pool) s.on = false;
     for (const c of this.clappers) c.on = false;
     this.wait = 0;
     this.side = 1;
-    this.rack = RACK;
+    this.rack = this.full;
     this.load = 0;
     this.lockK = 0; // 0..1 how far the three rings have closed
     this.locked = null;
@@ -115,7 +119,7 @@ export class Shots {
       this._bell(I);
     }
     // ---- the clappers: hold to close the rings, let go to throw
-    this.load = this.rack < RACK ? this.load + dt : 0;
+    this.load = this.rack < this.full ? this.load + dt : 0;
     if (this.load > (F.diff > 1 ? 5.5 : 4.2)) {
       this.load = 0;
       this.rack++;
