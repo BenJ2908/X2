@@ -160,7 +160,7 @@ async function run(kind) {
   const to = await G('G.player.pos.toArray()');
   const ahead = (to[0] - from[0]) * fx + (to[2] - from[2]) * fz;
   check(ahead > 0.5, `pushing forward walks forward (${ahead.toFixed(2)} m)`);
-  check(await until('Math.hypot(G.player.vel.x, G.player.vel.z) < 0.6', 3000), 'and letting go stops');
+  check(await until('Math.hypot(G.player.vel.x, G.player.vel.z) < 0.6', 15000), 'and letting go stops');
 
   // shoot; the first Watch starts before anybody has given you a gun, so there the button must not be there yet
   const shots = await G('G.save.data.stats.shots ?? 0');

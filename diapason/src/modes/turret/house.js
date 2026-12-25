@@ -234,5 +234,5 @@ function words(b) {
   say(-16, 'SPEAK UP', 1.42, { h: 0.3 });
   say(118, 'MIND THE BREECH.\nIT DOES NOT MIND YOU.', 1.3, { h: 0.36 });
   say(-117, 'THE CHAIR TURNS', 1.4, { h: 0.24 });
-  say(160, 'HAVE YOU GOT\nYOUR EARS?', 1.36, { h: 0.34, w: 1.1 }, R - 0.04); // beside the doorway, not across it
+  say(165.3, 'HAVE YOU GOT\nYOUR EARS?', 1.42, { h: 0.26, w: 0.76 }, R - 0.04); // beside the doorway, not across it
 }

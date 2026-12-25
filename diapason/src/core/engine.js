@@ -149,18 +149,33 @@ export class Engine {
     if (this.blind || this.lost) return;
     const r = this.renderer;
     r.setRenderTarget(this.post.hdr);
-    const all = pairs.filter(Boolean).map(([s, c]) => r.compileAsync(s, c).catch(() => {}));
+    const all = pairs.filter(Boolean).map(([s, c]) => {
+      const done = r.compileAsync(s, c).catch(() => {});
+      this.keep(s);
+      return done;
+    });
     r.setRenderTarget(null);
     await Promise.race([Promise.all(all), new Promise((ok) => setTimeout(ok, patience))]);
   }
-  /** Before a place is taken down: its programs stay, for most decks are drawn with the same few dozen. */
-  keepPrograms() {
+  /**
+   * What has been compiled for a scene stays, for most decks are drawn with the same few dozen programs. three lets go of a program when
+   * the last material that uses it is thrown away; so one material for each program goes without telling anybody.
+   */
+  keep(scene) {
     this.kept ??= new Set();
-    for (const p of this.renderer.info?.programs || []) {
-      if (this.kept.has(p)) continue;
-      this.kept.add(p);
-      p.usedTimes++; // three throws a program away when nobody uses it any more
-    }
+    scene?.traverse((o) => {
+      for (const m of [o.material].flat()) {
+        const own = m && this.renderer.properties?.get(m).programs; // cache key -> program
+        const said = m?._listeners?.dispose;
+        if (!own || !said) continue;
+        let first = false;
+        for (const k of own.keys()) {
+          first ||= !this.kept.has(k);
+          this.kept.add(k);
+        }
+        if (first) said.length = 0;
+      }
+    });
   }
   /** Everything there is to draw at the moment, for compile(). */
   views() {

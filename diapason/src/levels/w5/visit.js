@@ -114,6 +114,8 @@ class Sitting extends Toy5 {
     this.f = { x: f.x, y: f.y, z: f.z, ry: f.ry };
     this.yaw = 0;
     this.pitch = 0.02;
+    this.lock = true; // the mouse stays with the eyes here, and so does a finger
+    G.touch?.layout?.('walk', { stick: false, buttons: [] });
     this.view.sway = 0.35;
     this.aim(1.3);
     G.hud.prompt(null);
@@ -128,8 +130,8 @@ class Sitting extends Toy5 {
     const mx = (I.move?.x || 0) * dt * 1.2;
     const my = -(I.move?.y || 0) * dt * 0.8;
     if (!l.x && !l.y && !mx && !my) return;
-    this.yaw = Math.max(-1.9, Math.min(1.9, this.yaw - l.x * 0.0022 - mx));
-    this.pitch = Math.max(-0.7, Math.min(0.6, this.pitch - l.y * 0.0018 + my));
+    this.yaw = Math.max(-1.9, Math.min(1.9, this.yaw - l.x - mx));
+    this.pitch = Math.max(-0.7, Math.min(0.6, this.pitch - l.y + my));
     this.aim(0.18);
   }
   auto(dt) {

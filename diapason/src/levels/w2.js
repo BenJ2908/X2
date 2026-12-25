@@ -25,13 +25,14 @@
 //   lift      down in the lift, sign the form; what goes by outside
 //   jam       out of the lobby and up the deck to the wind-chest; Shutter Three comes down and forty metres of louvres turn over
 //   curtain   they all open again, politely, for a visitor. Wicks and the shutter gun
-//   hold      the cranks, in any order. One stops the gangway to the west gallery, Three stops the Ticks on the rails, Two sticks
+//   hold      the cranks, in any order. One stops the gangway to the west gallery, Three stops the Ticks on the rails, Two sticks.
+//             A crank has a screen on two sides, a mug of tea behind it, and keeps its turns, even when the player does not stay up
 //   hook      up the stairs to the booth; the crane; the cutter on the fort
 //   close     three clamps, 14 m up; she goes down the hall past the booth and puts the tender out with her bow
 //   sign      the spot where it all was
 //
 // WHERE IT IS: w2/map.js numbers; deck.js, shaft.js and place.js the building; shutters.js, whale.js, cutters.js, fort.js, form.js what
-// moves; things.js hangs it all; people.js; the beats in wayin.js, hold.js (with siege.js), hook.js and close.js; visit.js the tour.
+// moves; trouble.js what goes wrong for whoever stands beside it; things.js hangs it all; people.js; the beats in wayin.js, hold.js (with siege.js), hook.js and close.js; visit.js the tour.
 import { makeBackdrop } from '../gfx/backdrop.js';
 import { build } from './w2/place.js';
 import { hang } from './w2/things.js';

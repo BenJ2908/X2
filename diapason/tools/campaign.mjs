@@ -32,8 +32,9 @@ b.on('disconnected', () => console.log('THE BROWSER WENT AWAY'));
 p.on('pageerror', (e) => errors.push((e.stack || e.message).slice(0, 700)));
 p.on('console', (m) => {
   const t = m.text();
-  if (m.type() === 'error' && !t.includes('GPU stall')) errors.push(t.slice(0, 500));
+  if (m.type() === 'error' && !t.includes('GPU stall') && !t.startsWith('Failed to load resource')) errors.push(t.slice(0, 500));
 });
+p.on('response', (r) => r.status() >= 400 && errors.push(`MISSING ${r.status()} ${r.url().replace(/^https?:..[^/]*/, '')}`));
 await p.addInitScript(() => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: 'low' } })));
 await p.goto(`http://127.0.0.1:${s.port}/index.html`);
 await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 });

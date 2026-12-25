@@ -120,9 +120,11 @@ class Answering extends Toy5 {
     this.D.allOff();
     G.music?.prepare?.('stop/flute');
     this.say = o.miss ? remark(this.S, o.miss, 5) : () => false;
-    this.look(this.D.F.stand, [0, 1.7, 0.28], [0.28, 1.22, -1.6], 58, 46, 1.1);
+    this.look(this.D.F.stand, [0, 1.7, 0.28], [0.28, 1.02, -1.6], 58, 46, 1.1);
     this.cur = new Cursor(G);
-    this.cur.targets = this.D.F.keys.map((f, i) => ({ i, at: pointOf(f, 0, 0.01, 0.02), r: 0.085, px: 40 }));
+    // the lamp or its key: anybody who has just seen a red light come on will want to touch the red light
+    const keys = this.D.F.keys.map((f, i) => ({ i, at: pointOf(f, 0, 0.01, 0.02), r: 0.085, px: 36 }));
+    this.cur.targets = [...this.D.F.lamps.map((f, i) => ({ i, at: pointOf(f, 0, 0, 0.05), r: 0.13, px: 44 })), ...keys];
     this.word = 0;
     this.said = [];
     this.pressed = -1;
@@ -216,7 +218,7 @@ class Answering extends Toy5 {
     }, 0.3);
     if (this.leaving) return;
     await S.wait(0.3);
-    this.look(D.F.stand, [0, 1.7, 0.28], [0.28, 1.22, -1.6], 58, 46, 0.7);
+    this.look(D.F.stand, [0, 1.7, 0.28], [0.28, 1.02, -1.6], 58, 46, 0.7);
   }
   async reply() {
     const w = [...this.said];

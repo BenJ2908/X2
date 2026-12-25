@@ -118,8 +118,8 @@ function ends(b) {
   CRANKS.forEach(([x, z], i) => {
     crankStand(b, { at: [x, 0, z], n: i + 1, wheel: false });
     // a lamp on a stalk over each, so that they can be found from the other end of the deck
-    b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.2, z - 0.5], [x, 3.2, z + 0.75]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
-    caged(b, { at: [x, 3.16, z + 0.72], power: 17, range: 9, color: 0xe2f1ff });
+    b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.6, z - 0.5], [x, 3.6, z + 0.02]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
+    caged(b, { at: [x, 3.56, z - 0.02], power: 5, range: 8, glow: 14, color: 0xe2f1ff }); // seen from afar, and no brighter than that
   });
   // a corner to turn it in, between two screens, on the sides the weather comes from. The way in is from the side of the hull
   CRANKS.forEach(([x, z], i) => {

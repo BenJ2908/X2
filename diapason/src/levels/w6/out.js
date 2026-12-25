@@ -144,7 +144,7 @@ export const lobby = {
     const she = her(S, L, 'sillmid');
     she.follow(true, { near: 1.8, far: 5 });
     const front = L.doors.get('front');
-    front.locked = false;
+    front.locked = front.kept = false;
     front.force?.(false);
     G.combat.setHostile('verger', 'player', false);
     S.spawn('line', [
@@ -172,7 +172,12 @@ export const lobby = {
       front.force(true);
       S.spawn('late', [['verger', 'l_1', { from: 'l_stairs' }], ['verger', 'l_3', { from: 'l_stairs2' }]]);
       await S.wait(3);
-      front.force(null);
+      // it does not open by itself, so it stays open for as long as anybody is out on the landing, whichever side they are on
+      S.until(() => {
+        const out = P.pos.z > 31.2 || standing(S).some((e) => e.pos.z > 31.2);
+        if (out !== !!front.forced && !front.kept) front.force(out ? true : null);
+        return S.beat !== 'lobby';
+      });
     });
     S.objective('Clear the lobby.', () => near(S, P), { kind: 'fight', up: 2.1 });
     await late;
@@ -223,7 +228,7 @@ async function lastOne(S) {
   if (e?.kind !== 'verger') {
     await S.until(() => !standing(S).length);
     await S.wait(1.6);
-    S.L.doors.get('front').force(true);
+    keepOpen(S.L.doors.get('front'));
     [e] = S.spawn('last', [['verger', 'l_4', { from: 'l_stairs', alert: false }]]);
     await S.wait(2.6);
   }
@@ -234,6 +239,11 @@ async function lastOne(S) {
   e.hp = 1; // he means it
   e.job.start('yield', onHisKnees(e, S.G.player));
   return e;
+}
+/** Open, and nobody shuts it again. */
+function keepOpen(door) {
+  door.kept = true;
+  door.force(true);
 }
 function* onHisKnees(e, P) {
   e.stop();
@@ -247,7 +257,7 @@ function* onHisKnees(e, P) {
 }
 async function letGo(S, e, front) {
   const { G } = S;
-  front.force?.(true);
+  keepOpen(front);
   S.objective('Let him go. Or do not.', () => e.pos, { up: 1.6 });
   quietly(S, () => e.pos, 'reach');
   await S.until(() => e.down || e.dead || e.pos.distanceTo(G.player.pos) < 7);

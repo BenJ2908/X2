@@ -36,4 +36,4 @@ export const SOFA = { at: [3.36, 0, 11.45], ry: -Math.PI / 2, w: 1.95 };
 /** The bell that says the car is in. */
 export const BELL = [-1.95, 2.55, 17.3];
 /** A slate by the stove, for the day's figures. */
-export const SLATE = [MESS.x[1] - 0.02, 1.36, 10.16];
+export const SLATE = { at: [MESS.x[1] - 0.02, 1.28, 9.92], w: 0.84, h: 0.52 };

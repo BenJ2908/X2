@@ -4,7 +4,8 @@ import * as D from '../../gfx/decks/works.js';
 import { cup, posterFrame, radio, ragRug, shelfOfThings, sofa, suitcase, telephone, washingLine } from '../../gfx/decks/front.js';
 import { gunHouse } from '../../modes/turret/house.js';
 import { outsides } from './outside.js';
-import { BAY, BELL, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW, MESS, NECK, SHAFT, SLATE, SOFA, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
+import { BAY, BELL, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW } from './map.js';
+import { MESS, NECK, SHAFT, SLATE, SOFA, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
 
 const E = -Math.PI / 2; // looking east, or hung on an east wall
 const W = Math.PI / 2;
@@ -143,11 +144,12 @@ function mess(b) {
 
 /** Nobody mentions it. things.js keeps a clean face over it until the tea is made. */
 function slate(b) {
-  const text = 'TODAY, FORTY:\n21 MOTHS.\n1 LONG REST.\nNOT BAD FOR A GUESS.';
-  b.at({ x: SLATE[0], y: SLATE[1], z: SLATE[2], ry: E }, () => {
-    b.box('walnut', { at: [0, 0, 0.012], size: [0.66, 0.5, 0.024], bevel: 0.008 });
-    b.box('rubber', { at: [0, 0, 0.022], size: [0.6, 0.44, 0.01], tint: 'soot', bevel: 0.002 });
-    sign(b, text, { at: [0, -0.19, 0.0285], h: 0.38, w: 0.54, style: 'note', bg: 'rgba(0,0,0,0)', fg: '#e4e0d0' });
+  b.at({ x: SLATE.at[0], y: SLATE.at[1], z: SLATE.at[2], ry: E }, () => {
+    const { w, h } = SLATE;
+    b.box('walnut', { at: [0, -0.03, 0.012], size: [w + 0.06, h + 0.06, 0.024], bevel: 0.008 });
+    b.box('rubber', { at: [0, 0, 0.022], size: [w, h, 0.01], tint: 'soot', bevel: 0.002 });
+    const chalk = { style: 'note', bg: 'rgba(0,0,0,0)', fg: '#e4e0d0' };
+    sign(b, 'TODAY: 21.\nNOT BAD\nFOR A GUESS.', { at: [0, 0.03, 0.0285], h: h - 0.06, w: w - 0.06, ...chalk });
   });
 }
 

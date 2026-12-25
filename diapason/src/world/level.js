@@ -225,8 +225,9 @@ export class Level {
         this.meshes.push(mesh);
       }
     }
-    if (def.fog)
-      this.scene.fog = new THREE.FogExp2(new THREE.Color(...(Array.isArray(def.fog.color) ? def.fog.color : [0.1, 0.1, 0.1])), def.fog.density);
+    // a deck without fog gets one that is not there: then every deck is drawn with the same programs, and they are only made once
+    const fog = def.fog || { density: 0 };
+    this.scene.fog = new THREE.FogExp2(new THREE.Color(...(Array.isArray(fog.color) ? fog.color : [0.1, 0.1, 0.1])), fog.density);
     this._dynLights();
     // fog and lamps are in, so the shaders can be made; the driver does that while we see to the light and the floor
     const bd = this.backdrop,

@@ -323,7 +323,7 @@ export class Game {
     this.cine?.reset();
     this.fx.leave?.();
     this.audio.stopLoops?.();
-    this.engine.keepPrograms();
+    if (!this.engine.blind) for (const v of this.engine.views()) this.engine.keep(v?.[0]);
     this.level?.dispose();
     restLooks();
     this.level = null;

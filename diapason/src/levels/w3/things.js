@@ -91,9 +91,9 @@ export const caster = (S, L, W, onTake) => layGun(S.G, 'bell', W.locker.inside, 
 /** A clean face over what is chalked on the slate by the stove, until there is something to say. */
 function blank(L) {
   return new Mover(L, {
-    at: SLATE,
+    at: SLATE.at,
     ry: -Math.PI / 2,
-    build: (b) => b.box('rubber', { at: [0, 0, 0.034], size: [0.6, 0.44, 0.006], tint: 'soot', bevel: 0.002 }),
+    build: (b) => b.box('rubber', { at: [0, 0, 0.036], size: [SLATE.w, SLATE.h, 0.006], tint: 'soot', bevel: 0.002 }),
   });
 }
 
@@ -241,6 +241,8 @@ class Daylight {
     const gun = x > MESS.x[1] ? 0 : 1 - smooth(clamp((z - GUN.r) / 2.4));
     const hill = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6)) * (1 - smooth(clamp((z - LOW.z[0] + 1) / 1.4)));
     sun.intensity = this.full * (G.mode ? 1 : this.open * Math.max(gun, hill * 0.45)); // the car has a pale floor
+    // a sun that has gone in casts no shadows, and drawing everything a second time to find that out is half the work
+    if (sun.castShadow) sun.shadow.autoUpdate = sun.intensity > 0;
   }
   dispose() {}
 }

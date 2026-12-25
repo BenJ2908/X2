@@ -1,6 +1,6 @@
-// Do the desks of the bridge (Watch Five) work for every kind of hand? Does all five with a real mouse, a real finger, the keyboard
+// Do the desks of the bridge (Watch Five) work for every kind of hand? Does all six with a real mouse, a real finger, the keyboard
 // alone and a (pretend) gamepad, through the browser's own events.
-//   node tools/deskhands.mjs [mouse|touch|keys|pad ...] [--only wind,plot,helm,signals,organ] [--debug]
+//   node tools/deskhands.mjs [mouse|touch|keys|pad ...] [--only wind,plot,helm,signals,organ,chair] [--debug]
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 
@@ -221,6 +221,23 @@ for (const kind of kinds) {
       else await button(1, true), await step(0.1), await button(1, false);
       return (await till(() => !!window.res, 4)) || 'cannot get up again';
     },
+  };
+  DO.chair = async () => {
+    await E(() => window.toy('chair5', { free: true }));
+    await step(1.6);
+    const yaw = () => E(() => window.diapason.mode?.yaw ?? 0);
+    const was = await yaw();
+    if (kind === 'mouse') {
+      await p.mouse.click(480, 200);
+      for (let i = 0; i < 12; i++) (await p.mouse.move(480 + i * 14, 200), await step(0.034));
+    } else if (kind === 'touch') {
+      await finger('touchStart', 600, 180);
+      for (let i = 0; i < 12; i++) (await finger('touchMove', 600 + i * 10, 180), await step(0.034));
+      await finger('touchEnd', 700, 180);
+    } else if (kind === 'keys') (await p.keyboard.down('KeyD'), await step(0.6), await p.keyboard.up('KeyD'));
+    else (await E('pad.axes[2] = 0.8'), await step(0.6), await E('pad.axes[2] = 0'));
+    await step(0.1);
+    return Math.abs((await yaw()) - was) > 0.15 || `the head turned by ${((await yaw()) - was).toFixed(3)}`;
   };
   for (const id of Object.keys(DO)) {
     if (only && !only.includes(id)) continue;
