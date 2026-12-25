@@ -26,8 +26,7 @@ export async function visit(S, L) {
 function lift(S, L) {
   let busy = false;
   addUse(L, {
-    follow: L.lift.car.pos,
-    pos: { x: L.lift.car.pos.x + 1.2, y: L.lift.car.pos.y + 1.2, z: L.lift.car.pos.z },
+    follow: () => ({ x: L.lift.car.pos.x + 1.2, y: L.lift.car.pos.y + 1.2, z: L.lift.car.pos.z }),
     label: 'Work the lift',
     reach: 2,
     keep: true,

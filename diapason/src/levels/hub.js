@@ -46,6 +46,10 @@ import { mood } from './hub/mood.js';
 import { PracticeOrgan } from './hub/organ.js';
 import { Range } from './hub/range.js';
 import { FarEnd } from './hub/far.js';
+import { tonight } from './hub/tonight.js';
+
+/** Outside, it is the hour of the Watch the lift is waiting to go to. */
+const HOURS = ['day', 'day', 'haze', 'dusk', 'dusk', 'late', 'late', 'night'];
 
 export default {
   id: 'hub',
@@ -58,7 +62,7 @@ export default {
   build(b, L) {
     place(b, L);
     // nobody stands near enough to the far side of the Gap to need more than the plain version of it
-    if (L.window) L.backdrop = makeBackdrop(L.G, L, { view: 'gap', detail: 0 });
+    if (L.window) L.backdrop = makeBackdrop(L.G, L, { view: 'gap', detail: 0, hour: HOURS[tonight(L.G).n] });
   },
   async setup(S, L) {
     hang(S, L);

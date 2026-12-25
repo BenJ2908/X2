@@ -81,6 +81,12 @@ const PAD = {
   15: 'next',
 };
 
+/**
+ * Now and then a browser reports one great leap of the mouse that nobody made, and often the same one back. A real flick builds up,
+ * so what is believed in one direction grows with what came before it (was, in pixels).
+ */
+const believed = (v, was) => clamp(v || 0, Math.min(0, was) - 180, Math.max(0, was) + 180);
+
 export class Input {
   constructor(G, el) {
     this.G = G;
@@ -108,8 +114,8 @@ export class Input {
     this._pour = 0;
     this._need = 0;
     this._drag = null;
-    this._swung = -1e9; // when the mouse last moved the view, and by how much
-    this._swing = 0;
+    this._swung = this._taken = -1e9; // when the mouse last moved the view, and when the browser gave it to us
+    this._sx = this._sy = 0; // that last movement
     addEventListener('keydown', (e) => {
       if (e.target?.closest?.('input,textarea,select')) return;
       const a = this.keys[e.code];
@@ -154,13 +160,12 @@ export class Input {
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       if (this.locked || (this.lockRefused && G.state === 'play' && G.wantsLock?.())) {
-        // now and then a browser reports one great leap that nobody made. A real flick builds up, so what is believed grows with it
-        const most = 180 + (e.timeStamp - this._swung < 120 ? 2 * this._swing : 0);
-        const mx = clamp(e.movementX || 0, -most, most),
-          my = clamp(e.movementY || 0, -most, most);
-        this._swing = Math.max(Math.abs(mx), Math.abs(my));
+        if (e.timeStamp - this._taken < 80) return; // the jump some browsers make as they take the mouse
+        const more = e.timeStamp - this._swung < 120 ? 2 : 0;
+        this._sx = believed(e.movementX, this._sx * more);
+        this._sy = believed(e.movementY, this._sy * more);
         this._swung = e.timeStamp;
-        this.addLook(mx * 0.0022, my * 0.0022);
+        this.addLook(this._sx * 0.0022, this._sy * 0.0022);
       }
     });
     el.addEventListener(
@@ -175,6 +180,7 @@ export class Input {
       const was = this.locked;
       this.locked = document.pointerLockElement === el;
       if (this.locked) this.lockRefused = false;
+      if (this.locked) this._taken = performance.now();
       if (this.locked && G.state === 'pause') return this.release(); // granted too late: a menu needs the mouse free
       if (was && !this.locked) {
         this._freed = performance.now();

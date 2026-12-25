@@ -4,7 +4,7 @@ import * as D from '../../gfx/decks/works.js';
 import { cup, posterFrame, radio, ragRug, shelfOfThings, sofa, suitcase, telephone, washingLine } from '../../gfx/decks/front.js';
 import { gunHouse } from '../../modes/turret/house.js';
 import { outsides } from './outside.js';
-import { BAY, BELL, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW, MESS, NECK, SHAFT, SOFA, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
+import { BAY, BELL, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW, MESS, NECK, SHAFT, SLATE, SOFA, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
 
 const E = -Math.PI / 2; // looking east, or hung on an east wall
 const W = Math.PI / 2;
@@ -123,7 +123,8 @@ function mess(b) {
   // the west side: bunks, rounds, washing
   D.bunkRack(b, { at: [x[0] + 0.02, 0, 14.15], ry: W });
   D.roundRack(b, { at: [x[0] + 0.02, 0, 9.3], ry: W, w: 1.5 });
-  washingLine(b, { from: [x[0] + 0.1, 2.32, 12.7], to: [-0.95, 2.36, z[0] + 0.1], sag: 0.12, items: ['johns', 'sock', 'sock', 'vest', 'towel', 'johns'] });
+  const washing = ['johns', 'sock', 'sock', 'vest', 'towel', 'johns'];
+  washingLine(b, { from: [x[0] + 0.1, 2.32, 12.7], to: [-0.95, 2.36, z[0] + 0.1], sag: 0.12, items: washing });
   ragRug(b, { at: [1.6, 0.004, 11.45], ry: W, w: 2, d: 1.2 });
   // the north wall
   shelfOfThings(b, { at: [2.65, 0, z[0] + 0.02], w: 1.1, ys: [1.5], seed: 'six', things: ['jar', 'cup', 'cup', 'plates', 'cup'] });
@@ -136,7 +137,18 @@ function mess(b) {
   radio(b, { at: [3.05, 1.53, z[0] + 0.14], ry: -0.2 });
   cup(b, { at: [TABLE.at[0] + 0.22, 0.77, 12.0], tea: true });
   beacon(b, { at: [x[1] - 0.02, 1.5, 12.5], wall: true, ry: E, power: 4 }); // beside the door to the shaft
+  slate(b);
   D.swanLamp(b, { at: [x[1] - 0.02, 1.95, 9.75], ry: E, power: 3.4, range: 5, reach: 0.4, r: 0.16 });
+}
+
+/** Nobody mentions it. things.js keeps a clean face over it until the tea is made. */
+function slate(b) {
+  const text = 'TODAY, FORTY:\n21 MOTHS.\n1 LONG REST.\nNOT BAD FOR A GUESS.';
+  b.at({ x: SLATE[0], y: SLATE[1], z: SLATE[2], ry: E }, () => {
+    b.box('walnut', { at: [0, 0, 0.012], size: [0.66, 0.5, 0.024], bevel: 0.008 });
+    b.box('rubber', { at: [0, 0, 0.022], size: [0.6, 0.44, 0.01], tint: 'soot', bevel: 0.002 });
+    sign(b, text, { at: [0, -0.19, 0.0285], h: 0.38, w: 0.54, style: 'note', bg: 'rgba(0,0,0,0)', fg: '#e4e0d0' });
+  });
 }
 
 function shaft(b) {
@@ -155,6 +167,9 @@ function shaft(b) {
   D.swanLamp(b, { at: [x[1] - 0.02, y + 3.1, 13.7], ry: E, power: 7, range: 8, reach: 0.7 });
   D.swanLamp(b, { at: [x[0] + 0.02, y + 2.75, 12.6], ry: W, power: 5, range: 7 });
   D.swanLamp(b, { at: [x[0] + 0.02, 2.55, 12.5], ry: W, power: 5, range: 7 });
+  // somebody has stood a flood on a crate, to look at what has stopped it: a colder light than any other in the building, and
+  // what is in the works stands out against it
+  D.floodlight(b, { at: [6.4, y + 0.8, 9.6], ry: 1.06, tilt: 0.1, r: 0.15, glow: 2.2, power: 60, range: 16, angle: 0.8, color: 0x8fece0 });
   beacon(b, { at: [x[1] - 0.02, y + 3.9, 10.3], wall: true, ry: E, power: 9 });
   beacon(b, { at: [x[0] + 0.02, 2.95, 15.6], wall: true, ry: W, power: 6 });
   // under the gallery, where the work is done; and how the gun-house can be heard down here
@@ -166,7 +181,8 @@ function shaft(b) {
   sign(b, 'IF IT STARTS, SHOUT.', { at: [x[1] - 0.02, y + 2.2, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
   sign(b, 'BATTERY SIX. SHELLS UP. CREW DOWN.', { at: [x[0] + 0.02, 2.4, 14.1], ry: W, h: 0.2, w: 1.7, style: 'stencil' });
   b.box('iron', { at: [LEDGE[0], LEDGE[1] - 0.05, LEDGE[2]], size: [0.42, 0.05, 0.7], tint: 'soot', bevel: 0.01 });
-  for (const s of [-1, 1]) b.box('iron', { at: [x[0] + 0.1, LEDGE[1] - 0.25, LEDGE[2] + s * 0.25], size: [0.16, 0.2, 0.03], tint: 'soot', bevel: 0.004 });
+  for (const s of [-1, 1])
+    b.box('iron', { at: [x[0] + 0.1, LEDGE[1] - 0.25, LEDGE[2] + s * 0.25], size: [0.16, 0.2, 0.03], tint: 'soot', bevel: 0.004 });
 }
 
 /** A gallery at the height of the door, and two flights down from it. */
@@ -209,7 +225,8 @@ function marks(L, foot) {
   m('b-mess', STOVE[0] + 0.72, 0, STOVE[2] + 0.58, 0.92);
   m('t-neck', 0.62, 0, 8.75, S);
   m('t-gun', 1.75, 0, 4.0, 0.5);
-  m('t-kettle', 0.95, 0, 4.7, S - 0.2);
+  m('t-kettle', 0.62, 0, 5.0, 0.5);
+  m('b-kettle', -0.85, 0, 5.15, -0.6);
   m('b-gun', -2.35, 0, 3.55, -0.6);
   m('t-tea', 0.6, 0, 11.6, W);
   m('t-door', 0.75, 0, 14.6, W);

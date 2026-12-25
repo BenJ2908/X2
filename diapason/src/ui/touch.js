@@ -126,8 +126,9 @@ export class Touch {
     addEventListener('pointerdown', (e) => e.pointerType === 'touch' && G.input.setDevice('touch'), { capture: true, passive: true });
     // holding still is walking or firing here: Windows would open a menu for it
     for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
-    // an iPhone takes a tap followed by a hold for a wish to see the page under a magnifying glass
-    this.el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    // An iPhone takes a tap followed by a hold for a wish to see the page under a magnifying glass. The break button is spared: it
+    // waits for a click, and a touch that is held back never becomes one
+    this.el.addEventListener('touchstart', (e) => e.target.closest('.tb-pause') || e.preventDefault(), { passive: false });
     const s = this.surface;
     s.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') {

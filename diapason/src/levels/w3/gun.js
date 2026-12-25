@@ -86,7 +86,10 @@ export const tenders = {
     const r = await W.seat.play('tenders', (name, info) => {
       if (name === 'wave') return S.talk(T.tenders);
       if (name === 'near') S.bark(...T.tenders_near[by[info.street]]);
-      if (name === 'dark') talk = S.talk(dark[by[info.street]]);
+      if (name === 'dark') {
+        S.hush(); // this is not something to be told when there is a moment
+        talk = S.talk(dark[by[info.street]]);
+      }
       return undefined;
     });
     S.done();
@@ -107,15 +110,22 @@ export const rest = {
   async run(S, L) {
     const W = L.w3;
     const miss = teller(S, T.rest_miss, 9);
+    const chalk = (text) => W.seat.T?.mount.write(text);
     let n = 0;
     let talk;
     await W.seat.play('rest', (name, info) => {
       if (name === 'wave') return S.talk(T.rest);
       if (name !== 'rest') return undefined;
-      if (info.phase === 'silence') S.talk(T.rest_silence);
+      if (info.phase === 'silence') {
+        S.talk(T.rest_silence);
+        chalk('SIX LIDS\nHIT THEM WHEN\nIT BREATHES');
+      }
       if (info.phase === 'breathe') S.objective('Hit the six lids as they open.', null, { sound: false });
       if (info.phase === 'lid' && n < 5) S.bark(...T.rest_hit[n++]);
-      if (info.phase === 'lidmiss') miss();
+      if (info.phase === 'lidmiss') {
+        miss();
+        chalk('WAIT\nFOR THE LID');
+      }
       if (info.phase === 'done') {
         S.done();
         talk = S.talk(T.rest_done);

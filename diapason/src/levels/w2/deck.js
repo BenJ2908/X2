@@ -24,6 +24,7 @@ export function building(b, L) {
   for (const x of BAYS) p.cut('deck', 'n', { at: x, w: BAY.w, h: BAY.h, y0: 0, kind: 'louvre' });
   planShaft(p);
   p.build();
+  cool(b);
   L.cells.get('deck').box[1] = -2.6; // the service way belongs to it too
   shaft(b, L);
   b.inCell('deck', () => {
@@ -38,6 +39,12 @@ export function building(b, L) {
     clutter(b);
   });
   b.inCell('lobby', () => lobby(b));
+}
+
+/** What washes the walls is cooler than what falls on the floor, or the whole deck would be the colour of tea. */
+function cool(b) {
+  const c = [[0.3, 0.68, 0.8], [0.42, 0.74, 0.78]]; // prettier-ignore
+  b.lights.filter((l) => l.cell === 'deck' && l.type === 'spot' && l.dir[1] === 1).forEach((l, i) => ((l.color = c[i % 2]), (l.power = 84)));
 }
 
 // ---- floor ---------------------------------------------------------------------------------------------------------------
@@ -89,8 +96,8 @@ function trench(b) {
   ])
     b.at({ x: px, y: py, z: c, rx: -Q }, () => b.cyl(m, { r, h: c - a, seg: 10 }));
   for (const z of [5, -3, -11, -19, -27, -35]) {
-    b.glow('box', { at: [x0 + 0.05, -0.62, z], size: [0.07, 0.1, 0.4], tint: 0xffc27a, power: 6, group: 2 });
-    b.light({ at: [x0 + 0.3, -0.66, z], color: 0xffb765, power: 4.5, range: 6 });
+    b.glow('box', { at: [x0 + 0.05, -0.62, z], size: [0.07, 0.1, 0.4], tint: 0xb4ffe4, power: 6, group: 2 });
+    b.light({ at: [x0 + 0.3, -0.66, z], color: 0x9df0d4, power: 7, range: 7 });
   }
   for (const [g0, g1] of GRATES) {
     b.quad('grate', { seg: 1.1, p: trios([x0, 0.004, g1, x1, 0.004, g1, x1, 0.004, g0, x0, 0.004, g0]) });
@@ -112,7 +119,7 @@ function ends(b) {
     crankStand(b, { at: [x, 0, z], n: i + 1, wheel: false });
     // a lamp on a stalk over each, so that they can be found from the other end of the deck
     b.tube('enamel', { path: [[x, 0, z - 0.5], [x, 3.2, z - 0.5], [x, 3.2, z + 0.75]], r: 0.045, radial: 8, bend: 0.4, tint: 'oxide' }); // prettier-ignore
-    caged(b, { at: [x, 3.16, z + 0.72], power: 30, range: 10 });
+    caged(b, { at: [x, 3.16, z + 0.72], power: 46, range: 12, color: 0xe2f1ff });
   });
   // a corner to turn it in, between two screens, on the sides the weather comes from. The way in is from the side of the hull
   CRANKS.forEach(([x, z], i) => {

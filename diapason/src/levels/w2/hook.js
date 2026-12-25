@@ -42,6 +42,7 @@ export const hook = {
     });
     S.done();
     for (const e of S.groups.get('fort') || []) if (!e.down) e.hurt({ dmg: 9999, kind: 'blast' });
+    S.hush();
     await S.talk(T.hook_drop);
   },
   skip(S, L) {

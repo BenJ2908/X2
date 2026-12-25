@@ -56,7 +56,7 @@ export default {
   hour: 'dusk',
   start: 'start',
   music: 'silence',
-  ambient: [0.03, 0.036, 0.054],
+  ambient: [0.05, 0.058, 0.085],
   sky: [0.36, 0.44, 0.62],
   killY: -40,
   enemies: ['hush', 'stopper', 'muffler', 'damper'],

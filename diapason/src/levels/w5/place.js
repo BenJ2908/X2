@@ -13,8 +13,7 @@ const PI = Math.PI;
 
 // The room answers the window: midnight blue wherever nobody has to touch it, wood wherever they do, brass wherever they like to.
 const PAINT = { field: 0x4470b4, vault: 0x4a78bc, pipes: 0x2c4a86 };
-const SKYLIGHT = { color: 0x86a8e8, power: 720, range: 64 }; // what falls in: slate, wide and weak
-const WASH = 0.85; // and what is left of the warm troughs along the walls, so that the small lamps are the warm ones
+const SKYLIGHT = { color: 0x86a8e8, power: 1200, range: 64 }; // what falls in: slate, wide and weak
 
 export function build(b, L) {
   // every carpet up here is the blue one
@@ -38,11 +37,12 @@ function rooms(b, L) {
   }); // prettier-ignore
   p.link('ante', 'lift', { at: 0, w: 1.7, h: 2.4, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood' }, id: 'lift-door' });
   p.cut('ante', 'n', { at: 0, w: 3.2, h: 3.4 }); // the bridge's own door goes in here
+  b.paint = PAINT; // blue silk behind the portraits, and in the lift
   p.build();
+  b.paint = null;
   W.F = buildBridge(b, L, {
     live: true, playable: true, paint: PAINT, windowLight: SKYLIGHT, from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
   }); // prettier-ignore
-  for (const l of b.lights) if (l.cell === 'bridge' && l.type === 'tube' && l.range < 30) l.power *= WASH;
   b.inCell('bridge', () => polished(b, () => lived(b, W)));
   clearShelf(b);
   breachPoint(b, L, 'pod', { cell: 'bridge', at: POD.at, ry: POD.ry });
@@ -175,7 +175,7 @@ function desktops(b) {
     // what to draw, where whoever draws it can see it
     front(0.46, R[1] + 0.02, H[2], () => onFace(b, () => {
       b.box('brass', { at: [0, -0.075, 0], size: [1.24, 0.15, 0.012], bevel: 0.004 });
-      label(b, 'WIND FOR TODAY\nLark    Sigh    Kettle    Breeze    Puff', { at: [0, 0, 0.0135], h: 0.13, w: 1.2, bg: '#f3ead6', fg: '#2a1c14', px: 150 });
+      label(b, 'WIND FOR TODAY\nLark    Sigh    Kettle    Breeze    Puff', { at: [0, -0.065, 0.0085], h: 0.13, w: 1.2, bg: '#f3ead6', fg: '#2a1c14', px: 150 });
     })); // prettier-ignore
     front(0.665, R[0], H[1], () => bookRow(b, { at: [0, 1.06, 0.13], w: 0.34, d: 0.16, seed: 5 }));
   });

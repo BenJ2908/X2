@@ -8,7 +8,7 @@ import { Lever } from '../../world/toys.js';
 import { Spring, clamp, smooth } from '../../core/util.js';
 import { Mover } from '../../world/mover.js';
 import { addUse } from '../../world/script.js';
-import { BAY, BELL, CAR, HOIST, LEDGE, LEN, MESS, SHAFT, STAND, STOVE, TABLE, TOP } from './map.js';
+import { BAY, BELL, CAR, GUN, HOIST, LEDGE, LEN, LOW, MESS, SHAFT, SLATE, STAND, STOVE, TABLE, TOP } from './map.js';
 import { CHIMNEY } from './outside.js';
 import { people } from './people.js';
 import { Seat } from './seat.js';
@@ -40,11 +40,12 @@ export function hang(S, L) {
     S.sound('chain_free', W.lever.use.pos, { vol: 1 });
     S.sound('power_up', W.lever.use.pos, { vol: 0.5 });
   };
+  W.blank = blank(L);
   W.seat = new Seat(S, L, W);
   people(S, L, W);
   for (const [kind, x, y, z] of STOCK) spawnPickup(S.G, { x, y, z }, kind);
   W.card = placeCard(S, L, LEDGE, { ry: Math.PI / 2 });
-  into(L, 'mess', W.coat);
+  into(L, 'mess', W.coat, W.blank);
   into(L, 'top', W.bell);
   into(L, 'shaft', W.locker, W.lever);
   return W;
@@ -86,6 +87,15 @@ function locker(L, W) {
 }
 /** What is in it. */
 export const caster = (S, L, W, onTake) => layGun(S.G, 'bell', W.locker.inside, { n: 14, label: 'Take the bell-caster', onTake });
+
+/** A clean face over what is chalked on the slate by the stove, until there is something to say. */
+function blank(L) {
+  return new Mover(L, {
+    at: SLATE,
+    ry: -Math.PI / 2,
+    build: (b) => b.box('rubber', { at: [0, 0, 0.034], size: [0.6, 0.44, 0.006], tint: 'soot', bevel: 0.002 }),
+  });
+}
 
 /** The only kettle. It is on the stove, which is part of the building; this is what it does. */
 class Kettle {
@@ -167,10 +177,14 @@ class Siege {
     }
     const goal = this.on ? 0.8 : 1;
     this.k += (goal - this.k) * Math.min(1, dt * 1.8);
-    if (Math.abs(this.k - this.shown) < 0.004) return;
+    if (Math.abs(this.k - this.shown) < 0.004 && this.was === L.alert) return;
+    this.was = L.alert;
     this.shown = this.k;
-    S.power('shaft', this.k);
-    S.power('mess', 0.35 + 0.65 * this.k);
+    // red alert turns every lamp down to a third. The shaft has work lamps, on a wire of their own: nobody fights what they
+    // cannot see
+    const own = L.alert === 'red' ? 1 : 0;
+    S.power('shaft', this.k * (1 + own * 1.5));
+    S.power('mess', (0.35 + 0.65 * this.k) * (1 + own * 0.5));
   }
   thud() {
     this.k = 0.4;
@@ -209,24 +223,23 @@ class Net {
 
 /**
  * There is one sun, and no roof stops it: without this it burns a white patch into every polished floor in the building. So it
- * goes in when the player does. Where nothing casts a shadow (the lowest tier) it stays low on the gun-house floor as well,
- * until somebody sits down and has only sky in front of them.
+ * goes in when the player does. Where nothing casts a shadow (the lowest tier) it stays low on the hill and on the gun-house
+ * floor as well, until somebody sits down and has only sky in front of them.
  */
 class Daylight {
   constructor(L) {
     this.L = L;
     this.full = L.sun?.intensity || 0;
-    this.floor = L.sun?.castShadow ? 1 : 0.25;
+    this.open = L.sun?.castShadow ? 1 : 0.12;
     L.add(this);
   }
   update() {
     const { sun, G } = this.L;
     if (!sun) return;
     const { z, x } = G.player.pos;
-    const gun = this.floor * (1 - smooth(clamp((z - 5.6) / 3)));
-    const way = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6));
-    const inside = x > MESS.x[1] || z > MESS.z[0] ? 0 : gun;
-    sun.intensity = this.full * Math.max(G.mode ? 1 : inside, x > SHAFT.x[0] ? 0 : way);
+    const gun = x > MESS.x[1] ? 0 : 1 - smooth(clamp((z - GUN.r) / 2.4));
+    const hill = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6)) * (1 - smooth(clamp((z - LOW.z[0] + 1) / 1.4)));
+    sun.intensity = this.full * (G.mode ? 1 : this.open * Math.max(gun, hill * 0.45)); // the car has a pale floor
   }
   dispose() {}
 }

@@ -14,6 +14,7 @@ export function people(S, L, W) {
   W.bao = add(null, 'bao', 'b-mess', { do: 'work', low: false });
   W.merri = add('mess', 'merriweather', 'sleeper', { do: 'sleep' });
   W.coat = coat(L);
+  snores(L);
   // off watch, and answering whatever they think you said
   add('mess', 'gunner', 'g-one', { do: 'sit', held: 'mug', seed: 2, name: 'Gunner', chat: T.mess_one });
   add('mess', 'gunner', 'g-two', { do: 'sit', seed: 5, name: 'Gunner', chat: T.mess_two });
@@ -31,6 +32,20 @@ export function people(S, L, W) {
   };
   W.pair = new Mover(L, { at: [0.62, 1.02, 9.12], ry: Math.PI / 2, build: (b) => ears(b, [0, 0, 0], 'oxblood') });
   W.pair.root.visible = false;
+}
+
+/** Through anything. It is the only way to tell that there is somebody under the coat. */
+function snores(L) {
+  const at = { x: SOFA.at[0] - 0.4, y: 0.8, z: SOFA.at[2] - 0.5 };
+  let t = 2;
+  L.add({
+    update(dt) {
+      if ((t -= dt) > 0) return;
+      t = 4.6 + L.rng() * 1.6;
+      if (!L.G.mode) L.G.audio?.at?.('snore', at, { vol: 0.4, range: 9, rate: 0.94 + L.rng() * 0.1 });
+    },
+    dispose() {},
+  });
 }
 
 /** Whoever is under it has not moved since Thursday. */

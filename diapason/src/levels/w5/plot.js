@@ -29,13 +29,15 @@ export class PlotBoard extends Live {
     super(L);
     this.S = S;
     const f = W.F.plot.chart;
-    this.f = { x: f.x, y: f.y + 0.085, z: f.z + 0.88, q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT).toArray() };
+    // its near edge lies on the brass ring of the battle table, which stands 64 mm over the glass; two legs hold up the far one
+    this.f = { x: f.x, y: f.y + 0.158, z: f.z + 0.88, q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT).toArray() };
     this.at = [f.x, f.y + 0.3, f.z + 0.9];
     const [w, h] = SIZE;
     this.board = this.part((b) => {
       b.box('walnut', { at: [0, -0.03, 0], size: [w + 0.08, 0.022, h + 0.08], bevel: 0.006 });
       for (const s of [-1, 1]) b.box('brass', { at: [s * (w / 2 + 0.01), -0.009, -h / 2 - 0.01], size: [0.05, 0.006, 0.05], bevel: 0.002 });
       b.box('brass', { at: [0, -0.008, h / 2 + 0.024], size: [w, 0.01, 0.008], bevel: 0.002 });
+      for (const s of [-1, 1]) b.cyl('brass', { at: [s * 0.36, -0.155, -0.24], r: 0.007, h: 0.126, seg: 7 });
     }, this.f);
     this.can = document.createElement('canvas');
     [this.can.width, this.can.height] = PX;
@@ -263,6 +265,13 @@ class Plotting extends Toy5 {
   work(dt) {
     const { cur, B } = this;
     cur.update(dt);
+    const I = this.G.input;
+    if (I.device !== 'pad' && (I.move.x || I.move.y)) {
+      // the arrow keys, for whoever has no mouse
+      cur.x = clamp(cur.x + I.move.x * innerHeight * 0.5 * dt, 0, innerWidth);
+      cur.y = clamp(cur.y - I.move.y * innerHeight * 0.5 * dt, 0, innerHeight);
+      cur.steered = true;
+    }
     const p = cur.on(this.plane, _p);
     if (p) {
       p.applyMatrix4(this.inv);

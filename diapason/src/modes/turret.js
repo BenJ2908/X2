@@ -153,6 +153,7 @@ class Turret {
     this.shown = {};
     this.tags = new Map();
     this.dive = V();
+    this.blind = 0; // seconds with nothing in sight to shoot at
     this.run = new Run(this, list, !!o.survival);
 
     mount.manned = false;
@@ -344,6 +345,7 @@ class Turret {
     const { mount } = this;
     const { glass } = mount;
     this.battery = Math.max(0, this.battery - (k * this.grade.harm) / this.kind);
+    if (this.battery < 0.005) this.battery = 0; // ten tenths, less ten of them, is not quite nothing to a computer
     if (this.empty) this.battery = Math.max(0.12, this.battery); // nobody can be blamed for what they cannot shoot at
     this.hurts++;
     this._streak(0);
@@ -771,7 +773,7 @@ class Turret {
   // ---- what is written on the glass ------------------------------------------------------------------------------------------------
   _markers() {
     const H = this.G.hud;
-    for (const id of ['gun tender 0', 'gun tender 1', 'gun tender 2', 'gun dive']) H.marker(id, null);
+    for (const id of ['gun tender 0', 'gun tender 1', 'gun tender 2', 'gun dive', 'gun next']) H.marker(id, null);
   }
   _untag(f) {
     const id = this.tags.get(f);
@@ -816,34 +818,46 @@ class Turret {
     };
     this.G.hud.gauge('streets', n < 0 ? null : o);
   }
-  /** Tenders carry the name of the street they want; a moth on its way in is pointed out if it is out of sight. */
+  /**
+   * Tenders carry the name of the street they want; a moth on its way in is pointed out if it is out of sight, and so is
+   * the nearest of them all when there has been nothing in sight to shoot at for a moment.
+   */
   _tags() {
     const H = this.G.hud;
     let worst = null;
+    let near = null;
+    let seen = false;
     this.look(v1);
     for (const f of this.foes) {
       if (f.kind === 'tender' && f.alive && f.mark && f.fed === undefined && !this.tags.has(f)) {
         const id = `gun tender ${f.street.i % 3}`;
         this.tags.set(f, id);
         f.spot = V();
-        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos).setY(f.pos.y + 62)) : null), {
+        // well over it, however far it is: the sight has to fit on what is under the name
+        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos).setY(f.pos.y + 50 + f.pos.length() * 0.085)) : null), {
           label: f.street.name,
           kind: 'danger',
           icon: 'lamp',
         });
       }
-      if (f.alive && f.state === 'dive' && f.pos.dot(v1) < f.pos.length() * 0.8 && (!worst || f.dive > worst.dive)) worst = f;
+      if (!f.alive) continue;
+      const far = f.pos.length();
+      const ahead = f.pos.dot(v1);
+      if (f.state === 'dive' && ahead < far * 0.8 && (!worst || f.dive > worst.dive)) worst = f;
+      if (f.minor || !(f.mark || f.big)) continue;
+      if (ahead > far * 0.8 || this.tags.has(f)) seen = true;
+      else if (!near || far < near.pos.length()) near = f;
     }
-    if (!this.grade.lead && !this.G.settings.assist) worst = null;
-    if (!!worst === !!this.worst) {
-      this.worst = worst;
-      return;
-    }
+    this.blind = seen || !near ? 0 : this.blind + this.dt;
+    const help = !this.leaving && (this.grade.lead || this.G.settings.assist);
+    if (!help) worst = near = null;
+    if (!!worst !== !!this.worst)
+      H.marker('gun dive', worst ? () => (this.worst ? this.toLevel(this.dive.copy(this.worst.pos)) : null) : null, { kind: 'danger', icon: 'warn' });
     this.worst = worst;
-    H.marker('gun dive', worst ? () => (this.worst ? this.toLevel(this.dive.copy(this.worst.pos)) : null) : null, {
-      kind: 'danger',
-      icon: 'warn',
-    });
+    if (worst || this.blind < 1.2) near = null;
+    if (!!near !== !!this.near)
+      H.marker('gun next', near ? () => (this.near ? this.toLevel(this.dive.copy(this.near.pos)) : null) : null, { kind: 'fight', icon: 'gun' });
+    this.near = near;
   }
   _prompt(dt) {
     const { G, mount, shown } = this;
@@ -910,7 +924,7 @@ class Turret {
     this.mount.manned = false;
     this._markers();
     this.tags.clear();
-    this.worst = null;
+    this.worst = this.near = null;
     const { player } = this.G;
     player.yaw = this.was.yaw;
     player.pitch = this.was.pitch;

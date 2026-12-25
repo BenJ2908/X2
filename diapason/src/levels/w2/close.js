@@ -23,6 +23,7 @@ export const close = {
     await S.wait(2.5);
     hers.start((n) => {
       off = n;
+      S.hush();
       S.talk(said[n - 1]);
       W.coats.rock(0.5);
       if (n < 3)
@@ -121,6 +122,7 @@ async function lean(S, W) {
   hers.state = 'lean';
   hers.ship.burn(1.3);
   hers.loop?.set?.({ rate: 2.1, vol: 1 });
+  S.hush();
   S.wait(0.35).then(() => S.talk(T.close_push));
   const t0 = S.time;
   await S.until(() => {

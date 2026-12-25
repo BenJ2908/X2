@@ -64,6 +64,9 @@ export class Moon {
     u.uWhite.value = white;
     u.uWin.value = win;
     this.mesh.visible = lit > 0 || white > 0 || win > 0;
+    // the lamps are behind the girders of the Gap; a glare is in front of everything, or the end of the Gap would cut it square
+    this.mesh.renderOrder = white > 0 ? 60 : -79;
+    this.mesh.material.depthTest = !(white > 0);
   }
   update(dt) {
     this.u.uTime.value = (this.u.uTime.value + dt) % 600;

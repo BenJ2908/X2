@@ -162,6 +162,7 @@ async function runaway(S, W) {
   S.G.fx?.burst?.('dust', { x: 0, y: 6, z: -48.6 }, { r: 3 });
   W.whale.nod.v += 1.1;
   S.shake(0.2);
+  S.hush();
   S.talk(T.hold_stuck);
 }
 
@@ -189,13 +190,14 @@ function chatter(S, L, W, siege) {
   const { G } = S;
   const P = G.player;
   S.until(() => siege.shut === 1).then(async () => {
+    S.hush();
     S.talk(T.hold_one);
     // Wicks has been through the bottom drawer
     S.give('clapper', 3);
     await S.wait(3);
     if (!siege.deaf) S.hint('{grenade} throws a clapper. That ship has had its mouth open since it got here.', 9);
   });
-  S.until(() => siege.shut === 2).then(() => S.talk(T.hold_two));
+  S.until(() => siege.shut === 2).then(() => (S.hush(), S.talk(T.hold_two)));
   // shot off a crank with some of it done
   let was = 0;
   S.until(() => {

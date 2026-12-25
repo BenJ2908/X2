@@ -70,6 +70,7 @@ export default {
   id: 'w4',
   title: 'Outside Work',
   start: 'start',
+  hour: 'dusk',
   ambient: [0.004, 0.004, 0.005],
   sky: [
     [0.13, 0.08, 0.052],

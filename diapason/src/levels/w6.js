@@ -31,6 +31,7 @@ export default {
   id: 'w6',
   title: 'The Echo',
   start: 'start',
+  hour: 'late',
   ambient: [0.018, 0.018, 0.019],
   fog: { color: [0.012, 0.011, 0.012], density: 0.016 },
   steps: STEPS,

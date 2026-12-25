@@ -121,6 +121,7 @@ export class Siege {
   once(name, lines) {
     if (this.lines[name]) return;
     this.lines[name] = true;
+    this.S.hush(); // a warning does not wait for somebody to finish a story
     this.S.talk(lines);
   }
 

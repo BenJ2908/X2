@@ -246,6 +246,13 @@ export default {
     ['threlkeld', 'I SAID GET THE CUPS OUT.'],
   ],
 
+  // Whoever takes the cup from the table.
+  kettle_sugar: [
+    ['bao', 'SUGAR?'],
+    ['forty', 'One, please.'],
+    ['bao', 'YOU DID. WE ALL SAW IT.'],
+  ],
+
   // Past the sleeper, on the way out.
   kettle_sleeper: [
     ['forty', 'Merriweather slept through all that.'],

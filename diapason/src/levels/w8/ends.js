@@ -192,7 +192,9 @@ async function turned(S, L, show) {
   await S.talk(T.end_turn);
   // the roll, and whoever is in the room, standing still
   away();
-  near(S, L.cobb || L.hands?.[0], 14);
+  L.house.to(0.95, 2);
+  if (L.cobb) shot(S, [[0.7, 4.45, 6.1], [0.05, 4.2, 10], 36], [[0.4, 4.4, 6.4], [0.05, 4.2, 10], 35], 14);
+  else near(S, L.hands?.[0], 14);
   for (const line of loyal(S) ? T.end_turn_here_loyal : T.end_turn_here_dissent) {
     if (line[0] === 'obuya') near(S, L.obuya, 8);
     else if (line[0] === 'ambry') portrait(S, L, 8);
