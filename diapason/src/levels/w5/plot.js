@@ -62,7 +62,7 @@ export class PlotBoard extends Live {
     this.draw();
   }
   clear() {
-    Object.assign(this, { track: null, t: 0, mark: null, end: null, note: '' });
+    Object.assign(this, { track: null, t: 0, mark: null, fell: null, note: '' });
   }
   /** The board goes away under the table when there is a battle to be had on it. */
   show(on) {
@@ -143,21 +143,21 @@ export class PlotBoard extends Live {
     g.arc(724, 62, 20, 0, 7);
     g.stroke();
     if (this.mark) this.cross(this.mark, clamp((t - this.markT) / 0.3));
-    if (this.end) {
+    if (this.fell) {
       g.strokeStyle = '#0f6a55';
       g.lineWidth = 3;
       g.beginPath();
-      g.arc(this.end[0], this.end[1], 15, 0, 7);
+      g.arc(this.fell[0], this.fell[1], 15, 0, 7);
       g.stroke();
       if (this.mark) {
         g.setLineDash([6, 6]);
         g.beginPath();
-        g.moveTo(...this.end);
+        g.moveTo(...this.fell);
         g.lineTo(...this.mark);
         g.stroke();
         g.setLineDash([]);
       }
-      tag(this.end, this.off === null ? 'here' : `${Math.round((this.off * KM) / 10) * 10} km`, '#0f6a55', 40);
+      tag(this.fell, this.off === null ? 'here' : `${Math.round((this.off * KM) / 10) * 10} km`, '#0f6a55', 40);
     }
   }
   cross([x, y], k) {
@@ -180,7 +180,6 @@ export class PlotBoard extends Live {
   spot([x, y], up = 0, out = new THREE.Vector3()) {
     return out.set((x / PX[0] - 0.5) * SIZE[0], up, (y / PX[1] - 0.5) * SIZE[1]);
   }
-  end5() {}
   end() {
     this.map.dispose();
     this.paperMat.dispose();
@@ -296,8 +295,8 @@ class Plotting extends Toy5 {
   async bell() {
     const { B, S } = this;
     this.state = 'over';
-    B.end = B.point(B.track, BELL);
-    B.off = B.mark ? Math.hypot(B.mark[0] - B.end[0], B.mark[1] - B.end[1]) : null;
+    B.fell = B.point(B.track, BELL);
+    B.off = B.mark ? Math.hypot(B.mark[0] - B.fell[0], B.mark[1] - B.fell[1]) : null;
     B.draw();
     S.sound('button_ting', B.f, { rate: 0.7 });
     const good = B.off !== null && B.off < NEAR;
