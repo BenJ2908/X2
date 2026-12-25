@@ -42,8 +42,10 @@ export const home = {
     const { n, next } = L.tonight;
     const F = L.F;
     const again = L.heard.has('woke');
-    if (again) S.fade(0, 0.7);
-    else {
+    if (again) {
+      if (S.G.player.pos.z < -3) outOfTheLift(S, L); // started again from the desk, which puts you beside your bed
+      S.fade(0, 0.7);
+    } else {
       L.heard.add('woke');
       await wake(S, L);
     }

@@ -56,6 +56,7 @@ async function carbine(S, L, W) {
     if (up) return;
     up = true;
     W.bell.onRung = null;
+    S.hint('', 0);
     openCrib(S, W, 1.1);
   };
   S.objective('Get the carbine from the crib.', () => (up ? W.gun.point : plate), { kind: 'ring', up: 2.15 });

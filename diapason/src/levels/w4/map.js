@@ -94,15 +94,20 @@ export const HUT = { x: 6, z: 27, ry: 0.55 };
 export const MAST_AT = { x: -10, z: -46 };
 const FOOT = ground(MAST_AT.x, MAST_AT.z);
 export const DECK = FOOT + 22;
-const [FLIGHTS, LANDING] = [8, 1.9];
-/** Going up the mast: the landing to make for from where you are now, or null when you are up. */
-export function climb(p) {
-  const h = p.y - FOOT;
-  if (h > 21.6) return null;
-  const k = Math.min(FLIGHTS - 1, Math.max(0, Math.floor((h * FLIGHTS) / 22 - 0.03)));
+const [FLIGHTS, LANDING, RISE] = [8, 1.9, 2.75];
+/** The top of each flight of the mast's stairs, 0 to 7. The last one is the deck. */
+export function landing(k) {
   const [c, s] = [Math.cos((-k * Math.PI) / 2), Math.sin((-k * Math.PI) / 2)];
   const at = [-LANDING * c - LANDING * s, LANDING * s - LANDING * c];
-  return { x: MAST_AT.x + at[0], y: FOOT + ((k + 1) * 22) / FLIGHTS, z: MAST_AT.z + at[1] };
+  return { x: MAST_AT.x + at[0], y: FOOT + (k + 1) * RISE, z: MAST_AT.z + at[1] };
+}
+/** Which landing somebody on the stairs should make for, given the one they were making for. */
+export function climb(p, k) {
+  while (k > 0 && p.y < FOOT + k * RISE - 1.2) k--;
+  while (k < FLIGHTS - 1 && p.y > FOOT + (k + 1) * RISE + 0.8) k++;
+  const q = landing(k);
+  const there = Math.hypot(p.x - q.x, p.z - q.z) < 0.45 && Math.abs(p.y - q.y) < 0.6;
+  return there && k < FLIGHTS - 1 ? k + 1 : k;
 }
 /** x, z, ry, w, h, d */
 export const FINS = [

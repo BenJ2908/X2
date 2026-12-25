@@ -32,3 +32,10 @@ export const FRIENDS = [
   [-6.2, -36.2, -1.4, 'Somebody put a tray of buns in front of you and walked you behind it. They have gone back to being busy.'],
   [5.9, -45.6, 1.9, 'The stores had a very tall parcel go past just then. You were behind it.'],
 ];
+
+/** Pell's cat, each time you stroke it. */
+export const CAT = [
+  'It is down in the accounts as a tea cosy.',
+  'One ear goes round, and comes back.',
+  'That is as much as it does before noon.',
+];

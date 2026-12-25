@@ -21,6 +21,7 @@ export const TIERS = {
     rays: 7,
     detail: 0,
     seg: 1.7,
+    light: 'low', // which finished light fits: tiers with the same detail and seg share a file (gfx/light.js)
   },
   medium: {
     name: 'medium',
@@ -36,7 +37,8 @@ export const TIERS = {
     env: 128,
     rays: 10,
     detail: 1,
-    seg: 1.4,
+    seg: 1.1,
+    light: 'fine',
   },
   high: {
     name: 'high',
@@ -53,6 +55,7 @@ export const TIERS = {
     rays: 14,
     detail: 1,
     seg: 1.1,
+    light: 'fine',
   },
 };
 /** Sensible starting tier for this machine. */

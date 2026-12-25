@@ -131,10 +131,15 @@ export function sheet(o) {
   page.querySelector('.ct-foot').append(...(o.foot || []).filter(Boolean), ...(o.note ? [el('p', { class: 'ct-note', text: o.note })] : []));
   return { name: o.name || 'counter', el: page, scroller: page.querySelector('.ct-body'), first: o.first || (() => page.querySelector('button:not([disabled])')) };
 }
-/** A line of help along the bottom while your hands are busy, with a way out of it. Returns the element. */
-export function strip(words, way, go) {
+/**
+ * A line of help along the bottom while your hands are busy, with a way out of it. Returns the element.
+ * `words`: one list for each way of playing, { mouse, touch, pad }. `also`: { text, go }, one more button, for fingers.
+ */
+export function strip(G, words, way, go, also) {
   style();
-  const e = el('div', { class: 'ct-strip' }, ...words.map((w) => el('span', { text: w })), leave(way, go));
+  const { device } = G.input;
+  const says = (words[device] || words.mouse).map((w) => el('span', { text: w }));
+  const e = el('div', { class: 'ct-strip' }, ...says, ...(also && device === 'touch' ? [leave(also.text, also.go)] : []), leave(way, go));
   document.body.append(e);
   return e;
 }
@@ -210,7 +215,6 @@ const CSS = `
 .ct-strip span + span { border-left: 1px solid var(--line); padding-left: 1.3em; }
 .ct-strip button { background: var(--brass); color: var(--ink); cursor: pointer; border-color: var(--brass) !important; }
 .ct-strip button:focus { background: var(--bone) !important; color: var(--ink) !important; }
-@media (pointer: coarse) { .ct-strip span:first-child { display: none; } .ct-strip span + span { border: 0; padding: 0; } }
 @media (max-width: 760px) { .ct.right .ct-sheet { width: min(38em, 78vw); } }
 @media (max-width: 620px) { .ct.right { align-items: flex-end; } .ct.right .ct-sheet { width: 100%; max-height: 72%; } }
 @media (prefers-reduced-motion: reduce) { .ct-row.just { animation: none; } }

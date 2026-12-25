@@ -10,7 +10,8 @@ import { Daylight, Shutter } from './shutters.js';
 import { Whale } from './whale.js';
 import { Form } from './form.js';
 import { people } from './people.js';
-import { CHEST, CRANKS, LIFT, NAMES, RUN, WALK } from './map.js';
+import { Trouble } from './trouble.js';
+import { CHEST, CRANKS, NAMES, RUN, WALK } from './map.js';
 
 export function hang(S, L) {
   const W = (L.w2 = { S, L, home: [false, false, false] });
@@ -34,6 +35,7 @@ export function hang(S, L) {
   W.crane = S.crane = new Crane(L, { rail: [[RUN.x, RUN.y, RUN.z0], [RUN.x, RUN.y, RUN.z1]], load: 'cutter', start: 0.1 }); // prettier-ignore
   W.whale = new Whale(L);
   placeCard(S, L, [WALK.x + 0.9, WALK.y + 0.02, WALK.z1 - 1.9], { ry: 0.6 });
+  W.trouble = new Trouble(L, W);
   people(S, L, W);
   return W;
 }
@@ -64,4 +66,3 @@ export function arrived(L, W) {
   W.her.warp(L.marks.get('chest-her'), L.marks.get('chest-her').yaw);
   W.her.set('idle');
 }
-void LIFT;

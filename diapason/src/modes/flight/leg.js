@@ -39,7 +39,7 @@ export class Leg {
     this.insts = plan.pieces.map((p) => (p.inst = new p.type(F, p, this)));
     for (const p of plan.pieces) {
       p.inst.furnish?.();
-      dress(this, p);
+      dress(this, p.clear ? { ...p, len: p.clear } : p); // clear: nothing of that kind further on than this
     }
     this._finish();
     if (o.dark) {

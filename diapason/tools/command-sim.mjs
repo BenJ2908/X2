@@ -1,5 +1,5 @@
 // Plays the command table without a page, hundreds of times, to see whether it is fair.
-//   node tools/command-sim.mjs [games=200] [--static] [--log skill]
+//   node tools/command-sim.mjs [games=200] [--all] [--static] [--log skill [shift [seed]]]
 // idle never touches anything; "fixed" sets the wind once and leaves it (with and without calling the guns); the rest play.
 import { Battle } from '../src/modes/command/battle.js';
 import { Pilot } from '../src/modes/command/pilot.js';
@@ -7,6 +7,7 @@ import { Pilot } from '../src/modes/command/pilot.js';
 const args = process.argv.slice(2);
 const GAMES = +(args.find((a) => /^\d+$/.test(a)) || 200);
 const DT = 1 / 20;
+const HAND = 0.8; // seconds to move a slider or to tap two things, during which nobody thinks about anything else
 
 /** One whole battle, trying each phase again until it is won or six tries have gone. */
 export function play(make, { hard = 1, seed = 0, phases, tries = 6, log } = {}) {
@@ -15,13 +16,21 @@ export function play(make, { hard = 1, seed = 0, phases, tries = 6, log } = {}) 
   const first = []; // was each phase won first time?
   let acts = 0;
   let fails = 0;
+  let held = null; // what the hand is on its way to do
+  let busy = 0;
   b.start(0);
   for (let n = 0; n < 60000; n++) {
     b.step(DT);
-    const a = p?.next(DT);
+    if (!held) {
+      const thought = p?.next(DT);
+      if (thought) held = { ...thought };
+      busy = HAND;
+    }
+    const a = held && (busy -= DT) <= 0 ? held : null;
     if (a) {
+      held = null;
       acts++;
-      p.apply(a);
+      if (a.do !== 'order' || b.contacts.includes(a.c)) p.apply(a);
       if (log)
         console.log(
           '   ',

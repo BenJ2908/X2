@@ -61,7 +61,8 @@ export class Bot {
     const far = !this.goal || Math.hypot(this.goal.x - p.x, this.goal.z - p.z) > 0.8;
     if (far || this.repath <= 0 || !this.path) {
       this.goal = { x: p.x, y: p.y, z: p.z };
-      this.path = G.level.nav?.path(P.pos, p) || this.stepOff(p) || [p];
+      // goal.direct(): somewhere the floor plan does not go (steep iron stairs): walk straight at it
+      this.path = (G.script?.goal?.direct?.() && [p]) || G.level.nav?.path(P.pos, p) || this.stepOff(p) || [p];
       if (this.path.length > 1) this.path.shift();
       this.repath = 1.5;
     }
@@ -104,7 +105,7 @@ export class Bot {
       if (a.down || a.dead || a.ghost || !G.combat.hostile('player', a.team)) continue;
       const c = a.center();
       const d = c.distanceTo(P.eye);
-      const see = d < 70 && G.level.phys.sees(P.eye.x, P.eye.y, P.eye.z, c.x, c.y, c.z, 2);
+      const see = d < (G.script?.goal?.snipe ? 95 : 70) && G.level.phys.sees(P.eye.x, P.eye.y, P.eye.z, c.x, c.y, c.z, 2);
       const s = d + (see ? 0 : 500);
       if (s < bs) {
         bs = s;
@@ -203,19 +204,21 @@ export class Bot {
     const f = this.foe();
     // close enough to put a hand on it: do that, whoever is shooting (and every few seconds shoot back after all)
     const hands = at && goal.kind === 'use' && G.time % 6 < 3.5 && Math.hypot(at.x - P.pos.x, at.z - P.pos.z) < 1.7;
-    const urgent = f && f.see && f.d < 45 && !hands;
+    const far = goal?.snipe; // goal.snipe: shoot them from here, through the glass
+    const urgent = f && f.see && f.d < (far ? 95 : 45) && !hands;
     if (urgent) {
       const weak = f.a.weakPoint?.(f.a.eye.clone());
       const shut = !weak && f.a.spec?.boss; // nothing on it can be hurt just now: keep the rounds, and load
       const lead = weak || f.a.eye.clone().lerp(f.c, 0.6);
       const off = this.aimAt(lead, dt, 6 + 10 * this.o.aim);
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
-      if (off < 0.12 && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
+      if (far) I.press('aim', true, 'bot');
+      if (off < (far ? 0.008 : 0.12) && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');
       if (shut && this.useT++ % 40 === 0) I.tap('reload');
       if (f.d < 2 && !key && this.useT++ % 20 === 0) I.tap('melee');
       if (key && f.d < 8 && G.weapons.ringReady >= 1 && this.useT++ % 20 === 0) I.tap('ring');
       if (!(at && goal.kind === 'use')) {
-        if (f.d > (key ? 1.5 : 16)) this.walkTo(f.a.pos, dt, false);
+        if (f.d > (key ? 1.5 : 16) && !far) this.walkTo(f.a.pos, dt, false);
         return;
       }
     }

@@ -1,9 +1,9 @@
 // The fourth beat: up the signal mast, four of them on the radiators, and then what the moon looks like.
 import T from '../../story/lines/w4.js';
 import { teller } from '../../story/say.js';
-import { DECK, climb, ground } from './map.js';
+import { DECK, climb, ground, landing } from './map.js';
 
-const SNIPERS = ['fin1b', 'fin3a', 'fin4a', 'fin5b'];
+const SNIPERS = ['fin1b', 'fin2a', 'fin4a', 'fin5b'];
 
 export const mast = {
   id: 'mast',
@@ -15,7 +15,8 @@ export const mast = {
     S.music('tense');
     for (const e of S.spawn('radiators', SNIPERS.map((m) => ['stopper', m]))) perch(e); // prettier-ignore
     S.talk(T.mast_go);
-    S.objective('Climb the signal mast.', way(P, L));
+    const { at, direct } = way(P, L);
+    S.objective('Climb the signal mast.', at, { direct });
     S.nag(T.mast_idle.slice(0, 1), 22);
     await S.until(up);
     S.done();
@@ -27,7 +28,7 @@ export const mast = {
     const off = S.G.events.on('down', (e) => e.actor.group === 'radiators' && S.wait(0.6).then(good));
     const text = 'Clear the radiators.';
     S.until(() => !S.goal || S.goal.text === text).then(() => S.nag(T.mast_idle.slice(1), 20));
-    await S.clear('radiators', { text, markAt: 4 });
+    await S.clear('radiators', { text, markAt: 4, snipe: true });
     off();
     await moon(S, L, W);
   },
@@ -44,12 +45,16 @@ function perch(e) {
 function way(P, L) {
   const foot = L.marks.get('mastfoot');
   let on = false;
-  return () => {
+  let k = 0;
+  const at = () => {
     const d = Math.hypot(P.pos.x - foot.x, P.pos.z - foot.z);
     if (d < 1.1) on = true;
     else if (d > 7 && P.pos.y < ground(P.pos.x, P.pos.z) + 1.5) on = false;
-    return on ? climb(P.pos) || L.marks.get('deck') : foot;
+    if (!on) return foot;
+    if (P.pos.y > DECK - 0.4) return L.marks.get('deck');
+    return landing((k = climb(P.pos, k)));
   };
+  return { at, direct: () => on && P.pos.y < DECK - 0.4 };
 }
 
 /** Nobody shooting, no music, nothing due. This is what the whole game turns on: do not hurry it, and do not point. */

@@ -389,7 +389,8 @@ class Proving extends Work {
           this.play('key_turn', 0.8, 0.86, desk.keys[1].base);
           this.G.input.rumble?.(0.7, 0.5, 130);
         }
-      } else if (c.n && !p.held) {
+      } else if (c.n && !p.held && !c.off) {
+        c.off = true; // once for each time it is let go, not once a frame
         c.drops++;
         c.pace *= 1.12;
         if (!kind) c.n = c.t = 0;
@@ -397,6 +398,7 @@ class Proving extends Work {
         this.play('click', 0.5, 0.5, desk.keys[1].base);
         if (!kind) c.wait = 1;
       }
+      if (p.held) c.off = false;
     }
     const to = c.give ? p.x : c.n ? 0.47 : 0.2 * smooth(p.x * 2);
     c.lean = damp(c.lean, to, c.give ? 24 : 7, dt);

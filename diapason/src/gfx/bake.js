@@ -1,6 +1,8 @@
-// Front end for the baker: shares the job between workers; falls back to the main thread if the browser refuses them.
+// Front end for the baker. Light that came with the game is used if it fits (light.js). Otherwise the job is shared between
+// workers, or done on the main thread if the browser refuses them.
 import * as THREE from 'three';
 import { Baker, mergeRad, probeGrid } from './bake-core.js';
+import { findLight } from './light.js';
 
 const SEG = 6000; // vertices per unit of work
 let team = null;
@@ -42,16 +44,22 @@ class Lone {
   }
 }
 
-/** job: { meshes:[{pos,nor,col,alb}], occ, lights, bounds, rays, ambient, sky, cell, probeStep } -> { meshes:[{L0,L1}], probes } */
-export async function runBake(job, onProgress = () => {}) {
-  const shelf = globalThis.keptBakes; // only in test runs: tools/kept.js
+/**
+ * job: { meshes:[{pos,nor,col,alb}], occ, lights, bounds, rays, ambient, sky, cell, probeStep } -> { meshes:[{L0,L1}], probes }
+ * name: which finished light to look for first (lightName() in light.js).
+ */
+export async function runBake(job, onProgress = () => {}, name = '') {
+  const shelf = globalThis.keptBakes; // only in test runs: tools/kept.js, tools/light.mjs
+  const ready = shelf?.afresh ? null : await findLight(name, job);
+  if (ready) return ready;
   const had = await shelf?.find(job);
   if (had) return had;
   const out = await work(job, onProgress);
   shelf?.keep(job, out);
   return out;
 }
-async function work(job, onProgress) {
+/** The sums themselves. job.luck: another number gives another grain (tools/light.mjs averages several). */
+export async function work(job, onProgress = () => {}) {
   if (!broken && typeof Worker === 'function') {
     try {
       const verts = job.meshes.reduce((s, m) => s + m.pos.length / 3, 0);
@@ -88,7 +96,7 @@ async function share(hands, job, onProgress) {
       nor: m.nor.slice(s.a * 4, s.b * 4),
       col: m.col.slice(s.a * 4, s.b * 4),
       alb: m.alb,
-      seed: 1234567 + s.mi * 7919 + s.a,
+      seed: 1234567 + s.mi * 7919 + s.a + (job.luck || 0) * 104729,
     });
     where[h].push(s);
   }

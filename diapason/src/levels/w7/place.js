@@ -16,7 +16,7 @@ const HOLE = [WELL.x0, WELL.z0, WELL.x1, WELL.z1];
 export function build(b, L) {
   const p = new Plan(b, L);
   p.room('deck', {
-    ...DECK, style: 'hangar', reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6],
+    ...DECK, style: 'hangar', reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6], number: false,
   }); // prettier-ignore
   p.room('stores', { ...STORES, style: 'hangar', lamp: 3.6, reverb: 'room', ambience: 'hangar', label: 'Stores' });
   p.link('deck', 'stores', { at: DOOR, w: 3.4, h: 2.8 });
@@ -25,7 +25,7 @@ export function build(b, L) {
     p.room(id, { x, z: [at - 2.6, at + 2.6], h: 3.2, style: 'hangar', lamp: 2.6, reverb: 'room', ambience: 'hangar' });
     p.link('deck', id, { at, w: 2.8, h: 2.6 });
   }
-  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.7, uplights: 12, laylight: 0 });
+  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.8, lamp: 1.2, uplights: 0, laylight: 0, dials: false, rose: false });
   p.build();
   L.cells.get('deck').box[1] = -WELL.deep; // the hole belongs to it too
   b.inCell('deck', () => {
@@ -89,9 +89,12 @@ function well(b) {
   // the edge: a brass lip, a rail, and air you cannot walk through
   for (const [px, pz, sx, sz] of [[cx, z0 - 0.1, w + 0.4, 0.2], [cx, z1 + 0.1, w + 0.4, 0.2], [x0 - 0.1, cz, 0.2, d], [x1 + 0.1, cz, 0.2, d]]) { // prettier-ignore
     b.box('brass', { at: [px, 0, pz], size: [sx, 0.05, sz], bevel: 0.01 });
-    b.wall({ at: [px, 0.9, pz], size: [Math.max(sx, 0.1), 2.6, Math.max(sz, 0.1)], surf: 'metal', noNav: true, noBake: true, thin: true });
   }
   const e = 0.45;
+  for (const s of [-1, 1]) {
+    b.wall({ at: [cx, 0.2, cz + s * (d / 2 + e)], size: [w + 2 * e + 0.3, 3, 0.3], surf: 'metal', noNav: true, noBake: true });
+    b.wall({ at: [cx + s * (w / 2 + e), 0.2, cz], size: [0.3, 3, d + 2 * e], surf: 'metal', noNav: true, noBake: true });
+  }
   guard(b, [[x0 - e, z0 - e], [x1 + e, z0 - e], [x1 + e, z1 + e], [x0 - e, z1 + e]], 0, { loop: true, infill: 'cross', tint: 'mustard' }); // prettier-ignore
 }
 
@@ -139,9 +142,9 @@ function paint(b) {
   // the way: from the stores, past one, two and three, to four
   lane(b, [[DOOR, 27.4], [DOOR, 24], [1, 14], [-1, 2], [GANTRY.x, -1.6]], { w: 0.22 }); // prettier-ignore
   deckLamps(b, [[DOOR - 1.4, 27], [DOOR - 1.4, 23.6], [-0.6, 13.6], [-2.4, 2], [GANTRY.x - 1.6, -1.8]], { pitch: 2.4 }); // prettier-ignore
-  floorSign(b, '1', { at: [-1, 0, RAILS[0].z], h: 4.2, w: 3, style: 'paint', px: 60 });
-  floorSign(b, '2', { at: [-4.4, 0, RAILS[1].z], h: 4.2, w: 3, style: 'paint', px: 60 });
-  floorSign(b, '3', { at: [4.4, 0, RAILS[2].z], h: 4.2, w: 3, style: 'paint', px: 60 });
+  floorSign(b, '1', { at: [0, 0, RAILS[0].z], h: 6, w: 4.6, style: 'paint', px: 60 });
+  floorSign(b, '2', { at: [-5, 0, RAILS[1].z - 0.6], h: 6, w: 4.6, style: 'paint', px: 60 });
+  floorSign(b, '3', { at: [4.6, 0, RAILS[2].z], h: 6, w: 4.6, style: 'paint', px: 60 });
   const box = (x, z, hx, hz) => lane(b, [[x - hx, z - hz], [x + hx, z - hz], [x + hx, z + hz], [x - hx, z + hz]], { w: 0.16, loop: true, fg: '#d9a441' }); // prettier-ignore
   for (const r of RAILS) for (const x of r.x) box(x, r.z, 3.6, 4.4);
   floorSign(b, 'MIND THE DROP', { at: [6.2, 0, -7.6], h: 0.85, w: 4.6, style: 'paint' });
@@ -154,8 +157,8 @@ function paint(b) {
 function talk(b) {
   const n = DECK.z[0] + 0.03;
   sign(b, '4', { at: [0, 10.4, n], h: 5.4, w: 5, style: 'paint', fg: '#d9a441', px: 80 });
-  sign(b, 'MIND THE DROP.\nIT HAS NEVER MINDED YOU.', { at: [-14.5, 5.6, n], h: 1.5, w: 7.6, style: 'paint', fg: '#3a6156', px: 90 });
-  sign(b, 'ONE WAY', { at: [13.5, 5.8, n], h: 1.2, w: 5, style: 'paint', fg: '#a33a2c', px: 90 });
+  sign(b, 'MIND THE DROP.\nIT HAS NEVER MINDED YOU.', { at: [-14.8, 5.4, n], h: 1.7, w: 8.6, style: 'paint', fg: '#26332f', px: 90 });
+  sign(b, 'ONE WAY', { at: [14, 5.6, n], h: 1.3, w: 5.4, style: 'paint', fg: '#26332f', px: 90 });
   sign(b, 'CUTTERS ARE NOT\nTO BE BORROWED,\nMENDED OR NAMED', { at: [DECK.x[0] + 0.03, 2, 3], ry: Q, h: 0.95, w: 2.4, style: 'plate' });
   sign(b, 'IF FOUND\nRETURN TO RAIL', { at: [DECK.x[0] + 0.03, 1.9, 14], ry: Q, h: 0.62, w: 1.8, style: 'plate' });
   sign(b, 'STORES', { at: [DOOR, 3.5, DECK.z[1] - 0.03], ry: Math.PI, h: 0.7, w: 3, style: 'plate' });
@@ -265,12 +268,14 @@ function intake(b) {
   platform(b, { at: [cx, LEDGE.y, INTAKE.z[0] + 3.1], size: [7, 5.2], rails: 'swe', gaps: { s: [[2.5, 4.5]] }, legs: LEDGE.y - y, tint: 0x262b2a });
   ironStairs(b, { at: [cx, y, INTAKE.z[0] + 5.7 + (LEDGE.y - y) * 1.35], rise: LEDGE.y - y, w: 1.9, tint: 0x262b2a, tread: 'slate', nose: 'steel' });
   sign(b, 'PEDAL', { at: [cx, LEDGE.y + 3.1, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
+  b.light({ at: [cx, LEDGE.y + 3.6, z[0] + 1.4], color: 0xffe2b4, power: 26, range: 13 });
+  b.glow('sphere', { at: [cx, LEDGE.y + 3.9, z[0] + 1.2], r: 0.14, tint: 0xffe6c0, power: 10, seg: 12, rings: 8, group: 2 });
   sign(b, 'IF IT BREATHES IN,\nHOLD ON TO SOMETHING', { at: [cx - 4.6, y + 1.7, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
   sign(b, 'MAX. HEIGHT\nLESS THAN THAT', { at: [x[0] + 0.03, y + 2.2, 11], ry: Q, h: 0.7, w: 2.2, style: 'plate' });
   pressureDial(b, { at: [cx + 4.6, y + 4.4, z[0] + 0.06], r: 0.9, name: 'INTAKE', hand: true });
   speakingTubes(b, { at: [x[1] - 0.06, y, -4], ry: -Q, n: 4, top: 5 });
   for (const [px, pz, ry] of [[x[0] + 0.1, -9, Q], [x[1] - 0.1, -9, -Q], [x[0] + 0.1, 5, Q], [x[1] - 0.1, 5, -Q]]) // prettier-ignore
-    swanLamp(b, { at: [px, y + 3, pz], ry, power: 9, range: 11 });
+    swanLamp(b, { at: [px, y + 3, pz], ry, power: 3.4, range: 9 });
   crate(b, { at: [64, y, -11.6], ry: 0.2, label: 'AIR (LARGE)' });
 }
 

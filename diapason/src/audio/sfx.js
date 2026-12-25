@@ -42,6 +42,7 @@ import moments from './sfx/moments.js';
 import desk from './sfx/desk.js';
 import ui from './sfx/ui.js';
 import levels from './sfx/levels.js';
+import flight from './sfx/flight.js';
 
 export const SFX = {
   ...guns,
@@ -56,6 +57,7 @@ export const SFX = {
   ...desk,
   ...ui,
   ...levels,
+  ...flight,
 };
 
 // Not every sound needs every sample. These have next to nothing above 10 kHz (first list) or 14 kHz (second), so they are made at

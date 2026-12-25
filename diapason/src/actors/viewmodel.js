@@ -18,6 +18,8 @@ const V = () => new THREE.Vector3();
 const Q = () => new THREE.Quaternion();
 const pose = () => ({ pos: V(), q: Q(), pose: new Float32Array(20) });
 const WIDE = 16 / 9;
+const FOV = 52;
+const FOV_TALL = 85; // on an upright screen
 const ELBOW = { right: [0.27, -0.43, 0.05], left: [-0.3, -0.44, 0.0] };
 const PROPS = ['key', 'clapper'];
 const SIDES = ['right', 'left'];
@@ -55,6 +57,7 @@ export class ViewModel {
     this.flash = new Flash(this.root);
     this.glass = new Glass(this.root);
     this.flare = 0;
+    this.tall = 0;
     this.flareColor = new THREE.Vector3(1, 0.7, 0.4);
     this.rigs = {};
     this.clips = {};
@@ -217,6 +220,7 @@ export class ViewModel {
     const P = G.player;
     const { camera } = G.engine;
     this.t += dt;
+    this._lens(s);
     this.root.quaternion.copy(camera.quaternion);
     this.cam.quaternion.copy(camera.quaternion);
     this._sway(dt, P, s);
@@ -236,6 +240,14 @@ export class ViewModel {
     this._prop(dt, s, seen);
     this._hands(dt, s, r);
     this.flash.update(dt, this.gunF, seen);
+  }
+  /** An upright phone is narrow: draw the gun smaller there and hold it further out, or it covers the very thing it is pointed at. */
+  _lens(s) {
+    this.tall = clamp((1 - this.cam.aspect) * 2, 0, 1);
+    const fov = lerp(FOV, FOV_TALL, this.tall * (1 - 0.5 * smooth(s.aim || 0)));
+    if (Math.abs(this.cam.fov - fov) < 0.01) return;
+    this.cam.fov = fov;
+    this.cam.updateProjectionMatrix();
   }
   /** Follow a clip's clock and call its cues. */
   _clock(dt) {
@@ -318,6 +330,8 @@ export class ViewModel {
         F.q.multiply(_q);
       }
     }
+    F.pos.x += 0.05 * this.tall * free;
+    F.pos.y -= 0.04 * this.tall * free;
     if (this.clipK > 0) {
       const k = smooth(this.clipK);
       F.pos.lerp(this.was.gun.pos, k);

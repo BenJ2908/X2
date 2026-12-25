@@ -1,15 +1,15 @@
 // An engine is lit indoors. Three clamps, one tender, one shutter; then nobody says anything for a while.
 import T from '../../story/lines/w2.js';
 import { Mover } from '../../world/mover.js';
-import { Siege } from './siege.js';
-import { HERS, LIP } from './map.js';
+import { Siege, one } from './siege.js';
+import { LIP } from './map.js';
 
 export const close = {
   id: 'close',
   at: 'booth-door',
   async run(S, L) {
     const W = L.w2;
-    const { hers, whale } = W;
+    const { hers } = W;
     W.T = T;
     S.G.weapons.stow(false);
     S.alert('red');
@@ -42,7 +42,6 @@ export const close = {
     S.done();
     await S.wait(0.7);
     await shove(S, L, W);
-    void whale;
   },
   skip(S, L) {
     const W = L.w2;
@@ -61,6 +60,7 @@ export const close = {
 /** Down the hall at head height, into the tender with the bow, and out with it, tail first, through its own door. */
 async function shove(S, L, W) {
   const { hers, whale, shutters } = W;
+  W.trouble.tidy();
   for (const g of ['ramp', 'rails', 'gallery']) for (const e of S.groups.get(g) || []) e.o.keep = false;
   await hers.dash(whale.nose - 0.6);
   S.sound('impact_felt', whale.pos, { vol: 1, range: 120, rate: 0.5 });
@@ -120,7 +120,7 @@ async function quiet(S, L, W) {
 async function plug(S, L, W) {
   const { wicks } = W;
   wicks.getUp?.();
-  const [e] = S.spawn('last', [['hush', { x: 2.2, y: 0, z: -29, yaw: 2 }, { keep: true, silent: true, asleep: true, drops: false }]]);
+  const e = one(S, 'last', 'hush', { x: 2.2, y: 0, z: -29, yaw: 2 }, { keep: true, silent: true, asleep: true, drops: false });
   e.hurt({ dmg: 9999, kind: 'blast' });
   wicks.goToMark('spot', { run: false });
   S.objective('See who is still talking.', { x: 2.2, y: 0.3, z: -29 }, { up: 1.2 });
@@ -156,4 +156,3 @@ export const sign = {
     S.end({ next: 'hub', rank: 2 });
   },
 };
-void HERS;

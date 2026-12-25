@@ -58,6 +58,7 @@ export function hang(S, L) {
 /** The pits are deep, and there is a net a little way down. It hurts, and then you are standing where you were. */
 class Net {
   constructor(L) {
+    this.L = L;
     this.G = L.G;
     this.safe = null;
     this.t = 0;
@@ -71,7 +72,8 @@ class Net {
       this.last = this.safe;
       this.safe = P.pos.clone();
     }
-    if (P.pos.y > (P.grounded ? -2 : -6) || !this.safe) return;
+    const lost = !this.L.cellAt(P.pos.x, P.pos.y + 0.5, P.pos.z); // over the edge of everything there is
+    if ((!lost && P.pos.y > (P.grounded ? -2 : -6)) || !this.safe) return;
     const back = this.last || this.safe;
     P.pos.copy(back);
     P.vel.set(0, 0, 0);

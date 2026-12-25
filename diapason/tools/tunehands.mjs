@@ -27,7 +27,8 @@ async function open({ size = '960x540', touch = false, tier = 'low', pad = false
   await p.addInitScript(
     ([q, on]) => {
       localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: q } }));
-      const pad = { connected: on, mapping: 'standard', id: 'pretend', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+      const pad = { connected: on, mapping: 'standard', id: 'pretend', index: 0, axes: [0, 0, 0, 0],
+        buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
       window.pad = pad;
       navigator.getGamepads = () => (pad.connected ? [pad] : []);
     },
@@ -67,7 +68,8 @@ async function byHand(kind) {
   const cdp = await p.context().newCDPSession(p);
   await p.evaluate('at("plain")');
   // 'loose' is a page that refuses to hold the pointer, which then runs out of room; everybody else has it held
-  await p.evaluate((q) => ((window.diapason.input[q] = true), window.diapason.menus.close?.()), kind === 'loose' || kind === 'keys' ? 'lockRefused' : 'locked');
+  await p.evaluate((q) => ((window.diapason.input[q] = true), window.diapason.menus.close?.()),
+    kind === 'loose' || kind === 'keys' ? 'lockRefused' : 'locked');
   const step = (t) => p.evaluate((x) => window.step(x), t);
   const see = () => p.evaluate(() => { const T = window.diapason.mode?.tune; return T && { c: T.peg.goal, gain: T.s.gain, state: T.state, held: T.held, tol: T.tol }; }); // prettier-ignore
   let x = 480;
@@ -119,7 +121,8 @@ async function byHand(kind) {
   const left = await p.evaluate(() => ({ mode: !!window.diapason.mode, layout: window.diapason.touch.name, active: window.diapason.player.active }));
   const ok = r && !r.helped && !left.mode && left.active && left.layout === 'walk';
   if (!ok) bad++;
-  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(r), JSON.stringify(left), 'device', await p.evaluate('diapason.input.device'), 'held', best.toFixed(2));
+  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(r), JSON.stringify(left),
+    'device', await p.evaluate('diapason.input.device'), 'held', best.toFixed(2));
   await p.context().close();
 }
 
@@ -184,7 +187,8 @@ async function leave() {
     const a = seen[1];
     const z = seen[3];
     // a level may have started the next one by now; what matters is that it is not the old one
-    const ok = seen.every((q) => q.during && !q.same && (q.mode || (q.active && !q.timer && q.layout === 'walk'))) && ['geo', 'tex', 'things', 'on', 'kids'].every((k) => z[k] <= a[k]);
+    const ok = seen.every((q) => q.during && !q.same && (q.mode || (q.active && !q.timer && q.layout === 'walk'))) &&
+      ['geo', 'tex', 'things', 'on', 'kids'].every((k) => z[k] <= a[k]);
     if (!ok) bad++;
     console.log(ok ? 'ok  ' : 'FAIL', beat.padEnd(8), JSON.stringify(a), ok ? '' : JSON.stringify(z));
   }
@@ -219,7 +223,8 @@ async function again() {
           const m = G.engine.renderer.info.memory;
           let drums = 0;
           G.level.scene.traverse((q) => q.name === 'strobe' && drums++);
-          return { turns: window.turns, geo: m.geometries, tex: m.textures, things: G.level.things.length, kids: G.level.scene.children.length, drums };
+          return { turns: window.turns, geo: m.geometries, tex: m.textures, things: G.level.things.length,
+            kids: G.level.scene.children.length, drums };
         }),
       );
     }

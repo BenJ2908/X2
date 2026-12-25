@@ -92,7 +92,7 @@ function counter(S, L) {
     const { pell } = L.who;
     return shop(S, {
       pell, visitor: L.tonight.visitor,
-      view: { eye: [-6.45, 1.58, -45.62], at: [-8.2, 1.36, -47.85], fov: 50 },
+      view: { eye: [-6.35, 1.58, -44.75], at: [-8.4, 1.36, -46.75], fov: 50 },
       bought: (id, k) => S.toast(`${UPGRADES[id].tiers[k - 1].name}. The workbench is by the lifts`),
     });
   };

@@ -59,7 +59,7 @@ export const SHIPS = {
 /** Settings by shift: how hard ships are to turn away, how fast they come, and the Yoke's lamps. */
 export const SHIFTS = [
   { hp: 0.88, speed: 0.93, yoke: 6, sip: 1.2 },
-  { hp: 1, speed: 1, yoke: 5, sip: 1 },
+  { hp: 0.97, speed: 1, yoke: 5, sip: 1.1 },
   { hp: 1.08, speed: 1.05, yoke: 4, sip: 0.92 },
 ];
 
@@ -87,7 +87,7 @@ export const PHASES = {
         at: 35,
         from: 'right',
         ships: [
-          [0, 'tender', -136, 'd4', -0.05],
+          [0, 'tender', -152, 'd4', -0.05],
           [5, 'bombers', -66, 'd6', -0.08],
         ],
       },

@@ -18,8 +18,6 @@ export async function tour(S, L) {
     let down = true;
     w.reset(0);
     W.shutters[i].put(1, 1);
-    const crank = W.onCrank;
-    void crank;
     w.o.onTurn = (k) => W.shutters[i].crank(down ? k : 1 - k);
     w.o.onDone = () => {
       down = !down;

@@ -172,6 +172,12 @@ export class PracticeOrgan {
   }
 }
 
+const WORDS = {
+  mouse: ['1 to = or the letters', 'or press the keys themselves', 'Knobs are stops. Up and Down change them'],
+  touch: ['Touch the keys. The knobs are stops'],
+  pad: ['Left and right find a key', 'Up and Down change the stop'],
+};
+
 const mode = {
   create(G, L, o) {
     const org = o.organ;
@@ -186,7 +192,7 @@ const mode = {
     const done = new Promise((r) => (ok = r));
     const ray = new THREE.Raycaster();
     const v = new THREE.Vector2();
-    const bar = strip(['1 to = or the letters', 'Knobs are stops. Up and Down change them', 'or press the keys themselves'], 'Get up', () => leave());
+    const bar = strip(G, WORDS, 'Get up', () => leave());
     let gone = false;
     let pad = 17; // the key the pad is resting on
     let padT = 0;

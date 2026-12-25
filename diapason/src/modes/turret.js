@@ -21,6 +21,9 @@
 //              'clear', 'say' or 'retry', nothing more comes out of the dust until that is kept.
 //   enter      seconds to get into the seat (1.1). leave: seconds to get out of it (0.9).
 //   lost       streets already dark when it begins, ['candlewick', 'tallow', 'reedham']
+//   stay       true: when the script runs out they stay in the seat, the gun still theirs, and the event 'ready' comes with
+//              the result so far. G.mode.T.more(waves) goes on from there; G.mode.T.up() gets them out of it, and only then
+//              does S.mode resolve. G.mode.T.empty = true: the hoist has stopped, and the gun only clicks ('empty', once a pull).
 //
 // RESOLVES { won, score, hits, shots, accuracy, streak (the longest), kills, lost (streets), dark: [names], wave (how many
 //   were reached), fails, helped (Bao finished one) }. Survival always resolves won: false.
@@ -41,7 +44,7 @@
 //   rest { phase, … }            appear, silence, breathe { order }, tell { n } (its lamp is lit, it opens in a second),
 //                                lid { n, left } (one is gone), lidmiss { n }, done (it folds and turns), gone
 //   through { kind }             a bomber has got past             lost {}            the battery gave out; retry follows
-//   retry { n, wave } offer { n } helped {}    over { …the result }
+//   retry { n, wave } offer { n } helped {}    ready { …the result so far }    over { …the result }    empty {}
 //
 // CONTROLS. Mouse, stick, finger or arrow keys to aim; {fire} (or jump) both barrels, hold to keep firing; {reload} vents
 // them for two seconds; {aim} looks closer; {use}, or rocking the gun, frees a jammed ring.
@@ -195,6 +198,19 @@ class Turret {
   }
   lead(f, out) {
     return lead(this, f, out);
+  }
+  /** With `stay`: something else comes out of the dust for somebody who is still sitting there. */
+  more(waves) {
+    const list = scriptOf(waves);
+    if (list.some((e) => e.kind === 'rest')) this.rest = this.six.addRest();
+    this.failed = (this.failed || 0) + this.run.fails;
+    this.run.fails = 0;
+    this.run.more(list);
+  }
+  /** With `stay`: that will do. */
+  up() {
+    this.run.state = 'over';
+    return this.end(true);
   }
   /** Which way somebody is looking, in the house's frame. */
   look(out) {
@@ -586,6 +602,14 @@ class Turret {
     if (this.locked > 0) return;
     if (by ? by.vent : I.hit('reload') && !this.mount.jam) return this._vent();
     const want = by ? by.fire : I.down('fire') || I.down('jump');
+    if (this.empty) {
+      if (want && !this.pulled) {
+        G.audio.play('dry', { vol: 0.9, rate: 0.7 });
+        this.event('empty');
+      }
+      this.pulled = want;
+      return;
+    }
     if (!want) {
       this.pulled = false;
       this.quiet += dt;
@@ -867,7 +891,7 @@ class Turret {
       lost: this.lost.size,
       dark: [...this.lost].map((id) => STREETS[id].name),
       wave: this.run.k,
-      fails: this.run.fails,
+      fails: this.run.fails + (this.failed || 0),
       helped: !!this.helps,
     };
   }

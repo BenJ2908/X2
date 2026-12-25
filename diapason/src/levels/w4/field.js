@@ -13,9 +13,9 @@ export const field = {
     const P = S.G.player;
     const hush = new Hush(L);
     S.music('silence');
+    S.objective('Find the last three mines.', () => next(W, P), { kind: 'use', up: 0.9, sound: false });
     // she says nothing on the way down, and for twenty seconds after, and does not fill it
     await S.until(() => P.pos.y < DECK - 8);
-    S.objective('Find the last three mines.', () => next(W, P), { kind: 'use', up: 0.9 });
     const left = S.time;
     S.until(() => S.time - left > 20 || hush.in).then(() => !hush.in && S.talk(T.mast_down));
     S.spawn('field', [

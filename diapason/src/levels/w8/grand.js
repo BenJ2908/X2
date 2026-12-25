@@ -18,6 +18,7 @@ export class Console extends Grand {
     super(G, 'grand', m, o, KINDS.grand);
     this.folded = true;
     this.immortal = true;
+    this.ghost = true; // it is an organ. Nobody shoots at an organ
     this.phrase = 0;
     this.answered = 0;
     this.solid = true;
@@ -84,7 +85,7 @@ export class Console extends Grand {
   ready() {
     const [x, z] = WAY.at(-1);
     Object.assign(this.post, { x, z, y: 0, yaw: Math.PI });
-    this.folded = this.immortal = false;
+    this.folded = this.immortal = this.ghost = false;
     this.up = true;
     this.setTarget(this.G.player);
     this.spot?.();

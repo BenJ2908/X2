@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Builder, bucketGeometry } from '../gfx/builder.js';
 import { cellUniforms } from '../gfx/materials.js';
 import { runBake, attachBake, Probes } from '../gfx/bake.js';
+import { lightName } from '../gfx/light.js';
 import { SignAtlas } from '../gfx/signs.js';
 import { Physics } from './physics.js';
 import { Nav } from './nav.js';
@@ -241,7 +242,7 @@ export class Level {
       probeStep: def.bake?.probe || 2,
     };
     const t0 = performance.now(),
-      out = await runBake(job, (p) => progress(0.34 + 0.4 * p, 'Hanging lamps'));
+      out = await runBake(job, (p) => progress(0.34 + 0.4 * p, 'Hanging lamps'), lightName(def.id, this.part, t));
     if (this.disposed) return this;
     this.bakeMs = performance.now() - t0;
     baked.forEach((m, k) => attachBake(m, out.meshes[k]));

@@ -1,8 +1,7 @@
 // The tender: a stitched whale the size of a house. It comes in through the curtain very slowly, says good evening, and puts its chin
 // on the deck. Its insides are a padded room with people sitting in it, waiting their turn.
-import * as THREE from 'three';
 import { makeShip } from '../../gfx/ships.js';
-import { clamp, damp, lerp, smooth } from '../../core/util.js';
+import { clamp, damp, lerp } from '../../core/util.js';
 import { WHALE } from './map.js';
 
 const HINGE = { y: -1.3, z: 2.9 }; // of the ramp, in from its middle (it faces +z here)
@@ -141,5 +140,3 @@ export class Whale {
     this.ship.dispose();
   }
 }
-void THREE;
-void smooth;

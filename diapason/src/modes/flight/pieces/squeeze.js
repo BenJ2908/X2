@@ -6,7 +6,8 @@ import { clamp, lerp } from '../../../core/util.js';
 import { K, LAMP } from '../leg.js';
 import { Piece } from './base.js';
 
-const FIRST = 900;
+const FIRST = 2900; // a breath, with the first of them straight ahead: time to hear what somebody has to say about it
+const NEAR = 900; // where you begin again
 const STEP = 430;
 const Y = 88; // the height at which they meet
 const WIN = [118, 60]; // half the window
@@ -16,9 +17,12 @@ const SAY = 2.8; // how long somebody needs to say "on my now, four, three, two"
 const ARMS = [520, 860]; // two broken gantry arms on the way to the shutter: metres past the last hammer
 const PACE = 232; // the speed that carries you through all four
 
+const LAST = FIRST + STEP * 3;
+const PATH = [[-40, 40, 500], [46, 60, 1400], [0, Y, 2300], [0, Y, LAST], [38, 62, LAST + ARMS[0]], [-38, 30, LAST + ARMS[1]], [0, 0, LAST + 1250], [0, 0, LEN]]; // prettier-ignore
+
 export class Squeeze extends Piece {
   static plan() {
-    return { len: LEN, path: [[0, Y, 0.12], [0, Y, 0.555], [38, 62, 0.661], [-38, 30, 0.744], [0, 0, 0.83], [0, 0, 1]], w: 40, hammers: [0, 1, 2, 3].map((i) => FIRST + i * STEP), intake: true }; // prettier-ignore
+    return { len: LEN, path: PATH.map(([x, y, s]) => [x, y, s / LEN]), clear: FIRST - 500, w: 40, hammers: [0, 1, 2, 3].map((i) => FIRST + i * STEP), intake: true }; // prettier-ignore
   }
   furnish() {
     const { leg } = this;
@@ -115,6 +119,11 @@ export class Squeeze extends Piece {
       return;
     }
     super.start(o);
+    if (this.tried) {
+      o.pos.set(0, Y, this.hs[0].z + NEAR);
+      o.yaw = o.pitch = 0;
+    }
+    this.tried = true;
   }
   enter(first) {
     const { F } = this;

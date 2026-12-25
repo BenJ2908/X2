@@ -36,7 +36,7 @@ export async function picket(S, L) {
   const { G } = S;
   const air = (W.air = new Wireless(S));
   const small = { idle: air.small(T.fly_idle, 24), near: air.small(T.fly_close, 30), hit: air.small(T.fly_hit, 20), good: air.small(T.fly_good, 34) };
-  G.player.spawn(L.marks.get('intake'));
+  G.player.spawn(L.marks.get('way-e'));
   G.engine.post.u.fade.value = 1;
   const best = G.save.data.best?.picket || 0;
   let told = false;

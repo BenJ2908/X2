@@ -39,20 +39,15 @@ const TRAM = {
 };
 const LAST = [
   {
-    id: 'gate', // a breath: the hammers are straight ahead, meeting every nine seconds
+    id: 'gate',
     piece: 'run',
-    len: 2400,
+    len: 700,
     w: 40,
     calm: true,
-    path: [
-      [0, 60, 0.05],
-      [-46, 30, 0.3],
-      [40, 70, 0.6],
-      [0, 88, 1],
-    ],
-    dress: ['bollards', { washing: 60 }, { hoops: 520 }],
+    path: [[0, 60, 0.3]],
+    dress: ['bollards', { washing: 60 }],
   },
-  { id: 'squeeze', piece: 'squeeze' },
+  { id: 'squeeze', piece: 'squeeze', dress: ['bollards', { washing: 60 }, { hoops: 520 }] },
 ];
 
 export const COURSES = {

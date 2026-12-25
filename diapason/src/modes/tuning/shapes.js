@@ -137,7 +137,8 @@ export function fork(b) {
     b.lathe('brass', { at: [s * (R.fork + w), 0, -0.034], rot: [0, 0, -s * (Math.PI / 2)], tint: C.gilt, seg: 22, crease: 0.5, profile: nut });
     for (let i = 0; i < 16; i++) {
       const a = (TAU * i) / 16;
-      block(b, 'brass', [s * (R.fork + w + 0.0095), Math.cos(a) * 0.028, -0.034 + Math.sin(a) * 0.028], [0.011, 0.0032, 0.003], { rx: a, tint: C.brass, bevel: 0.0006 });
+      block(b, 'brass', [s * (R.fork + w + 0.0095), Math.cos(a) * 0.028, -0.034 + Math.sin(a) * 0.028],
+        [0.011, 0.0032, 0.003], { rx: a, tint: C.brass, bevel: 0.0006 });
     }
     rod(b, 'steel', [s * 0.205, 0, -0.034], [s * (R.fork - w), 0, -0.034], 0.012, { n: 14, tint: C.nickel });
   }
@@ -150,7 +151,8 @@ function gearbox(b) {
   b.box('enamel', { at: [0, y - 0.052, -0.03], size: [0.15, 0.104, 0.11], tint: C.green, bevel: 0.014 });
   b.box('brass', { at: [0, y - 0.042, 0.024], size: [0.128, 0.084, 0.008], tint: C.brass, bevel: 0.0024 });
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) screw(b, [sx * 0.054, y + sy * 0.032, 0.028], [0, 0, 1], 0.005);
-  b.lathe('brass', { at: [0, y + 0.048, -0.034], seg: 24, tint: C.brass, crease: 0.5, profile: [[0.05, 0], [0.05, 0.006], [0.034, 0.012], [0.026, 0.026]] });
+  b.lathe('brass', { at: [0, y + 0.048, -0.034], seg: 24, tint: C.brass, crease: 0.5,
+    profile: [[0.05, 0], [0.05, 0.006], [0.034, 0.012], [0.026, 0.026]] });
   // ears that cover the ends of the box, like the cheeks of a clock
   for (const s of [-1, 1])
     b.lathe('brass', { at: [s * 0.072, y, -0.03], rot: [0, 0, -s * (Math.PI / 2)], seg: 24, tint: C.brass, crease: 0.5, profile: [[0.04, 0], [0.04, 0.005], [0.034, 0.009], [0.012, 0.011], [0.012, 0.018], [0, 0.02]] }); // prettier-ignore
@@ -178,7 +180,8 @@ export function drum(b) {
   const n = 72;
   for (let i = 0; i < n; i++) {
     const a = (TAU * i) / n;
-    block(b, 'brass', [Math.sin(a) * (R.rim + 0.0022), Math.cos(a) * (R.rim + 0.0022), 0.0105], [0.0072, 0.004, 0.011], { rz: -a, tint: C.gilt, bevel: 0.0012 });
+    block(b, 'brass', [Math.sin(a) * (R.rim + 0.0022), Math.cos(a) * (R.rim + 0.0022), 0.0105],
+      [0.0072, 0.004, 0.011], { rz: -a, tint: C.gilt, bevel: 0.0012 });
   }
   for (let i = 0; i < 6; i++) {
     const a = (TAU * (i + 0.5)) / 6;
@@ -218,7 +221,8 @@ export function leaf(b, i) {
   b.extrude('brass', { shape, d: 0.0011, bevel: 0.0003, tint: C.brass, back: false, crease: 0.3, gloss: 0.8 });
   // a rolled bead on the edge that leads
   const a = half * 0.93;
-  rod(b, 'brass', [Math.sin(a) * (r0 + 0.002), Math.cos(a) * (r0 + 0.002), 0.0014], [Math.sin(a) * (r1 - 0.002), Math.cos(a) * (r1 - 0.002), 0.0014], 0.0011, { n: 6, tint: C.gilt });
+  rod(b, 'brass', [Math.sin(a) * (r0 + 0.002), Math.cos(a) * (r0 + 0.002), 0.0014],
+    [Math.sin(a) * (r1 - 0.002), Math.cos(a) * (r1 - 0.002), 0.0014], 0.0011, { n: 6, tint: C.gilt });
 }
 
 // ---- small things -------------------------------------------------------------------------------------------------

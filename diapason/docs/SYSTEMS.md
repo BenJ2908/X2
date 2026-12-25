@@ -1268,6 +1268,96 @@ c.dial('revs', 0.7); c.stick(x, y, firing); c.light(bd.sun, 1); c.update(dt);
 
 `new TitleScene(G)`, `update(dt)`, `draw()`, `dispose()`; `ready`, `still` and `sharp` can be read. It builds itself in small steps while the poster is up. It draws every other frame on low, and keeps the camera still with `settings.reduce`. After about 4 s of pictures slower than 100 ms it holds as a photograph, retaken only if the window or canvas changes. A tram passes every 58 s and a cutter every 71 s.
 
+## Mode: tuning
+
+### Tuning (`src/modes/tuning.js`)
+
+The player's trade: a key on a peg, a strobe drum in front of you, a cable as thick as a tree behind it. The pattern on the disc runs left when the string is flat, right when it is sharp, and stands still when it is true. The player holds it still while brass louvres close round the outer rings, then does the same, finer, for the inner rings. Then the string sings.
+
+```js
+const r = await S.mode('tuning', { string: 4, at: 'string4', lesson: true });
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `string` | | What the plate says: `4` gives STRING 4, `'BOURDON'` stays as it is. Also picks the note. |
+| `at` | where the player is | The stand: a mark whose yaw looks at the string, `{ at: [x, y, z], ry }`, or what `placeStrobe()` returned. The player is moved there. |
+| `reach` | 1.9 | Metres from the mark straight ahead to the middle of the string, the same as `tuningStand`. |
+| `cable` | found or made | What `placeString()` returned, or anything with `sing(k, dt)`. Without it the mode takes the `placeString()` that stands at `reach`; if there is none it puts a sheath that can move over the building's own string. `r` (0.34) and `up` (to the roof) say how big that is. |
+| `strobe` | found or made | What `placeStrobe()` returned. Without it: the one that stands on the mark, or a new one. |
+| `kind` | `'string'` | `'pipe'`: an organ pipe. Same idea, smaller; the key is a hammer that taps a collar down (sharper) and up. |
+| `frame` | | For a pipe: what `tuningPipe(b, { at, ry, live: true })` returned. The mode brings the collar and a small strobe, which hangs a quarter of a metre to the left of the pipe. |
+| `lesson` | false | Teach it: one short hint at a time, a slower string. |
+| `partials` | 2 | 1 or 2 rings: rough, then fine. |
+| `drift` | 1 | How hard it tries to creep away while it is held. |
+| `clamped` | | `true`, or the point `[x, y, z]` where something is holding the string. It will not come true. |
+| `clock` | | Seconds. When they run out the string slips and you start again with a fifth more time. |
+| `note` | by number | Hertz, or a name such as `'A2'`. A pipe is F#3. |
+| `helper` | `'Dunnock'` | Who offers to finish it after three slips or 70 seconds. |
+| `quick` | false | A finish of 1 s instead of 3.7 s, and nobody looks up. |
+| `stay` | false | The view stays at the instrument, because another tuning follows at once. |
+| `on` | | `fn(what, info)`: the moments below. |
+
+It resolves with `{ cents, time, perfect, misses, helped }`: how far out it was left, seconds of work, never past true and never slipped, how often it slipped, whether somebody else finished it. A clamped string resolves with `{ clamped: true, time }` and leaves the player looking at the clamp.
+
+| Moment | Info | When |
+|---|---|---|
+| `start` | | the key is on the peg |
+| `near` | `{ cents }` | the pattern has all but stopped, first time |
+| `over` | `{ n }` | turned past it |
+| `stage` | `{ n }` | a ring has closed |
+| `slip` | `{ n, why }` | it slipped: `'clock'`, `'tight'` or `'clamp'` |
+| `offer` | | somebody offers to finish it |
+| `true` | the result | it is true and starts to sing |
+
+Time: the test pilot needs about 7 s of work for a string with two rings, 4 s with one ring, 9 s for a pipe, 11 s for a clamped string. Our estimate for a person is two and a half times that. Add 1 s to walk up and 5 s for the finale. Afterwards the player stands a metre behind the instrument, facing it.
+
+**A stand in a level**
+
+```js
+import { stand, stringHole, placeString, placeStrobe } from '../modes/tuning.js';
+// build(b, L)
+stringHole(b, { at: [0, 0, -1.9], r: 0.34, up: 18 }); // the collar in the roof, and something solid to bump into
+stand(b, { at: [0, 0, 0], ry: 0 }); // the iron step: the same numbers as the mark
+L.mark('string4', 0, 0, 0, 0);
+// setup(S, L)
+placeString(L, { at: [0, 0, -1.9], r: 0.34, up: 18, n: 4 });
+placeStrobe(L, { at: 'string4', string: 4 });
+```
+
+- `stand(b, { at, ry })` in build(): the step the strobe stands on, 2 m across, 13 cm high.
+- `stringHole(b, { at, r, up, halo })` in build(): what the building keeps of a string that setup() will place. `halo` is the power of the light round the collar in the roof (26, 0 for none).
+- `placeString(L, { at, r, up, n, ry, waves, rest })` in setup(): a whole string that can move. `at` is where it goes through the floor, `up` metres to the roof, `ry` which way its number faces, `waves` how many bellies it swings in (by length), `rest` how much it hums by itself (0.03). Returns it: `sing(0..1)`, `run(top)` sends a wave up (it stops at `top` metres if given), `point(y)` is a point on it in the world.
+- `placeStrobe(L, { at, ry, string })` in setup(): the instrument, there from the start. `at` is the mark or `[x, y, z]`. Returns it. Once its string is true both globes stay softly lit, so the player can see from across the hall which ones are done.
+
+It also works at a `tuningStand()` with an ordinary `string()`; then it needs nothing but the mark. Leave 1.2 m clear behind the player, and 1.1 m in front of a pipe. When the string sings the view looks up along it. If there is a gallery over the stand it leans out from under it, up to 1.75 m; a gallery wider than that over the stand hides the finale, so use `quick` there.
+
+**A string that will not come**
+
+```js
+const r = await S.mode('tuning', { string: 9, at: 'string9', clamped: [4.3, 9, -8] });
+```
+
+It very nearly comes, groans, and throws the key back, three times, each time sooner. Then the view goes up the string, a wave runs to the clamp and stops there with a felt thud.
+
+**A pipe**
+
+```js
+F.pipe = tuningPipe(b, { at: [2.2, 0, 17], ry: -0.6, live: true }); // build()
+await S.mode('tuning', { kind: 'pipe', string: 'F SHARP', frame: F.pipe }); // the beat
+```
+
+**The String round** (duty board)
+
+```js
+jobs: { strings: (S, L) => stringRound(S, L, 'round') },
+```
+
+- `stringRound(S, L, mark, { seconds: 90 })`: eight practice strings on a carousel come round to one stand until the kettle boils. The kettle is the clock: it steams, rattles and whistles. A clean string, never past true, buys 4 more seconds, later fewer. Each string is a little livelier than the last. Ends in `S.jobDone({ key: 'strings', … })` and then resolves with `{ score, clean, medal }`. Gold at 10, silver at 7, bronze at 4.
+- `placeRound(L, mark)` in setup(): the carousel, there from the start. Without it `stringRound` brings it. It wants flat floor 5 m ahead of the mark and 3.4 m wide.
+
+**For testers:** `G.mode.tune` is the game while it runs (`state`, `stage`, `held` 0..1, `misses`, `cents`). `node tools/tunehands.mjs` has `hands`, `look`, `leave`, `again`, `rest`, `medals` and `try`; its first lines say how.
+
 ## Modes: valves and crane
 
 ### Valves: `S.mode('valves', o)`
@@ -1352,6 +1442,142 @@ const r = await S.mode('crane', { crane: S.crane, booth: 'booth', lesson: true,
 **Controls:** A and D, arrows or stick for the lever (W and S when the rail runs away), mouse wheel or right-drag for a lever that stays put. Fire or Enter lets go, also A or RT on a pad. Space, crouch or B is the brake.
 
 **Afterwards** trolley and wreck stay, and the wreck is solid enough to hide behind. `crane.dispose()` takes them away. The player cannot be hurt or aimed at during the mode.
+
+## Mode: turret
+
+**TURRET (src/modes/turret.js): Battery Six**
+
+A gun with two barrels, a seat that turns with it, and a lot of sky. Shots take time to arrive, so everything has to be led. The barrels heat up and the ring has weight. What can be lost is the battery (a gauge) and the lights of three streets, never a life.
+
+*1. Making the place*
+
+```js
+import { makeBackdrop, sunIn } from '../gfx/backdrop.js';
+import { gunHouse } from '../modes/turret/house.js';
+import { Battery } from '../modes/turret/battery.js';
+
+// in the level
+ambient: [0.05, 0.042, 0.038],
+sunShadow: { dir: sunIn('battery'), color: [1, 0.82, 0.58], power: 2.5, radius: 10 }, // 3.2 makes the brass glare
+build(b, L) {
+  L.backdrop = makeBackdrop(L.G, L, { view: 'battery' });
+  const h = gunHouse(b, L, { at: [0, 0, 0], yaw: 0, door: 'open' });
+  L.mark('foot', ...h.foot);
+},
+async setup(S, L) {
+  L.six = new Battery(L, { at: [0, 0, 0], yaw: 0, rest: true });
+},
+```
+
+`gunHouse(b, L, o)` returns `{ foot: [x, y, z, yaw] }`, the place to stand to climb in. Call it in build(). The drum is 11.2 m across and 8 m high; the ledge outside is 15 m across.
+- `at`, `yaw`: where it stands and which way azimuth 0 faces. The doorway is opposite.
+- `door`: 'open' leaves a hole 1.5 by 2.1 m for your own passage. Anything else fills it with a shut steel door.
+- `name` ('gunhouse'), `label` ('Battery Six').
+- `cell: false` if the level has already made a cell for it.
+
+`new Battery(L, o)` is the gun, its cupola and its sky. Call it in setup() with the same `at` and `yaw`. It adds itself to the level and is disposed with it.
+- `rest: true` if the Long Rest is coming, so that it is compiled behind the loading card.
+- `dome: false` if the room has its own cupola.
+- `six.light(i, k)`: district i has k (0 to 1) of its lamps, on the terrace you can see and on the tine.
+- `six.addRest()`: the same as `rest: true`, later.
+
+*2. Playing it*
+
+```js
+const r = await S.mode('turret', {
+  house: L.six,
+  waves: 'moths',
+  lesson: true,
+  onEvent: (name, info) => (name === 'wave' ? S.say('w3.moths') : undefined), // use your own line ids
+});
+```
+
+Options
+- `house`: the Battery. Without one, the mode makes its own at `at` and `yaw` and takes it away again; it then compiles as it starts, which shows.
+- `waves`: 'drill' | 'moths' | 'bombers' | 'tenders' | 'rest', a list of those, or a list of entries (section 4). Default 'moths'.
+- `survival: true`: waves without end, each a little quicker, the Long Rest every tenth. Over when the battery is lost.
+- `lesson: true`: teaches the handles, the lead and the vent, once each, when they are wanted.
+- `onEvent(name, info)`: see section 3.
+- `enter` (1.1) and `leave` (0.9): seconds to get into and out of the seat.
+- `lost`: streets already dark when it begins, any of ['candlewick', 'tallow', 'reedham'].
+- `seed`: for the chances it takes.
+
+Resolves with `{ won, score, hits, shots, accuracy, streak, kills, lost, dark, wave, fails, helped }`
+- `streak` is the longest; `lost` is a number of streets and `dark` their names; `wave` is how many were reached.
+- `helped` is true if Bao finished one. Survival always resolves `won: false`.
+
+Losing: when the battery is gone the picture fades and the wave starts again in about 0.7 s, kinder each time, with the streets as they were when the wave began. After three losses the player may hold {use} to let Bao finish that wave.
+
+Difficulty: the lead mark is full on Day, slightly fainter on Swing, absent on Graveyard.
+
+Music: the mode sets the score from each wave's `music`, 'work' after a cleared wave, and silence when the Long Rest arrives. It leaves the last one playing, so set your own afterwards.
+
+Controls: mouse, stick, finger or arrow keys aim; {fire} or jump fires both barrels; {reload} vents for two seconds; {aim} looks closer; {use}, or rocking the gun, frees a jammed ring.
+
+*3. Events*
+
+If `onEvent` returns a promise for `wave`, `say`, `clear` or `retry`, nothing more comes out of the dust until it is kept. Promises from other events are ignored.
+
+- `seated {}`: in the seat, hands on the handles
+- `wave { name, n, left }`: a wave begins; left: { moth: 15 }
+- `clear { name, n, accuracy, hurts, bonus, score }`: it is over
+- `call { kind, n, az, el }`: a glint in the dust, before anything can be hit
+- `enter { kind, n }`: they are on their way
+- `say { id }`: a { t, say } entry in the script
+- `first {}`: the first shot of all
+- `hit { kind, hp }`, `swallow { kind }`: damaged; the felt ate the shot
+- `down { kind, left, streak, points, how }`: how: 'dive' is a moth caught on its way in
+- `multi { n }`, `streak { n, mult }`: three in quick succession; every fifth in a row
+- `miss { n }`, `idle {}`: n shots in a row hit nothing; nothing fired for nine seconds
+- `again { kind }`, `through { kind }`: a drogue comes round again; a bomber got past
+- `peel { side }`: a moth has started its dive
+- `pink {}`, `overheat {}`, `vent { heat }`: the barrels
+- `hurt { kind, battery }`: kind: 'dart' | 'mine' | 'mute'
+- `jam {}`, `free {}`: the ring
+- `near`, `latch`, `dark`: `{ street, name, district }`, and `lost` on `dark`; a tender arrives, drinks, and the street is out
+- `lit { street, name }`: the lamps are back
+- `rest { phase, … }`: appear, silence, breathe { order }, tell { n } (it opens in a second), lid { n, left }, lidmiss { n }, done (it folds and turns), gone
+- `lost {}`, `retry { n, wave }`, `offer { n }`, `helped {}`: the battery gave out; again; Bao offers; Bao has it
+- `moon {}`: the gun has swung past Tacet
+- `over { …the result }`
+
+*4. Waves as data (src/modes/turret/waves.js)*
+
+A script is a flat list. `t` is seconds after the wave began or the last gate opened. Places are bearings from the gun, [azimuth, elevation, metres], in degrees: azimuth 0 is straight out, positive is left.
+
+```js
+[
+  { wave: 'mine', breath: 2, music: 'fight' },          // a new wave, and where a lost battery goes back to
+  { t: 0, say: 'moths_left' },                          // the event 'say'
+  { t: 0, call: 'moths', from: [40, 27, 2700], n: 4 },  // a glint and the event 'call'
+  { t: 2.8, kind: 'moth', n: 4, from: [40, 27, 2500], at: [24, 18, 400], pack: 1, every: 2.6, side: 1 },
+  { gate: 1, breath: 1.6 },                             // wait until one is left, then the clock starts at 0 again
+  { t: 0, kind: 'tender', from: [-30, 7, 2700], to: 'candlewick', speed: 60 },
+]
+```
+
+- drogue: from, to, speed, hp
+- moth: n, from, at (where they gather), pack (how many dive at once), every (seconds), side (1 left, -1 right, 0 either)
+- bomber: n, from, to, speed
+- tender: from, to (a street), speed, hp
+- mine: n, from, spread [az, el, metres], speed. Only the light in the middle counts.
+- rest: from, at, order (lids 1 to 6 from the bow), open (seconds), hp
+
+Exports: `drill`, `moths`, `bombers`, `tenders`, `rest`, `SCRIPTS`, `STREETS` (candlewick is district 8, reedham 9, tallow 10), `scriptOf(waves)`, `survival(k)`.
+
+The endless side job:
+
+```js
+async survival(S, L) {
+  const r = await S.mode('turret', { house: L.six, survival: true });
+  S.jobDone({ score: r.score, note: `${r.wave} waves`, won: true });
+}
+```
+
+*5. Trying it*
+
+- `node tools/play.mjs --mod ../../tools/turretroom.js --beat moths --until bombers` plays one variant. Beats: drill, moths, bombers, tenders, rest, alone. `--job survival` for the endless one. Each beat ends its level.
+- `node tools/gunhands.mjs [mouse|touch|keys|pad] [leave] [--shots dir]` works the gun with each kind of hand, and leaves half way.
 
 ## Mode: flight
 
@@ -1457,11 +1683,84 @@ TOOLS
       flies the first stretch with real input events for each kind of hand
 A run that takes no pictures simulates faster than a flight can be built, so its clock can run out before the flight begins. Use prepare, or take a sheet.
 
+## Mode: strike
+
+**The desk: strike** (src/modes/strike.js, src/modes/strike/)
+
+```js
+import { placeDesk, strikeShow } from '../modes/strike.js';
+```
+
+**placeDesk(G, L, frames, { as: 'shut' | 'ready', tea: true })** goes in the level's setup.
+- `frames` is what `strikeDesk(b, { live: true })` or `buildBridge(b, L, { live: true }).strike` gave back.
+- It sets `L.strikeDesk`. The moving parts then stand on the desk whether anybody is playing or not.
+- 'shut' has the glass down. 'ready' is how Watch 8 finds it: glass open, stop drawn, the other key turned.
+- `L.strikeDesk.put('shut' | 'ready')` sets it again. After the proving the lever, stop and glass go home by themselves, but the two keys stay turned; use `put('shut')` for a later visit.
+- For Watch 5 give the backdrop its rock: `makeBackdrop(G, L, { view: 'bridge', rock: true })`.
+
+**Watch 5**
+
+```js
+const r = await S.mode('strike', { proving: true, partner: 'ambry', lesson: true });
+// { win: true, score: 0.4..1, drops }
+```
+
+Turn a key while somebody turns the other and counts, lift the glass, draw the stop, pull the lever. Then forty seconds in which nobody has to do anything. It resolves a second too long after the note has gone. About a minute and a half in all.
+
+- `partner`: a name from src/story/cast.js, or null (the other key is then turned already).
+  - Stand them at (1.16, 0, 0.3) in the desk's axes, yaw 0.95. In those axes x runs along the desk, y is up from the top of the steps, z is toward the operator.
+  - They put their own left hand on the key. Anybody more than 0.3 m from that spot is put there at once.
+  - With nobody of that name in the level, a white glove on a black sleeve does it, from `shoulder: { x, y, z }` (default 1.08, 1.4, 0.5).
+- `count`: the three things that are said, default `['One.', 'Two.', 'Three.']`.
+- `lesson`: two short hints, the first time.
+- `text`: other names for the handles, `{ key, glass, stop, lever }`.
+- `on`: `{ step(name), count(n), again(drops), idle(n) }`. Step names are key, glass, stop, charge, lever, note, over. `idle` comes when nobody has touched anything for about fifteen seconds.
+- Letting go of the key during the count starts the count again. After three times, or on the Day shift, it carries on where it was. After five the partner finishes it.
+
+**Watch 8**
+
+```js
+const how = await S.mode('strike', { final: true, cards: save.data.tones.length }); // 'strike' | 'mute' | 'turn'
+const show = strikeShow(G, L, how);
+let t = 0;
+const run = L.add({ update: (dt) => show.set((t += dt) / show.sec) });
+await S.until(() => t >= show.sec);
+L.remove(run);
+show.dispose();
+```
+
+The player walks about freely with empty hands and may take hold of anything. Letting go gives the view back after 1.7 s, or as soon as they walk.
+- Strike: their key, then the lever.
+- Mute: the pitch key, down into the yoke.
+- Turn: the little door, six cards one by one, then the lyre turned round.
+- With fewer than six cards the door opens on empty slots and says how many there are.
+
+Nothing nudges. It resolves at the detent, with the hand still on it.
+
+- `jam`: 'key' (their pitch key, default) or 'pipe' (the B flat, thick end down). WATCHES.md and the script text differ on this, so both work.
+- `text`: `{ few: 'A slot for punched cards. It wants six. You have {n}.', key, lever, jam, door, card, lyre }`.
+- `on`: `{ touch(name), leave(name), card(i), few(n) }`.
+
+**strikeShow(G, L, kind, o)** → `{ set(k), sec, dispose() }`
+- `kind` is 'proving' (40 s), 'strike' (42 s), 'mute' (17 s) or 'turn' (36 s). `k` goes 0 to 1.
+- Call it straight after the mode and it takes the picture over from the hand on the lever without a cut.
+- For the three endings it owns the camera, the letterbox and the holster until `dispose()`. `o.view: false` leaves the camera to you; `o.sound: false` is silent.
+- What it has done outside stays done when it has finished. `dispose()` before the end puts everything back. Opening the mode again, or starting another show, also puts everything back first.
+- Strike: the moon's towns go out by districts from one side to the other, white, then no moon.
+- Mute: the city's lamps go out along the Gap and come back; the tines are still.
+- Turn: the dust stands in figures, then makes way, and at about 20 s one window lights on the dark side.
+
+**Trying it**
+
+```
+node tools/play.mjs --mod ../../tools/strikeroom.js --beat proving|alone|final|pipe|few|show|away --pick strike|mute|turn --sec 90
+node tools/strikehands.mjs mouse|touch|keys|pad [--proving|--final]
+```
+
+`?room=bridge` on the module path uses the real bridge.
+
 ## Still being finished
 
 Their builders are at work right now. Until their section appears here, read the header comment of the file.
 
-- Mode: tuning: `src/modes/tuning.js`
-- Mode: turret: `src/modes/turret.js`
 - Mode: command: `src/modes/command.js`
-- Mode: strike: `src/modes/strike.js`

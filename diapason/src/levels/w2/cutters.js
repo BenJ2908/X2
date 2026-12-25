@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { makeShip } from '../../gfx/ships.js';
 import { ModelBuilder } from '../../gfx/builder.js';
 import { ball, pairs } from '../../gfx/decks/works/common.js';
-import { clamp, damp, lerp, Spring } from '../../core/util.js';
+import { damp, Spring } from '../../core/util.js';
 import { COATS } from './deck.js';
 import { EAST, HERS, RAIL_Y, WEST } from './map.js';
 
@@ -269,5 +269,3 @@ export class Hers {
   }
 }
 const UPV = new THREE.Vector3(0, -1, 0);
-void clamp;
-void lerp;

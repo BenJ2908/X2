@@ -391,7 +391,7 @@ function chart(g, w, h, t) {
 /** Two pages' worth of notes on staves. */
 function music(g, w, h, t) {
   const r = makeRng(`m:${t}`);
-  paper(g, w, h, '#efe7d2', r);
+  paper(g, w, h, '#d9cfb6', r);
   g.strokeStyle = g.fillStyle = INK;
   const sys = 7;
   for (let s = 0; s < sys; s++) {

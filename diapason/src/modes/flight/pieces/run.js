@@ -184,7 +184,7 @@ export class Drop extends Piece {
       if (t > 0.3) G.hud.prompt?.('Show it your badge');
       if (t > 0.3 && this._pressed(12)) {
         this.badge = 1;
-        F.snd.one('badge_ok', { vol: 1 });
+        F.snd.one('button_ting', { vol: 1 });
         G.hud.prompt?.(null);
         F.event('badge', {});
         this._go('held');

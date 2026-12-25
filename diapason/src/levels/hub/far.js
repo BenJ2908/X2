@@ -1,19 +1,19 @@
 // The hall is ninety six metres long and mostly small brass things. Nobody can see a beading at fifty metres, so nobody draws one.
 //
-// Each mesh of the hall keeps its triangles in twelve slabs across it, and each slab three lists: everything; points within 5 cm
-// of one another joined; and within 12 cm. Which list a slab uses depends on how many slabs away you are, and slabs you are not
+// Each mesh of the hall keeps its triangles in twelve slabs across it, and each slab four lists: everything; points within 5 cm
+// of one another joined; within 12 cm; and within 22 cm. Which list a slab uses depends on how many slabs away you are, and slabs you are not
 // looking at are left off either end. Only lists of numbers change hands: every point, light and colour stays where it was baked,
 // and nothing moves by more than about a pixel.
 import * as THREE from 'three';
 
 const SLAB = 8;
 const N = 13; // the last one is the window and what stands in it
-const CELLS = [0, 0.05, 0.12];
+const CELLS = [0, 0.05, 0.12, 0.22];
 const LEAST = 1500; // triangles: below that it is not worth the trouble
 const SKIP = new Set(['decal', 'glow', 'glass']);
 const SMALL = new Set(['houses', 'couplers', 'tramline', 'hammer', 'bracket']); // outside the window, by name
 /** Which list for a slab so many slabs off. */
-const list = (d) => (d <= 2 ? 0 : d <= 4 ? 1 : 2);
+const list = (d) => (d <= 2 ? 0 : d <= 4 ? 1 : d <= 6 ? 2 : 3);
 
 const slabOf = (z) => Math.max(0, Math.min(N - 1, Math.floor(-z / SLAB)));
 

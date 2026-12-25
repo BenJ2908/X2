@@ -67,7 +67,7 @@ export function decks(S, o = {}) {
         if (open || i <= d.chapter) list.append(b);
       });
       const s = sheet({
-        name: 'decks', title: 'Other decks', sub: 'Off shift', body: list,
+        name: 'decks', title: 'Other decks', sub: 'Off shift', side: 'middle', body: list,
         foot: [leave('Stay here', () => done(null))], note: 'Look, by all means. Nothing you do there counts. The lift will wait.',
       });
       s.first = () => list.querySelector('button:not([disabled])') || s.el.querySelector('.ct-leave');

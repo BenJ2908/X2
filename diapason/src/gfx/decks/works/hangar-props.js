@@ -35,7 +35,7 @@ export function controlBooth(b, o) {
     // floor tray and roof
     b.box('enamel', { at: [0, -0.26, 0], size: [w + 0.2, 0.24, d + 0.2], tint: 'oxide', bevel: 0.04 });
     b.quad('rubber', { tint: 'bottle', p: trios([-x, 0, z, x, 0, z, x, 0, -z, -x, 0, -z]) });
-    b.wall({ at: [0, -0.26, 0], size: [w + 0.2, 0.26, d + 0.2], surf: 'soft' });
+    b.wall({ at: [0, -0.26, 0], size: [w + 0.2, 0.26, d + 0.2], surf: 'rubber' });
     b.box('enamel', { at: [0, h, lean / 2 - 0.05], size: [w + 0.3, 0.16, d + lean + 0.3], tint, bevel: 0.05 });
     b.box('enamel', { at: [0, h + 0.16, lean / 2 - 0.05], size: [w - 0.3, 0.08, d + lean - 0.3], tint: 'oxide', bevel: 0.03 });
     b.wall({ at: [0, h, lean / 2 - 0.05], size: [w + 0.3, 0.24, d + lean + 0.3], noNav: true });

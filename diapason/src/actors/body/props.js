@@ -59,6 +59,17 @@ export const PROPS = {
       b.cyl('glowing', { at: [0, 0.045, -0.062], rot: [-Math.PI / 2, 0, 0], r: 0.044, h: 0.004, tint: 0xffe2a8, power: 5, seg: 14 });
     },
   },
+  /** Brass, three draws, somebody else's. */
+  spyglass: {
+    at: [0, 0, -0.01],
+    build(b) {
+      b.at({ rx: -Math.PI / 2 + 0.25 }, () => {
+        b.cyl('leather', { at: [0, -0.12, 0], r: 0.031, h: 0.2, tint: 'oxblood', seg: 14 });
+        for (const [y, r, h] of [[-0.135, 0.034, 0.016], [0.08, 0.033, 0.014], [0.094, 0.026, 0.13], [0.224, 0.029, 0.01], [0.234, 0.021, 0.1], [0.334, 0.026, 0.02]]) // prettier-ignore
+          b.cyl('brass', { at: [0, y, 0], r, h, seg: 14 });
+      });
+    },
+  },
   clipboard: {
     level: true,
     left: true,

@@ -22,7 +22,7 @@ export const RUN = { x: -9.5, y: 16.6, z0: 31, z1: -37 }; // the crane: top of i
 export const WALK = { x: -12.1, y: 16.6, z0: 47.6, z1: -13 }; // the catwalk that goes along beside it
 export const BOOTH = [26.6, UP, -2.25]; // the odd quarter puts its door where paths can find it
 export const STORES = { x: 24.4, z: -2 };
-export const CHEST = [31.4, 0, -20];
+export const CHEST = [31.4, 0, -24.7]; // half way between two ribs
 
 /** The service trench: a low way up the deck, 1.25 m down, with gratings over parts of it. */
 export const TRENCH = { x0: 9.4, x1: 10.8, z0: -41, z1: 11, y: -1.25, run: 3 };

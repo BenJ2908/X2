@@ -255,6 +255,7 @@ class Flight {
     // out of whatever the screen was covered with, or out of dust
     const { fade, fadeC } = G.engine.post.u;
     this.stage.veil = 1;
+    this.stage.mine = true;
     this.stage.dust(0, 0.7, fade.value > 0.9 ? fadeC.value.toArray() : DUST);
     this._next();
     this.stage.pupil = this.piece?.iris ?? 1;
@@ -486,7 +487,7 @@ class Flight {
     const { boat } = this;
     this._hurt(dt * (0.16 + sin * 0.5), what?.kind);
     this.eye.shake(dt * 9);
-    this.snd.one('metal_crash', { vol: 0.55, rate: 1.5, gap: 0.32 });
+    this.snd.scrape(sin);
     W.copy(boat.pos).addScaledVector(n, -2.6).addScaledVector(boat.fwd, 3.5);
     if (Math.random() < dt * 60)
       this.fx.burst(W, n, 3, { speed: 34, with: V.copy(boat.vel).multiplyScalar(0.55), life: 0.6, size: 0.28, fall: 30, wide: 0.9 });
@@ -605,7 +606,7 @@ class Flight {
     this.streak++;
     this.score(10);
     this.boat.paint = Math.min(1, this.boat.paint + 0.06 / this.toll);
-    this.snd.one('coin', { vol: 0.9, rate: Math.min(1.8, 0.9 + this.streak * 0.06), gap: 0 });
+    this.snd.hoop(this.streak);
     this.fx.burst(W.set(h.it.x, h.it.y, h.it.z - 20), null, 14, {
       speed: 60,
       with: V.copy(this.boat.vel).multiplyScalar(0.7),

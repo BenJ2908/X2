@@ -39,7 +39,7 @@ export class Run {
   }
   update(dt) {
     if (this.state === 'fail') return this._fail(dt);
-    if (this.state === 'over' || this.hold) return;
+    if (this.state === 'over' || this.state === 'rest' || this.hold) return;
     this.clock += dt;
     for (let n = 0; n < 12; n++) {
       const e = this.list[this.i];
@@ -119,8 +119,20 @@ export class Run {
       this.list.push(...survival(this.k + 1));
       return;
     }
+    if (this.T.o.stay) {
+      this.state = 'rest'; // nothing up there, and nobody has asked them to get up
+      this.T.event('ready', this.T.result(true));
+      return;
+    }
     this.state = 'over';
     this.T.end(true);
+  }
+  /** Something else, for somebody who is still sitting there. */
+  more(list) {
+    if (list[0]?.wave === undefined) list = [{ wave: 'wave', breath: 0.6 }, ...list];
+    this.list.push(...list);
+    this.gap = 0;
+    if (this.state === 'rest') this.state = 'run';
   }
 
   // ---- losing it ------------------------------------------------------------------------------------------------

@@ -1,9 +1,13 @@
 // What people have to say this morning. The words are in story/lines/hub.js; this decides who gets to say them, and when.
 import T from '../../story/lines/hub.js';
 import { pick, teller } from '../../story/say.js';
+import { still } from './moving.js';
+import { breadLid } from './tables.js';
 import { lookThinner } from './thin.js';
 
 const E = Math.PI / 2;
+/** Behind the counter, a step along from the till, where you can see her. */
+export const PELL = { x: -8.65, y: 0, z: -45.75, yaw: -E };
 
 /** What has been heard this morning, so that coming back from a side job does not start everybody off again. */
 export function heard(G, n, path, visitor) {
@@ -73,7 +77,7 @@ export function company(S, L) {
   const cards = d.tones.length;
 
   // ---- Pell, always
-  put('pell', 'g.canteen.in', { do: 'work', low: false, height: 1.05 });
+  put('pell', PELL, { do: 'work', low: false, height: 1.05 });
   if (hidden && n === 6) downstairs(S, L, C);
   else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => postcard(S, L), later: 'See what fell off the trolley' });
 
@@ -198,21 +202,44 @@ function nine(S, L, C, put) {
 /** The kettle comes with you, except on the fifth morning, when nobody is in the bread bin. */
 function fipple(S, L, C) {
   const { n, path } = L.tonight;
-  const lid = { x: -7.75, y: 0, z: -48.35, yaw: -E };
+  const bin = L.F.bin;
+  const lid = bin && { x: bin.x, y: 0, z: bin.z, yaw: -E };
   const inBin = n === 5 && !L.heard.has('fipple');
   C.fipple = S.npc('fipple', inBin ? lid : { x: 11.6, y: 0, z: -34.6, yaw: 2 }, inBin
     ? { do: 'idle', hover: 1.18, pat: false, alert: 'stay' } : { follow: { near: 1.6, far: 6 }, alert: 'stay' }); // prettier-ignore
-  if (inBin) C.fipple.emote('hide', 0);
+  const hid = inBin && inside(L, C.fipple);
   if (path === 'loyal') C.fipple.emote('sad', 6);
   speaker(S, L, C.fipple, 'fipple', {
     label: inBin ? 'Look in the bread bin' : undefined,
     then: () => {
       if (inBin) {
+        hid.out();
         C.fipple.emote('delight', 2);
         C.fipple.follow(true);
       }
     },
   });
+}
+
+/** A kettle in a bread bin: nothing to be seen of it until the lid goes up. */
+function inside(L, fipple) {
+  const lid = still(L, L.F.bin, breadLid);
+  const thing = L.add({
+    shut: true,
+    up: 0,
+    update(dt) {
+      if (this.shut && fipple.root) fipple.root.visible = false;
+      this.up = Math.min(1, this.up + (this.shut ? 0 : dt * 2.4));
+      lid.rotation.z = -1.9 * this.up;
+    },
+  });
+  return {
+    out() {
+      thing.shut = false;
+      if (fipple.root) fipple.root.visible = true;
+      L.G.audio.play('cup', { at: L.F.bin });
+    },
+  };
 }
 
 /** The sixth morning, and you are wanted. Behind the flour there is somebody with an empty bowl. */
@@ -239,8 +266,8 @@ function downstairs(S, L, C) {
       await S.talk(T.pell_6_dissent);
     }
     await S.until(() => P.pos.z > -58);
-    C.pell.warp('g.canteen.in');
-    C.pell.set('work', { at: 'g.canteen.in', height: 1.05 });
+    C.pell.warp(PELL);
+    C.pell.set('work', { at: PELL, height: 1.05 });
     counter();
   })();
 }

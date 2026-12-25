@@ -38,7 +38,7 @@ export function gunHouse(b, L, o = {}) {
       deck(b);
       wall(b, o);
       racks(b);
-      outside(b);
+      outside(b, o);
       words(b);
     }),
   );
@@ -63,10 +63,9 @@ function deck(b) {
   ring(2.9, 2.98, 0.012, 'brass', { vseg: 99 });
   // the well the ring turns in
   b.cyl('iron', { at: [0, -0.2, 0], r: 2.98, h: 0.21, seg: 40, tint: 'ink', bevel: 0 });
-  b.wall({ at: [0, 0, 0], size: [4.1, 0.16, 4.1], shot: false });
-  b.wall({ at: [0, 0, 0], size: [5.7, 0.16, 1.9], shot: false });
-  b.wall({ at: [0, 0, 0], size: [1.9, 0.16, 5.7], shot: false });
-  b.wall({ at: [0, 0.16, -0.05], size: [2.6, 3.2, 3.9] });
+  // a person's foot steps up 0.14 at the most
+  for (const [w, d] of [[4.1, 4.1], [5.7, 1.9], [1.9, 5.7]]) b.wall({ at: [0, 0, 0], size: [w, 0.13, d], shot: false }); // prettier-ignore
+  b.wall({ at: [0, 0.13, -0.05], size: [2.6, 3.23, 3.9] });
 }
 
 function wall(b, o) {
@@ -203,8 +202,10 @@ function racks(b) {
 }
 
 /** The ledge outside, so that the glass does not stand on nothing. */
-function outside(b) {
-  const o = { seg: 48, vseg: 1 };
+function outside(b, h) {
+  const gap = Math.asin(1.3 / 7.4); // an open doorway has the level's own passage behind it
+  const arc = h.door === 'open' ? [gap, TAU - gap] : undefined;
+  const o = { seg: 48, vseg: 1, arc };
   b.lathe('hull', {
     profile: [
       [7.35, 0.6],
@@ -215,7 +216,7 @@ function outside(b) {
     tint: 'oxide',
     ...o,
   });
-  b.torus('brass', { at: [0, 1.95, 0], R: 7.42, r: 0.05, seg: 48, tubeSeg: 5 });
+  b.lathe('brass', { profile: [[7.47, 1.94], [7.42, 1.99], [7.37, 1.94], [7.42, 1.89]], ...o }); // prettier-ignore
   for (const y of [2.42, 2.86]) b.torus('steel', { at: [0, y, 0], R: 7.36, r: 0.02, seg: 48, tubeSeg: 4 });
   for (let i = 0; i < 24; i++)
     about(((i + 0.5) / 24) * TAU, 7.36, (x, z) => b.cyl('steel', { at: [x, 1.93, z], r: 0.022, h: 0.95, seg: 6, bevel: 0 }));

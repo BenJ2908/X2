@@ -46,7 +46,8 @@ function wheels(b) {
 }
 /** The ring it stands on. Does not turn. */
 function base(b) {
-  b.lathe('iron', { tint: 'soot', seg: 56, crease: 0.4, profile: [[R - 0.28, 0], [R - 0.28, 0.07], [R + 0.2, 0.07], [R + 0.24, 0.05], [R + 0.26, 0]] });
+  b.lathe('iron', { tint: 'soot', seg: 56, crease: 0.4,
+    profile: [[R - 0.28, 0], [R - 0.28, 0.07], [R + 0.2, 0.07], [R + 0.24, 0.05], [R + 0.26, 0]] });
   b.lathe('iron', { tint: 'soot', seg: 24, crease: 0.4, profile: [[0.42, 0], [0.42, 0.05], [0.3, 0.08], [0.16, 0.1], [0.13, 0.17]] });
   for (let i = 0; i < 6; i++)
     b.at({ ry: (TAU * (i + 0.25)) / 6 }, () => {
@@ -83,10 +84,12 @@ function kettle(b) {
   b.lathe('enamel', { ...o, tint: 0x15120f, at: [0, 0.012, 0], profile: [[0.109, 0], [0.1125, 0.004], [0.1125, 0.01], [0.112, 0.014]] });
   b.tube('enamel', { path: [[0.092, 0.05, 0], [0.142, 0.072, 0], [0.16, 0.128, 0], [0.186, 0.142, 0]], r: 0.0135, tint: C.oxide, bend: 0.03, radial: 12, seg: 0.02 }); // prettier-ignore
   for (const s of [-1, 1]) rod(b, 'steel', [s * 0.074, 0.118, 0], [s * 0.07, 0.196, 0], 0.0042, { n: 8, tint: C.nickel });
-  b.tube('walnut', { path: [[-0.07, 0.196, 0], [-0.035, 0.216, 0], [0.035, 0.216, 0], [0.07, 0.196, 0]], r: 0.0105, bend: 0.03, radial: 12, seg: 0.02 });
+  b.tube('walnut', { path: [[-0.07, 0.196, 0], [-0.035, 0.216, 0], [0.035, 0.216, 0], [0.07, 0.196, 0]],
+    r: 0.0105, bend: 0.03, radial: 12, seg: 0.02 });
 }
 const lid = (b) => {
-  b.lathe('enamel', { tint: C.oxide, seg: 28, crease: 0.9, profile: [[0.057, 0], [0.059, 0.004], [0.05, 0.014], [0.02, 0.021], [0.008, 0.022], [0.008, 0.028]] });
+  b.lathe('enamel', { tint: C.oxide, seg: 28, crease: 0.9,
+    profile: [[0.057, 0], [0.059, 0.004], [0.05, 0.014], [0.02, 0.021], [0.008, 0.022], [0.008, 0.028]] });
   b.sphere('walnut', { at: [0, 0.026, 0], r: 0.0125, seg: 14, rings: 10 });
 };
 /** Spirit stove on a brass stalk. */
@@ -96,7 +99,8 @@ function stove(b) {
   b.lathe('iron', { at: [0, 0.875, 0], tint: 'soot', seg: 32, crease: 0.5, profile: [[0.096, 0], [0.116, 0], [0.116, 0.012], [0.096, 0.012], [0.096, 0]] });
   for (let i = 0; i < 3; i++) {
     const a = (TAU * i) / 3 + 0.4;
-    rod(b, 'brass', [Math.cos(a) * 0.045, 0.775, Math.sin(a) * 0.045], [Math.cos(a) * 0.105, 0.878, Math.sin(a) * 0.105], 0.0055, { n: 10, tint: C.brass });
+    rod(b, 'brass', [Math.cos(a) * 0.045, 0.775, Math.sin(a) * 0.045],
+      [Math.cos(a) * 0.105, 0.878, Math.sin(a) * 0.105], 0.0055, { n: 10, tint: C.brass });
   }
 }
 

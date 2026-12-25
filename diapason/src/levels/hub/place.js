@@ -3,13 +3,13 @@ import { Plan, sign } from '../../gfx/kit.js';
 import { concourse, drape, polished, telephone } from '../../gfx/decks/front.js';
 import { DRAWINGS, DUTY, LOST, MENU, PAPERS, POSTERS, SHOPS, forWatch } from '../../story/notices.js';
 import { bunkRoom, dryStore, practiceRoom, rangeRoom } from './rooms.js';
-import { tables } from './tables.js';
+import { breadBin, tables } from './tables.js';
 import { tonight, upTo } from './tonight.js';
 
 const HALF = Math.PI / 2;
 const KINDS = { HONE: 'barber', BOOTS: 'boots', 'FORKS & UMBRELLAS': 'umbrellas', POST: 'post', HATS: 'hats', BUNS: 'buns' };
 /** How bright the lamps are, by Watches finished. The admin office is saving something, and will not say what for. */
-const DIM = [1, 1, 1, 0.94, 0.86, 0.92, 0.6, 0.5];
+const DIM = [1, 1, 1, 0.94, 0.9, 0.92, 0.74, 0.7];
 const FLAGS = [0, 0, 0, 1, 2, 5, 6, 6];
 
 export function place(b, L) {
@@ -43,6 +43,7 @@ export function place(b, L) {
     tables(b, F, T);
     if (curtain) polished(b, () => cleaning(b, n));
     F.phone = wallPhone(b);
+    F.bin = breadBin(b, n !== 5);
   });
   // on your feet beside the bed, facing the door
   L.mark('start', 12.6, 0, -35.5, HALF);
@@ -64,7 +65,7 @@ function cleaning(b, n) {
 
 /** The house telephone, on its bracket between the post office and your door. */
 function wallPhone(b) {
-  const at = [10, 1.18, -32];
+  const at = [10, 1.18, -33.35];
   b.at({ x: at[0], y: at[1], z: at[2], ry: -HALF }, () => {
     b.box('walnut', { at: [0, -0.2, 0.03], size: [0.44, 0.86, 0.06], bevel: 0.014, skip: 'z-' });
     b.box('walnut', { at: [0, -0.035, 0.18], size: [0.4, 0.035, 0.28], bevel: 0.01 });

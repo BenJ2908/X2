@@ -18,10 +18,12 @@ const mode = {
     let ty = yaw;
     let tp = pitch;
     let fov = 24;
+    let want = 13;
     const e = new THREE.Euler(0, 0, 0, 'YXZ');
     const ring = el('div', { class: 'gl-ring', style: { position: 'fixed', inset: 0, 'z-index': 1, 'pointer-events': 'none', background: ROUND } });
     document.body.append(ring);
-    const bar = strip(['Look about', 'The wheel brings it nearer'], 'Step back', () => ok());
+    const nearer = () => (want = want < 9 ? 20 : want * 0.65);
+    const bar = strip(G, WORDS, 'Step back', () => ok(), { text: 'Nearer', go: nearer });
     const key = (ev) => {
       if (ev.code !== 'Escape' || G.state !== 'play') return;
       ev.preventDefault();
@@ -42,8 +44,8 @@ const mode = {
         yaw = damp(yaw, ty, 9, dt);
         pitch = damp(pitch, tp, 9, dt);
         const w = (I.hit('prev') || I.hit('up') ? 1 : 0) - (I.hit('next') || I.hit('lamp') ? 1 : 0);
-        this.want = clamp((this.want ?? 13) * (w > 0 ? 0.8 : w < 0 ? 1.25 : 1), 6, 26);
-        fov = damp(fov, this.want, 5, dt);
+        want = clamp(want * (w > 0 ? 0.8 : w < 0 ? 1.25 : 1), 6, 26);
+        fov = damp(fov, want, 5, dt);
         cam.position.set(o.eye.x, o.eye.y + 0.6, o.eye.z - 5.2); // the far side of the glass, clear of the bars
         cam.quaternion.setFromEuler(e.set(pitch, yaw, 0));
         cam.fov = fov;
@@ -63,6 +65,11 @@ const mode = {
       },
     };
   },
+};
+const WORDS = {
+  mouse: ['Look about', 'The wheel brings it nearer'],
+  touch: ['Look about'],
+  pad: ['Look about', 'Up brings it nearer'],
 };
 const ROUND = 'radial-gradient(circle at 50% 50%, transparent 0 42vmin, rgb(8 7 6 / .55) 43.4vmin, #080706 46vmin)';
 MODES.glass = () => Promise.resolve(mode);

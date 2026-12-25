@@ -3,7 +3,6 @@
 //   the gangway   through Shutter One on to the west gallery; pulled away when One has come half way down
 //   the rails     Ticks, through Shutter Three, along the overhead rails, dropping where they like; none once Three is shut
 // Waves wait for the last one to be dealt with and then a little longer: that is when to crank.
-import * as THREE from 'three';
 import { makeRng } from '../../core/util.js';
 import { until } from '../../actors/brains/job.js';
 import { Mover } from '../../world/mover.js';
@@ -12,12 +11,15 @@ import { EAST, LIP, RAIL_Y, UP, WEST } from './map.js';
 const GANG = { x: -26, z0: -46.2, z1: -55.4 };
 const CROSS = -45; // where the transfer rail runs from side to side
 
+/** One more for a group. (S.spawn answers with everybody in it, the first comers first.) */
+export const one = (S, group, kind, at, o) => S.spawn(group, [[kind, at, o]]).at(-1);
+
 /**
  * Do this first, then arrive as usual. Nobody is talked out of it half way down a ramp or along a rail, and somebody who has been
  * knocked about on the way goes on from where they were: steps(e, at) gets a note to itself, { n: 0 }, to keep its place in.
  */
 function first(e, steps) {
-  const { arrive, become } = e;
+  const { arrive } = e;
   const at = { n: 0 };
   e.entering = true;
   e.become = () => {};
@@ -29,7 +31,6 @@ function first(e, steps) {
     e.o = { ...e.o, from: null, drop: 0 };
     yield* arrive.call(e);
   };
-  void become;
 }
 /** Walk through these points in turn. */
 function* through(e, at, pts) {
@@ -71,7 +72,7 @@ export class Siege {
   down(kind, i, o = {}) {
     const from = this.W.whale.seat(i);
     const side = ((i % 3) - 1) * 3.4;
-    const [e] = this.S.spawn('ramp', [[kind, { x: side, y: 0, z: LIP + 4 + (i % 2) * 2, yaw: Math.PI }, { from, ...o }]]);
+    const e = one(this.S, 'ramp', kind, { x: side, y: 0, z: LIP + 4 + (i % 2) * 2, yaw: Math.PI }, { from, ...o });
     first(e, (_, at) => through(e, at, [{ x: from.x * 0.6, y: 0, z: LIP - 4 }, { x: from.x * 0.8 + side * 0.2, y: 0, z: LIP + 1.8 }])); // prettier-ignore
     return e;
   }
@@ -116,7 +117,7 @@ export class Siege {
   across(kind, i, o = {}) {
     const from = { x: GANG.x, y: UP + 0.02, z: GANG.z1 + 1.4, yaw: Math.PI };
     const post = { x: -29.9, y: UP, z: -36 + (i % 3) * 5, yaw: Math.PI };
-    const [e] = this.S.spawn('gallery', [[kind, post, { from, ...o }]]);
+    const e = one(this.S, 'gallery', kind, post, { from, ...o });
     first(e, (_, at) => through(e, at, [{ x: GANG.x, y: UP, z: GANG.z0 + 1.6 }, { x: -29.4, y: UP, z: -43.6 }])); // prettier-ignore
     return e;
   }
@@ -150,7 +151,7 @@ export class Siege {
       { x, z },
     ];
     const land = L.phys.floor(x, z, 6, 9) ?? 0;
-    const [e] = S.spawn('rails', [['tick', { x, y: land, z, yaw: 0 }, { from: { x: EAST, y, z: -54 - i * 1.6, yaw: Math.PI } }]]);
+    const e = one(S, 'rails', 'tick', { x, y: land, z, yaw: 0 }, { from: { x: EAST, y, z: -54 - i * 1.6, yaw: Math.PI } });
     e.fly = true;
     e.o.onDown = () => (e.fly = false);
     first(e, function* (_, at) {
@@ -210,4 +211,3 @@ function plank(b) {
     b.box('felt', { at: [s * 0.62, 0.9, 0], size: [0.05, 0.07, len - 1], tint: 0x474f78, bevel: 0.02 });
   }
 }
-void THREE;

@@ -16,7 +16,7 @@ async function fly(S, L, W, o, says = {}) {
   const { G } = S;
   const loyal = road(S) === 'loyal';
   empty(S, W);
-  G.player.spawn(L.marks.get('intake')); // the body has to be somewhere, and nobody is there yet
+  G.player.spawn(L.marks.get('way-e')); // the body has to be somewhere: a passage with nobody in it
   G.weapons.stow(true);
   const air = (W.air ||= new Wireless(S));
   const talkative = () => !loyal || W.spoken;
@@ -129,6 +129,7 @@ export const chase = {
     W.spoken = true;
     const sure = T.chase_sure_loyal;
     await fly(S, L, W, { from: 'tram', to: loyal ? 'quarry' : 'chase' }, {
+      piece: ({ id }) => id === 'tram' && S.music('calm'),
       tram: () => air.tell(T.fly_tram, { within: 4 }),
       card: () => tone(S, L, air),
       chase: () => {
@@ -139,6 +140,7 @@ export const chase = {
       twice: () => air.tell(T.chase_twice_dissent, { now: true }),
       choice: () => {
         S.done();
+        S.music('tense');
         air.tell(T.chase_choice_dissent, { now: true });
       },
       saved: () => {
@@ -154,6 +156,7 @@ export const chase = {
         return air.tell([...T.chase_loyal, ...T.chase_count_loyal]);
       },
       lined: async () => {
+        S.music('silence');
         await air.tell(T.chase_lined_loyal, { now: true });
         // nobody is to answer her by accident, because they were still shooting
         let still = 0;

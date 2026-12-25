@@ -1,6 +1,6 @@
 // Who is about on a Sunday. Achterberg, who is banned from touching anything on this deck. Wicks, who is in the stores with the door
 // shut. And some hands, who go home when it stops being quiet.
-import { CHEST, LIFT, UP, WALK } from './map.js';
+import { LIFT, UP } from './map.js';
 
 const Q = Math.PI / 2;
 
@@ -24,5 +24,3 @@ export function people(S, L, W) {
     W.hands.length = 0;
   };
 }
-void CHEST;
-void WALK;

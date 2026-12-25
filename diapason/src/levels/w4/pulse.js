@@ -47,6 +47,7 @@ export class Pulse {
   }
   update(dt) {
     if (this.G.state !== 'play') return;
+    if (this.blown) this._settle(dt);
     if (this.phase === 'rest') {
       if (this.next === null) return;
       this.next -= dt;
@@ -130,10 +131,19 @@ export class Pulse {
     if (P.dead || this.W.suit.home || sheltered(P.pos) || loose(P.pos.x, P.pos.z) < 0.15) return;
     const from = { x: P.pos.x, y: P.pos.y, z: P.pos.z - 4 };
     P.vel.set(P.vel.x * 0.4, 8.2, 4);
-    P.wind.set(0, 0, 11);
+    P.wind.set(0, 0, 8.5);
+    this.blown = true;
     this.G.fx?.flashScreen?.(0.35);
     P.hurt({ dmg: Math.min(26, P.hp + P.shield - 4), from, kind: 'wave' });
     this.onThrown?.();
+  }
+  /** It carries you while you are in the air, and lets go when you land. */
+  _settle(dt) {
+    const { wind, grounded } = this.G.player;
+    wind.multiplyScalar(Math.exp(-dt * (grounded ? 5 : 0.4)));
+    if (wind.lengthSq() > 0.04) return;
+    wind.set(0, 0, 0);
+    this.blown = false;
   }
   /** Anybody else it finds standing about. */
   _catch() {

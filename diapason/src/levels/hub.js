@@ -37,6 +37,7 @@ import { makeBackdrop } from '../gfx/backdrop.js';
 import { place } from './hub/place.js';
 import { hang } from './hub/moving.js';
 import { home, outOfTheLift, tour } from './hub/home.js';
+import { cat } from './hub/cat.js';
 import { crowd, redCoats } from './hub/people.js';
 import { company } from './hub/talk.js';
 import { Airs, things } from './hub/doing.js';
@@ -66,6 +67,7 @@ export default {
     L.crowd = crowd(S, L);
     L.coats = redCoats(S, L);
     things(S, L);
+    cat(S, L);
     mood(S, L);
     L.airs = new Airs(S, L);
     L.far ||= new FarEnd(L, L.cells.get('hall'), new THREE.Box3(new THREE.Vector3(-11, 0, -97), new THREE.Vector3(11, 15, -95)));

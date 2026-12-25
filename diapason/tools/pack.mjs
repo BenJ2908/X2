@@ -7,6 +7,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEVELS } from '../src/levels/index.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const opt = (k, d) => (process.argv.includes('--' + k) ? process.argv[process.argv.indexOf('--' + k) + 1] : d);
@@ -26,12 +27,22 @@ const workers = {
   },
 };
 
+/** Decks nobody can enter yet (`soon` in src/levels/index.js) stay at home: their files may be half written. */
+const closed = Object.keys(LEVELS).filter((id) => LEVELS[id].soon);
+const shut = {
+  name: 'shut',
+  load(id) {
+    const deck = closed.find((d) => id === resolve(ROOT, `src/levels/${d}.js`));
+    return deck ? `// Still being built.\nexport default { id: '${deck}' };\n` : null;
+  },
+};
+
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
 const bundle = await rollup({
   input: { main: resolve(ROOT, 'src/main.js') },
   external: ['three'],
-  plugins: [workers],
+  plugins: [shut, workers],
   treeshake: 'safest',
   onwarn(w, say) {
     if (w.code !== 'CIRCULAR_DEPENDENCY') say(w);
@@ -74,6 +85,7 @@ writeFileSync(join(OUT, 'index.html'), page.slice(0, a) + '<!-- preload: written
 const files = walk(OUT);
 const mb = (list) => (list.reduce((n, f) => n + statSync(f).size, 0) / 1e6).toFixed(2);
 console.log(`${files.length} files, ${mb(files)} MB in ${relative(ROOT, OUT) || OUT}`);
+if (closed.length) console.log(`left out because still being built: ${closed.join(', ')}`);
 console.log(`${first.size + 1} of them before the title, ${mb([...first].map((f) => join(OUT, f)))} MB`);
 if (process.argv.includes('--list'))
   for (const o of [...chunk.values()].sort((x, y) => y.code.length - x.code.length))

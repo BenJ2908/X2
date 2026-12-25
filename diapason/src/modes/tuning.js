@@ -525,7 +525,8 @@ class Tuning {
     const next = [2.6, 5, 8, up - 0.4][this.puffs];
     if (up < 4) {
       // a practice string: one small puff will do
-      if (c?.point && !this.puffs++) this.G.fx?.smoke?.(c.point(up - 0.2, v), { n: 3, size: 0.07, life: 1, rise: -0.3, soft: true, alpha: 0.3, color: DUST });
+      if (c?.point && !this.puffs++)
+        this.G.fx?.smoke?.(c.point(up - 0.2, v), { n: 3, size: 0.07, life: 1, rise: -0.3, soft: true, alpha: 0.3, color: DUST });
     } else if (c.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
       this._dust(c, Math.min(next, up - 0.4), ++this.puffs > 3);
     }

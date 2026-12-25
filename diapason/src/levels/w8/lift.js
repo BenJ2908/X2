@@ -21,6 +21,7 @@ export class Lift {
     ];
     this.car = new Mover(L, { at: [SHAFT.x, TOP, SHAFT.z], build: cage, cols });
     this.gates = [1, -1].map((s, i) => new Gate(L, this.car, s, this.car.cols[4 + i]));
+    for (const y of [TOP, Y]) footing(L.nav, y);
   }
   /** At the hall's end or the Choir's: 'down' | 'up'. At once, for a restart. */
   put(where) {
@@ -45,6 +46,32 @@ export class Lift {
     await S.wait(0.7);
   }
   dispose() {}
+}
+
+/** The cage is not there yet when the ways through the building are worked out: put its floor in at both ends of the shaft. */
+function footing(nav, y) {
+  if (!nav) return;
+  const fresh = [];
+  for (let ix = -2; ix <= 2; ix++)
+    for (let iz = Math.ceil((SHAFT.z - D / 2 - 0.4) * 2); iz <= (SHAFT.z + D / 2 + 0.4) * 2; iz++) {
+      const k = nav.key(ix, iz);
+      const l = nav.map.get(k) || [];
+      if (l.some((i) => Math.abs(nav.nodes[i].y - y) < 0.3)) continue;
+      const n = { id: nav.nodes.length, ix, iz, x: ix / 2, y, z: iz / 2, n: [], c: 0, g: 0, f: 0, from: -1, st: 0, closed: 0 };
+      nav.nodes.push(n);
+      nav.map.set(k, [...l, n.id]);
+      fresh.push(n);
+    }
+  let c = 0;
+  for (const n of fresh) {
+    n.n = nav._links(n);
+    for (const m of n.n) {
+      const o = nav.nodes[m];
+      if (!o.n.includes(n.id)) o.n.push(n.id);
+      c ||= o.c;
+    }
+  }
+  for (const n of fresh) n.c = c;
 }
 
 /** A folding lattice gate at one end of the cage. */

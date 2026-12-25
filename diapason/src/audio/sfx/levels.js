@@ -94,6 +94,21 @@ export default {
       clunk(p, { at: 0.86, f: 105, g: 0.7, d: 0.12, bright: 0.25 });
     },
   },
+  /** A cat that has been asked. */
+  purr: {
+    ...FIX,
+    loud: -28,
+    dur: 1.95,
+    n: 2,
+    range: 9,
+    make(p) {
+      for (let i = 0; i < 44; i++) {
+        const at = i * 0.0415 + p.rand(0, 0.003);
+        const breath = 0.6 + 0.4 * Math.cos((at / 1.82) * Math.PI * 4);
+        p.noise({ color: 'brown', at, a: 0.006, d: 0.028, bp: [170, 130], q: 0.9, g: breath });
+      }
+    },
+  },
   /** A gas mantle: a tick, a soft catch, and it is evening. */
   lamp_on: {
     ...FIX,

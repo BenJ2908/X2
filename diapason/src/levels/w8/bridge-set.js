@@ -12,6 +12,7 @@ export function anteRooms(p) {
     dress: (b, r) => (p.L.ante = antechamber(b, r, { south: true })),
   }); // prettier-ignore
   p.link('ante', 'sill', { at: 0, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood' }, id: 'last-door' });
+  p.cut('ante', 'n', { at: 0, w: 3.2, h: 3.4 }); // the bridge's own door goes in here
 }
 
 export function bridge(b, L) {

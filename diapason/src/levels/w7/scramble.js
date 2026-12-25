@@ -102,8 +102,9 @@ async function loyal(S, L, W) {
   await second;
   await S.clear('quiet', { text: 'Keep them off the cutter.' });
   S.music('tense');
+  await S.reach('gantry', { text: GO, r: 2.4, up: 1.4 });
   // out of breath, along the bridge, with something under her arm
-  const her = (W.her = S.npc('achterberg', { x: 20.6, y: UP, z: CROSS, yaw: Math.PI / 2 }, { do: 'idle', alert: 'stay' }));
+  const her = (W.her = S.npc('achterberg', { x: 20.6, y: UP, z: CROSS, yaw: Math.PI / 2 }, { do: 'idle', held: 'spyglass', alert: 'stay' }));
   await her.goTo({ x: GANTRY.x + 1.7, y: UP, z: GANTRY.z - 0.5 }, { run: true, near: 0.5 });
   her.face?.({ x: HERS.x + 4, y: UP, z: HERS.z - 9 });
   await S.talk(T.scramble_seat_loyal);

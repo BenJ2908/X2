@@ -2,7 +2,6 @@
 import T from '../../story/lines/w2.js';
 import { teller } from '../../story/say.js';
 import { Fort, POSTS } from './fort.js';
-import { STUCK } from './hold.js';
 import { FORT, RUN, UP } from './map.js';
 
 export const hook = {
@@ -65,4 +64,3 @@ function landed(S, L, W, r) {
   W.coats.rock(1.4);
   if (r.hit) W.fort.burst();
 }
-void STUCK;
