@@ -53,7 +53,7 @@ export const SHIPS = {
   moths: { n: 4, hp: 2.5, speed: 0.038, word: 'moths' },
   bombers: { n: 3, hp: 6.2, speed: 0.029, word: 'bombers' },
   tender: { n: 1, hp: 16, speed: 0.024, word: 'tender' },
-  big: { n: 1, hp: 72, speed: 0.0115, word: 'something big' },
+  big: { n: 1, hp: 125, speed: 0.0115, word: 'something big' },
 };
 
 /** Settings by shift: how hard ships are to turn away, how fast they come, and the Yoke's lamps. */

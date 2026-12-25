@@ -11,7 +11,7 @@ const LAMP = 0xffcf94;
 
 /** The two halves and their openings, before the plan is built. */
 export function hallRooms(p) {
-  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', bay: 11.66, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], lights: false, lamp: 48, tint: 0xeaddbf, field: 0x978f7c }; // prettier-ignore
+  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', bay: 11.66, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], lights: false, lamp: 86, tint: 0xeaddbf, field: 0x978f7c }; // prettier-ignore
   p.room('hall', { ...room, z: [0, 35], bare: 'n', sky: true, label: 'String Hall' });
   p.room('north', { ...room, z: [-35, 0], bare: 's', label: 'String Hall' });
   p.window('hall', 'w', { at: 17.5, w: 15, h: 2.5, y0: 1.1 });
@@ -75,11 +75,12 @@ function shaft(b, [x0, z0, x1, z1], gaps) {
         const k = Math.pow(0.86, i);
         b.box('enamel', { at: [len / 2, -v - 0.3 * k, 0.12], size: [len, 0.3 * k, 0.24], tint: i > 4 ? 'rust' : 'oxide', bevel: 0, skip: 'z- x- x+', seg: i < 3 ? 2.4 : 5 });
         const n = Math.max(2, Math.round(len / 3));
+        const burns = (i === 0 || i === 2) && (n > 4 && wi === 3 ? 2 : 1); // which of them give light: one stands for the six round it
         for (let j = 0; j < n; j++) {
           const x = (len * (j + 0.5)) / n;
           const q = 0.09 * (0.5 + 0.5 * k);
           b.glow('quad', { tint: 0xffcf94, power: 5 * (0.4 + 0.6 * k), nu: 1, nv: 1, p: [[x - q, -v - 0.5, 0.3], [x + q, -v - 0.5, 0.3], [x + q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5], [x - q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5]] }); // prettier-ignore
-          if (i < 4 && j % 3 === (i + wi) % 3) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: 6 * k, range: 8, size: 0.2, clear: 0.6 });
+          if (j % 4 === burns) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: 16 * k, range: 10, size: 0.2, clear: 0.6 });
         }
       });
       // the kerb, with a strip of brass for boots
@@ -225,7 +226,7 @@ function landing(b) {
   // low on the rail: from the doors the hall is over it, not behind it
   sign(b, 'TWELVE STRINGS.\nPLEASE DO NOT ASK THEM TO STOP.', { at: [0, F + 0.42, z + 0.13], h: 0.4, w: 1.9, style: 'plate' });
   const c = 0xffdca6;
-  for (const e of [-1, 1]) W.swanLamp(b, { at: [e * 2.7, F + 3.1, 34.98], ry: Math.PI, power: 13, range: 9, color: c });
+  for (const e of [-1, 1]) W.swanLamp(b, { at: [e * 2.7, F + 3.1, 34.98], ry: Math.PI, power: 9, range: 9, color: c });
 }
 
 /** The long window onto the Gap, the bench nobody sits on, and the pillars between the panes. */
@@ -328,8 +329,9 @@ function duct(b, L) {
         const top = -0.375 * (i + 1);
         b.box('tread', { at: [e * (well - 0.2 - 0.4 * i), y, 0], size: [0.4, top - y, 1.6], bevel: 0.01, solid: true });
       }
+      W.ramp(b, [e * (well - 2), y, 0], [e * well, 0, 0], 1.6); // what feet walk on: the steps are higher than a person climbs
       W.guard(b, [[e * (well - 0.1), -0.92], [e * (x - 0.1), -0.92], [e * (x - 0.1), 0.92], [e * (well - 0.1), 0.92]], 0, { infill: 'lines', tint: 'mustard' }); // prettier-ignore
-      W.ductHatch(b, { at: [e * (x + 0.005), y, 0], ry: (e * Math.PI) / 2, w: 1.3, h: 1.1, grille: 0, text: e < 0 ? 'NOT A SHORT CUT' : 'YOU TOOK IT, THEN' });
+      W.ductHatch(b, { at: [e * (x + 0.005), y, 0], ry: (e * Math.PI) / 2, w: 1.3, h: 1.25, grille: 0, text: e < 0 ? 'NOT A SHORT CUT' : 'YOU TOOK IT, THEN' });
       b.light({ at: [e * 8.2, -0.3, 0], color: 0xffc37a, power: 3.4, range: 4.5, size: 0.3 });
     }
     // the alcove: three steps up into the middle of the strip
@@ -345,6 +347,7 @@ function duct(b, L) {
       const top = -0.375 * (3 - i);
       b.box('tread', { at: [ax0 + 1.25 - 0.45 * i - 0.05, y, (az0 + az1) / 2], size: [0.45, top - y, az1 - az0], bevel: 0.01, solid: true });
     }
+    W.ramp(b, [ax0 + 2, y, (az0 + az1) / 2], [ax0, 0, (az0 + az1) / 2], az1 - az0);
     hideout(b);
   });
 }

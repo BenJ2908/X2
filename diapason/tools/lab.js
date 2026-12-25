@@ -5,6 +5,7 @@ import { Level } from '../src/world/level.js';
 import { Emitter } from '../src/core/util.js';
 import { makeStudioEnv } from '../src/gfx/env.js';
 import { hangDoors } from '../src/world/doors.js';
+import './kept.js';
 
 const q = new URLSearchParams(location.search),
   log = (...a) => console.log('[lab]', ...a);

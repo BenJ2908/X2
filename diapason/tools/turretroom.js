@@ -16,10 +16,11 @@ const hear = (name, info = {}) => {
   for (const s of [globalThis.snapOn?.[name] ?? []].flat()) (globalThis.snaps ||= []).push((G?.time || 0) + s);
   // `window.handsOff = true`: nobody fires, to see what happens to people who do not
   if (name === 'seated' && globalThis.handsOff) G.mode.auto = () => {};
-  globalThis.onGun?.(name, info, G.mode?.T);
-  if (['hit', 'peel', 'glint', 'enter', 'swallow'].includes(name)) return;
+  const kept = globalThis.onGun?.(name, info, G.mode?.T); // a promise from here holds the waves back, as a level's would
+  if (['hit', 'peel', 'glint', 'enter', 'swallow'].includes(name)) return kept;
   const text = JSON.stringify(info, (k, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v?.isVector3 ? undefined : v));
   console.log(`[gun ${(G?.time || 0).toFixed(1)}] ${name} ${text}`);
+  return kept;
 };
 /** The play tool takes a picture when the clock passes window.snapAt: hand it our list one at a time. */
 const snaps = {
@@ -35,6 +36,7 @@ const beat = (id, o) => ({
   id,
   at: 'foot',
   async run(S, L) {
+    globalThis.script = S;
     const before = L.scene.children.length;
     const r = await S.mode('turret', { house: L.six, onEvent: hear, ...o });
     console.log('[gun] result', id, JSON.stringify(r));

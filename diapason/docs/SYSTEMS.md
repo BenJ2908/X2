@@ -1076,6 +1076,110 @@ const r = await S.mode('crane', { crane: S.crane, booth: 'booth', lesson: true,
 
 **Afterwards** trolley and wreck stay, and the wreck is solid enough to hide behind. `crane.dispose()` takes them away. The player cannot be hurt or aimed at during the mode.
 
+## Mode: flight
+
+FLIGHT (src/modes/flight.js)
+
+  const r = await S.mode('flight', { path: 'dissent', lesson: true, onEvent: (name, info) => { … } });
+
+The cutter, four kilometres of open air between two cities, and Achterberg. It needs no room and no marks. It has its own sky, scenes and cockpit; the level is neither drawn nor touched while it runs. Start it from anywhere, best from behind a fade. It opens out of whatever colour the screen is covered with, or out of dust.
+
+Build it behind the loading card. The first flight of a level should be prepared in setup(S, L), with the same course, path, from and to:
+  import { prepare } from '../modes/flight.js';
+  await prepare(S.G, L, { path: 'dissent', from: 'drop', to: 'coupler2' });
+S.mode('flight', …) then starts at once. One flight per level can be kept ready. Unused, it is thrown away with the level.
+
+OPTIONS
+  path      'dissent' | 'loyal'. Default: the player's own path, else 'dissent'
+  course    'dissent' | 'loyal' | 'tour' | 'picket', or a list of your own (see below)
+  from, to  ids of pieces: start at one, stop after another. An id that is not on the course throws an error that lists the ids
+              dissent: drop open coupler1 coupler2 door narrows coupler3 coupler4 tram chase gate squeeze
+              loyal:   drop open coupler1 coupler2 narrows coupler3 coupler4 tram quarry gate squeeze
+              tour:    drop open tram streets
+  endless   true: the picket round for ever, with a score (same as course: 'picket')
+  lesson    true: short hints, once each, when they are wanted
+  card      false: the tone card in the tram has been taken already
+  help      false: never offer to let Achterberg fly a bit (offered after three mishaps in one place; hold {use})
+  hold      true: leave the screen covered at the end (dust, or black inside the intake) until the level calls S.fade(0, sec) or the next flight begins
+  outside   true: begin with the outside view
+  onEvent   (name, info) => …   The mode says nothing itself: all talk is the level's, hung on these
+
+EVENTS
+  drop {}  out {}  fly {}            let go of the rail; clear of the hull; the engine has caught and the stick is yours
+  piece { id }                       a piece begins; this is also the checkpoint
+  approach { n, how }                a coupler ahead; n already gone; how: clamps tunnel hammer shutters
+  clamp { left }  coupler { n, how } a clamp off; the n-th coupler broken
+  dark {}                            lamps go out down one side and the trams stop (dissent, after the second coupler)
+  guard { n, want }  bomber { n }    loyal: a coupler to keep and how many bombers to stop; one is on its way
+  muffled { weight, limit }          loyal: a soft weight has landed (eight silence a coupler)
+  kept { n }  lost { n, how }        loyal: the coupler is safe, or silent
+  again { n, how }                   flew past a coupler and is brought round for the n-th time
+  door { pos }                       the safety curtain is down, and the way out is on the left (dissent)
+  company { kind }                   somebody has come after you: verger or moth
+  tram { pos }  card {}              the old number nine is near; the tone card is aboard
+  chase {}  overshoot { n }  twice {}  choice { who, pos }  saved { who }  left { who }      Captain Stroud
+  quarry {}  lined { who, pos }  shot { who }  spared { who }                                Obuya
+  squeeze { every }  through { n }  shutter { pos }  in {}                                   the hammers, the intake
+  fail { why, n, line }              why: paint, hammer or shutter; line: 0, 1 or 2, never the same twice running
+  hit { why, paint }  near {}  idle {}  good {}  help { n }                                  small talk, well spaced out
+  over { score, medal }              picket only
+
+The shot at Obuya. Return nothing from 'lined' and the player answers by firing within nine seconds, or by not firing. Return a promise of 'shoot' or 'spare' to ask it out loud. While the question is open his ship cannot be hurt. After 'shoot' the player still has to pull the trigger within seven seconds, or he is away all the same.
+  onEvent: (name) => name === 'lined' ? askThePlayer().then((i) => (i === 0 ? 'shoot' : 'spare')) : undefined
+(askThePlayer stands for whatever the level uses to put a choice on the screen.)
+
+RESOLVES WITH
+  { win, time, score, shots, hits, down, clappers, spared (true, false, or null if it did not come up), stroud ('saved', 'left', null), card, couplers (broken), kept, lost, falls, checkpoints, rounds, medal }
+win is always true: a fall goes back to the last checkpoint in under two seconds. medal is for picket only: bronze 200, silver 600, gold 1500.
+
+CONTROLS
+  mouse  look to steer, fire, hold aim to lock and let go to throw, W or Shift boost, S or C brake, A and D slide, V outside view
+  keys   arrows steer, Space fires, F locks
+  pad    either stick, RT fire, LT lock, A boost, B brake, bumpers slide, Y view
+  touch  left thumb steers, dragging looks, four buttons; the lock throws by itself when the rings close
+
+ONE FLIGHT IN SEVERAL BEATS, each a checkpoint that can be saved. Give `hold` to every part except the last.
+  beat 1:  await S.mode('flight', { path: 'dissent', to: 'coupler2', hold: true, lesson: true, onEvent });
+  beat 2:  await S.mode('flight', { path: 'dissent', from: 'door', to: 'coupler4', hold: true, onEvent });
+  beat 3:  const { stroud } = await S.mode('flight', { path: 'dissent', from: 'tram', onEvent });
+
+DUTY BOARD
+  const r = await S.mode('flight', { endless: true });
+  await S.jobDone({ key: 'picket', title: 'Picket', score: r.score, unit: 'points', medal: r.medal });
+
+THE FOUR COUPLERS (how)
+  clamps    knock off four clamps, then hit the red cap under the lid
+  tunnel    through a trunk with two fans turning in it, shoot the cap, out through where it was
+  hammer    the cap is above a slot with felt hammers sweeping through it
+  shutters  the cap is behind shutters that open on the beat
+On the loyal path the same four are defended against bombers. If you fly past a coupler before it is done, you are brought round again.
+
+A COURSE OF YOUR OWN is a list, flown from top to bottom. Metres. x is across the Gap, y is up.
+  [ { leg: { seed: 'out', width: 760 } },
+    { id: 'open', piece: 'run', len: 2200, w: 46, path: [[0, 60], [-120, 10], [60, -40]],
+      dress: ['bollards', { washing: 90 }], foes: [{ at: 300, kind: 'moth', n: 5, every: 0.3 }] },
+    { id: 'c1', piece: 'coupler', how: 'clamps' } ]
+  leg    a new stretch of the Gap, entered through dust. seed, width (470 to 760 are used), cranes, wires, wrecks, haze, dark: true (lamps out on the left)
+  any piece   id, piece, len, w (half-width of the clear air), path [[x, y, how far along 0 to 1]], dress, only: 'dissent' or 'loyal'
+  dress  'bollards', { frames: spacing }, { washing: spacing }, { hoops: spacing }
+  run       foes [{ at, kind: 'moth' | 'verger', n, every }], hints [{ at, text, sec }] (shown with lesson), calm: true sends everybody home
+  drop      hangs on a rail until {use}, fire or jump, or seven seconds, then falls through the hull
+  tram      the wrecked tram and the card; side: -1 or 1
+  coupler   how; foes: Vergers that come along; dissent: true to knock it out even on the loyal path
+  chase, quarry, squeeze, door, patrol     need nothing but an id
+Two couplers per stretch is what has been tested. End a course with `squeeze` to finish inside the intake.
+
+TOOLS
+  node tools/play.mjs --mod ../../tools/flightroom.js --beat dissent --sec 900 --tier low --size 640x360 --sheet /tmp/x.png
+      beats: dissent loyal leave quarry tour picket wait. Job: picket. Add --until wait to stop after the last flight.
+      --eval "G.flight = { from: 'chase', to: 'chase' }" adds options to every flight, so name one beat and --until the next.
+      prepare: true builds the flight behind the loading card. ask: 'shoot' or 'spare' answers the question out loud.
+  node tools/flightshot.mjs --o '{"from":"squeeze","to":"squeeze"}' --at '3 through#1+0.2 shutter+2' --out /tmp/x.png
+      photographs any moment by the event that has just happened, plus seconds
+  node tools/flighthands.mjs [mouse|touch|keys|pad]
+      flies the first stretch with real input events for each kind of hand
+A run that takes no pictures simulates faster than a flight can be built, so its clock can run out before the flight begins. Use prepare, or take a sheet.
+
 ## Still being finished
 
 Their builders are at work right now. Until their section appears here, read the header comment of the file.
@@ -1084,6 +1188,5 @@ Their builders are at work right now. Until their section appears here, read the
 - The view outside, ships, cockpit: `src/gfx/backdrop.js, src/gfx/ships.js`
 - Mode: tuning: `src/modes/tuning.js`
 - Mode: turret: `src/modes/turret.js`
-- Mode: flight: `src/modes/flight.js`
 - Mode: command: `src/modes/command.js`
 - Mode: strike: `src/modes/strike.js`

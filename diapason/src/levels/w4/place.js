@@ -1,8 +1,8 @@
 // Builds the whole of Watch Four, still, and names the places in it.
-import * as THREE from 'three';
 import { Plan, sign, floorSign } from '../../gfx/kit.js';
 import * as W from '../../gfx/decks/works.js';
 import { drape, slates } from './ground.js';
+import { hinge } from './slates.js';
 import { AIR, CHAMBER, DECK, FINS, HUT, LAMPS, LEES, LOCK, MAST_AT, MINES, RIDGES, SUITS, TRENCHES, ground, point, stand } from './map.js';
 import { deckchair, paintPot, post, washing } from './props.js';
 
@@ -11,6 +11,8 @@ const { F } = LOCK;
 export const LENSES = LAMPS.map(([x, z]) => point(x, z, 0, [0, 2.28, 0]));
 
 export function build(b, L) {
+  const { warmers } = L.G;
+  if (warmers && !warmers.includes(warm)) warmers.push(warm);
   L.cell('hull', { box: [-90, -14, -90, 90, 31, 90], sky: true, reverb: 'hull', probe: [2, 2.6, 34] });
   L.cell('slates', { probe: false, nav: false, sky: true, reverb: 'hull' });
   L.portal('hull', 'slates', [-90, -30, -90, 90, 20, 90]);
@@ -25,6 +27,9 @@ export function build(b, L) {
   ];
   marks(L);
 }
+
+/** Before the shaders are made: the roof opens (slates.js). */
+const warm = (G, L) => hinge(L);
 
 // ---- the lock --------------------------------------------------------------------------------------------------------
 function lock(b, L) {
@@ -116,16 +121,20 @@ const LEE_NOTES = {
   7: 'LOST: ONE GLOVE. LEFT.\nLAST SEEN GOING THAT WAY.',
 };
 
+/** x, z, ry, what it says, width, height */
+export const SIGNS = [
+  [-3.9, 67.5, 0.35, 'YOU ARE NOW OUTSIDE.\nPLEASE STAY ON.', 1.25],
+  [-17.5, 18.6, 0.2, 'MIND THE GAP.\nNOT THAT ONE.', 1.05],
+  [-14.8, -39.4, 0.35, 'SIGNALS. ONE AT A TIME.\nDO NOT WAVE AT SHIPS. THEY WAVE BACK.', 1.5],
+  [22.5, -20, -0.7, 'RADIATORS.\nNOT FOR SOCKS.', 1.05],
+  [-51, 30, 1.2, 'THIS IS THE EDGE.\nIT DOES NOT LOOK LIKE ONE.', 1.3],
+  [68, 6, -1.3, 'THIS IS ALSO THE EDGE.', 1.3, 0.3],
+  [20.6, 27.2, -0.6, 'LOCK 4 \u2193   TEA \u2190', 1.2, 0.3],
+];
+
 // ---- things people have left -----------------------------------------------------------------------------------------------
 function things(b) {
-  const sg = (x, z, ry, text, o = {}) => on(b, x, z, ry, () => post(b, { at: [0, 0, 0], text, ...o }));
-  sg(-3.9, 67.5, 0.35, 'YOU ARE NOW OUTSIDE.\nPLEASE STAY ON.', { w: 1.25 });
-  sg(-17.5, 18.6, 0.2, 'MIND THE GAP.\nNOT THAT ONE.', { w: 1.05 });
-  sg(-14.8, -39.4, 0.35, 'SIGNALS. ONE AT A TIME.\nDO NOT WAVE AT SHIPS. THEY WAVE BACK.', { w: 1.5 });
-  sg(22.5, -20, -0.7, 'RADIATORS.\nNOT FOR SOCKS.', { w: 1.05 });
-  sg(-51, 30, 1.2, 'THIS IS THE EDGE.\nIT DOES NOT LOOK LIKE ONE.', { w: 1.3 });
-  sg(68, 6, -1.3, 'THIS IS ALSO THE EDGE.', { w: 1.3, h: 0.3 });
-  sg(20.6, 27.2, -0.6, 'LOCK 4 \u2193   TEA \u2190', { w: 1.2, h: 0.3 });
+  for (const [x, z, ry, text, w, h] of SIGNS) on(b, x, z, ry, () => post(b, { at: [0, 0, 0], text, w, h }));
   on(b, 9.9, 24.6, 0.9, () => deckchair(b, { at: [0, 0, 0] }));
   on(b, 2.2, 32.6, 0.4, () => washing(b, { at: [0, 0, 0] }));
   on(b, -18.6, 58.2, 0.8, () => paintPot(b, { at: [0, 0, 0] }));
@@ -192,5 +201,4 @@ function marks(L) {
     }
   });
   L.zone('house', [-4, F - 1, 71.9, 4, F + 4, 86]);
-  void THREE;
 }

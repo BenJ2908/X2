@@ -23,8 +23,13 @@ export class Far {
       into(L, n === 4 ? 'hall' : 'north', real, sham);
       return { n, real, sham: sham.root };
     });
-    // the long window onto the Gap: the view costs as much as the hall, and is only wanted when the window is in the picture
+    into(L, 'north', W.breach.shutter);
+    // the long window onto the Gap: the view costs as much as the hall. It is only wanted when the window is in the picture, and
+    // from across the deck a photograph of it does as well: a city four kilometres off does not move when you do
     this.window = new THREE.Box3(new THREE.Vector3(-15.6, -1, 5), new THREE.Vector3(-14.4, 8, 30));
+    this.photo = new Photo(L);
+    L.add(this.photo);
+    into(L, 'hall', this.photo);
     L.add(this);
   }
   update() {
@@ -38,8 +43,60 @@ export class Far {
     }
     const br = W.breach;
     br.head.visible = br.rim.visible = br.state !== 'whole' && br.state !== 'sealed';
-    if (L._f) L.cells.get('hall').sky = L._f.intersectsBox(this.window);
+    // the shutter that ends it all hangs open over the hole until the hole is empty
+    if (br.shutter) br.shutter.root.visible = br.gone > 0 || br.state === 'sealed';
+    const seen = !L._f || L._f.intersectsBox(this.window);
+    const live = eye.x < -4 && Math.abs(eye.z - PANE.z) < 14 && eye.y < 9;
+    if (seen && !live && !this.photo.taken && W.ride.state === 'off') this.photo.take();
+    this.photo.root.visible = this.photo.taken && !live;
+    L.cells.get('hall').sky = seen && !this.photo.root.visible;
     L.cells.get('north').sky = br.gone > 0 && br.state !== 'sealed';
+  }
+}
+
+/** What is in the long window, taken once from the middle of the hall and hung up behind the glass. */
+const PANE = { x: -15.42, y: 2.35, z: 17.5, w: 15.6, h: 3.1 };
+class Photo {
+  constructor(L) {
+    this.L = L;
+    this.taken = false;
+    this.rt = new THREE.WebGLRenderTarget(1024, 208, { type: THREE.HalfFloatType });
+    this.root = new THREE.Mesh(new THREE.PlaneGeometry(PANE.w, PANE.h), new THREE.MeshBasicMaterial({ map: this.rt.texture, fog: false, toneMapped: false }));
+    this.root.position.set(PANE.x, PANE.y, PANE.z);
+    this.root.rotation.y = Math.PI / 2;
+    this.root.visible = false;
+  }
+  take() {
+    const { L } = this;
+    const bd = L.backdrop;
+    const r = L.G.engine.renderer;
+    if (!bd) return;
+    this.taken = true;
+    // stand in the middle of the hall and look through just this window
+    const eye = new THREE.Vector3(0, 3, PANE.z);
+    const near = 0.05;
+    const k = near / (eye.x - PANE.x);
+    const cam = bd.camera.clone();
+    cam.position.copy(eye).multiplyScalar(bd.scale).add(bd.origin);
+    cam.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    const [w, lo, hi] = [(PANE.w / 2) * k, (PANE.y - PANE.h / 2 - eye.y) * k, (PANE.y + PANE.h / 2 - eye.y) * k];
+    cam.projectionMatrix.makePerspective(-w, w, hi, lo, near, bd.camera.far);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    cam.projectionMatrixAutoUpdate = false;
+    cam.updateMatrixWorld(true);
+    const was = [r.getRenderTarget(), bd.visible];
+    bd.visible = true;
+    r.setRenderTarget(this.rt);
+    r.clear(true, true, true);
+    r.render(bd.scene, cam);
+    r.setRenderTarget(was[0]);
+    bd.visible = was[1];
+  }
+  update() {}
+  dispose() {
+    this.rt.dispose();
+    this.root.geometry.dispose();
+    this.root.material.dispose();
   }
 }
 

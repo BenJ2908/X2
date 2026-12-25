@@ -11,15 +11,32 @@ import { FLOORS, LIFT, SHAFT } from './map.js';
 const T = 0.35; // thickness of a wall
 const DEEP = 3.1; // how far back each floor goes
 const HIGH = 2.4;
+const WIDE = 2.9;
 
 STYLES.w2shaft = {
   surf: 'metal',
   floor(b, r) {
     b.quad('plate', { tint: 'soot', p: trios([r.x[0], -0.5, r.z[1], r.x[1], -0.5, r.z[1], r.x[1], -0.5, r.z[0], r.x[0], -0.5, r.z[0]]) });
-    b.wall({ at: [0, -0.9, (r.z[0] + r.z[1]) / 2], size: [r.w, 0.4, r.d], surf: 'metal' });
+    // solid right up to where the car stops, so that people know that they can walk out of it
+    b.wall({ at: [0, -0.42, (r.z[0] + r.z[1]) / 2], size: [r.w + 0.8, 0.4, r.d + 0.7], surf: 'metal' });
   },
   wall(b, w) {
-    for (const g of w.segs) face(b, 'corrugated', g.x0, g.x1, g.y0 ? g.y0 : -0.5, g.y1, { tint: 'slate', seg: 2.4 });
+    const plate = (x0, x1, y0, y1) => face(b, 'corrugated', x0, x1, y0, y1, { tint: 'slate', seg: 2.4 });
+    if (w.side !== 'n') return plate(0, w.len, -0.5, w.h);
+    // the front: a strip either side, and what is left between the door and one floor after another
+    const [a, c] = [w.len / 2 - WIDE / 2, w.len / 2 + WIDE / 2];
+    plate(0, a, -0.5, w.h);
+    plate(c, w.len, -0.5, w.h);
+    const door = w.cuts[0];
+    let y = door.y1;
+    plate(a, door.x0, -0.5, y);
+    plate(door.x1, c, -0.5, y);
+    plate(door.x0, door.x1, -0.5, 0);
+    for (const f of Object.values(FLOORS).sort((p, q) => p - q)) {
+      plate(a, c, y, f);
+      y = f + HIGH;
+    }
+    plate(a, c, y, w.h);
   },
   ceiling(b, r) {
     const y = r.h;
@@ -30,8 +47,28 @@ STYLES.w2shaft = {
 export function planShaft(p) {
   p.room('shaft', { x: [-SHAFT.x, SHAFT.x], z: SHAFT.z, h: SHAFT.h, style: 'w2shaft', reverb: 'cabin', ambience: 'works', label: 'Service Lift' });
   p.link('lobby', 'shaft', { w: 2.5, h: 2.5, id: 'lift', style: 'hangar', door: { type: 'heavy', locked: true, stay: true } });
-  for (const y of Object.values(FLOORS)) p.cut('shaft', 'n', { at: 0, w: 2.9, h: HIGH, y0: y, kind: 'floor' });
-  p.cut('deck', 's', { at: 0, w: 2.9, h: HIGH, y0: FLOORS.gap, kind: 'floor' });
+  // the hole that looks out over the deck is straight above the way in, so the two are one tall hole with the middle put back
+  const c = p.rooms.get('deck').cuts.s[0];
+  const mid = p.rooms.get('deck').w / 2;
+  hole = { x: c.x0 - mid, door: c.y1 };
+  c.y1 = FLOORS.gap + HIGH;
+}
+let hole = null;
+
+/** The middle put back. In the deck's cell. */
+export function mend(b) {
+  const x = hole.x;
+  b.at({ x: 0, y: 0, z: 50, ry: Math.PI }, () => {
+    const put = (x0, x1, y0, y1, tint, seg) => face(b, 'corrugated', x0, x1, y0, y1, { tint, seg });
+    put(x, -x, hole.door, 9, 'cream', 1.6);
+    put(x, -x, 9, FLOORS.gap, 'celadon', 2.6);
+    for (const s of [-1, 1]) put(s < 0 ? x : WIDE / 2, s < 0 ? -WIDE / 2 : -x, FLOORS.gap, FLOORS.gap + HIGH, 'celadon', 2.6);
+    for (const y of [FLOORS.gap - 0.12, FLOORS.gap + HIGH]) b.box('enamel', { at: [0, y, 0.05], size: [WIDE + 0.5, 0.16, 0.22], tint: 'oxide', bevel: 0.03 });
+    for (const s of [-1, 1]) b.box('enamel', { at: [s * (WIDE / 2 + 0.12), FLOORS.gap, 0.05], size: [0.2, HIGH, 0.18], tint: 'oxide', bevel: 0.03 });
+    b.box('enamel', { at: [0, 9 - 0.12, 0.05], size: [-2 * x, 0.24, 0.2], tint: 'cream', bevel: 0.04 });
+  });
+  b.wall({ at: [0, hole.door, 50.18], size: [-2 * x, FLOORS.gap - hole.door, 0.35], surf: 'metal' });
+  b.wall({ at: [0, FLOORS.gap, 50.18], size: [-2 * x, HIGH, 0.1], see: true, noNav: true });
 }
 
 export function shaft(b, L) {

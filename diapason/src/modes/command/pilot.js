@@ -100,7 +100,8 @@ export class Pilot {
         if (c.goal.side === LEFT) left = Math.max(left, n);
         if (c.goal.side === RIGHT) right = Math.max(right, n);
       }
-      if (eta < 15 && !b.batteries.some((q) => q.lamps && b.bears(q, c))) turn = 3;
+      // turning her is slow, so it is for ships that nobody will ever see otherwise, and it starts early
+      if (eta > 3 && eta < lerp(16, 34, skill) && b.unseen(c)) turn = 3;
     }
     let sick = 0;
     for (const q of b.batteries) sick += 3 - q.lamps;
@@ -117,7 +118,7 @@ export class Pilot {
       held ? Math.round(lerp(4, feeding ? 5 : 8, skill)) : !sick ? 0 : soon > 13 && !feeding ? Math.round(lerp(3, 8, skill)) : sick > 5 ? 3 : 0,
     );
     free -= w[2];
-    w[3] = turn && Math.abs(b.turn.want - b.turn.now) > 0.02 ? Math.min(free, held ? 2 : 5) : 0;
+    w[3] = turn && Math.abs(b.turn.want - b.turn.now) > 0.02 ? Math.min(free, 2) : 0;
     w[0] = free - w[3];
     const now = b.wind;
     // shutters take time to close, so they come first and do not wait

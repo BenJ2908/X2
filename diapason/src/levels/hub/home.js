@@ -2,6 +2,7 @@
 import T from '../../story/lines/hub.js';
 import { pick } from '../../story/say.js';
 import { LIFT } from '../../story/notices.js';
+import { LEVELS } from '../index.js';
 import { deck, floorOf, panel } from './lifts.js';
 
 const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
@@ -18,6 +19,19 @@ async function wake(S, L) {
   }
   G.player.frozen = false;
   S.fade(0, n > 0 ? 1.6 : 0.9);
+  const said = pick(T, 'wake', n, path);
+  if (said) S.talk(said);
+}
+/**
+ * Home again on the same day: from a job off the duty board, from looking round another deck, or because the lift went to one
+ * that is not open. You step out of the lift, and nobody plays you the evening twice.
+ */
+function back(S, L) {
+  const { door } = L.F.lifts[1];
+  S.G.player.spawn({ x: door.x, y: 0, z: -1.45, yaw: 0 });
+  L.H.lifts.arrive();
+  if (L.who.fipple && !L.who.fipple.asleep) L.who.fipple.warp({ x: door.x + 0.5, y: 0, z: -1.1, yaw: 0 });
+  S.fade(0, 0.7);
 }
 
 export const home = {
@@ -25,13 +39,22 @@ export const home = {
   title: 'The Great',
   at: 'start',
   async run(S, L) {
-    const { n, path, next } = L.tonight;
+    const { n, next } = L.tonight;
     const F = L.F;
-    await wake(S, L);
-    const said = pick(T, 'wake', n, path);
-    if (said) S.talk(said);
-    S.objective(`${ORD[n]} Watch: ${deck(next)}. Take the middle lift`, F.lifts[1].stand, { up: 2.2, note: LIFT.open[next] });
-    await S.reach(F.lifts[1].stand, { r: 2.2 });
+    const again = L.heard.has('woke');
+    if (again) back(S, L);
+    else {
+      L.heard.add('woke');
+      await wake(S, L);
+    }
+    // a deck the builders are still in: the lift comes straight back, so say so rather than pointing at it
+    const shut = again && !!LEVELS[next].soon;
+    const { stand } = F.lifts[1];
+    if (shut) {
+      S.objective(`${deck(next)} is not open yet. The Great is`, null, { note: 'Pell is at her counter. There is work on the duty board' });
+      await S.until(() => Math.hypot(S.G.player.pos.x - stand.x, S.G.player.pos.z - stand.z) > 7);
+    } else S.objective(`${ORD[n]} Watch: ${deck(next)}. Take the middle lift`, stand, { up: 2.2, note: LIFT.open[next] });
+    await S.reach(stand, { r: 2.2 });
     await S.use({ at: panel(F), label: `Go to ${deck(next)}`, text: `Press the button for ${deck(next)}`, reach: 2.4 });
     L.H.lifts.leave(floorOf(next));
     S.done();
@@ -43,7 +66,11 @@ export const home = {
   },
 };
 
+/** On a visitor's pass, or just looking: everything is open and nothing is waiting. */
 export async function tour(S, L) {
+  S.fade(0, 0.9);
   S.objective('The Great. Nothing needs doing', null, { sound: false });
-  void L;
+  L.H.lifts.idle = true;
+  await S.wait(1.2);
+  if (L.tonight.visitor) await S.talk(T.tour);
 }

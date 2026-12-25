@@ -595,6 +595,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .c-place:has(~ .h-boss:not([hidden])) {
   opacity: 0;
 }
+/* nor does it keep its line: the stop-jamb moves up to the compass (phones have the duty ticket there) */
+.hud.bossed:not([data-device='touch']) .c-place {
+  position: absolute;
+}
 
 /* ---- top left: duty and notices ---- */
 .h-cols {
@@ -1318,11 +1322,11 @@ html[data-state='dead'] .hud > :not(.h-under) {
 }
 /* the compass is 21 ems long and so is the longest ticket: squarer windows than about 3:2 have no room for them side by side */
 @media (max-width: 860px), (max-aspect-ratio: 29/20) {
-  .h-left {
+  .hud:where(:not([data-device='touch'])) .h-left {
     top: calc(4em + var(--st));
     width: calc(min(21em, 62%) + var(--sl));
   }
-  .h-right {
+  .hud:where(:not([data-device='touch'])) .h-right {
     top: calc(4em + var(--st));
     width: calc(min(18em, 50%) + var(--sr));
   }
@@ -1334,8 +1338,8 @@ html[data-state='dead'] .hud > :not(.h-under) {
   }
 }
 @media (max-width: 760px) {
-  .bossed .h-left,
-  .bossed .h-right {
+  .hud.bossed .h-left,
+  .hud.bossed .h-right {
     top: calc(4em + var(--st)); /* here the jamb goes under the tickets instead */
   }
   .r-plate {
@@ -1391,6 +1395,16 @@ html[data-state='dead'] .hud > :not(.h-under) {
 }
 /* sideways, a column no wider than the dial, so that the duty ticket can be as long as it likes */
 @media (orientation: landscape) {
+  /* a boss needs the middle: his stops are smaller, the duty ticket is narrower and leaves its small print to the break card */
+  .hud[data-device='touch'] .h-boss {
+    font-size: 0.74em;
+  }
+  .hud.bossed[data-device='touch'] .h-left {
+    width: calc(50% - 11.2em);
+  }
+  .hud.bossed[data-device='touch'] .duty-n {
+    display: none;
+  }
   .hud[data-device='touch'] .gauge {
     width: 6.1em;
     padding: 0.4em 0.6em 0.5em;

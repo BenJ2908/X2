@@ -8,7 +8,7 @@ import {
 import { cutRects, floorWithHoles, pairs, ramp, spaced, strut, trios } from '../../gfx/decks/works/common.js';
 import { guard, place } from '../../gfx/decks/works/ironwork.js';
 import { ribLines } from '../../gfx/decks/works/hangar.js';
-import { planShaft, shaft } from './shaft.js';
+import { mend, planShaft, shaft } from './shaft.js';
 import { BAY, BAYS, BOOTH, CRANKS, EAST, GRATES, H, HALF, HERS, LOBBY, LONG, RAIL_Y, RUN, SIDE, STORES, TRENCH, UP, WALK, WEST } from './map.js';
 
 const HOLE = [TRENCH.x0, TRENCH.z0, TRENCH.x1, TRENCH.z1];
@@ -69,6 +69,7 @@ function trench(b) {
     const p = s > 0 ? trios([x0, 0, top, x1, 0, top, x1, y, foot, x0, y, foot]) : trios([x0, y, foot, x1, y, foot, x1, 0, top, x0, 0, top]);
     b.quad('tread', { seg: 1.4, p });
     ramp(b, [cx, y, foot], [cx, 0, top], w, { over: 0.02 });
+    for (const x of [x0 - 0.12, x1 + 0.12]) guard(b, [[x, foot - s * 0.4], [x, top - s * 0.25]], 0, { h: 1 }); // prettier-ignore
   }
   // sides, with a pipe along one of them and a lamp every so often
   for (const s of [-1, 1]) {
@@ -94,6 +95,7 @@ function trench(b) {
 
 // ---- the far end, and the way in --------------------------------------------------------------------------------------------
 function ends(b) {
+  mend(b);
   BAYS.forEach((x, i) => {
     louvreFrame(b, { at: [x, 0, BAY.z], w: BAY.w, h: BAY.h, blades: BAY.blades, n: i + 1 });
     const color = i === 1 ? 0xffb488 : 0xffa27c;

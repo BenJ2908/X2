@@ -13,7 +13,7 @@ import { scrip } from './menu/parts.js';
 
 const ORDER = ['carbine', 'shutter', 'bell', 'reed', 'ring', 'vest', 'clapper'];
 /** What you have been issued, or will be before the next Watch starts. The Ring and the vest came with the job. */
-function issued(G) {
+export function issued(G) {
   const d = G.save.data;
   const next = LEVELS[WATCHES[Math.min(d.chapter, WATCHES.length - 1)]];
   const kit = G.weapons.snapshot();

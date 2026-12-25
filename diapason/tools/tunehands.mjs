@@ -2,6 +2,7 @@
 //   node tools/tunehands.mjs hands [mouse|loose|touch|keys|pad|stick ...]   tunes a string through the browser's own events
 //   node tools/tunehands.mjs look --size 1280x720 --out f.png [--tier low] [--touch] [--cols 4] [--only string,clamped,pipe,round]
 //   node tools/tunehands.mjs leave      restarts half way through every kind and counts what is left behind
+//   node tools/tunehands.mjs again      tunes the same string, then the same pipe, four times without a restart, and counts
 //   node tools/tunehands.mjs rest       help for somebody who cannot do it, and pausing
 //   node tools/tunehands.mjs medals     what the test pilot scores in a String round
 //   node tools/tunehands.mjs try beat[,beat] "until" "expression"      ask G and T (the mode) anything at any moment
@@ -189,6 +190,46 @@ async function leave() {
   }
 }
 
+// ---- again ----------------------------------------------------------------------------------------------------------
+/** The same string, and the same pipe, over and over in one visit: the instrument is taken up again, not stacked. */
+async function again() {
+  const p = await open({ size: '480x270' });
+  await p.evaluate(async () => {
+    const level = (await import('/tools/tuneroom.js')).default;
+    const o = { string: { string: 4, at: 'string4', partials: 1 }, pipe: { kind: 'pipe', string: 'F SHARP', partials: 1 } };
+    for (const k of ['string', 'pipe'])
+      level.beats.push({
+        id: `again ${k}`,
+        at: k === 'pipe' ? 'pipe' : 'string4',
+        run: async (S) => {
+          for (window.turns = 0; window.turns < 4; window.turns++) await S.mode('tuning', { ...o[k], quick: true, frame: level.pipe });
+          await S.wait(9999);
+        },
+      });
+  });
+  for (const k of ['string', 'pipe']) {
+    const seen = [];
+    await p.evaluate((q) => window.at(q), `again ${k}`);
+    for (let i = 1; i <= 4; i++) {
+      await p.evaluate((n) => window.step(60, true, `window.turns===${n}`), i);
+      await p.evaluate('diapason.draw()');
+      seen.push(
+        await p.evaluate(() => {
+          const G = window.diapason;
+          const m = G.engine.renderer.info.memory;
+          let drums = 0;
+          G.level.scene.traverse((q) => q.name === 'strobe' && drums++);
+          return { turns: window.turns, geo: m.geometries, tex: m.textures, things: G.level.things.length, kids: G.level.scene.children.length, drums };
+        }),
+      );
+    }
+    const [, a, , z] = seen;
+    const ok = z.turns === 4 && ['geo', 'tex', 'things', 'kids', 'drums'].every((q) => z[q] <= a[q]);
+    if (!ok) bad++;
+    console.log(ok ? 'ok  ' : 'FAIL', `again ${k}`.padEnd(13), JSON.stringify(z), ok ? '' : JSON.stringify(seen));
+  }
+}
+
 // ---- medals ---------------------------------------------------------------------------------------------------------
 /** What does the test pilot score in a String round, clumsy and good? A person takes about two and a half times as long a string. */
 async function medals() {
@@ -239,6 +280,7 @@ async function rest() {
 
 try {
   if (what === 'leave') await leave();
+  else if (what === 'again') await again();
   else if (what === 'rest') await rest();
   else if (what === 'medals') await medals();
   else if (what === 'try') {

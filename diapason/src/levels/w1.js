@@ -81,7 +81,7 @@ export default {
   title: 'Clock In',
   start: 'start',
   ambient: [0.02, 0.019, 0.018],
-  fog: { color: [0.105, 0.125, 0.115], density: 0.0095 },
+  fog: { color: [0.125, 0.145, 0.132], density: 0.0095 },
   enemies: ['hush', 'tick', 'muffler', 'stopper'],
   crew: ['dunnock', 'mabbutt', 'binns', 'fipple'],
   build(b, L) {

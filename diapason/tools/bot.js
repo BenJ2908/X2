@@ -1,17 +1,15 @@
 // Test pilot. Plays through the real input path: walks to objectives, uses things, fights what it can see.
 // Loaded into the page by tools/play.mjs; never part of the shipped game.
 import * as THREE from 'three';
+import './kept.js';
 import { angleDelta, clamp } from '../src/core/util.js';
-import { LEVELS } from '../src/levels/index.js';
-
-// decks still closed to players are open to the pilot
-if (!new URLSearchParams(location.search).has('closed')) for (const l of Object.values(LEVELS)) delete l.soon;
 
 export class Bot {
   /** o: { god, aim (0..1 skill), pick(options) -> index, verbose } */
   constructor(G, o = {}) {
     this.G = G;
     this.o = { god: true, aim: 0.8, ...o };
+    if (!this.o.closed) for (const l of Object.values(G.levels)) delete l.soon; // decks still shut to players are open to the pilot
     this.path = null;
     this.repath = 0;
     this.useT = 0;

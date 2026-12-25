@@ -22,6 +22,7 @@ const FRESH = () => ({
 });
 const SETTINGS = () => ({
   quality: 'auto',
+  able: '', // with 'auto': the finish this machine turned out to need, once the guess has proved too grand
   sens: 1,
   invert: false,
   fov: 78,

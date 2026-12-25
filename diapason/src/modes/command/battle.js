@@ -17,11 +17,11 @@ export const RULES = {
   shot: 4.2, // seconds between shots for one measure of wind
   fly: 0.32, // seconds a shot is in the air
   mend: 24, // seconds a lamp takes with one measure
-  dark: 1, // times as long for the first lamp of a district that has none
-  pry: 30, // and a tender
-  sip: 6, // seconds between the lamps a tender drinks
+  pry: 45, // and a tender
+  sip: 7, // seconds between the lamps a tender drinks
   swing: 0.0095, // radians a second she turns for each measure
   curve: 1.4, // wind likes to go one way: half of it does well under half the work
+  touch: 0.6, // but not for Trim, where a little goes a long way: two measures turn her at a third of full speed
 };
 /** What w measures are worth, still counted in twelfths. */
 export const force = (w) => MEASURES * Math.pow(w / MEASURES, RULES.curve);
@@ -49,6 +49,7 @@ export class Battle {
     this.wind = [...START];
     this.touched = [0, 0, 0, 0];
     this.clock = 1;
+    this.went = new Set(); // districts that have been dark at any time, by number
     this.batteries = BATTERIES.map((b, i) => ({
       ...b,
       i,
@@ -151,7 +152,8 @@ export class Battle {
   /** One to three. Three is everybody but the one you had to let go. */
   get stars() {
     const n = this.lost.length - (this.let ? 1 : 0);
-    if (n <= 0 && !this.tries) return 3;
+    // nobody ever sat in the dark, but for the one that was let go, and the big one was stopped short of the Yoke
+    if (!this.tries && !this.went.size && !this.struck) return 3;
     return n <= 2 && this.tries <= 1 ? 2 : 1;
   }
 
@@ -449,6 +451,7 @@ export class Battle {
     }
     if (g === this.yoke) {
       const n = Math.ceil(c.n * (c.kind === 'big' ? 3 : c.kind === 'tender' ? 2 : 0.6));
+      if (c.kind === 'big') this.struck = true;
       this._gone(c);
       return this._yoke(n);
     }
@@ -498,6 +501,7 @@ export class Battle {
   _dim(d, n, by) {
     d.lamps = Math.max(0, d.lamps - n);
     if (d.lamps) return this.emit('district_hit', { name: d.name, side: d.side, lamps: d.lamps, by });
+    this.went.add(d.i);
     this.emit('district_lost', { name: d.name, i: d.i, side: d.side, doors: d.doors, note: d.note, by, lost: this.lost.length });
   }
   _yoke(n) {
@@ -646,8 +650,7 @@ export class Battle {
     }
     if (!m || !this.wind[2]) return;
     if (this.facing(m.at.x, m.at.y)) return;
-    const out = m.type !== 'battery' && !m.lamps; // a street that has gone dark takes longer to light again than one that is dim
-    this.work += (dt * force(this.wind[2])) / (m.tender ? RULES.pry : RULES.mend * (out ? RULES.dark : 1));
+    this.work += (dt * force(this.wind[2])) / (m.tender ? RULES.pry : RULES.mend);
     if (this.work < 1) return;
     this.work = 0;
     if (m.tender) {
@@ -687,7 +690,7 @@ export class Battle {
       this._think = 0.5;
       T.want = this._heading();
     }
-    const top = RULES.swing * force(this.wind[3]);
+    const top = RULES.swing * MEASURES * Math.pow(this.wind[3] / MEASURES, RULES.touch);
     const v = clamp((T.want - T.now) * 1.6, -top, top);
     T.v += (v - T.v) * Math.min(1, dt * 2.2);
     T.now = clamp(T.now + T.v * dt, -TURN, TURN);

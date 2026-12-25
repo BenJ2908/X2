@@ -44,6 +44,14 @@ class Lone {
 
 /** job: { meshes:[{pos,nor,col,alb}], occ, lights, bounds, rays, ambient, sky, cell, probeStep } -> { meshes:[{L0,L1}], probes } */
 export async function runBake(job, onProgress = () => {}) {
+  const shelf = globalThis.keptBakes; // only in test runs: tools/kept.js
+  const had = await shelf?.find(job);
+  if (had) return had;
+  const out = await work(job, onProgress);
+  shelf?.keep(job, out);
+  return out;
+}
+async function work(job, onProgress) {
   if (!broken && typeof Worker === 'function') {
     try {
       const verts = job.meshes.reduce((s, m) => s + m.pos.length / 3, 0);

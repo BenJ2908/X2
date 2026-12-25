@@ -29,14 +29,21 @@
 // there for whoever wants it. A gallery runs the whole length of the port side, over the shops.
 //
 // WHERE IT IS: hub/tonight.js which morning it is; place.js, rooms.js, tables.js the building; lifts.js, moving.js what moves;
-// people.js who is about; talk.js what they say; doing.js everything you can press; range.js, organ.js the two toys; home.js the beat.
+// people.js who is about; talk.js what they say; mood.js how they are with you; doing.js everything you can press; organ.js, range.js, glass.js the three toys;
+// home.js the beat; far.js, thin.js what is left out of what you are too far away to see.
 // src/ui/shop.js and src/ui/board.js are Pell's counter and the duty board.
+import * as THREE from 'three';
 import { makeBackdrop } from '../gfx/backdrop.js';
 import { place } from './hub/place.js';
 import { hang } from './hub/moving.js';
 import { home, tour } from './hub/home.js';
 import { crowd, redCoats } from './hub/people.js';
 import { company } from './hub/talk.js';
+import { Airs, things } from './hub/doing.js';
+import { mood } from './hub/mood.js';
+import { PracticeOrgan } from './hub/organ.js';
+import { Range } from './hub/range.js';
+import { FarEnd } from './hub/far.js';
 
 export default {
   id: 'hub',
@@ -53,9 +60,16 @@ export default {
   },
   async setup(S, L) {
     hang(S, L);
+    L.H.organ = new PracticeOrgan(L, L.F.organ);
+    L.range = new Range(S, L);
     L.who = company(S, L);
     L.crowd = crowd(S, L);
     L.coats = redCoats(S, L);
+    things(S, L);
+    mood(S, L);
+    L.airs = new Airs(S, L);
+    L.far = new FarEnd(L, L.cells.get('hall'), new THREE.Box3(new THREE.Vector3(-11, 0, -97), new THREE.Vector3(11, 15, -95)));
+    S.G.weapons.stow(true); // nobody walks about the Great with anything in their hands
   },
   beats: [home],
   tour,

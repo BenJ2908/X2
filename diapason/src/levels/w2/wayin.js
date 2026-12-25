@@ -43,7 +43,7 @@ async function signing(S, form) {
     onHold: (k) => {
       if (k - form.k > 0.03) {
         form.sign(k);
-        S.sound('pencil', live, { vol: 0.4 });
+        S.sound('pen', live, { vol: 0.4 });
       }
     },
   }); // prettier-ignore

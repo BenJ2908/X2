@@ -1,6 +1,13 @@
 // WATCH FOUR: OUTSIDE WORK. (map to come)
 import { makeBackdrop, sunIn } from '../gfx/backdrop.js';
 import { build } from './w4/place.js';
+import { hang } from './w4/things.js';
+import { first, lock } from './w4/wayout.js';
+import { plain } from './w4/plain.js';
+import { mast } from './w4/mast.js';
+import { field } from './w4/field.js';
+import { back } from './w4/home.js';
+import { tour } from './w4/visit.js';
 
 export default {
   id: 'w4',
@@ -21,5 +28,9 @@ export default {
     build(b, L);
     L.backdrop = makeBackdrop(L.G, L, { view: 'hull' });
   },
-  beats: [],
+  async setup(S, L) {
+    hang(S, L);
+  },
+  beats: [lock, first, plain, mast, field, back],
+  tour,
 };

@@ -798,7 +798,7 @@ export function stand(b, o) {
     b.lathe('tread', { at: [0.06, 0, 0], profile: [[1.02, 0], [1.02, 0.11], [0.985, 0.13], [0, 0.13]], seg: 30, crease: 0.4 }); // prettier-ignore
     b.lathe('brass', { at: [0.06, 0, 0], profile: [[1.03, 0.085], [1.05, 0.1], [1.05, 0.12], [1.0, 0.1355]], seg: 30 }); // prettier-ignore
     b.wall({ at: [0.06, 0, 0], size: [1.74, 0.13, 1.74], surf: 'metal' });
-    b.wall({ at: [0.2, 0.13, -0.45], size: [0.46, 1.5, 0.4], noBake: true });
+    b.wall({ at: [0.2, 0.13, -0.385], size: [0.46, 1.5, 0.53], noBake: true }); // up to the drum: footing() in rigs.js looks for it
   });
 }
 /**

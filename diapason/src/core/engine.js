@@ -1,7 +1,8 @@
-// Renderer shell: quality tiers, three stacked passes (far backdrop, level, held weapon), adaptive resolution.
+// Renderer shell: quality tiers, three stacked passes (far backdrop, level, held weapon), sharpness that follows the machine.
 import * as THREE from 'three';
 import { Post } from '../gfx/post.js';
 import { MaterialLib } from '../gfx/materials.js';
+import { Pace } from './pace.js';
 import { clamp } from './util.js';
 
 export const TIERS = {
@@ -86,10 +87,14 @@ export class Engine {
     this.backdrop = null; // { scene, camera, scale, origin } drawn first, at its own scale
     this.scale = 1;
     this.adaptive = true;
-    this._ft = 16;
-    this._t = 0; // frames since the last change of scale
-    this._wait = 300; // smooth frames before trying a sharper picture; doubles each time that turns out badly
-    this._tried = false;
+    this.blind = false; // test runs that never look at the picture: skip what is only for the eye
+    this.pace = new Pace(
+      (k) => {
+        this.scale = k;
+        this.resize();
+      },
+      () => this.onStrain?.(),
+    );
     this.lost = false;
     this.maxPixels = 2.6e6;
     canvas.addEventListener('webglcontextlost', (e) => {
@@ -126,26 +131,9 @@ export class Engine {
       this.camera.updateProjectionMatrix();
     }
   }
-  /**
-   * Nudge resolution so slow machines stay playable. Softens the picture quickly when frames are late; when they have been
-   * on time for a while it tries one step sharper, and waits twice as long before the next try if that was too much.
-   */
+  /** One frame took this long: be softer or sharper accordingly (core/pace.js). */
   adapt(ms) {
-    if (!this.adaptive || ms > 250) return; // a long stop is a tab in the background or something loading
-    this._ft += (ms - this._ft) * 0.05;
-    if (++this._t < 45) return;
-    const f = this._ft;
-    if (f > 22 && this.scale > 0.5) {
-      if (this._tried && this._t < 600) this._wait = Math.min(7200, this._wait * 2);
-      this._scaleTo(this.scale - (f > 34 ? 0.2 : 0.1), false);
-    } else if (f < 17.8 && this.scale < 1 && this._t > this._wait) this._scaleTo(this.scale + 0.1, true);
-  }
-  _scaleTo(k, tried) {
-    this.scale = Math.round(clamp(k, 0.5, 1) * 100) / 100;
-    this._tried = tried;
-    this._t = 0;
-    this._ft = Math.min(this._ft, 20);
-    this.resize();
+    if (this.adaptive) this.pace.frame(ms);
   }
   render(target = null) {
     if (this.lost) return;

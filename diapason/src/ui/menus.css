@@ -44,8 +44,6 @@
   display: block;
   flex: none;
   align-self: flex-end;
-  grid-column: 1 / -1;
-  justify-self: end;
   width: max-content;
   margin: -1.62em 0 0 auto;
   padding: 0 0.8em;
@@ -980,6 +978,13 @@
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
 }
+/* in two columns the tab must not count as a ninth Watch */
+.ro-list.more::after {
+  position: absolute;
+  margin: 0;
+  align-self: end;
+  justify-self: end;
+}
 .ro-row {
   width: 100%;
   display: flex;
@@ -1033,7 +1038,7 @@
   }
 }
 /* a phone on its side: the jamb gets the whole height, the name moves over */
-/* low windows: the six stops close up to a thumb's height, so that Credits is not cut in half */
+/* low windows: the six stops close up to a thumb's height, so that Credits is not cut in half, and so do the forms */
 @media (max-height: 600px) and (orientation: landscape) {
   .jamb-panel {
     padding: 0.75em 1.1em 0.55em 1em;
@@ -1050,6 +1055,46 @@
   }
   .st-art {
     font-size: 0.92em;
+  }
+  .sheet {
+    padding: 0.8em 1.1em 0.8em;
+  }
+  .sh-head {
+    padding-bottom: 0.3em;
+  }
+  .sh-head .emblem {
+    width: 2em;
+    height: 2em;
+  }
+  .sh-org {
+    display: none;
+  }
+  .sh-head h2 {
+    font-size: 1.5em;
+  }
+  .sh-body {
+    padding-top: 0.45em;
+  }
+  .stubs {
+    margin-top: 0.4em;
+  }
+  .stub {
+    min-height: 44px;
+  }
+  .ps-row,
+  .ro-row {
+    min-height: 44px;
+    padding-top: 0.18em;
+    padding-bottom: 0.18em;
+  }
+  .admit {
+    padding: 0.4em 1.2em;
+  }
+  .admit b {
+    font-size: 1.3em;
+  }
+  .admit p {
+    line-height: 1.22;
   }
 }
 @media (max-height: 510px) and (orientation: landscape) {
@@ -1092,31 +1137,6 @@
   }
   .st-say b {
     font-size: 1.2em;
-  }
-  .sheet {
-    padding: 0.8em 1.1em 0.8em;
-  }
-  .sh-head {
-    padding-bottom: 0.3em;
-  }
-  .sh-head .emblem {
-    width: 2em;
-    height: 2em;
-  }
-  .sh-org {
-    display: none;
-  }
-  .sh-head h2 {
-    font-size: 1.5em;
-  }
-  .sh-body {
-    padding-top: 0.45em;
-  }
-  .stubs {
-    margin-top: 0.4em;
-  }
-  .stub {
-    min-height: 44px;
   }
   .admit,
   .roster .lead {
@@ -1178,6 +1198,10 @@
   }
   .ro-list {
     display: block;
+  }
+  .ro-list.more::after {
+    position: sticky;
+    margin: -1.62em 0 0 auto;
   }
 }
 @media (max-width: 560px) {

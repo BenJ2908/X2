@@ -13,16 +13,19 @@ const hump = (t, a, b, c, d) => ease(t, a, b) * (1 - ease(t, c, d));
 /** How long each was made to last. set(k) can be driven at any speed; the sounds expect this one. */
 export const SECONDS = { proving: 40, strike: 42, mute: 17, turn: 36 };
 
-/** Everything beyond the glass as it is on an ordinary day, whatever was done to it last time. */
+const before = new WeakMap(); // backdrops a show has touched, and which districts were lit when it began
+/** Put everything beyond the glass back as it was before the last show. What a show has not touched is left alone. */
 export function outsideAsBefore(L) {
   const bd = L.backdrop;
-  if (!bd?.strike) return;
+  const lit = bd && before.get(bd);
+  if (!lit) return;
+  before.delete(bd);
   bd.strike(0);
   bd.listen?.(0);
   bd.setHammer?.(0);
   bd.tacetEnd?.(0);
   bd.rock?.crumble(0);
-  bd.u?.uDistrict.value.fill(1);
+  bd.u?.uDistrict.value.splice(0, lit.length, ...lit);
   L.strikeDesk?.moon?.set({});
 }
 
@@ -41,6 +44,10 @@ class Show {
     this.desk = L.strikeDesk || o.desk || null;
     this.room = new Room(G, L, this.desk);
     this.calm = !!G.settings.reduce;
+    if (this.bd) {
+      outsideAsBefore(L); // one at a time
+      before.set(this.bd, this.bd.u.uDistrict.value.slice());
+    }
     this[kind]();
     this.cues.sort((a, b) => a.t - b.t);
     if (o.eyes) this.eyes = o.eyes;

@@ -153,7 +153,15 @@ export function rangeRoom(p, F) {
       for (const [i, q] of [[0, z[0] + 0.4], [1, z[0] + 0.62]]) (i ? cup : pie)(b, { at: [line, 0.98, q], r: 0.08 });
       plates(b, { at: [line - 0.02, 0.98, z[0] + 0.98], n: 6, r: 0.1 });
       kettle(b, { at: [line, 0.98, z[1] - 0.62], ry: 2 });
+      tinShelf(b, 21.16, -21.98);
     },
   });
   p.link('hall', 'range', { at: -20.5, w: 1.4, h: 2.3, id: 'range', door: { type: 'louvre' } });
+}
+/** Where the pie tins stand to be shot at (the tins are range.js's: they fall off). */
+function tinShelf(b, x, z) {
+  b.box('walnut', { at: [x, 1.02, z], size: [0.24, 0.035, 1.24], bevel: 0.008 });
+  for (const s of [-1, 1]) b.box('iron', { at: [x + 0.02, 0, z + s * 0.52], size: [0.05, 1.02, 0.05], bevel: 0.006, tint: 'soot', skip: 'y-' });
+  sign(b, 'TINS|Put back by somebody', { style: 'plate', at: [x - 0.1225, 0.9, z], ry: -HALF, w: 0.4, h: 0.1, px: 300 });
+  b.box('walnut', { at: [x - 0.1, 0.89, z], size: [0.035, 0.12, 0.44], bevel: 0.006 });
 }

@@ -23,3 +23,12 @@ export const KEEPSAKES = {
   napkin: ['What you brought back', 'You have not decided where to put it. It has been on the shelf since.'],
   ring: ['A brass ring', 'Off a cutter. It hums if you hold the other end of the Ring to it.'],
 };
+
+/** Vergers who think they know you, on the road where they are looking for you. */
+export const SPOTTED = ['Excuse me.', 'Hold on. Is that a forty?', 'You there. Could you be somebody else, please.', 'Sorry. Have we got you written down?'];
+/** Who gets you out of it: where you come up again (x, z, which way you face), and what happened. */
+export const FRIENDS = [
+  [-6.9, -25.4, -1.2, 'Hone had a towel over your face before anybody could be sure. You are clean shaven.'],
+  [-6.2, -36.2, -1.4, 'Somebody put a tray of buns in front of you and walked you behind it. They have gone back to being busy.'],
+  [5.9, -45.6, 1.9, 'The stores had a very tall parcel go past just then. You were behind it.'],
+];

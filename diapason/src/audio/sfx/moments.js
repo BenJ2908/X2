@@ -307,6 +307,30 @@ export default {
       clack(p, { f: 1100, d: 0.03, g: 0.4, low: 140 });
     },
   },
+  /** The ten seconds before it: an A coming up through your boots, two octaves of it, until there is no room for any more. */
+  pulse_climb: {
+    ...BIG,
+    loud: -21,
+    dur: 10.3,
+    n: 1,
+    pr: 8,
+    ref: 30,
+    range: 400,
+    vary: 0,
+    make(p) {
+      const swell = p.shape([[0, 0], [1.2, 0.2], [5, 0.42], [9, 0.9], [9.95, 1], [10.2, 0]], p.out); // prettier-ignore
+      const lid = p.filter('lowpass', [240, 1500], 0.8, swell, { sec: 10 });
+      for (const [from, to, g] of [
+        [27.5, 110, 0.7],
+        [55, 220, 0.8],
+        [82.4, 329.6, 0.3],
+        [110, 440, 0.34],
+        [111, 444, 0.2],
+      ])
+        p.tone([from, to], { type: 'bowed', a: 0.3, hold: 9.6, d: 0.3, glide: 9.8, g, to: lid });
+      p.noise({ color: 'brown', a: 3, hold: 6.6, d: 0.4, lp: [80, 420], glide: 9.6, g: 1.1, to: lid });
+    },
+  },
   /** The proving wave crossing the plates. It is on you at 1.6 s and past you by 3. */
   pulse_wave: {
     ...BIG,

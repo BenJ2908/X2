@@ -80,6 +80,13 @@ export default {
     ['achterberg', "That's not even the note it does. Get up.", { radio: true }],
   ],
 
+  // Off the edge, and the line has fetched them back. One at a time.
+  tether_wrong: [
+    ['achterberg', "That was your line. It does that once. Go and stand by a post and it'll wind itself in.", { radio: true }],
+    ['achterberg', "The edge is the bit where it stops, Forty. I can't make it any clearer from a cupboard.", { radio: true }],
+    ['achterberg', "I felt that in the biscuit tin.", { radio: true }],
+  ],
+
   // ---- plain --------------------------------------------------------------------------------------------------------
 
   // Mines two and three. A long walk over the plates, with empties hopping between the ridges.

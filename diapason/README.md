@@ -64,6 +64,17 @@ node tools/play.mjs --level w1 --die 3    ... and is knocked out in every beat, 
 node tools/shot.mjs --mod ../src/levels/w1.js --out pictures --cam hall:0,1.7,4,0,0
 ```
 
+## Publishing a copy
+
+The game needs no build step: put this folder on any web server and it runs. Some hosts only take a few hundred files, and the
+game has more. For those, join its modules into a few dozen readable files:
+
+```
+npm install --no-save rollup
+node tools/pack.mjs                       writes the whole site to dist/
+SITE=dist node tools/play.mjs --level w1  the robot plays the packed copy
+```
+
 ## Credits and licences
 
 - The setting, characters, story, designs, code, sound and music are original to this project.

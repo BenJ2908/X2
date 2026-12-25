@@ -31,13 +31,16 @@ export class Game {
     this.save = new Save();
     this.settings = this.save.settings;
     const q = this.settings.quality;
-    this.engine = new Engine(canvas, q === 'auto' ? guessTier() : q);
+    const able = ['medium', 'low'].includes(this.settings.able) && this.settings.able;
+    this.engine = new Engine(canvas, q === 'auto' ? able || guessTier() : q);
+    this.engine.onStrain = () => this._strained();
     this.engine.mats.fallbackEnv = makeStudioEnv(this.engine.renderer);
     this.input = new Input(this, canvas);
     this.time = 0; // seconds of play, stops when paused
     this.real = 0; // seconds since boot
     this.speed = 1; // slow motion
     this.stop = 0; // freeze frames left, in seconds
+    this.levels = LEVELS;
     this.level = null;
     this.mode = null; // turret, flight, command or a minigame
     this.cineCam = null;
@@ -65,8 +68,17 @@ export class Game {
   }
 
   // ---- settings and state -----------------------------------------------------------------
+  /** Even the softest picture has been coming too late. If the finish was left to us, start plainer next time, and say so. */
+  _strained() {
+    const next = { high: 'medium', medium: 'low' }[this.engine.tier.name];
+    if (!next || this.settings.quality !== 'auto') return;
+    this.settings.able = next;
+    this.save.write();
+    this.hud.toast('This machine would like a plainer picture. It gets one the next time this page opens.', { icon: 'full', sec: 7 });
+  }
   applySettings() {
     const s = this.settings;
+    if (s.quality !== 'auto') s.able = ''; // chosen by hand; back on Auto we guess afresh
     this.engine.post.u.gam.value = 2 ** ((0.5 - s.bright) * 1.4);
     this.input.sens = s.sens;
     this.input.invert = s.invert;
@@ -208,6 +220,7 @@ export class Game {
 
   /** Have every shader this place will need compiled while the loading card is still up and moving. */
   async _warm(L) {
+    if (this.engine.blind) return;
     const g = new THREE.Group();
     for (const w of this.warmers) for (const o of w(this, L) || []) g.add(o);
     L.scene.add(g);

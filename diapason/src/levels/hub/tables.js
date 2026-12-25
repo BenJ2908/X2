@@ -1,8 +1,9 @@
 // Pell's tables, out on the terrazzo in front of the counter, and who generally has which.
+import { sign } from '../../gfx/kit.js';
 import { cardTable, cup, newspaper, pie, plates } from '../../gfx/decks/front.js';
 
 /** F.tables: name -> { x, z, seats: [mark], top: height }. A seat is ready to hand to S.npc: floor height, facing the table. */
-export function tables(b, L, F, T) {
+export function tables(b, F, T) {
   const D = [
     // Dunnock: the same table every night, his back to the promenade window
     ['dunnock', -4.7, -52.6, 2, 0.15],
@@ -27,6 +28,10 @@ export function tables(b, L, F, T) {
   cup(b, { at: at('post', 0.2, 0.1), ry: 2 });
   newspaper(b, { at: at('obuya', -0.08, 0.1), ry: 0.6, text: 'THE DAILY A|Forty-one worlds, one note. Again.' });
   cup(b, { at: at('obuya', 0.26, -0.16), ry: 0.4 });
-  void L;
-  void T;
+  if (T.n !== 7 || T.path !== 'loyal') return;
+  // two people who are not here. One of them has paid
+  plates(b, { at: at('post', -0.05, -0.05), n: 1, r: 0.115 });
+  pie(b, { at: at('post', -0.05, -0.05).map((v, i) => v + (i === 1 ? 0.012 : 0)), r: 0.08 });
+  sign(b, '40', { style: 'notice', at: [at('post', 0.1, 0.02)[0], 0.7385, at('post', 0.1, 0.02)[2]], rot: [-Math.PI / 2, 0, 0.3], w: 0.13, h: 0.09, px: 420 });
+  sign(b, 'IIII IIII IIII|IIII IIII III', { style: 'notice', at: [at('obuya', -0.05, 0.08)[0], 0.7395, at('obuya', -0.05, 0.08)[2]], rot: [-Math.PI / 2, 0, -0.2], w: 0.2, h: 0.2, px: 420 });
 }

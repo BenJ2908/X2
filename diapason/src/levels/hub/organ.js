@@ -231,6 +231,7 @@ const mode = {
     };
     const turn = (d) => org.only((org.drawn.indexOf(true) + d + 6) % 6);
     for (const [k, f] of Object.entries(on)) addEventListener(k, f, true);
+    G.hud.show(false);
     G.music.prepare(...RANKS.map((r) => `stop/${r}`));
     org.onFour = o.onFour;
     const padded = (dt) => {
@@ -271,6 +272,7 @@ const mode = {
         org.cursor = -1;
         org.onFour = null;
         bar.remove();
+        G.hud.show(true);
         ok();
       },
     };

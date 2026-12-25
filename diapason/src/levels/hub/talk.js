@@ -75,7 +75,7 @@ export function company(S, L) {
   // ---- Pell, always
   put('pell', 'g.canteen.in', { do: 'work', low: false, height: 1.05 });
   if (hidden && n === 6) downstairs(S, L, C);
-  else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => L.shop(), later: 'See what fell off the trolley' });
+  else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => postcard(S, L), later: 'See what fell off the trolley' });
 
   // ---- Dunnock, the same table every night, his back to the window
   const seat = (name, i) => F.tables[name].seats[i];
@@ -114,6 +114,15 @@ export function company(S, L) {
   }
   if (n > 0) fipple(S, L, C);
   return C;
+}
+
+/** On the last morning there is a card to read out first, once the Captain has been to the ticket window for it. Then the trolley. */
+async function postcard(S, L) {
+  if (L.tonight.hidden && L.heard.has('card') && !L.heard.has('card read')) {
+    L.heard.add('card read');
+    await S.talk(T.pell_7_dissent_card);
+  }
+  await L.shop();
 }
 
 /** The Captain goes round. From the sixth morning she has stopped going round. */

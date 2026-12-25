@@ -142,7 +142,7 @@ export const STEPS = [
   {
     id: 'trim',
     slider: 3,
-    to: 4,
+    to: 2,
     when: (b) => {
       // one that comes in from the edge past every gun: those that were turned away hop about where nobody looks anyway
       const far = (x) => x.state === 'lane' && x.kind !== 'big' && Math.hypot(x.ex, x.ey) > 0.85;
@@ -150,8 +150,8 @@ export const STEPS = [
       if (c) b.focus = c;
       return c;
     },
-    text: (b, c, drag) => `No battery can reach that one. ${drag('TRIM')}: it turns the whole station, guns and all.`,
-    done: (b) => b.wind[3] >= 4,
+    text: (b, c, drag) => `No battery can reach that one. ${drag('TRIM')} a little: it turns the whole station, guns and all.`,
+    done: (b) => b.wind[3] >= 2,
   },
   {
     id: 'repair',

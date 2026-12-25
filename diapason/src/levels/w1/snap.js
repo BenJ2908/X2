@@ -95,8 +95,9 @@ async function hitIt(S, L, W) {
   const P = S.G.player;
   const at = { x: NX, y: 1.25, z: NZ };
   await S.until(() => S.G.talk.now?.text === T.snap_fray[3][1] || S.G.talk.now?.text === T.snap_fray[4][1] || (S.goal && 0) || !S.G.talk.now);
-  // marked at the edge of the deck, not out over the pit: that is where they have to stand
-  S.objective('Hit string Nine with the key.', { ...at, x: NX + 1.1 }, { kind: 'use', up: 0.9 });
+  // from across the hall the mark is on the deck, where they have to stand; it moves on to the string itself as they come up to it
+  const mark = () => ({ ...at, x: NX + 2 * clamp((Math.hypot(P.pos.x - NX, P.pos.z - NZ, P.pos.y) - 4) / 5) });
+  S.objective('Hit string Nine with the key.', mark, { kind: 'use', up: 0.9 });
   S.nag(T.snap_idle, 13);
   let near = false;
   S.until(() => {

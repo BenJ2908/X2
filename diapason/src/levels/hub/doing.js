@@ -7,7 +7,7 @@ import { CROSSWORD, LIFT, LOST, PAPERS, TANNOY, forWatch } from '../../story/not
 import { teller } from '../../story/say.js';
 import T from '../../story/lines/hub.js';
 import { asSheet, decks, dutyBoard, JOBS, read, slips } from '../../ui/board.js';
-import { shop } from '../../ui/shop.js';
+import { issued, shop } from '../../ui/shop.js';
 import { LEVELS } from '../index.js';
 import { sitDown } from './organ.js';
 import { floorOf } from './lifts.js';
@@ -87,7 +87,7 @@ function counter(S, L) {
     const { pell } = L.who;
     return shop(S, {
       pell, visitor: L.tonight.visitor,
-      view: { eye: [-6.32, 1.56, -46.35], at: [-8.65, 1.36, -47.75], fov: 54 },
+      view: { eye: [-6.45, 1.58, -45.62], at: [-8.2, 1.36, -47.85], fov: 50 },
       bought: (id, k) => S.toast(`${UPGRADES[id].tiers[k - 1].name}. The workbench is by the lifts`),
     });
   };
@@ -179,7 +179,7 @@ function workbench(S, L, press) {
     return UPGRADES[id].tiers[(d.up[id] | 0) - same];
   };
   press(mat, () => (bag().length ? `Fit it: ${part().name}` : 'See to your things'), async () => {
-    if (!bag().length) return read(S, { title: 'Yours', sub: 'The workbench', sheets: [{ rows: fitted(d) }], back: 'Leave it all as it is' });
+    if (!bag().length) return read(S, { title: 'Yours', sub: 'The workbench', sheets: [{ rows: fitted(G) }], back: 'Leave it all as it is' });
     const p = part();
     bag().shift();
     G.save.write();
@@ -190,11 +190,12 @@ function workbench(S, L, press) {
   }, { hold: 0.5, up: 0.06, reach: 2.6, cone: 0.8 });
 }
 /** One line for each thing you carry, and the last thing done to it. */
-function fitted(d) {
-  return Object.entries(UPGRADES).map(([id, u]) => {
-    const n = d.up[id] | 0;
+function fitted(G) {
+  const have = issued(G);
+  return Object.entries(UPGRADES).filter(([id]) => have.has(id)).map(([id, u]) => {
+    const n = G.save.data.up[id] | 0;
     return [u.name, n ? u.tiers.slice(0, n).map((t) => t.name).join(', ') : 'As issued'];
-  });
+  }); // prettier-ignore
 }
 
 // ---- everything else ----------------------------------------------------------------------------------------------------------------

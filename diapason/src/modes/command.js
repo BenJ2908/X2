@@ -10,7 +10,8 @@
 //     tap a dark battery or a hurt district   mend that first                         tap a battery twice          it chooses for itself again
 //   Moths put out batteries, bombers put out districts, tenders take hold of a district and drink it, and the big one swallows the
 //   wind of whatever it faces. SHUTTERS turn bombers away and blind the guns on that side; 3 shuts one side, 6 both. REPAIR brings
-//   lamps back and gets tenders off. TRIM turns her, and every arc with her. Lose the Yoke's lamps and the phase starts again, kinder.
+//   lamps back and gets tenders off. TRIM turns her, and every arc with her: two measures are plenty. Lose the Yoke's lamps and
+//   the phase starts again, kinder.
 //
 // OPTIONS
 //   phases    ['lesson', 'two', 'let'] (all three, about four minutes), any part of that, or data like PHASES in command/plan.js
@@ -26,6 +27,9 @@
 //
 // RESULT
 //   { win: true, lost: ['Saltbox', …], let: 'Far Mending' or null, stars: 1..3, time (seconds), tries (failures), helped, score }
+//
+//   stars     3: first try, nobody ever sat in the dark but the one that was let go, and the big one was stopped short of the Yoke
+//             2: at most one failure and two districts still dark at the end       1: anything else, or somebody else finished it
 //
 // EVENTS (see the table in docs/SYSTEMS.md): phase wave latched pried shrugged blind battery_hit battery_out battery_back district_hit
 //   district_lost district_back through yoke_hit empty cross choice kept let_go open big_moves big_down down last phase_won won failed

@@ -1,6 +1,6 @@
 // The hall and the four small rooms off it. Built afresh each time the player comes home, for the morning it is.
-import { Plan } from '../../gfx/kit.js';
-import { concourse, drape, polished } from '../../gfx/decks/front.js';
+import { Plan, sign } from '../../gfx/kit.js';
+import { concourse, drape, polished, telephone } from '../../gfx/decks/front.js';
 import { DRAWINGS, DUTY, LOST, MENU, PAPERS, POSTERS, SHOPS, forWatch } from '../../story/notices.js';
 import { bunkRoom, dryStore, practiceRoom, rangeRoom } from './rooms.js';
 import { tables } from './tables.js';
@@ -40,8 +40,9 @@ export function place(b, L) {
   rangeRoom(p, F, T);
   p.build();
   b.inCell('hall', () => {
-    tables(b, L, F, T);
+    tables(b, F, T);
     if (curtain) polished(b, () => cleaning(b, n));
+    F.phone = wallPhone(b);
   });
   // on your feet beside the bed, facing the door
   L.mark('start', 12.6, 0, -35.5, HALF);
@@ -59,4 +60,17 @@ function cleaning(b, n) {
   }
   if (n === 7) for (const s of [0, 1]) drape(b, { at: [9.3 - s * 0.5, 0, -95.1 + s * 0.2], w: 1.1, h: 9.2, folds: 6, tie: false, tint: 'oxblood' });
   b.light({ at: [0, 4.4, -92.5], color: 0xffd2a0, power: 5, range: 12, size: 0.4, clear: 0.5 });
+}
+
+/** The house telephone, on its bracket between the post office and your door. */
+function wallPhone(b) {
+  const at = [10, 1.18, -32];
+  b.at({ x: at[0], y: at[1], z: at[2], ry: -HALF }, () => {
+    b.box('walnut', { at: [0, -0.2, 0.03], size: [0.44, 0.86, 0.06], bevel: 0.014, skip: 'z-' });
+    b.box('walnut', { at: [0, -0.035, 0.18], size: [0.4, 0.035, 0.28], bevel: 0.01 });
+    for (const s of [-1, 1]) b.box('brass', { at: [s * 0.14, -0.16, 0.1], size: [0.022, 0.125, 0.09], bevel: 0.005 });
+    telephone(b, { at: [0, 0, 0.17] });
+    sign(b, 'HOUSE TELEPHONE|If it rings, it is for somebody else.', { style: 'plate', at: [0, 0.4, 0.0625], w: 0.34, h: 0.13, px: 340 });
+  });
+  return { x: at[0] - 0.17, y: at[1], z: at[2] };
 }

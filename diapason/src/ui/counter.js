@@ -75,6 +75,7 @@ const mode = {
     addEventListener('keydown', esc_, true);
     M.show(s);
     G.input.clear();
+    G.hud.show(false); // the paper is in front of it
     return {
       done,
       lock: false,
@@ -93,6 +94,7 @@ const mode = {
       dispose() {
         removeEventListener('keydown', esc_, true);
         if (M.top === s) M.close();
+        G.hud.show(true);
         end(null);
       },
     };

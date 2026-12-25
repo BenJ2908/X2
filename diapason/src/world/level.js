@@ -331,7 +331,7 @@ export class Level {
     cc.updateCoordinateSystem();
     let i = 0;
     this._env = [];
-    const list = [...this.cells.values()];
+    const list = eng.blind ? [] : [...this.cells.values()];
     for (const c of list) c.group.visible = true;
     for (const c of list) {
       if (c.box && c.probe !== false) {

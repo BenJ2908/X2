@@ -29,6 +29,7 @@ const mode = {
       ok();
     };
     addEventListener('keydown', key, true);
+    G.hud.show(false);
     return {
       done,
       hideHands: true,
@@ -57,6 +58,7 @@ const mode = {
         removeEventListener('keydown', key, true);
         ring.remove();
         bar.remove();
+        G.hud.show(true);
         ok();
       },
     };

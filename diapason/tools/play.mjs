@@ -9,6 +9,8 @@
 //   --roam          with --tour: blunder about for --sec seconds and list every place you can fall out of the world or get stuck
 //   --path loyal    start with this campaign path already chosen     --chapter 5   ... and this many Watches finished
 //   --job name      run a side job instead of the story
+//   --fine          load everything the eye would need although no pictures are asked for (without --shots, --sheet or --perf a
+//                   run is blind: tiny surfaces, no reflections, no shaders made ready, and light kept from earlier runs)
 //   --mod ../../tools/arena.js   play a level definition that is not in the campaign (path relative to src/levels)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -65,6 +67,9 @@ if (has('title')) {
       const G = window.diapason;
       G.manual = true;
       G.engine.adaptive = false;
+      // nobody is going to look, so do not spend most of the loading time on fine surfaces and reflections
+      if (o.blind) (G.engine.blind = true), (G.engine.mats.gen.size = 64);
+      else if (o.small) G.engine.mats.gen.size = 256; // plenty for a contact sheet
       const picks = (o.pick || '0').split(',');
       let k = 0;
       const pick = (opts) => {
@@ -97,6 +102,8 @@ if (has('title')) {
       lvl,
       get('beat', null),
       {
+        blind: !out && !has('sheet') && !has('perf') && !has('fine'),
+        small: !out && !has('fine') && get('tier', 'low') === 'low',
         mortal: has('mortal'),
         tour: has('tour'),
         roam: has('roam'),
@@ -154,7 +161,7 @@ if (has('title')) {
     });
   let n = 0;
   const t0 = Date.now();
-  await p.evaluate('diapason.draw()');
+  if (out) await p.evaluate('diapason.draw()');
   await shot(`${lvl}-00`);
   for (let t = 0; t < sec; ) {
     t += await p.evaluate(async (e) => {

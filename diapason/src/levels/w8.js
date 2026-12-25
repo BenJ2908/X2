@@ -34,7 +34,8 @@ import { consoleBeats, setupConsole } from './w8/console.js';
 import { desk } from './w8/desk.js';
 import { visit } from './w8/visit.js';
 
-const upstairs = (L) => L.part === 'console';
+/** Which building. For photographs of one by itself: tools/shot.mjs --mod '../src/levels/w8.js?part=console' */
+const upstairs = (L) => (L.part ??= new URL(import.meta.url).searchParams.get('part')) === 'console';
 /** A beat is skipped only in the building it belongs to: the other one is not there. */
 const inPart = (up, beats) => beats.map((b) => ({ ...b, skip: (S, L) => upstairs(L) === up && b.skip?.(S, L) }));
 

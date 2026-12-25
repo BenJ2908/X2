@@ -113,10 +113,12 @@ export class StringRig {
   up(h, tall, spot) {
     const { x, z } = this.strobe;
     const look = spot ? new THREE.Vector3().fromArray(spot) : this.at(0, h, -this.reach);
+    // not only the place we look at: the wave runs on from there
+    const on = spot ? look : this.at(0, Math.min(h * 1.9, (this.cable.up || 9) - 1), -this.reach);
     let pos;
-    for (const lean of [0, 0.5, 1, 1.4]) {
+    for (const lean of [0, 0.5, 1, 1.4, 1.75]) {
       pos = this.at(x - 0.3 - lean * 0.25, EYE + 0.3, z + 1.25 - lean);
-      if (this._clear(pos, look)) break;
+      if (this._clear(pos, look) && this._clear(pos, on)) break;
     }
     return { pos, look, fov: tall ? 74 : 62 };
   }
@@ -184,8 +186,24 @@ export class PipeRig {
     this.spot = this.at(0, 0, 0.1);
     this.side = 1;
     this.y = 0.09;
-    // it stays on the pipe afterwards, like the one that was there before
-    L.add({ root: this.root, update() {}, dispose: () => m.dispose() });
+    // it stays on the pipe afterwards, like the one that was there before; tuned again, the new one takes its place
+    const all = (L.pipeRigs ||= []);
+    const before = all.find((p) => Math.hypot(p.f.x - f.x, p.f.y - f.y, p.f.z - f.z) < 0.1);
+    for (const t of before?.fitted || []) {
+      L.remove(t);
+      t.dispose();
+    }
+    const collar = {
+      root: this.root,
+      update() {},
+      dispose: () => {
+        this.root.removeFromParent();
+        m.dispose();
+        all.splice(all.indexOf(this), 1);
+      },
+    };
+    this.fitted = [this.strobe, L.add(collar)];
+    all.push(this);
     ready(L, this.root, this.strobe.root);
   }
   at(x, y, z, out = new THREE.Vector3()) {

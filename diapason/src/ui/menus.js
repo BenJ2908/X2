@@ -82,6 +82,7 @@ export class Menus {
     this.stack.push(screen);
     this.el.append(screen.el);
     this.age = 0;
+    this.look = 11; // look for lists that go on at the first chance
     this.padNav.swallow();
     const sheet = screen.el.matches('.desk') && screen.el.querySelector('.sheet');
     if (sheet)

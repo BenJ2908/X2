@@ -82,6 +82,12 @@ export class Lifts {
     for (const q of this.dials) q.at = damp(q.at, q.want, 1.6, dt);
     this._pose();
   }
+  /** Doors open at once, with somebody already in the car. */
+  arrive() {
+    this.want = this.open = 1;
+    this._pose();
+    this.G.audio.play('lift_bell', { at: this.door });
+  }
   /** Shut the doors on whoever is inside. Resolves by itself; the needle is on its way. */
   leave(floor) {
     this.gone = true;

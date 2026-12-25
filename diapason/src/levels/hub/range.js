@@ -4,7 +4,6 @@
 // back exactly what you came with, so nobody can use the place to stock up.
 import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
-import { sign } from '../../gfx/kit.js';
 import { RANGE } from './rooms.js';
 
 /** The five plates: how far down, how far across, how high, and the note, counted in semitones above A. */
@@ -12,7 +11,7 @@ const PLATES = [
   { name: 'A', x: 18.2, z: -19.3, y: 1.62, up: 0, tint: 'oxblood' },
   { name: 'B', x: 20.6, z: -21.4, y: 1.86, up: 2, tint: 'mustard' },
   { name: 'D', x: 19.4, z: -20.4, y: 1.42, up: 5, tint: 'bottle' },
-  { name: 'E', x: 22.6, z: -19.0, y: 1.98, up: 7, tint: 'prussian' },
+  { name: 'E', x: 22.6, z: -19.0, y: 1.98, up: 7, tint: 'celadon' },
   { name: 'F#', x: 24.0, z: -20.9, y: 1.7, up: 9, tint: 'coral' },
 ];
 const TINS = [-22.35, -21.98, -21.6];
@@ -49,12 +48,11 @@ export class Range {
       return q;
     });
     this.tins = TINS.map((z, i) => {
-      const m = mesh(tin, 21.1, 1.06, z);
+      const m = mesh(tin, 21.1, 1.056, z);
       const q = { m, z, i, fall: 0, home: m.position.clone() };
       q.target = L.addTarget({ pos: new THREE.Vector3(21.1, 1.17, z), r: 0.12, hp: 1e9, surf: 'metal', onHit: () => this.knock(q) });
       return q;
     });
-    mesh(shelf, 21.16, 0, (TINS[0] + TINS[2]) / 2);
     L.add(this);
   }
   rang(q) {
@@ -144,9 +142,4 @@ function plate(b, p) {
 function tin(b) {
   b.at({ y: 0.11, rz: Math.PI / 2 }, () =>
     b.lathe('steel', { profile: [[0, 0.004], [0.085, 0.004], [0.108, 0.034], [0.114, 0.034], [0.09, 0], [0, 0]], seg: 16, gloss: 0.9 }));
-}
-function shelf(b) {
-  b.box('walnut', { at: [0, 1.02, 0], size: [0.24, 0.035, 1.24], bevel: 0.008 });
-  for (const s of [-1, 1]) b.box('iron', { at: [0.02, 0, s * 0.52], size: [0.05, 1.02, 0.05], bevel: 0.006, tint: 'soot' });
-  sign(b, 'TINS|Put back by somebody', { style: 'plate', at: [-0.1255, 1.004, 0], ry: -Math.PI / 2, w: 0.34, h: 0.055, px: 300 });
 }
