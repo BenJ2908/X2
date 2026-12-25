@@ -31,7 +31,7 @@
 // WHERE IT IS: hub/tonight.js which morning it is; place.js, rooms.js, tables.js the building; lifts.js, moving.js what moves;
 // people.js who is about; talk.js what they say; mood.js how they are with you; cat.js Pell's cat; doing.js everything you can press;
 // organ.js, range.js, glass.js the three toys;
-// home.js the beat; far.js, thin.js what is left out of what you are too far away to see.
+// home.js the beat; far.js what is left out of what you are too far away to see.
 // src/ui/shop.js and src/ui/board.js are Pell's counter and the duty board.
 import * as THREE from 'three';
 import { makeBackdrop } from '../gfx/backdrop.js';

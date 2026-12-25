@@ -22,6 +22,7 @@ export function gather(S, L) {
     n.goToMark(`b.crew.${who}`, { do: 'idle' }).then(() => n.face?.(WINDOW));
     return n;
   });
+  L.obuya?.goToMark('b.crew.plot', { do: 'idle' }).then(() => L.obuya.face?.(WINDOW));
   L.cobb?.goToMark({ x: -1.9, y: 2.7, z: 9.8, yaw: 0 }, { do: 'idle' });
   L.lightowler?.goToMark({ x: 1.9, y: 2.7, z: 10.4, yaw: 0 }, { do: 'idle' });
 }

@@ -14,6 +14,8 @@ export const rounds = {
     const { ambry } = W.people;
     S.music('silence');
     W.hands_off = true;
+    const tea = W.people.get('tansley');
+    tea?.set('idle', { at: tea.was.at, route: null }); // nobody carries a tray across the first look
     S.objective('Go in.', 'in', { sound: false });
     W.wind.dim(0.3); // the window first, and then the room round it, as your eyes get used to the idea
     S.door('bridge-door').force(true);
@@ -30,6 +32,7 @@ export const rounds = {
     S.music('calm');
     const said = S.talk(T.rounds);
     await said;
+    W.people.back('tansley');
     ambry.goToMark('a-steps', { do: 'idle' });
     await S.wait(0.4);
     const post = S.talk(T.rounds_post);

@@ -359,7 +359,11 @@ export class Input {
     try {
       if (this.device === 'pad') {
         this._gamepad()
-          ?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(heavy * k), weakMagnitude: clamp(light * k) })
+          ?.vibrationActuator?.playEffect?.('dual-rumble', {
+            duration: ms,
+            strongMagnitude: clamp(heavy * k),
+            weakMagnitude: clamp(light * k),
+          })
           ?.catch?.(() => {});
       } else if (this.device === 'touch' && v > 0.25) navigator.vibrate?.(Math.round(ms * 0.35));
     } catch {

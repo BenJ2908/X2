@@ -438,7 +438,7 @@ function wind(b, o, F) {
       const x = ((i % 6) - 2.5) * 0.21 + (row ? 0.0 : 0.0);
       const y = row ? 0.13 : 0.32;
       b.lathe('brass', { at: [x, y, 0.045], rot: [HALF, 0, 0], profile: [[0.044, 0], [0.042, 0.006], [0.024, 0.009]], seg: 10 });
-      label(b, STOPS[i], { at: [x, y - 0.072, 0.0462], h: 0.034, w: 0.15, bg: '#efe6d2', fg: '#2a1c14', px: 62 });
+      label(b, STOPS[i], { at: [x, y - 0.074, 0.0462], h: 0.044, w: 0.168, bg: '#efe6d2', fg: '#2a1c14', px: 84 });
       const out = [0, 3, 4, 8, 10].includes(i) ? 0.07 : 0.022;
       F.stops.push(frameOf(b, [x, y, 0.05], { name: STOPS[i], travel: 0.05 }));
       if (!o.live) b.at({ x, y, z: 0.05 }, () => stopKnob(b, { out }));

@@ -48,6 +48,7 @@ export const steps = (fine, plain) => [
   ...(plain === fine ? [] : [[48, plain]]),
   [28, thin(plain, 0.04)],
   [16, thin(plain, 0.07)],
+  [9, thin(plain, 0.12)],
 ];
 export function worn(list, now, scale) {
   let g = list[0][1];

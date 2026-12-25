@@ -160,14 +160,16 @@ export class Tick extends Enemy {
     f.shake(0.45);
     f.kick(-1.2, this.side * 1.4);
     this.G.events.emit('clamped', { actor: this });
-    if ((this.G.level.tickHints = (this.G.level.tickHints || 0) + 1) <= 2) this._tell(true);
+    this._tell(true);
   }
-  /** What to do about it, for as long as it holds on. */
+  /** What to do about it, for as long as anything holds on. The first two times. */
   _tell(on) {
-    const { hud, weapons } = this.G;
-    if (!on && this.tip && hud?.tip?.text === this.tip) hud.hint('', 0);
-    this.tip = on && `It has hold of you. ${weapons?.cur === 'key' ? '{fire}' : '{melee}'} Strike it${weapons?.ringReady ? ', or {ring} Ring' : ''}.`;
-    if (on) hud?.hint?.(this.tip, HOLD + 1);
+    const { hud, weapons, level } = this.G;
+    if (level.actors.some((a) => a !== this && a.latched && a.host?.isPlayer)) return; // it is up already, and still true
+    if (!on) return level.tickTip && hud?.tip?.text === level.tickTip && hud.hint('', 0);
+    if ((level.tickHints = (level.tickHints || 0) + 1) > 2) return;
+    level.tickTip = `It has hold of you. ${weapons?.cur === 'key' ? '{fire}' : '{melee}'} Strike it${weapons?.ringReady ? ', or {ring} Ring' : ''}.`;
+    hud?.hint?.(level.tickTip, HOLD + 1);
   }
   *hang() {
     let next = 0.35;

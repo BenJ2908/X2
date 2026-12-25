@@ -178,6 +178,16 @@ export class Weapons {
     const { grenades, hasClappers, hasRing } = this;
     return { cur: this.next || this.cur, last: this.last, list: [...this.guns], ammo, grenades, pouch: hasClappers, ring: hasRing };
   }
+  /** What a shift hands out (`issue` in levels/index.js). fresh: it begins now, so everything on the list is loaded and the ordinary gun is in the hand. */
+  draw(list, fresh) {
+    for (const n of list) {
+      if (!this.has(n)) this.give(n);
+      const { mag, spare } = this.defs[n] || {};
+      const a = this.ammo[n];
+      if (fresh && mag && a) Object.assign(a, { mag, spare: Math.max(a.spare, spare) });
+    }
+    if (fresh && list.includes('carbine')) [this.cur, this.next, this.last] = ['carbine', null, null];
+  }
   /** Put it all back. Whoever has just been knocked down gets a full gun and something to put in it. */
   restore(k) {
     k = k || {};

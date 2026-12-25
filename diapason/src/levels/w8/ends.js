@@ -96,6 +96,15 @@ function portrait(S, L, sec, near = 1) {
   shot(S, [at(2.7 * near, 1.5 * near, 0.3), look, 34], [at(2.3 * near, 1.2 * near, 0.22), look, 33], sec);
 }
 
+/** Somebody's face, and what is behind it, from the side of the window. */
+function near(S, n, sec) {
+  if (!n) return;
+  const f = { x: -Math.sin(n.yaw), z: -Math.cos(n.yaw) };
+  const at = (d, side) => [n.pos.x + f.x * d + f.z * side, n.pos.y + 1.62, n.pos.z + f.z * d - f.x * side];
+  const look = [n.pos.x + f.z * -0.5, n.pos.y + 1.5, n.pos.z + f.x * 0.5];
+  shot(S, [at(2.5, 1.1), look, 36], [at(2.3, 0.8), look, 35], sec);
+}
+
 /** Who is on the stairs: [who, x from the middle, step, what is in their hand]. */
 const COATS = [
   ['mabbutt', -2.1, 1, 'mug'], ['wicks', -1.2, 2, 'clipboard'], ['binns', 1.6, 1, 'mug'], ['threlkeld', 2.2, 3], ['hone', -1.9, 4],
@@ -181,10 +190,15 @@ async function turned(S, L, show) {
   await pass(S, show, 0, k(16), 16);
   await S.wait(5);
   await S.talk(T.end_turn);
-  // everybody on the bridge, standing still
+  // the roll, and whoever is in the room, standing still
   away();
-  room(S, L, [[4.6, 2.1, -25.2], [-0.6, 3.6, 4], 58], [[3.2, 2.1, -25.2], [-0.4, 3.6, 4], 57], 22);
-  await S.talk(loyal(S) ? T.end_turn_here_loyal : T.end_turn_here_dissent);
+  near(S, L.cobb || L.hands?.[0], 14);
+  for (const line of loyal(S) ? T.end_turn_here_loyal : T.end_turn_here_dissent) {
+    if (line[0] === 'obuya') near(S, L.obuya, 8);
+    else if (line[0] === 'ambry') portrait(S, L, 8);
+    else if (line[0] === 'tannoy') room(S, L, [[4.6, 2.1, -25.2], [-0.6, 3.6, 4], 58], [[3.2, 2.1, -25.2], [-0.4, 3.6, 4], 57], 14);
+    await S.say(...line);
+  }
   back();
   if (loyal(S) && !S.flag('fled')) await S.talk(T.end_turn_door);
   // a Sunday morning, very close

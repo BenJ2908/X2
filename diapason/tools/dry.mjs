@@ -7,7 +7,7 @@
 //   --seeds 6       six runs after another with different chances: a line for each
 //   --quiet         only the last line
 //   --campaign      the whole story in one sitting, from the first tram to the credits: [--road dissent|loyal] [--ending strike|mute|turn]
-//                   [--from w5] [--cards 8 (tone cards already found)] [--each 900 (most seconds in one place)] [--mortal]. Two minutes
+//                   [--from w5] [--cards 8 (tone cards already found)] [--each 900 (most seconds in one place)] [--mortal] [--kit (what they carry at every checkpoint)]
 //   --step 0.0069   seconds in one tick (1/30): 0.0069 is a screen of 144 pictures a second, 0.05 the coarsest the game ever takes
 // The words mean what they mean for tools/play.mjs. What it cannot tell you: how anything looks or sounds, whether shaders work,
 // how fast it is on a graphics card, and whatever depends on real elements on a real page (menus, touch).
@@ -162,6 +162,7 @@ async function campaign() {
     const here = G.level?.id;
     if (at?.id !== here) (leave(''), (at = { id: here, t: G.time, deaths: d().stats.deaths || 0 }));
     trail.push(`${id}@${(G.time - at.t).toFixed(0)}`);
+    if (has('kit')) say(`   ${here} ${id}: hp ${Math.round(G.player.hp)} vest ${Math.round(G.player.shield)}, ${JSON.stringify(G.weapons.snapshot())}`);
   });
   G.menus.slip = async (o) => {
     const pay = reckon(G, o);

@@ -466,7 +466,11 @@ export class Level {
     for (const c of this.cells.values()) {
       c._p = damp(c._p, c.power, c.power < c._p ? 14 : 4, dt);
       let f = c._p;
-      if (c.power < 0.99 && c._p > c.power + 0.05) f *= Math.random() < 0.3 ? 0.3 : 1;
+      if (c.power < 0.99 && c._p > c.power + 0.05) {
+        // going out, a lamp stutters: thirty times a second, or a fast screen would only show it dimmer
+        if ((c._dice = (c._dice || 0) - dt) <= 0) [c._dice, c._dip] = [0.033, Math.random() < 0.3 ? 0.3 : 1];
+        f *= c._dip;
+      }
       c.u.uMain.value.setRGB(this._am[0] * f, this._am[1] * f, this._am[2] * f);
       c.u.uAlert.value.setRGB(this._ac[0] * pu, this._ac[1] * pu, this._ac[2] * pu);
     }

@@ -77,12 +77,11 @@ export const tram = {
     W.coming = W.busy = true;
     S.hush();
     await Promise.all([W.ride.arrive(), S.talk([...T.tram_oiled, T.tram_induction[FLAT], ...T.tram_bflat])]);
-    W.busy = false;
     await S.wait(0.5);
     S.sound('tram_bell', { x: TX, y: F + 2, z: TZ }, { vol: 0.5 });
     W.tram.doors.to(1);
     S.sound('tram_doors', { x: TX + 1.4, y: F + 1, z: TZ });
-    S.talk(T.tram_doors);
+    S.talk(T.tram_doors).then(() => (W.busy = false));
     S.objective('Get off at the Yoke.', 'alight', { up: 1.4 });
     S.nag(T.tram_idle, 14);
     if (P.crouched) teach(S, '{crouch} Stand up', () => !P.crouched, 8);

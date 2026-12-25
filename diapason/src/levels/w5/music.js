@@ -5,6 +5,7 @@ import { teller } from '../../story/say.js';
 import { clamp, smooth } from '../../core/util.js';
 
 const FIVE = [72, 74, 76, 77, 79];
+const ADVICE = /^(Up a little|A hair more)/;
 const FLAT = -42; // cents: enough for anybody to hear and for nobody to mention
 
 export const organ = {
@@ -61,21 +62,24 @@ async function five(S, W, cents = FLAT) {
   }
 }
 
-/** The tuning, with everything he says over it. If the F comes true first, he finishes what he was saying at the top. */
+/** The tuning, with everything he says over it. If the F comes true first, he finishes what he was saying, less the advice. */
 async function mend(S, L) {
   const W = L.W5;
+  let tuned = false;
   W.collar.visible = false;
   W.organ.press(0, 65);
   W.people.hands.note(0, 65, 1e6, 'tenor');
   const said = (async () => {
     await S.wait(3);
     for (const l of T.organ_tune) {
+      if (tuned && ADVICE.test(l[1])) continue;
       await S.say(...l);
       await S.wait(0.9);
     }
   })();
   const good = teller(S, [['ambry', 'Nearly.']], 30);
   await S.mode('tuning', { kind: 'pipe', string: 'F', hz: 174.61, frame: W.F.pipe, partials: 2, drift: 0.4, on: (what) => what === 'slip' && good() });
+  tuned = true;
   W.collar.visible = true;
   await said;
   W.organ.release(0, 65);

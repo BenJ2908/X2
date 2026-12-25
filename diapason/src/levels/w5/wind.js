@@ -135,14 +135,15 @@ class Drawing extends Toy5 {
     super(G, L, o);
     const D = (this.D = this.W.wind);
     this.say = o.miss ? remark(this.S, o.miss, 5) : () => false;
-    this.look(D.F.stand, [0, 1.56, -0.16], [0, 1.17, -1.3], 52, 66, 1.1);
+    this.look(D.F.stand, [0, 1.56, -0.16], [0, 1.22, -1.3], 52, 66, 1.1);
     this.cur = new Cursor(G);
     this.cur.targets = D.F.stops.map((f, i) => ({ i, at: pointOf(f, 0, 0, 0.05), r: 0.06, px: 24 }));
     G.music?.prepare?.('stop/flute', 'stop/reed', 'stop/principal', 'stop/pedal');
     this.was = G.music?.name;
     this.S.music('silence');
     this.S.wait(0.5).then(() => !this.leaving && D.sound(true));
-    this.S.hint(`The card: ${CARD.map((i) => VOICE[i][0]).join(', ')}`, 9);
+    // it is on the desk, under the stops; on a small screen it is too small to read there
+    if (innerWidth < 900) this.S.hint(`The card: ${CARD.map((i) => VOICE[i][0]).join(', ')}`, 9);
   }
   work(dt) {
     const { cur, D, G } = this;

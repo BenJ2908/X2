@@ -381,7 +381,8 @@ class Proving extends Work {
         if (c.n < 3 && c.t >= 0.22 + c.n * 0.98) {
           this.G.talk?.line?.(o.partner || 'ambry', lines[c.n], { quick: true });
           this.play('tick', 0.35, 0.6 + c.n * 0.05, desk.keys[1].base);
-          o.on?.count?.(++c.n);
+          c.n++; // not inside the call: with nobody listening it would never be counted
+          o.on?.count?.(c.n);
         }
         if (c.t >= 0.22 + 2 * 0.98 + 0.5) {
           c.give = true;
@@ -465,7 +466,8 @@ class Proving extends Work {
     void cursor;
     if (this.free > 15 + this.idles * 4) {
       this.free = 0;
-      o.on?.idle?.(this.idles++);
+      o.on?.idle?.(this.idles);
+      this.idles++;
     }
   }
   /** The test pilot: takes hold, drags a little, lets go once by mistake if it is having that sort of day. */

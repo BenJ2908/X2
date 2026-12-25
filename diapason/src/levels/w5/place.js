@@ -172,6 +172,11 @@ function desktops(b) {
     front(-0.335, R[1], H[2], () => onSlope(b, () => headphones(b, { at: [0.3, 0, 0.0], ry: -0.4 })));
     front(0.6, R[1], H[2], () => mug(b, { at: [0, 1.06, 0.13], ry: 2.4, tint: 'ochre' }));
     front(0.33, R[1], H[2], () => telephone(b, { at: [0, 1.06, 0.13] }));
+    // what to draw, where whoever draws it can see it
+    front(0.46, R[1] + 0.02, H[2], () => onFace(b, () => {
+      b.box('brass', { at: [0, -0.075, 0], size: [1.24, 0.15, 0.012], bevel: 0.004 });
+      label(b, 'WIND FOR TODAY\nLark    Sigh    Kettle    Breeze    Puff', { at: [0, 0, 0.0135], h: 0.13, w: 1.2, bg: '#f3ead6', fg: '#2a1c14', px: 150 });
+    })); // prettier-ignore
     front(0.665, R[0], H[1], () => bookRow(b, { at: [0, 1.06, 0.13], w: 0.34, d: 0.16, seed: 5 }));
   });
 }

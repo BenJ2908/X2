@@ -226,7 +226,7 @@ export class Game {
     if (o.restore && this.save.data.at?.kit) this.weapons.restore(this.save.data.at.kit);
     // chosen from the list without having come to the fork: take the first road
     if (!aside && info.watch > 6) this.save.data.path ??= 'dissent';
-    if (!aside) for (const w of info.issue || []) if (this.weapons.has?.(w) === false) this.weapons.give(w);
+    if (!aside) this.weapons.draw(info.issue || [], !beat && !!info.watch);
     if (!aside && !(o.restore && this.save.data.shift?.level === id)) this._clockOn(id);
     await this._begin(beat, o, job);
   }

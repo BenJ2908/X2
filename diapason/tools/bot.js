@@ -214,6 +214,13 @@ export class Bot {
       const shut = !weak && f.a.spec?.boss; // nothing on it can be hurt just now: keep the rounds, and load
       const lead = weak || f.a.eye.clone().lerp(f.c, 0.6);
       const off = this.aimAt(lead, dt, 6 + 10 * this.o.aim);
+      // the long reed is no use across a table, and an empty gun none anywhere
+      const W = G.weapons;
+      const left = (n) => W.has(n) && W.ammo[n] && W.ammo[n].mag + W.ammo[n].spare > 0;
+      if (!far && ((W.cur === 'reed' && f.d < 26) || (W.cur !== 'key' && W.ammo[W.cur] && !left(W.cur)))) {
+        const n = ['carbine', 'shutter', 'bell', 'reed'].find((g) => g !== W.cur && left(g));
+        if (n && this.swapT !== n) W.select((this.swapT = n));
+      } else this.swapT = null;
       const key = G.weapons.cur === 'key'; // nothing but the pitch key: walk right up to them, and use the Ring on the way
       if (far) I.press('aim', true, 'bot');
       if (off < (far ? 0.008 : 0.12) && !shut && (!key || f.d < 2.3)) I.press('fire', true, 'bot');

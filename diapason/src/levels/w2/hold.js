@@ -111,25 +111,27 @@ function cranks(S, L, W, siege) {
     G.music?.sting?.('goal');
     G.hud.marker(`crank${i}`, null);
     if (i === 0) siege.pull();
-    S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 0.6, note: `${siege.shut} of 3`, sound: false });
+    S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 1.7, note: `${siege.shut} of 3`, sound: false });
   };
+  // where to stand: on the floor, where paths can find it
+  const spots = CRANKS.map(([x], i) => ({ x, y: 0, z: W.wheels[i].use.pos.z + 0.4 }));
   const pick = () => {
     const l = left();
     if (!l.length) return null;
     // the one you were on, or the nearest
     const i = l.includes(last) && W.wheels[last].k > 0 ? last : l.sort((a, b) => far(a) - far(b))[0];
-    return W.wheels[i].use.pos;
+    return spots[i];
   };
   const far = (i) => Math.hypot(P.pos.x - CRANKS[i][0], P.pos.z - CRANKS[i][1]) + (i === 1 ? 30 : 0);
   for (const i of left()) {
     W.wheels[i].use.off = false;
     G.hud.marker(
       `crank${i}`,
-      () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== W.wheels[i].use.pos ? { ...W.wheels[i].use.pos, y: 1.9 } : null),
+      () => (!W.home[i] && !(i === 1 && W.stuck) && pick() !== spots[i] ? { ...spots[i], y: 1.9 } : null),
       { label: NAMES[i], minor: true },
     );
   }
-  S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 0.6, note: `${siege.shut} of 3` });
+  S.objective('Crank the three shutters shut.', pick, { kind: 'use', up: 1.7, note: `${siege.shut} of 3` });
   S.nag(T.hold_idle, 30);
   S.hint('{use} Hold to turn a crank. It stays where you leave it.', 9);
   return S.until(() => W.home[0] && W.home[2]).then(() => {

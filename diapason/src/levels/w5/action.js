@@ -23,10 +23,11 @@ export const action = {
     S.music('tense');
     S.objective('Take the table.', 'table', { kind: 'use', up: 1.2 });
     people.get('plotter')?.watchFor(true);
-    const teach = S.talk(T.action_teach);
+    let taken = false;
+    S.talk(T.action_teach, { unless: () => taken }); // whoever knows it all already need not stand and listen
     await S.reach('table', { r: 2.2 });
-    await teach;
     await S.use({ at: tableTop(W), label: 'Take the table', text: 'Take the table.', reach: 2.6, cone: 0.6, sound: 'lever' });
+    taken = true;
     S.done();
     W.plot.show(false); // the paper goes under the table, with the pencil
     const r = await S.mode('command', { lesson: true, dark: true, onEvent: voices(S, W) });
@@ -49,10 +50,12 @@ function voices(S, W) {
   const bad = teller(S, T.action_bad, 30);
   const again = teller(S, T.action_again, 1);
   const once = new Set();
-  const first = (k) => !once.has(k) && once.add(k);
+  const first = (k) => !once.has(k) && !!once.add(k);
+  /** Say it, once, if nobody else is speaking. False: the bridge says it in its own words. */
+  const say = (k, line) => !once.has(k) && S.G.talk.bark(...line) && first(k);
   const hit = (e) => {
     const i = { Two: 0, Three: 1 }[e.word] ?? 2;
-    return first(`hit${i}`) && S.bark(...T.action_hit[i]);
+    return say(`hit${i}`, T.action_hit[i]);
   };
   const later = async (list, sec) => {
     await S.wait(sec);
@@ -69,8 +72,8 @@ function voices(S, W) {
         if (e.index === 0 && first('quiet')) later(T.action_quiet, 1.2);
         return good();
       case 'wave':
-        if (e.big) return first('big') && S.bark(...T.action_wave[1]);
-        return e.from === 'underneath' && first('under') && S.bark(...T.action_wave[0]);
+        if (e.big) return say('big', T.action_wave[1]);
+        return e.from === 'underneath' && say('under', T.action_wave[0]);
       case 'battery_hit':
       case 'battery_out':
         return hit(e);
@@ -83,7 +86,11 @@ function voices(S, W) {
       case 'big_down':
         return good();
       case 'last':
-        return e.left === 6 && first('last') && (S.talk(T.action_last), true);
+        // she counts them as they go, so it cannot wait; and she has counted the next two already
+        if (e.left === 6 && first('last')) (S.hush(), S.talk(T.action_last));
+        return e.left > 3 && once.has('last');
+      case 'won':
+        return true; // she says it when you look up from the table
       case 'again':
         return again();
       case 'phase_lost':

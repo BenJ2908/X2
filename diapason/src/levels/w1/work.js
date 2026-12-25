@@ -16,6 +16,7 @@ const JOBS = {
 async function tune(S, n, o) {
   const W = S.L.w1;
   const miss = teller(S, o.miss || [], 6);
+  W.at = n;
   const r = await S.mode('tuning', {
     string: n,
     at: `string${n}`,
@@ -23,7 +24,6 @@ async function tune(S, n, o) {
     strobe: W.strobes[n],
     ...JOBS[n],
     on: (what, info) => {
-      if (what === 'start') W.at = n;
       if (what === 'over') miss();
       o.on?.(what, info);
     },
@@ -70,20 +70,19 @@ async function landing(S, L, W) {
   const P = S.G.player;
   const t = S.time;
   const off = () => P.pos.y < F - 0.2; // down the steps
-  const begun = () => W.at >= 4 || W.fighting; // the key is on the peg
+  const begun = () => W.at >= 4 || W.fighting; // they have got to it
   await S.until(() => off() || S.time - t > 4.2);
   const [first, ...loud] = T.strings_in;
   await S.talk([first], { unless: off });
-  if (!off()) {
-    W.loud = true;
-    await S.talk(loud, { unless: begun });
-  }
+  const asked = !off();
+  if (asked) await S.talk(loud, { unless: begun });
   W.dunnock.goToMark('d-four');
   await S.talk(T.strings_4_go, { unless: begun });
   // the flight down from the landing: the ninth of its thirteen steps. Or straight after, if they were past it by then
   const z9 = LANDING.z - (2.4 * 1.35 * 9) / 13;
   await S.until(() => begun() || (P.pos.z < z9 && P.pos.y < 1));
   S.talk(T.strings_4_step, { unless: begun });
+  if (!asked) S.talk(loud, { unless: begun });
 }
 
 /** Things that happen wherever you happen to be: the window, the card. */
@@ -112,18 +111,17 @@ async function four(S) {
 
 async function seven(S, L, W) {
   const P = S.G.player;
-  const peg = L.marks.get('string7');
   S.talk(T.strings_7_go);
-  if (!W.loud) S.talk(T.strings_in.slice(1)); // they had walked off before anybody could ask
   W.dunnock.goToMark('d-seven');
   S.objective('Tune string Seven, one level up.', 'string7', { up: 1.6 });
   S.nag(T.strings_idle.slice(2, 3), 38);
-  S.until(() => P.pos.y > 4.4).then(() => S.talk(T.strings_hum));
+  S.until(() => P.pos.y > 4.4).then(() => S.talk(T.strings_hum, { unless: late(() => W.at >= 7) }));
   await S.reach('string7', { r: 0.9 });
   S.done();
-  await tune(S, 7, { on: (what) => what === 'start' && S.talk(T.strings_7) });
-  // whoever was quicker than that has the rest of it on the way to Nine
-  S.talk(T.strings_7_done, { unless: late(() => P.pos.distanceTo(peg) > 7) });
+  let talk = null;
+  await tune(S, 7, { on: (what) => what === 'start' && (talk = S.talk(T.strings_7)) });
+  await talk; // whoever was quicker than that hears it out: it is what all this is for
+  S.talk(T.strings_7_done);
 }
 
 async function nine(S, L, W) {

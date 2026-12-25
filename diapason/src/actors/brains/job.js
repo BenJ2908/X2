@@ -46,6 +46,7 @@ export class Job {
     this.age += dt;
     if (this.test) {
       if (!this.test(dt)) return true;
+      if (!this.it) return false; // the test itself was the end of it: a tick struck off a face, and dead of it
       this.test = null;
     } else if ((this.left -= dt) > 0) return true;
     for (let guard = 0; guard < 24; guard++) {
@@ -78,6 +79,7 @@ export class Job {
         this.test = v;
         return true;
       }
+      if (!this.it) return false;
     }
     return true;
   }

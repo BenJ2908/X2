@@ -187,6 +187,7 @@ function rest(S, L, n, at = 'stage') {
       r.body.hideSeal?.(i);
     }
     r.hp = r.seals.reduce((a, c) => a + c, 0);
+    r.body.farAt = 9;
   }
   if (!L.heard) listen(S, L);
   L.heard = true;
@@ -315,19 +316,31 @@ async function arrival(S, L) {
     await S.wait(0.62);
   }
   const said = S.talk(T.console_rest);
-  const wing = L.marks.get('b.wing.port');
+  const [x, z] = CURTAIN;
   for (let i = 0; i < 9; i++)
-    S.wait(i * 0.55).then(() => G.fx.smoke({ x: wing.x + i * 1.5, y: wing.y + 0.5, z: wing.z + Math.sin(i * 2) * 2 }, { n: 7, size: 2.6, soft: true, life: 7, color: 0x7f8fc6, alpha: 0.5 })); // prettier-ignore
-  await S.wait(1.6);
-  const r = rest(S, L, 0, { x: wing.x - 1, y: wing.y, z: wing.z, yaw: -Math.PI / 2 });
+    S.wait(i * 0.7).then(() => G.fx.smoke({ x: x + i * 1.4, y: 0.4, z: z + Math.sin(i * 2) }, { n: 6, size: 2.4, soft: true, life: 6, color: 0x7f8fc6, alpha: 0.4 })); // prettier-ignore
+  await S.wait(1.2);
+  const r = rest(S, L, 0, { x, y: 0, z, yaw: -PI / 2 });
+  along(r);
   chase(S, L);
   restock(S);
   // it walks in front of the window, and that is all there is to see of it
   const t0 = S.time;
-  await S.until(() => r.pos.x > -9 || S.time > t0 + 7 || r.left < 5);
+  await S.until(() => r.pos.x > -3.4 || S.time > t0 + 10 || r.left < 5);
   S.sound('lamp_on', { x: 0, y: 12, z: 0 }, { range: 90, vol: 0.9, rate: 0.7 });
   L.house.to(0.9, 3.5);
   await said;
   await seals(S, L, 3);
+}
+/** Behind the curtain on the left of the window, and from there along the glass to the middle of it, looking at nobody. Then it turns. */
+const CURTAIN = [-11.2, -24.6];
+function along(r) {
+  const { arrive } = r;
+  r.arrive = function* () {
+    yield* r.go({ x: -0.5, y: 0, z: -24.1 }, { near: 0.7, sec: 13 });
+    yield 0.8;
+    r.hushAt = r.t + 9; // a few steps toward you first
+    yield* arrive.call(r);
+  };
 }
 export { DESK, chatter };

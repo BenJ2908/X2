@@ -156,6 +156,13 @@ export function promenade(b, win, inset) {
       path: Q.map((p) => [p[0], y, p[1] + 0.02]), profile: [[0.12, 0.004], [0.12, 0.05], [0.02, 0.07], [-0.03, 0.07], [-0.03, -0.5]], seg: 3,
     });
     brassRail(b, Q.map((p) => [p[0], p[1] + 0.09]), y, { h: 1.0, mid: [0.35, 0.68], every: 1.9, bend: 0, seg: 4 });
+    // nobody climbs over it: beyond is a trench down to the foot of the glass. Looks and shots go through.
+    for (let i = 1; i < Q.length; i++) {
+      const [ax, az] = Q[i - 1];
+      const [bx, bz] = Q[i];
+      const l = Math.hypot(bx - ax, bz - az) + 0.1;
+      b.wall({ at: [(ax + bx) / 2, y, (az + bz) / 2], ry: Math.atan2(az - bz, bx - ax), size: [l, 9, 0.12], see: true, shot: false, noNav: true });
+    }
   }
 }
 

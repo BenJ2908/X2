@@ -36,7 +36,8 @@ async function fetchParts() {
       say(text, done / total);
     }),
   );
-  const mods = await Promise.all([import('./game.js'), import('./ui/keys.js'), import('./core/save.js').then((m) => m.recall())]);
+  const progress = import('./core/save.js').then((m) => m.recall()); // it may have to be fetched from its second place
+  const mods = await Promise.all([import('./game.js'), import('./ui/keys.js'), progress]);
   say('Ringing the bell.', 1);
   return mods;
 }
