@@ -3,7 +3,7 @@
 //
 // A screen is { name, el, first(), enter(), update(dt), onBack(), onClose(), press(), turn(sign), scroller, hold }.
 // Only the top one listens. `hold` is how long it ignores presses after it appears, so mashing fire skips nothing.
-import { el, make, motion, setHidden } from './dom.js';
+import { el, make, motion, setClass, setHidden } from './dom.js';
 import { PadNav } from './pad.js';
 import { DIRS, adjust, along, items, neighbour } from './menu/nav.js';
 import { titleScreen } from './menu/title.js';
@@ -14,9 +14,11 @@ import { lostScreen, suspendedScreen, ticketScreen } from './menu/ticket.js';
 import { deadScreen, pauseScreen } from './menu/breaks.js';
 import { reckon, scoreScreen, slipScreen } from './menu/slip.js';
 import { creditsScreen } from './menu/credits.js';
+import { soonScreen } from './menu/soon.js';
 
 const FORMS = { settings: settingsScreen, pass: passScreen, roster: rosterScreen, credits: creditsScreen };
 const COVERS = new Set(['settings', 'pass', 'roster', 'credits']); // nothing behind these can be seen
+const LISTS = '.jp-rows, .ps-list, .ro-list, .se-pane';
 const BAND =
   '<div class="band"><h1 class="wordmark">Diapason</h1><p class="band-say">You got the job.<br>Nobody said what the station does.</p></div>';
 
@@ -29,6 +31,7 @@ export class Menus {
     this.padNav = new PadNav();
     this.age = 0; // seconds the top screen has been up
     this.real = 0;
+    this.look = 0;
     this.catcher = null;
     this.visiting = false; // on a visitor's pass from the title, rather than from the Great
     this.scene = null;
@@ -130,6 +133,11 @@ export class Menus {
   failed(info, retry) {
     this.G.input.release();
     this.show(suspendedScreen(this, info, retry));
+  }
+  /** That deck is not built yet (id: from LEVELS). */
+  soon(id) {
+    this.G.input.release();
+    this.show(soonScreen(this, id));
   }
   lost() {
     this.G.input.release();
@@ -273,8 +281,14 @@ export class Menus {
       if (!s.el.contains(document.activeElement)) this.focus(s.first?.(), true);
     }
     s.update?.(dt);
+    if ((this.look = (this.look + 1) % 12) === 0) this._more(s.el);
     for (const c of this.padNav.poll(dt)) this._pad(c);
     if (this.padNav.scroll && this.top) this._scroll(this.padNav.scroll * dt * 900);
+  }
+
+  /** A list that goes on below its edge says so, on a small tab. */
+  _more(el) {
+    for (const s of el.querySelectorAll(LISTS)) setClass(s, 'more', s.scrollHeight - s.clientHeight - s.scrollTop > 8);
   }
 
   // ---- presses ------------------------------------------------------------------------------------------------------

@@ -160,9 +160,12 @@ async function run(kind) {
   await p.waitForTimeout(300);
   check((await G('Math.hypot(G.player.vel.x, G.player.vel.z)')) < 0.6, 'and letting go stops');
 
-  // shoot
+  // shoot; the first Watch starts before anybody has given you a gun, so there the button must not be there yet
   const shots = await G('G.save.data.stats.shots ?? 0');
-  if (kind === 'mouse') {
+  const armed = await G('!G.weapons.stowed');
+  if (!armed) {
+    if (touch) check(await p.evaluate(() => !document.querySelector('.tb-fire')?.getClientRects().length), 'no gun yet, so no fire button');
+  } else if (kind === 'mouse') {
     await p.mouse.down();
     await p.waitForTimeout(500);
     await p.mouse.up();
@@ -179,7 +182,7 @@ async function run(kind) {
     }
   } else await button(7, 500);
   await p.waitForTimeout(250);
-  check((await G('G.save.data.stats.shots ?? 0')) > shots, 'the weapon fires');
+  if (armed) check((await G('G.save.data.stats.shots ?? 0')) > shots, 'the weapon fires');
 
   // a break, and back
   if (kind === 'mouse') await p.keyboard.press('Escape');

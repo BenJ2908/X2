@@ -190,18 +190,13 @@ export class Geo {
   }
 }
 
-/**
- * Puts the triangles that can be seen from somewhere in front of those that cannot, and says how far into the index they go.
- * eyes: corners of a box round every place it will be looked at from, in the geometry's own axes. A triangle with its back to all
- * the corners has its back to everything between them. upTo: sort only this much of the index, to put a smaller lot in front of a
- * larger one. slack: how far past edge-on still counts, for things that sway.
- */
-export function seenFirst(geo, eyes, upTo = geo.index.count, slack = 0.03) {
+/** Sorts a geometry's triangles into those that show their faces to somebody and those that do not: two lists for an index. */
+function sortOut(geo, eyes, upTo = geo.index.count, slack = 0.03) {
   const p = geo.attributes.position.array;
-  const ix = geo.index.array.subarray(0, upTo);
+  const ix = geo.index.array;
   const seen = [];
   const rest = [];
-  for (let i = 0; i < ix.length; i += 3) {
+  for (let i = 0; i < upTo; i += 3) {
     const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3];
     const [x, y, z] = [p[a], p[a + 1], p[a + 2]];
     const [ux, uy, uz] = [p[b] - x, p[b + 1] - y, p[b + 2] - z];
@@ -211,11 +206,33 @@ export function seenFirst(geo, eyes, upTo = geo.index.count, slack = 0.03) {
     let shows = false;
     for (let j = 0; j < eyes.length && !shows && l > 1e-9; j++) {
       const [dx, dy, dz] = [eyes[j][0] - x, eyes[j][1] - y, eyes[j][2] - z];
-      shows = nx * dx + ny * dy + nz * dz > -slack * l * Math.hypot(dx, dy, dz);
+      shows = nx * dx + ny * dy + nz * dz > -slack * l * Math.hypot(dx, dy, dz); // a little past edge-on, for things that sway
     }
     (shows ? seen : rest).push(ix[i], ix[i + 1], ix[i + 2]);
   }
-  ix.set(seen);
-  ix.set(rest, seen.length);
+  return [seen, rest];
+}
+
+/**
+ * Puts the triangles that can be seen from somewhere in front of those that cannot. Returns how far into the index they go.
+ * eyes: corners of a box round every place it will be looked at from, in the geometry's own axes. A triangle with its back to all
+ * the corners has its back to everything between them. upTo: sort only this much of the index, to put a smaller lot in front of a
+ * larger one.
+ */
+export function seenFirst(geo, eyes, upTo) {
+  const [seen, rest] = sortOut(geo, eyes, upTo);
+  geo.index.array.set(seen);
+  geo.index.array.set(rest, seen.length);
   return seen.length;
+}
+
+/** For one more place to look from: what shows there is written again after the end of the index. Returns [where it starts, how much]. */
+export function seenAlso(geo, eyes) {
+  const [seen] = sortOut(geo, eyes);
+  const old = geo.index.array;
+  const all = new old.constructor(old.length + seen.length);
+  all.set(old);
+  all.set(seen, old.length);
+  geo.setIndex(new THREE.BufferAttribute(all, 1));
+  return [old.length, seen.length];
 }

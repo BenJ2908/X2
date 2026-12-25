@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { ModelBuilder } from '../../gfx/builder.js';
 import { STYLES, bench, crate, face, sign } from '../../gfx/kit.js';
-import { pairs, rope, strut, trios } from '../../gfx/decks/works/common.js';
+import { ball, pairs, rope, strut, trios } from '../../gfx/decks/works/common.js';
 import { Mover } from '../../world/mover.js';
 import { clamp, damp, smooth } from '../../core/util.js';
 import { FLOORS, LIFT, SHAFT } from './map.js';
@@ -107,7 +107,7 @@ const VIEWS = {
   never(b) {
     face(b, 'enamel', -1.5, 1.5, 0, HIGH, { tint: 'slate', z: 0.1, seg: 1.2 });
     for (let r = 0; r < 6; r++)
-      for (let i = 0; i < 6; i++) b.box('iron', { at: [-1.3 + i * 0.52 + (r % 2) * 0.12, r * 0.4 + 0.01, 0.12], size: [0.49, 0.37, 0.09], tint: 'clay', bevel: 0.02 });
+      for (let i = 0; i < 6; i++) b.box('iron', { at: [-1.3 + i * 0.52 + (r % 2) * 0.12, r * 0.4 + 0.01, 0.12], size: [0.49, 0.37, 0.09], tint: 0x8a5a44, bevel: 0.02 });
     sign(b, 'THIS FLOOR IS\nFOR NEXT YEAR', { at: [0, 0.95, 0.19], h: 0.5, w: 1.5, style: 'plate' });
   },
   /** Lost property. */
@@ -160,7 +160,7 @@ function carBody(b) {
   b.box('enamel', { at: [0, TALL - 0.24, -R + 0.02], size: [2 * R, 0.24, 0.12], tint: 'oxide', bevel: 0.02 });
   // a dome lamp that has always been about to be cleaned
   b.lathe('brass', { at: [0, TALL - 0.1, 0], profile: pairs([0.24, 0, 0.26, 0.04, 0.2, 0.1, 0, 0.1]), seg: 20 });
-  b.glow('sphere', { at: [0, TALL - 0.12, 0], r: 0.16, sy: 0.5, tint: 0xffd49a, power: 6, seg: 16, rings: 8 });
+  ball(b, 'glowing', [0, TALL - 0.12, 0], 0.16, { sy: 0.5, tint: 0xffd49a, power: 6, seg: 16, rings: 8 });
   // the stool she has got
   b.at({ x: 0.92, z: 0.62 }, () => {
     b.cyl('walnut', { at: [0, 0.42, 0], r: 0.19, h: 0.05, seg: 18 });

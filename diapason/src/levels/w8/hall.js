@@ -10,7 +10,7 @@ const IRON = 0x262b2a;
 const DOOR = { type: 'heavy', tint: 'oxblood', auto: false };
 
 export function bellowsRooms(p) {
-  p.room('bellows', { ...HALL, y: P, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'The Bellows', probe: [0, P + 12, 150] });
+  p.room('bellows', { ...HALL, y: P, style: 'pedal', bay: 9, reverb: 'hall', ambience: 'bellows', label: 'The Bellows', probe: [0, P + 12, 150] });
   p.room('blowers', { x: [-4, 4], z: [160.5, 170], y: P, h: 3.6, style: 'pedal', reverb: 'room', label: 'Pedal' });
   p.link('bellows', 'blowers', { w: 2.8, h: 2.8, door: { type: 'louvre', tint: 'bottle' }, id: 'pedal-door' });
   for (const n of NOOKS) {
@@ -57,10 +57,10 @@ function galleries(b) {
   platform(b, { at: [-16.2, G2, 137], size: [3.4, 2.8], rails: 'nesw', gaps: { n: [[0.8, 2.6]], e: [[0.35, 2.45]] }, legs: 17, tint: IRON });
   bridge(b, [-14.6, G2, 137], [-7.3, G2, 137], { w: 2, tint: IRON });
   // the landing at the top, hung from the roof, and the way across to the lift
-  platform(b, { at: [0, TOP, 119.8], size: [7.4, 4.8], rails: 'ewn', gaps: { n: [[2.4, 5]] }, tint: IRON }); // prettier-ignore
-  bridge(b, [0, TOP, 117.8], [0, TOP, 105.9], { w: 2.4, tint: IRON });
+  platform(b, { at: [0, TOP, 119.3], size: [7.4, 4.8], rails: 'ewn', gaps: { n: [[2.4, 5]] }, tint: IRON }); // prettier-ignore
+  bridge(b, [0, TOP, 117.1], [0, TOP, 105.9], { w: 2.4, tint: IRON });
   const top = P + HALL.h;
-  for (const [x, z] of [[-3.6, 122.1], [3.6, 122.1], [-3.6, 117.5], [3.6, 117.5], [-1.3, 111.5], [1.3, 111.5]]) // prettier-ignore
+  for (const [x, z] of [[-3.6, 121.6], [3.6, 121.6], [-3.6, 117], [3.6, 117], [-1.3, 111.5], [1.3, 111.5]]) // prettier-ignore
     b.cyl('iron', { at: [x, TOP, z], r: 0.035, h: top - TOP, seg: 6, caps: false, tint: 'soot' });
 }
 
@@ -182,7 +182,7 @@ function marks(L) {
   m('up', -16.2, G1, 121.8, PI);
   m('ledge', -16.2, G2, 137, -PI / 2);
   m('edge', -7.7, G2 + 0.02, 137, -PI / 2);
-  m('landing', 0, TOP, 119.4, 0);
+  m('landing', 0, TOP, 119.1, 0);
   m('lift', SHAFT.x, TOP, SHAFT.z, 0);
   m('lift-out', SHAFT.x, Y, SHAFT.z, 0);
   // where people come from

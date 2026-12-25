@@ -36,6 +36,10 @@ export class Piece {
     o.pitch = H.pitch;
     o.speed = 150;
   }
+  /** How far the eye has opened: 1 out in the daylight, more in the dark places. */
+  get iris() {
+    return 1;
+  }
   /** Beyond this z the piece counts as missed if it is not done. */
   get missed() {
     return this.p.z1;

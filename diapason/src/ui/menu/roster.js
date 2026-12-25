@@ -35,15 +35,16 @@ export function rosterScreen(M) {
   const list = el('div', { class: 'ro-list' });
   WATCHES.forEach((id, i) => {
     const open = i < d.unlocked;
-    const { title, sub } = LEVELS[id];
+    const { title, sub, soon } = LEVELS[id];
+    const where = soon ? 'Still being built.' : sub.split(' · ')[1];
     const slip = d.slips[id];
     const done = slip ? `Paid ${scrip(slip.total)}${slip.accuracy ? `, aim ${percent(slip.accuracy)}` : ''}` : open ? ended(id, d) : '';
     const r = make(`
       <button type="button" class="ro-row"><i>${i + 1}</i>
-        <span><b>${open ? esc(title) : 'Not yet rostered'}</b><small>${esc(open ? sub.split(' · ')[1] : 'Come back when you have done the others.')}</small></span>
+        <span><b>${open ? esc(title) : 'Not yet rostered'}</b><small>${esc(open ? where : 'Come back when you have done the others.')}</small></span>
         <em>${esc(done)}</em>
       </button>`);
-    r.disabled = !open;
+    r.disabled = !open || !!soon;
     r.addEventListener('click', () => M.start(() => G.goto(id)));
     list.append(r);
   });

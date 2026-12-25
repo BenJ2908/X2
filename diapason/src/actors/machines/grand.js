@@ -8,6 +8,7 @@
 //                  slam    lifts one shoe and stamps. The shoe lands SLAM_AT (0.95 s) after the call; returns to stand by itself.
 //                          The first foot(out, i) asked for after the call says which shoe; otherwise they take turns
 //                  kneel   down on one knee, shutters ajar, trumpets drooping
+//                  organ   folded up: a piece of furniture with somebody playing it. Any other pose gets it to its feet, in 2.8 s
 //                  ruin    finished: sits down with its legs out in front of it in 3.5 s and stays. fall() does this too
 // pose             the current one, poseT seconds into it
 // setChest(i, open) i 0 (its right flank), 1 (belly), 2 (its left flank); open 0..1. Shutters turn, the lung glows behind them
@@ -49,6 +50,7 @@ const POSES = {
   slam: { down: 0.12, pitch: 0.05, spread: 0.27, play: 0.8 },
   kneel: { down: 1.02, pitch: -0.2, spread: 0.14, play: 0 },
   ruin: { down: 2.02, pitch: 0.02, spread: 0.1, play: 0 },
+  organ: { down: 2.02, pitch: 0.02, spread: 0.08, play: 0.16 },
 };
 
 export class Grand extends Machine {
@@ -159,6 +161,10 @@ export class Grand extends Machine {
     this.hit = false;
     this.flourish = null;
     if (n === 'slam') this.stamp.foot = -1;
+    if (n === 'organ') {
+      this.k.sit = 1;
+      Object.assign(this.s.down, { x: POSES.organ.down, target: POSES.organ.down, v: 0 });
+    }
   }
   setChest(i, v) {
     this.chests[i] = clamp(v);
@@ -237,7 +243,7 @@ export class Grand extends Machine {
   _play(dt, a) {
     const T = this.poseT;
     const pose = this.pose;
-    const still = pose === 'slam' || pose === 'kneel' || pose === 'ruin' || pose === 'inhale';
+    const still = pose === 'slam' || pose === 'kneel' || pose === 'ruin' || pose === 'inhale' || pose === 'organ';
     this.last = a;
     this.k.kneel = damp(this.k.kneel, pose === 'kneel' ? 1 : 0, 3, dt);
     if (pose === 'slam') this._stamping(T, a);
@@ -297,10 +303,17 @@ export class Grand extends Machine {
       quick = fall > 0 && fall < 1 ? 4 : 1.6;
       this.k.sit = smooth(clamp((T - 0.7) / 0.9));
     }
+    // getting up from being an organ takes a while: it has not done it before
+    if (pose !== 'ruin' && pose !== 'organ' && this.k.sit > 0) {
+      this.k.sit = Math.max(0, this.k.sit - dt / 2.8);
+      down = lerp(down, POSES.organ.down, smooth(this.k.sit));
+      roll += 0.05 * Math.sin(t * 5) * this.k.sit * (1 - this.k.sit) * 4;
+      quick = 0.8;
+    }
     s.down.target = down + breath * 0.012;
     s.pitch.target = pitch + breath * 0.007;
     s.roll.target = roll;
-    s.twist.target = this.aimYaw(a, 0.61) * (pose === 'ruin' || pose === 'kneel' ? 0 : 0.72);
+    s.twist.target = this.aimYaw(a, 0.61) * (pose === 'ruin' || pose === 'kneel' || pose === 'organ' ? 0 : 0.72);
     for (const n of ['down', 'pitch', 'roll', 'twist']) hurry(s[n], dt, quick);
     s.heave.step(dt);
     let up = 0;

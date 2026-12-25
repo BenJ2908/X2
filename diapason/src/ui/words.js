@@ -60,6 +60,7 @@ export const SETTINGS_FORM = [
         ],
         restart: true,
       },
+      { key: 'bright', name: 'Brightness', line: 'Turn it up until you can read the corners.', range: [0, 1, 0.05], pct: true },
       { key: 'fov', name: 'Field of view', line: 'Wider shows more and makes it all look further off.', range: [60, 110, 1], unit: '°' },
       { key: 'shake', name: 'Camera shake', line: 'How much the floor may move you.', range: [0, 1, 0.05], pct: true },
       { key: 'reduce', name: 'Reduced motion', line: 'No head bob, no shaking, no freezing on a hit, calmer menus.', toggle: true },

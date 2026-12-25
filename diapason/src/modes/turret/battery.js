@@ -8,6 +8,11 @@ import { Sky } from './sky.js';
 import { Streets } from './streets.js';
 import { STREETS } from './waves.js';
 
+/** Everything it will want to be heard doing, the first things first, so that nothing has to be made in the middle of a fight. */
+const SOUNDS = `impact_leather clamp_release turret_turn turret_fire latch tick click vent turret_overheat lever bell_plate whiz near_miss
+  hull_hit impact_glass glass_break glass_note explosion_far metal_crash impact_felt suit_down power_down power_up rest_hush
+  damper_break`.split(/\s+/);
+
 export class Battery {
   /** o: { at: [x, y, z], yaw, rest: true if the Long Rest is coming, dome: false if the room has its own cupola } */
   constructor(L, o = {}) {
@@ -25,6 +30,7 @@ export class Battery {
     this.sky.warm(true);
     this.cold = 3;
     if (o.rest) this.addRest();
+    L.G.audio?.need?.(SOUNDS);
     L.add(this);
   }
   /** District i has k (0 to 1) of its lamps: the terrace the gunner can see, and that stretch of the tine behind it. */

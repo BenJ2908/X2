@@ -17,3 +17,10 @@ export function tonight(G) {
   const path = n >= 6 ? d.path || 'dissent' : null;
   return { n, path, visitor, hidden: path === 'dissent', next: WATCHES[n] };
 }
+
+/** Everything in a list of notices so far, the newest first: they are pinned over one another, and nobody takes the old ones down. */
+export function upTo(list, n, path) {
+  const out = [];
+  for (let i = n; i >= 0; i--) out.push(...((path && list[`${i}_${path}`]) || list[i] || []));
+  return out;
+}

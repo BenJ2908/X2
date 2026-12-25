@@ -350,7 +350,7 @@ export function bridge(b, p, q, o = {}) {
         pts.push([(a + c) / 2, (h - 0.04) / 2, z - s * 0.02]);
       }
       rivets(b, pts, [0, 0, -s], { r: 0.034, mat: 'brass' });
-      for (const x of [0.04, L - 0.04]) b.box('iron', { at: [x, -0.32, z], size: [0.22, h + 0.44, 0.2], tint: 'soot', bevel: 0.03 });
+      for (const x of [0.04, L - 0.04]) b.box('iron', { at: [x, -0.32, z], size: [0.24, h + 0.44, 0.2], tint: 'soot', bevel: 0.03 });
       b.wall({ at: [L / 2, 0, z], size: [L, h, 0.1], see: true, noNav: true, shot: false });
     }
     b.wall({ at: [L / 2, -0.14, 0], size: [L, 0.14, w], noBake: true });

@@ -2,7 +2,7 @@
 // One unit is a hundred metres. Tines run from z = 0 (the root) to z = -600 (the tips), either side of x = 0.
 import * as THREE from 'three';
 import { makeRng } from '../../core/util.js';
-import { Geo, K, M, seenFirst } from './geo.js';
+import { Geo, K, M, seenAlso, seenFirst } from './geo.js';
 import { DISTRICTS, cityMaterial } from './citymat.js';
 import { bracketGeometry, couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework, sortBlocks } from './works.js';
 import { LAMP, Lamps, Wires, sag, traffic } from './lights.js';
@@ -361,8 +361,8 @@ function hangWires(wires, lamps, q, lean) {
 
 /**
  * A box round everywhere this view will be looked at from: along the tram's way, or within a few hundred metres of where the level
- * stands. What shows its back to all of it is never drawn. here: corners of the smaller box that does until the tram first moves.
- * roam: true is for a camera that goes anywhere, and draws everything.
+ * stands. What shows its back to all of it is never drawn. here, end: corners of the smaller boxes that do until the tram first
+ * moves, and once it stands at the platform. roam: true is for a camera that goes anywhere, and draws everything.
  */
 function eyesOf(o, path) {
   if (o.roam) return null;
@@ -374,7 +374,8 @@ function eyesOf(o, path) {
   const [k0, k1] = o.stretch || [0, 1];
   const way = path ? Array.from({ length: 33 }, (_, i) => path.at(k0 + ((k1 - k0) * i) / 32)) : [];
   if (o.stretch) return round(way);
-  return { ...round([...way, o.at]), here: path ? round([o.at]).corners : undefined };
+  const stops = path ? { here: round([o.at]).corners, end: round([path.at(1)]).corners } : {};
+  return { ...round([...way, o.at]), ...stops };
 }
 
 export function makeStation(G, u, o = {}) {
@@ -390,10 +391,11 @@ export function makeStation(G, u, o = {}) {
   const off = lean && eyes ? (z) => Math.max(0, eyes.lo[2] - z, z - eyes.hi[2]) : undefined;
   const { g, bays } = hullGeometry(q, {
     inside, outside: o.outside !== false, bare: o.bare, near: o.houses === undefined ? 0 : 1, off });
-  const facing = []; // [geometry, how much of its index shows itself along the way, how much where the view begins]
+  const facing = []; // for each geometry, which stretch of its index shows itself along the way, from here and at the end
   const face = (geo, as = (corners) => corners) => {
-    const n = seenFirst(geo, as(eyes.corners));
-    facing.push([geo, n, eyes.here ? seenFirst(geo, as(eyes.here), n) : n]);
+    const way = [0, seenFirst(geo, as(eyes.corners))];
+    const here = eyes.here ? [0, seenFirst(geo, as(eyes.here), way[1])] : way;
+    facing.push({ geo, way, here, end: eyes.end ? seenAlso(geo, as(eyes.end)) : way });
   };
   const add = (geo, name, sort = !!eyes) => {
     const m = new THREE.Mesh(geo, mat);
@@ -408,10 +410,10 @@ export function makeStation(G, u, o = {}) {
   const homes = o.houses === undefined ? bays : bays.filter((b) => o.houses && b.side === o.houses);
   const all = homes.length ? makeBlocks(homes, cityMaterial(u, { blocks: true }), q, undefined, lean) : null;
   const blocks = [];
-  for (const [m, n, n0] of !all ? [] : eyes ? sortBlocks(all, eyes.corners, eyes.here) : [[all, Infinity, Infinity]]) {
-    blocks.push(m);
-    group.add(m);
-    facing.push([m.geometry, n, n0]);
+  for (const lot of !all ? [] : eyes ? sortBlocks(all, eyes.corners, eyes.here, eyes.end) : [{ mesh: all }]) {
+    blocks.push(lot.mesh);
+    group.add(lot.mesh);
+    if (eyes) facing.push({ geo: lot.mesh.geometry, ...lot });
   }
 
   // four couplers, standing where ribs already do
@@ -448,6 +450,12 @@ export function makeStation(G, u, o = {}) {
     k.position.z = PIVOT[2];
     k.scale.x = side;
     brackets.push(k);
+  }
+  // the only things here small enough to be wholly behind somebody at the window; with a little room to tremble in
+  for (const m of [...hammers, ...brackets]) m.frustumCulled = true;
+  for (const geo of [hg, bg]) {
+    geo.computeBoundingSphere();
+    geo.boundingSphere.radius += 1;
   }
   /** 0 is at rest, 1 is felt on brass. */
   const setHammer = (k) => hammers.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * swing(k)));
@@ -516,8 +524,8 @@ export function makeStation(G, u, o = {}) {
   for (const m of [...hammers, ...brackets]) m.userData.stiff = true;
   /**
    * Call when the sun has taken its picture, which needs every side of everything: from then on only what can be seen is drawn.
-   * riding: and again when the tram begins to move, which will see more.
+   * from: 'here' where the view begins, 'way' when the tram moves, 'end' when it stands at the platform.
    */
-  const settle = (riding = false) => facing.forEach(([geo, n, n0]) => geo.setDrawRange(0, riding ? n : n0));
+  const settle = (from = 'here') => facing.forEach((f) => f.geo.setDrawRange(...f[from]));
   return { group, mat, hull, blocks, couplers, hammers, expose, settle, ride, setHammer, couplersAt: at, solid, shining };
 }

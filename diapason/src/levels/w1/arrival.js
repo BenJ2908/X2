@@ -63,9 +63,9 @@ function platform(b) {
 
 function punch(b) {
   const [x0, x1] = PUNCH.x;
-  const [z0, z1] = PUNCH.z;
+  const [z0] = PUNCH.z;
   W.lockerBay(b, { at: LOCKERS.at, ry: Math.PI, n: LOCKERS.n, first: LOCKERS.first, gap: [40], open: { 36: 1.5 }, coats: { 40: 'mustard', 36: 'slate' }, names: { 33: 'O. PELL', 38: 'NOT MINE', 41: 'STUCK SINCE MARCH', 35: 'SPARE HAT' } }); // prettier-ignore
-  bench(b, { at: [-1.6, F, 47.7], ry: 0, w: 2.2 });
+  bench(b, { at: [2.5, F, 48.2], ry: 0, w: 1.7 });
   W.dunnockDesk(b, { at: DESK, ry: E });
   W.noticeBoard(b, { at: [x0 + 0.04, F + 1.15, 47.8], ry: O });
   W.coatPegs(b, { at: [x0 + 0.04, F + 1.72, 41.2], ry: O, w: 2 });
@@ -76,7 +76,6 @@ function punch(b) {
   sign(b, 'EARS IN. HATS OFF.\nSTAND WHERE THE STRINGS ARE NOT.', { at: [-3.2, F + 1.7, z0 + 0.02], h: 0.46, w: 1.7, style: 'plate' });
   stove(b);
   chair(b, { at: TEA_CHAIR, ry: 1.3 });
-  void z1;
 }
 export const LOCKERS = { at: [0.7, F, PUNCH.z[1] - 0.02], n: 12, first: 31 };
 export const BELL = [PUNCH.x[1] - 0.04, F, 41.7];

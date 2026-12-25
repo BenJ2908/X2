@@ -47,6 +47,7 @@ export class Strobe {
     this.shut = [0, 0];
     this.shown = [-1, -1];
     this.lamp = 0.4;
+    this.glow = 1;
     this.flat = this.sharp = 0;
     this.tick = 1 / 60; // how long a frame lasts here, smoothed
     this.geo = [];
@@ -184,6 +185,9 @@ export class Strobe {
     const { L } = this;
     this.point(this.swing.position.x - 0.1, this.swing.position.y, 0.35, v);
     L.light?.(this.u, v.x, v.y, v.z);
+    // in a bright hall the lamp has to shine against more
+    const { x, y, z } = this.u.uSH.value[0];
+    this.glow = 1 + clamp((Math.max(x, y, z) - 0.35) * 1.1, 0, 0.9);
     shade(this.u, 0.42);
     if (first) {
       const env = L.cellAt?.(v.x, v.y, v.z)?.env;
@@ -210,9 +214,9 @@ export class Strobe {
       d.uRing.value.setComponent(i, this.lit[i]);
       d.uTrue.value.setComponent(i, this.still[i]);
     }
-    d.uLamp.value = this.lamp;
-    this.globes[0].value = 0.08 + this.flat * 2.4;
-    this.globes[1].value = 0.08 + this.sharp * 2.4;
+    d.uLamp.value = this.lamp * this.glow;
+    this.globes[0].value = 0.08 + this.flat * 2.4 * this.glow;
+    this.globes[1].value = 0.08 + this.sharp * 2.4 * this.glow;
     for (const i of [0, 1]) if (this.shut[i] !== this.shown[i]) this._leaves(i);
   }
   /** Fan the leaves out from under the bridge, clockwise. */

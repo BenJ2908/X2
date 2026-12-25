@@ -1,11 +1,11 @@
 // The Choir: three bays of horns stepping away like a congregation, a wide place at the end of them, and the great one. Then the door
-// Captain Stroud stands at, a turn in a corridor, and the antechamber.
+// Captain Stroud stands at, and a corridor with another door in it.
 import { sign } from '../../gfx/kit.js';
 import {
   RANKS, choirPier, choirShell, choirTiers, chorusCase, greatHorn, haze, tuningRail, tuningTrolley, velvetRope,
 } from '../../gfx/decks/works.js'; // prettier-ignore
-import { antechamber, practiceOrgan, torchere } from '../../gfx/decks/front.js';
-import { ANTE, BAYS, CASE_AT, CHAIR, CHOIR, HORN, LEG, LOBBY, ORGAN, PIERS, VESTRY, WAYOUT, Y } from './map.js';
+import { practiceOrgan, torchere } from '../../gfx/decks/front.js';
+import { BAYS, CASE_AT, CHAIR, CHOIR, HORN, LEG, LOBBY, ORGAN, PIERS, SILL, VESTRY, WAYOUT, Y } from './map.js';
 
 const PI = Math.PI;
 
@@ -16,11 +16,9 @@ export function choirRooms(p) {
   p.link('choir', 'lobby', { w: 2.4, h: 2.7, at: 0, trim: 'bottle', door: { type: 'louvre', tint: 'bottle' }, id: 'choir-door' });
   p.room('vestry', { ...VESTRY, y: Y, style: 'console', reverb: 'room', runner: 'z', runnerW: 1.5, lampPower: 10, label: 'To the Console' });
   p.link('choir', 'vestry', { at: WAYOUT, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood', locked: true }, id: 'stroud-door' });
-  p.room('ante', {
-    ...ANTE, y: Y, style: 'console', runner: 'z', runnerW: 3.4, reverb: 'room', label: 'The Antechamber',
-    dress: (b, r) => (p.L.ante = antechamber(b, r, { south: true })),
-  }); // prettier-ignore
-  p.link('vestry', 'ante', { at: LEG, w: 1.8, h: 2.6 });
+  // the next building begins behind the last door
+  p.room('sill', { x: [SILL.x[0] - 2.8, SILL.x[1] - 2.8], z: SILL.z, y: Y, h: SILL.h, style: 'console', reverb: 'room', lampPower: 3 });
+  p.link('vestry', 'sill', { at: LEG, w: 1.6, h: 2.5, trim: 'oxblood', door: { type: 'louvre', tint: 'oxblood', locked: true }, id: 'last-door' });
 }
 
 export function choir(b, L) {
@@ -86,6 +84,6 @@ function marks(L) {
   m('duel', 1.5, 60.5, -0.5);
   m('stroud-end', 9.6, 43.6, PI + 0.5);
   m('vestry', 8.5, 37.4, 0);
-  m('ante', 3.6, LEG, PI / 2);
-  m('ante-door', 0, 28.8, 0);
+  m('last-door', 6.9, LEG, PI / 2);
+  m('sill', SILL.x[0] - 1.6, LEG, PI / 2);
 }

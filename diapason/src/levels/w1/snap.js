@@ -95,7 +95,8 @@ async function hitIt(S, L, W) {
   const P = S.G.player;
   const at = { x: NX, y: 1.25, z: NZ };
   await S.until(() => S.G.talk.now?.text === T.snap_fray[3][1] || S.G.talk.now?.text === T.snap_fray[4][1] || (S.goal && 0) || !S.G.talk.now);
-  S.objective('Hit string Nine with the key.', at, { kind: 'use', up: 0.9 });
+  // marked at the edge of the deck, not out over the pit: that is where they have to stand
+  S.objective('Hit string Nine with the key.', { ...at, x: NX + 1.1 }, { kind: 'use', up: 0.9 });
   S.nag(T.snap_idle, 13);
   let near = false;
   S.until(() => {
@@ -193,7 +194,7 @@ const CUES = {
   crack(S, L, W) {
     const p = W.whip.tip;
     S.sound('metal_crash', { x: p.x, y: p.y, z: p.z }, { vol: 1, rate: 0.7, range: 120 });
-    S.power('hall', 0.35);
+    W.mood.dip = 0.6;
     S.G.fx.smoke?.(p, { n: 8, r: 1.6, life: 3, color: 0xcdbfa6 });
     S.G.fx.sparks?.(p, new THREE.Vector3(0, -0.4, -1), 40, 0xffd090);
     if (!S.G.settings.reduce) S.shake(0.5);
@@ -270,7 +271,6 @@ async function quiet(S, L, W) {
   S.music('calm');
   await S.talk(T.snap_after);
   S.alert('green');
-  S.power('hall', 1);
   S.talk(T.snap_tannoy);
   W.fighting = false;
 }

@@ -133,7 +133,7 @@ export function makeBackdrop(G, L, o = {}) {
       const p = station?.ride?.at(k); // only 'gap' has a tram line to follow
       if (!p) return;
       origin.set(p[0], p[1], p[2]);
-      station.settle(true);
+      station.settle(k < 1 ? 'way' : 'end');
     },
     /** Where along travel() each lit hoop goes by, for the rattle. */
     hoops: station?.ride?.hoops || [],

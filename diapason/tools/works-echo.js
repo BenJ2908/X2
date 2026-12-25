@@ -10,7 +10,7 @@ const PALE = 0xe2d9c6;
 
 export default {
   id: 'works-echo',
-  ambient: [0.01, 0.01, 0.0115],
+  ambient: [0.03, 0.03, 0.033],
   fog: { color: [0.012, 0.011, 0.012], density: 0.02 },
   build(b, L) {
     const p = new Plan(b, L);
@@ -26,8 +26,8 @@ export default {
         [2.6, 12],
         [0, 16.4],
       ],
-      lamp: 8,
-      spill: 0.3,
+      lamp: 26,
+      spill: 0.6,
       reverb: 'dead',
       clear: [{ side: 'w', at: 14.4, w: 2, h: 1.1, y0: 1.25 }],
     });
@@ -48,8 +48,8 @@ export default {
         [4.4, -2.4],
         [8.2, 1.6],
       ],
-      lamp: 8,
-      spill: 0.3,
+      lamp: 26,
+      spill: 0.6,
       reverb: 'dead',
     });
     p.room('guard', {
@@ -61,8 +61,8 @@ export default {
       dado: 1.25,
       plain: 'nws',
       lamps: [[-6, -0.4]],
-      lamp: 6,
-      spill: 0.3,
+      lamp: 22,
+      spill: 0.6,
       reverb: 'dead',
     });
     p.room('deep', {
@@ -75,7 +75,7 @@ export default {
       depth: 0.6,
       plain: 'e',
       lamps: [[0.6, -23.6]],
-      lamp: 12,
+      lamp: 24,
       spill: 1.3,
       lampY: 3.1,
       lampColor: 0xffdcae,

@@ -13,3 +13,13 @@ export function PINNED(n, path) {
   if (n >= 6) pin(1.56, 0.1, 0.34, 0.32, path === 'loyal' ? 'CANTOR|Forty. With thanks.' : 'SIT DOWN AND WAIT|Forty. Have you seen Forty?', { bg: '#efe6d2' });
   return out;
 }
+
+/** What is on the shelf over the bed: what it says when you go to it, and what you think. */
+export const KEEPSAKES = {
+  tin: ['A pie tin', 'Washed. She will want it back, and she will not say so.'],
+  badge: ['A badge', 'Battery Six. They made you one. It says SIX, and then, smaller, AND ONE.'],
+  glove: ['A glove', 'Left. Handed in, and then handed to you.'],
+  card: ['A card from upstairs', 'You did have clean feet. Nobody checked.'],
+  napkin: ['What you brought back', 'You have not decided where to put it. It has been on the shelf since.'],
+  ring: ['A brass ring', 'Off a cutter. It hums if you hold the other end of the Ring to it.'],
+};

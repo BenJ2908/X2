@@ -218,8 +218,7 @@ function face(f, p, out) {
  */
 export class Lent {
   static find(L, who) {
-    const a = L.actors?.find((q) => q.who === who && q.body?.sk && q.body.tL && !q.body.shield);
-    return a ? a.body : null;
+    return L.actors?.find((q) => q.who === who && q.body?.sk && q.body.tL && !q.body.shield) || null;
   }
   constructor(body, on) {
     this.b = body;

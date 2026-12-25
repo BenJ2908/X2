@@ -11,8 +11,9 @@
 //   which nobody has to do anything. It resolves a second too long after the note has gone. About a minute and a half in all.
 //   partner  who counts (a name from src/story/cast.js), or null: then the other key is turned already
 //            Have them stand at (1.16, 0, 0.3) in the desk's axes (x along it, y from the top of the steps, z toward the
-//            operator), turned to the desk (yaw 0.95), and they put their own hand on the other key. With nobody there, a white glove
-//            on a black sleeve does it, from shoulder: { x, y, z }, default (1.08, 1.4, 0.5)
+//            operator), turned to the desk (yaw 0.95), and they put their own hand on the other key; anybody farther off than
+//            that is put there at once. With nobody of that name in the level, a white glove on a black sleeve does it, from
+//            shoulder: { x, y, z }, default (1.08, 1.4, 0.5)
 //   count    the three things that are said, default ['One.', 'Two.', 'Three.']
 //   lesson   two short hints, the first time
 //   on       { step(name), count(n), again(drops), idle(n) }  names: key glass stop lever charge note over. For the author's lines:
@@ -217,9 +218,14 @@ class Proving extends Work {
   }
   /** Whoever stands beside the desk puts their own hand on the other key; with nobody there, a white glove and a black sleeve do. */
   _partner() {
-    const body = Lent.find(this.L, this.o.partner || 'ambry');
-    if (body) {
-      this.other = new Lent(body, this.desk.keys[1].base);
+    const who = Lent.find(this.L, this.o.partner || 'ambry');
+    if (who) {
+      // within reach of the key, wherever the level left them; close enough is left alone
+      const { desk } = this;
+      desk.point(1.16, 0, 0.3, _a);
+      desk.point(1.16 - Math.sin(0.95), 0, 0.3 - Math.cos(0.95), _b).sub(_a);
+      if (Math.hypot(who.pos.x - _a.x, who.pos.z - _a.z) > 0.3) who.warp?.(_a, Math.atan2(-_b.x, -_b.z));
+      this.other = new Lent(who.body, desk.keys[1].base);
       return;
     }
     const at = this.o.shoulder || { x: 1.08, y: 1.4, z: 0.5 };

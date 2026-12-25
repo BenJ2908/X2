@@ -64,6 +64,9 @@ export class Door extends Piece {
       F.event('door', { pos: this.at });
     }
   }
+  get iris() {
+    return this.F.boat.pos.z > this.at.z - 30 ? 1.35 : 1;
+  }
   goal() {
     const z = this.F.boat.pos.z;
     return z < this.p.z0 - 150 && z > this.at.z ? { pos: this.at, label: 'Way out', kind: 'goal' } : null;

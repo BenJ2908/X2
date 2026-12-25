@@ -11,6 +11,8 @@ import { placeCard } from '../../world/card.js';
 import { Mover } from '../../world/mover.js';
 import { clamp } from '../../core/util.js';
 import { BELL, CAN, KETTLE, LOCKERS, RACK } from './arrival.js';
+import { Far, into } from './far.js';
+import { Mood, Shafts } from './light.js';
 import { people } from './people.js';
 import { Ride } from './ride.js';
 import { CRIB, F, H, HIGH, PUNCH, TRAM_AT, YOKE, stringAt } from './map.js';
@@ -39,6 +41,16 @@ export function hang(S, L) {
   W.ride = new Ride(L, W);
   people(S, L, W);
   W.net = new Net(L);
+  W.shafts = new Shafts(L);
+  W.mood = new Mood(L, W);
+  // each in the cell it belongs to, so that it is not drawn from behind a shut door
+  for (const n of [4, 7, 9]) into(L, n === 4 ? 'hall' : 'north', W.strings[n]);
+  into(L, 'north', W.clamp, W.breach, W.far);
+  into(L, 'hall', W.top);
+  into(L, 'punch', W.bell, W.kettle, W.locker, W.locker.key);
+  into(L, 'crib', W.gun);
+  into(L, 'tram', W.tram.straps, W.tram.can);
+  W.distance = new Far(L, W);
   W.card = placeCard(S, L, [3.14, 0.8, -1.05], { ry: 0.5, onFound: () => W.onCard?.() });
   return W;
 }

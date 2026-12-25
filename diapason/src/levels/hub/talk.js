@@ -21,21 +21,24 @@ export const perform = (S, q) => (Array.isArray(q) ? S.talk(q) : q ? S.ask(q) : 
 
 /**
  * Somebody with something to say: whatever they have noticed about you, then the scene for the morning, then a word each time
- * you come back. ifs: [[key, test]]. then: runs after the morning's scene (once) and after() each time.
+ * you come back. ifs: [[key, test]]. then: runs after the morning's scene (once) and after() each time, in place of the word;
+ * later: what pressing them is called from then on.
  */
 function speaker(S, L, npc, who, o = {}) {
   const { n, path } = L.tonight;
   const scene = o.scene || pick(T, who, n, path);
   const again = T[`${who}_again`] && teller(S, T[`${who}_again`], 0, true);
-  npc.setTalk(async () => {
+  const talk = async () => {
     if (scene && !L.heard.has(who)) {
       L.heard.add(who);
       for (const [k, test] of o.ifs || []) if (test) await perform(S, T[k]);
       await perform(S, scene);
       await o.then?.(npc);
-    } else again?.();
+    } else if (!o.after) again?.();
     await o.after?.(npc);
-  }, { reach: o.reach || 2.8, label: o.label });
+    if (o.later) npc.setTalk(talk, { reach: o.reach || 2.8, label: o.later });
+  };
+  npc.setTalk(talk, { reach: o.reach || 2.8, label: (L.heard.has(who) && o.later) || o.label });
   return npc;
 }
 
@@ -72,7 +75,7 @@ export function company(S, L) {
   // ---- Pell, always
   put('pell', 'g.canteen.in', { do: 'work', low: false, height: 1.05 });
   if (hidden && n === 6) downstairs(S, L, C);
-  else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => L.shop?.() });
+  else speaker(S, L, C.pell, 'pell', { ifs: [['pell_if_deaths', falls > 2], ['pell_if_perfect', falls === 0 && n > 0]], after: () => L.shop(), later: 'See what fell off the trolley' });
 
   // ---- Dunnock, the same table every night, his back to the window
   const seat = (name, i) => F.tables[name].seats[i];
@@ -166,7 +169,7 @@ function vergers(S, L, C, put) {
 /** Nine, who is not here, on the bench behind the stairs. */
 function nine(S, L, C, put) {
   const { n } = L.tonight;
-  put('nine', { x: -9.55, y: 0, z: -9.3, yaw: -E }, { do: 'sit', seat: 0.45 });
+  put('nine', { x: -9.55, y: 0, z: -9.3, yaw: -E }, { do: 'sit', seat: 0.45, scale: 0.72 });
   speaker(S, L, C.nine, 'nine', {
     then: async () => {
       if (n === 6) {
@@ -208,12 +211,10 @@ function downstairs(S, L, C) {
   const { F } = L;
   const P = S.G.player;
   C.caesura = S.npc('caesura', F.dry.seat, { do: 'sit', seat: 0.45, alert: 'stay', glance: true });
-  const again = teller(S, T.pell_again, 0, true);
   const counter = () => {
     C.pell.setTalk(async () => {
-      again();
-      await L.shop?.();
-    }, { reach: 2.8 });
+      await L.shop();
+    }, { reach: 2.8, label: 'See what fell off the trolley' });
   };
   counter();
   if (L.heard.has('pell')) return;

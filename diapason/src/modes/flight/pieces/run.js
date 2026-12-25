@@ -51,6 +51,10 @@ export class Drop extends Piece {
       w: 60,
     };
   }
+  /** Dark in the shaft, and dazzling for a moment when you drop out of it. */
+  get iris() {
+    return this.F.boat.pos.y > TOP - 6 ? 1.75 : 1;
+  }
   furnish() {
     const { leg } = this;
     const { geo: g, rng } = leg;

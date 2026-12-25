@@ -67,6 +67,7 @@ export class Game {
   // ---- settings and state -----------------------------------------------------------------
   applySettings() {
     const s = this.settings;
+    this.engine.post.u.gam.value = 2 ** ((0.5 - s.bright) * 1.4);
     this.input.sens = s.sens;
     this.input.invert = s.invert;
     this.audio.applySettings?.(s);
@@ -155,6 +156,11 @@ export class Game {
     this.hud.show(false);
     this.menus.loading(info, o);
     await nextFrame();
+    if (info.soon) {
+      if (job !== this._job) return;
+      this._leave();
+      return this.menus.soon(id);
+    }
     const part = info.part?.(beat) ?? null; // a Watch may be two buildings: this is the one the beat is in
     if (this.level?.id !== id || (this.level.part ?? null) !== part) {
       this._leave(true);
@@ -271,7 +277,7 @@ export class Game {
   }
   /** Fetch the files of a place without going there. */
   _ahead(id) {
-    LEVELS[id].load().catch(() => {});
+    if (!LEVELS[id].soon) LEVELS[id].load().catch(() => {});
   }
   _quit() {
     this.script?.stop();

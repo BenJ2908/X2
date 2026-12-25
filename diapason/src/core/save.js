@@ -25,6 +25,8 @@ const SETTINGS = () => ({
   sens: 1,
   invert: false,
   fov: 78,
+  // phones are used in daylight
+  bright: matchMedia?.('(pointer: coarse)').matches ? 0.6 : 0.5,
   master: 0.8,
   sfx: 1,
   music: 0.7,
@@ -44,6 +46,7 @@ const LIMITS = {
   difficulty: [0, 2],
   sens: [0.05, 6],
   fov: [50, 120],
+  bright: [0, 1],
   master: [0, 1],
   sfx: [0, 1],
   music: [0, 1],

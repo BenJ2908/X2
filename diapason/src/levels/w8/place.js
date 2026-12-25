@@ -1,24 +1,24 @@
-// Builds the whole of Watch Eight, still, and names the places in it.
+// Builds Watch Eight, still, and names the places in it. It is two buildings: the Bellows, the lift and the Choir in one, the antechamber,
+// the bridge and a corner of the Great in the other. L.part says which ('console' is the second); see `part` in ../index.js.
 import { Plan } from '../../gfx/kit.js';
 import { bellowsHall, bellowsRooms } from './hall.js';
-import { choirRooms, choir } from './choir-set.js';
-import { bridgeRooms, bridge } from './bridge-set.js';
+import { choir, choirRooms } from './choir-set.js';
+import { anteRooms, bridge } from './bridge-set.js';
 import { corner } from './great-set.js';
-import { ANTE, CHOIR, GREAT, HALL, LOBBY, NOOKS, P, SHAFT, TOP, VESTRY, Y } from './map.js';
+import { ANTE, CHOIR, GREAT, HALL, LOBBY, NOOKS, P, SHAFT, SILL, TOP, VESTRY, Y } from './map.js';
 
 export function build(b, L) {
+  return L.part === 'console' ? upstairs(b, L) : downstairs(b, L);
+}
+
+function downstairs(b, L) {
   const p = new Plan(b, L);
   bellowsRooms(p);
   choirRooms(p);
-  bridgeRooms(p);
   p.build();
-  const W = {};
   bellowsHall(b, L);
-  W.choir = choir(b, L);
-  W.bridge = bridge(b, L);
-  W.great = corner(b, L);
-  // where feet can go
   const [hx, hz] = [HALL.x, HALL.z];
+  // where feet can go
   L.navBoxes = [
     [hx[0], P - 0.5, hz[0], hx[1], TOP + 3.4, hz[1]],
     [-4, P - 0.5, hz[1], 4, P + 3.4, 170],
@@ -30,8 +30,18 @@ export function build(b, L) {
     [SHAFT.x - 1.9, TOP - 0.5, SHAFT.z - 2, SHAFT.x + 1.9, TOP + 3, hz[0]],
     [LOBBY.x[0], Y - 0.5, CHOIR.z[1], LOBBY.x[1], Y + 3.4, SHAFT.z + 2],
     [CHOIR.x[0], Y - 0.5, VESTRY.z[1], CHOIR.x[1], Y + 5, CHOIR.z[1]],
-    [ANTE.x[1], Y - 0.5, VESTRY.z[0], VESTRY.x[1], Y + 3.4, VESTRY.z[1]],
-    [ANTE.x[0], Y - 0.5, 26.6, ANTE.x[1], Y + 4, ANTE.z[1]],
+    [SILL.x[0], Y - 0.5, VESTRY.z[0], VESTRY.x[1], Y + 3.4, VESTRY.z[1]],
+  ];
+  return { choir: choir(b, L) };
+}
+
+function upstairs(b, L) {
+  const p = new Plan(b, L);
+  anteRooms(p);
+  p.build();
+  const W = { bridge: bridge(b, L), great: corner(b, L) };
+  L.navBoxes = [
+    [ANTE.x[0], Y - 0.5, 26.6, SILL.x[1], Y + 4, ANTE.z[1]],
     [-23, -0.5, -27, 23, Y + 5, 26.6],
     [GREAT.x[0], -0.5, GREAT.z[0], GREAT.x[1], 7, GREAT.z[1]],
   ];

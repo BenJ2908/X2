@@ -4,20 +4,13 @@ import { concourse, drape, polished } from '../../gfx/decks/front.js';
 import { DRAWINGS, DUTY, LOST, MENU, PAPERS, POSTERS, SHOPS, forWatch } from '../../story/notices.js';
 import { bunkRoom, dryStore, practiceRoom, rangeRoom } from './rooms.js';
 import { tables } from './tables.js';
-import { tonight } from './tonight.js';
+import { tonight, upTo } from './tonight.js';
 
 const HALF = Math.PI / 2;
 const KINDS = { HONE: 'barber', BOOTS: 'boots', 'FORKS & UMBRELLAS': 'umbrellas', POST: 'post', HATS: 'hats', BUNS: 'buns' };
 /** How bright the lamps are, by Watches finished. The admin office is saving something, and will not say what for. */
 const DIM = [1, 1, 1, 0.94, 0.86, 0.92, 0.6, 0.5];
 const FLAGS = [0, 0, 0, 1, 2, 5, 6, 6];
-
-/** Everything pinned up so far, the newest first. */
-function upTo(list, n, path) {
-  const out = [];
-  for (let i = n; i >= 0; i--) out.push(...((path && list[`${i}_${path}`]) || list[i] || []));
-  return out;
-}
 
 export function place(b, L) {
   const T = (L.tonight = tonight(L.G));

@@ -62,7 +62,7 @@ function mainJamb(M, chooseShift) {
     at && { label: 'Continue', line: `${at.title}. ${at.sub.replace(' · ', ', ')}`, go: () => M.start(() => G.resumeSave()) },
     { label: 'New shift', line: at ? 'From the first Watch, with a clean record.' : 'Start from the first Watch.', go: chooseShift },
     d.unlocked > 1 && { label: 'Watches', line: 'Repeat a shift you have been paid for.', go: () => M.open('roster') },
-    { label: 'Visitor’s pass', line: 'Walk anywhere, no fighting. Every deck is open.', go: () => M.open('pass') },
+    { label: 'Visitor’s pass', line: 'Walk anywhere, no fighting.', go: () => M.open('pass') },
     { label: 'Settings', line: 'Picture, sound, keys.', go: () => M.open('settings') },
     { label: 'Credits', line: 'Who to blame.', go: () => M.open('credits') },
   ].filter(Boolean);

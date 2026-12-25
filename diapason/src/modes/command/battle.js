@@ -17,6 +17,7 @@ export const RULES = {
   shot: 4.2, // seconds between shots for one measure of wind
   fly: 0.32, // seconds a shot is in the air
   mend: 24, // seconds a lamp takes with one measure
+  dark: 1, // times as long for the first lamp of a district that has none
   pry: 30, // and a tender
   sip: 6, // seconds between the lamps a tender drinks
   swing: 0.0095, // radians a second she turns for each measure
@@ -261,9 +262,9 @@ export class Battle {
     const o = this.off(b, c.x, c.y, turn);
     return o.turn <= 0 && o.far <= 0;
   }
-  /** Will no battery get a look at it before it arrives, the way she points now? */
+  /** Is there nowhere along its lane that a battery can see, the way she points now? */
   unseen(c) {
-    for (let s = c.s; s < 0.97; s += 0.06) {
+    for (let s = 0; s < 0.97; s += 0.06) {
       const at = this.spot(c, s);
       if (this.batteries.some((q) => q.lamps && this.bears(q, at))) return false;
     }
@@ -645,7 +646,8 @@ export class Battle {
     }
     if (!m || !this.wind[2]) return;
     if (this.facing(m.at.x, m.at.y)) return;
-    this.work += (dt * force(this.wind[2])) / (m.tender ? RULES.pry : RULES.mend);
+    const out = m.type !== 'battery' && !m.lamps; // a street that has gone dark takes longer to light again than one that is dim
+    this.work += (dt * force(this.wind[2])) / (m.tender ? RULES.pry : RULES.mend * (out ? RULES.dark : 1));
     if (this.work < 1) return;
     this.work = 0;
     if (m.tender) {

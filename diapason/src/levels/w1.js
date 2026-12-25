@@ -62,10 +62,11 @@
 //   snap     two on the far gantry. Nine.
 //   tea      d.
 //
-// WHERE IT IS: w1/map.js numbers, place.js still things and marks, hall.js and arrival.js the building; things.js all that moves;
+// WHERE IT IS: w1/map.js numbers, place.js still things and marks, hall.js and arrival.js the building; light.js the light of the hall; things.js all that moves;
 // ride.js the tram, whip.js the string; people.js, fipple.js; the beats in wayin.js, work.js, fight.js, snap.js, tea.js; visit.js
 // the tour and the String round.
 import { makeBackdrop } from '../gfx/backdrop.js';
+import { skyDir } from '../gfx/backdrop/sky.js';
 import { build } from './w1/place.js';
 import { hang } from './w1/things.js';
 import { punch, tram } from './w1/wayin.js';
@@ -80,12 +81,14 @@ export default {
   title: 'Clock In',
   start: 'start',
   ambient: [0.02, 0.019, 0.018],
-  fog: { color: [0.075, 0.052, 0.032], density: 0.0085 },
+  fog: { color: [0.105, 0.125, 0.115], density: 0.0095 },
   enemies: ['hush', 'tick', 'muffler', 'stopper'],
   crew: ['dunnock', 'mabbutt', 'binns', 'fipple'],
   build(b, L) {
     build(b, L);
-    L.backdrop = makeBackdrop(L.G, L, { view: 'gap', yaw: Math.PI });
+    // Ottava and her rings low between the two cities: straight out of the tram's back window, for whoever turns round
+    const ottava = { dir: skyDir(0.5, 1), size: 0.048, pole: [0.4, 0.7, 0.6], veil: 0.3 };
+    L.backdrop = makeBackdrop(L.G, L, { view: 'gap', yaw: Math.PI, ottava, tacet: { dir: skyDir(5, 8), size: 0.01 } });
   },
   async setup(S, L) {
     hangSnap(L, hang(S, L));

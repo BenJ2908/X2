@@ -119,6 +119,15 @@ const STATES = {
     G.hud.hit('down');
     settle(0.07);
   },
+  /** A boss and the longest duty there is, for the squarer windows. */
+  async 'play-both'() {
+    await room('hall');
+    gun('bell', 3, 9);
+    G.hud.boss('The Long Rest', 0.62);
+    G.hud.objective(LONG.duty, LONG.note);
+    G.hud.toast('Tone card found', { icon: 'card', sec: 9 });
+    settle(0.6);
+  },
   async 'play-boss'() {
     await room('hall');
     gun('chorus', 21, 80);
@@ -300,11 +309,16 @@ Object.assign(STATES, {
     await G.title();
     document.querySelectorAll('.stop')[1].click();
     wait(0.4);
-    document.querySelectorAll('.stop')[1].click();
+    document.querySelectorAll('.stop')[1].focus();
   },
   async 'menu-pass'() {
     await G.title();
     G.menus.open('pass');
+  },
+  async 'menu-soon'() {
+    campaign();
+    await G.title();
+    G.menus.soon('w2');
   },
   async 'menu-roster'() {
     campaign();
@@ -459,6 +473,8 @@ export function overlaps() {
     .map((e) => ({ e, r: e.getBoundingClientRect(), n: e.className.baseVal ?? e.className }))
     .filter(({ e, r }) => r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0');
   const out = [];
+  for (const e of root.querySelectorAll('.jp-rows, .ps-list, .ro-list, .se-pane, .duty-card'))
+    if (e.scrollHeight - e.clientHeight > 2) out.push(`${e.className} scrolls by ${e.scrollHeight - e.clientHeight}`);
   for (const { r, n } of seen)
     if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${n} off the window`);
   for (let i = 0; i < seen.length; i++)

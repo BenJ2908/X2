@@ -53,6 +53,7 @@ export default {
     L.desk = BRIDGE ? buildBridge(b, L, { live: true }).strike : stage(b, L);
     L.mark('start', 0, 0, -9.5, 0);
     L.mark('beside', 1.16, 0.45, -13.7, 0.95); // where whoever has the other key stands
+    L.mark('aside', 3.2, 0, -10.6, 2.4); // too far off to reach it (globalThis.aside = true)
   },
   setup(S, L) {
     placeDesk(L.G, L, L.desk, { as: 'shut', tea: true });
@@ -82,7 +83,7 @@ async function work(S, o) {
   const at = (x) => said.push(`${x}@${(G.time - t).toFixed(1)}`);
   const on = { step: at, count: (n) => at(`${n}`), again: (n) => said.push(`again ${n}`), card: (i) => said.push(`card ${i}`), few: (n) => said.push(`few ${n}`) };
   if (L.backdrop.rock) L.backdrop.rock.group.visible = !o.final;
-  if (o.partner) S.npc(o.partner, 'beside');
+  if (o.partner) S.npc(o.partner, globalThis.aside ? 'aside' : 'beside');
   const how = await S.mode('strike', { ...o, on });
   console.log(`[strike] ${JSON.stringify(how)} after ${(G.time - t).toFixed(1)}s: ${said.join(' ')}`);
   if (o.final) await stage_(S, how);

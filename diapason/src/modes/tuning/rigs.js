@@ -109,9 +109,21 @@ export class StringRig {
   get yaw() {
     return this.strobe.root.rotation.y;
   }
-  up(h, tall) {
+  /** Looking up along the string, or at a point on it. Under a gallery there is only the gallery: lean out until the view is clear. */
+  up(h, tall, spot) {
     const { x, z } = this.strobe;
-    return { pos: this.at(x - 0.3, EYE + 0.3, z + 1.25), look: this.at(0, h, -this.reach), fov: tall ? 74 : 62 };
+    const look = spot ? new THREE.Vector3().fromArray(spot) : this.at(0, h, -this.reach);
+    let pos;
+    for (const lean of [0, 0.5, 1, 1.4]) {
+      pos = this.at(x - 0.3 - lean * 0.25, EYE + 0.3, z + 1.25 - lean);
+      if (this._clear(pos, look)) break;
+    }
+    return { pos, look, fov: tall ? 74 : 62 };
+  }
+  _clear(a, b) {
+    const far = v.subVectors(b, a).length();
+    v.divideScalar(far);
+    return !this.L.phys?.ray?.(a.x, a.y, a.z, v.x, v.y, v.z, far - (this.cable.r || 0.3) - 0.7, 255);
   }
   get level() {
     return this.cable.front ?? 999;

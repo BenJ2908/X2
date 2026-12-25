@@ -73,6 +73,10 @@ export class Squeeze extends Piece {
     this.stage = 0;
     this.clock = 0;
   }
+  /** The intake is on the shady side of everything. */
+  get iris() {
+    return this.stage >= 4 ? 1.5 : 1;
+  }
   start(o) {
     if (this.stage >= 4) {
       // the hammers are behind us; only the shutter is left

@@ -144,7 +144,7 @@ export const STEPS = [
     slider: 3,
     to: 4,
     when: (b) => {
-      // one that is still coming in from the edge: those that were turned away hop about where no gun looks anyway
+      // one that comes in from the edge past every gun: those that were turned away hop about where nobody looks anyway
       const far = (x) => x.state === 'lane' && x.kind !== 'big' && Math.hypot(x.ex, x.ey) > 0.85;
       const c = b.contacts.find((x) => far(x) && x.age > 2.5 && eta(x) > 4 && b.unseen(x));
       if (c) b.focus = c;

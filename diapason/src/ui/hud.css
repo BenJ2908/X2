@@ -1316,7 +1316,8 @@ html[data-state='dead'] .hud > :not(.h-under) {
     bottom: calc(9.6em + var(--sb));
   }
 }
-@media (max-width: 760px) {
+/* the compass is 21 ems long and so is the longest ticket: squarer windows than about 3:2 have no room for them side by side */
+@media (max-width: 860px), (max-aspect-ratio: 29/20) {
   .h-left {
     top: calc(4em + var(--st));
     width: calc(min(21em, 62%) + var(--sl));
@@ -1324,6 +1325,18 @@ html[data-state='dead'] .hud > :not(.h-under) {
   .h-right {
     top: calc(4em + var(--st));
     width: calc(min(18em, 50%) + var(--sr));
+  }
+}
+@media (max-width: 860px), (max-aspect-ratio: 8/5) {
+  .bossed .h-left,
+  .bossed .h-right {
+    top: calc(8.4em + var(--st)); /* the stop-jamb is longer still */
+  }
+}
+@media (max-width: 760px) {
+  .bossed .h-left,
+  .bossed .h-right {
+    top: calc(4em + var(--st)); /* here the jamb goes under the tickets instead */
   }
   .r-plate {
     min-width: 12.5em;

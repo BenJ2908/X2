@@ -118,6 +118,12 @@ export default {
   // First time the player is shot off a crank.
   hold_kept: [['achterberg', 'It stays where you leave it! Sort them out and go back to it!', { radio: true }]],
 
+  // Shutter Two, which has come down as far as the tender's tail and is sitting on it.
+  hold_stuck: [
+    ['achterberg', "It's sat on their ship! Leave that one! Do the other two!", { radio: true }],
+    ['quiet', "I'm so sorry. Is that yours?"],
+  ],
+
   // A shutter is home. In whatever order.
   hold_one: [['achterberg', "That's one! I'd clap but I'm holding the button!", { radio: true }]],
   hold_two: [['achterberg', "Two! You're wasted on string!", { radio: true }]],

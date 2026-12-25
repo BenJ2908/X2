@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { turn } from './turns.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TYPES = {
@@ -18,7 +19,9 @@ const TYPES = {
   '.md': 'text/plain; charset=utf-8',
 };
 
-export function serve(port = 0) {
+/** With a port: for a person, at once. Without: for a test tool, on any free port, when it is its turn. */
+export async function serve(port = 0) {
+  if (!port) await turn();
   return new Promise((ok) => {
     const s = createServer(async (req, res) => {
       try {

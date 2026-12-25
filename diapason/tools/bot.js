@@ -2,6 +2,10 @@
 // Loaded into the page by tools/play.mjs; never part of the shipped game.
 import * as THREE from 'three';
 import { angleDelta, clamp } from '../src/core/util.js';
+import { LEVELS } from '../src/levels/index.js';
+
+// decks still closed to players are open to the pilot
+if (!new URLSearchParams(location.search).has('closed')) for (const l of Object.values(LEVELS)) delete l.soon;
 
 export class Bot {
   /** o: { god, aim (0..1 skill), pick(options) -> index, verbose } */

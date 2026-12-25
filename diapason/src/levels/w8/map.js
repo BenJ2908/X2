@@ -6,7 +6,10 @@ const PI = Math.PI;
 
 // ---- the Bellows ------------------------------------------------------------------------------------------------------
 export const HALL = { x: [-20, 20], z: [106, 160], h: 34 };
-export const LUNG = { at: [0, P, 131], w: 13, d: 17, h: 26, pleats: 14, base: 2, low: 0.55 };
+export const LUNG = { at: [0, P, 131], w: 13, d: 17, h: 26, pleats: 14, base: 2, low: 0.55, weights: false };
+/** How it breathes: its lid comes down level with G2 and goes up level with TOP. */
+export const BREATH = { in: 4, out: 5, hold: 0.8, low: 0.035, high: 0.965 };
+export const LID = 0.4; // how thick the lid is
 /** The three levels: the first gallery, the one you step onto the lung from, and the one you step off it onto. */
 export const G1 = P + 7.2;
 export const G2 = P + 17.1;
@@ -16,7 +19,7 @@ export const BRIDGE1 = 113; // z of the footbridge behind the lung
 export const STOPS = [
   { at: [3.4, P, 142.3], ry: 0 },
   { at: [0, G1, BRIDGE1 - 0.75], ry: 0 },
-  { at: [-2.5, TOP, 119.4], ry: PI / 2 },
+  { at: [-2.6, TOP, 119.1], ry: PI / 2 },
 ];
 export const FEEDERS = [
   [-11.6, P, 145],
@@ -57,7 +60,8 @@ export const CHAIR = { at: [10.7, Y, 43.4], ry: -0.7 };
 // ---- between the Choir and the bridge ----------------------------------------------------------------------------------------
 export const VESTRY = { x: [6, 11], z: [30.6, 40], h: 3.6 };
 export const ANTE = { x: [-5.5, 5.5], z: [27.1, 40], h: 4.6 };
-export const LEG = 34.2; // z of the opening between those two
+export const LEG = 34.2; // z of the door between those two
+export const SILL = { x: [5.9, 8.3], z: [LEG - 1.3, LEG + 1.3], h: 3 }; // the dark behind that door: one building ends in it and the next begins
 
 // ---- the bridge -----------------------------------------------------------------------------------------------------------------
 export const DESK = [0, 0, -14];

@@ -235,6 +235,7 @@ class Flight {
     this.stage.veil = 1;
     this.stage.dust(0, 0.7, fade.value > 0.9 ? fadeC.value.toArray() : DUST);
     this._next();
+    this.stage.pupil = this.piece?.iris ?? 1;
     this.eye.update(1 / 60);
     this.cockpit.light(this.stage.sun, 1);
     this._picture(1 / 60);
@@ -302,6 +303,7 @@ class Flight {
       b.st = 1;
       b.t = 0;
       b.at?.();
+      this.stage.pupil = this.piece?.iris ?? 1;
       this.stage.dust(0, b.in, b.c || DUST);
       if (b.last) return;
     } else if (b.st === 1 && b.t > b.in * 0.35) this.busy = null;
@@ -654,6 +656,7 @@ class Flight {
         this.snd.one('power_down', { vol: 0.5, pan: -0.7, rate: 1 + i * 0.04 });
       } else if (i >= 9) this.dark = null;
     }
+    stage.iris(this.piece?.iris ?? 1, dt);
     // sun or shade: the walls are tall and the light comes and goes
     this.sunT = (this.sunT || 0) - dt;
     if (this.sunT <= 0) {

@@ -18,9 +18,10 @@ export function passScreen(M) {
   };
   TOUR_ORDER.forEach((id, i) => {
     const d = DECKS[id];
+    const open = LEVELS[id] && !LEVELS[id].soon;
     const r = make(`
-      <button type="button" class="ps-row"><i>${i + 1}</i><span><b>${esc(d.name)}</b><small>${esc(d.line)}</small></span></button>`);
-    r.disabled = !LEVELS[id];
+      <button type="button" class="ps-row"><i>${i + 1}</i><span><b>${esc(d.name)}</b><small>${esc(open ? d.line : 'Still being built.')}</small></span></button>`);
+    r.disabled = !open;
     r.addEventListener('click', () => go(id));
     r.addEventListener('focus', () => point(id));
     rows.set(id, r);
@@ -28,7 +29,7 @@ export function passScreen(M) {
   });
   for (const g of drawing.querySelectorAll('.sec-deck')) {
     const { id } = g.dataset;
-    g.addEventListener('click', () => go(id));
+    g.addEventListener('click', () => rows.get(id).disabled || go(id));
     g.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && M.focus(rows.get(id)));
   }
   const body = el('div', { class: 'ps-body' }, el('div', { class: 'ps-left' }, drawing, admit()), list);

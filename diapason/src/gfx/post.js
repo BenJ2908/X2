@@ -36,6 +36,7 @@ export class Post {
       px: { value: new THREE.Vector2() },
       time: { value: 0 },
       expo: { value: 1 },
+      gam: { value: 1 }, // the player's own brightness setting, after everything else
       bloom: { value: 0.55 },
       vig: { value: 0.32 },
       sat: { value: 1.04 },
@@ -53,7 +54,7 @@ export class Post {
       flash: { value: 0 },
     };
     this.comp = mat(
-      `uniform sampler2D t,b; uniform vec2 px; uniform float time,expo,bloom,vig,sat,con,hurt,fade,ca,grain,asp,fx,flash; uniform vec3 lift,gain,fadeC; uniform vec4 ring; varying vec2 vUv;
+      `uniform sampler2D t,b; uniform vec2 px; uniform float time,expo,gam,bloom,vig,sat,con,hurt,fade,ca,grain,asp,fx,flash; uniform vec3 lift,gain,fadeC; uniform vec4 ring; varying vec2 vUv;
       vec3 agx(vec3 x){ vec3 a=x*x, c=a*a; return 15.5*c*a-40.14*c*x+31.96*c-6.868*a*x+.4298*a+.1191*x-.00232; }
       vec3 tone(vec3 c){ const mat3 I=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104); const mat3 O=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
         c=I*max(c,vec3(1e-6)); c=clamp(log2(c),-12.47393,4.026069); c=(c+12.47393)/16.5; c=agx(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=pow(max(c,0.0),vec3(1.16*con)); c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.12*sat); c=O*c; return clamp(c,0.0,1.0); }
@@ -65,7 +66,7 @@ export class Post {
         vec2 cc=u-.5; float ab=ca+hurt*.004; vec3 c; if(ab>.0002) c=vec3(S(u+cc*ab).r,S(u).g,S(u-cc*ab).b); else c=fx>.5?aa(u):S(u);
         c+=texture2D(b,u).rgb*bloom; c*=expo; float v=1.0-vig*smoothstep(.25,1.05,length(cc*vec2(1.0,.92))*1.35); c*=v; c=c*gain+lift*.05;
         c=mix(c,vec3(.55,.03,.01)*(.25+dot(c,vec3(.33))),hurt*smoothstep(.22,.75,length(cc)));
-        c+=flash*vec3(1.0,.93,.8); c=tone(c); c+=(h(gl_FragCoord.xy)-.5)*grain*(1.0-.6*dot(c,vec3(.33))); c=mix(c,fadeC,fade); gl_FragColor=vec4(c,1.0); }`,
+        c+=flash*vec3(1.0,.93,.8); c=pow(tone(c),vec3(gam)); c+=(h(gl_FragCoord.xy)-.5)*grain*(1.0-.6*dot(c,vec3(.33))); c=mix(c,fadeC,fade); gl_FragColor=vec4(c,1.0); }`,
       this.u,
     );
     this.rts = [];

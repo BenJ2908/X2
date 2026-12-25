@@ -3,7 +3,7 @@ import { Plan } from '../../gfx/kit.js';
 import { breachPoint } from '../../world/breach.js';
 import { hall, hallRooms } from './hall.js';
 import { offices, officeRooms } from './arrival.js';
-import { BREACH, CRIB, DESK, F, GANTRY, H, HIGH, PUNCH, TRAM_AT, YOKE, stringAt } from './map.js';
+import { BREACH, CRIB, DESK, F, GANTRY, H, HIGH, PUNCH, TRAM_AT, YOKE } from './map.js';
 
 export function build(b, L) {
   const p = new Plan(b, L);
@@ -59,7 +59,7 @@ function marks(L) {
   // Dunnock
   m('d-plate', 3.3, F, 43.4, 0.5);
   m('d-doors', 1.7, F, 37.2, 0.2);
-  m('d-landing', -1.9, F, 32.8, 0);
+  m('d-landing', -5.8, F, 33.9, -0.4);
   m('d-four', 7.7, 0, 17.7, 0.9);
   m('d-seven', -6.9, 5, -4.6, -0.6);
   m('d-nine', 7.9, 0, -13.9, 0.6);
@@ -81,5 +81,4 @@ function marks(L) {
   L.zone('hall', [-15, -2, -35, 15, 24, 35]);
   L.zone('offices', [-4.5, F - 0.2, 35.7, 10.2, F + 4, 49.7]);
   L.zone('duct', [-6.4, -1.7, -1.62, 6.4, -0.3, 0.8]);
-  void stringAt;
 }

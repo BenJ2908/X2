@@ -68,15 +68,15 @@ export function ticketScreen(M, info, trip = {}) {
       for (; n < k; n++) setClass(holes[n], 'out', true);
     },
     /** Handed in: it drops out of sight while the lights come up. */
-    leave: (gone) => {
-      const a = motion(G, page.firstElementChild, [{ transform: 'none' }, { transform: 'translateY(110vh) rotate(5deg)' }], {
+    leave(gone) {
+      // an animation only ends on a drawn frame, and the first frames of a deck are the slowest there are: do not wait for them
+      setTimeout(gone, G.settings.reduce ? 0 : 600);
+      motion(G, page.firstElementChild, [{ transform: 'none' }, { transform: 'translateY(110vh) rotate(5deg)' }], {
         duration: 420,
         easing: 'cubic-bezier(.6,0,1,.6)',
         fill: 'forwards',
       });
       motion(G, page, [{ backgroundColor: '#17130f' }, { backgroundColor: 'rgba(23,19,15,0)' }], { duration: 380, fill: 'forwards' });
-      if (a) a.onfinish = gone;
-      else gone();
     },
   };
 }

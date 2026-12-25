@@ -16,6 +16,7 @@ export class Stage {
     this.vm = new THREE.PerspectiveCamera(60, 1.7, 0.03, 40);
     this.bd = makeBackdrop(G, L, { view: 'flight' });
     this.sun = this.bd.sun;
+    this.pupil = 1;
     this.veil = 0; // dust over the glass, 0..1
     this.veilTo = 0;
     this.veilRate = 1;
@@ -29,7 +30,7 @@ export class Stage {
     const { fadeC } = E.post.u;
     this.was = {
       scene: E.scene, vmScene: E.vmScene, vmCamera: E.vmCamera, backdrop: E.backdrop, near: c.near, far: c.far, fov: c.fov, yaw: P?.yaw ?? 0, pitch: P?.pitch ?? 0,
-      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible, fadeC: fadeC.value.equals(LEFT) ? new THREE.Color(0, 0, 0) : fadeC.value.clone(),
+      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible, expo: E.post.u.expo.value, fadeC: fadeC.value.equals(LEFT) ? new THREE.Color(0, 0, 0) : fadeC.value.clone(),
     }; // prettier-ignore
     E.scene = this.scene;
     E.vmScene = this.inner;
@@ -61,7 +62,8 @@ export class Stage {
       P.pitch = w.pitch;
     }
     // hold: whoever comes next opens the picture
-    const { fade, fadeC } = E.post.u;
+    const { fade, fadeC, expo } = E.post.u;
+    expo.value = w.expo;
     fade.value = this.hold ? 1 : 0;
     fadeC.value.copy(this.hold ? this.colour : w.fadeC);
     if (this.hold) LEFT.copy(this.colour);
@@ -76,6 +78,12 @@ export class Stage {
       this.vm.fov = f;
       this.vm.updateProjectionMatrix();
     }
+  }
+  /** The pupil: slow to open in the dark, quick to close in the light. */
+  iris(to, dt) {
+    if (!this.was) return;
+    this.pupil += clamp(to - this.pupil, -dt * 0.75, dt * 0.55);
+    this.G.engine.post.u.expo.value = this.was.expo * this.pupil;
   }
   /** Dust over everything, or clear again. */
   dust(to, sec, colour) {

@@ -238,14 +238,14 @@ function doorway(b, l) {
   for (const s of [-1, 1])
     b.at({ z: s * d, ry: s > 0 ? 0 : Math.PI }, () => {
       for (const q of [-1, 1]) {
-        b.box(mat, { at: [q * (w / 2 + k / 2), 0, 0.05], size: [k, h + k, 0.12], tint, bevel: 0.018, skip: 'z- y-' });
+        b.box(mat, { at: [q * (w / 2 + k / 2), 0, 0.06], size: [k, h + k, 0.12], tint, bevel: 0.018, skip: 'z- y-' });
         b.box('iron', { at: [q * (w / 2 + k / 2), 0, 0.06], size: [k + 0.06, 0.32, 0.18], tint: 'ink', bevel: 0.015, skip: 'z- y-' });
         if (l.door && l.door.lamp !== false)
-          b.lathe('brass', { at: [q * (w / 2 + k / 2), 1.5, 0.11], rot: [Math.PI / 2, 0, 0], profile: [[0.052, 0], [0.052, 0.008], [0.042, 0.018], [0.03, 0.014], [0.03, 0]], seg: 16 }); // prettier-ignore
+          b.lathe('brass', { at: [q * (w / 2 + k / 2), 1.5, 0.12], rot: [Math.PI / 2, 0, 0], profile: [[0.052, 0], [0.052, 0.008], [0.042, 0.018], [0.03, 0.014], [0.03, 0]], seg: 16 }); // prettier-ignore
         for (const y of [0.7, 1.2, 2.1])
           if (y < h)
             b.lathe('steel', {
-              at: [q * (w / 2 + k / 2), y, 0.11],
+              at: [q * (w / 2 + k / 2), y, 0.12],
               rot: [Math.PI / 2, 0, 0],
               profile: [
                 [0.026, 0],
@@ -256,7 +256,7 @@ function doorway(b, l) {
               seg: 6,
             });
       }
-      b.box(mat, { at: [0, h, 0.05], size: [w + k * 2 + 0.1, k, 0.14], tint, bevel: 0.018, skip: 'z-' });
+      b.box(mat, { at: [0, h, 0.07], size: [w + k * 2 + 0.1, k, 0.14], tint, bevel: 0.018, skip: 'z-' });
     });
 }
 function windowFrame(b, c, T, style) {

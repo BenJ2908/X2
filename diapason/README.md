@@ -45,7 +45,11 @@ index.html, style.css     the page
 src/                      the game (see docs/ARCHITECTURE.md)
 docs/WORLD.md             the story, the people, the tone, and what to keep out
 docs/WATCHES.md           the eight Watches, beat by beat
+docs/SCRIPT.md            every word anybody says
 docs/ARCHITECTURE.md      how it is put together and how to test it
+docs/SYSTEMS.md           what each finished system offers to a level: enemies, crew, guns, sound, music, the hands-on jobs
+docs/KIT-FRONT.md         the parts the public decks are made of: concourse, bridge, crew rooms
+docs/KIT-WORKS.md         the parts the working decks are made of: tram, String Hall, hangar, pipes, cells, hull, battery, choir
 tools/                    a small server, a camera for levels, and a robot that plays the whole game
 vendor/, fonts/           three.js and two typefaces
 ```

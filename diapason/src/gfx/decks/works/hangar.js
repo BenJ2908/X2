@@ -160,7 +160,7 @@ STYLES.hangar = {
           range: y * 2.2,
           angle: 0.44, // narrow, so that each lamp leaves its own pool on the floor
           soft: 0.6,
-          spill: 0.08,
+          spill: 0.15,
           glow: 9,
           flicker: rng.chance(0.06) ? 0.5 : 0,
         });

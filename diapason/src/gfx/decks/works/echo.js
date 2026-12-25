@@ -108,7 +108,7 @@ function around(x0, x1, y0, y1, holes) {
 }
 
 /** Wire mesh to walk on, stretched in flat bars, over wedges with a little light among them.
- *  o: deep (0.95: how far down the pit goes), pitch (1.5 between bars), glow (power of the light below, 1.6; 0 none), tint, wedges (true) */
+ *  o: deep (0.95: how far down the pit goes), pitch (1.5 between bars), glow (power of the light below, 5; 0 none), tint, wedges (true) */
 export function wireFloor(b, x0, x1, z0, z1, y, o = {}) {
   const deep = o.deep ?? 0.95;
   const w = x1 - x0;
@@ -159,7 +159,7 @@ export function wireFloor(b, x0, x1, z0, z1, y, o = {}) {
   skirt([x1, z1], [x0, z1]);
   skirt([x1, z0], [x1, z1]);
   skirt([x0, z1], [x0, z0]);
-  const p = o.glow ?? 1.6;
+  const p = o.glow ?? 5;
   if (p) {
     // short tubes down one side, just under the wire
     const alongZ = d >= w;
@@ -227,8 +227,8 @@ export function hoodedLamp(b, o) {
 /** Room options read by this style: tile (0.75), depth (0.45 of foam in front of the wall), tint, plain ('nesw': sides with flat felt instead of
  * wedges),
  *  dado (0; 1.25 gives a bone enamel dado with a walnut rail for rooms where people work), deck ('wire' | 'lino'), deep (0.95 below the wire),
- *  glow (light below, 1.6),
- *  lamps ([[x, z], …] or how far apart, 3.6), lampY (tips of the ceiling wedges), lamp (power, 5), spill (0.2), lampColor,
+ *  glow (light below, 5),
+ *  lamps ([[x, z], …] or how far apart, 3.6), lampY (tips of the ceiling wedges), lamp (power, 20), spill (0.5), lampColor,
  *  cells ([{ side, at, …options of cellFront }]: cell fronts along the walls, with the foam cut to fit; `at` counts like Plan.cut), clear ([{
  *  side, at, w, h, y0 }]: bare board to put something on) */
 STYLES.echo = {
@@ -300,7 +300,7 @@ STYLES.echo = {
   lamps(b, r) {
     const drop = (r.depth || 0.45) * 1.15;
     const y = r.lampY ?? r.h - drop - 0.1;
-    const o = { stem: r.h - y - 0.1, color: r.lampColor, power: r.lamp, spill: r.spill, range: Math.max(6.5, y * 2.4) };
+    const o = { stem: r.h - y - 0.1, color: r.lampColor, power: r.lamp ?? 20, spill: r.spill ?? 0.5, range: Math.max(8, y * 3) };
     if (Array.isArray(r.lamps)) return r.lamps.forEach(([px, pz]) => hoodedLamp(b, { ...o, at: [px, r.y + y, pz] }));
     const step = r.lamps || 3.6;
     const alongZ = r.d >= r.w;

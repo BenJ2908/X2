@@ -1,8 +1,9 @@
 // The String Hall, still: thirty metres by seventy, a pit down the middle, twelve strings, three heights to walk at.
 // Built as two halves ('hall' is the south, 'north' the end the Quiet come through) so that the half behind you is not drawn.
-import { STYLES, Plan, crate, drum, sign, bench } from '../../gfx/kit.js';
+import { Plan, crate, sign, bench } from '../../gfx/kit.js';
 import * as W from '../../gfx/decks/works.js';
 import { stand, stringHole } from '../../modes/tuning.js';
+import { daylight, lampDust } from './light.js';
 import { ALCOVE, BRIDGES, DUCT, F, GALLERY, GANTRY, H, HIGH, LANDING, PITS, STAIRS, STRINGS, WELLS, stringAt } from './map.js';
 
 const LIVE = [4, 7, 9]; // these move: things.js hangs them
@@ -10,8 +11,8 @@ const LAMP = 0xffcf94;
 
 /** The two halves and their openings, before the plan is built. */
 export function hallRooms(p) {
-  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', sky: true, bay: 11.66, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], glass: { e: 0xbfd8c6 } };
-  p.room('hall', { ...room, z: [0, 35], bare: 'n', label: 'String Hall' });
+  const room = { x: [-15, 15], h: H, style: 'strings', reverb: 'hall', ambience: 'strings', bay: 11.66, holes: [PITS.south, PITS.north, ALCOVE, ...WELLS], lights: false, lamp: 48, tint: 0xeaddbf, field: 0x978f7c }; // prettier-ignore
+  p.room('hall', { ...room, z: [0, 35], bare: 'n', sky: true, label: 'String Hall' });
   p.room('north', { ...room, z: [-35, 0], bare: 's', label: 'String Hall' });
   p.window('hall', 'w', { at: 17.5, w: 15, h: 2.5, y0: 1.1 });
   p.cut('hall', 'e', { at: HIGH.east.z, w: 1.7, h: 2.4, y0: 10 });
@@ -31,6 +32,7 @@ export function hall(b, L) {
       machines(b, s);
       cover(b, s);
       signs(b, s);
+      daylight(b, s);
     });
   }
   b.inCell('hall', () => {
@@ -77,7 +79,7 @@ function shaft(b, [x0, z0, x1, z1], gaps) {
           const x = (len * (j + 0.5)) / n;
           const q = 0.09 * (0.5 + 0.5 * k);
           b.glow('quad', { tint: 0xffcf94, power: 5 * (0.4 + 0.6 * k), nu: 1, nv: 1, p: [[x - q, -v - 0.5, 0.3], [x + q, -v - 0.5, 0.3], [x + q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5], [x - q, -v - 0.5 + q * 1.5, 0.3 - q * 1.5]] }); // prettier-ignore
-          if (i < 4 && j % 3 === (i + wi) % 3) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: 3.2 * k, range: 7, size: 0.2, clear: 0.6 });
+          if (i < 4 && j % 3 === (i + wi) % 3) b.light({ at: [x, -v - 0.45, 0.5], color: LAMP, power: 6 * k, range: 8, size: 0.2, clear: 0.6 });
         }
       });
       // the kerb, with a strip of brass for boots
@@ -109,7 +111,7 @@ function strings(b, L, s) {
     if (r > 0.18) W.stringGuide(b, { at: [x, 0, z], r, span: (5 - Math.abs(x)) * 2, n });
     cones.push({ at: [x, H - 0.4, z], r: r * 1.3 + 0.1, r2: 1.5 + r, h: 15, k: 0.13, color: 0xffe0b0 });
   }
-  W.haze(b, L, cones);
+  W.haze(b, L, [...cones, ...lampDust(s)]);
   if (s > 0) {
     stand(b, { at: [6, 0, 15.8], ry: Math.PI / 2 });
     lowBar(b, [5.3, 0, 15.8], 2.1);
@@ -219,16 +221,16 @@ function landing(b) {
   crate(b, { at: [-1.6, 0, 33.6], label: 'FELT', ry: 0.1 });
   crate(b, { at: [-0.4, 0, 33.9], label: 'OTHER FELT', ry: -0.08 });
   // and on it: a parapet of plate either side of the middle, for leaning on, and later for keeping behind
-  for (const e of [-1, 1]) b.box('enamel', { at: [e * 1.9, F, z + 0.16], size: [1.7, 1.0, 0.05], tint: 'oxide', bevel: 0.012, solid: true });
-  sign(b, 'TWELVE STRINGS.\nPLEASE DO NOT ASK THEM TO STOP.', { at: [0, F + 1.16, z + 0.05], rot: [0, 0, 0], ry: 0, h: 0.4, w: 1.9, style: 'plate' });
+  for (const e of [-1, 1]) b.box('enamel', { at: [e * 2.75, F, z + 0.16], size: [1.5, 0.94, 0.05], tint: 'bottle', bevel: 0.012, solid: true });
+  // low on the rail: from the doors the hall is over it, not behind it
+  sign(b, 'TWELVE STRINGS.\nPLEASE DO NOT ASK THEM TO STOP.', { at: [0, F + 0.42, z + 0.13], h: 0.4, w: 1.9, style: 'plate' });
   const c = 0xffdca6;
-  for (const e of [-1, 1]) W.swanLamp(b, { at: [e * 2.7, F + 3.1, 34.98], ry: Math.PI, power: 9, range: 8, color: c });
+  for (const e of [-1, 1]) W.swanLamp(b, { at: [e * 2.7, F + 3.1, 34.98], ry: Math.PI, power: 13, range: 9, color: c });
 }
 
 /** The long window onto the Gap, the bench nobody sits on, and the pillars between the panes. */
 function windowBay(b) {
   for (const z of [12.5, 17.5, 22.5]) W.platedColumn(b, { at: [-14.8, 0, z], ry: Math.PI / 2, h: H - 0.02, w: 0.46, d: 0.34, back: false, rivetTo: 3, pitch: 0.5 });
-  for (const z of [15, 20]) W.archLight(b, { at: [-15, 11.7, z], ry: Math.PI / 2, w: 2.6, h: 8, seed: z * 0.37 });
   bench(b, { at: [-13.9, 0, 17.5], ry: Math.PI / 2, w: 2.4 });
   sign(b, 'THE GAP.\nIT IS STILL THERE.', { at: [-14.98, 4.05, 17.5], ry: Math.PI / 2, h: 0.5, w: 2.2, style: 'plate' });
 }
@@ -238,7 +240,6 @@ function machines(b, s) {
     W.capstan(b, { at: [10.4, 0, 23], ry: Math.PI, n: 2, line: 2.9 });
     W.cableDrum(b, { at: [-12.2, 0, 29.6], ry: 1.2, r: 1.3, w: 1.1, tint: 'oxide', label: 'THE BIG ONE' });
     W.forkRack(b, { at: [11, 1.1, 34.98], ry: Math.PI });
-    W.workbench?.(b, { at: [12.8, 0, 33.9], ry: Math.PI });
     b.at([-10.8, 13.4, 11.6], () => W.craneHook(b, { drop: 8, s: 1.2 }));
     W.floorNumber(b, 4, { at: [8.6, 0, 16.4], ry: Math.PI / 2 });
   } else {
@@ -407,5 +408,3 @@ function signs(b, s) {
     sign(b, 'HELMETS WILL NOT HELP', { at: [-14.98, 2.6, -18], ry: Math.PI / 2, h: 0.5, w: 2.9, style: 'plate' });
   }
 }
-void STYLES;
-void drum;

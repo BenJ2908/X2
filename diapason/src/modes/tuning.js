@@ -49,8 +49,9 @@
 //   create(G, L, o)              the mode
 //   stand(b, { at, ry })         build(): the iron step the strobe stands on. at and ry are the numbers of the mark.
 //   stringHole(b, { at, r, up })          build(): the collar in the roof and the solid middle of a string that setup() will place
-//   placeString(L, { at, r, up, n, ry })  setup(): a whole string that can move. at: where it goes through the floor. up: metres to
-//                                         the roof. Returns it: sing(0..1), run(top), rest (how much it hums by itself, 0.03)
+//   placeString(L, { at, r, up, n, ry, waves })  setup(): a whole string that can move. at: where it goes through the floor. up:
+//                                         metres to the roof. ry: which way its number faces. waves: how many bellies it swings in
+//                                         (by length). Returns it: sing(0..1), run(top), rest (how much it hums by itself, 0.03)
 //   placeStrobe(L, { at, ry, string })    setup(): the instrument, there from the start. at: the mark. Returns it.
 //   stringRound(S, L, mark, { seconds })  the duty-board job (tuning/round.js): strings on a carousel until the kettle boils
 //   placeRound(L, mark)                   setup(): the carousel, there from the start. It is 1.9 to 4.8 m ahead of the mark, 3.4 m wide.
@@ -396,8 +397,8 @@ class Tuning {
       this.mute = true;
     }
     if (this.crossed(0.55)) {
-      const u = this.rig.up(high, this.wide < 0.95);
-      this.view.to(u.pos, spot || u.look, u.fov * 0.8, 1.3);
+      const u = this.rig.up(high, this.wide < 0.95, spot);
+      this.view.to(u.pos, u.look, u.fov * 0.8, 1.3);
       this.rig.song(high);
       this.G.audio.at?.('string_pluck', this.rig.spot, { vol: 0.9, rate: 0.75 });
     }
