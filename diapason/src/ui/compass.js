@@ -28,7 +28,7 @@ export class Compass {
   }
   scale(fs) {
     this.fs = fs;
-    this.cv.fit(Math.round(fs * 24), Math.round(fs * 1.9));
+    this.cv.fit(Math.round(fs * 21), Math.round(fs * 2.1));
     this.sig = '';
   }
   reset() {
@@ -79,7 +79,7 @@ export class Compass {
     for (let i = first; i * step < yaw + VIEW; i++) {
       const big = i % 6 === 0;
       const mid = i % 2 === 0;
-      g.fillRect(Math.round(x(i * step - yaw)), h - (big ? 0.62 : mid ? 0.42 : 0.26) * fs, big ? 2 : 1, h);
+      g.fillRect(Math.round(x(i * step - yaw)), h - (big ? 0.56 : mid ? 0.4 : 0.24) * fs, big ? 2 : 1, h);
     }
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
@@ -88,16 +88,16 @@ export class Compass {
     if ('letterSpacing' in g) g.letterSpacing = `${fs * 0.07}px`;
     for (const n of this.names) {
       const a = wrapAngle(n.yaw - yaw);
-      if (Math.abs(a) < VIEW + 0.4) g.fillText(n.text, x(a), h - fs * 0.86);
+      if (Math.abs(a) < VIEW + 0.4) g.fillText(n.text, x(a), h - fs * 1.14);
     }
     for (const m of this.marks) this._mark(g, w, h, fs, wrapAngle(m.yaw - yaw), x, m.kind);
   }
   _mark(g, w, h, fs, a, x, kind) {
     const goal = kind === 'goal';
-    const r = fs * (goal ? 0.42 : 0.24);
+    const r = fs * (goal ? 0.4 : 0.22);
     const out = Math.abs(a) > VIEW * 0.95;
     const px = out ? (a > 0 ? r * 1.3 : w - r * 1.3) : x(a);
-    const y = h - fs * 0.56;
+    const y = h - fs * 0.52;
     g.beginPath();
     if (out) {
       const s = a > 0 ? -1 : 1;

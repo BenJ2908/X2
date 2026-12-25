@@ -1,10 +1,10 @@
 // Hears for you: renders sounds in headless Chromium, prints numbers, and draws waveform + spectrogram.
-//   node tools/listen.mjs --out dir [--wav] [--cols 4] [--cell 380x230] name name#take "voice:dunnock:Strings don't care why." amb:hall ir:vast
+//   node tools/listen.mjs --out dir [--wav] [--cols 4] [--cell 380x230] name name#take "voice:dunnock:Strings don't care why." amb:hall bed:hum ir:vast
 //   node tools/listen.mjs --match "^shot_" [--takes] --out dir       everything whose name matches
 //   node tools/listen.mjs --match . --quiet                          numbers only, and only what looks wrong
 //   node tools/listen.mjs --out dir fight:12                         a simulated busy fight through the real mixer
 // Columns: length, channels, peak, loudness (loudest 1/8 s, LUFS), avg, small = what a laptop loses (dB), centroid, mid = share of
-// energy in 200 Hz - 4 kHz, strongest pitches, attack in ms, dc, first sample, last millisecond, seam (loops).
+// energy in 200 Hz - 4 kHz, strongest pitches, attack in ms, first sample, last millisecond, seam (jump where a loop joins, 1 = its biggest jump anywhere).
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { serve } from './serve.mjs';
@@ -46,9 +46,9 @@ function faults(r) {
   if (r.peak < 0.02) f.push('silent');
   if (Math.abs(r.dc) > 0.002) f.push('dc');
   if (r.want !== undefined && Math.abs((r.loop ? r.avg : r.loud) - r.want) > 1.6) f.push('level');
-  if (!r.loop && r.end > 0.01) f.push('end');
+  if (!r.loop && !r.open && r.end > 0.01) f.push('end');
   if (!r.loop && r.start > 0.03) f.push('start');
-  if (r.loop && r.seam > 12) f.push('seam');
+  if (r.loop && r.seam > 1.1) f.push('seam');
   if (r.small < -9) f.push('thin on laptops');
   return f;
 }

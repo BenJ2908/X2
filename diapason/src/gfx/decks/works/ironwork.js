@@ -212,12 +212,13 @@ export function runsOf(a, c, gaps = []) {
 
 // ---- galleries and bridges ----------------------------------------------------------------------------------------
 /** Iron gallery along a wall. p to q is its wall edge; the top of the deck is at p[1].
- *  With side: 1 the deck lies on your right as you walk from p to q, with side: -1 on your left.
- *  o: w (2.2), side (1), gaps [[from, to], …] openings in the rail in metres from p, brackets (one every 3.4 m, 0 for none), drop (bracket depth),
+ *  side says where the deck lies: [x, z] = toward that point (easiest: any point in the middle of the room), 1 = on your right as you walk
+ *  from p to q, -1 = on your left. o: w (2.2), side (1), gaps [[from, to], …] openings in the rail in metres from p, brackets (one every 3.4 m, 0 for none), drop (bracket depth),
  *     rail ('cross' …, false), wallRail (true, or [[from, to], …] gaps: a rail on the wall edge too), ends 'both' | 'p' | 'q' (rails across the ends), floor ('grate'), tint, guard (options) */
 export function gallery(b, p, q, o = {}) {
   const w = o.w || 2.2;
-  const s = o.side || 1;
+  let s = o.side || 1;
+  if (Array.isArray(s)) s = (q[0] - p[0]) * (s[1] - p[2]) - (q[2] - p[2]) * (s[0] - p[0]) > 0 ? 1 : -1;
   const tint = o.tint || 'oxide';
   const step = o.brackets ?? 3.4;
   along(b, p, q, (L) => {
@@ -323,7 +324,7 @@ export function platform(b, o) {
 
 // ---- stairs and ladders --------------------------------------------------------------------------------------------
 /** Open iron stair climbing toward local -z from `at` (centre of its foot). Walks as a ramp.
- *  o: rise, run (rise × 1.35), w (1.4), tint, rail ('cross' | 'lines' | false), rails 'both' | 'left' | 'right', landing (metres of level deck at the top), closed (solid risers) */
+ *  o: rise, run (rise × 1.35), w (1.4), tint, tread (tint of the treads), nose ('brass' | 'steel'), rail ('cross' | 'lines' | false), rails 'both' | 'left' | 'right', landing (metres of level deck at the top), closed (solid risers) */
 export function ironStairs(b, o) {
   const w = o.w || 1.4;
   const rise = o.rise;
@@ -336,8 +337,8 @@ export function ironStairs(b, o) {
     for (let i = 0; i < n; i++) {
       const y = (i + 1) * sh;
       const z = -(i + 0.5) * sd;
-      if (i < n - 1 || o.landing) b.box('tread', { at: [0, y - 0.04, z], size: [w - 0.02, 0.04, sd + 0.05], bevel: 0.008 });
-      strut(b, 'brass', [-w / 2 + 0.02, y - 0.012, z + sd / 2 + 0.03], [w / 2 - 0.02, y - 0.012, z + sd / 2 + 0.03], { w: 0.02, t: 0.036 });
+      if (i < n - 1 || o.landing) b.box('tread', { at: [0, y - 0.04, z], size: [w - 0.02, 0.04, sd + 0.05], bevel: 0.008, tint: o.tread });
+      strut(b, o.nose || 'brass', [-w / 2 + 0.02, y - 0.012, z + sd / 2 + 0.03], [w / 2 - 0.02, y - 0.012, z + sd / 2 + 0.03], { w: 0.02, t: 0.036 });
       if (o.closed) strut(b, 'enamel', [-w / 2, y - sh * 0.5, z + sd / 2 - 0.01], [w / 2, y - sh * 0.5, z + sd / 2 - 0.01], { w: 0.01, t: sh - 0.04, tint });
     }
     const L = Math.hypot(rise, run);
@@ -347,7 +348,7 @@ export function ironStairs(b, o) {
       strut(b, 'enamel', [x, 0.04, 0.16], [x, rise + 0.02, -run + 0.06], { w: 0.05, t: 0.3, tint, seg: 1.4, caps: true });
       strut(b, 'enamel', [x + s * 0.02, 0.2, 0.16], [x + s * 0.02, rise + 0.18, -run + 0.06], { w: 0.1, t: 0.03, tint, seg: 1.4, caps: true });
     }
-    b.wall({ at: [0, rise / 2 - 0.1 * Math.cos(a) + 0.02, -run / 2], rot: [a, 0, 0], size: [w, 0.1, L + 0.06], noBake: true });
+    b.wall({ at: [0, rise / 2 - 0.1 * Math.cos(a), -run / 2 - 0.1 * Math.sin(a)], rot: [a, 0, 0], size: [w, 0.1, L + 0.06], noBake: true });
     // keep feet out of the wedge below the stair, without ever poking through the tread line
     for (const [f, g] of [
       [0.08, 0.24],

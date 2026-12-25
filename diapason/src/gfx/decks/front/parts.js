@@ -183,6 +183,13 @@ export function keys(b, o) {
 export function knob(b, o) {
   const r = o.r || 0.019;
   const l = o.out ?? 0.03;
+  if (o.cheap) {
+    // for boards with dozens: a stem that swells into the head, and a flat face
+    const q = { seg: lod(b, 8, 6), crease: 1.1 };
+    b.lathe(mt(b, o.wood || 'walnut'), { at: o.at, rot: [HALF, 0, 0], tint: o.tint, profile: [[r * 0.45, 0], [r * 0.5, l], [r, l + r * 0.7]], ...q });
+    b.lathe('enamel', { at: [o.at[0], o.at[1], o.at[2] + l + r * 0.7], rot: [HALF, 0, 0], tint: o.face || 'ivory', gloss: 0.5, profile: [[r, 0], [0, r * 0.22]], ...q });
+    return;
+  }
   b.lathe(mt(b, o.wood || 'walnut'), {
     at: o.at,
     rot: [HALF, 0, 0],
@@ -309,7 +316,7 @@ export function readingLamp(b, o) {
         });
       const N = pts.length;
       for (let i = 0; i < n; i++) idx.push(i, N + i, N + i + 1, i, N + i + 1, i + 1);
-      shine(b, 'mesh', { tint: o.shade || 0x2f8a54, power: o.shadeGlow ?? 0.85, pos, nor, uv, idx, group: o.group });
+      shine(b, 'mesh', { tint: o.shade || 0x2a8450, power: o.shadeGlow ?? 0.42, pos, nor, uv, idx, group: o.group });
       for (const s of [-1, 1])
         b.box('brass', { at: [(s * w) / 2, -0.024, 0.012], size: [0.008, R + 0.022, R * 1.7], bevel: 0.003 });
       shine(b, 'box', { at: [0, -0.006, 0.014], size: [w - 0.03, 0.012, 0.03], tint: 0xffe3b0, power: o.glow || 4.5, group: o.group });

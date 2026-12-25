@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { makeRng } from '../../core/util.js';
 import { Geo, K, M } from './geo.js';
 import { DISTRICTS, cityMaterial } from './citymat.js';
-import { couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework } from './works.js';
+import { bracketGeometry, couplerGeometry, hammerGeometry, keywork, makeBlocks, pipework } from './works.js';
 import { LAMP, Lamps, Wires, sag, traffic } from './lights.js';
+import { furniture, softPath, tramline } from './rides.js';
 
 export const HALF_GAP = 20; // four kilometres, wall to wall
 export const TINE = 24; // thick and tall
@@ -39,15 +40,18 @@ export function along(s) {
   return { x: -Math.cos(a) * MID, z: Math.sin(a) * MID, w: [Math.cos(a), -Math.sin(a)], t: [Math.sin(a), Math.cos(a)] };
 }
 /** Place a piece built in (a = away from the Gap, y, along the bar) coordinates at distance s along the bar. */
-export function setAt(s) {
-  const c = along(s);
+export function setAt(s, line = along) {
+  const c = line(s);
   return (a, y, q) => [c.x - c.w[0] * a + c.t[0] * q, y, c.z - c.w[1] * a + c.t[1] * q];
 }
 
 const bulge = (y, k = 3) => H + k * (1 - (y / H) * (y / H));
 
+/** Height of the roof of a tine, a units outward from its middle. */
+const deck = (a) => (Math.abs(a) < 2.2 ? H + 1.5 : a < 0 ? H + 0.35 : H + 0.5 - (a - 2.6) * 0.085);
+
 /** Heights of the balconies (mirrored above and below the avenue) and how far back each one stands. */
-function tiers(kind) {
+export function tiers(kind) {
   const Y = kind === 'fine' ? [10.7, 9.5, 8.2, 6.9, 5.6, 4.3, 3.0, 1.5] : kind === 'broad' ? [10.6, 7.0, 3.6, 1.3] : [10.7, 8.5, 6.5, 4.6, 2.9, 1.4];
   return { Y, R: Y.map((_, i) => (i ? 0.5 + 3.4 * Math.pow(i / (Y.length - 1), 0.8) : 0)) };
 }
@@ -56,7 +60,7 @@ function tiers(kind) {
  * Cross-section of the bar as a loop of [a, y, kind, extra], counter-clockwise with the Gap on the left.
  * The Gap side is a theatre: balconies stepping back to a deep lit avenue in the middle. The far side is a curved hull.
  */
-function section(kind) {
+export function section(kind) {
   const p = [];
   const add = (a, y, k, e = 0) => p.push([a, y, k, e]);
   const top = (sgn) => {
@@ -115,12 +119,12 @@ function section(kind) {
 }
 
 /** Push a section along the bar from s0 to s1. */
-function sweep(g, sec, s0, s1, steps, district, rng, grow = () => 1) {
+export function sweep(g, sec, s0, s1, steps, district, rng, grow = () => 1, line = along) {
   const n = sec.length;
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const s = s0 + ((s1 - s0) * i) / steps;
-    pts.push([along(s), s, grow(s)]);
+    pts.push([line(s), s, grow(s)]);
   }
   for (let j = 0; j < n; j++) {
     const A = sec[j];
@@ -152,7 +156,7 @@ function sweep(g, sec, s0, s1, steps, district, rng, grow = () => 1) {
 }
 
 /** One rib: a moulded ring clasped round the bar, with an arch left for the avenue. */
-function rib(g, s, w, out, district, rng, plain) {
+export function rib(g, s, w, out, district, rng, line = along) {
   const ring = (o, y) => {
     const p = [];
     const a0 = -H - o;
@@ -162,12 +166,16 @@ function rib(g, s, w, out, district, rng, plain) {
       p.push([bulge(t) + o * 0.9, t * (1 + (y / H) * 0.8), K.plate]);
     }
     p.push([H - 1.4, H + y, K.bone], [a0 + 0.8, H + y, K.bone], [a0, H + y - 0.9, K.facade, 800]);
-    if (!plain) for (const [r, h] of [[0, 3.1], [2.2, 2.7], [4.0, 1.9], [4.8, 0], [4.0, -1.9], [2.2, -2.7], [0, -3.1]]) p.push([a0 + r, h, r === 0 && h < 0 ? K.facade : K.brass, 800]);
+    // the arch over the avenue, drawn like the waist of a violin
+    for (let i = 0; i <= 12; i++) {
+      const t = (i / 12) * Math.PI;
+      p.push([a0 + 4.9 * Math.pow(Math.sin(t), 0.72), 3.15 * Math.cos(t), i === 12 ? K.facade : K.brass, 800]);
+    }
     p.push([a0, -H - y + 0.9, K.bone]);
     return p;
   };
   const f = new Geo();
-  const place = setAt(s);
+  const place = setAt(s, line);
   f.paint(K.plate, district, rng(), 0);
   // prism() pushes along z, which here means along the bar
   f.prism(ring(out, out * 0.75), -w / 2, w / 2, { capKind: K.facade });
@@ -179,10 +187,10 @@ function rib(g, s, w, out, district, rng, plain) {
 const districtOf = (side, z) => (side < 0 ? 0 : DISTRICTS / 2) + Math.min(DISTRICTS / 2 - 1, Math.floor((-z / LEN) * (DISTRICTS / 2)));
 
 /** Everything that is one solid piece: bar, ribs, pipes, keywork, tips, handle. Also returns the bays between ribs. */
-export function hullGeometry(q = 1) {
+export function hullGeometry(q = 1, outside = true, bare = null) {
   const g = new Geo();
   const rng = makeRng('hull');
-  const order = ['fine', 'terraces', 'case', 'terraces', 'broad', 'fine', 'terraces', 'case', 'fine', 'broad'];
+  const order = ['fine', 'terraces', 'case', 'broad', 'case', 'terraces', 'fine', 'case', 'terraces', 'broad'];
   const secs = Object.fromEntries(['fine', 'terraces', 'broad', 'case'].map((k) => [k, section(k)]));
   const bays = [];
   const bay = (kind, s0, s1, district, far, side) => {
@@ -201,9 +209,9 @@ export function hullGeometry(q = 1) {
       sweep(g, secs[kind], a, b, 2, d, rng);
       bay(kind, a, b, d, i / RIBS.length, side);
       const t = 1 - (0.5 * i) / RIBS.length;
-      if (i) rib(g, s(z0), 2.6 * t, 1.5 * t, d, rng);
+      rib(g, s(z0), (i ? 2.6 : 3.4) * t, (i ? 1.5 : 1.9) * t, d, rng);
       if (kind === 'case') pipework(g, [2, b - a - 2], setAt(a), d, rng, q && i < 14 ? 1 : 0);
-      if (i && i < 20) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 10 ? 1 : 0);
+      if (outside && i && i < 20 && !(bare && side > 0 && z0 > bare && z1 < bare)) keywork(g, 1.6, b - a - 1.6, setAt(a), d, rng, q && i < 10 ? 1 : 0);
     }
   }
   // the bend: swells outward like the shoulder of a real fork
@@ -347,7 +355,7 @@ export function makeStation(G, u, o = {}) {
   const q = o.detail ?? G.engine.tier.detail;
   const group = new THREE.Group();
   const mat = cityMaterial(u);
-  const { g, bays } = hullGeometry(q);
+  const { g, bays } = hullGeometry(q, o.outside !== false, o.bare);
   const add = (geo, name) => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
@@ -366,15 +374,24 @@ export function makeStation(G, u, o = {}) {
   for (const z of at) cg.copy(one, (x, y, w) => [x, y, w + z], false);
   const couplers = add(cg.build(), 'couplers');
 
-  // the hammers rest against stops either side of the bridge window
+  // two hammers stand on brackets at the root and lean in, noses to the walls
+  const PIVOT = [13.4, -9, -5];
   const hg = hammerGeometry(q).build();
-  const hammers = [-1, 1].map((side) => {
+  const bg = bracketGeometry(HALF_GAP, PIVOT, [HALF_GAP, 4.2, 2.1], q).build();
+  const hammers = [];
+  const brackets = [];
+  for (const side of [-1, 1]) {
     const m = add(hg, 'hammer');
-    m.position.set(side * 11.5, 0, 12.5);
+    m.position.set(side * PIVOT[0], PIVOT[1], PIVOT[2]);
     m.scale.x = side;
-    return m;
-  });
-  const setHammer = (angle) => hammers.forEach((m, i) => (m.rotation.y = (i ? -1 : 1) * angle));
+    hammers.push(m);
+    const k = add(bg, 'bracket');
+    k.position.z = PIVOT[2];
+    k.scale.x = side;
+    brackets.push(k);
+  }
+  /** 0 is at rest, 1 is felt on brass. */
+  const setHammer = (k) => hammers.forEach((m, i) => (m.rotation.z = (i ? 1 : -1) * (0.13 - k * 0.335)));
   setHammer(0);
 
   const lamps = new Lamps();
@@ -387,7 +404,54 @@ export function makeStation(G, u, o = {}) {
       for (let i = -13; i <= 13; i++) lamps.add([i * 1.55, s * 6.42, z + 0.52], LAMP.AMBER, 4, 0.06, { district: districtOf(i || 1, z) });
       lamps.add([0, s * 16.2, z], LAMP.RED, 22, 0.2, { blink: 0.5, phase: z * 0.01 });
     }
+  // whatever is close to the window this view looks out of
+  const solid = [hull, blocks, couplers, ...hammers, ...brackets];
+  let ride = null;
+  if (o.ride) {
+    const path = softPath(o.ride);
+    const line = tramline(path, lamps, wires, { q });
+    add(line.g.build(), 'tramline');
+    ride = { at: path.at, hoops: line.hoops };
+  }
+  if (o.roof) {
+    const f = new Geo();
+    const [x, y, z] = o.at;
+    const put =
+      o.roof === 'side'
+        ? (a, h, c) => [MID + bulge(y + c) + h, y + c, z - a]
+        : (a, h, c) => [x + c, deck(x + c - MID) + h, z - a];
+    furniture(f, lamps, put, { q, ...o.roofing });
+    solid.push(add(f.build(), 'roof'));
+  }
+  // leading lights out of the hangar, blinking away from you one after another
+  if (o.lead) {
+    const [x, y, z] = o.at;
+    const f = o.forward;
+    for (let i = 1; i < 16; i++)
+      for (const s of [-1, 1]) lamps.add([x + f[0] * i * 0.9 - f[2] * s * 0.62, y - 0.32, z + f[2] * i * 0.9 + f[0] * s * 0.62], i % 5 ? LAMP.AMBER : LAMP.MINT, 9, 0.02, { blink: 0.55, phase: 1 - i * 0.055 });
+  }
   const shining = [lamps.build(u), wires.build(u)];
   group.add(...shining);
-  return { group, mat, hull, blocks, couplers, hammers, setHammer, couplersAt: at, solid: [hull, blocks, couplers, ...hammers], shining };
+  /** Copies of everything that shakes, one for each end of the swing. */
+  const expose = () => {
+    const out = [];
+    for (const side of [1, -1]) {
+      const own = { ...u, uSwing: { value: 0 }, uSide: { value: side } };
+      const [plain, inst] = [cityMaterial(own, { ghost: true }), cityMaterial(own, { ghost: true, blocks: true })];
+      const g = new THREE.Group();
+      for (const m of [hull, couplers]) g.add(new THREE.Mesh(m.geometry, plain));
+      const b = new THREE.InstancedMesh(blocks.geometry, inst, 1);
+      b.instanceMatrix = blocks.instanceMatrix;
+      b.count = blocks.count;
+      g.add(b);
+      g.traverse((m) => (m.frustumCulled = false));
+      g.userData.swing = own.uSwing;
+      g.material = { dispose: () => [plain, inst].forEach((m) => m.dispose()) };
+      group.add(g);
+      out.push(g);
+    }
+    return out;
+  };
+  for (const m of [...hammers, ...brackets]) m.userData.stiff = true;
+  return { group, mat, hull, blocks, couplers, hammers, expose, ride, setHammer, couplersAt: at, solid, shining };
 }

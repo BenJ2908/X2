@@ -312,6 +312,16 @@ export const RECIPES = {
     s.h = .5+gr*.06-pore*.12; s.r = .13+gr*.05+pore*.10+fbm(uv,vec2(3.0),4)*.06; s.m = 0.0; s.ao = 1.0;`,
   },
 
+  // Front of house: brass that somebody polishes every morning. Same tile as brass, so one can stand in for the other.
+  gilt: {
+    tile: 1.2,
+    relief: 0.0003,
+    body: `
+    float big = fbm(uv, vec2(3.0), 5), fine = fbm(uv, vec2(60.0), 3); float smear = smoothstep(.50,.80, fbm(uv+.21, vec2(6.0,9.0), 5)); float sc = scratches(uv, 22.0, 9.0);
+    s.alb = mix(vec3(.93,.690,.330), vec3(.84,.585,.250), big); s.alb = mix(s.alb, vec3(.66,.43,.18), smear*.22); s.alb = mix(s.alb, vec3(1.0,.84,.54), sc*.3);
+    s.h = .5 + fine*.08 - sc*.1; s.r = .15 + smear*.10 + fine*.04; s.m = 1.0; s.ao = 1.0;`,
+  },
+
   // Front of house: deep-buttoned hide.
   tufted: {
     tile: 0.64,

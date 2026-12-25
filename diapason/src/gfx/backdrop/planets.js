@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { makeRng } from '../../core/util.js';
 import { dustVolume } from './noise.js';
 import { HASH } from './citymat.js';
-import { SUN } from './sky.js';
+import { SUN, WARP } from './sky.js';
 
 const PATCH_VERT = /* glsl */ `
 uniform vec3 uC, uU, uV; uniform float uExt; varying vec3 vD;
@@ -73,9 +73,10 @@ const OTTAVA = /* glsl */ `
 precision highp float;
 uniform sampler2D tFace, tRing; uniform samplerCube tSky; uniform vec3 uC, uSun, uPole, uE; uniform float uR, uTime, uVeil; varying vec3 vD;
 const float R0 = 1.28, R1 = 2.42;
+${WARP}
 vec4 ring(float r){ float x = (r - R0)/(R1 - R0); return texture2D(tRing, vec2(x, .5))*step(0.0, x)*step(x, 1.0); }
 void main(){
-  vec3 d = normalize(vD), C = uC; float b = dot(d, C), rc = sqrt(max(0.0, 1.0 - b*b)), aa = max(fwidth(rc), 1e-5)*1.2;
+  vec3 d = warp(normalize(vD)), C = uC; float b = dot(d, C), rc = sqrt(max(0.0, 1.0 - b*b)), aa = max(fwidth(rc), 1e-5)*1.2;
   vec4 o = vec4(0.0); float tS = 1e9; vec3 sun = vec3(1.0,.86,.64)*2.5;
   float hit = smoothstep(uR + aa, uR - aa, rc);
   if (hit > 0.0){
@@ -106,8 +107,8 @@ void main(){
   }
   if (o.a < .002) discard;
   // it stands a little way back in the dust
-  vec4 sky = textureLod(tSky, d, 3.5); float T = 1.0 - uVeil*(.55 - .35*smoothstep(.0, .7, sky.a));
-  o.rgb = mix(sky.rgb*1.05, o.rgb/max(o.a, 1e-4), T)*o.a;
+  vec3 far = textureLod(tSky, d, 5.6).rgb; float T = 1.0 - uVeil*.34;
+  o.rgb = mix(far, o.rgb/max(o.a, 1e-4), T)*o.a;
   gl_FragColor = o;
 }`;
 
@@ -115,6 +116,7 @@ const TACET = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler3D;
 uniform sampler3D tN; uniform samplerCube tSky; uniform vec3 uC, uSun, uPole, uE; uniform float uR, uTime, uScope, uEnd, uBend; varying vec3 vD;
 ${HASH}
+${WARP}
 float sm(float a, float b, float x){ return smoothstep(a, b, x); }
 // Towns on Tacet are laid out in rings, like something dropped in a pond.
 vec3 towns(vec2 p, float px){
@@ -132,7 +134,7 @@ vec3 towns(vec2 p, float px){
   return c;
 }
 void main(){
-  vec3 d = normalize(vD), C = uC; float b = dot(d, C), rc = sqrt(max(0.0, 1.0 - b*b))/uR, aa = max(fwidth(rc), 1e-5);
+  vec3 d = warp(normalize(vD)), C = uC; float b = dot(d, C), rc = sqrt(max(0.0, 1.0 - b*b))/uR, aa = max(fwidth(rc), 1e-5);
   float hit = smoothstep(1.0 + aa, 1.0 - aa, rc);
   vec3 col = vec3(0.0); float a = hit;
   vec3 side = normalize(d - C*b + 1e-6); float toward = dot(side, normalize(uSun - C*dot(uSun, C)));
@@ -237,6 +239,7 @@ export function makeOttava(G, sky, o = {}) {
     uR: { value: R },
     uTime: { value: 0 },
     uVeil: { value: o.veil ?? 0.5 },
+    uWarp: { value: new THREE.Vector4() },
   };
   return { mesh: patch('ottava', OTTAVA, un, -90), u: un };
 }
@@ -253,7 +256,7 @@ export function makeTacet(G, sky, o = {}) {
     uC: { value: c },
     uU: { value: u },
     uV: { value: v },
-    uExt: { value: R * 1.25 },
+    uExt: { value: R * 1.45 },
     uSun: { value: SUN },
     uPole: { value: pole },
     uE: { value: e },
@@ -262,6 +265,7 @@ export function makeTacet(G, sky, o = {}) {
     uScope: { value: 0 },
     uEnd: { value: 0 },
     uBend: { value: 0 },
+    uWarp: { value: new THREE.Vector4() },
   };
   return { mesh: patch('tacet', TACET, un, -80), u: un };
 }

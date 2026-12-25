@@ -25,6 +25,7 @@ export class Plan {
       box: [r.x[0], r.y, r.z[0], r.x[1], r.y + top, r.z[1]],
       sky: r.sky,
       reverb: r.reverb,
+      ambience: r.ambience,
       probe: r.probe,
       label: r.label,
       always: r.always,
@@ -632,8 +633,8 @@ export function stairs(b, o) {
     for (const s of [-1, 1]) b.mesh('enamel', { tint: o.tint || 'oxide', ...stringer(s * (w / 2 + 0.03), rise, run) });
     const L = Math.hypot(rise, run),
       a = Math.atan2(rise, run);
-    b.wall({ at: [0, rise / 2 - 0.1 * Math.cos(a), -run / 2], rot: [a, 0, 0], size: [w, 0.1, L + 0.1] });
-    b.wall({ at: [0, 0, -run * 0.62], size: [w, rise * 0.42, run * 0.7], noNav: true });
+    b.wall({ at: [0, rise / 2 - 0.1 * Math.cos(a), -run / 2 - 0.1 * Math.sin(a)], rot: [a, 0, 0], size: [w, 0.1, L + 0.1] });
+    b.wall({ at: [0, 0, -run * 0.71], size: [w, rise * 0.4, run * 0.58], noNav: true }); // stays under the slope
     if (o.rails !== false)
       for (const s of [-1, 1]) {
         b.tube('enamel', {

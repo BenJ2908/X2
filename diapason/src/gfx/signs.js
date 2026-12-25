@@ -301,9 +301,8 @@ export class SignAtlas {
     this.c.width = this.c.height = size;
     this.g = this.c.getContext('2d');
     this.map = new Map();
-    this.x = 0;
     this.y = 0;
-    this.row = 0;
+    this.rows = []; // open shelves { x, y, h }; a sign goes on the tightest one that still has room
     this.full = false;
   }
   /** UV rectangle [u0,v0,u1,v1] for this sign, drawing it on first use. w,h in metres. */
@@ -316,19 +315,21 @@ export class SignAtlas {
     if (w * px > this.size * 0.9) px = (this.size * 0.9) / w;
     const W = Math.max(4, Math.round(w * px)),
       H = Math.max(4, Math.round(h * px));
-    if (this.x + W + 4 > this.size) {
-      this.x = 0;
-      this.y += this.row + 4;
-      this.row = 0;
+    const best = (most) => this.rows.reduce((m, q) => (q.h >= H && q.h <= most && q.x + W <= this.size && (!m || q.h < m.h) ? q : m), null);
+    let row = best(H * 1.3 + 4);
+    if (!row && this.y + H <= this.size) {
+      this.rows.push((row = { x: 0, y: this.y, h: H }));
+      this.y += H + 4;
     }
-    if (this.y + H > this.size) {
+    row ||= best(this.size);
+    if (!row) {
       if (!this.full) console.warn('Sign atlas is full; reusing the last sign.');
       this.full = true;
       return [...this.map.values()].pop() || [0, 0, 0.01, 0.01];
     }
     const g = this.g;
     g.save();
-    g.translate(this.x, this.y);
+    g.translate(row.x, row.y);
     g.beginPath();
     g.rect(0, 0, W, H);
     g.clip();
@@ -336,10 +337,9 @@ export class SignAtlas {
     g.restore();
     const e = 0.75,
       s = this.size;
-    r = [(this.x + e) / s, 1 - (this.y + H - e) / s, (this.x + W - e) / s, 1 - (this.y + e) / s];
+    r = [(row.x + e) / s, 1 - (row.y + H - e) / s, (row.x + W - e) / s, 1 - (row.y + e) / s];
     this.map.set(key, r);
-    this.x += W + 4;
-    this.row = Math.max(this.row, H);
+    row.x += W + 4;
     return r;
   }
   texture(aniso = 4) {

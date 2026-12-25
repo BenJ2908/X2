@@ -10,6 +10,8 @@ import { cityUniforms, DISTRICTS } from './backdrop/citymat.js';
 import { makeStation } from './backdrop/station.js';
 import { SunShadow } from './backdrop/shade.js';
 import { makeOttava, makeTacet } from './backdrop/planets.js';
+import { makeLooks } from './backdrop/looks.js';
+export { buildGap } from './backdrop/gap.js';
 
 const X = [1, 0, 0];
 const Y = [0, 1, 0];
@@ -17,14 +19,15 @@ const v3 = (a) => new THREE.Vector3(...a);
 
 // at: level origin in S. up, forward: level +y and -z in S. len: how long the tines are drawn (60 km is 600;
 // views down the Gap foreshorten them so the tips frame the moon). near: nearest thing drawn, in units.
+const BELOW = { dir: skyDir(0, -52), size: 0.52, pole: [0.16, 0.8, 0.58] };
 const VIEWS = {
   sky: { at: [0, 0, 0], station: false },
-  bridge: { at: [0, 0.6, 19.2], len: 380, near: 0.5, ottava: { dir: skyDir(0, -52), size: 0.52, pole: [0.16, 0.8, 0.58] }, tacet: { size: 0.04 } },
-  gap: { at: [3, 2, -60], len: 380, near: 0.03, ottava: { dir: skyDir(0, -52), size: 0.52, pole: [0.16, 0.8, 0.58] }, tacet: { size: 0.036 } },
-  hull: { at: [47, 0, -150], up: X, forward: [0, 0, -1], near: 0.3, ottava: { dir: [0.27, -0.74, -0.62], size: 0.62, pole: [0.5, 0.55, 0.67] } },
-  battery: { at: [42, 14, -220], forward: [0.9, 0, -0.42], near: 0.1, ottava: { dir: skyDir(120, -12), size: 0.4 } },
-  swell: { at: [30, -16, 40], forward: [0.75, 0, -0.66], near: 0.1, ottava: { dir: skyDir(75, -8), size: 0.45 } },
-  flight: { at: [0, 0, 0], len: 380, near: 0.03, tacet: { size: 0.04 } },
+  bridge: { outside: false, strike: true, at: [0, 0.6, 19.2], len: 380, near: 0.5, ottava: BELOW, tacet: { size: 0.04 } },
+  gap: { outside: false, at: [3, 2, -60], len: 380, near: 0.03, ottava: BELOW, tacet: { size: 0.036 }, ride: [[-7, 5, -150], [-2, 1, -112], [6, 3, -70], [3, -1, -30], [0, 0.6, 8]] },
+  hull: { at: [47.06, 2, -101], up: X, forward: [0, 0, -1], near: 0.25, bare: -101, roof: 'side', ottava: { dir: [0.4, -0.9, 0.12], size: 0.6, pole: [0.82, -0.06, 0.57] } },
+  battery: { at: [36, 13.62, -101], forward: [0.94, 0, -0.34], near: 0.08, roof: 'top', roofing: { keep: 0.35, reach: 9, wide: 2.6, n: 40 }, ottava: { dir: skyDir(104, 6), size: 0.4, pole: [0.42, 0.78, 0.46] } },
+  swell: { at: [55, -5, 18], forward: [0.72, 0, -0.69], near: 0.1, lead: true, ottava: { dir: skyDir(84, -9), size: 0.34, pole: [0.3, 0.86, 0.42] } },
+  flight: { at: [0, 0, 0], station: false, ottava: BELOW, tacet: { size: 0.04 } },
   title: { at: [0, 0, 0], len: 520, near: 0.3 },
 };
 
@@ -54,10 +57,11 @@ export function makeBackdrop(G, L, o = {}) {
   const ottava = makeOttava(G, dome.sky, fix(V.ottava));
   const tacet = makeTacet(G, dome.sky, fix(V.tacet));
   scene.add(dome.mesh, ottava.mesh, tacet.mesh);
+  for (const q of [dome, ottava, tacet]) q.u.uWarp.value = u.uWarp.value;
   let station = null;
   let shadow = null;
   if (V.station !== false) {
-    station = makeStation(G, u, { len: V.len });
+    station = makeStation(G, u, V);
     scene.add(station.group);
     const box = new THREE.Box3(new THREE.Vector3(-56, -16, -(V.len || 600) - 12), new THREE.Vector3(56, 16, 235));
     shadow = new SunShadow(G.engine.renderer, box, G.engine.tier.name === 'low' ? 1536 : 3072);
@@ -81,6 +85,9 @@ export function makeBackdrop(G, L, o = {}) {
     cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   };
 
+  const looks = makeLooks(G, { u, station, scene });
+  if (V.strike) looks.exposures();
+
   return {
     scene,
     camera,
@@ -93,6 +100,25 @@ export function makeBackdrop(G, L, o = {}) {
     tacet,
     sun: SUN.clone().applyQuaternion(turn.clone().invert()),
     districts: DISTRICTS,
+    strike: looks.strike,
+    listen: looks.listen,
+    /** Watch One: the tram's way in, 0 far out over the Gap, 1 at the platform. The level stays still; this moves. */
+    travel(k) {
+      const p = station.ride.at(k);
+      origin.set(p[0], p[1], p[2]);
+    },
+    /** Where along travel() each lit hoop goes by, for the rattle. */
+    hoops: station?.ride?.hoops || [],
+    /** Watch Four: lamps run down the hull toward you. 0 nothing, 1 they reach you, a little past 1 they have gone by. */
+    pulse(k) {
+      const far = Math.min(160, V.len || 600);
+      u.uRun.value.set(V.at[2] - far * (1 - k), 5, k > 0 ? 1 : 0);
+    },
+    /** 0 at rest, 1 is felt on brass. */
+    setHammer(k) {
+      station?.setHammer(k);
+    },
+    /** 1 when somebody is looking through a scope: the night side of Tacet turns out to have streets. */
     setScope(k) {
       tacet.u.uScope.value = k;
     },
@@ -100,13 +126,19 @@ export function makeBackdrop(G, L, o = {}) {
       u.uDistrict.value[i] = +on;
     },
     update(dt) {
-      dome.u.uTime.value += dt;
-      u.uTime.value += dt;
-      ottava.u.uTime.value += dt;
-      tacet.u.uTime.value += dt;
+      const t = dt * looks.pace;
+      dome.u.uTime.value += t;
+      u.uTime.value += t;
+      ottava.u.uTime.value += t;
+      tacet.u.uTime.value += t;
+      looks.update(dt);
     },
     dispose() {
-      scene.traverse((m) => m.geometry?.dispose());
+      looks.dispose();
+      scene.traverse((m) => {
+        m.geometry?.dispose();
+        m.material?.dispose?.();
+      });
       shadow?.dispose();
     },
   };

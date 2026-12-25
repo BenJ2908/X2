@@ -34,6 +34,7 @@ export class Duty {
         // punched and handed in
         this.out = 0.75;
         setClass(this.card, 'done', true);
+        this.G.audio?.play?.('goal_done', { vol: 0.7 });
       }
       return;
     }

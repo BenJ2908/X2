@@ -28,6 +28,7 @@ export const style = (o) => ({
   land: false, // meets the floor
   hop: 0, // and keeps this much of its speed when it does
   jit: 0, // starts up to this far from the point it is given
+  haze: false, // dust: made darker in bright rooms and paler in dark ones, or it would not be seen
   ...o,
 });
 
@@ -72,9 +73,9 @@ void main() {
   size = min( size, d * 0.55 );
   alpha *= smoothstep( 0.05 + size * 0.3, 0.16 + size * 1.7, d );
   if ( mote ) alpha *= smoothstep( 10.0, 6.5, d );
-  float least = d * uPx * 0.7, thin = min( 1.0, size / least );
+  float least = d * uPx * 0.8, thin = min( 1.0, size / least );
   size = max( size, least );
-  alpha *= iF.w > 0.0 ? thin : thin * thin;
+  alpha *= iF.w > 0.0 ? max( thin, 0.6 ) : thin * thin; // streaks stay bright however far away they are
   vec2 ax = vec2( cos( turn ), sin( turn ) );
   float len = size;
   if ( iF.w > 0.0 ) {
@@ -89,7 +90,8 @@ void main() {
   vUv = ( vec2( mod( cell, ${COLS}.0 ), floor( cell / ${COLS}.0 ) ) + 0.5 + corner * 0.496 ) / vec2( ${COLS}.0, ${ROWS}.0 );
   vCol = vec4( mix( iD.rgb, iE.rgb, heat ), alpha );
   vWay = vec4( ax, iE.w, fogAt( d ) );
-  vLow = vec2( p.y + dot( viewMatrix[1].xy, off ) - iG.x, 0.05 + size * 0.7 );
+  // clouds sink softly into the floor; things that land on it keep a clean edge
+  vLow = vec2( p.y + dot( viewMatrix[1].xy, off ) - iG.x, iG.y < 1e5 ? 0.01 + size * 0.08 : 0.04 + size * 0.3 );
   gl_Position = projectionMatrix * mv;
 }`;
 
@@ -108,7 +110,7 @@ void main() {
   a *= smoothstep( 0.0, 1.0, vLow.x / vLow.y );
   vec2 n = s.ba * 2.0 - 1.0;
   float up = n.x * vWay.y + n.y * vWay.x;
-  vec3 c = mix( vCol.rgb * max( 0.12, 0.8 + 0.75 * up + s.g * 0.7 ), uFog.rgb, vWay.w );
+  vec3 c = mix( vCol.rgb * ( 0.22 + 1.05 * smoothstep( -0.55, 0.75, up ) + s.g * 0.7 ), uFog.rgb, vWay.w );
 #endif
   if ( a < 0.002 ) discard;
   gl_FragColor = vec4( c * a, a * ( 1.0 - vWay.z ) );
@@ -139,6 +141,7 @@ export class Particles {
     this.lastPaint = this.lastLight = -1;
     this.now = 0;
     this.k = 1; // how generous to be with counts
+    this.air = 1; // see haze
     this.begin(null, NO_FLOOR);
   }
 
@@ -152,6 +155,14 @@ export class Particles {
     this.slow = 1;
     this.delay = 0;
     this.tr = this.tg = this.tb = 1;
+    this.fr = this.fg = this.fb = 0;
+    return this;
+  }
+  /** Whatever throws the next ones lights them too, at first. c: colour of that light. k: how bright; 0 stops it. */
+  glowing(c, k) {
+    this.fr = k ? c[0] * k : 0;
+    this.fg = k ? c[1] * k : 0;
+    this.fb = k ? c[2] * k : 0;
     return this;
   }
   tint(c) {
@@ -189,13 +200,15 @@ export class Particles {
     d[o + 10] = s.grav;
     d[o + 11] = s.drag;
     const paint = s.add <= 0.5;
-    const r = this.tr * (paint ? this.lr : 1);
-    const g = this.tg * (paint ? this.lg : 1);
-    const b = this.tb * (paint ? this.lb : 1);
+    const q = s.haze ? this.air : 1;
+    const r = this.tr * (paint ? this.lr * q : 1);
+    const g = this.tg * (paint ? this.lg * q : 1);
+    const b = this.tb * (paint ? this.lb * q : 1);
     const cool = s.cool || s.hot;
-    d[o + 12] = s.hot[0] * r;
-    d[o + 13] = s.hot[1] * g;
-    d[o + 14] = s.hot[2] * b;
+    const lit = paint ? q : 0;
+    d[o + 12] = s.hot[0] * (r + this.tr * this.fr * lit);
+    d[o + 13] = s.hot[1] * (g + this.tg * this.fg * lit);
+    d[o + 14] = s.hot[2] * (b + this.tb * this.fb * lit);
     d[o + 15] = s.alpha;
     d[o + 16] = cool[0] * r;
     d[o + 17] = cool[1] * g;

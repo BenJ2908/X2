@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU } from '../../../core/util.js';
 import { toColor } from '../../builder.js';
-import { pairs, trios } from './common.js';
+import { pairs, trios, strut } from './common.js';
 import { place } from './ironwork.js';
 
 /** High-bay lamp: enamelled steel shade, white inside, on a long rod. at = mouth of the shade.
@@ -61,6 +61,26 @@ export function uplight(b, o) {
     b.glow('cyl', { at: [0, 0.085, 0], r: r * 0.92, h: 0.03, tint: c, power: o.glow || 5, seg: 14, caps: 'top', group: o.group });
     if (o.light !== false)
       b.light({ type: 'spot', at: [0, 0.2, 0], dir: [0, 1, 0], angle: o.angle || 0.75, soft: 0.3, color: c, power: o.power ?? 14, range: o.range || 12, size: r, clear: 0.4, group: o.group || 'main' }); // prettier-ignore
+  });
+}
+/** Theatre flood on a yoke. at = what it stands on; throws along local +z, tipped up by `tilt` (0.7 rad). o: power (60), range (26), angle (0.5), color, r (0.2), tint, light */
+export function floodlight(b, o) {
+  const r = o.r || 0.2;
+  const c = o.color || 0xffd9a6;
+  const tint = o.tint || 'ink';
+  b.at(place(o), () => {
+    b.lathe('iron', { tint, seg: 12, profile: pairs([r * 1.15, 0, r * 1.15, 0.03, r * 0.5, 0.055, 0.03, 0.06]) });
+    strut(b, 'iron', [-r * 1.27, 0.07, 0], [r * 1.27, 0.07, 0], { w: 0.05, t: 0.014, tint });
+    for (const s of [-1, 1]) {
+      strut(b, 'iron', [s * r * 1.27, 0.07, 0], [s * r * 1.27, r * 2.3, 0], { w: 0.05, t: 0.014, up: [s, 0, 0], tint, caps: true });
+      b.lathe('brass', { at: [s * r * 1.28, r * 2.1, 0], rot: [0, 0, -s * (Math.PI / 2)], seg: 8, profile: pairs([0.03, 0, 0.03, 0.02, 0.018, 0.03, 0, 0.03]) });
+    }
+    b.at({ y: r * 2.1, rx: -(o.tilt ?? 0.7) }, () => {
+      b.lathe('iron', { rot: [Math.PI / 2, 0, 0], tint, seg: 16, profile: pairs([0, -r * 1.15, r * 0.5, -r * 1.1, r * 0.92, -r * 0.6, r, -r * 0.2, r, r * 0.8, r * 1.1, r * 0.84, r * 1.1, r * 0.98, r * 0.96, r * 0.98, r * 0.9, r * 0.7]) }); // prettier-ignore
+      b.glow('cyl', { at: [0, 0, r * 0.68], rot: [Math.PI / 2, 0, 0], r: r * 0.92, h: 0.02, tint: c, power: o.glow || 5, seg: 16, caps: 'top', group: o.group });
+      if (o.light !== false)
+        b.light({ type: 'spot', at: [0, 0, r * 1.5], dir: [0, 0, 1], angle: o.angle || 0.5, soft: 0.4, color: c, power: o.power ?? 60, range: o.range || 26, size: r, clear: 0.7, group: o.group || 'main' }); // prettier-ignore
+    });
   });
 }
 /** Ring of light round something that passes through a roof or floor. at = centre; faces down. o: r (inner), w (0.12), color, power, range */

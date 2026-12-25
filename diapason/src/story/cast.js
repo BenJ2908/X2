@@ -18,7 +18,7 @@ export const CAST = {
 
   // Stringworks: two tuners who shoot badly and shout well
   mabbutt: { name: 'Mabbutt', color: '#d3bf8e', voice: 'bassoon', pitch: 1.35 },
-  teale: { name: 'Teale', color: '#c9c79a', voice: 'clarinet', pitch: 1.15 },
+  binns: { name: 'Binns', color: '#c9c79a', voice: 'clarinet', pitch: 1.15 },
   // Swell Deck stores
   wicks: { name: 'Quartermaster Wicks', color: '#cbb78a', voice: 'oboe', pitch: 0.8 },
   // Battery Six: deaf as posts

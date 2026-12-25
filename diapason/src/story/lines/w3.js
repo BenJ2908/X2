@@ -117,7 +117,7 @@ export default {
   ],
 
   moths_idle: [
-    ['threlkeld', 'YOU PULL THE HANDLES! IT ISN\'T A STATUE!'],
+    ['threlkeld', "YOU PULL THE HANDLES! IT ISN'T A STATUE!"],
     ['bao', "THEY WON'T COME ANY CLOSER JUST BECAUSE YOU'RE SHY!"],
   ],
 

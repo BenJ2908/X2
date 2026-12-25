@@ -112,6 +112,29 @@ async function page() {
       finish();
       return { build: Math.round(t1 - t), firstDraw: Math.round(performance.now() - t1), ...info() };
     },
+    /** The flying stretch of the Gap, in the level's scene. */
+    async gap(o = {}) {
+      const { buildGap } = await import('../src/gfx/backdrop.js');
+      const t = performance.now();
+      this.gap_ = buildGap(G, { ...o, sun: this.bd.sun });
+      finish();
+      engine.camera.far = 9000;
+      engine.camera.near = 0.5;
+      engine.camera.updateProjectionMatrix();
+      engine.scene.add(this.gap_.group);
+      return { build: Math.round(performance.now() - t), boxes: this.gap_.colliders.length };
+    },
+    /** Draw the boxes that can hit you. */
+    boxes() {
+      const g = new THREE.BoxGeometry(2, 2, 2);
+      const m = new THREE.MeshBasicMaterial({ color: 0x40ff90, wireframe: true });
+      for (const c of this.gap_.colliders) {
+        const b = new THREE.Mesh(g, m);
+        b.position.set(...c.c);
+        b.scale.set(...c.h);
+        engine.scene.add(b);
+      }
+    },
     /** Hang one piece of the works in open sky, three ways round. */
     async part(name, size = 10, o = {}) {
       const w = await import('../src/gfx/backdrop/works.js');
@@ -138,6 +161,7 @@ async function page() {
         G.real += dt;
         engine.mats.time.value += dt;
         (this.title_ || this.bd)?.update(dt);
+        this.gap_?.update(dt);
       }
     },
     look(yaw, pitch, fov = 74, x = 0, y = 1.7, z = 0) {

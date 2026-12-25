@@ -2,16 +2,16 @@
 import { STYLES, face, rail, sign, floorSign, gauge, beacon } from '../../kit.js';
 import { TAU, makeRng } from '../../../core/util.js';
 import {
-  strut, post, ibeam, rivets, bolts, spaced, ringPts, gear, rope, chain, wear, lane, floorWithHoles, pairs, trios, isModel, mat,
+  strut, post, ibeam, rivets, bolts, spaced, ringPts, gear, rope, chain, wear, lane, floorWithHoles, curvedSign, pairs, trios, isModel, mat,
 } from './common.js'; // prettier-ignore
 import { place, platedColumn, girder, guard, flywheel, runsOf } from './ironwork.js';
 import { highbay, haloRing } from './lamps.js';
 
-const LAMP = 0xffd9a6;
+const LAMP = 0xffcb8c;
 
 // ---- style ------------------------------------------------------------------------------------------------------
 /** Room options read by this style: bay (5.8), holes [[x0,z0,x1,z1], …] cut in the floor, dado / tint (brick colours), levels [5, 10] (heights of the iron
- *  courses on tall walls), lights (false: no arched windows), lamp (power), lampY, girders (false), field (floor tint) */
+ *  courses on tall walls), lights (false: no arched windows), glass ({ e: 0xbfd8c6 }: colour of the arched lights by side), lamp (power), lampY, girders (false), field (floor tint) */
 STYLES.strings = {
   surf: 'stone',
   floor(b, r) {
@@ -38,7 +38,7 @@ STYLES.strings = {
     const tall = H > 8;
     const D = tall ? 1.72 : 1.3;
     const lo = room.dado || 'bottle';
-    const up = room.tint || 'cream';
+    const up = room.tint || 0xe2cfa6;
     const levels = tall ? room.levels || [5, 10] : [];
     const band = 0.166;
     for (const s of w.segs) {
@@ -70,7 +70,7 @@ STYLES.strings = {
         const bw = L / n;
         if (tall && H > 14 && room.lights !== false && bw > 3.6) {
           const y0 = Math.max(...levels, 8) + 1.7;
-          archLight(b, { at: [c, y0, 0], w: Math.min(3, bw - 2.2), h: Math.min(8, H - y0 - 2.6), seed: rng() });
+          archLight(b, { at: [c, y0, 0], w: Math.min(3, bw - 2.2), h: Math.min(8, H - y0 - 2.6), seed: rng(), color: room.glass?.[w.side] });
         }
         if (bw < 2.2) continue;
         const k = rng();
@@ -122,7 +122,7 @@ STYLES.strings = {
       for (const s of W > 9 ? [-0.32, 0.32] : [0]) {
         const px = alongZ ? cx + W * s : r.x[0] + t;
         const pz = alongZ ? r.z[0] + t : cz + W * s;
-        highbay(b, { at: [px, r.y + y, pz], drop: r.h - y - (tall ? 0.2 : 0), r: tall ? 0.46 : 0.28, color: LAMP, power: r.lamp ?? (tall ? 24 : 7), range: tall ? 17 : 9, flicker: rng.chance(0.05) ? 0.4 : 0 }); // prettier-ignore
+        highbay(b, { at: [px, r.y + y, pz], drop: r.h - y - (tall ? 0.2 : 0), r: tall ? 0.46 : 0.28, color: LAMP, power: r.lamp ?? (tall ? 30 : 7), range: tall ? 17 : 9, angle: tall ? 1.05 : 1.35, spill: tall ? 0.16 : 0.25, flicker: rng.chance(0.05) ? 0.4 : 0 }); // prettier-ignore
       }
       if (i % 3 === 1) {
         const px = alongZ ? r.x[0] + 0.5 : r.x[0] + t;
@@ -174,13 +174,17 @@ export function archLight(b, o) {
   const c = o.color || 0xffd296;
   b.at(place(o), () => {
     const half = (y) => (y <= ys ? r : Math.sqrt(Math.max(0, r * r - (y - ys) ** 2)));
-    const rows = Math.max(4, Math.round(h / 0.75));
-    for (let i = 0; i < rows; i++) {
-      const y0 = (h * i) / rows;
-      const y1 = (h * (i + 1)) / rows;
-      const a = half(y0);
-      const e = Math.max(0.02, half(y1));
-      b.glow('quad', { p: trios([-a, y0, 0.02, a, y0, 0.02, e, y1, 0.02, -e, y1, 0.02]), tint: c, power: (o.glow || 1.15) * rng.range(0.78, 1.1), nu: 1, nv: 1 });
+    const lines = [];
+    const n0 = Math.max(2, Math.round(ys / 0.95));
+    for (let i = 0; i <= n0; i++) lines.push([(ys * i) / n0, r]);
+    const n1 = b.detail ? 6 : 4;
+    for (let i = 1; i <= n1; i++) lines.push([ys + r * Math.sin((i * Math.PI) / 2 / n1), Math.max(0.02, r * Math.cos((i * Math.PI) / 2 / n1))]);
+    let pw = 1;
+    for (let i = 1; i < lines.length; i++) {
+      const [y0, a] = lines[i - 1];
+      const [y1, e] = lines[i];
+      if (i <= n0 + 1) pw = rng.range(0.78, 1.1);
+      b.glow('quad', { p: trios([-a, y0, 0.02, a, y0, 0.02, e, y1, 0.02, -e, y1, 0.02]), tint: c, power: (o.glow || 1.15) * pw, nu: 1, nv: 1 });
     }
     // surround: brick on edge, standing out from the wall
     const n = b.detail ? 12 : 8;
@@ -206,7 +210,7 @@ export function archLight(b, o) {
     }
     for (let y = 1.05; y < h - 0.3; y += 1.05) strut(b, 'iron', [-half(y), y, 0.052], [half(y), y, 0.052], bar);
     if (o.light !== false)
-      b.light({ type: 'rect', at: [0, h * 0.45, 0.3], dir: [0, -0.25, 1], u: [1, 0, 0], w: w * 0.8, h: h * 0.7, color: c, power: 26 * (o.power ?? 1), range: 20, clear: 0.6 });
+      b.light({ type: 'rect', at: [0, h * 0.45, 0.3], dir: [0, -0.25, 1], u: [1, 0, 0], w: w * 0.8, h: h * 0.7, color: c, power: 13 * (o.power ?? 1), range: 18, clear: 0.6 });
   });
 }
 
@@ -431,10 +435,12 @@ export function capstan(b, o) {
       sheave(b, { at: [line + 0.02, 0.44, -0.2], ry: 0, r: 0.3, stand: 0.44 });
     }
     if (o.solid !== false) {
-      b.wall({ size: [2.9, 1.9, 2.9], noNav: true });
-      b.wall({ size: [2.9, 1.9, 2.9], ry: Math.PI / 4 });
+      b.wall({ size: [2.9, 1.9, 2.9], noNav: true, noBake: true });
+      b.wall({ size: [2.9, 1.9, 2.9], ry: Math.PI / 4, noBake: true });
       b.wall({ size: [3.8, 0.42, 3.0], noNav: true, noBake: true });
       b.wall({ size: [3.0, 0.42, 3.8], noNav: true, noBake: true });
+      b.wall({ size: [1.25, 1.75, 1.25], ghost: true });
+      b.wall({ size: [2.6, 0.25, 2.6], ghost: true });
     }
   });
 }
@@ -445,7 +451,7 @@ export function sheave(b, o) {
   const tint = o.tint || 'oxide';
   b.at(place(o), () => {
     b.at({ rx: Math.PI / 2 }, () => {
-      b.lathe('steel', { profile: pairs([r * 0.3, -t * 0.4, r * 0.9, -t * 0.34, r, -t * 0.5, r, -t * 0.4, r * 0.8, -t * 0.12, r * 0.8, t * 0.12, r, t * 0.4, r, t * 0.5, r * 0.9, t * 0.34, r * 0.3, t * 0.4]), seg: b.detail ? 20 : 14, crease: 0.5 }); // prettier-ignore
+      b.lathe('steel', { profile: pairs([r * 0.3, -t * 0.4, r * 0.9, -t * 0.34, r, -t * 0.5, r, -t * 0.4, r * 0.8, -t * 0.12, r * 0.8, t * 0.12, r, t * 0.4, r, t * 0.5, r * 0.9, t * 0.34, r * 0.3, t * 0.4]), seg: b.detail ? 24 : 18, crease: 0.5 }); // prettier-ignore
       b.cyl('brass', { at: [0, -t * 1.05, 0], r: r * 0.16, h: t * 2.1, seg: 10 });
     });
     for (const s of [-1, 1]) {
@@ -532,8 +538,9 @@ export function cableDrum(b, o) {
       for (const s of [-1, 1]) b.at({ x: s * (w / 2 + 0.036), y: r * 1.28, ry: (s * Math.PI) / 2 }, () => sign(b, o.label, { at: [0, 0, 0], h: r * 0.2, w: r * 0.8, style: 'stencil', fg: '#231a10' })); // prettier-ignore
     for (const s of [-1, 1]) b.box('walnut', { at: [0, 0, s * r * 0.44], rot: [s * 0.5, 0, 0], size: [w * 0.8, 0.09, 0.16], bevel: 0.015 });
     if (o.solid !== false) {
-      b.wall({ size: [w, r * 1.94, r * 1.3], surf: 'wood' });
-      b.wall({ at: [0, r * 0.42, 0], size: [w, r * 1.1, r * 1.86], noNav: true, surf: 'wood' });
+      b.wall({ size: [w, r * 1.94, r * 1.3], surf: 'wood', noBake: true });
+      b.wall({ at: [0, r * 0.42, 0], size: [w, r * 1.1, r * 1.86], noNav: true, surf: 'wood', noBake: true });
+      b.wall({ at: [0, r * 0.4, 0], size: [w * 0.6, r * 1.2, r * 1.1], ghost: true });
     }
   });
 }
@@ -558,7 +565,7 @@ export function rosinBarrel(b, o) {
         b.box('leather', { at: [Math.cos(a) * d, h - 0.17 + rng() * 0.03, Math.sin(a) * d], rot: [rng(), rng() * 3, rng()], size: [k, k * 0.8, k * 1.1], tint: 0xc8771c, gloss: 0.3, bevel: k * 0.25 }); // prettier-ignore
       }
     }
-    if (o.label !== false) b.at({ ry: o.face || 0 }, () => sign(b, o.label || 'ROSIN', { at: [0, h * 0.43, r + 0.004], h: 0.13, style: 'stencil', fg: '#ece2c9' }));
+    if (o.label !== false) curvedSign(b, o.label || 'ROSIN', { at: [0, h * 0.42, 0], ry: o.face || 0, r: r * 0.985, r1: r, h: 0.14, fg: '#ece2c9' });
   });
 }
 /** Both. The plate that rings: a bronze disc on two short chains. Origin = the pin it swings from; hangs down 1.05 m. o: r (0.42), text */
@@ -618,7 +625,7 @@ export function forkRack(b, o) {
         b.lathe('steel', { at: [0, -0.07, 0], profile: pairs([0.03, 0, 0.018, 0.05, 0.016, 0.2, 0.026, 0.24, 0.026, 0.28, 0, 0.3]), seg: 9 });
       });
     }
-    sign(b, 'FORKS. PUT THEM BACK.', { at: [0, 1.36, 0.0605], h: 0.11, w: 1.5, style: 'paint' });
+    sign(b, 'FORKS. PUT THEM BACK.', { at: [0, 1.62, 0.004], h: 0.16, w: 1.7, style: 'plate' });
   });
 }
 /** Both. Crane block and ramshorn hook hanging from `at`. o: drop (rope length above it, 3), s (scale 1), tint */

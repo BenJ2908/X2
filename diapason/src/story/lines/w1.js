@@ -1,8 +1,8 @@
 // WATCH ONE. CLOCK IN. Stringworks, Saturday.
 // Funny, busy, warm. It is a job. Everything the last Watch needs is hidden in here as a joke.
 //
-// Scenes ending in _idle, _miss, _bad and _good are lists: say one line at a time, in order, then stop.
-// Everything else is a scene: S.talk(T.name).
+// Scenes ending in _idle, _miss, _bad and _good are lists: say one line at a time, in order, then stop (S.nag does this).
+// Everything else is a scene: S.talk(T.name). A choice is S.ask(T.name).
 export default {
   // ---- tram ---------------------------------------------------------------------------------------------------------
 
@@ -56,7 +56,6 @@ export default {
   tram_squeak_idle: [
     ['fipple', '[the squeak again, with some feeling]'],
     ['fipple', '[the squeak, spelled out]'],
-    ['fipple', '[a sigh, through a rusted pipe]'],
   ],
 
   // The doors are open and nobody has got off.
@@ -240,7 +239,7 @@ export default {
     ['dunnock', "They've got numbers on. That's how we tell them apart."],
     ['dunnock', "I'm not rushing you. The tea is."],
     ['dunnock', "If you're lost, stand still. It's what I do. Somebody comes."],
-    ['dunnock', "Thirty-one years. I've seen strings go slack waiting."],
+    ['dunnock', "I'll put you down as thinking. It's paid the same."],
   ],
 
   // Dunnock sees the tone card, if he is near when it is found. It sat on the ledge behind the cable drums.
@@ -295,7 +294,7 @@ export default {
   shift_crew: [
     ['mabbutt', "They're through the wall!"],
     ['dunnock', "We know they're through the wall, Mabbutt!"],
-    ['teale', 'I got one! No. I got the wall.'],
+    ['binns', 'I got one! No. I got the wall.'],
   ],
 
   // The first time a stray shot rings off a string.
@@ -306,8 +305,8 @@ export default {
 
   // Third group, out of the crawl duct.
   shift_duct: [
-    ['teale', "They're in the duct!"],
-    ['dunnock', 'Then get out of the duct, Teale!'],
+    ['binns', "They're in the duct!"],
+    ['dunnock', 'Then get out of the duct, Binns!'],
   ],
 
   // Ticks drop off the ceiling.
@@ -326,18 +325,18 @@ export default {
   shift_bad: [
     ['dunnock', "Get behind something, Forty! You're no good to me lying down!"],
     ['dunnock', 'Sit out a verse! They can manage without you!'],
-    ['teale', 'Dunnock! Your new one looks ever so pale!'],
+    ['binns', 'Dunnock! Your new one looks ever so pale!'],
   ],
 
   // Mabbutt is knocked cold.
   shift_down: [
-    ['teale', "Mabbutt's down!"],
+    ['binns', "Mabbutt's down!"],
     ['dunnock', "He'll be up in an hour. He'll want the afternoon off, you watch."],
   ],
 
   // The floor is clear. For a moment.
   shift_clear: [
-    ['teale', 'Is that all of them?'],
+    ['binns', 'Is that all of them?'],
     ['dunnock', "Don't say that. Why would you say that?"],
   ],
 
@@ -364,13 +363,13 @@ export default {
   // The player has not hit it yet.
   snap_idle: [
     ['dunnock', "Nine, Forty! It's the one that's screaming!"],
-    ['dunnock', "I can't do it! I've known it thirty-one years! It'll have to be you!"],
-    ['teale', 'Whatever it is you two are deciding, could you decide it?'],
+    ['dunnock', "I can't do it! I hung that string! It'll have to be you!"],
+    ['binns', 'Whatever it is you two are deciding, could you decide it?'],
   ],
 
   // Nobody speaks while it goes. Leave five or six seconds of dust. Then this.
   snap_after: [
-    ['teale', 'Can I get up?'],
+    ['binns', 'Can I get up?'],
     ['dunnock', 'Not yet.', { hold: 2 }],
     ['dunnock', "Thirty-one years I've been telling that string to hold on."],
     ['forty', 'Sorry.'],
@@ -400,7 +399,7 @@ export default {
   tea_idle: [
     ['dunnock', "It's not getting any warmer. It's not getting any better, either."],
     ['fipple', '[a small steamy note: I would have some]'],
-    ['dunnock', 'You have to hold a lid with both hands. That is the whole art of it.'],
+    ['dunnock', "You want both hands for a lid. That's the whole art of it."],
   ],
 
   // ---- visitor's pass -----------------------------------------------------------------------------------------------

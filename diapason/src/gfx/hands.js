@@ -54,6 +54,9 @@ const REST = (() => {
   return out;
 })();
 
+/** For tools that close the fingers on something. */
+export { FINGERS as FINGERS_, REST as REST_ };
+
 // ---- the skin ------------------------------------------------------------------------------------
 /** Collects shared vertices with paint and bone weights. */
 class Skin {
@@ -520,6 +523,8 @@ export const POSES = {
   fist: P([0, 74, 98, 52], [0, 80, 100, 56], [0, 84, 98, 56], [0, 86, 92, 54], [-20, 18, 30, 50]),
   point: P([0, 6, 10, 6], [0, 78, 98, 54], [0, 84, 98, 56], [0, 86, 92, 54], [-20, 18, 30, 44]),
   slap: P([5, -8, 4, 3], [0, -8, 4, 3], [-4, -7, 5, 3], [-9, -5, 6, 4], [20, -16, 2, 2]),
+  pinch: P([2, 34, 40, 18], [0, 37, 42, 20], [-2, 44, 50, 24], [-4, 50, 56, 28], [-8, 18, 14, 12]),
+  cup: P([7, 20, 28, 16], [1, 20, 28, 16], [-5, 22, 28, 16], [-11, 26, 30, 16], [8, 2, 12, 12]),
 };
 export const lerpPose = (out, a, b, t) => {
   for (let i = 0; i < 20; i++) out[i] = a[i] + (b[i] - a[i]) * t;

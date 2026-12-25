@@ -8,70 +8,96 @@ const HALF_GAP = 20; // the same four kilometres as station.js, which imports th
 const H = 12;
 
 /**
- * A strike hammer, made like a piano's: a wooden core, red under-felt, a thick pear of cream felt, on a long shank.
- * Built with the pivot at the origin, the shank along -z and the nose pointing to +x. About 1.4 km long.
+ * A strike hammer, made like a piano's: a walnut moulding, red under-felt, a thick pear of cream felt, a long shank.
+ * The pivot is at the origin, the shank stands up along +y and the nose points to +x. About 1.4 km tall.
  */
 export function hammerGeometry(q = 1) {
   const g = new Geo();
   const rng = makeRng('hammer');
-  const L = 14;
+  const L = 13;
+  const seg = q ? 14 : 8;
+  // the fork it swings in
   g.paint(K.brass, 0, rng(), 0);
-  g.lathe([0, -2.1, 0], [0, 1, 0], [[0, 0], [1.25, 0], [1.25, 0.4], [0.9, 0.5], [0.9, 3.7], [1.25, 3.8], [1.25, 4.2], [0, 4.2]], { seg: q ? 20 : 12 });
-  // shank: a tapering girder with a walkway of lamps
-  g.paint(K.plate, 0, rng(), 0);
-  const w0 = 0.46;
-  const w1 = 0.3;
-  const yh = 0.6;
-  for (const s of [-1, 1]) {
-    g.quad([-w0, s * yh, 0], [w0, s * yh, 0], [w1, s * yh * 0.8, -L], [-w1, s * yh * 0.8, -L], { n: [0, s, 0] });
-    if (s < 0) g.i.splice(-6, 6, g.nv - 4, g.nv - 2, g.nv - 3, g.nv - 4, g.nv - 1, g.nv - 2);
-  }
-  g.paint(K.bone, 0, rng(), 0);
-  g.quad([w0, -yh, 0], [w1, -yh * 0.8, -L], [w1, yh * 0.8, -L], [w0, yh, 0]);
-  g.quad([-w0, -yh, 0], [-w0, yh, 0], [-w1, yh * 0.8, -L], [-w1, -yh * 0.8, -L]);
-  g.paint(K.brass, 0, rng(), 0);
-  for (const z of [-3.4, -7, -10.4]) g.box([0, 0, z], [1.15 - (z / -14) * 0.3, 1.5 - (z / -14) * 0.25, 0.3]);
-  // head: three layers, each an outline in (x, z) given height in y, the way felt is wrapped over a moulding
-  const pear = (k, tail, half) => {
+  g.lathe([0, 0, -1.5], [0, 0, 1], [[0, 0], [0.62, 0], [0.62, 0.3], [0.45, 0.36], [0.45, 2.64], [0.62, 2.7], [0.62, 3], [0, 3]], { seg: q ? 18 : 12 });
+  // shank: turned hornbeam, thick at the foot, with brass bands and a lit stair winding up it
+  const prof = [[0.52, 0, K.wood], [0.44, 3, K.brass], [0.5, 3.05], [0.5, 3.35, K.wood], [0.4, 3.4], [0.34, 7, K.brass], [0.41, 7.05], [0.41, 7.3, K.wood], [0.33, 7.35], [0.3, L - 1.4, K.brass], [0.5, L - 1.3], [0.62, L - 0.6]];
+  g.lathe([0, 0, 0], [0, 1, 0], prof, { seg });
+  // head: layers as you see them in a piano that has been taken apart
+  const drop = (nose, tail, wide, end, sharp) => {
     const p = [];
-    const n = q ? 22 : 14;
+    const n = q ? 26 : 16;
     for (let i = 0; i <= n; i++) {
-      const a = ((i / n) * 2 - 1) * Math.PI * 0.62;
-      const nose = Math.pow(Math.max(0, Math.cos(a)), 1.5);
-      p.push([(Math.cos(a) * 1.5 + nose * 1.15) * k + 0.75, Math.sin(a) * 1.72 * k]);
+      const t = i / n; // round the nose from the lower tail to the upper
+      const a = (t * 2 - 1) * Math.PI * 0.5;
+      const w = Math.sin(a);
+      const x = nose * Math.pow(Math.cos(a), sharp);
+      p.push([x, L + w * wide]);
     }
-    p.push([tail, half], [tail, -half]);
+    const back = [];
+    const m = 5;
+    for (let i = 1; i <= m; i++) {
+      const t = i / m;
+      const k = t * t * (3 - 2 * t);
+      back.push([tail * t, wide + (end - wide) * k]);
+    }
+    for (const [x, w] of back) p.push([x, L + w]);
+    for (const [x, w] of back.reverse()) p.push([x, L - w]);
     return p;
   };
-  const slab = (outline, h, kind, seed) => {
-    const f = new Geo();
-    f.paint(kind, 0, seed, 0);
-    const edge = 0.18;
-    f.prism(outline, -h / 2 + edge, h / 2 - edge, { caps: false });
-    const inner = outline.map(([x, y]) => [x * 0.93 + 0.02, y * 0.9]);
-    for (const s of [1, -1]) {
-      const n = outline.length;
+  const slab = (outline, h, kind, seed, edge) => {
+    g.paint(kind, 0, seed, 0);
+    const c = [0, L];
+    const inner = outline.map(([x, y]) => [c[0] + (x - c[0]) * 0.93, c[1] + (y - c[1]) * 0.9]);
+    g.prism(outline, -h / 2 + edge, h / 2 - edge, { caps: false });
+    const n = outline.length;
+    for (const s of [1, -1])
       for (let i = 0; i < n; i++) {
-        const [a, b] = [outline[i], outline[(i + 1) % n]];
-        const [c, d] = [inner[i], inner[(i + 1) % n]];
+        const j = (i + 1) % n;
         const [z0, z1] = [s * (h / 2 - edge), (s * h) / 2];
-        if (s > 0) f.quad([a[0], a[1], z0], [b[0], b[1], z0], [d[0], d[1], z1], [c[0], c[1], z1]);
-        else f.quad([b[0], b[1], z0], [a[0], a[1], z0], [c[0], c[1], z1], [d[0], d[1], z1]);
+        const [o0, o1, i0, i1] = [outline[i], outline[j], inner[i], inner[j]];
+        if (s > 0) g.quad([...o0, z0], [...o1, z0], [...i1, z1], [...i0, z1]);
+        else g.quad([...o1, z0], [...o0, z0], [...i0, z1], [...i1, z1]);
       }
-    }
-    f.prism(inner, -h / 2, h / 2, { capKind: kind });
-    g.copy(f, (x, y, z) => [x, z, -L - y], false);
+    g.prism(inner, -h / 2, h / 2, { capKind: kind });
   };
-  slab(pear(1.12, -0.5, 1.0), 3.0, K.felt, 0.2);
-  slab(pear(0.8, -0.95, 0.85), 3.22, K.felt, 0.9);
-  slab(pear(0.58, -2.0, 0.7), 3.5, K.plate, 0.4);
+  slab(drop(2.9, -1.7, 1.55, 0.86, 0.62), 2.3, K.felt, 0.2, 0.22);
+  slab(drop(1.35, -2.05, 0.92, 0.66, 0.7), 2.44, K.felt, 0.9, 0.1);
+  slab(drop(0.6, -3.1, 0.5, 0.62, 0.9), 2.62, K.wood, 0.4, 0.08);
+  // the wire that holds the felt on, and a gallery round the moulding for the people who comb it
   g.paint(K.brass, 0, rng(), 0);
-  g.lathe([-0.9, -2.15, -L], [0, 1, 0], [[0, 0], [0.4, 0], [0.4, 0.3], [0.26, 0.36], [0.26, 3.94], [0.4, 4.0], [0.4, 4.3], [0, 4.3]], { seg: 12 });
-  // the wire staples that hold the felt
-  for (const y of [-0.9, 0.9]) g.rod([-0.1, y, -L - 1.62], [-0.1, y, -L + 1.62], 0.09, { seg: 6 });
-  // work lamps along the shank
-  g.paint(K.lamp, 0, 0.7, 5);
-  for (let i = 1; i < 14; i++) for (const s of [-1, 1]) g.box([s * 0.45, yh * 0.95 + 0.03, -i], [0.05, 0.05, 0.05]);
+  for (const s of [-1, 1]) g.rod([-1.05, L + s * 0.98, -1.3], [-1.05, L + s * 0.98, 1.3], 0.09, { seg: 6 });
+  g.lathe([-2.55, L, -1.42], [0, 0, 1], [[0, 0], [0.26, 0], [0.26, 0.1], [0.18, 0.12], [0.18, 2.72], [0.26, 2.74], [0.26, 2.84], [0, 2.84]], { seg: 10 });
+  g.paint(K.lamp, 0, 0.6, 5);
+  for (let i = 0; i < 40; i++) {
+    const a = i * 0.9;
+    const y = 0.7 + i * 0.27;
+    const r = 0.47 - 0.16 * (y / L);
+    g.box([Math.cos(a) * r, y, Math.sin(a) * r], [0.045, 0.045, 0.045]);
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) g.box([-2.9 + i * 0.32, L - 0.72 + Math.min(0, i - 4) * -0.01, s * 1.34], [0.05, 0.05, 0.05]);
+  return g;
+}
+
+/** What a hammer stands on: a quarter arch out from the wall, and the brass plate it is there to hit. Wall on +x. */
+export function bracketGeometry(wall, pivot, strike, q = 1) {
+  const g = new Geo();
+  const rng = makeRng('bracket');
+  const [px, py] = pivot;
+  const n = q ? 10 : 6;
+  const dx = wall - px + 0.4;
+  for (const z of [-1.15, 1.15]) {
+    const p = [[px - 0.8, py + 0.5], [px - 0.8, py - 0.55]];
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 0.5;
+      p.push([px - 0.3 + Math.sin(a) * (dx + 0.3), py - 0.6 - (1 - Math.cos(a)) * 2.5]);
+    }
+    p.push([px + dx, py + 0.5]);
+    g.paint(K.trim, 0, rng(), 0).prism(p, z - 0.22, z + 0.22, { capKind: K.trim });
+  }
+  g.paint(K.street, 0, rng(), 180).box([(px + wall) / 2 + 0.4, py - 0.42, 0], [dx - 0.2, 0.12, 2.1]);
+  // strike plate: turned brass let into the wall, worn bright in the middle
+  const [sx, sy, r] = strike;
+  g.lathe([sx + 0.6, sy, 0], [-1, 0, 0], [[r * 1.3, 0, K.trim], [r * 1.3, 0.5, K.brass], [r * 1.12, 0.62], [r * 1.05, 0.55], [r, 0.7], [r * 0.72, 0.8], [r * 0.68, 0.74], [r * 0.2, 0.84], [0, 0.84]], { seg: q ? 36 : 22 });
   return g;
 }
 
@@ -234,7 +260,7 @@ export function keywork(g, s0, s1, put, district, rng, q = 1) {
 export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   const list = [];
   for (const b of bays) {
-    if (b.kind === 'case') continue;
+    if (b.kind === 'case' || b.far > 0.5) continue;
     const { Y, R } = b.tiers;
     const len = b.s1 - b.s0 - 2.2;
     const lod = b.far; // 0 near the root, 1 at the tips
@@ -245,12 +271,12 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
         const deep = inner - R[i];
         let s = b.s0 + 1.1 + rng() * 0.8;
         while (s < b.s0 + 1.1 + len) {
-          const w = rng.range(0.22, 0.95) * (1 + lod * 1.6) * (q ? 1 : 1.5);
-          const gap = rng() < 0.16 ? rng.range(0.5, 1.6) : rng.range(0.05, 0.22);
-          if (rng() < 0.8) {
-            const tall = i === 0 && rng() < 0.22;
-            const h = (tall ? rng.range(1.2, 2.9) : rng.range(0.22, 0.8) * room) * (0.55 + 0.45 * rng());
-            const d = Math.min(deep * 0.6, rng.range(0.2, 0.5));
+          const w = rng.range(0.14, 0.52) * (1 + lod * 2.4) * (q ? 1 : 1.7);
+          const gap = (rng() < 0.2 ? rng.range(0.5, 2.2) : rng.range(0.03, 0.16)) * (1 + lod);
+          if (rng() < 0.62 - b.far * 0.4) {
+            const tall = i === 0 && rng() < 0.12;
+            const h = (tall ? rng.range(0.9, 2.2) : rng.range(0.12, 0.62) * room) * (0.4 + 0.6 * rng());
+            const d = Math.min(deep * 0.6, rng.range(0.12, 0.36));
             const r = tall ? R[i] + d * 0.6 : inner - d / 2 - rng() * (deep - d) * 0.5;
             list.push([s + w / 2, -H + r, half * -(Y[i] - (half > 0 ? 0 : 0)), w, h, d, half, b, tall ? 0.9 : rng()]);
           }
@@ -260,7 +286,18 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
   }
   const geo = new THREE.InstancedBufferGeometry();
   const box = new Geo();
-  box.paint(K.facade).box([0, 0, 0], [1, 1, 1], { skip: 'y-' });
+  box.paint(K.house).box([0, -0.09, 0], [1, 0.82, 1], { skip: 'y-y+' });
+  // a hipped roof; the shader reads its faces as plating because they do not stand upright
+  const [e, r] = [0.5, 0.32];
+  for (const [c, d] of [
+    [[-e, r, e], [e, r, e]],
+    [[e, r, e], [e, r, -e]],
+    [[e, r, -e], [-e, r, -e]],
+    [[-e, r, -e], [-e, r, e]],
+  ]) {
+    const ridge = (p) => [p[0] * 0.45, 0.5, 0];
+    box.quad(c, d, ridge(d), ridge(c));
+  }
   const base = box.build();
   for (const k of ['position', 'normal', 'uv', 'aK']) geo.setAttribute(k, base.attributes[k]);
   geo.setIndex(base.index);
@@ -278,7 +315,7 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses')) {
     if (new THREE.Vector3().crossVectors(x, y).dot(z) < 0) x.negate();
     m.makeBasis(x.multiplyScalar(w), y.multiplyScalar(h), z.multiplyScalar(d)).setPosition(p[0], p[1], p[2]);
     mesh.setMatrixAt(i, m);
-    aB.set([r > 0.86 ? K.bone : K.facade, b.district, rng(), h * M], i * 4);
+    aB.set([K.house, b.district, rng(), h * M], i * 4);
   });
   geo.setAttribute('aB', new THREE.InstancedBufferAttribute(aB, 4));
   mesh.frustumCulled = false;

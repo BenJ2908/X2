@@ -239,6 +239,8 @@ export class Sculpt extends ModelBuilder {
     const nc = cols ? cols.length - 1 : o.cols || this.n(16);
     const [a0, a1] = o.arc || [-Math.PI, Math.PI];
     const full = a1 - a0 > TAU - 1e-4;
+    // level sections stacked downwards wind the other way round
+    if (o.flat && keys.at(-1).at[1] < keys[0].at[1]) o = { ...o, flip: !o.flip };
     const ts = [];
     for (let i = 0; i < keys.length - 1; i++) {
       const sub = Math.max(1, this.fine ? (keys[i].sub ?? o.sub ?? 2) : Math.round((keys[i].sub ?? o.sub ?? 2) * 0.55));
@@ -284,7 +286,9 @@ export class Sculpt extends ModelBuilder {
     for (const e of [0, 1])
       if (caps[e]) {
         const ring = P[e ? P.length - 1 : 0];
-        this.cap(mat, ring, L.axis(e ? keys.length - 1 : 0).map((v) => (e ? v : -v)), { ...o, dome: caps[e] === true ? 0 : caps[e], end: e });
+        const up = o.flat && o.flip ? -1 : 1;
+        const n = L.axis(e ? keys.length - 1 : 0).map((v) => (e ? v : -v) * up);
+        this.cap(mat, ring, n, { ...o, dome: caps[e] === true ? 0 : caps[e], end: up > 0 ? e : !e });
       }
     L.ids = ids;
     return L;
@@ -325,6 +329,7 @@ export class Sculpt extends ModelBuilder {
     if (o.ao !== false) {
       soften(b, 0, n, 0.026, ao, o.strength ?? 0.8);
       for (const g of this.groups) soften(b, g.a, g.b, g.size, ao, g.strength ?? 0.8);
+      spread(b, ao);
     }
     // turn round to face -z
     for (let i = 0; i < n; i++) {
@@ -561,6 +566,24 @@ const DIRS = (() => {
   return out;
 })();
 let _vox = new Uint8Array(0);
+
+/** Even the shade out between neighbours, so single vertices do not leave smears. */
+function spread(b, ao) {
+  const n = ao.length;
+  for (let pass = 0; pass < 2; pass++) {
+    const sum = new Float32Array(n);
+    const num = new Uint16Array(n);
+    for (let i = 0; i < b.ni; i++) {
+      const p = b.idx[i];
+      const q = b.idx[i % 3 === 2 ? i - 2 : i + 1];
+      sum[p] += ao[q];
+      sum[q] += ao[p];
+      num[p]++;
+      num[q]++;
+    }
+    for (let i = 0; i < n; i++) if (num[i]) ao[i] = ao[i] * 0.45 + (sum[i] / num[i]) * 0.55;
+  }
+}
 
 /** Darken vertices a..b that sit in corners: fill a voxel grid with the surface, then look around from each vertex. */
 function soften(b, a, e, size, ao, strength) {

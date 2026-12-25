@@ -60,7 +60,7 @@ function order(M, men, b) {
   const gone = b.ago(now);
   if (now - b.first < 3) return;
   const busy = men.filter((e) => e.order || e.errand).length;
-  const free = men.filter((e) => e.spec.soldier && !e.order && !e.errand && !e.held && !e.stunned && e.turn === null);
+  const free = men.filter((e) => e.spec.soldier && !e.order && !e.errand && !e.held && !e.stunned && e.token === null);
   if (!free.length) return;
   const p = M.prey;
 

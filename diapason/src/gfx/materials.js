@@ -2,6 +2,7 @@
 // normal lamps, and the alert lamps), moving things by a small spherical-harmonic probe.
 import * as THREE from 'three';
 import { TexGen, RECIPES } from './texgen.js';
+import { waveUniforms, WAVE_PARS, PLATE_PARS, WAVE_MAIN, PLATE_MAIN } from './fx/surface.js';
 
 const PROPS = {
   // per-material overrides for the static set
@@ -16,7 +17,9 @@ const PROPS = {
   walnut: { env: 1.5 },
   parquet: { env: 1.6 },
   burl: { env: 1.4 },
+  gilt: { env: 1.25 },
   brick: { env: 1.2 },
+  mosaic: { env: 1.4 },
   mesh: { alphaTest: 0.3, side: THREE.DoubleSide, env: 0.6 },
 };
 
@@ -136,12 +139,12 @@ function pierce(mat, cu) {
 /** Patch a MeshStandardMaterial for baked static geometry. */
 function patchStatic(mat, cu, noise, key) {
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, cu, { uNoise: noise });
+    Object.assign(s.uniforms, cu, { uNoise: noise }, waveUniforms);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\n${STATIC_VERT_PARS}`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\n${STATIC_VERT}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${STATIC_FRAG_PARS}${HOLES_GLSL}`)
+      .replace('#include <common>', `#include <common>\n${STATIC_FRAG_PARS}${HOLES_GLSL}${WAVE_PARS}${PLATE_PARS}`)
       .replace('#include <envmap_physical_pars_fragment>', ENV_PARS)
       .replace(
         '#include <color_fragment>',
@@ -156,6 +159,7 @@ function patchStatic(mat, cu, noise, key) {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor * vColor.a * 2.0 * ( .85 + .3 * wn4_.g ), .045, 1.0 );`,
       )
+      .replace('#include <lights_physical_fragment>', `${WAVE_MAIN}${PLATE_MAIN}#include <lights_physical_fragment>`)
       .replace('#include <lights_fragment_maps>', STATIC_LIGHT)
       .replace('#include <opaque_fragment>', CLEAN);
   };
@@ -181,14 +185,14 @@ float lum_ = dot( uSH[0], vec3( .3, .59, .11 ) );
 /** Material for anything that moves. Expects ModelBuilder geometry (aMat). Each owner gets its own uSH/uRim/uFlash. */
 function patchActor(mat, u, noise, key) {
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u, { uNoise: noise });
+    Object.assign(s.uniforms, u, { uNoise: noise }, waveUniforms);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aMat; varying vec4 vMat; varying vec3 vOP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vOP = position;');
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec4 vMat; varying vec3 vOP; uniform vec3 uSH[4]; uniform vec3 uRim; uniform vec4 uFlash; uniform float uGlow, uDissolve; ${NOISE_GLSL}`,
+        `#include <common>\nvarying vec4 vMat; varying vec3 vOP; uniform vec3 uSH[4]; uniform vec3 uRim; uniform vec4 uFlash; uniform float uGlow, uDissolve; ${NOISE_GLSL}${WAVE_PARS}`,
       )
       .replace(
         '#include <color_fragment>',
@@ -201,6 +205,7 @@ function patchActor(mat, u, noise, key) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( vMat.x * ( .72 + .56 * on2_.r ), .045, 1.0 );')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMat.y;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb * vColor.rgb * vMat.z * uGlow + uFlash.rgb * uFlash.a;')
+      .replace('#include <lights_physical_fragment>', `${WAVE_MAIN}#include <lights_physical_fragment>`)
       .replace('#include <lights_fragment_maps>', ACTOR_LIGHT)
       .replace('#include <opaque_fragment>', CLEAN);
     if (mat.userData.weave) {

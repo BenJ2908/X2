@@ -39,6 +39,7 @@ export class Actor {
     this.solid = o.solid ?? true;
     this._res = {};
     this._stuck = 0;
+    this._upT = 0;
   }
 
   center(out = new THREE.Vector3()) {
@@ -201,7 +202,7 @@ export class Actor {
       }
     }
     if (v > 0.02 || !this.grounded) {
-      const f = L.phys.floor(this.pos.x, this.pos.z, this.pos.y + 0.55, 30);
+      const f = this._kerb(L.phys.floor(this.pos.x, this.pos.z, this.pos.y + 0.55, 30), dt);
       if (f === null) this.grounded = true;
       else if (this.pos.y > f + 0.5) {
         this.vel.y -= 14.5 * dt;
@@ -214,6 +215,20 @@ export class Actor {
       }
     }
     this.speed = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4);
+  }
+  /** The nav grid walks up anything lower than a knee, so when that is what is in the way, put a foot on it. */
+  _kerb(f, dt) {
+    const r = this._res;
+    if (r.wall && this.path) {
+      const k = this.radius + 0.1;
+      const g = this.L.phys.floor(this.pos.x - r.wx * k, this.pos.z - r.wz * k, this.pos.y + 0.46, 0.46);
+      if (g !== null) {
+        this._up = g;
+        this._upT = 0.25;
+      }
+    }
+    this._upT -= dt;
+    return this._upT > 0 && f !== null ? Math.max(f, this._up) : f;
   }
   _fall(dt) {
     this.vel.x = damp(this.vel.x, 0, 3.4, dt);

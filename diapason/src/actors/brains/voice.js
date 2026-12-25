@@ -5,27 +5,16 @@ import { rnd } from './job.js';
 
 /** What to say instead when nobody has written a line for exactly this. */
 const LIKE = {
-  push: ['advance', 'flank'],
-  rush: ['charge', 'push', 'spot'],
-  throw: ['grenade', 'flush'],
+  rush: ['push', 'spot'],
   flash: ['throw', 'grenade'],
-  cover: ['suppress', 'reload'],
-  suppress: ['cover'],
-  hear: ['curious', 'noise'],
-  look: ['search', 'lost'],
-  calm: ['clear', 'nothing', 'giveup'],
-  found: ['sleeper', 'body', 'down'],
-  alarm: ['help', 'found', 'spot'],
-  order: ['command', 'flank'],
-  present: ['order', 'command'],
-  yield: ['surrender', 'hurt'],
-  leave: ['yield', 'down'],
-  back: ['retreat', 'fallback', 'hurt'],
-  shield: ['broken', 'hurt'],
-  wake: ['hear', 'curious'],
-  taunt: ['fight', 'talk', 'idle'],
-  chat: ['idle', 'talk'],
-  hit: ['taunt'],
+  mortar: ['throw', 'grenade'],
+  damper: ['push', 'spot'],
+  present: ['order'],
+  halt: ['arrest', 'spot'],
+  again: ['refound', 'spot'],
+  shield: ['hurt'],
+  wake: ['hear'],
+  last: ['back'],
 };
 /** chatter, news, orders, and warnings the player is owed */
 export const PRIO = { chatter: 0, news: 1, order: 2, warning: 3 };

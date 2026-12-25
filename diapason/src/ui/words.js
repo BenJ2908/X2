@@ -38,6 +38,17 @@ export const TIPS = [
   { text: 'The Bellows breathes in for four seconds and out for five. Walk with it.', for: ['w8'] },
 ];
 
+/** The same, for people who are only here to look. */
+export const VISITOR_TIPS = [
+  { text: 'Everything on the walls works. Hold or press {use} and find out.' },
+  { text: 'The small organ in the Great is in tune on weekdays.' },
+  { text: 'Visitors may not be shot at. If it happens, tell someone.' },
+  { text: 'You may run. {sprint} is the key for it. Nobody will be pleased.' },
+  { text: 'If you are lost, that is the Echo. If you are not lost, it is still the Echo.' },
+  { text: 'Please do not lean on the strings.' },
+  { text: '{pause} hands the pass back.' },
+];
+
 /** How the incident form describes what put you on the floor. Keyed by hit.kind. */
 export const INCIDENTS = {
   fall: ['You left the deck without using the stairs.', 'The railings on this deck are not ornamental.', 'Gravity on this station is supplied free of charge.'],
@@ -162,5 +173,13 @@ export const CREDITS = [
   },
   { h: '', lines: ['Nobody was hurt in the making of this station.', 'Would whoever has borrowed the B flat please return it.'] },
 ];
+
+/** First words of the programme after each ending. */
+export const LAST_WORDS = {
+  strike: 'It was very quiet.',
+  mute: 'The instrument is out of order. There is a notice on it.',
+  listen: 'Somebody answered.',
+  turn: 'Somebody answered.',
+};
 
 export const pickLine = (list, seed) => list[Math.abs(Math.floor(seed)) % list.length];

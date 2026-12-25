@@ -1,0 +1,1270 @@
+/* Menus: the title page, stop-jambs, and forms on the desk. Tickets, slips and programmes are in paper.css.
+   Everything is sized in em from --ms. */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  --ms: clamp(15px, min(2.3vh, 1.65vw), 27px);
+  --desk: #193a31;
+  --desk2: #21493e;
+  font: 400 var(--ms) / 1.35 var(--text);
+  color: var(--bone);
+}
+.menu button,
+.menu input {
+  outline: 0;
+}
+.menu h2,
+.menu h3 {
+  font-family: var(--title);
+  line-height: 1.05;
+}
+.menu.hidden,
+.leaving {
+  pointer-events: none;
+}
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-p) transparent;
+}
+
+/* ---- title page: same frame and band as #boot in style.css ---- */
+.title-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  --frame: clamp(6px, 1.6vmin, 16px);
+  padding: calc(var(--frame) + var(--st)) calc(var(--frame) + var(--sr)) calc(var(--frame) + var(--sb)) calc(var(--frame) + var(--sl));
+}
+.tp-view {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  /* the frame is this shadow, so the middle stays open to the canvas underneath */
+  box-shadow: 0 0 0 100vmax var(--bone);
+}
+.tp-view > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.8s,
+    transform 0.8s cubic-bezier(0.3, 0, 0.1, 1);
+}
+.open .tp-view > svg {
+  transform: translateX(15.5%) scale(1.31);
+}
+.live .tp-view > svg {
+  opacity: 0;
+}
+.title-page > .band {
+  position: relative;
+}
+.tp-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(25.5em, 47%);
+  padding: clamp(6px, 1.7vmin, 18px);
+  display: grid;
+  align-items: end;
+}
+.tp-slot > .jamb-panel {
+  max-height: 100%;
+}
+.tp-full {
+  position: absolute;
+  right: clamp(6px, 1.7vmin, 18px);
+  top: clamp(6px, 1.7vmin, 18px);
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: var(--ink);
+  color: var(--bone);
+}
+.tp-full:hover {
+  color: var(--brass);
+}
+
+/* ---- a stop-jamb ---- */
+.jamb-panel {
+  --n: 0.5em;
+  --in: 0.32em;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15em 1.2em 0.9em 1.1em;
+  min-height: 0;
+}
+.scr {
+  position: absolute;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--line);
+}
+.scr::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: var(--ink);
+  transform: rotate(28deg);
+}
+.scr:nth-child(1) {
+  left: 1em;
+  top: 1em;
+}
+.scr:nth-child(2) {
+  right: 1em;
+  top: 1em;
+}
+.scr:nth-child(3) {
+  left: 1em;
+  bottom: 1em;
+}
+.scr:nth-child(4) {
+  right: 1em;
+  bottom: 1em;
+}
+.jp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  padding: 0.35em 1em 0.8em 0.85em;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.jp-head .emblem {
+  width: 2.5em;
+  height: 2.5em;
+  flex: none;
+  color: var(--brass);
+}
+.jp-head h2 {
+  font-size: 1.36em;
+}
+.jp-head p {
+  margin-top: 0.2em;
+  color: var(--dim);
+  font-size: 0.92em;
+  line-height: 1.25;
+}
+.jp-rows {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 0.12em;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 0.4em 0;
+}
+.jp-foot {
+  flex: none;
+  padding: 0.5em 1em 0.35em;
+  color: var(--dim);
+  font-size: 0.86em;
+}
+
+/* ---- a drawstop: pushed in it covers its hole, drawn it stands out on a brass rod ---- */
+.stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  align-items: center;
+  min-height: max(3.5em, 48px);
+  padding: 0.2em 0.5em 0.2em 0;
+  flex: none;
+}
+.st-art {
+  position: relative;
+  width: 2.5em;
+  height: 2.5em;
+  margin-left: 0.3em;
+}
+.st-art::before {
+  content: '';
+  position: absolute;
+  inset: 0.5em;
+  border-radius: 50%;
+  background: #000;
+  box-shadow:
+    0 0 0 0.14em var(--ink2),
+    0 0 0 0.2em var(--line);
+}
+.st-rod {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5em;
+  height: 0.7em;
+  margin-top: -0.35em;
+  background: var(--brass);
+  border-block: 0.1em solid var(--brass-p);
+  border-left: 0.12em solid var(--ink);
+  transform-origin: 0 50%;
+  transform: rotate(16deg) scaleX(0.1);
+  transition: transform 0.28s var(--spring);
+}
+.st-knob {
+  position: absolute;
+  inset: 0.1em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 0.16em var(--brass),
+    inset 0 0 0 0.24em var(--ink),
+    0 0 0 0.09em var(--ink);
+  transform: translate(0.08em, 0.02em);
+  transition: transform 0.28s var(--spring);
+}
+.st-knob:not(:empty) {
+  font: 400 1.12em/1 var(--title);
+  inset: 0.09em;
+  padding-top: 0.05em;
+}
+.stop:focus .st-knob {
+  transform: translate(1.24em, 0.36em);
+}
+.stop:focus .st-rod {
+  transform: rotate(16deg) scaleX(1);
+}
+.stop:active .st-knob {
+  transform: translate(1.5em, 0.43em);
+  transition-duration: 0.05s;
+}
+.st-say {
+  padding-left: 0.3em;
+}
+.st-say b {
+  display: block;
+  font: 400 1.34em/1.1 var(--title);
+}
+.st-say small {
+  display: block;
+  font-size: 0.88em;
+  line-height: 1.22;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+.stop:focus .st-say b {
+  color: #f0bd5c;
+}
+.stop:focus .st-say small {
+  color: var(--bone);
+}
+.stop::after {
+  content: '';
+  position: absolute;
+  left: 4.8em;
+  right: 0.6em;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink2);
+}
+.stop:focus::after {
+  background: var(--brass);
+}
+.stop:last-child:not(:focus)::after {
+  display: none;
+}
+.stop.quiet .st-knob {
+  background: var(--dim);
+}
+.stop.quiet .st-say b {
+  font-size: 1.1em;
+}
+
+/* ---- the desk, and a form on it ---- */
+.desk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(clamp(6px, 2.4vmin, 30px) + var(--st)) calc(clamp(6px, 2.4vmin, 30px) + var(--sr)) calc(clamp(6px, 2.4vmin, 30px) + var(--sb))
+    calc(clamp(6px, 2.4vmin, 30px) + var(--sl));
+  background: var(--desk);
+}
+/* tooled leather: a double line, and brass on the corners */
+.dk-line {
+  position: absolute;
+  inset: clamp(4px, 1.1vmin, 14px);
+  border: 1px solid var(--desk2);
+  outline: 1px solid var(--desk2);
+  outline-offset: -5px;
+}
+.desk::before,
+.desk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--brass);
+  --c: clamp(18px, 6vmin, 74px);
+  clip-path: polygon(0 0, var(--c) 0, 0 var(--c), 0 calc(100% - var(--c)), var(--c) 100%, 0 100%, 0 0);
+}
+.desk::after {
+  clip-path: polygon(100% 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 100% 100%, 100% 0);
+}
+.sheet {
+  position: relative;
+  z-index: 1;
+  width: min(48em, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.35em 1.6em 1.2em 1.6em;
+  background: var(--bone);
+  color: var(--ink);
+  --line: var(--line-p);
+  box-shadow: 0.42em 0.42em 0 rgba(10, 20, 16, 0.34);
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0.5em;
+  border: 1px solid var(--line-p);
+  pointer-events: none;
+}
+.sh-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+  padding: 0 0.3em 0.75em;
+  border-bottom: 3px double var(--ink);
+}
+.sh-head .emblem {
+  width: 3em;
+  height: 3em;
+  flex: none;
+}
+.sh-name {
+  flex: 1;
+  min-width: 0;
+}
+.sh-org {
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim-p);
+  line-height: 1.2;
+}
+.sh-head h2 {
+  font-size: 2em;
+}
+.sh-form {
+  text-align: right;
+  font-size: 0.86em;
+  line-height: 1.25;
+  color: var(--dim-p);
+}
+.sh-form b {
+  display: block;
+  color: var(--ink);
+  font: 400 1.35em/1.1 var(--title);
+}
+.sh-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8em 0.3em 0;
+}
+.sheet .k {
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow:
+    0 0 0 0.09em var(--bone),
+    0 0 0 0.2em var(--brass-p);
+}
+.sheet .k-none {
+  background: none;
+  color: var(--oxide-p);
+  box-shadow: inset 0 0 0 1px var(--oxide-p);
+}
+
+/* ---- stubs: torn off along the dots ---- */
+.stubs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0.9em 0.3em 0;
+}
+.sheet > .stubs {
+  border-top: 0;
+}
+.stub {
+  position: relative;
+  min-height: max(2.7em, 46px);
+  padding: 0.35em 1.5em 0.3em;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: transform 0.16s var(--spring);
+}
+.stub b {
+  font: 400 1.22em/1.1 var(--title);
+}
+.stub small {
+  font-size: 0.8em;
+  line-height: 1.2;
+  color: var(--dim-p);
+}
+.stub.main {
+  background: var(--ink);
+  color: var(--bone);
+}
+.stub.main small {
+  color: var(--dim);
+}
+.stub + .stub::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: radial-gradient(circle, var(--bone) 1.7px, transparent 2.1px) 0 0/4px 8px repeat-y;
+}
+.stub:focus {
+  transform: translateY(0.3em);
+  background: var(--brass);
+  color: var(--ink);
+}
+.stub:focus small {
+  color: var(--ink);
+}
+.stub:active {
+  transform: translateY(0.55em);
+}
+
+.stub-note {
+  flex: 1;
+  align-self: center;
+  padding-left: 1.2em;
+  text-align: right;
+  font-size: 0.9em;
+  line-height: 1.25;
+  color: var(--dim-p);
+}
+
+/* ---- ledger lines ---- */
+.entry {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5em;
+  line-height: 1.42;
+}
+.entry dt {
+  text-wrap: pretty;
+}
+.entry i {
+  flex: 1;
+  min-width: 1.4em;
+  border-bottom: 2px dotted var(--line-p);
+  transform: translateY(-0.18em);
+}
+.entry dd {
+  flex: none;
+  max-width: 60%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---- form controls ---- */
+.c-slide {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.c-rule {
+  position: relative;
+  width: 11.5em;
+  height: max(2.4em, 40px);
+  display: block;
+}
+/* an engraved rule: ten divisions, every fifth one long */
+.c-rule::before {
+  content: '';
+  position: absolute;
+  left: 0.62em;
+  right: 0.62em;
+  top: 50%;
+  height: 0.62em;
+  border-top: 2px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10%);
+  border-right: 1px solid var(--ink);
+}
+.c-rule input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.c-rule input::-webkit-slider-runnable-track {
+  background: none;
+}
+.c-rule input::-moz-range-track {
+  background: none;
+}
+.c-rule input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.25em;
+  height: 1.7em;
+  background: var(--brass);
+  border: 2px solid var(--ink);
+  border-radius: 0.2em 0.2em 50% 50%/0.2em 0.2em 28% 28%;
+}
+.c-rule input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25em;
+  height: 1.7em;
+  background: var(--brass);
+  border: 2px solid var(--ink);
+  border-radius: 0.2em 0.2em 50% 50%/0.2em 0.2em 28% 28%;
+}
+.c-rule input:focus::-webkit-slider-thumb {
+  background: var(--oxide-p);
+}
+.c-rule input:focus::-moz-range-thumb {
+  background: var(--oxide-p);
+}
+.c-slide output {
+  min-width: 2.7em;
+  padding: 0.1em 0.3em 0;
+  text-align: center;
+  font: 400 1.12em/1.5 var(--title);
+  border: 1px solid var(--ink);
+}
+.c-slide:focus-within output {
+  background: var(--ink);
+  color: var(--bone);
+}
+.c-box {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: max(2.4em, 44px);
+  min-width: 5em;
+  font-weight: 700;
+}
+.c-box i {
+  position: relative;
+  width: 1.55em;
+  height: 1.55em;
+  border: 2px solid var(--ink);
+}
+.c-box svg {
+  position: absolute;
+  left: -0.12em;
+  bottom: -0.05em;
+  width: 2.1em;
+  height: 2.1em;
+  fill: none;
+  stroke: var(--oxide-p);
+  stroke-width: 3.6;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  transition: stroke-dashoffset 0.16s ease-out;
+}
+.c-box[aria-checked='true'] svg {
+  stroke-dashoffset: 0;
+}
+.c-box:disabled {
+  opacity: 0.45;
+}
+.c-box:focus i,
+.ky-row:focus {
+  background: var(--ink);
+}
+.c-box:focus svg {
+  stroke: #ff9a78;
+}
+.c-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.35em;
+}
+.c-pick button {
+  position: relative;
+  min-height: max(2.3em, 44px);
+  padding: 0 0.85em;
+  font-weight: 600;
+  font-size: 1.05em;
+}
+.c-pick svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2.2em;
+  margin-top: -1.1em;
+  fill: none;
+  stroke: var(--oxide-p);
+  stroke-width: 2.6;
+  overflow: visible;
+  opacity: 0;
+}
+.c-pick svg path {
+  vector-effect: non-scaling-stroke;
+}
+.c-pick [aria-checked='true'] {
+  font-weight: 800;
+}
+.c-pick [aria-checked='true'] svg {
+  opacity: 1;
+}
+.c-pick button:focus {
+  background: var(--ink);
+  color: var(--bone);
+}
+.c-pick button:focus svg {
+  stroke: #ff9a78;
+}
+
+/* ---- settings ---- */
+.sheet.settings {
+  width: min(56em, 100%);
+  height: min(40em, 100%);
+}
+.se-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 9.4em 1fr;
+}
+/* index tabs down the side; the open one joins the page */
+.se-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  padding-top: 0.3em;
+  border-right: 2px solid var(--ink);
+}
+.se-tab {
+  --cut: polygon(0.5em 0, 100% 0, 100% 100%, 0.5em 100%, 0 calc(100% - 0.5em), 0 0.5em);
+  --rim: 2px 0 2px 2px;
+  position: relative;
+  isolation: isolate;
+  margin-right: -2px;
+  min-height: max(2.5em, 44px);
+  padding: 0 0.9em;
+  background: var(--ink);
+  clip-path: var(--cut);
+  font: 400 1.18em/1 var(--title);
+}
+/* the paper, leaving an even ink edge round the cut corners */
+.se-tab::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--rim);
+  background: var(--paper);
+  clip-path: var(--cut);
+}
+.se-tab:not(.on) {
+  margin-right: 0;
+}
+.se-tab.on::before {
+  background: var(--bone);
+}
+.se-tab:focus {
+  color: var(--bone);
+}
+.se-tab:focus::before {
+  background: var(--ink);
+}
+.se-pane {
+  padding: 0 0.4em 0.6em 1.4em;
+}
+.se-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4em;
+  min-height: 3.7em;
+  padding: 0.45em 0;
+  border-bottom: 1px solid var(--line-p);
+}
+.se-say {
+  flex: 1;
+  min-width: 0;
+}
+.se-say b {
+  display: block;
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.se-say small {
+  display: block;
+  font-size: 0.9em;
+  line-height: 1.28;
+  color: var(--dim-p);
+  text-wrap: pretty;
+}
+.se-ask {
+  flex: none;
+  max-width: 24em;
+}
+.se-now {
+  margin-top: 0.4em;
+  min-height: 2.4em;
+  padding: 0 1em;
+  background: var(--oxide-p);
+  color: var(--bone);
+  font-weight: 700;
+}
+.se-now:focus {
+  background: var(--ink);
+}
+.sample {
+  --fs: 1em;
+  margin-top: 1.1em;
+  padding: 1.1em;
+  background: #6d6450;
+  min-height: 9em;
+  display: grid;
+  place-items: center;
+  color: var(--bone);
+}
+.sample .cap {
+  --line: #8d8068;
+}
+.sample[data-off] .cap,
+.sample:not([data-off]) .sample-off {
+  display: none;
+}
+.sample-off {
+  background: var(--ink);
+  padding: 0.3em 0.9em;
+}
+
+/* ---- keys ---- */
+.ky-say {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.35em 0 0.5em;
+  background: var(--bone);
+  color: var(--oxide-p);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ky-cols {
+  columns: 2;
+  column-gap: 1.8em;
+}
+.ky-cols section {
+  break-inside: avoid-column;
+  margin-bottom: 0.9em;
+}
+.ky-cols h3 {
+  font-size: 1.22em;
+  padding-bottom: 0.15em;
+  border-bottom: 2px solid var(--ink);
+}
+.ky-row {
+  width: 100%;
+  min-height: max(2.15em, 36px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.05em 0.3em 0.05em 0.35em;
+  border-bottom: 1px solid var(--line-p);
+}
+.ky-row:focus {
+  color: var(--bone);
+}
+.ky-caps {
+  display: flex;
+}
+.ky-caps em {
+  font-weight: 700;
+  color: #ff9a78;
+}
+.ky-row.ask {
+  background: var(--ink);
+  color: var(--bone);
+}
+.ky .stubs {
+  margin: 0.2em 0 0;
+}
+
+/* ---- visitor's pass ---- */
+.sheet.pass {
+  width: min(78em, 100%);
+}
+.ps-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.72fr 1fr;
+  gap: 1.5em;
+}
+.ps-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8em;
+  min-height: 0;
+}
+.ps-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+.ps-row {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 48px;
+  padding: 0.32em 0.7em 0.32em 0.4em;
+  border-bottom: 1px solid var(--line-p);
+}
+.ps-row:last-child {
+  border-bottom: 0;
+}
+.ps-row i,
+.ro-row i {
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  font: 400 1.12em/1 var(--title);
+}
+.ps-row b,
+.ro-row b {
+  display: block;
+  font: 400 1.2em/1.12 var(--title);
+}
+.ps-row small,
+.ro-row small {
+  display: block;
+  font-size: 0.88em;
+  line-height: 1.24;
+  color: var(--dim-p);
+  text-wrap: pretty;
+}
+.ps-row:focus,
+.ro-row:focus {
+  background: var(--ink);
+  color: var(--bone);
+}
+.ps-row:focus small,
+.ro-row:focus small,
+.ro-row:focus em {
+  color: var(--dim);
+}
+.ps-row:focus i,
+.ro-row:focus i {
+  background: var(--oxide-p);
+  border-color: var(--bone);
+}
+.admit {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.7em 1.4em;
+  margin-right: 0.4em;
+  background: var(--paper);
+  /* bitten corners, like any ticket */
+  --r: 0.6em;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--r), #000 calc(var(--r) + 0.5px)) 0 0/51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--r), #000 calc(var(--r) + 0.5px)) 100% 0/51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--r), #000 calc(var(--r) + 0.5px)) 0 100%/51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--r), #000 calc(var(--r) + 0.5px)) 100% 100%/51% 51% no-repeat;
+}
+.admit .emblem {
+  width: 3.4em;
+  height: 3.4em;
+  flex: none;
+  color: var(--oxide-p);
+}
+.admit b {
+  font: 400 1.5em/1.1 var(--title);
+}
+.admit p {
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+/* ---- roster ---- */
+.sheet.roster {
+  width: min(50em, 100%);
+}
+.ro-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lead {
+  color: var(--dim-p);
+  line-height: 1.3;
+  padding-bottom: 0.5em;
+}
+.ro-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  touch-action: pan-y;
+  display: grid;
+  grid: repeat(4, auto) / auto-flow 1fr;
+  column-gap: 1.4em;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+.ro-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: max(3.7em, 48px);
+  padding: 0.3em 0.6em 0.3em 0.4em;
+  border-bottom: 1px solid var(--line-p);
+}
+.ro-row span {
+  flex: 1;
+}
+.ro-row em {
+  font-size: 0.86em;
+  text-align: right;
+  color: var(--dim-p);
+  max-width: 7em;
+  line-height: 1.2;
+}
+.ro-row:disabled {
+  cursor: default;
+}
+.ro-row:disabled b {
+  color: var(--dim-p);
+}
+.ro-row:disabled i {
+  border-style: dashed;
+  color: var(--dim-p);
+}
+.ro-shift {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding-top: 0.6em;
+}
+.ro-shift > b {
+  font-size: 1.08em;
+}
+
+/* ---- smaller windows ---- */
+@media (max-width: 860px) {
+  .ps-body {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.9em;
+  }
+}
+/* a phone on its side: the jamb gets the whole height, the name moves over */
+@media (max-height: 480px) and (orientation: landscape) {
+  .title-page {
+    grid-template: 1fr auto / min(22em, 40%) 1fr;
+  }
+  .tp-view {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .title-page > .band {
+    grid-area: 2 / 2;
+    background: var(--bone);
+  }
+  .tp-slot {
+    width: calc(min(22em, 40%));
+    padding: 4px;
+  }
+  .title-page .band-say,
+  .title-page .jp-head {
+    display: none;
+  }
+  .jamb-panel {
+    padding: 0.5em 0.8em;
+  }
+  .scr {
+    display: none;
+  }
+  .st-art {
+    font-size: 0.86em;
+  }
+  .stop {
+    min-height: 44px;
+  }
+  .st-say small {
+    font-size: 0.84em;
+    line-height: 1.12;
+  }
+  .st-say b {
+    font-size: 1.2em;
+  }
+  .sheet {
+    padding: 0.8em 1.1em 0.8em;
+  }
+  .sh-head {
+    padding-bottom: 0.3em;
+  }
+  .sh-head .emblem {
+    width: 2em;
+    height: 2em;
+  }
+  .sh-org {
+    display: none;
+  }
+  .sh-head h2 {
+    font-size: 1.5em;
+  }
+  .sh-body {
+    padding-top: 0.45em;
+  }
+  .stubs {
+    margin-top: 0.4em;
+  }
+  .stub {
+    min-height: 44px;
+  }
+  .admit,
+  .roster .lead {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  .open .tp-view > svg {
+    transform: translateY(-24%) scale(1.02);
+  }
+  .title-page {
+    grid-template-rows: auto 1fr;
+  }
+  .title-page > .band {
+    order: -1;
+  }
+  .tp-slot {
+    top: auto;
+    width: 100%;
+  }
+  .tp-full {
+    display: none;
+  }
+  .se-body {
+    grid-template: auto 1fr / 1fr;
+  }
+  .se-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .se-tab {
+    flex: 1 1 auto;
+    margin: 0 0 -2px;
+    padding: 0 0.55em;
+    font-size: 1.04em;
+    text-align: center;
+    --cut: polygon(0.4em 0, calc(100% - 0.4em) 0, 100% 0.4em, 100% 100%, 0 100%, 0 0.4em);
+    --rim: 2px 2px 0 2px;
+  }
+  .se-tab:not(.on) {
+    margin: 0;
+  }
+  .se-pane {
+    padding: 0.2em 0 0.6em;
+  }
+  .sheet.settings {
+    height: 100%;
+  }
+  .ps-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+  }
+  .ps-left {
+    flex: none;
+  }
+  .ro-list {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .sheet {
+    padding: 1em 0.9em 0.9em;
+  }
+  .sh-form span,
+  .stub-note,
+  .admit {
+    display: none;
+  }
+  .sh-head h2 {
+    font-size: 1.6em;
+  }
+  .sh-head .emblem {
+    width: 2.3em;
+    height: 2.3em;
+  }
+  .se-row {
+    flex-wrap: wrap;
+    gap: 0.1em 1em;
+    padding: 0.55em 0;
+  }
+  .se-row:has(.c-slide, .c-pick) .se-say {
+    flex-basis: 100%;
+  }
+  .ky-cols {
+    columns: 1;
+  }
+  .stubs .stub {
+    flex: 1;
+    padding-inline: 0.7em;
+  }
+}
+
+/* ---- deck pictures: flat inks ---- */
+.vig {
+  display: block;
+}
+.vi {
+  fill: var(--ink);
+}
+.vb {
+  fill: var(--bone);
+}
+.vc {
+  fill: #e9d6ac;
+}
+.vp {
+  fill: #e4b48d;
+}
+.vr {
+  fill: var(--brass);
+}
+.vo {
+  fill: var(--oxide);
+}
+.vg {
+  fill: #2b5a4d;
+}
+.vt {
+  fill: var(--celadon);
+}
+.vl {
+  fill: none;
+  stroke: var(--ink);
+}
+.vlb {
+  stroke: var(--bone);
+}
+.vlr {
+  stroke: var(--brass);
+}
+
+/* ---- the section drawing ---- */
+.section {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sec-dust {
+  fill: #ecd3b2;
+}
+.sec-seam {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 6;
+}
+.sec-way {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 13;
+}
+.sec-line {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 5;
+}
+.sec-quay {
+  stroke: var(--oxide);
+  stroke-width: 6;
+}
+.sec-room {
+  fill: transparent;
+  stroke: var(--bone);
+  stroke-width: 4;
+}
+.sec-open {
+  stroke: none;
+}
+.sec-no circle {
+  fill: var(--bone);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.sec-no text {
+  font: 400 21px var(--title);
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.sec-words text {
+  font: 400 21px var(--title);
+  letter-spacing: 3px;
+  fill: var(--ink);
+}
+.sec-words .sec-small {
+  font: 500 14.5px var(--text);
+  letter-spacing: 0;
+}
+.sec-deck {
+  cursor: pointer;
+}
+.sec-deck.on .sec-room {
+  stroke: var(--oxide);
+  stroke-width: 7;
+}
+.sec-deck.on .sec-no circle {
+  fill: var(--oxide-p);
+  r: 20px;
+}
+.sec-deck.on .sec-no text {
+  fill: var(--bone);
+}

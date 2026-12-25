@@ -32,22 +32,22 @@ const SAME = {
   wool: 'felt',
   ceramic: 'tile',
 };
-const PALE = [0.95, 0.94, 0.9];
-const RED_PING = glow(C.red, 4);
+const CREAM = [1.8, 1.9, 2.1]; // turns grey chips into enamel ones
+const RED_PING = [3, 0.42, 0.08];
 const TEAL_PING = glow(C.teal, 1.5);
 
 /** One entry per surface. ring: how much it rings. shed: what flies off. mark: what is left behind. */
 const SURFACES = {
-  metal: { ring: 1, sparks: 1, dust: 0, mark: 'dent', shed: 'metal', loose: 0.35 },
-  enamel: { ring: 0.9, sparks: 0.7, dust: 0.6, mark: 'dent', shed: 'enamel', loose: 1.4, bits: [P.chip, 2, PALE], colour: PALE },
-  stone: { ring: 0.55, sparks: 0.35, dust: 1.4, mark: 'chip', shed: 'stone', loose: 1.6, bits: [P.chip, 5, null], grit: 2 },
-  wood: { ring: 0.4, sparks: 0.15, dust: 0.8, mark: 'split', shed: 'wood', loose: 2, bits: [P.sliver, 6, null], colour: [0.5, 0.34, 0.2] },
-  cloth: { ring: 0, sparks: 0, dust: 1.1, mark: 'scuff', shed: null, loose: 0, bits: [P.thread, 3, null], colour: [0.42, 0.36, 0.33] },
-  glass: { ring: 0.9, sparks: 0.3, dust: 0.3, mark: 'crack', shed: 'glass', loose: 2.4, bits: [P.spray, 8, null], colour: [0.8, 0.9, 0.88] },
-  rubber: { ring: 0.15, sparks: 0, dust: 0.4, mark: 'scuff', shed: 'rubber', loose: 0.6, bits: [P.crumb, 5, null], colour: [0.12, 0.12, 0.12] },
-  felt: { ring: 0, sparks: 0, dust: 0.6, mark: 'scuff', shed: 'felt', loose: 0.5, bits: [P.lint, 5, null], colour: [0.2, 0.2, 0.36] },
-  tile: { ring: 0.8, sparks: 0.3, dust: 1, mark: 'crack', shed: 'tile', loose: 2, bits: [P.chip, 4, PALE], colour: PALE, grit: 1 },
-  foam: { ring: 0, sparks: 0, dust: 0.8, mark: 'scuff', shed: 'foam', loose: 1.2, bits: [P.crumb, 5, [2.6, 2.6, 2.8]], colour: [0.3, 0.3, 0.33] },
+  metal: { ring: 1, sparks: 1, dust: 0.3, mark: 'dent', shed: 'metal', loose: 0.5, colour: [0.3, 0.27, 0.24] },
+  enamel: { ring: 0.9, sparks: 0.7, dust: 0.7, mark: 'dent', shed: 'enamel', loose: 1.8, bits: [P.chip, 4, CREAM], colour: [0.5, 0.46, 0.4] },
+  stone: { ring: 0.55, sparks: 0.35, dust: 1.5, mark: 'chip', shed: 'stone', loose: 2, bits: [P.chip, 8, null], grit: 3 },
+  wood: { ring: 0.4, sparks: 0.15, dust: 0.9, mark: 'split', shed: 'wood', loose: 2.4, bits: [P.sliver, 9, null], colour: [0.42, 0.27, 0.15] },
+  cloth: { ring: 0, sparks: 0, dust: 1.2, mark: 'scuff', shed: null, loose: 0, bits: [P.thread, 5, null], colour: [0.4, 0.33, 0.3] },
+  glass: { ring: 0.9, sparks: 0.3, dust: 0.3, mark: 'crack', shed: 'glass', loose: 3, bits: [P.spray, 12, null], colour: [0.6, 0.7, 0.68] },
+  rubber: { ring: 0.15, sparks: 0, dust: 0.5, mark: 'scuff', shed: 'rubber', loose: 1, bits: [P.crumb, 9, null], colour: [0.09, 0.09, 0.09] },
+  felt: { ring: 0, sparks: 0, dust: 0.5, mark: 'scuff', shed: 'felt', loose: 0.6, bits: [P.lint, 8, null], colour: [0.1, 0.09, 0.17] },
+  tile: { ring: 0.8, sparks: 0.3, dust: 1.2, mark: 'craze', shed: 'tile', loose: 2.6, bits: [P.chip, 7, CREAM], colour: [0.5, 0.48, 0.45], grit: 2 },
+  foam: { ring: 0, sparks: 0, dust: 1, mark: 'scuff', shed: 'foam', loose: 2, bits: [P.crumb, 10, [3.4, 3.4, 3.7]], colour: [0.2, 0.2, 0.22] },
 };
 export const surfaceOf = (name) => SURFACES[name] || SURFACES[SAME[name]] || SURFACES.metal;
 
@@ -95,10 +95,12 @@ function surface(fx, h, k, s) {
   const q = 0.75 + e * 0.35;
   pings(fx, h, k, s.ring);
   p.scale = q;
+  p.scale = q * (0.45 + s.ring * 0.4); // soft things hardly flash
   p.put(P.flash, x + nx * 0.03, y + ny * 0.03, z + nz * 0.03, 0, 0, 0);
+  p.scale = q;
   if (s.sparks) {
-    p.spray(P.splash, 4 * s.sparks * q, x, y, z, nx, ny, nz, 0.85, 3, 8);
-    p.spray(red ? P.redspark : P.spark, (red ? 9 : 7) * s.sparks * e, x, y, z, nx, ny, nz, 0.8, 1.6, 6);
+    p.spray(P.splash, 7 * s.sparks * q, x, y, z, nx, ny, nz, 0.85, 3, 9);
+    p.spray(red ? P.redspark : P.spark, (red ? 14 : 12) * s.sparks * e, x, y, z, nx, ny, nz, 0.8, 1.6, 6);
   }
   if (s.bits) {
     p.tint(s.bits[2]);
@@ -107,8 +109,9 @@ function surface(fx, h, k, s) {
   }
   if (s.dust) {
     p.tint(s.colour ? tinted(s.colour) : null);
-    p.spray(P.dust, 1.6 * s.dust * e, x, y, z, nx, ny, nz, 0.45, 0.8, 2.6);
-    p.spray(P.puffet, 2 * s.dust, x, y, z, nx, ny, nz, 0.9, 0.6, 2);
+    // a jet straight off the surface, and a collar round its foot
+    p.spray(P.dust, 2.6 * s.dust * e, x, y, z, nx, ny, nz, 0.35, 0.9, 3.4);
+    p.spray(P.puffet, 3.4 * s.dust, x, y, z, nx, ny, nz, 1, 0.6, 2.2);
     p.tint(null);
   }
   if (s.grit) p.spray(P.grit, s.grit * e, x, y, z, nx, ny, nz, 0.6, 1, 3);
@@ -118,7 +121,7 @@ function surface(fx, h, k, s) {
     fx.mark(s.mark, h, q, s.sparks || s.ring > 0.5 ? k.heat : null, 6);
     if (k.figure && s.ring > 0.3) fx.mark('figure', h, k.figure / 0.3, k.heat, 2.4, 9);
   }
-  fx.light(x + nx * 0.25, y + ny * 0.25, z + nz * 0.25, red ? 0xff5a26 : 0xffc078, 1.6 + e * 1.6, 3.5, 0.06);
+  if (s.ring > 0.3) fx.light(x + nx * 0.4, y + ny * 0.4, z + nz * 0.4, red ? 0xff5a26 : 0xffc078, 0.8 + e * 0.9, 3.5, 0.05);
 }
 const DUST_IS = P.dust.hot;
 const scratch = [1, 1, 1];
@@ -135,8 +138,8 @@ function muffled(fx, h, k) {
   const e = k.power;
   p.scale = 0.7 + e * 0.4;
   fx.r.put(RING.thud, x + nx * 0.015, y + ny * 0.015, z + nz * 0.015, nx, ny, nz, 0.04, 0.24 + e * 0.16, 0.035, 0.5, TEAL_PING, 1, 0, 3, h.wait);
-  p.spray(P.hushpuff, 3 + e * 2, x, y, z, nx, ny, nz, 0.95, 0.5, 2);
-  p.spray(P.lint, 3 + e * 2.5, x, y, z, nx, ny, nz, 0.9, 0.8, 2.6);
+  p.spray(P.hushpuff, 4 + e * 3, x, y, z, nx, ny, nz, 0.8, 0.5, 2.4);
+  p.spray(P.lint, 5 + e * 4, x, y, z, nx, ny, nz, 0.9, 0.8, 2.8);
   p.spray(P.seed, 3 * e, x, y, z, nx, ny, nz, 1, 0.6, 2.2);
   if (Math.random() < 0.3 * e) fx.shed(SHED.felt, 1, x, y, z, nx, ny, nz, 0.7, 0.7, 1.8, h.wait);
   if (!h.still) fx.mark('felt', h, 0.75 + e * 0.4, C.teal, 5);
@@ -160,10 +163,10 @@ function empty(fx, h, k, part) {
   const e = Math.min(2, k.power);
   const wool = k.team === 'wool';
   p.scale = 0.8 + e * 0.25;
-  p.spray(P.fluff, 3 + e * 4, x, y, z, nx, ny + 0.25, nz, 0.8, 0.9, 3.2);
-  p.spray(P.lint, 1 + e * 2, x, y, z, nx, ny + 0.1, nz, 0.9, 0.8, 2.6);
-  p.spray(P.down, 1.5 + e, x, y, z, nx, ny, nz, 0.7, 0.6, 2);
-  p.spray(P.thread, e, x, y, z, nx, ny, nz, 0.9, 0.8, 2);
+  p.spray(P.fluff, 4 + e * 6, x, y, z, nx, ny + 0.25, nz, 0.8, 0.9, 3.4);
+  p.spray(P.lint, 2 + e * 3, x, y, z, nx, ny + 0.1, nz, 0.9, 0.8, 2.8);
+  p.spray(P.down, 2 + e * 2, x, y, z, nx, ny, nz, 0.6, 0.7, 2.6);
+  p.spray(P.thread, e * 1.5, x, y, z, nx, ny, nz, 0.9, 0.8, 2);
   if (e > 1.1) fx.shed(SHED.stuffing, 1, x, y, z, nx, ny, nz, 0.6, 1, 2.4, h.wait);
   if (!wool) {
     p.put(P.wink, x, y, z, 0, 0, 0);
@@ -195,8 +198,8 @@ function lacquered(fx, h, k, part) {
   const e = Math.min(2, k.power);
   p.scale = 0.85 + e * 0.2;
   p.put(P.flash, x, y, z, 0, 0, 0);
-  p.spray(P.splash, 4, x, y, z, nx, ny, nz, 0.9, 3, 8);
-  p.spray(P.spark, 5 + 5 * e, x, y, z, nx, ny + 0.2, nz, 0.8, 1.8, 5.5);
+  p.spray(P.splash, 7, x, y, z, nx, ny, nz, 0.9, 3, 8);
+  p.spray(P.spark, 9 + 7 * e, x, y, z, nx, ny + 0.2, nz, 0.8, 1.8, 5.5);
   p.spray(P.puffet, 2, x, y, z, nx, ny, nz, 0.8, 0.5, 1.6);
   fx.r.put(RING.ping, x + nx * 0.04, y + ny * 0.04, z + nz * 0.04, nx, ny, nz, 0.02, 0.15 + e * 0.06, 0.009, 0.2, k.ping, 0.4, 0, 2.6, h.wait);
   fx.shed(SHED.lacquer, 0.6 + e, x, y, z, nx, ny, nz, 0.7, 1, 3, h.wait);

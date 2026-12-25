@@ -17,7 +17,7 @@ void main() {
   vV = cameraPosition - ( iA.xyz + position * r );
   vHow = vec4( k, iC.w, r, t );
   float d = distance( cameraPosition, iA.xyz );
-  vCol = vec4( iB.rgb * ( 1.0 - fogAt( d ) ), smoothstep( r * 0.9, r * 1.3 + 0.2, d ) );
+  vCol = vec4( iB.rgb * ( 1.0 - fogAt( d ) ), smoothstep( r * 1.0, r * 1.5 + 0.3, d ) );
   gl_Position = projectionMatrix * mv;
 }`;
 const FRAG = /* glsl */ `
@@ -33,10 +33,12 @@ void main() {
   float ln = smoothstep( 0.10, 0.0, abs( figure ) ) * ( 0.10 + f * 0.35 );
   float left = ( 1.0 - k ) * ( 1.0 - k );
   float body = ( rim * 1.5 + veil + ln * ( 1.0 - smoothstep( 0.0, 0.6, k ) ) ) * left * vCol.a;
-  // a wave of silence darkens what it passes instead
-  float shade = dark * ( 0.72 * pow( 1.0 - f, 0.5 ) + rim ) * ( 1.0 - k ) * vCol.a;
-  vec3 c = vCol.rgb * mix( body, rim * left * vCol.a * 1.6, dark );
-  gl_FragColor = vec4( c, clamp( max( body * 0.35, shade ), 0.0, 0.94 ) );
+  // a wave of silence darkens what it passes instead: nearly black at first, and thickest where you look through most of it
+  float shade = dark * ( 0.6 + 0.4 * sqrt( 1.0 - f ) ) * ( 1.0 - k * k ) * ( 1.0 - k * 0.6 ) * vCol.a;
+  // squeezed air bends light: bright at the very edge, dark just inside it. One of the two shows against any wall.
+  float ink = pow( f, 2.2 ) * ( 1.0 - rim ) * 0.55 * left * vCol.a;
+  vec3 c = vCol.rgb * mix( body, rim * left * vCol.a * 2.2, dark );
+  gl_FragColor = vec4( c, clamp( max( body * 0.7 + ink, shade ), 0.0, 0.96 ) );
 }`;
 
 export class Shells {
@@ -50,7 +52,7 @@ export class Shells {
       side: THREE.FrontSide,
       ...PAINT,
     });
-    this.mesh = new THREE.Mesh(this.pool.geometry(new THREE.SphereGeometry(1, 28, 18)), m);
+    this.mesh = new THREE.Mesh(this.pool.geometry(new THREE.SphereGeometry(1, 40, 24)), m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 26;
     this.now = 0;

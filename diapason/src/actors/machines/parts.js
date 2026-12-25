@@ -25,6 +25,7 @@ export function facing(up, out = [0, 0, 1]) {
  * o: { len, gap, w, tint, loop }
  */
 export function stitches(b, pts, { len = 0.02, gap = 0.012, w = 0.004, tint = TINT.thread, loop = false } = {}) {
+  if (b.lod < 1) return; // too fine to see from far away
   const P = loop ? [...pts, pts[0]] : pts;
   const run = [0];
   for (let i = 1; i < P.length; i++) run.push(run[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]));
@@ -96,7 +97,7 @@ export function waxSeal(b, { r = 0.05, tails = 0, seed = 1, tint = TINT.wax } = 
     b.lathe('enamel', {
       tint,
       gloss: 0.85,
-      seg: 22,
+      seg: 18,
       crease: 0.95,
       profile: [
         [r * 0.99, 0],
@@ -109,6 +110,7 @@ export function waxSeal(b, { r = 0.05, tails = 0, seed = 1, tint = TINT.wax } = 
       ],
     }),
   );
+  if (b.lod < 1) return;
   const mark = (x, z, w, d) => b.box('enamel', { at: [x, r * 0.08, z], size: [w, r * 0.07, d], bevel: r * 0.02, tint: shade(tint, 1.5), gloss: 0.8 });
   mark(0, -r * 0.08, r * 0.92, r * 0.07);
   mark(0, r * 0.06, r * 0.46, r * 0.2);
@@ -127,9 +129,100 @@ export function coil(b, { y0, y1, r, wire, turns = 6, per = 8, mat = 'steel', ti
   b.tube(mat, { path, r: wire, bend: 0, radial, seg: 99, tint });
 }
 
+/**
+ * The one glass eye the Quiet give everything: dark teal glass with a lit ring in it, looking toward -z from the origin.
+ * The ring and the spark brighten with uGlow. o: { r, power }
+ */
+export function glassEye(b, { r = 0.04, power = 1, seg = 22 } = {}) {
+  const cap = (k, from, to, tint, p, n = 3) => {
+    const profile = [];
+    for (let i = 0; i <= n; i++) {
+      const a = to + ((from - to) * i) / n;
+      profile.push([Math.sin(a) * r * k, Math.cos(a) * r * k]);
+    }
+    b.lathe('glowing', { rot: [-Math.PI / 2, 0, 0], seg, crease: 1.4, tint, power: p, gloss: 0.16, profile });
+  };
+  cap(1, 0.6, 1.75, [0.012, 0.1, 0.1], 0.7 * power, 5);
+  cap(1.004, 0.34, 0.62, TINT.teal, 1.25 * power, 3);
+  cap(1.002, 0, 0.36, [0.004, 0.03, 0.034], 0.4 * power, 2);
+  const spark = (x, y, q, p) => {
+    const z = -Math.sqrt(1 - x * x - y * y) * r * 1.01;
+    b.sphere('glowing', { at: [x * r, y * r, z], rot: [-Math.PI / 2 + y, -x, 0], r: q * r, sy: 0.35, from: 0, seg: 9, rings: 3, tint: [0.8, 1, 0.97], power: p });
+  };
+  spark(-0.33, 0.4, 0.15, 3);
+  spark(0, 0, 0.1, 2.2 * power);
+}
+
 /** Round-headed rivet or screw standing on +y at `at` (or turned by rot). */
 export function rivet(b, at, r = 0.008, rot = null, tint = TINT.brassOld) {
-  b.sphere('brass', { at, rot, r, from: 0, to: Math.PI / 2, seg: 7, rings: 3, sy: 0.7, tint });
+  if (b.lod < 1) return;
+  b.sphere('brass', { at, rot, r, from: 0, to: Math.PI / 2, seg: 6, rings: 2, sy: 0.7, tint });
+}
+
+/**
+ * A flat strap or ribbon along a path. side: the way its width runs, as a unit vector; its face looks toward side x direction
+ * of travel, or the other way with flip. o: { side, w, t: thickness, tint, gloss, flip, both: has a back, notch: swallow tail }
+ */
+export function band(b, mat, path, { side, w, t = 0.008, tint, gloss, flip = false, both = false, notch = 0 }) {
+  const pos = [];
+  const nor = [];
+  const idx = [];
+  const add = (p, n) => {
+    pos.push(...p);
+    nor.push(...n);
+    return pos.length / 3 - 1;
+  };
+  const tri = (i, j, k) => {
+    const v = (q) => pos.slice(q * 3, q * 3 + 3);
+    const [a, c, d] = [v(i), v(j), v(k)];
+    _x.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]).cross(_y.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]));
+    if (_x.dot(_z.fromArray(nor, i * 3)) < 0) idx.push(i, k, j);
+    else idx.push(i, j, k);
+  };
+  const strip = (row, prev) => {
+    if (prev) for (let k = 0; k < row.length - 1; k++) tri(prev[k], prev[k + 1], row[k + 1]) || tri(prev[k], row[k + 1], row[k]);
+    return row;
+  };
+  const S = new THREE.Vector3(...side).normalize();
+  const last = {};
+  const n = path.length - 1;
+  for (let i = 0; i <= n; i++) {
+    const p = path[i];
+    const a = path[Math.max(0, i - 1)];
+    const c = path[Math.min(n, i + 1)];
+    const N = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+    const dir = N.clone().normalize();
+    N.crossVectors(S, dir)
+      .normalize()
+      .multiplyScalar(flip ? -1 : 1);
+    const at = (k, h) => {
+      const back = i === n && k === 0 ? notch : 0;
+      return [0, 1, 2].map((q) => p[q] + S.getComponent(q) * k * w * 0.5 + N.getComponent(q) * h - dir.getComponent(q) * back);
+    };
+    const m = N.toArray();
+    const tilt = (k) => m.map((v, q) => v + S.getComponent(q) * k * 0.4);
+    last.top = strip([-1, 0, 1].map((k) => add(at(k, t), tilt(k))), last.top);
+    for (const k of [-1, 1]) {
+      const out = S.toArray().map((v) => v * k);
+      last[k] = strip([add(at(k, t), out), add(at(k, 0), out)], last[k]);
+    }
+    if (both) last.under = strip([-1, 0, 1].map((k) => add(at(k, 0), tilt(k).map((v) => -v))), last.under); // prettier-ignore
+  }
+  b.mesh(mat, { pos, nor, idx, tint, gloss });
+}
+
+/** Smooth line through points in space, n steps from each to the next. */
+export function arch(pts, n = 5) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      out.push(b.map((_, q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3)));
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
 }
 
 /** Points where a tufted cushion is pulled in, and how it bulges between them: use with rb.bend. */

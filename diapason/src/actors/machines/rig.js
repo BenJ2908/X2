@@ -19,13 +19,13 @@ export const TINT = {
   steel: [0.54, 0.54, 0.52],
   gun: [0.17, 0.17, 0.175],
   tin: [0.7, 0.7, 0.68],
-  walnut: [0.17, 0.082, 0.04],
-  walnutDark: [0.078, 0.038, 0.02],
+  walnut: [0.112, 0.059, 0.032],
+  walnutDark: [0.052, 0.027, 0.016],
   cork: [0.46, 0.27, 0.135],
-  felt: [0.074, 0.073, 0.146], // the same indigo as the empties' suits
-  feltDark: [0.03, 0.03, 0.062],
-  feltPale: [0.17, 0.168, 0.28],
-  wax: [0.3, 0.035, 0.026],
+  felt: [0.05, 0.056, 0.108], // a little greyer than the empties' suits, because this much of it catches more light
+  feltDark: [0.021, 0.024, 0.048],
+  feltPale: [0.125, 0.135, 0.215],
+  wax: [0.19, 0.022, 0.018],
   thread: [0.62, 0.57, 0.45],
   ivory: [0.82, 0.74, 0.56],
   teal: [0.12, 0.92, 0.78],
@@ -49,8 +49,10 @@ const _quat = new THREE.Quaternion();
 const ONE = new THREE.Vector3(1, 1, 1);
 
 export class RigBuilder extends ModelBuilder {
+  /** o.lod: 1 for the model seen close by, less for the plainer copy that stands in for it far away */
   constructor(o = {}) {
     super(o);
+    this.lod = o.lod ?? 1;
     this.joints = [];
     this.ids = new Map();
     this.now = 0;
@@ -108,6 +110,25 @@ export class RigBuilder extends ModelBuilder {
     return this;
   }
 
+  // ---- the plainer copy --------------------------------------------------------------------
+  lathe(mat, o) {
+    if (this.lod >= 1) return super.lathe(mat, o);
+    const seg = Math.max(o.seg > 9 ? 7 : 4, Math.round((o.seg || 16) * this.lod));
+    return super.lathe(mat, { ...o, seg, vseg: 99, profile: thin(o.profile, this.lod) });
+  }
+  box(mat, o) {
+    if (this.lod >= 1) return super.box(mat, o);
+    const small = Math.min(...o.size) < 0.05 || Math.max(...o.size) < 0.14;
+    return super.box(mat, { ...o, bevel: small ? 0 : o.bevel, seg: o.seg && o.seg / this.lod });
+  }
+  tube(mat, o) {
+    if (this.lod >= 1) return super.tube(mat, o);
+    return super.tube(mat, { ...o, path: thin(o.path, this.lod), radial: Math.max(3, Math.round((o.radial || 8) * this.lod)), seg: o.seg && o.seg / this.lod });
+  }
+  sweep(mat, o) {
+    return super.sweep(mat, this.lod >= 1 ? o : { ...o, path: o.loop ? o.path : thin(o.path, this.lod) });
+  }
+
   // ---- vertices ----------------------------------------------------------------------------
   _ex4(mat, o) {
     super._ex4(mat, o);
@@ -162,7 +183,7 @@ export class RigBuilder extends ModelBuilder {
     for (const e of list) sum += e[1];
     let left = 255;
     list.slice(0, 4).forEach((e, q, l) => {
-      const w = q === l.length - 1 ? left : Math.round((e[1] / sum) * 255);
+      const w = q === l.length - 1 ? left : Math.min(left, Math.round((e[1] / sum) * 255));
       s[k + q] = this.id(e[0]);
       s[k + 4 + q] = w;
       left -= w;
@@ -186,6 +207,32 @@ export class RigBuilder extends ModelBuilder {
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true));
     return new Model(g, this.joints);
   }
+}
+
+/** Leave out some of the points of a smooth curve, never its ends or its corners. */
+function thin(pts, k) {
+  if (pts.length < 5) return pts;
+  const out = [pts[0]];
+  let skip = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+    let dot = 0;
+    let la = 0;
+    let lb = 0;
+    for (let q = 0; q < b.length; q++) {
+      dot += (b[q] - a[q]) * (c[q] - b[q]);
+      la += (b[q] - a[q]) ** 2;
+      lb += (c[q] - b[q]) ** 2;
+    }
+    const corner = dot < 0.5 * Math.sqrt(la * lb);
+    skip += k;
+    if (corner || skip >= 1) {
+      out.push(b);
+      if (skip >= 1) skip -= 1;
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
 }
 
 /** Shared geometry and rest pose. make() gives one body its own set of joints. */
@@ -220,7 +267,7 @@ class Model {
     const bs = this.geometry.boundingSphere;
     mesh.boundingSphere = new THREE.Sphere(bs.center.clone(), bs.radius * reach);
     mesh.castShadow = mesh.receiveShadow = true;
-    return { mesh, j, skeleton };
+    return { mesh, j, skeleton, near: this.geometry, far: this.far };
   }
 }
 
@@ -347,13 +394,18 @@ export function machineMaterial(mats, u) {
 }
 
 const cache = new Map();
-/** The shared model for a kind, authored by build(rb) the first time it is wanted. */
-export function modelOf(kind, build) {
+/** The shared model for a kind, authored by build(rb) the first time it is wanted, and its plainer copy (`far`). */
+export function modelOf(kind, build, lod = 0.42) {
   let m = cache.get(kind);
   if (!m) {
-    const rb = new RigBuilder();
-    const o = build(rb) || {};
-    cache.set(kind, (m = rb.model(o)));
+    const make = (k) => {
+      const rb = new RigBuilder({ lod: k });
+      const o = build(rb) || {};
+      return rb.model(o);
+    };
+    m = make(1);
+    m.far = lod ? make(lod).geometry : null;
+    cache.set(kind, m);
   }
   return m;
 }

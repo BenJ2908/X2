@@ -1,0 +1,768 @@
+/* Paper that comes and goes: loading tickets, the duty card, incident forms, pay slips, score cards, the programme.
+   Sizes follow --ms and the shared .sheet from menus.css. */
+
+/* ---- loading: a tram ticket ---- */
+.load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.7em;
+  padding: calc(1em + var(--st)) calc(1em + var(--sr)) calc(1em + var(--sb)) calc(1em + var(--sl));
+  background: var(--ink);
+}
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.4em minmax(0, 1fr) 22em;
+  width: min(62em, 100%);
+  min-height: 17.5em;
+  background: var(--bone);
+  color: var(--ink);
+  /* bites out of the edge where the stub tears off */
+  --s: 8.4em;
+  --r: 0.7em;
+  mask:
+    radial-gradient(circle at var(--s) 0, transparent var(--r), #000 calc(var(--r) + 0.6px)) 0 0/100% 51% no-repeat,
+    radial-gradient(circle at var(--s) 100%, transparent var(--r), #000 calc(var(--r) + 0.6px)) 0 100%/100% 51% no-repeat;
+}
+.tk-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  background: var(--brass);
+}
+.tk-stub::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 1.2em;
+  bottom: 1.2em;
+  width: 4px;
+  background: radial-gradient(circle, var(--ink) 1.7px, transparent 2.1px) 0 0/4px 9px repeat-y;
+}
+.tk-stub b {
+  font: 400 6.6em/0.9 var(--title);
+}
+.tk-stub .emblem {
+  width: 0.86em;
+  height: 0.86em;
+}
+.tk-stub span {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+}
+.tk-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25em 1.5em 1.15em 1.8em;
+  min-width: 0;
+}
+.tk-org {
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim-p);
+}
+.tk-main h2 {
+  font-size: 3.1em;
+  margin: 0.12em 0 0.06em;
+  text-wrap: balance;
+}
+.tk-sub {
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.tk-say {
+  margin-top: auto;
+  padding-top: 0.9em;
+  min-height: 2.3em;
+  color: var(--dim-p);
+}
+/* 32 places for the punch */
+.tk-holes {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  align-items: center;
+  height: 1.4em;
+  border-block: 1px solid var(--ink);
+}
+.tk-holes i {
+  justify-self: center;
+  width: 0.36em;
+  height: 0.72em;
+  border: 1px solid var(--line-p);
+}
+.tk-holes i.out {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.tk-art {
+  position: relative;
+  border-left: 3px solid var(--ink);
+  overflow: hidden;
+}
+.tk-art .vig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.load-tip {
+  width: min(40em, 100%);
+  min-height: 4em;
+  text-align: center;
+  font-size: 1.12em;
+  line-height: 1.55;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.ticket.off .tk-stub {
+  background: var(--oxide-p);
+  color: var(--bone);
+}
+.ticket.off h2 {
+  font-size: 2.3em;
+}
+.ticket .stubs {
+  margin: 0.7em 0 0;
+}
+.leaving {
+  z-index: 1;
+}
+
+/* ---- the game held still: ruled over like a plate that has not been inked yet ---- */
+.halt > .dk-line {
+  display: none;
+}
+.halt {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(23, 19, 15, 0.9) 0 2px, rgba(23, 19, 15, 0.42) 2px 4px);
+}
+.pause {
+  display: grid;
+  grid-template-columns: min(25.5em, 46%) minmax(0, 1fr);
+  align-items: center;
+  gap: 2em;
+  padding: calc(clamp(8px, 3vmin, 34px) + var(--st)) calc(clamp(8px, 3vmin, 34px) + var(--sr)) calc(clamp(8px, 3vmin, 34px) + var(--sb))
+    calc(clamp(8px, 3vmin, 34px) + var(--sl));
+}
+.pause .jamb-panel {
+  max-height: 100%;
+}
+.pause .jp-rows {
+  padding: 0.9em 0 0.7em;
+}
+.duty-card {
+  justify-self: center;
+  width: min(27em, 100%);
+  overflow: auto;
+}
+.dc-where {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding-bottom: 0.7em;
+  border-bottom: 3px double var(--ink);
+  color: var(--dim-p);
+}
+.dc-where .emblem {
+  width: 2.5em;
+  height: 2.5em;
+  color: var(--ink);
+}
+.dc-where b {
+  display: block;
+  font: 400 1.6em/1.05 var(--title);
+  color: var(--ink);
+}
+.duty-card h3 {
+  margin-top: 0.75em;
+  font: 800 0.8em/1.2 var(--text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--oxide-p);
+}
+.dc-duty {
+  font-size: 1.3em;
+  line-height: 1.25;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.dc-note,
+.dc-help {
+  margin-top: 0.3em;
+  color: var(--dim-p);
+  line-height: 1.45;
+}
+.dc-help {
+  color: var(--ink);
+  padding-top: 0.4em;
+  border-top: 1px solid var(--line-p);
+}
+.duty-card dl {
+  margin-top: 0.9em;
+  padding-top: 0.55em;
+  border-top: 1px solid var(--ink);
+}
+
+/* ---- out cold ---- */
+.dead {
+  display: grid;
+  place-items: center;
+  padding: 1em;
+  transition: background-color 0.4s;
+}
+.dead.waiting {
+  background: none;
+}
+.dead.waiting .sheet {
+  visibility: hidden;
+}
+.sheet.incident,
+.sheet.score {
+  width: min(38em, 100%);
+}
+.in-line {
+  font: 400 1.55em/1.24 var(--title);
+  padding: 0.25em 0 0.55em;
+  text-wrap: pretty;
+}
+.incident dl {
+  width: min(19.5em, 100%);
+}
+.in-stamp {
+  position: absolute;
+  right: 1.2em;
+  bottom: 4.1em;
+  padding: 0.2em 0.6em 0.1em;
+  border: 3px double var(--oxide-p);
+  color: var(--oxide-p);
+  font: 400 1.35em/1.2 var(--title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+.incident .sh-body {
+  position: relative;
+}
+.incident .in-stamp {
+  right: 0;
+  bottom: 1.3em;
+  font-size: 1.16em;
+}
+
+/* ---- pay day ---- */
+.payday {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  background: var(--desk);
+  padding: var(--st) var(--sr) 0 var(--sl);
+}
+.payday::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(5em - 1px), var(--desk2) calc(5em - 1px) 5em),
+    linear-gradient(var(--desk2), var(--desk2)) 0 38%/100% 1px no-repeat;
+}
+.sl-well {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  scrollbar-width: none;
+  padding-top: 0.8em;
+}
+.sl-paper {
+  position: relative;
+  flex: none;
+  width: min(23.5em, calc(100% - 1.6em));
+  margin-top: auto;
+  padding: 1.5em 1.6em 0.6em;
+  background: var(--bone);
+  color: var(--ink);
+  /* the ragged edge the last person left */
+  --z: 0.42em;
+  clip-path: inset(0);
+  mask:
+    conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x,
+    linear-gradient(#000, #000) 0 100%/100% 50% no-repeat;
+}
+.torn .sl-paper {
+  padding-bottom: 1.2em;
+  margin-bottom: 0.8em;
+  mask:
+    conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x;
+}
+.torn .sl-well {
+  justify-content: safe center;
+}
+.torn .sl-paper {
+  margin-top: 0;
+}
+.sl-line {
+  font-size: 0.96em;
+}
+.sl-line p,
+.sl-line .entry {
+  line-height: 1.34;
+}
+.sl-line .words dd {
+  font-weight: 400;
+  font-style: italic;
+}
+.sl-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  padding-bottom: 0.2em;
+}
+.sl-top .emblem {
+  width: 2.9em;
+  height: 2.9em;
+}
+.sl-top p {
+  color: var(--dim-p);
+  font-size: 0.94em;
+  line-height: 1.25;
+}
+.sl-top b {
+  display: block;
+  font: 400 1.85em/1.05 var(--title);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.sl-facts {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.3em;
+}
+.sl-rule {
+  display: block;
+  border-top: 1px solid var(--ink);
+  margin: 0.42em 0;
+}
+.sl-rule.double {
+  border-top: 3px double var(--ink);
+}
+.sl-two {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sl-two b {
+  font: 400 1.4em/1.2 var(--title);
+}
+.sl-two span {
+  color: var(--dim-p);
+}
+.sl-less {
+  font-weight: 700;
+  padding-top: 0.2em;
+}
+.sl-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 400 2.25em/1.1 var(--title);
+}
+.sl-remark {
+  padding-top: 0.2em;
+  text-wrap: pretty;
+}
+.sl-sign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+  padding-top: 0.5em;
+  font-size: 0.86em;
+  color: var(--dim-p);
+}
+.sl-sign svg {
+  width: 11em;
+  fill: none;
+  stroke: #2c3f7a;
+  stroke-width: 2;
+}
+/* only on the slips that will need it: somewhere for the stamp to land */
+.sl-office {
+  position: relative;
+  height: 4.1em;
+  margin-top: 0.5em;
+  border: 1px dashed var(--line-p);
+}
+.sl-office > span {
+  position: absolute;
+  left: 0.5em;
+  top: 0.15em;
+  font-size: 0.8em;
+  color: var(--dim-p);
+}
+.sl-stamp {
+  position: absolute;
+  left: 53%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  padding: 0.3em 1em 0.2em;
+  border: 4px double var(--oxide-p);
+  color: var(--oxide-p);
+  text-align: center;
+  white-space: nowrap;
+}
+.sl-stamp span {
+  display: block;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+}
+.sl-stamp b {
+  font: 400 1.6em/1.1 var(--title);
+}
+/* the machine */
+.till {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 5.4em;
+  padding: 1.1em calc(1.6em + var(--sr)) calc(0.6em + var(--sb)) calc(1.6em + var(--sl));
+  background: var(--ink);
+  border-top: 3px solid var(--brass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4em;
+  overflow: hidden;
+}
+.till-slot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(26em, calc(100% - 0.8em));
+  height: 0.55em;
+  transform: translateX(-50%);
+  background: #000;
+  border: 2px solid var(--brass);
+  border-top: 0;
+}
+.till-held {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.till-held span {
+  color: var(--dim);
+  font-weight: 600;
+}
+.till-held b {
+  display: flex;
+  gap: 0.1em;
+  font: 400 1.7em/1 var(--title);
+}
+.till .flap {
+  position: relative;
+  width: 0.86em;
+  padding: 0.16em 0 0.1em;
+  text-align: center;
+  background: var(--bone);
+  color: var(--ink);
+}
+.till .flap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ink);
+}
+.till-keys {
+  display: flex;
+  min-height: max(2.7em, 46px);
+}
+.till .stub {
+  background: var(--ink2);
+  color: var(--bone);
+  border: 1px solid var(--line);
+}
+.till .stub small {
+  color: var(--dim);
+}
+.till .stub.main {
+  background: var(--bone);
+  color: var(--ink);
+}
+.till .stub:focus {
+  transform: none;
+  background: var(--brass);
+  color: var(--ink);
+}
+.till .stub:focus small {
+  color: var(--ink);
+}
+.till .stub + .stub::before {
+  display: none;
+}
+.till .stub + .stub {
+  margin-left: 0.6em;
+}
+
+/* ---- the duty board's score card ---- */
+.sc-body {
+  position: relative;
+}
+.sc-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+.sc-score b {
+  font: 400 4.4em/1 var(--title);
+}
+.sc-score span {
+  font-size: 1.3em;
+  color: var(--dim-p);
+}
+.sc-medal {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: 0.4em;
+  color: var(--brass-p);
+}
+.sc-medal .ic {
+  font-size: 1.8em;
+}
+.sc-medal b {
+  font: 400 1.4em/1.1 var(--title);
+}
+.m-silver {
+  color: #5a6068;
+}
+.m-bronze {
+  color: #8a4a26;
+}
+.score .in-stamp {
+  right: 0;
+  top: 0.4em;
+  bottom: auto;
+}
+
+/* ---- the programme ---- */
+.credits {
+  position: absolute;
+  inset: 0;
+  background: var(--desk);
+}
+.cr-roll {
+  position: absolute;
+  inset: 0;
+  scrollbar-width: none;
+  padding: 0 0.8em;
+}
+.cr-paper {
+  width: min(38em, 100%);
+  margin: 0 auto;
+  padding: 14vh 2.6em 6em;
+  background: var(--bone);
+  color: var(--ink);
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 0.5em var(--bone),
+    inset 0 0 0 calc(0.5em + 1px) var(--line-p);
+}
+.cr-last {
+  font: 400 1.9em/1.25 var(--title);
+  min-height: 60vh;
+  padding-top: 20vh;
+  text-wrap: balance;
+}
+.cr-cover .emblem {
+  width: 5em;
+  height: 5em;
+  margin: 0 auto 1em;
+}
+.cr-cover .wordmark {
+  font-size: min(5.6em, 14.5vw);
+  line-height: 1.1;
+}
+.cr-cover p {
+  font-size: 1.15em;
+  text-wrap: balance;
+}
+.cr-art {
+  width: 100%;
+  margin: 2.6em 0;
+  border: 3px solid var(--ink);
+}
+.cr-paper h3 {
+  font-size: 1.9em;
+  margin-bottom: 0.5em;
+}
+.cr-paper section p {
+  font-size: 1.1em;
+  margin-top: 0.6em;
+  text-wrap: balance;
+}
+.cr-cast div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1em;
+  padding: 0.2em 0;
+  text-align: right;
+  line-height: 1.3;
+}
+.cr-cast dt {
+  color: var(--dim-p);
+}
+.cr-cast dd {
+  text-align: left;
+  font-weight: 700;
+}
+.cr-end {
+  padding: 16vh 0 8vh;
+}
+.cr-end .emblem {
+  width: 4em;
+  height: 4em;
+  margin: 0 auto;
+}
+.credits > .stubs {
+  position: absolute;
+  right: calc(1.4em + var(--sr));
+  bottom: calc(1.2em + var(--sb));
+  margin: 0;
+}
+
+/* ---- smaller windows ---- */
+@media (max-width: 900px) and (orientation: landscape) {
+  .ticket {
+    grid-template-columns: 6.4em minmax(0, 1fr) 14em;
+    --s: 6.4em;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .load {
+    gap: 0.9em;
+  }
+  .ticket {
+    min-height: 13.5em;
+  }
+  .tk-stub b {
+    font-size: 5em;
+  }
+  .tk-main {
+    padding: 0.8em 1em 0.9em 1.4em;
+  }
+  .tk-main h2 {
+    font-size: 2.2em;
+  }
+  .load-tip {
+    font-size: 1em;
+    min-height: 3em;
+  }
+  .pause {
+    gap: 1em;
+  }
+  .duty-card {
+    max-height: 100%;
+    padding: 0.9em 1.2em;
+  }
+  .duty-card dl {
+    margin-top: 0.5em;
+    padding-top: 0.3em;
+  }
+  .entry {
+    line-height: 1.3;
+  }
+  .in-line {
+    font-size: 1.3em;
+  }
+  .till {
+    min-height: 4.4em;
+    padding-top: 0.9em;
+    padding-bottom: calc(0.5em + var(--sb));
+  }
+}
+@media (orientation: portrait) {
+  .ticket {
+    grid-template: auto 1fr / 6em 1fr;
+    --s: 6em;
+    width: min(34em, 100%);
+  }
+  .tk-art {
+    order: -1;
+    grid-column: 1 / 3;
+    height: min(15em, 32vh);
+    border-left: 0;
+    border-bottom: 3px solid var(--ink);
+  }
+  .ticket {
+    mask: none;
+  }
+  .tk-stub b {
+    font-size: 4.6em;
+  }
+  .tk-main {
+    padding: 1em 1em 1.1em 1.5em;
+    min-height: 13em;
+  }
+  .tk-main h2 {
+    font-size: 2.3em;
+  }
+  .pause {
+    grid-template: 1fr auto / 1fr;
+    gap: 0.8em;
+    justify-items: center;
+    overflow: auto;
+  }
+  .duty-card {
+    align-self: center;
+    max-height: 100%;
+    width: min(30em, 100%);
+  }
+  .pause .jamb-panel {
+    width: min(30em, 100%);
+  }
+  .till {
+    flex-direction: column;
+    gap: 0.6em;
+  }
+  .in-stamp {
+    font-size: 1.1em;
+  }
+}
+@media (max-width: 560px) {
+  .cr-paper {
+    padding-inline: 1.4em;
+  }
+  .incident dl {
+    padding-bottom: 3em;
+  }
+}
+html[data-reduce] .menu * {
+  transition-duration: 0.01s !important;
+}

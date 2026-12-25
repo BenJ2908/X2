@@ -31,6 +31,9 @@ const LABELS = {
 };
 export const gunLabel = (G, name) => G.weapons?.def?.(name)?.label || LABELS[name] || name || '';
 
+/** The pouch is only drawn once there has been something in it. */
+export const emptyPouch = () => (state.hasClappers = false);
+
 /** Refreshed in place: read it, do not keep it. */
 export function readGun(G) {
   const W = G.weapons;
@@ -52,6 +55,7 @@ export function readGun(G) {
   s.aiming = G.player?.aiming || 0;
   s.scope = !!d.scope;
   s.clappers = W?.grenades ?? 0;
+  if (s.clappers > 0) s.hasClappers = true;
   s.ring = clamp(W?.ringReady ?? 1);
   s.list = Array.isArray(W?.list) ? W.list : [];
   return s;

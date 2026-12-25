@@ -13,21 +13,22 @@ export const LAMP = { AMBER, CREAM, RED, GREEN, MINT, WHITE };
 
 const VERT = /* glsl */ `
 attribute vec4 aL; attribute vec4 aM; attribute vec3 aGo;
-uniform float uTime, uPx, uGain; uniform float uDistrict[16]; varying vec4 vC;
+uniform float uTime, uPx, uGain, uBlur; uniform vec3 uRun; uniform float uDistrict[16]; varying vec4 vC;
 ${BEND}
 ${AIR}
 void main(){
   // aL: colour and power. aM: size (units), blink rate (0 steady, <0 a slow sweep), phase, district. aGo: where it travels to and back.
   vec3 p = position; float ph = aM.z;
   if (dot(aGo, aGo) > 0.0) p += aGo*fract(uTime*aM.y + ph);
-  p = (modelMatrix*vec4(p, 1.0)).xyz; p = bend(p);
-  vec4 v = viewMatrix*vec4(p, 1.0); float d = max(length(v.xyz), .01);
+  p = (modelMatrix*vec4(p, 1.0)).xyz*uUnit; vec3 b = bend(p); p = uBlur > .5 && (gl_VertexID & 1) == 1 ? 2.0*p - b : b; // half go each way
+  vec4 v = viewMatrix*vec4(p/uUnit, 1.0); float d = max(length(v.xyz)*uUnit, .0001);
   float want = aM.x*projectionMatrix[1][1]*uPx/d, size = clamp(want, 1.7, 46.0);
   float k = min(1.0, want/size); k = mix(k*k, k, .55);
   if (dot(aGo, aGo) == 0.0 && aM.y > 0.0) k *= smoothstep(.80, .84, fract(uTime*aM.y + ph))*smoothstep(1.0, .93, fract(uTime*aM.y + ph)) + .03;
   if (aM.y < 0.0) k *= .25 + .75*pow(.5 + .5*sin(uTime*-aM.y*6.2832 + ph*6.2832), 6.0);
   float f = exp(-pow(d*uFog*.8, 1.15));
-  vC = vec4(aL.rgb*aL.a*k*f*uGain*uDistrict[int(aM.w + .5)], size);
+  k *= uGain + uRun.z*7.0*exp(-pow((p.z - uRun.x)/uRun.y, 2.0));
+  vC = vec4(aL.rgb*aL.a*k*f*uDistrict[int(aM.w + .5)], size);
   gl_Position = projectionMatrix*v; gl_PointSize = size;
 }`;
 const FRAG = /* glsl */ `
@@ -69,14 +70,14 @@ attribute vec3 aT; attribute vec2 aW; uniform float uPx; varying float vA; varyi
 ${BEND}
 void main(){
   // a ribbon that turns to face the eye and never gets thinner than a pixel, only fainter
-  vec3 p = bend((modelMatrix*vec4(position, 1.0)).xyz); vec3 e = p - cameraPosition; float d = length(e);
+  vec3 p = bend((modelMatrix*vec4(position, 1.0)).xyz*uUnit); vec3 e = p - cameraPosition*uUnit; float d = length(e);
   vec3 s = normalize(cross(aT, e)); float px = d/(projectionMatrix[1][1]*uPx), w = max(aW.y, px*.55); vA = min(1.0, aW.y/w*1.25); p += s*aW.x*w; vP = p;
-  gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0);
+  gl_Position = projectionMatrix*viewMatrix*vec4(p/uUnit, 1.0);
 }`;
 const WIRE_FRAG = /* glsl */ `
-varying float vA; varying vec3 vP; uniform vec3 uCol;
+varying float vA; varying vec3 vP; uniform vec3 uCol; uniform float uUnit;
 ${AIR}
-void main(){ vec3 e = vP - cameraPosition; float d = length(e); gl_FragColor = vec4(throughDust(uCol + textureLod(tSky, vec3(0.0,1.0,0.0), 6.0).rgb*.25, e/d, d), vA); }`;
+void main(){ vec3 e = vP - cameraPosition*uUnit; float d = length(e); gl_FragColor = vec4(throughDust(uCol + skyAt(vec3(0.0,1.0,0.0), 6.0)*.25, e/d, d), vA); }`;
 
 /** Ropes and rails. add(points, radius) then build(). */
 export class Wires {

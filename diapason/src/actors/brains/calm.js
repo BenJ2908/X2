@@ -24,7 +24,7 @@ function* rounds(e) {
   for (;;) {
     const p = r[e.leg];
     e.scan = true;
-    const ok = yield* e.go(p, { near: 0.4, sec: 60, pace: 'walk' });
+    const ok = yield* e.go(p, { near: 0.4, sec: 60 });
     e.scan = false;
     if (r.length === 1 || p.wait !== undefined || chance(0.75)) {
       if (p.yaw) e.face(p.yaw);
@@ -46,7 +46,7 @@ function nearest(e, r) {
   return e.distTo(r[b]) < 1 ? (b + 1) % r.length : b;
 }
 function* standing(e) {
-  if (e.distTo(e.post) > 0.8) yield* e.go(e.post, { near: 0.35, sec: 60, pace: 'walk' });
+  if (e.distTo(e.post) > 0.8) yield* e.go(e.post, { near: 0.35, sec: 60 });
   e.face(e.post.yaw);
   if (e.o.clip) e.pose(e.o.clip, { loop: true });
   for (;;) {
@@ -89,7 +89,7 @@ export function* wake(e) {
 
 /** Two or more with the same `chat` stand about and talk. The one who arrived first keeps the conversation going. */
 function* gossip(e) {
-  if (e.distTo(e.post) > 0.8) yield* e.go(e.post, { near: 0.35, sec: 60, pace: 'walk' });
+  if (e.distTo(e.post) > 0.8) yield* e.go(e.post, { near: 0.35, sec: 60 });
   for (;;) {
     const mates = e.mind.men.filter((o) => o !== e && o.o.chat === e.o.chat && o.state === 'unaware');
     if (!mates.length) {
@@ -143,7 +143,7 @@ export function* curious(e) {
   for (let i = 0; i < 3 && e.lead; i++) {
     const n = e.leads;
     e.face(e.lead);
-    yield* e.go({ ...e.lead }, { near: 1.1, sec: 24, pace: 'walk', until: () => e.leads > n + 1 });
+    yield* e.go({ ...e.lead }, { near: 1.1, sec: 24, until: () => e.leads > n + 1 });
     yield* lookAbout(e, rnd(2.4, 3.6));
     if (e.leads === n) break; // nothing new
   }
@@ -174,7 +174,7 @@ export function* search(e) {
       continue;
     }
     try {
-      yield* e.go(p, { near: 0.7, sec: 9, pace: chance(0.4) ? 'run' : 'walk', until: fresh });
+      yield* e.go(p, { near: 0.7, sec: 9, run: chance(0.4), until: fresh });
       yield* lookAbout(e, rnd(0.9, 1.8));
     } finally {
       if (p.by === e) p.by = null;

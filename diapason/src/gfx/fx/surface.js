@@ -14,6 +14,7 @@ export const waveUniforms = {
   uPlateP: { value: v4() }, // centre of the figure in the world, its radius
   uPlateK: { value: v4() }, // the two numbers of the figure, how much dust, how well it has gathered
   uPlateC: { value: v4() }, // colour of the dust, how far out the note has reached (0..1)
+  uPlateW: { value: 1 }, // how the two halves of the note are mixed: this is what bends the lines
 };
 
 /** Goes before main(). p, n: position and normal as seen by the camera. */
@@ -38,21 +39,29 @@ vec3 fxWaves( vec3 p, vec3 albedo, inout vec3 n, inout float shade ) {
 `;
 /** Only for the building: it knows where things are in the world. */
 export const PLATE_PARS = /* glsl */ `
-uniform vec4 uPlateP, uPlateK, uPlateC;
+uniform vec4 uPlateP, uPlateK, uPlateC; uniform float uPlateW;
 float fxPlate( vec3 p, vec3 n, out float grain ) {
   vec2 q = ( p.xz - uPlateP.xz ) / uPlateP.w;
   float r = length( q );
   float up = smoothstep( 0.8, 0.95, n.y ) * smoothstep( 1.6, 0.9, abs( p.y - uPlateP.y ) );
   if ( r > 1.0 || up <= 0.0 ) return 0.0;
   vec2 k = uPlateK.xy * 3.14159;
-  float f = cos( k.x * q.x ) * cos( k.y * q.y ) - cos( k.y * q.x ) * cos( k.x * q.y );
-  float wide = mix( 0.9, 0.17, uPlateK.w );
-  float heap = exp( -f * f / ( wide * wide ) ) * up * smoothstep( 1.0, 0.72, r ) * smoothstep( uPlateC.w, uPlateC.w - 0.12, r );
-  vec2 g = p.xz * 210.0;
+  vec2 ca = cos( k.x * q ), cb = cos( k.y * q ), sa = sin( k.x * q ), sb = sin( k.y * q );
+  float f = ca.x * cb.y + uPlateW * cb.x * ca.y;
+  // how far to the nearest still line: dividing by the slope keeps every line as thin as the next
+  vec2 slope = vec2( k.x * sa.x * cb.y + uPlateW * k.y * sb.x * ca.y, k.y * ca.x * sb.y + uPlateW * k.x * cb.x * sa.y );
+  float away = uPlateP.w * abs( f ) / max( length( slope ), 1.5 ); // in metres
+  vec2 g = p.xz * 150.0;
   float far = smoothstep( 0.5, 1.8, fwidth( g.x ) + fwidth( g.y ) );
+  vec2 cell = floor( p.xz * 19.0 );
+  float clump = fract( sin( dot( cell, vec2( 41.3, 289.1 ) ) ) * 9137.13 );
+  float wide = mix( 0.5, 0.034 + 0.006 * uPlateP.w, uPlateK.w );
+  float heap = exp( -away * away / ( wide * wide ) ) * up * smoothstep( 1.0, 0.8, r ) * smoothstep( uPlateC.w, uPlateC.w - 0.12, r );
+  // a little is always left lying between the lines
+  heap = max( heap, 0.10 * up * smoothstep( 1.0, 0.6, r ) * smoothstep( uPlateC.w, uPlateC.w - 0.12, r ) ) * ( 0.62 + 0.45 * clump );
   grain = mix( fract( sin( dot( floor( g ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), 0.5, far );
   float d = heap * uPlateK.z;
-  return smoothstep( grain * 0.8, grain * 0.8 + mix( 0.12, 0.6, far ), d );
+  return mix( smoothstep( grain * 0.9, grain * 0.9 + 0.12, d ), d, far );
 }
 `;
 /** Goes just before the lights are added up; `diffuseColor`, `roughnessFactor`, `metalnessFactor` and `normal` can still change. */
@@ -61,18 +70,18 @@ if ( uWaveN > 0 ) { float shade_ = 1.0; totalEmissiveRadiance += fxWaves( -vView
 `;
 export const PLATE_MAIN = /* glsl */ `
 if ( uPlateK.z > 0.0 ) { float g_, d_ = fxPlate( vWP, normalize( vWN ), g_ );
-  if ( d_ > 0.0 ) { diffuseColor.rgb = mix( diffuseColor.rgb, uPlateC.rgb * ( 0.45 + g_ ), d_ ); roughnessFactor = mix( roughnessFactor, 0.42, d_ ); metalnessFactor = mix( metalnessFactor, 0.35, d_ ); } }
+  if ( d_ > 0.0 ) { diffuseColor.rgb = mix( diffuseColor.rgb, uPlateC.rgb * ( 0.3 + g_ * g_ * 1.9 ), d_ ); roughnessFactor = mix( roughnessFactor, 0.42, d_ ); metalnessFactor = mix( metalnessFactor, 0.35, d_ ); } }
 `;
 
-/** Pairs of numbers that make handsome Chladni figures. */
+/** Numbers that make handsome Chladni figures: waves one way, waves the other way, and how they are mixed. */
 const FIGURES = [
-  [3, 5],
-  [2, 5],
-  [4, 7],
-  [1, 4],
-  [3, 7],
-  [5, 6],
-  [2, 7],
+  [2, 5, 0.85],
+  [2, 3, -0.7],
+  [1, 4, -0.55],
+  [2, 4, 0.8],
+  [3, 4, 0.6],
+  [3, 5, -0.45],
+  [2, 5, -0.6],
 ];
 
 /** Keeps the running waves and hands them to the materials each frame. */
@@ -116,7 +125,7 @@ export class Surface {
   }
   /** Let the dust on the floor gather into a figure of radius r. */
   figure(x, y, z, r, life, color, amount = 1) {
-    const [a, b] = FIGURES[this.turn++ % FIGURES.length];
+    const [a, b, mix] = FIGURES[this.turn++ % FIGURES.length];
     const p = this.plate;
     p.t = 0;
     p.life = life;
@@ -124,8 +133,7 @@ export class Surface {
     this.u.uPlateP.value.set(x, y, z, r);
     this.u.uPlateK.value.set(a, b, 0, 0);
     this.u.uPlateC.value.set(color[0], color[1], color[2], 0);
-    p.a = a;
-    p.b = b;
+    this.u.uPlateW.value = mix;
     return p;
   }
   get busy() {
@@ -158,7 +166,7 @@ export class Surface {
       const K = u.uPlateK.value;
       // arrives with the wave, shakes itself into lines, holds, and is blown away
       u.uPlateC.value.w = 1.12 * (1 - Math.pow(1 - Math.min(1, p.t / 0.55), 2));
-      K.w = 1 - Math.exp(-p.t * 5.5);
+      K.w = 1 - Math.exp(-p.t * 9);
       K.z = k >= 1 ? 0 : p.amount * Math.min(1, p.t * 6) * (1 - Math.pow(Math.max(0, (k - 0.45) / 0.55), 1.3));
     }
   }

@@ -3,7 +3,7 @@
 // its surface in metres, so one shader can draw windows, streets, plating and brass.
 import * as THREE from 'three';
 
-export const K = { plate: 0, facade: 1, street: 2, bone: 3, brass: 4, dark: 5, pipe: 6, lamp: 7, felt: 8 };
+export const K = { plate: 0, facade: 1, street: 2, bone: 3, brass: 4, dark: 5, pipe: 6, lamp: 7, felt: 8, house: 9, trim: 10, wood: 11 };
 export const M = 100; // metres in a unit
 
 const V = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -134,25 +134,29 @@ export class Geo {
       outline.map((q) => new THREE.Vector2(q[0], q[1])),
       [],
     );
-    if (o.capKind !== undefined) this.paint(o.capKind, this.pen[1], this.pen[2], 0);
+    // walls are measured up from their foot, so ends are too
+    const foot = Math.min(...outline.map((q) => q[1]));
+    const tall = (Math.max(...outline.map((q) => q[1])) - foot) * M;
+    if (o.capKind !== undefined) this.paint(o.capKind, this.pen[1], this.pen[2], tall);
     for (const s of o.only ? [o.only] : [1, -1]) {
-      const ids = outline.map((q) => this.v([q[0], q[1], s > 0 ? z1 : z0], [0, 0, s], q[0] * M * s, q[1] * M));
+      const ids = outline.map((q) => this.v([q[0], q[1], s > 0 ? z1 : z0], [0, 0, s], q[0] * M * s, (q[1] - foot) * M));
       for (const f of tri) s > 0 ? this.tri(ids[f[0]], ids[f[1]], ids[f[2]]) : this.tri(ids[f[0]], ids[f[2]], ids[f[1]]);
     }
     return this;
   }
-  /** Add everything again, passed through fn(x,y,z) -> [x,y,z]; mirrored:true flips the winding. */
-  copy(from, fn, mirrored = false) {
+  /** Add everything again, passed through fn(x,y,z) -> [x,y,z]; mirrored:true flips the winding. size: how much bigger, for uv. */
+  copy(from, fn, mirrored = false, size = 1) {
     const base = this.nv;
     const q = [];
+    const o = fn(0, 0, 0);
     for (let i = 0; i < from.nv; i++) {
       const a = fn(from.p[i * 3], from.p[i * 3 + 1], from.p[i * 3 + 2]);
-      const o = fn(0, 0, 0);
       const n = fn(from.n[i * 3], from.n[i * 3 + 1], from.n[i * 3 + 2]);
       this.p.push(a[0], a[1], a[2]);
       this.n.push(n[0] - o[0], n[1] - o[1], n[2] - o[2]);
-      this.uv.push(from.uv[i * 2], from.uv[i * 2 + 1]);
-      for (let c = 0; c < 4; c++) this.k.push(from.k[i * 4 + c]);
+      this.uv.push(from.uv[i * 2] * size, from.uv[i * 2 + 1] * size);
+      for (let c = 0; c < 3; c++) this.k.push(from.k[i * 4 + c]);
+      this.k.push(from.k[i * 4 + 3] * (from.k[i * 4] === K.lamp ? 1 : size));
       this.nv++;
     }
     for (let i = 0; i < from.i.length; i += 3) {

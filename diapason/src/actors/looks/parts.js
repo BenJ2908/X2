@@ -71,6 +71,18 @@ export function weights(rig) {
         out[i * 2 + 1] = (i & 1 ? 1 - l : l) * (i & 2 ? 1 - f : f);
       });
     },
+    /** A shawl: lies on the chest, but its ends go where the upper arms go. */
+    shawl(x, y, z, out) {
+      W.trunk(x, y, z, out);
+      const k = ease(0.1 * t, 0.2 * t, Math.abs(x)) * 0.62;
+      if (k < 0.01) return;
+      for (let i = 1; i < 8; i += 2) out[i] = (out[i] || 0) * (1 - k);
+      // the smallest of the other weights gives up its place
+      let least = 6;
+      for (let i = 2; i < 8; i += 2) if ((out[i + 1] || 0) < (out[least + 1] || 0)) least = i;
+      out[least] = x > 0 ? I.armL : I.armR;
+      out[least + 1] = k;
+    },
     /** Down a chain of tail bones. */
     tail(x, y, z, out) {
       const p = [J.tail1, J.tail2, J.tail3];
@@ -96,11 +108,12 @@ export function seams(n, at, o = {}) {
   const cols = [];
   for (let i = 0; i <= n; i++) cols.push(-Math.PI + (TAU * i) / n);
   for (const s of at) {
-    for (let i = cols.length - 1; i >= 0; i--) if (Math.abs(cols[i] - s) < (TAU / n) * 0.42 && i > 0 && i < cols.length - 1) cols.splice(i, 1);
-    cols.push(s - w, s, s + w);
+    for (let i = cols.length - 2; i > 0; i--) if (Math.abs(cols[i] - s) < (TAU / n) * 0.42) cols.splice(i, 1);
+    if (Math.PI - Math.abs(s) < w) cols.push(w - Math.PI, Math.PI - w); // down the back, where the columns meet
+    else cols.push(s - w, s, s + w);
   }
   cols.sort((a, b) => a - b);
-  const near = (a) => at.some((s) => Math.abs(a - s) < w * 0.5);
+  const near = (a) => at.some((s) => Math.abs(a - s) < w * 0.5 || Math.abs(Math.abs(a - s) - TAU) < w * 0.5);
   return { cols, push: (a) => (near(a) ? -deep : 0), paint: (a) => (near(a) ? (o.dark ?? 0.42) : 1) };
 }
 /** Soft folds: a few sines that do not repeat at once. */
@@ -114,7 +127,7 @@ export function button(K, W, L, a, t, r, mat, tint, o = {}) {
       const seg = K.n(8, 5);
       const h = o.h ?? r * 0.5;
       const ring = (k, z) => Array.from({ length: seg + 1 }, (_, i) => [Math.sin((-TAU * i) / seg) * r * k, Math.cos((-TAU * i) / seg) * r * k, z]);
-      K.grid(mat, [ring(1.02, -0.002), ring(1, h * 0.7), ring(0.72, h)], { wrap: true, tint, flip: true, gloss: o.gloss });
+      K.grid(mat, [ring(1.02, -0.002), ring(1, h * 0.7), ring(0.72, h)], { wrap: true, tint, gloss: o.gloss });
       K.cap(mat, ring(0.72, h), [0, 0, 1], { tint, end: 1, dome: o.dome ?? -h * 0.35, gloss: o.gloss, shade: o.shade ?? 1 });
     }),
   );
@@ -182,11 +195,11 @@ function trunkKeys(rig, o) {
     seat: { at: [0, H - 0.075 * t, -0.005], w: 0.148 * hip + x, f: 0.094 * d + x, k: 0.112 * d + x, n: 2.3 },
     hips: { at: [0, H + 0.005, -0.004], w: 0.163 * hip + x, f: (0.106 + b * 0.55) * d + x, k: 0.122 * d + x, n: 2.3 },
     belly: { at: [0, lerp(H, S, 0.62), 0], w: (0.153 + b * 0.35) * w + x, f: (0.108 + b) * d + x, k: 0.106 * d + x, n: 2.25 },
-    waist: { at: [0, S + 0.045 * t, 0], w: (0.143 + b * 0.3) * w * (o.waist ?? 1) + x, f: (0.106 + b * 0.85) * d + x, k: 0.1 * d + x, n: 2.25 },
-    ribs: { at: [0, C - 0.01 * t, -0.004], w: 0.158 * w + x + b * 0.1, f: (0.118 + b * 0.5 + c * 0.5) * d + x, k: 0.111 * d + x, n: 2.35 },
-    bust: { at: [0, C + 0.085 * t, -0.008], w: 0.166 * w + x, f: (0.12 + b * 0.18 + c) * d + x, k: 0.118 * d + x, n: 2.45 },
-    yoke: { at: [0, C + 0.165 * t, -0.014], w: 0.158 * sh * t + x * 0.8, f: (0.1 + c * 0.45) * d + x * 0.8, k: 0.108 * d + x * 0.8, n: 2.5 },
-    slope: { at: [0, C + 0.218 * t, -0.02], w: 0.118 * sh * t + x * 0.5, f: 0.076 * d + x * 0.4, k: 0.09 * d + x * 0.5, n: 2.2 },
+    waist: { sub: 2, at: [0, S + 0.045 * t, 0], w: (0.143 + b * 0.3) * w * (o.waist ?? 1) + x, f: (0.106 + b * 0.85) * d + x, k: 0.1 * d + x, n: 2.25 },
+    ribs: { sub: 2, at: [0, C - 0.01 * t, -0.004], w: 0.158 * w + x + b * 0.1, f: (0.118 + b * 0.5 + c * 0.5) * d + x, k: 0.111 * d + x, n: 2.35 },
+    bust: { sub: 2, at: [0, C + 0.085 * t, -0.008], w: 0.166 * w + x, f: (0.12 + b * 0.18 + c) * d + x, k: 0.118 * d + x, n: 2.45 },
+    yoke: { at: [0, C + 0.17 * t, -0.014], w: 0.166 * sh * t + x * 0.8, f: (0.1 + c * 0.45) * d + x * 0.8, k: 0.108 * d + x * 0.8, n: 2.5 },
+    slope: { at: [0, C + 0.226 * t, -0.02], w: 0.132 * sh * t + x * 0.5, f: 0.074 * d + x * 0.4, k: 0.086 * d + x * 0.5, n: 2.2 },
     collar: { at: [0, N - 0.012 * t * slope, -0.022], w: 0.066 * t + x * 0.3, f: 0.062 * t + x * 0.3, k: 0.066 * t + x * 0.3, n: 2 },
   };
 }
@@ -197,14 +210,20 @@ export function trunk(K, rig, W, o = {}) {
   const all = trunkKeys(rig, o);
   const names = Object.keys(all);
   const keys = names.slice(names.indexOf(o.from || 'seat'), names.indexOf(o.to || 'collar') + 1).map((n) => ({ ...all[n], ...o.keys?.[n] }));
-  const s = o.seams ? seams(o.cols || K.n(20, 12), o.seams, o) : null;
+  const s = o.seams ? seams(o.cols || K.n(20, 12), o.seams, { w: o.seamW, deep: o.seamDeep }) : null;
   const push = (a, t) => (s ? s.push(a) : 0) + (o.push ? o.push(a, t, keys) : 0);
   const paint = (a, t) => (s ? s.paint(a) : 1) * (o.paint ? o.paint(a, t) : 1);
   let L = null;
   K.hangOn(W.trunk, () => {
-    L = K.loft(o.mat || 'cloth', keys, { flat: true, sub: 2, ...o, cols: s ? s.cols : o.cols || K.n(20, 12), push, paint });
+    L = K.loft(o.mat || 'cloth', keys, { flat: true, sub: 1, ...o, cols: s ? s.cols : o.cols || K.n(20, 12), push, paint });
   });
   return L;
+}
+
+/** Half width, front and back of a loft at height y, plus some room: to cut skirts and aprons to fit. */
+export function fit(L, y, off = 0) {
+  const t = L.tAt(y);
+  return { top: y, wTop: L.c(t, 0) + off, fTop: L.c(t, 1) + off, kTop: L.c(t, 2) + off, z: L.c(t, 6) };
 }
 
 // ---- arms ------------------------------------------------------------------------------------------------------------
@@ -224,13 +243,13 @@ export function sleeves(K, rig, W, o = {}) {
   const end = o.to === 'elbow' ? L1 + 0.005 : typeof o.to === 'number' ? L1 + o.to : L1 + L2 - 0.006;
   const cap = o.cap ?? 1;
   const full = [
-    { s: -0.06 * t, w: 0.03 * r, f: 0.036 * r, out: 0.012 * t, sub: 1 },
-    { s: -0.022 * t, w: 0.055 * r * cap + x * 0.7, f: 0.06 * r + x * 0.6, out: 0.012 * t },
-    { s: 0.04 * t, w: 0.062 * r * cap + x, f: 0.064 * r + x, out: 0.006 * t },
-    { s: L1 * 0.52, w: 0.053 * r + x, f: 0.057 * r + x, z: 0.002 },
+    { s: -0.052 * t, w: 0.026 * r, f: 0.036 * r, out: 0.004 * t, sub: 1 },
+    { s: -0.024 * t, w: 0.045 * r * cap + x * 0.6, f: 0.056 * r + x * 0.6, out: 0.003 * t, sub: 1 },
+    { s: 0.035 * t, w: 0.055 * r * cap + x, f: 0.062 * r + x, out: 0.002 * t },
+    { s: L1 * 0.52, w: 0.053 * r + x, f: 0.057 * r + x, z: 0.002, sub: 1 },
     { s: L1 - 0.045 * t, w: 0.045 * r + x * 1.05, f: 0.047 * r + x, z: -0.002 },
     { s: L1, w: 0.046 * r + x * 1.15, f: 0.047 * r + x * 1.15, z: -0.004 },
-    { s: L1 + 0.05 * t, w: 0.047 * r + x, f: 0.05 * r + x },
+    { s: L1 + 0.05 * t, w: 0.047 * r + x, f: 0.05 * r + x, sub: 1 },
     { s: L1 + L2 * 0.55, w: 0.04 * r + x * (1 + (o.puff ?? 0)), f: 0.043 * r + x * (1 + (o.puff ?? 0)) },
     { s: L1 + L2 * 0.92, w: 0.03 * r + x * (0.75 + (o.puff ?? 0) * 0.6), f: 0.035 * r + x * (0.75 + (o.puff ?? 0) * 0.6) },
   ].filter((k) => k.s < end - 0.012);
@@ -250,7 +269,7 @@ export function sleeves(K, rig, W, o = {}) {
   K.both((k, side) => {
     k.hangOn(W.arm, () => {
       L = { frame: (tt) => ({ o: [0, 1, 2].map((q) => lerp(keys[Math.floor(tt)].at[q], keys[Math.min(keys.length - 1, Math.floor(tt) + 1)].at[q], tt % 1)) }) };
-      const lf = k.loft(o.mat || 'cloth', keys, { sub: 2, cols: K.n(11, 7), tint: o.tint, push: x ? crease : undefined, lip: [0, o.lip ?? 0.006], lipDeep: 0.06, gloss: o.gloss, weave: o.weave, paint: o.paint, caps: o.caps });
+      const lf = k.loft(o.mat || 'cloth', keys, { sub: 2, cols: o.cols || K.n(10, 7), tint: o.tint, push: x ? crease : undefined, lip: [0, o.lip ?? 0.006], lipDeep: 0.06, gloss: o.gloss, weave: o.weave, paint: o.paint, caps: o.caps });
       if (side > 0) out = lf;
       if (o.roll) roll(k, rig, lf, keys.length - 1, o);
       if (o.cuff) cuff(k, rig, end, last, o.cuff);
@@ -269,7 +288,7 @@ function cuff(K, rig, end, last, c) {
     { at: onArm(rig, e - h * 0.5), w: w * 1.02, f: f * 1.02, sub: 1 },
     { at: onArm(rig, e), w, f, sub: 1 },
   ];
-  K.loft(c.mat || 'cloth', keys, { cols: K.n(12, 8), tint: c.tint, lip: [0.007, 0.005], lipDeep: 0.1, gloss: c.gloss, weave: c.weave });
+  K.loft(c.mat || 'cloth', K.fine ? keys : [keys[0], keys[2]], { cols: K.n(10, 7), tint: c.tint, lip: [0.007, 0], lipDeep: 0.1, gloss: c.gloss, weave: c.weave });
 }
 /** A sleeve pushed up above the elbow: a fat double roll. */
 function roll(K, rig, L, t, o) {
@@ -277,7 +296,7 @@ function roll(K, rig, L, t, o) {
   const s = (p[0] - rig.J.armL[0]) * rig.d[0] + (p[1] - rig.J.armL[1]) * rig.d[1];
   const w = L.c(t, 0);
   const keys = [-0.05, -0.032, -0.012, 0.006].map((ds, i) => ({ at: onArm(rig, s + ds), w: w + [0.004, 0.012, 0.013, 0.004][i], f: w + [0.004, 0.013, 0.013, 0.004][i], sub: 1 }));
-  K.loft(o.mat || 'cloth', keys, { cols: K.n(12, 8), tint: o.rollTint || o.tint, push: (a, q) => Math.sin(a * 3 + q * 2) * 0.002, lip: [0.004, 0.006] });
+  K.loft(o.mat || 'cloth', keys, { cols: K.n(11, 7), tint: o.rollTint || o.tint, push: (a, q) => Math.sin(a * 3 + q * 2) * 0.002, lip: [0, 0.006] });
 }
 
 // ---- hands --------------------------------------------------------------------------------------------------------------
@@ -290,17 +309,20 @@ export function hands(K, rig, W, o = {}) {
   const at = (l, z, m = 0) => [0, 1, 2].map((k) => J.handL[k] + d[k] * l * h + palm[k] * m * h + (k === 2 ? z * h : 0));
   const side = [-palm[0], -palm[1], 0];
   const digit = (bone, base, len, r, bend, dir) => {
-    const n = K.fine ? 4 : 2;
+    // joints along the finger, thickness at each; the last ring is small so the tip comes out round
+    const us = K.fine ? [0, 0.42, 0.86, 1] : [0, 0.5, 1];
+    const rs = K.fine ? [1, 1.02, 0.88, 0.5] : [1, 1, 0.55];
+    const n = us.length - 1;
     const keys = [];
     let p = [...base];
     let a = bend * 0.25;
-    for (let i = 0; i <= n; i++) {
-      const u = i / n;
-      keys.push({ at: p, w: r * [1.02, 1.0, 0.98, 0.86, 0.62][Math.round(u * 4)], f: r * [1.05, 1.04, 0.98, 0.84, 0.58][Math.round(u * 4)], sub: 1 });
-      const st = (len / n) * h;
+    us.forEach((u, i) => {
+      keys.push({ at: p, w: r * rs[i], f: r * rs[i] * 1.02, sub: 1 });
+      if (i === n) return;
+      const st = (us[i + 1] - u) * len * h;
       p = [0, 1, 2].map((k) => p[k] + (dir[k] * Math.cos(a) + palm[k] * Math.sin(a)) * st);
       a += (bend / n) * 1.3;
-    }
+    });
     K.hangOn(
       (x, y, z, out) => {
         const s = ((x - base[0]) * dir[0] + (y - base[1]) * dir[1] + (z - base[2]) * dir[2]) / h;
@@ -315,7 +337,7 @@ export function hands(K, rig, W, o = {}) {
           cols: K.n(6, 4),
           tint,
           front: side,
-          caps: [false, 0.004 * h],
+          caps: [false, 0.0035 * h],
           gloss: o.gloss,
           paint: (a_, t) => {
             if (mat === 'skin' && t > n * 0.6) K.mix('@blush', 0.35);
@@ -330,7 +352,7 @@ export function hands(K, rig, W, o = {}) {
       const th = [0.021, 0.019, 0.018, 0.0155, 0.0105].map((v) => v * fat);
       const s = [-0.022, 0.004, 0.036, 0.072, 0.097];
       const keys = s.map((l, i) => ({ at: at(l, [0, 0, 0.001, 0, 0][i], [0, 0, -0.001, -0.002, -0.001][i]), w: w[i] * h, f: th[i] * h, k: th[i] * h, n: 2.5, sub: K.fine && i > 0 && i < 3 ? 2 : 1 }));
-      K.hangOn(W.arm, () => K.loft(mat, keys, { cols: K.n(10, 6), tint, front: side, caps: [false, 0.004 * h], gloss: o.gloss, push: (a, t) => (t > 2.5 ? Math.max(0, Math.cos(a)) * 0.0012 * Math.cos(Math.sin(a) * 14) : 0) }));
+      K.hangOn(W.arm, () => K.loft(mat, keys, { cols: K.n(9, 6), tint, front: side, caps: [false, 0.004 * h], gloss: o.gloss, push: (a, t) => (t > 2.5 ? Math.max(0, Math.cos(a)) * 0.0012 * Math.cos(Math.sin(a) * 14) : 0) }));
       const r = 0.0098 * h * fat;
       if (o.mitt) {
         digit(I.f2L, at(0.086, 0.018), 0.07, r * 1.9, 0.7, d);
@@ -360,25 +382,32 @@ export function legs(K, rig, W, o = {}) {
   const X = (y) => lerp(J.footL[0], J.thighL[0], clamp((y - J.footL[1]) / (H - J.footL[1])));
   const all = [
     { y: H + 0.055 * t, w: 0.062 * r, f: 0.083 * r, k: 0.1 * r, z: -0.004, dx: -0.012, sub: 1 },
-    { y: H - 0.03 * t, w: 0.082 * r + x * 0.7, f: 0.092 * r + x, k: 0.1 * r + x, z: -0.004, dx: -0.008 },
-    { y: lerp(H, N, 0.36), w: 0.078 * r + x, f: 0.085 * r + x, k: 0.083 * r + x },
+    { y: H - 0.03 * t, w: 0.082 * r + x * 0.7, f: 0.092 * r + x, k: 0.1 * r + x, z: -0.004, dx: -0.008, sub: 1 },
+    { y: lerp(H, N, 0.36), w: 0.078 * r + x, f: 0.085 * r + x, k: 0.083 * r + x, sub: 1 },
     { y: lerp(H, N, 0.76), w: 0.063 * r + x, f: 0.066 * r + x, k: 0.063 * r + x },
     { y: N, w: 0.056 * r + x, f: 0.062 * r + x, k: 0.056 * r + x, z: 0.002 },
-    { y: lerp(N, J.footL[1], 0.22), w: 0.054 * r + x, f: 0.052 * r + x, k: 0.062 * r + x, z: -0.004 },
+    { y: lerp(N, J.footL[1], 0.22), w: 0.054 * r + x, f: 0.052 * r + x, k: 0.062 * r + x, z: -0.004, sub: 1 },
     { y: lerp(N, J.footL[1], 0.62), w: 0.045 * r + x * (1 + (o.bag ?? 0)), f: 0.045 * r + x * (1 + (o.bag ?? 0)), k: 0.05 * r + x * (1 + (o.bag ?? 0)), z: -0.004 },
     { y: J.footL[1] + 0.02 * t, w: 0.039 * r + x, f: 0.041 * r + x, k: 0.043 * r + x, z: -0.004 },
   ];
   const top = o.from === undefined ? 9 : lerp(J.footL[1], H, o.from);
   const use = all.filter((k) => k.y <= top && k.y > A + 0.02);
   const last = use.at(-1);
-  use.push({ ...last, y: A, w: last.w * (o.flare ?? 1), f: last.f * (o.flare ?? 1), k: last.k * (o.flare ?? 1) });
+  if (o.tuck) {
+    // bloused over the top of a boot and pushed down inside it
+    const top = J.footL[1] + o.tuck;
+    while (use.at(-1).y < top + 0.075) use.pop();
+    const g = use.at(-1).w * 1.04;
+    use.push({ y: top + 0.045, w: g, f: g, k: g * 1.05, z: -0.004, sub: 1 }, { y: top + 0.004, w: g * 0.92, f: g * 0.92, k: g * 0.96, z: -0.004, sub: 1 });
+    use.push({ y: top - 0.012, w: 0.05 * r, f: 0.05 * r, k: 0.054 * r, z: -0.004 });
+  } else use.push({ ...last, y: A, w: last.w * (o.flare ?? 1), f: last.f * (o.flare ?? 1), k: last.k * (o.flare ?? 1) });
   const keys = use.map((k) => ({ at: [X(k.y) + (k.dx || 0) * t, k.y, k.z || 0], w: k.w, f: k.f, k: k.k, n: 2.1, sub: k.sub }));
   const wrinkle = (a, tt) => {
     const y = lerp(keys[Math.floor(tt)].at[1], keys[Math.min(keys.length - 1, Math.floor(tt) + 1)].at[1], tt % 1);
     return (hump(y, N, 0.09) * Math.sin(y * 170 + Math.cos(a) * 1.5) * 0.0035 + hump(y, A + 0.05, 0.1) * Math.sin(y * 210 + a) * 0.004 + Math.sin(y * 33 + a * 2) * 0.002) * (o.wrinkle ?? 1);
   };
   let L = null;
-  K.both(() => K.hangOn(W.leg, () => (L = K.loft(o.mat || 'cloth', keys, { cols: K.n(12, 8), sub: 2, tint: o.tint, push: wrinkle, lip: [0, o.lip ?? 0.006], gloss: o.gloss, weave: o.weave, paint: o.paint }))));
+  K.both(() => K.hangOn(W.leg, () => (L = K.loft(o.mat || 'cloth', keys, { cols: K.n(11, 8), sub: 2, tint: o.tint, push: wrinkle, lip: [0, o.lip ?? 0.006], gloss: o.gloss, weave: o.weave, paint: o.paint }))));
   return L;
 }
 /** Boots, shoes or slippers. o: { shaft (height of the leg part, metres), size, mat, tint, sole (tint), toe (cap tint), heel, turn (a folded top), strap, fat } */
@@ -414,7 +443,7 @@ export function boots(K, rig, W, o = {}) {
         else K.use(mat, o.tint, { gloss: o.gloss, weave: o.weave });
         return 1;
       } });
-      if (o.sole !== false) sole(K, x, z0, s, fat, heel, o.sole || 'black');
+      if (o.sole !== false) sole(K, x, z0, s, fat, heel, o.sole || 0x1d1a18);
     });
     if (o.shaft) {
       const top = J.footL[1] + o.shaft;
@@ -426,7 +455,7 @@ export function boots(K, rig, W, o = {}) {
         { at: [x, top, z0 - 0.002], w: 0.056 * r * fat, f: 0.056 * r * fat, k: 0.063 * r * fat },
       ];
       K.hangOn(W.leg, () => {
-        const L = K.loft(mat, ks, { flat: true, cols: K.n(12, 8), tint: o.tint, lip: [0, 0.007], gloss: o.gloss, weave: o.weave, push: (a, tt) => hump(tt, 1, 0.9) * Math.sin(tt * 16 + a) * 0.003 });
+        const L = K.loft(mat, ks, { flat: true, sub: 1, cols: K.n(11, 7), tint: o.tint, lip: [0, 0.007], gloss: o.gloss, weave: o.weave, push: (a, tt) => hump(tt, 1, 0.9) * Math.sin(tt * 16 + a) * 0.003 });
         if (o.turn) {
           const kt = [
             { at: [x, top - 0.05, z0 - 0.002], w: 0.064 * r * fat, f: 0.064 * r * fat, k: 0.071 * r * fat, sub: 1 },
@@ -440,16 +469,18 @@ export function boots(K, rig, W, o = {}) {
   });
 }
 function sole(K, x, z0, s, fat, heel, tint) {
-  const w = [0.03, 0.041, 0.04, 0.036, 0.05, 0.054, 0.046, 0.024];
-  const z = [-0.07, -0.05, -0.02, 0.03, 0.08, 0.125, 0.168, 0.193];
-  const row = (y, g) => z.map((q, i) => [q, w[i] * fat + g, y + (i > 5 ? (i - 5) * 0.004 : 0)]); // the toe turns up
+  const pick = (a) => (K.fine ? a : a.filter((_, i) => i !== 2 && i !== 4 && i !== 6));
+  const w = pick([0.03, 0.041, 0.04, 0.036, 0.05, 0.054, 0.046, 0.024]);
+  const z = pick([-0.07, -0.05, -0.02, 0.03, 0.08, 0.125, 0.168, 0.193]);
+  const row = (y, g) => z.map((q, i) => [q, w[i] * fat + g, y + Math.max(0, q - 0.14) * 0.16]); // the toe turns up
   const ring = (y, g) => {
     const h = row(y, g);
     const l = h.map(([q, v, yy]) => [x + v * s, yy, z0 + q * s]);
     const r = h.map(([q, v, yy]) => [x - v * s, yy, z0 + q * s]).reverse();
     return [...l, ...r, l[0]];
   };
-  K.grid('rubber', [ring(0.0, -0.003), ring(0.003, 0.001), ring(heel, 0.001), ring(heel + 0.002, -0.008)], { wrap: true, tint, flip: true });
+  const edge = [ring(0.0, -0.002), ring(heel, 0.001), ring(heel + 0.002, -0.008)];
+  K.grid('rubber', edge, { wrap: true, tint, flip: true });
 }
 
 // ---- skirts of coats, aprons and dresses ----------------------------------------------------------------------------------------

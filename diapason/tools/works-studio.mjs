@@ -52,6 +52,6 @@ samples.forEach(([name, fn, o = {}], i) => {
 writeFileSync(`${out}/names.json`, JSON.stringify(names));
 const q = new URLSearchParams({ samples: file, layout: JSON.stringify(layout) });
 const shot = fileURLToPath(new URL('shot.mjs', import.meta.url));
-const r = spawnSync('node', [shot, '--mod', `../tools/works-studio.js?${q}`, '--out', out, '--tier', get('tier', 'low'), '--size', get('size', '640x480'), ...cams], { encoding: 'utf8' }); // prettier-ignore
+const r = spawnSync('node', [shot, '--mod', `../tools/works-studio.js?${q}`, '--out', out, '--tier', get('tier', 'low'), '--size', get('size', '640x480'), '--timeout', '50000', ...cams], { encoding: 'utf8' }); // prettier-ignore
 console.log(r.stdout.split('\n').filter((l) => !/GPU stall|^\d\d \{/.test(l)).join('\n'), r.stderr); // prettier-ignore
 process.exit(r.status);

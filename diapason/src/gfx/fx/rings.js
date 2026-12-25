@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Pool, quadBase } from './pool.js';
 import { COMMON, PAINT } from './glsl.js';
 
-export const RING = { ping: 0, ripples: 1, hoop: 2, target: 3, wobble: 4, plate: 5, thud: 6, slats: 7 };
+export const RING = { ping: 0, ripples: 1, hoop: 2, target: 3, wobble: 4, plate: 5, thud: 6, slats: 7, gust: 8 };
 
 const VERT = /* glsl */ `
 attribute vec2 corner;
@@ -31,7 +31,7 @@ void main() {
   float at = -mv.z;
   vHow = vec4( iC.w, r, w, k );
   vMore = vec4( iE.x, t, iE.w, iC.y );
-  vCol = vec4( iD.rgb * ( 1.0 - fogAt( d ) ) * min( 1.0, iC.z / w * 1.2 ), iD.w );
+  vCol = vec4( iD.rgb * ( 1.0 - fogAt( d ) ), 0.6 + 0.4 * iD.w ) * min( 1.0, iC.z / w * 1.2 );
   vCol *= smoothstep( 0.08, 0.3 + r * 0.25, d );
   gl_Position = projectionMatrix * mv;
 }`;
@@ -48,12 +48,13 @@ void main() {
   float r = length( vP ), th = atan( vP.y, vP.x ), R = vHow.y, w = vHow.z, k = vHow.w, t = vMore.y, seed = vMore.z;
   float left = 1.0 - k;
   vec3 c = vec3( 0.0 );
-  float a = 0.0;
+  float a = 0.0, ink = 0.0; // ink: a soft shadow under the light, so that it reads on a white wall too
   if ( look == ${RING.ping} ) {
     float edge = soft( r - R, w ), inner = smoothstep( R * 0.35, R, r ) * step( r, R ) * 0.10;
     float f = left * left;
     c = vCol.rgb * ( edge + inner + soft( r - R, w * 0.4 ) * 1.2 ) * f;
     a = ( edge + inner ) * f;
+    ink = soft( r - R, w * 2.6 ) * f;
   } else if ( look == ${RING.ripples} ) {
     // several waves, the first one tallest, each a little later than the last
     float gap = vMore.w / max( 1.0, vMore.x + 0.6 ), behind = R - r;
@@ -62,6 +63,7 @@ void main() {
     float f = left * left * exp( -n * 0.62 ) * smoothstep( 0.0, w * 3.0, r );
     c = vCol.rgb * edge * f;
     a = edge * f;
+    ink = soft( behind - n * gap, w * 2.6 ) * step( -0.4, n ) * step( n, vMore.x - 0.5 ) * f;
   } else if ( look == ${RING.hoop} ) {
     // a smoke ring of sound: thick, lit from inside, breaking up as it slows
     float q = ( r - R ) / w;
@@ -69,6 +71,7 @@ void main() {
     float body = exp( -q * q * ( 1.0 + k ) ) * smoothstep( k * 1.15 - 0.35, k * 1.15 + 0.12, n + 0.1 );
     c = vCol.rgb * ( body + 1.5 * exp( -q * q * 7.0 ) * body ) * left;
     a = body * left;
+    ink = exp( -q * q * 0.35 ) * left * left * 0.6;
   } else if ( look == ${RING.target} ) {
     // where a mortar shell will land. The dashes close in; when they meet the inner ring, move.
     float n = vMore.x, tick = abs( fract( th / TAU * n ) - 0.5 );
@@ -88,6 +91,7 @@ void main() {
     float band = soft( edge, w ), second = soft( edge + w * 3.0, w * 0.6 ) * 0.5;
     c = vCol.rgb * ( band + second + soft( edge, w * 0.4 ) * 1.4 ) * left;
     a = ( band + second ) * left;
+    ink = soft( edge + w, w * 3.4 ) * left;
   } else if ( look == ${RING.plate} ) {
     // a round plate ringing: the lines are where it stands still
     float n = vMore.x, z = r / max( vMore.w, 0.001 );
@@ -107,6 +111,16 @@ void main() {
     float edge = soft( q, w * 0.5 );
     c = vCol.rgb * edge * left * left;
     a = clamp( swell * 0.62 + edge * 0.3, 0.0, 1.0 ) * left;
+  } else if ( look == ${RING.gust} ) {
+    // dust driven along the floor: torn at the front, thin where it has already passed
+    vec4 n = texture2D( uNoise, vec2( th / TAU * 4.0 + seed, r * 0.16 - t * 0.5 ) );
+    vec4 m = texture2D( uNoise, vP * 0.42 + seed );
+    float torn = n.r * 0.6 + m.g * 0.55;
+    float q = ( R + ( n.g - 0.5 ) * w * 2.0 - r ) / ( w * 5.0 );
+    float body = smoothstep( 0.0, 0.16, q ) * pow( clamp( 1.0 - q, 0.0, 1.0 ), 1.7 );
+    body *= smoothstep( 0.34, 0.72, torn + 0.22 * ( 1.0 - q ) );
+    c = vCol.rgb * ( 0.55 + 0.9 * m.r * n.r + 0.35 * smoothstep( 0.25, 0.0, q ) ) * body * left;
+    a = body * left;
   } else {
     // the slats of the shutter gun, open for a blink
     vec2 p = vP / ( vMore.w * 1.05 );
@@ -117,7 +131,7 @@ void main() {
     c = vCol.rgb * bar * ( 0.6 + 1.6 * smoothstep( 0.24, 0.0, abs( f ) ) * smoothstep( 0.9, 0.1, abs( p.x ) ) ) * left;
     a = bar * left;
   }
-  a = clamp( a, 0.0, 1.0 ) * vCol.a;
+  a = clamp( a + ink * 0.42, 0.0, 1.0 ) * vCol.a;
   if ( a < 0.002 && max( c.r, max( c.g, c.b ) ) < 0.003 ) discard;
   gl_FragColor = vec4( c, a );
 }`;

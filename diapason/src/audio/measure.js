@@ -37,13 +37,22 @@ const dB = (p) => (p > 1e-12 ? -0.691 + 10 * Math.log10(p) : -120);
 
 /** Loudest eighth of a second, in LUFS. channels: [Float32Array, …] */
 export function loudness(channels, sr, win = FAST) {
+  return whole(loudest(channels, sr, win));
+}
+function* loudest(channels, sr, win = FAST) {
   const n = channels[0].length;
   const w = Math.max(1, Math.floor(win * sr));
   const hop = Math.max(1, Math.floor(w / 12));
   const bins = new Float64Array(Math.ceil(n / hop) + 1);
   for (const c of channels) {
     const y = weigh(c, sr);
-    for (let i = 0; i < n; i++) bins[(i / hop) | 0] += y[i] * y[i];
+    yield;
+    for (let i = 0, b = 0; i < n; b++) {
+      let e = 0;
+      for (const end = Math.min(n, i + hop); i < end; i++) e += y[i] * y[i];
+      bins[b] += e;
+    }
+    yield;
   }
   let sum = 0;
   let best = 0;
@@ -55,9 +64,23 @@ export function loudness(channels, sr, win = FAST) {
 }
 /** Average level over the whole thing, for beds and voices. */
 export function average(channels, sr) {
+  return whole(mean(channels, sr));
+}
+function* mean(channels, sr) {
   let p = 0;
-  for (const c of channels) for (const v of weigh(c, sr)) p += v * v;
+  for (const c of channels) {
+    const y = weigh(c, sr);
+    yield;
+    for (let i = 0; i < y.length; i++) p += y[i] * y[i];
+    yield;
+  }
   return dB(p / channels[0].length);
+}
+/** Run one of the generators in here to its end. */
+function whole(it) {
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
 }
 export function peak(channels) {
   let m = 0;
@@ -79,7 +102,7 @@ export function* finishing(buf, o) {
   }
   const cut = o.loop ? fold(ch, Math.floor(o.loop * sr)) : o.keep ? ch : trim(ch, sr);
   yield;
-  const g = Math.pow(10, (o.loud - (o.loop ? average(cut, sr) : loudness(cut, sr))) / 20);
+  const g = Math.pow(10, (o.loud - (yield* o.loop ? mean(cut, sr) : loudest(cut, sr))) / 20);
   yield;
   const top = peak(cut) * g;
   const out = new AudioBuffer({ length: cut[0].length, numberOfChannels: cut.length, sampleRate: sr });
@@ -94,10 +117,7 @@ export function* finishing(buf, o) {
 }
 /** The same, all at once. */
 export function finish(buf, o) {
-  const it = finishing(buf, o);
-  let r = it.next();
-  while (!r.done) r = it.next();
-  return r.value;
+  return whole(finishing(buf, o));
 }
 const CEIL = 0.94;
 const KNEE = 0.6;

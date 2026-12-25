@@ -38,6 +38,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
 .out .h-ret {
   visibility: hidden;
 }
+.h-scope:not([hidden]) ~ .h-compass,
+.scoped .h-compass {
+  visibility: hidden;
+}
 .h-scope {
   position: absolute;
   inset: 0;
@@ -864,7 +868,10 @@ html[data-state='dead'] .hud > :not(.h-under) {
   left: 50%;
   top: calc(50% + 2.4em);
   transform: translateX(-50%);
-  padding: 0.12em 0.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.75em;
   background: var(--ink);
   color: #ffb59c;
   font-size: 0.95em;
@@ -895,7 +902,7 @@ html[data-state='dead'] .hud > :not(.h-under) {
   left: 50%;
   bottom: calc(1.3em + var(--sb));
   transform: translateX(-50%);
-  width: min(42em, calc(100% - 46em));
+  width: min(42em, calc(100% - 50.5em)); /* between the dial and the rack */
   display: flex;
   flex-direction: column;
   align-items: center;

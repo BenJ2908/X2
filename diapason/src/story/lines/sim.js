@@ -1,0 +1,67 @@
+// THE SIMULATOR. A grey padded room that rebuilds itself.
+// The voice is the same bright recording as everywhere else, reading a script somebody in Training was proud of.
+//
+// Every scene here except in, start and out is a list: say the next line each time.
+export default {
+  // The player comes in.
+  in: [
+    ['tannoy', 'Welcome to the Simulator. Nothing in here is real except the walls, the floor and the bruises.'],
+    ['tannoy', 'The padding is there for your comfort. It is also the enemy.'],
+  ],
+  // They step on the plate.
+  start: [['tannoy', 'Please pretend to be surprised.']],
+
+  // Before a wave.
+  wave: [
+    ['tannoy', 'Here they come. They are from a cupboard.'],
+    ['tannoy', 'These next ones have been told you are easy.'],
+    ['tannoy', 'More are coming. We have a great deal of padding.'],
+    ['tannoy', 'This was Mr Pocock\'s favourite one. Mr Pocock no longer visits.'],
+    ['tannoy', 'If you are enjoying this, there is a form.'],
+    ['tannoy', 'These have come up from the laundry. Please be quick.'],
+  ],
+
+  // The room rearranges itself.
+  rebuild: [
+    ['tannoy', 'The room is about to become another room. Please stand on something that is staying.'],
+    ['tannoy', 'We have moved the walls. We think it looks bigger.'],
+    ['tannoy', 'This one is based on somebody\'s kitchen.'],
+  ],
+
+  // Every third wave a hatch opens, and it is Pell with a trolley.
+  shop: [
+    ['pell', "I'm not simulated, duck. What do you want?"],
+    ['pell', "You've got thirty seconds. They stop when I've got the trolley out. I had a word."],
+    ['pell', 'It opens on its own, this hatch. I was only going past with a tray.'],
+    ['pell', 'Same as upstairs, only I had to carry it.'],
+  ],
+
+  // Medals: five waves, ten, twenty.
+  medal_5: [['tannoy', 'Five. You have been awarded a small medal. It is on a ribbon. The ribbon must be returned.']],
+  medal_10: [['tannoy', 'Ten. You have been awarded a medium medal. It is the small medal, held closer.']],
+  medal_20: [
+    ['tannoy', 'Twenty. Nobody has done twenty. There is no recording for twenty. This is the one for fire.'],
+  ],
+
+  good: [
+    ['tannoy', 'Very good. That one had a family. It did not. It is felt.'],
+    ['tannoy', 'You are above average. The average is Binns.'],
+    ['tannoy', 'Well done. The laundry would like a word.'],
+  ],
+  bad: [
+    ['tannoy', 'Please try to be hit less.'],
+    ['tannoy', 'You are leaning on something we have only just had cleaned.'],
+    ['tannoy', 'If you lie down, it stops. We are not suggesting it.'],
+  ],
+  idle: [
+    ['tannoy', 'You may start whenever you like. The room has nowhere to be.'],
+    ['tannoy', 'Are you waiting for a real one? There will be a real one.'],
+  ],
+
+  // Knocked out.
+  out: [
+    ['tannoy', 'That is the end of the simulation. Please lie where you are. Somebody will come round with a mop.'],
+  ],
+  // On the way out, on the score.
+  best: [['tannoy', 'That is your best score. It has been written on the wall. Somebody will be asked to clean it off.']],
+};

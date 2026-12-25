@@ -132,17 +132,17 @@ export default {
     range: 80,
     make(p) {
       const n = p.len;
-      p.noise({ color: 'brown', a: 0.001, hold: n, d: 0.1, lp: 240, g: 0.4 });
+      p.noise({ color: 'brown', a: 0.001, hold: n, d: 0.1, lp: 240, g: 0.16 });
       for (const side of [-1, 1]) {
         const to = p.pan(side * 0.6);
-        p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: side < 0 ? 560 : 720, q: 0.9, g: 0.4, to });
+        p.noise({ color: 'pink', a: 0.001, hold: n, d: 0.1, bp: side < 0 ? 560 : 720, q: 0.9, g: 0.3, to });
         for (const [f, r] of [[440, 0.21], [659.25, 0.35], [880, 0.16], [1318.5, 0.42]]) { // prettier-ignore
           const swell = p.gain(0.5, to);
           p.lfo(swell.gain, r * (side < 0 ? 1 : 1.27), 0.45);
           p.tone(f, { type: 'flue', det: side * 5, a: 0.001, hold: n, d: 0.1, g: 40 / f, to: swell });
         }
       }
-      for (const [t, v] of [[0.3, 1], [0.43, 0.8], [2.7, 0.95], [2.83, 0.75]]) clunk(p, { at: t, f: 98, g: 0.7 * v, d: 0.13, bright: 1, to: p.pan(t > 2 ? 0.3 : -0.2) }); // prettier-ignore
+      for (const [t, v] of [[0.3, 1], [0.43, 0.8], [2.7, 0.95], [2.83, 0.75]]) clunk(p, { at: t, f: 110, g: 0.8 * v, d: 0.14, bright: 1.4, to: p.pan(t > 2 ? 0.3 : -0.2) }); // prettier-ignore
     },
   },
   tram_stop: {
@@ -248,8 +248,22 @@ export default {
       p.tone(110, { type: 'reed', at: 0.03, a: 0.01, d: 0.2, g: 0.06 });
     },
   },
-  /** One turn of a big ratchet. Loops cleanly. */
+  /** One notch of a hand crank: the pawl rides up, drops, and the shaft takes the load. Asked for many times a turn. */
   crank: {
+    ...FIX,
+    loud: -21,
+    dur: 0.24,
+    n: 5,
+    max: 3,
+    make(p) {
+      p.noise({ color: 'pink', a: 0.012, hold: 0.03, d: 0.05, bp: [380, 760], glide: 0.06, q: 1.6, g: 0.5 });
+      p.rattle([[0.012, 0.35], [0.05, 1], [0.074, 0.3]], [[560, 1, 0.06], [1020, 0.9, 0.045], [1870, 0.6, 0.026], [3300, 0.3, 0.012]], { g: 0.6, wander: 0.5 }); // prettier-ignore
+      p.tone([220, 123.5], { at: 0.05, a: 0.001, d: 0.1, glide: 0.03, g: 0.7 });
+      p.hit(p.rand(690, 760), 'bar', { at: 0.051, d: 0.12, g: 0.1 });
+    },
+  },
+  /** One turn of a big ratchet, turning by itself. Loops cleanly. */
+  crank_run: {
     ...FIX,
     loud: -22,
     dur: 1.2,

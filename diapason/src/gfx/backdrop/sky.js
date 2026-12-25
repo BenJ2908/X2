@@ -136,18 +136,48 @@ export function bakeSky(renderer, tier) {
   return baked;
 }
 
+let env = null;
+/** What polished things out there reflect: the dust, prefiltered. Made the first time a ship asks. */
+export function skyEnv(G) {
+  if (env) return env;
+  const r = G.engine.renderer;
+  const was = r.getRenderTarget();
+  const p = new THREE.PMREMGenerator(r);
+  env = p.fromCubemap(bakeSky(r, G.engine.tier).texture).texture;
+  p.dispose();
+  r.setRenderTarget(was);
+  return env;
+}
+
+/** Light goes round the Note in ripples. Everything drawn at infinity looks through this. */
+export const WARP = /* glsl */ `
+uniform vec4 uWarp;
+vec3 warp(vec3 d){
+  if (uWarp.x == 0.0) return d;
+  float a = acos(clamp(-d.z, -1.0, 1.0)), s = sin(a*62.0 - uWarp.z)*exp(-pow((a - uWarp.y)/uWarp.w, 2.0));
+  d.xy += d.xy/max(length(d.xy), 1e-3)*s*uWarp.x*smoothstep(0.0, .02, a); return normalize(d);
+}`;
 const DOME_VERT = /* glsl */ `
 varying vec3 vD;
 void main(){ vD = (modelMatrix*vec4(position,0.0)).xyz; vec4 p = projectionMatrix*vec4(mat3(viewMatrix)*vD, 1.0); gl_Position = p.xyww; }`;
 const DOME_FRAG = /* glsl */ `
-uniform samplerCube tSky; uniform vec3 uSun; uniform float uTime;
+precision highp sampler3D;
+uniform samplerCube tSky; uniform sampler3D tN; uniform vec3 uSun; uniform float uTime;
 varying vec3 vD;
+${WARP}
 void main(){
-  vec3 d = normalize(vD);
-  vec4 s = textureCube(tSky, d);
-  float mu = dot(d, uSun);
-  float a = acos(clamp(mu, -1.0, 1.0));
-  vec3 c = s.rgb;
+  vec3 d = warp(normalize(vD));
+  vec4 s = textureCube(tSky, d); vec3 c = s.rgb, e = abs(d);
+  float mu = dot(d, uSun), a = acos(clamp(mu, -1.0, 1.0)), px = length(fwidth(vD))*.5/length(vD);
+  // a face of a cube, for things scattered on the sky
+  vec2 q = e.x > e.y && e.x > e.z ? d.yz/e.x + 3.0 : e.y > e.z ? d.zx/e.y + 7.0 : d.xy/e.z + 11.0;
+  // thin veils sliding over one another, so the cloud is never quite still
+  float v1 = texture(tN, d*.9 + vec3(uTime*.0009, 0.0, .3)).r, v2 = texture(tN, d*vec3(1.7,2.6,1.7) - vec3(0.0, uTime*.0013, .1)).g;
+  c *= 1.0 + (v1*v2*2.0 - .5)*.20;
+  // a few stars where it is thin
+  vec2 g = q*46.0, i = floor(g); vec4 r = fract(sin(vec4(dot(i, vec2(127.1,311.7)), dot(i, vec2(269.5,183.3)), dot(i, vec2(419.2,371.9)), dot(i, vec2(57.3,97.1))))*43758.5453);
+  float w = max(px*46.0, .012), st = exp(-pow(length(g - i - .15 - .7*r.xy)/w, 2.0))*step(.80, r.z)*(.25 + 2.6*pow(r.w, 7.0))*min(1.0, .0004/(w*w) + .35);
+  c += mix(vec3(1.0,.82,.62), vec3(.86,.92,1.0), r.x)*st*smoothstep(.34, .80, s.a)*2.6;
   float disc = smoothstep(.0135, .0115, a);
   c += vec3(1.0,.88,.66)*(disc*42.0 + .035/(a*a*60.0 + .012)*.5)*mix(.35, 1.0, s.a);
   gl_FragColor = vec4(c, 1.0);
@@ -156,7 +186,7 @@ void main(){
 /** The dome every view draws first. */
 export function makeDome(G) {
   const sky = bakeSky(G.engine.renderer, G.engine.tier);
-  const u = { tSky: { value: sky.texture }, uSun: { value: SUN }, uTime: { value: 0 } };
+  const u = { tSky: { value: sky.texture }, uSun: { value: SUN }, uTime: { value: 0 }, tN: { value: dustVolume() }, uWarp: { value: new THREE.Vector4() } };
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(2, 2, 2),
     new THREE.ShaderMaterial({ name: 'dust', side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: u, vertexShader: DOME_VERT, fragmentShader: DOME_FRAG }),

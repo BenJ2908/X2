@@ -2,7 +2,7 @@
 // Text written for players uses tokens: "Hold {aim} to steady it." becomes a drawn key, pad button or touch button.
 import { DEFAULT_KEYS } from '../core/input.js';
 import { esc } from './dom.js';
-import { icon, mouseIcon, shapeIcon } from './icons.js';
+import { icon, mouseIcon, shapeIcon, wheelIcon } from './icons.js';
 
 /** The actions a person may re-assign, in the order the form lists them. */
 export const BINDABLE = [
@@ -103,6 +103,8 @@ const PAD = {
   down: 'D-pad down',
 };
 const SONY = { LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', View: 'Create', Menu: 'Options' };
+/** Changing guns also works on the mouse wheel, which is not a key and cannot be moved. */
+export const WHEEL = new Set(['next', 'prev']);
 const TOUCH_WORDS = { move: 'the left thumb', look: 'the right thumb', fwd: 'the left thumb', skip: 'the skip button', map: 'the duty ticket' };
 /** Letters as printed on this keyboard, where the browser will say. */
 const printed = new Map();
@@ -142,6 +144,7 @@ export function controlName(G, action) {
   const codes = codesFor(G.input.keys, action === 'move' ? 'fwd' : action);
   if (action === 'look') return 'the mouse';
   if (action === 'move') return ['fwd', 'sl', 'back', 'sr'].map((a) => keyName(codesFor(G.input.keys, a)[0] || '')).join('');
+  if (!codes.length && WHEEL.has(action)) return 'the wheel';
   return codes.length ? keyName(codes[0]) : 'no key';
 }
 
@@ -153,14 +156,18 @@ export function keycap(G, action, cls = '') {
     if (art) return `<kbd class="k k-touch ${cls}">${art}</kbd>`;
     return `<span class="k-word">${esc(TOUCH_WORDS[action] || action)}</span>`;
   }
-  if (d === 'pad') {
-    const n = PAD[action] || action;
-    if (/^[ABXY]$/.test(n)) return `<kbd class="k k-pad ${cls}">${sonyPad() ? shapeIcon(n) : n}</kbd>`;
-    return `<kbd class="k k-wide ${cls}">${esc(sonyPad() ? SONY[n] || n : n)}</kbd>`;
-  }
+  if (d === 'pad') return padCap(action, cls);
   if (action === 'look') return `<kbd class="k k-mouse ${cls}">${mouseIcon(-1)}</kbd>`;
   if (action === 'move') return ['fwd', 'sl', 'back', 'sr'].map((a) => keycap(G, a, cls)).join('');
-  return capFor(codesFor(G.input.keys, action)[0], cls);
+  const code = codesFor(G.input.keys, action)[0];
+  return !code && WHEEL.has(action) ? wheelCap(cls) : capFor(code, cls);
+}
+export const wheelCap = (cls = '') => `<kbd class="k k-mouse ${cls}">${wheelIcon()}</kbd>`;
+/** The pad's own button for an action, whatever is in the player's hands. */
+export function padCap(action, cls = '') {
+  const n = PAD[action] || action;
+  if (/^[ABXY]$/.test(n)) return `<kbd class="k k-pad ${cls}">${sonyPad() ? shapeIcon(n) : n}</kbd>`;
+  return `<kbd class="k k-wide ${cls}">${esc(sonyPad() ? SONY[n] || n : n)}</kbd>`;
 }
 /** The same for a raw key code, used by the form where keys are re-assigned. */
 export function capFor(code, cls = '') {

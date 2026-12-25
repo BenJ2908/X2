@@ -22,10 +22,11 @@ export class Markers {
     this.figures.c.hidden = true;
     root.append(this.figures.c);
     this.ears = Array.from({ length: MAX_EARS }, () => this._ear());
-    this.wary = new Map(); // actor -> { t, spotted }
+    this.wary = new Map(); // actor -> { level, k (eased), sure (seconds left to say so) }
+    this.hushT = 0;
     this.fs = 16;
-    G.events.on('noticed', (e) => this._wary(e, false));
-    G.events.on('spotted', (e) => this._wary(e, true));
+    G.events.on('noticed', (e) => this._noticed(e.actor, e.level));
+    G.events.on('spotted', (e) => e.target?.isPlayer && this._spotted(e.actor));
   }
   scale(fs) {
     this.fs = fs;
@@ -154,27 +155,44 @@ export class Markers {
     this.el.append(e);
     return e;
   }
-  _wary(e, spotted) {
-    const a = e?.actor || e;
-    if (!a?.pos) return;
-    const w = this.wary.get(a) || {};
-    w.t = spotted ? 2.4 : 3;
-    w.fresh = !w.spotted && spotted;
-    w.spotted = spotted;
-    this.wary.set(a, w);
-    this.G.audio?.play?.(spotted ? 'spotted' : 'noticed', { vol: 0.7 });
+  /** level 0..1: how sure they are that somebody is there. */
+  _noticed(a, level) {
+    const w = this.wary.get(a);
+    if (w?.sure && level >= 1) return;
+    if (!(level > 0) || (a.foe && !a.foe.isPlayer)) {
+      if (w) w.level = 0;
+      return;
+    }
+    if (w) {
+      w.level = level;
+      w.sure = 0;
+    } else if (level < 1) {
+      this.wary.set(a, { level, k: 0, sure: 0 });
+      this._say('noticed');
+    }
   }
-  /** How sure someone is, 0..1. */
-  _sure(a, w) {
-    const k = a.suspicion ?? a.sus;
-    return w.spotted ? 1 : typeof k === 'number' ? clamp(k) : 0.5;
+  /** Only worth saying of somebody who was wondering a moment ago. In open fighting everyone has seen you. */
+  _spotted(a) {
+    const w = this.wary.get(a);
+    if (!w) return;
+    w.level = 1;
+    w.sure = 1.8;
+    this._say('spotted');
+  }
+  /** A whole squad can look round at once; one sound is enough. */
+  _say(name) {
+    if (this.hushT > 0 && name === this.said) return;
+    this.said = name;
+    this.hushT = 2.5;
+    this.G.audio?.play?.(name, { vol: 0.7 });
   }
   update(dt) {
+    this.hushT -= dt;
     for (const [a, w] of this.wary) {
-      const k = a.suspicion ?? a.sus;
-      w.t -= dt;
-      if (a.down || a.dead || (w.t <= 0 && !(k > 0.02 && !w.spotted))) this.wary.delete(a);
-      else w.k = damp(w.k ?? 0, this._sure(a, w), 9, dt);
+      if (w.sure > 0) w.sure -= dt;
+      w.k = damp(w.k, w.level, 12, dt);
+      const over = w.sure < 0 || (w.level <= 0 && w.k < 0.04);
+      if (over || a.down || a.dead) this.wary.delete(a);
     }
   }
   _ears() {
@@ -186,8 +204,8 @@ export class Markers {
       setHidden(e, false);
       setPlace(e, s.x, s.y);
       setClass(e, 'off', s.off);
-      setClass(e, 'sure', w.spotted);
-      setVar(e, '--k', (Math.round((w.k || 0) * 20) / 20).toString());
+      setClass(e, 'sure', w.sure > 0);
+      setVar(e, '--k', String(Math.round(w.k * 20) / 20));
       if (s.off) setVar(e, '--a', `${Math.round((s.ang * 180) / Math.PI)}deg`);
     }
     for (; i < MAX_EARS; i++) setHidden(this.ears[i], true);
@@ -195,6 +213,9 @@ export class Markers {
 }
 
 // ---- figures -----------------------------------------------------------------------------------------
+// hips to hips by way of the floor, in heights
+const LEGS = [[0.1, 0.98], [0.02, 0.98], [0, 0.6], [-0.02, 0.98], [-0.1, 0.98]];
+const COAT = [[0.155, 0.8], [0.09, 0.81], [0.09, 0.98], [0.018, 0.98], [0.014, 0.8], [0, 0.62], [-0.014, 0.8], [-0.018, 0.98], [-0.09, 0.98], [-0.09, 0.81], [-0.155, 0.8]];
 /** A standing person as a printer would cut one: outline and ruled lines, so it never passes for the real thing. */
 function drawFigure(g, x, y, h, a, alpha) {
   const ink = TEAM_INK[a.team] || TEAM_INK.crew;
@@ -204,22 +225,18 @@ function drawFigure(g, x, y, h, a, alpha) {
   const Y = (t) => y + t * h;
   if (low) p.ellipse(x, y + h * 0.5, h * 0.55, h * 0.42, 0, 0, 7);
   else {
-    const quiet = a.team === 'quiet';
-    const skirt = a.team === 'verger' ? 0.17 : 0.11;
+    const quiet = a.team === 'quiet'; // a helmet rather than a head
+    const coat = a.team === 'verger'; // to the shins, with boots under it
     const neck = quiet ? 0.085 : 0.05;
-    const r = quiet ? 0.085 : 0.068;
     p.moveTo(X(-neck), Y(0.15));
-    p.arc(X(0), Y(0.085), h * r, Math.PI * 0.78, Math.PI * 0.22 + Math.PI * 2);
+    p.arc(X(0), Y(0.085), h * (quiet ? 0.085 : 0.068), Math.PI * 0.78, Math.PI * 2.22);
     p.lineTo(X(neck), Y(0.17));
     p.quadraticCurveTo(X(0.16), Y(0.19), X(0.165), Y(0.27));
     p.lineTo(X(0.15), Y(0.52));
-    p.lineTo(X(skirt), Y(0.56));
-    p.lineTo(X(a.team === 'verger' ? 0.18 : 0.1), Y(a.team === 'verger' ? 0.76 : 0.98));
-    p.lineTo(X(0.02), Y(a.team === 'verger' ? 0.76 : 0.98));
-    p.lineTo(X(0), Y(0.6));
-    p.lineTo(X(-0.02), Y(a.team === 'verger' ? 0.76 : 0.98));
-    p.lineTo(X(a.team === 'verger' ? -0.18 : -0.1), Y(a.team === 'verger' ? 0.76 : 0.98));
-    p.lineTo(X(-skirt), Y(0.56));
+    p.lineTo(X(0.11), Y(0.56));
+    if (coat) for (const [u, t] of COAT) p.lineTo(X(u), Y(t));
+    else for (const [u, t] of LEGS) p.lineTo(X(u), Y(t));
+    p.lineTo(X(-0.11), Y(0.56));
     p.lineTo(X(-0.15), Y(0.52));
     p.lineTo(X(-0.165), Y(0.27));
     p.quadraticCurveTo(X(-0.16), Y(0.19), X(-neck), Y(0.17));

@@ -2,8 +2,14 @@
 // Times called `t` are music time (seconds on the Music clock). M.when(t) turns them into the sound card's time.
 
 /** Heat each layer of a fight waits for before it joins in. */
-export const LAYERS = [0, 0, 0.34, 0.68];
+export const LAYERS = [0, 0.34, 0.68];
 const CLING = 0.1; // and how far it must fall below that before it leaves again
+
+const after = (list, x, f) => {
+  let i = 0;
+  while (i < list.length && f(list[i]) < x - 1e-4) i++;
+  return i;
+};
 
 export class Deck {
   /** score: a compiled piece. o: { at (music time it starts), bar (where in the piece), fade, overlay, up (semitones), level } */
@@ -41,16 +47,16 @@ export class Deck {
   /** Set every pointer to music time t. */
   seek(t) {
     const { pass, x } = this.place(t);
-    const { ev, tick, cues } = this.score;
-    const after = (list, f) => {
-      let i = 0;
-      while (i < list.length && f(list[i]) < x - 1e-4) i++;
-      return i;
-    };
-    this.pass = this.tickPass = this.cuePass = pass;
-    this.i = after(ev, (e) => e.t);
-    this.ti = after(tick, (q) => q);
-    this.ci = after(cues, (c) => c.t);
+    this.tickPass = this.cuePass = pass;
+    this.ti = after(this.score.tick, x, (q) => q);
+    this.ci = after(this.score.cues, x, (c) => c.t);
+    this.aim(t);
+  }
+  /** Only the notes: write again from here. */
+  aim(t) {
+    const { pass, x } = this.place(t);
+    this.pass = pass;
+    this.i = after(this.score.ev, x, (e) => e.t);
   }
   get over() {
     return this.score.once && this.M.t > this.base(0) + this.score.to + 0.02;
@@ -119,7 +125,7 @@ export class Deck {
       } else g.setValueAtTime(lv, now);
     }
     out.connect(this.overlay ? M.top : M.mix);
-    wet.connect(M.room(piece.room || 'hall'));
+    wet.connect(M.room(piece.room || 'hall', this.overlay));
     this.out = out;
     this.wet = wet;
     this.nodes = [out, wet];
@@ -158,6 +164,22 @@ export class Deck {
     if (!this.strips) return;
     for (const n of this.nodes) n.disconnect();
     this.strips = this.nodes = null;
+  }
+
+  /** Named places in the piece (a boss reads these to know what is coming). Calls fn(cue, t) for those up to music time t. */
+  cues(t, fn) {
+    const { cues } = this.score;
+    while (cues.length) {
+      if (this.ci >= cues.length || cues[this.ci].t >= this.score.to - 1e-6) {
+        if (this.score.once) return;
+        this.cuePass++;
+        this.ci = after(cues, this.score.from, (c) => c.t);
+        if (this.ci >= cues.length) return;
+      }
+      const at = this.base(this.cuePass) + cues[this.ci].t;
+      if (at > t) return;
+      fn(cues[this.ci++], at);
+    }
   }
 
   // ---- writing ahead -------------------------------------------------------------------------------------------------------------------
@@ -231,6 +253,7 @@ export class Deck {
   }
   /** Changed our mind before it stopped. */
   carryOn() {
+    this.aim(Math.max(this.M.t, this.until));
     this.until = this.quiet = Infinity;
   }
   dispose() {

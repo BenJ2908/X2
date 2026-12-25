@@ -7,6 +7,13 @@ export const RATE = 44100;
 const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
 export const canRender = !!Offline && typeof AudioBuffer === 'function';
 
+/** Roughly how much work a recipe is: seconds of sound, twice over in stereo. */
+const weight = (d) => d.dur * (d.ch || 1);
+const HEAVY = 2.2;
+/** Phones and small tablets get everything they ask for, but not everything in advance. */
+const SMALL = globalThis.navigator?.deviceMemory <= 4 || (globalThis.matchMedia?.('(pointer: coarse)').matches && !(navigator.deviceMemory > 4));
+const ROOM = SMALL ? 36e6 : 140e6;
+
 const idle = (ms) =>
   new Promise((ok) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => ok(), { timeout: ms }) : setTimeout(ok, 12)));
 
@@ -49,7 +56,7 @@ export class Bank {
   entry(name) {
     let e = this.map.get(name);
     if (!e && this.defs[name]) {
-      e = { name, def: this.defs[name], takes: [], last: -1, asked: false, wait: [], n: 0, at: -1e9 };
+      e = { name, def: this.defs[name], takes: [], last: -1, asked: false, wait: [], at: -1e9, run: 0 };
       this.map.set(name, e);
     }
     return e;
@@ -58,21 +65,30 @@ export class Bank {
   ready(name) {
     return !!this.map.get(name)?.takes.length;
   }
-  /** Resolves with the entry as soon as its first take exists. Jumps the queue. */
-  want(name) {
+  /** Resolves with the entry as soon as its first take exists. Jumps the queue; `all` brings the other takes along with it. */
+  want(name, all = false) {
     const e = this.entry(name);
     if (!e || !canRender) return Promise.reject(new Error(`no sound "${name}"`));
+    if (all && !e.all) {
+      e.all = true;
+      for (let i = (e.def.n || 1) - 1; i > 0; i--) if (!e.takes[i]) this.queue.unshift([e, i, true]);
+      this._pump();
+    }
     if (e.takes.length) return Promise.resolve(e);
     return new Promise((ok, no) => {
       e.wait.push([ok, no]);
       if (!e.busy) this._render(e, 0);
     });
   }
-  /** Work through these in the background, first things first: one take of everything, then the variations. */
-  fill(names) {
+  /**
+   * Work through all of them in the background: one take each of `first`, in that order, then of everything else, small things
+   * before big ones, then the variations.
+   */
+  fill(first) {
     if (!canRender) return;
+    const rest = Object.keys(this.defs).sort((a, b) => weight(this.defs[a]) - weight(this.defs[b]));
     const more = [];
-    for (const n of names) {
+    for (const n of [...first, ...rest]) {
       const e = this.entry(n);
       if (!e || e.asked) continue;
       e.asked = true;
@@ -83,12 +99,23 @@ export class Bank {
     this.queue.push(...more);
     this._pump();
   }
+  /** The next job. While the game is being played the heavy ones wait for a pause, a pay slip or a loading screen. */
+  _next() {
+    if (this.hurry) return this.queue.shift();
+    const i = this.queue.findIndex((q) => q[2] || weight(q[0].def) < HEAVY);
+    return i < 0 ? null : this.queue.splice(i, 1)[0];
+  }
   async _pump() {
     if (this.on) return;
     this.on = true;
     while (this.queue.length) {
-      const [e, i] = this.queue.shift();
-      if (e.takes[i] || (i === 0 && e.busy)) continue;
+      const q = this._next();
+      if (!q) {
+        await new Promise((ok) => setTimeout(ok, 700));
+        continue;
+      }
+      const [e, i, asked] = q;
+      if (e.takes[i] || (i === 0 && e.busy) || (!asked && this.bytes > ROOM)) continue;
       await idle(this.hurry ? 30 : 250);
       await this._render(e, i, true);
     }
@@ -101,7 +128,6 @@ export class Bank {
       const b = await renderTake(e.name, e.def, i, gentle);
       if (!e.takes[i]) {
         e.takes[i] = b;
-        e.n++;
         this.bytes += b.length * b.numberOfChannels * 4;
       }
       for (const [ok] of e.wait.splice(0)) ok(e);

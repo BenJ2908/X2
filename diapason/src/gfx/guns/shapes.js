@@ -19,7 +19,7 @@ export const C = {
   cream: 0xeadfc2,
   green: 0x1f4a3d,
   celadon: 0x9fbca9,
-  oxide: 0x9c4a34,
+  oxide: 0x8a3a2b,
   coral: 0xd9694b,
   hide: 0x7c4a2c,
   oxblood: 0x5e231d,
@@ -75,6 +75,15 @@ export const rod = (b, mat, from, to, r, o = {}) =>
     ],
     { n: 8, ...o },
   );
+
+/** Box and ball placed by their centres (the builder's own stand on their base). Boxes turn about their centre too. */
+export function block(b, mat, at, size, o = {}) {
+  const { rx = 0, ry = 0, rz = 0, ...rest } = o;
+  b.at({ x: at[0], y: at[1], z: at[2], rx, ry, rz }, () => b.box(mat, { bevel: 0.0008, ...rest, at: [0, -size[1] / 2, 0], size }));
+}
+export function ball(b, mat, at, r, o = {}) {
+  b.sphere(mat, { ...o, at: [at[0], at[1] - r * (o.sy ?? 1), at[2]], r, seg: seg(b, o.n || 12, o.lo || 6), rings: b.fine ? (o.rings ?? 8) : 6 });
+}
 
 /** Flat plate cut to an outline of [forward, up], centred on x = o.x (default 0), `d` thick. */
 export function plate(b, mat, outline, d, o = {}) {
@@ -156,8 +165,8 @@ export function loft(b, mat, sections, o = {}) {
   );
   const n = seg(b, o.n || 14, o.lo);
   const rings = S.map((s, i) => frame(S, i, o.ref || [1, 0, 0]));
-  addEnd(rings, 0, o.round0 === undefined ? 0.004 : o.round0, b.fine ? 2 : 1);
-  addEnd(rings, 1, o.round1 === undefined ? 0.004 : o.round1, b.fine ? 2 : 1);
+  addEnd(rings, 0, o.round0 === undefined ? 0.004 : o.round0, b.fine ? (o.ends ?? 2) : 1);
+  addEnd(rings, 1, o.round1 === undefined ? 0.004 : o.round1, b.fine ? (o.ends ?? 2) : 1);
   const pos = [];
   const nor = [];
   const uv = [];
@@ -304,7 +313,7 @@ export function band(b, z, y, w, h, len, o = {}) {
       [o.x || 0, y, z, w, h, o.p ?? 2],
       [o.x || 0, y, z - len, w, h, o.p ?? 2],
     ],
-    { tint: C.brass, n: 14, lo: 7, sub: 1, round0: 0.0012, round1: 0.0012, ...o },
+    { tint: C.brass, n: 14, lo: 7, sub: 1, ends: 1, round0: 0.0012, round1: 0.0012, ...o },
   );
 }
 

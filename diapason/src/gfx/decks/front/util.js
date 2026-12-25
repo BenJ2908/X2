@@ -22,9 +22,21 @@ const PLAIN = {
   tile: 'enamel',
   lino: 'rubber',
   tread: 'steel',
+  gilt: 'brass',
 };
 export const mt = (b, m) => (isModel(b) && PLAIN[m]) || m;
 
+/** Inside fn every piece of brass is the kind that gets polished each morning. Models are left alone. */
+export function polished(b, fn) {
+  if (isModel(b) || Object.hasOwn(b, 'bucket')) return fn(b);
+  const plain = b.bucket;
+  b.bucket = (m) => plain.call(b, m === 'brass' ? 'gilt' : m);
+  try {
+    return fn(b);
+  } finally {
+    delete b.bucket;
+  }
+}
 /** Run fn in a prop's own frame: o.at, o.ry. */
 export const prop = (b, o, fn) => b.at({ x: o.at?.[0] || 0, y: o.at?.[1] || 0, z: o.at?.[2] || 0, ry: o.ry || 0 }, fn);
 
@@ -277,7 +289,11 @@ export function fan(b, mat, o) {
   const A = Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n);
   for (const c of o.cuts || []) if (c > a0 && c < a1) A.push(c);
   A.sort((p, q) => p - q);
-  const nr = Math.max(1, Math.ceil((r1 - r0) / (o.rseg || seg)));
+  const lim = A.map((a) => {
+    const R1 = o.rim ? Math.min(r1, o.rim(a)) : r1;
+    return [Math.min(R1, o.hub ? Math.max(r0, o.hub(a)) : r0), R1];
+  });
+  const nr = Math.max(1, Math.ceil(Math.max(...lim.map(([p, q]) => q - p)) / (o.rseg || seg)));
   const pos = [];
   const nor = [];
   const uv = [];
@@ -285,9 +301,8 @@ export function fan(b, mat, o) {
   const rm = (r0 + r1) / 2;
   const ct = Math.cos(o.turn || 0);
   const st = Math.sin(o.turn || 0);
-  for (const a of A) {
-    const R1 = o.rim ? Math.min(r1, o.rim(a)) : r1;
-    const R0 = Math.min(R1, o.hub ? Math.max(r0, o.hub(a)) : r0);
+  A.forEach((a, i) => {
+    const [R0, R1] = lim[i];
     for (let k = 0; k <= nr; k++) {
       const r = R0 + ((R1 - R0) * k) / nr;
       const x = Math.sin(a) * r;
@@ -302,15 +317,17 @@ export function fan(b, mat, o) {
         uv.push(w[0], -w[2]);
       }
     }
-  }
+  });
   const W = nr + 1;
-  for (let i = 0; i < A.length - 1; i++)
+  for (let i = 0; i < A.length - 1; i++) {
+    if (lim[i][1] - lim[i][0] < 0.004 && lim[i + 1][1] - lim[i + 1][0] < 0.004) continue; // trimmed away by the wall
     for (let k = 0; k < nr; k++) {
       const p = i * W + k;
       const q = p + W;
       if (s > 0) idx.push(p, p + 1, q + 1, p, q + 1, q);
       else idx.push(p, q + 1, p + 1, p, q, q + 1);
     }
+  }
   return b.mesh(mat, { tint: o.tint, gloss: o.gloss, tile: o.tile, pos, nor, uv, idx });
 }
 

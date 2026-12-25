@@ -103,23 +103,32 @@ export function readHits(text, meter = 4, grid = 0.25, note = 60) {
 
 /**
  * Figuration: every bar of `plan` names the notes under the hand, `figure` says in what order they are played.
- * weave('A3 E4 A4 B4 | F3 A3 E4 A4', '0 1 2 3 2 1 2 1', 8) -> '8A3 E4 A4 B4 …'. A plan bar may be '%'.
+ * weave('A3 E4 A4 B4 | F3 A3 E4 A4', '0 1 2 3 2 1 2 1', 8) -> '8A3 E4 A4 B4 …'. A plan bar may be '%' (the same again) or
+ * 'r' (a bar's rest). Several figures take turns. per: how many chords to a bar.
  */
-export function weave(plan, figure, unit = 16) {
+export function weave(plan, figure, unit = 16, per = 1) {
   const figs = (Array.isArray(figure) ? figure : [figure]).map((f) => f.trim().split(/\s+/));
   let last = [];
-  return plan
+  const bars = plan
     .trim()
     .split('|')
     .filter((s) => s.trim())
     .map((bar, i) => {
       const names = bar.trim().split(/\s+/);
+      if (names[0] === 'r') return 'R1';
       if (names[0] !== '%') last = names;
       const f = figs[i % figs.length];
       return f.map((x, k) => (k ? '' : unit) + (x === 'r' ? 'r' : last[+x.replace(/\D/g, '')] + x.replace(/\d/g, ''))).join(' ');
-    })
-    .join(' | ');
+    });
+  return bars.reduce((text, bar, i) => text + (i % per ? ' ' : ' | ') + bar);
 }
+/** Bars by name: rows({ A: '4A2 E2 A2 E2', G: '…' }, 'A A G A') -> '4A2 E2 A2 E2 | …'. A dot is a bar's rest. */
+export const rows = (dict, plan) =>
+  plan
+    .trim()
+    .split(/\s+/)
+    .map((k) => (k === '.' ? 'R1' : dict[k]))
+    .join(' | ');
 /** Move a written part up or down by semitones, keeping everything else. */
 export const shift = (text, semis) => text.replace(/[A-G][#b]?\d/g, (n) => nameOf(midi(n) + semis));
 
@@ -158,9 +167,9 @@ export function compile(piece, name = '') {
   const errors = [];
   const ev = [];
   piece.tracks.forEach((tr, k) => {
-    const texts = Array.isArray(tr.notes || tr.hits) ? tr.notes || tr.hits : [tr.notes || tr.hits];
-    const p = tr.hits ? readHits(texts.join(' '), meter, tr.grid || 0.25, tr.note) : readNotes(texts.join(' '), meter);
-    for (const e of p.errors) errors.push(`${name}/${tr.id || tr.i}: ${e}`);
+    const text = [tr.notes || tr.hits].flat(3).join(' ');
+    const p = tr.hits ? readHits(text, meter, tr.grid || 0.25, tr.note) : readNotes(text, meter);
+    for (const e of p.errors.slice(0, 3)) errors.push(`${name}/${tr.id || tr.i}: ${e}`);
     if (Math.abs(p.len - beats) > 1e-6 && !(tr.short && p.len < beats))
       errors.push(`${name}/${tr.id || tr.i}: ${(p.len / meter).toFixed(2)} bars, the piece has ${bars}`);
     for (const e of p.ev) {

@@ -41,12 +41,13 @@ void main() {
 
 /** size: half-width in metres. pale: colour of the light parts before the room's light. dark: how much darker the dark parts are. */
 export const MARKS = {
-  dent: { cell: CELL.dent, size: 0.055, pale: [0.62, 0.6, 0.56], dark: 0.06, alpha: 0.95 },
-  chip: { cell: CELL.pit, size: 0.08, pale: [0.6, 0.56, 0.48], dark: 0.12, alpha: 0.95 },
-  split: { cell: CELL.split, size: 0.085, pale: [0.62, 0.42, 0.22], dark: 0.05, alpha: 0.95, upright: true },
-  crack: { cell: CELL.crack, size: 0.16, pale: [0.95, 1.0, 0.98], dark: 0.5, alpha: 0.8 },
-  scuff: { cell: CELL.scuff, size: 0.09, pale: [0.1, 0.095, 0.09], dark: 0.2, alpha: 0.7 },
-  felt: { cell: CELL.nap, size: 0.085, pale: [0.115, 0.11, 0.26], dark: 0.3, alpha: 0.95 },
+  dent: { cell: CELL.dent, size: 0.085, pale: [0.5, 0.47, 0.42], dark: 0.05, alpha: 1 },
+  chip: { cell: CELL.pit, size: 0.12, pale: [0.42, 0.36, 0.28], dark: 0.1, alpha: 1 },
+  split: { cell: CELL.split, size: 0.12, pale: [0.72, 0.5, 0.27], dark: 0.05, alpha: 1, upright: true },
+  crack: { cell: CELL.crack, size: 0.19, pale: [0.95, 1.0, 0.98], dark: 0.5, alpha: 0.85 },
+  craze: { cell: CELL.crack, size: 0.17, pale: [0.2, 0.18, 0.16], dark: 0.3, alpha: 0.95 },
+  scuff: { cell: CELL.scuff, size: 0.11, pale: [0.09, 0.085, 0.08], dark: 0.2, alpha: 0.8 },
+  felt: { cell: CELL.nap, size: 0.11, pale: [0.14, 0.13, 0.31], dark: 0.3, alpha: 1 },
   figure: { cell: CELL.figure, size: 0.3, pale: [0.09, 0.07, 0.05], dark: 0.4, alpha: 0.7 },
   burn: { cell: CELL.burn, size: 0.3, pale: [0.1, 0.085, 0.07], dark: 0.2, alpha: 0.75 },
 };

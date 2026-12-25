@@ -149,13 +149,8 @@ export function describe(b) {
   const y = small(x, sr);
   let tail = 0;
   for (let i = Math.max(0, x.length - Math.floor(sr * 0.001)); i < x.length; i++) tail = Math.max(tail, Math.abs(x[i]));
-  let step = 0;
-  let sum = 0;
-  for (let i = 1; i < x.length; i++) {
-    const d = Math.abs(x[i] - x[i - 1]);
-    sum += d;
-    if (d > step) step = d;
-  }
+  let step = 0; // the biggest jump between neighbouring samples: the join of a loop must not be bigger
+  for (let i = 1; i < x.length; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1]));
   const pi = x.reduce((m, v, i) => (Math.abs(v) > Math.abs(x[m]) ? i : m), 0);
   return {
     len: +b.duration.toFixed(3),
@@ -171,7 +166,7 @@ export function describe(b) {
     dc: +(dc / x.length).toFixed(5),
     start: +Math.abs(x[0]).toFixed(4),
     end: +(tail / (pk || 1)).toFixed(4),
-    seam: +(Math.abs(x[0] - x[x.length - 1]) / (sum / x.length || 1)).toFixed(1),
+    seam: +(Math.abs(x[0] - x[x.length - 1]) / (step || 1)).toFixed(2),
     bad,
   };
 }
@@ -254,12 +249,12 @@ export function draw(g, b, X, Y, W, H, title, info) {
 
 // ---- jobs ------------------------------------------------------------------------------------------------------
 const CACHE = new Map();
-/** Render one request: name | name#take | voice:who:text | bark:who:text | radio:who:text | amb:preset | ir:type | fight */
+/** One request: name | name#take | voice:who:text | bark:who:text | radio:who:text | amb:place:sec | bed:layer | ir:type | in:type | fight:sec */
 async function render(q) {
   if (CACHE.has(q)) return CACHE.get(q);
   const [kind, ...rest] = q.split(':');
   let b;
-  if (rest.length) b = await (await import('./listen-scenes.js')).scene(kind, rest);
+  if (rest.length) b = await (await import('./listen-scenes.js')).scene(kind, rest.join(':'));
   else {
     const { SFX } = await import('../src/audio/sfx.js');
     const { renderTake } = await import('../src/audio/bank.js');
@@ -282,8 +277,10 @@ export async function measure(q) {
   const b = await render(q);
   const ms = performance.now() - t;
   const { SFX } = await import('../src/audio/sfx.js');
-  const def = SFX[q.split('#')[0]];
-  return { q, want: def?.loud, loop: !!def?.loop, ms: +ms.toFixed(1), ...describe(b) };
+  const { BEDS } = await import('../src/audio/beds.js');
+  const def = q.startsWith('bed:') ? BEDS[q.slice(4)] : SFX[q.split('#')[0]];
+  const open = q.startsWith('amb:') || q.startsWith('fight'); // cut off in the middle on purpose
+  return { q, want: def?.loud, loop: !!def?.loop, open, ms: +ms.toFixed(1), ...describe(b) };
 }
 /** Several sounds on one sheet. Returns a PNG as base64. */
 export async function sheet(list, cols, w, h) {

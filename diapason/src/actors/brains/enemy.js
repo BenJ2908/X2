@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { Actor } from '../actor.js';
 import { makeBody } from '../bodies.js';
-import { angleDelta, clamp, damp, dampAngle, remap } from '../../core/util.js';
+import { angleDelta, clamp, damp, dampAngle, lerp, remap } from '../../core/util.js';
 import { HIT } from '../../world/physics.js';
 import { Job, until, rnd } from './job.js';
 import { mindOf } from './mind.js';
@@ -24,7 +24,7 @@ const _sh = [0, 1, 2, 3].map(() => new THREE.Vector3());
 
 /** Half angle of the view cone in each state. */
 const CONE = { arriving: 1.4, unaware: 1.0, curious: 1.15, searching: 1.3, fighting: 1.95 };
-const LAMP = { len: 9.5, half: 0.3 };
+const LAMP = { len: 9.5, half: 0.3, beam: [1, 0.8, 0.5], pool: [1, 0.82, 0.55], bulb: [1, 0.86, 0.6] };
 
 /** A mark by name, or a point as it is. */
 export const markOf = (G, m) => {
@@ -37,7 +37,7 @@ export const markOf = (G, m) => {
 export class Enemy extends Actor {
   /** m: where it belongs. o: options from spawnEnemy. spec: its row in KINDS. */
   constructor(G, kind, m, o, spec) {
-    const start = markOf(G, o.from) || m;
+    const start = (o.from !== 'breach' && markOf(G, o.from)) || m;
     super(G, {
       x: start.x,
       y: start.y + (o.drop || 0),
@@ -76,7 +76,7 @@ export class Enemy extends Actor {
     this.see = this.clear = false;
     this.dist = 99;
     this.job = new Job();
-    this.turn_ = null;
+    this.hands = new Job(); // shooting while the legs are busy (soldier.js)
     this.initTimers();
     this.body = makeBody(G, o.look || spec.look || kind, { team: this.team, ...o.body });
     this.body.setHeld?.(spec.held === undefined ? kind : spec.held);
@@ -99,7 +99,8 @@ export class Enemy extends Actor {
     this.callOf = null;
     this.lead = null; // a noise or a glimpse worth a look
     this.leads = 0;
-    this.turn = null; // which sort of turn it holds: 'gun' 'rush' 'leap' 'big'
+    this.act = ''; // what it is doing this moment, for tests and the arena's plan
+    this.token = null; // which sort of turn it holds: 'gun' 'rush' 'leap' 'big'
     this.turnAt = 0;
     this.restUntil = 0;
     this.askAt = -9;
@@ -113,11 +114,12 @@ export class Enemy extends Actor {
     this.bursts = 0; // since it last found the foe: the first ones go wide
     this.gaze = 0; // where the head points, relative to the chest
     this.gazeTo = 0;
+    this.scan = false; // sweep the head while walking
     this.watch = false; // keep facing the foe
     this.aiming = false;
     this.crouch = 0;
     this.timers = [];
-    this.turning = 9;
+    this.entering = false;
     this.shook = 0;
   }
   _hold(h) {
@@ -157,6 +159,7 @@ export class Enemy extends Actor {
       this.senseIn += gap * rnd(0.9, 1.1);
     }
     if (!this.job.step(dt)) this._next();
+    this.hands.step(dt);
     this._eyes(dt);
     this.height = this.crouch > 0.5 ? this.tall * 0.64 : this.tall;
     this.every?.(dt);
@@ -166,6 +169,7 @@ export class Enemy extends Actor {
     this.timers.push({ t: sec, fn });
   }
   _next() {
+    if (this.retired) return;
     if (this.G.player.dead && this.foe?.isPlayer) return this.job.start('relax', calm.relax(this));
     if (this.state === 'arriving') return this.job.start('arrive', this.arrive());
     if (this.state === 'fighting') return this.job.start('fight', this.fight());
@@ -184,7 +188,7 @@ export class Enemy extends Actor {
     this.order = null;
     this.job.stop();
     this.aiming = false;
-    this.asleep = false;
+    if (state !== 'unaware') this.asleep = false;
     if (state === 'fighting') {
       this.fresh = was !== 'arriving';
       this.aware = 1;
@@ -195,6 +199,7 @@ export class Enemy extends Actor {
       this.aware = 0;
       this.watch = false;
       this.crouch = 0;
+      if (was === 'arriving') return; // clocked on, rather than calmed down
       this._tell();
       this.G.events.emit('calmed', { actor: this });
     } else if (state === 'searching') this.aware = Math.max(this.aware, 0.5);
@@ -270,6 +275,7 @@ export class Enemy extends Actor {
     if (sharp) {
       if (see) {
         if (!this.see && M.time - (this.sawAt ?? -99) > 3) this.bursts = 0;
+        if (this.state === 'fighting' && b.ago(M.time) > 6 && M.time - b.first > 8) M.voice.say(this, 'again', PRIO.news);
         this.sawAt = M.time;
         b.saw(M.time);
       }
@@ -412,6 +418,7 @@ export class Enemy extends Actor {
       } else this.aimed = false;
     } else {
       this.aimed = false;
+      if (this.scan && this.path) this.gazeTo = Math.sin(this.t * 0.75 + this.id) * 0.6;
       const a = this.yaw + this.gaze;
       const e = this.eye;
       w.set(e.x - Math.sin(a) * 6, e.y - 0.5, e.z - Math.cos(a) * 6);
@@ -441,14 +448,14 @@ export class Enemy extends Actor {
     }
     const T = this.tells;
     const len = l.hit ? Math.min(LAMP.len, l.hit.t + 0.1) : LAMP.len;
-    T.lamp(l.p, l.yaw, l.pitch, len, LAMP.half, [1, 0.8, 0.5], 0.22);
-    if (l.hit) T.pool(l.hit.x, l.hit.y, l.hit.z, l.hit.nx, l.hit.ny, l.hit.nz, 0.35 + l.hit.t * Math.tan(LAMP.half), [1, 0.82, 0.55], remap(l.hit.t, 1, 16, 9, 1.5));
+    T.lamp(l.p, l.yaw, l.pitch, len, LAMP.half, LAMP.beam, 0.22);
+    if (l.hit) T.pool(l.hit.x, l.hit.y, l.hit.z, l.hit.nx, l.hit.ny, l.hit.nz, 0.35 + l.hit.t * Math.tan(LAMP.half), LAMP.pool, remap(l.hit.t, 1, 16, 9, 1.5));
     // looking into the beam dazzles
     const P = this.G.player;
     _g.set(P.eye.x - l.p.x, P.eye.y - l.p.y, P.eye.z - l.p.z);
     const d = _g.length() || 1;
     const on = (-Math.sin(l.yaw) * _g.x - Math.cos(l.yaw) * _g.z) / d;
-    if (on > 0.2) T.glint(l.p, [1, 0.86, 0.6], 0.16 + 0.75 * Math.pow(clamp(on), 14), 0.35 + 0.9 * Math.pow(clamp(on), 8));
+    if (on > 0.2) T.glint(l.p, LAMP.bulb, 0.16 + 0.75 * Math.pow(clamp(on), 14), 0.35 + 0.9 * Math.pow(clamp(on), 8));
   }
   /** Is t standing in this one's lamplight? */
   lampHits(t) {
@@ -461,11 +468,14 @@ export class Enemy extends Actor {
   }
 
   // ---- legs --------------------------------------------------------------------------------------------
-  /** Fall or walk into the level, then get on with it. */
+  /** Fall, step or walk into the level, then get on with it. */
   *arrive() {
+    if (this.o.from === 'breach') yield* this.stepOut();
     if (this.o.drop) {
+      this.entering = true;
       this.grounded = false;
       yield until(() => this.grounded, 5);
+      this.entering = false;
       this.sound('land_soft', { range: 26 });
       this.G.fx?.burst?.('dust', this.pos, { r: 0.8 });
       this.crouch = 1;
@@ -473,7 +483,12 @@ export class Enemy extends Actor {
       yield 0.32;
       this.crouch = 0;
     }
-    if (this.o.from) yield* this.go(this.post, { run: this.o.pace !== 'walk', near: 0.8, sec: 25, until: () => this.see && this.dist < 7 });
+    if (this.o.from && this.o.from !== 'breach') {
+      // through the door first; after that, whoever sees the foe stops walking and starts fighting
+      const { x, z } = this.pos;
+      const inside = () => this.see && (this.dist < 8 || (this.dist < 30 && Math.hypot(this.pos.x - x, this.pos.z - z) > 3.5));
+      yield* this.go(this.post, { run: this.o.pace !== 'walk', near: 0.8, sec: 25, until: inside });
+    }
     const wake = !this.asleep && (this.o.alert ?? !this.wary);
     if (!wake) return this.become('unaware');
     if (!this.foe) this.foe = this._pickFoe();
@@ -482,12 +497,23 @@ export class Enemy extends Actor {
     if (!this.belief.known) this.belief.told(this.foe.pos, this.mind.time, 2.5);
     this.become('fighting');
   }
+  /** Out of the mouth of a boring head (world/breach.js) and clear of it, so the next one has room. */
+  *stepOut() {
+    this.entering = true;
+    const a = this.yaw + rnd(-0.3, 0.3);
+    const d = rnd(3.6, 5);
+    yield* this.go({ x: this.pos.x - Math.sin(a) * d, y: this.pos.y - 0.6, z: this.pos.z - Math.cos(a) * d }, { direct: true, run: true, near: 0.4, sec: 3 });
+    this.entering = false;
+    const n = this.L.nav?.node(this.pos.x, this.pos.y, this.pos.z, 3);
+    if (n) this.post = { x: n.x, y: n.y, z: n.z, yaw: this.yaw };
+  }
   /**
    * Go there and wait until it has arrived (true) or given up (false).
    * o: { run, near, direct, cost, gun: keep facing the foe, sec: patience, until(): good enough, stop here }
    */
   *go(p, o = {}) {
     const M = this.mind;
+    this.act = 'go';
     try {
       this.strafe = !!o.gun;
       if (o.gun) this.watch = true;
@@ -524,7 +550,7 @@ export class Enemy extends Actor {
       return stuck > 2;
     };
     if (stuck > 2) {
-      this.mind.note?.('stuck', this);
+      this.mind.note?.('stuck', this, this.goal);
       this._unstick();
     }
     return fine || early;
@@ -543,9 +569,53 @@ export class Enemy extends Actor {
     this.pos.x += (n.x - this.pos.x) * 0.6;
     this.pos.z += (n.z - this.pos.z) * 0.6;
   }
-  /** Turn on the spot toward a point, at a natural pace. */
-  turnTo(p) {
-    if (p) this.face(p);
+  /** Run at the foe until within `reach` or out of time. True if it got there. */
+  *chase(reach, sec, o = {}) {
+    const M = this.mind;
+    let left = sec;
+    let ask = 0;
+    let x = 1e9;
+    let z = 1e9;
+    const near = () => this.foe && !this.foe.down && this.distTo(this.foe.pos) < reach && Math.abs(this.foe.pos.y - this.pos.y) < 1.6;
+    try {
+      this.strafe = !!o.gun;
+      yield (dt) => {
+        const b = this.belief;
+        if (!b || (left -= dt) <= 0 || near()) return true;
+        if ((ask -= dt) <= 0 && (!this.path || Math.hypot(b.pos.x - x, b.pos.z - z) > 0.7)) {
+          ask = 0.28;
+          x = b.pos.x;
+          z = b.pos.z;
+          M.request(this, b.pos, { run: true, near: reach * 0.7, cost: this.spec.cost, ...o });
+        }
+        return false;
+      };
+    } finally {
+      this.strafe = false;
+      this.stop();
+      if (this.way === 'wait') this.way = null;
+    }
+    return !!near();
+  }
+
+  // ---- the first moment ------------------------------------------------------------------------------------
+  /** Surprise. The player gets this long before anyone shoots. */
+  *react() {
+    const M = this.mind;
+    this.stop();
+    this.watch = true;
+    this.pose('alert');
+    this.sound('notice', { range: 30 });
+    yield rnd(0.16, 0.36) * M.skill.react;
+    M.voice.say(this, this.o.arrest ? 'halt' : 'spot', PRIO.order);
+    M.shout(this, this.belief);
+    yield rnd(0.28, 0.6) * M.skill.react;
+  }
+  /** Ask for a turn for up to `sec` seconds. */
+  *waitTurn(sec, kind = 'gun') {
+    this.act = 'ask';
+    yield until(() => this.mind.ask(this, kind), sec);
+    return this.token === kind;
   }
 
   // ---- the gun hand ---------------------------------------------------------------------------------------
@@ -565,15 +635,16 @@ export class Enemy extends Actor {
   }
   /**
    * Bring the gun up where everyone can see and hear it. The wait is the player's chance to do something about it, and it is
-   * longer when the shooter is somewhere the player is not looking.
+   * longer when the shooter is somewhere the player is not looking. called: the warning has already been given.
    */
-  *raise(sec = this.gun.ready) {
+  *raise(sec = this.gun.ready, called = false) {
+    this.act = 'raise';
     this.aiming = this.watch = true;
     const M = this.mind;
     let dur = sec * M.skill.windup;
-    if (this.foe?.isPlayer && !M.onScreen(this.pos)) {
+    if (!called && this.foe?.isPlayer && !M.onScreen(this.pos)) {
       dur += M.skill.warn;
-      this.sound(this.team === 'verger' ? 'verger_whistle' : 'quiet_chime', { vol: 1.2, range: 44 });
+      this.sound(this.team === 'verger' ? 'verger_whistle' : 'quiet_warn', { vol: 1.2, range: 44 });
       M.note?.('warned', this);
     }
     this.sound('ready_' + (this.gun.sound || this.gun.kind), { range: 34, rate: 1 / Math.max(0.6, M.skill.windup) });
@@ -592,17 +663,21 @@ export class Enemy extends Actor {
   }
   /** Fire n shots, `gap` apart. Stops when hit hard or when the foe is long gone. */
   *burst(n, gap = this.gun.gap, o = {}) {
+    this.act = 'fire';
     this.bursts++;
-    const wide = [99, 2, 1][this.G.save?.data?.difficulty ?? 1] ?? 2;
+    const wide = [3, 1, 0][this.G.save?.data?.difficulty ?? 1] ?? 1;
     for (let i = 0; i < n; i++) {
       if (this.mag <= 0 && this.gun.mag) break;
       const miss = o.miss || (this.foe?.isPlayer && this.bursts === 1 && i < wide);
-      this.shot({ ...o, miss });
+      this.shot({ ...o, miss, along: n > 1 ? i / (n - 1) : 1 });
       if (i < n - 1) yield gap;
       if (this.shook > 0 && i > 0) break;
     }
   }
-  /** One shot at where the foe is, or is believed to be. o: { miss: wide on purpose, dmg, speed, kind, look, r, push, spread } */
+  /**
+   * One shot at where the foe is, or is believed to be. o: { miss: wide on purpose, along: 0..1 through the burst, dmg, speed, kind,
+   * look, r, push }. A burst walks on to somebody who keeps going the same way: the first goes behind them, the last does not.
+   */
   shot(o = {}) {
     const G = this.G;
     const g = this.gun;
@@ -617,7 +692,7 @@ export class Enemy extends Actor {
     const M = this.mind;
     if (live) {
       const v = this.foe.isPlayer ? M.prey.vel : this.foe.vel;
-      const lead = (this.foe.isPlayer ? M.skill.lead : 0.7) * (d / speed);
+      const lead = (this.foe.isPlayer ? M.skill.lead * lerp(0.45, 1.1, o.along ?? 1) : 0.7) * (d / speed);
       _at.x += v.x * lead;
       _at.z += v.z * lead;
     }
@@ -701,6 +776,7 @@ export class Enemy extends Actor {
       this.belief = this.mind.belief(this.team, by);
       this.belief.told(by.pos, this.mind.time, 1.5);
     } else if (!this.foe) return;
+    if (this.entering) return; // half way out of a hole or down from a ceiling: finish that first
     const arriving = this.state === 'arriving';
     this.become('fighting');
     if (!arriving) this.G.events.emit('spotted', { actor: this, target: this.foe });
@@ -715,6 +791,7 @@ export class Enemy extends Actor {
   }
   *_reel(sec, clip) {
     try {
+      this.act = 'reel';
       this.stunned = true;
       this.aiming = false;
       this.stop();
@@ -738,7 +815,7 @@ export class Enemy extends Actor {
     this.gone?.(hit);
     M.fell(this);
     M.noise(this.pos, this.softly ? 3.5 : 9, this, 'thud');
-    this.sound(this.team === 'verger' ? 'verger_down' : this.machine ? 'machine_down' : 'empty_down', { range: 34 });
+    this.sound(this.spec.downSound || (this.team === 'verger' ? 'verger_down' : 'suit_down'), { range: 34 });
     if (this.o.drops !== false) drop(this.G, this, hit);
     this.o.onDown?.(this, hit);
   }
@@ -746,7 +823,11 @@ export class Enemy extends Actor {
   retire() {
     this.mind.leave(this);
     this.job.stop();
-    this.dead = this.keepUpdating = true;
+    this.leaveSpot?.();
+    this.gone?.(null);
+    this.retired = this.dead = this.keepUpdating = true;
+    this.aiming = this.watch = this.see = this.clear = false;
+    this.crouch = 0;
     this.ghost = true;
     this.solid = false;
     this.path = null;

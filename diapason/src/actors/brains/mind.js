@@ -26,9 +26,10 @@ export const SKILL = [
     react: 1.6, // multiplies reaction times
     windup: 1.35, // multiplies every telegraph
     rest: 1.55, // multiplies the pause after an attack
-    settle: 4.6, // seconds in the open before their aim is as good as it gets
-    aim: 0.3, // that best: how many shots are aimed true at close range
-    lead: 0.15, // how much of your movement they allow for
+    settle: 4, // seconds in the open before their aim is as good as it gets
+    aim: 0.4, // that best: how many shots are aimed true at close range
+    grace: 2.4, // seconds after first contact in which nobody is aimed at truly
+    lead: 0.35, // how much of your movement they allow for
     flank: 19, // seconds between tries
     push: 13,
     lob: 24,
@@ -43,9 +44,10 @@ export const SKILL = [
     react: 1,
     windup: 1,
     rest: 1,
-    settle: 3,
-    aim: 0.44,
-    lead: 0.4,
+    settle: 2.4,
+    aim: 0.68,
+    grace: 1.3,
+    lead: 0.8,
     flank: 11,
     push: 8,
     lob: 15,
@@ -60,9 +62,10 @@ export const SKILL = [
     react: 0.7,
     windup: 0.8,
     rest: 0.72,
-    settle: 1.7,
-    aim: 0.6,
-    lead: 0.72,
+    settle: 1.4,
+    aim: 0.85,
+    grace: 0.6,
+    lead: 1,
     flank: 7,
     push: 5,
     lob: 10,
@@ -145,7 +148,9 @@ export class Mind {
     this.root = this.tells.root;
     this.root.removeFromParent();
     this.fields = []; // dampers that are humming
-    this.hushed = false;
+    this.hazards = []; // see hazards.js
+    this.hushed = false; // the player is inside one
+    this.duckAt = 0;
     this.dazzle = 0;
     this.alarmed = false;
     this.alarmBy = null; // whoever is running for the bell
@@ -156,6 +161,11 @@ export class Mind {
   }
   get skill() {
     return SKILL[this.G.save?.data?.difficulty ?? 1] || SKILL[1];
+  }
+
+  /** Something that goes on by itself: fn(dt) is called every frame until it returns true. */
+  hazard(fn) {
+    this.hazards.push(fn);
   }
 
   // ---- who is here -------------------------------------------------------------------------
@@ -194,6 +204,7 @@ export class Mind {
       this._standDown();
     }
     for (const l of this.lines.values()) l.update(dt);
+    for (let i = this.hazards.length - 1; i >= 0; i--) if (this.hazards[i](dt)) this.hazards.splice(i, 1);
     this.voice.update();
     this._silence();
     this._dazzle(dt);
@@ -207,9 +218,10 @@ export class Mind {
     for (const e of this.men) if (e.see && e.foe === P) eyes++;
     p.eyes = eyes;
     p.vel.lerp(P.vel, 1 - Math.exp(-7 * dt));
-    // Their aim settles while the player stands in plain sight, and comes apart when the player moves or is gone.
-    const pace = clamp(Math.hypot(P.vel.x, P.vel.z) / 4.3);
-    p.settle = clamp(p.settle + (eyes ? (1 - pace) / this.skill.settle - pace * 0.6 : -0.45) * dt);
+    // Their aim settles while the player stands in plain sight, less far if the player keeps walking, not at all if they run,
+    // and it comes apart when the player is gone.
+    const to = eyes ? clamp(1 - Math.hypot(P.vel.x, P.vel.z) / 5.6) : 0;
+    p.settle = to > p.settle ? Math.min(to, p.settle + dt / this.skill.settle) : Math.max(to, p.settle - dt * 0.6);
     const W = this.G.weapons;
     p.winding = !!(W?.reloading ?? W?.reload > 0);
     p.weak = P.hp < P.maxHp * 0.34;
@@ -227,11 +239,12 @@ export class Mind {
   aim(e, d) {
     let k;
     if (e.foe?.isPlayer) {
-      k = this.skill.aim * lerp(0.25, 1, this.prey.settle) * (d < 8 ? 1 : remap(d, 8, 42, 1, 0.42));
+      if (this.time - e.belief.first < this.skill.grace) return 0;
+      k = this.skill.aim * lerp(0.4, 1, this.prey.settle) * (d < 8 ? 1 : remap(d, 8, 42, 1, 0.42));
       if (this.G.player.crouched) k *= 0.8;
-      if (!this.onScreen(e.pos)) k *= 0.5;
+      if (!this.onScreen(e.pos)) k *= 0.6;
     } else k = remap(d, 5, 42, 0.5, 0.25);
-    if (e.speed > 0.9) k *= 0.6;
+    if (e.speed > 0.9) k *= 0.7;
     if (e.brave) k *= 1.3;
     return k * (e.spec.aim ?? 1);
   }
@@ -267,10 +280,10 @@ export class Mind {
   }
   /** Ask every frame until it says yes. Give the turn back with done(). Only the player is protected this way. */
   ask(e, kind = 'gun') {
-    if (e.turn === kind) return true;
-    if (e.turn || this.time < e.restUntil) return false;
+    if (e.token === kind) return true;
+    if (e.token || this.time < e.restUntil) return false;
     if (!e.foe?.isPlayer) {
-      e.turn = kind;
+      e.token = kind;
       e.turnAt = this.time;
       return true;
     }
@@ -280,22 +293,22 @@ export class Mind {
   }
   /** Take a turn at once if there is room for one (a volley is one decision, not three). */
   take(e, kind = 'gun') {
-    if (e.turn) return e.turn === kind;
+    if (e.token) return e.token === kind;
     if (e.foe?.isPlayer) {
       if (this.turns[kind].length >= this.limit(kind)) return false;
       this.turns[kind].push(e);
       this.lastTurn[kind] = this.time;
     }
-    e.turn = kind;
+    e.token = kind;
     e.turnAt = this.time;
     return true;
   }
   done(e, rest = 1) {
-    if (!e.turn) return;
-    const l = this.turns[e.turn];
+    if (!e.token) return;
+    const l = this.turns[e.token];
     const i = l.indexOf(e);
     if (i >= 0) l.splice(i, 1);
-    e.turn = null;
+    e.token = null;
     e.restUntil = this.time + rest * this.skill.rest;
   }
   /** Hand out free turns, longest-waiting and best-placed first. */
@@ -312,7 +325,7 @@ export class Mind {
       let best = null;
       let bs = -1e9;
       for (const e of this.men) {
-        if (e.asks !== kind || e.turn || now - e.askAt > 0.12) continue;
+        if (e.asks !== kind || e.token || now - e.askAt > 0.12) continue;
         const s = (now - e.restUntil) * 0.8 + (this.onScreen(e.pos) ? 2 : 0) + (e.clear ? 1.5 : 0) - (e.dist || 0) * 0.05;
         if (s > bs) {
           bs = s;
@@ -320,7 +333,7 @@ export class Mind {
         }
       }
       if (!best) continue;
-      best.turn = kind;
+      best.token = kind;
       best.turnAt = now;
       this.lastTurn[kind] = now;
       l.push(best);
@@ -504,7 +517,9 @@ export class Mind {
         o.shaken = true;
       }
     }
-    if (near) near.later(0.45, () => this.voice.say(near, 'down', PRIO.news));
+    if (!near) return;
+    const alone = !this.men.some((o) => o !== near && o.team === near.team && o.state === 'fighting');
+    near.later(alone ? 1.1 : 0.45, () => this.voice.say(near, alone ? 'last' : 'down', PRIO.news));
   }
   /** Too many lying about costs frames. The oldest one nobody is looking at goes; guards on watch may still need to find theirs. */
   _tidy() {
@@ -527,6 +542,10 @@ export class Mind {
     let on = false;
     for (const d of this.fields) if (d.fieldOn && P.active && !P.dead && d.within(P.eye)) on = true;
     if (on !== this.hushed) this._hush(on);
+    if (on && this.time > this.duckAt) {
+      this.duckAt = this.time + 0.3;
+      this.G.music?.duck?.(0.88, 0.6);
+    }
   }
   _hush(on) {
     const G = this.G;
@@ -534,7 +553,6 @@ export class Mind {
     if (G.weapons) G.weapons.canRing = !on;
     if (on) this.mixWas = G.audio?.mixed || 'play';
     G.audio?.mix?.(on ? 'silence' : this.mixWas === 'silence' ? 'play' : this.mixWas);
-    G.music?.duck?.(on ? 0 : 1);
     G.events.emit('silence', on);
   }
   /** A flash charge went off in the player's face. k 0..1 */
@@ -570,6 +588,7 @@ export class Mind {
       if (u) u.value = 0;
       if (this.deaf) this.G.audio?.mix?.('play');
     }
+    this.hazards.length = 0;
     this.tells.clear();
     this.root.removeFromParent();
     this.gone = true;

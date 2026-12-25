@@ -123,7 +123,7 @@ export class Line {
 
   _present() {
     const M = this.M;
-    const able = this.men.filter((e) => e.clear && !e.stunned && !e.turn && e.distTo(this.slots.get(e) || e.pos) < 1.2);
+    const able = this.men.filter((e) => e.clear && !e.stunned && !e.token && e.distTo(this.slots.get(e) || e.pos) < 1.2);
     if (!able.length) {
       this.t = 0.4;
       return;

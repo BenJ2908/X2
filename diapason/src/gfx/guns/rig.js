@@ -2,7 +2,7 @@
 // each part riding its own bone. Also bakes soft contact shading into the vertex colours and carries the close-up finish.
 import * as THREE from 'three';
 import { ModelBuilder } from '../builder.js';
-import { GUNS, partRot } from '../guns.js';
+import { GUNS, inPart, partRot } from '../guns.js';
 
 /** Finish ids travel in the weave channel as negative numbers, which the ordinary actor material ignores. */
 const FINISH = { walnut: -1, enamel: -2, brass: -3, steel: -4, leather: -5, iron: -6 };
@@ -29,7 +29,6 @@ export function rigGun(kind, material) {
   const b = new RigBuilder();
   const root = new THREE.Bone();
   const bones = [root];
-  const inverses = [new THREE.Matrix4()];
   const parts = {};
   b.bone = 0;
   def.body(b);
@@ -38,16 +37,16 @@ export function rigGun(kind, material) {
     const r = partRot(p);
     holder.position.set(...p.at);
     holder.rotation.set(r[0], r[1], r[2], 'YXZ');
-    holder.updateMatrix();
     const bone = new THREE.Bone();
     holder.add(bone);
-    root.add(holder);
+    (p.parent ? parts[p.parent] : root).add(holder);
     b.bone = bones.length;
     bones.push(bone);
-    inverses.push(holder.matrix.clone().invert());
     parts[name] = bone;
-    b.at({ x: p.at[0], y: p.at[1], z: p.at[2], rx: r[0], ry: r[1], rz: r[2] }, () => p.build(b));
+    inPart(b, def.parts, p, () => p.build(b));
   }
+  root.updateMatrixWorld(true);
+  const inverses = bones.map((n) => n.matrixWorld.clone().invert());
   const g = b.geometry();
   occlude(g);
   const mesh = new THREE.SkinnedMesh(g, material);

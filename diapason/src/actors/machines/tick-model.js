@@ -2,7 +2,7 @@
 // Joints, all children of root so that they can fly apart: pad(eye) jawF jawB, and per leg up0..3 lo0..3.
 import { TAU, clamp } from '../../core/util.js';
 import { TINT } from './rig.js';
-import { coil, facing, rivet, stitchRing, tufts, waxSeal } from './parts.js';
+import { coil, facing, glassEye, rivet, stitchRing, tufts, waxSeal } from './parts.js';
 
 /** Hips on the cushion's frame, and the two bones of a leg. Order: front right, front left, back left, back right. */
 export const LEG = { hip: 0.118, y: -0.035, up: 0.165, lo: 0.3 };
@@ -49,21 +49,21 @@ function cushion(b) {
     [0.196, 0.034],
   ];
   const top = [];
-  for (let i = 0; i <= 13; i++) {
-    const t = i / 13;
+  for (let i = 0; i <= 11; i++) {
+    const t = i / 11;
     top.push([0.194 * (1 - t), 0.036 + 0.046 * Math.sqrt(1 - (1 - t) ** 2.6)]);
   }
   b.bend(tufts(spots, { r: 0.066, depth: 0.042, top: 0.036 }), () =>
-    b.lathe('felt', { profile: [...side, ...top], seg: 48, crease: 1.3, tint: TINT.felt, gloss: 1 }),
+    b.lathe('felt', { profile: [...side, ...top], seg: 42, crease: 1.3, tint: TINT.felt, gloss: 1 }),
   );
-  b.torus('felt', { at: [0, 0.035, 0], R: 0.197, r: 0.0085, seg: 48, tubeSeg: 7, tint: TINT.feltPale });
-  b.torus('felt', { at: [0, -0.04, 0], R: 0.189, r: 0.0085, seg: 40, tubeSeg: 6, tint: TINT.feltDark });
+  b.torus('felt', { at: [0, 0.035, 0], R: 0.197, r: 0.0085, seg: 36, tubeSeg: 6, tint: TINT.feltPale });
+  b.torus('felt', { at: [0, -0.04, 0], R: 0.189, r: 0.0085, seg: 26, tubeSeg: 4, tint: TINT.feltDark });
   // the long seam round its middle, and one mended place
-  stitchRing(b, (a) => [Math.sin(a) * (R + 0.0055), 0, Math.cos(a) * (R + 0.0055), Math.sin(a), 0, Math.cos(a)], { len: 0.02, gap: 0.013, w: 0.0036 }, 40);
+  stitchRing(b, (a) => [Math.sin(a) * (R + 0.0055), 0, Math.cos(a) * (R + 0.0055), Math.sin(a), 0, Math.cos(a)], { len: 0.02, gap: 0.013, w: 0.0036 }, 32);
   for (const [x, z] of spots.slice(1))
     b.lathe('felt', {
       at: [x, 0.036, z],
-      seg: 12,
+      seg: 9,
       crease: 1.2,
       tint: TINT.feltPale,
       profile: [
@@ -86,7 +86,7 @@ function trap(b) {
     [0.188, -0.046],
     [0.166, -0.046],
   ];
-  b.lathe('brass', { profile: ring, seg: 40, crease: 0.6, tint: TINT.brass });
+  b.lathe('brass', { profile: ring, seg: 32, crease: 0.6, tint: TINT.brass });
   b.lathe('iron', {
     seg: 24,
     tint: TINT.gun,
@@ -108,16 +108,7 @@ function trap(b) {
       [0.05, -0.066],
     ],
   });
-  b.lathe('glowing', {
-    seg: 24,
-    tint: TINT.teal,
-    power: 2.4,
-    profile: [
-      [0, -0.099],
-      [0.046, -0.098],
-      [0.054, -0.093],
-    ],
-  });
+  b.at({ y: -0.066, rx: -Math.PI / 2 }, () => glassEye(b, { r: 0.05, power: 0.9, seg: 16 }));
   for (let i = 0; i < 4; i++) {
     const a = (TAU * i) / 4;
     b.box('brass', { at: [Math.sin(a) * 0.12, -0.078, Math.cos(a) * 0.12], ry: a, size: [0.014, 0.01, 0.11], bevel: 0.002, tint: TINT.brass });
@@ -131,14 +122,14 @@ function trap(b) {
     const a = Math.atan2(x, z);
     b.at({ x: x * LEG.hip, y: LEG.y, z: z * LEG.hip, ry: a }, () => {
       b.box('brass', { at: [0, -0.038, 0], size: [0.052, 0.034, 0.05], bevel: 0.005, tint: TINT.brass });
-      b.cyl('steel', { at: [-0.032, 0, 0], rot: [0, 0, -Math.PI / 2], r: 0.013, h: 0.064, seg: 12, bevel: 0.002, tint: TINT.steel });
+      b.cyl('steel', { at: [-0.032, 0, 0], rot: [0, 0, -Math.PI / 2], r: 0.013, h: 0.064, seg: 9, bevel: 0.002, tint: TINT.steel });
     });
   }
   // hinges with their torsion springs, at either side
   for (const k of [-1, 1])
     b.at({ x: k * 0.196, y: -0.055 }, () => {
       b.cyl('brass', { at: [0, -0.0, 0], rot: [0, 0, k * -Math.PI / 2], r: 0.017, h: 0.034, seg: 14, bevel: 0.003, tint: TINT.brass });
-      b.at({ rz: -Math.PI / 2 }, () => coil(b, { y0: k > 0 ? 0.004 : -0.026, y1: k > 0 ? 0.026 : -0.004, r: 0.0205, wire: 0.0032, turns: 4, tint: TINT.steel }));
+      b.at({ rz: -Math.PI / 2 }, () => coil(b, { y0: k > 0 ? 0.004 : -0.026, y1: k > 0 ? 0.026 : -0.004, r: 0.0205, wire: 0.0032, turns: 3, per: 7, radial: 4, tint: TINT.steel }));
     });
 }
 
@@ -146,7 +137,7 @@ function eye(b) {
   const out = [-Math.PI / 2, 0, 0];
   b.lathe('brass', {
     rot: out,
-    seg: 24,
+    seg: 18,
     crease: 0.8,
     tint: TINT.brass,
     profile: [
@@ -159,9 +150,7 @@ function eye(b) {
       [0.041, 0.02],
     ],
   });
-  b.sphere('glowing', { at: [0, 0, 0.002], rot: out, r: 0.041, from: 0.1, seg: 22, rings: 7, tint: TINT.teal, power: 1.5, gloss: 0.2 });
-  b.sphere('glowing', { at: [0, 0, -0.0265], rot: out, r: 0.0135, sy: 0.7, from: 0, seg: 14, rings: 4, tint: [0.6, 1, 0.94], power: 4, gloss: 0.2 });
-  b.sphere('glowing', { at: [-0.013, 0.015, -0.031], rot: out, r: 0.005, sy: 0.5, seg: 8, rings: 3, tint: 'white', power: 3 });
+  b.at({ z: -0.018 }, () => glassEye(b, { r: 0.043, seg: 16 }));
   // a brow of felt that makes it look as if it is thinking about you
   b.bend(
     (p) => {
@@ -174,7 +163,7 @@ function eye(b) {
 /** Half a trap: a sprung hoop with teeth. The teeth are tipped with cork, because it does not want to hurt you. */
 function jaw(b, seed) {
   const path = [];
-  const n = 22;
+  const n = 18;
   for (let i = 0; i <= n; i++) {
     const a = -Math.PI / 2 + (Math.PI * i) / n;
     path.push([Math.sin(a) * HOOP, -0.011, -Math.cos(a) * HOOP]);
@@ -213,7 +202,7 @@ function jaw(b, seed) {
           [w, 0],
         ],
       });
-      b.sphere('leather', { at: [0, -0.021 - h, 0], r: 0.0095, seg: 8, rings: 5, tint: TINT.cork });
+      b.sphere('leather', { at: [0, -0.021 - h, 0], r: 0.0095, seg: 6, rings: 3, tint: TINT.cork });
     });
   }
 }
@@ -226,13 +215,13 @@ function spring(b) {
     p.z -= Math.sin(t * Math.PI) * 0.026;
   };
   b.bend(bow, () => {
-    b.box('brass', { at: [0, -L, 0], size: [0.03, L, 0.0065], seg: 0.028, bevel: 0.0015, tint: TINT.brass });
-    b.box('brass', { at: [0, -L * 0.87, 0.0072], size: [0.027, L * 0.76, 0.006], seg: 0.028, bevel: 0.0015, tint: TINT.brassOld });
-    b.box('brass', { at: [0, -L * 0.72, 0.0138], size: [0.024, L * 0.48, 0.006], seg: 0.028, bevel: 0.0015, tint: TINT.brass });
+    b.box('brass', { at: [0, -L, 0], size: [0.03, L, 0.0065], seg: 0.034, bevel: 0.0015, tint: TINT.brass });
+    b.box('brass', { at: [0, -L * 0.87, 0.0072], size: [0.027, L * 0.76, 0.006], seg: 0.034, skip: 'z-', bevel: 0.0015, tint: TINT.brassOld });
+    b.box('brass', { at: [0, -L * 0.72, 0.0138], size: [0.024, L * 0.48, 0.006], seg: 0.034, skip: 'z-', bevel: 0.0015, tint: TINT.brass });
     for (const y of [0.32, 0.66]) b.box('steel', { at: [0, -L * y - 0.006, 0.0062], size: [0.037, 0.013, 0.029], bevel: 0.003, tint: TINT.gun });
   });
-  b.cyl('brass', { at: [-0.021, 0, 0], rot: [0, 0, -Math.PI / 2], r: 0.0125, h: 0.042, seg: 12, bevel: 0.002, tint: TINT.brass });
-  b.cyl('steel', { at: [-0.024, -L, 0], rot: [0, 0, -Math.PI / 2], r: 0.0135, h: 0.048, seg: 12, bevel: 0.002, tint: TINT.steel });
+  b.cyl('brass', { at: [-0.021, 0, 0], rot: [0, 0, -Math.PI / 2], r: 0.0125, h: 0.042, seg: 9, bevel: 0.002, tint: TINT.brass });
+  b.cyl('steel', { at: [-0.024, -L, 0], rot: [0, 0, -Math.PI / 2], r: 0.0135, h: 0.048, seg: 9, bevel: 0.002, tint: TINT.steel });
 }
 
 /** Knee to foot: a turned footstool leg with a coil round its neck and a cork toe. */
@@ -240,7 +229,7 @@ function shin(b) {
   const L = LEG.lo;
   b.lathe('walnut', {
     tint: TINT.walnut,
-    seg: 14,
+    seg: 10,
     crease: 0.75,
     profile: [
       [0.0105, -L + 0.034],
@@ -258,7 +247,7 @@ function shin(b) {
   });
   b.lathe('brass', {
     tint: TINT.brass,
-    seg: 14,
+    seg: 9,
     crease: 0.7,
     profile: [
       [0.0145, -0.032],
@@ -270,10 +259,10 @@ function shin(b) {
       [0, 0.012],
     ],
   });
-  coil(b, { y0: -L + 0.19, y1: -0.032, r: 0.0185, wire: 0.0032, turns: 5, tint: TINT.steel });
+  coil(b, { y0: -L + 0.19, y1: -0.032, r: 0.0185, wire: 0.0034, turns: 5, per: 6, radial: 4, tint: TINT.steel });
   b.lathe('brass', {
     tint: TINT.brass,
-    seg: 14,
+    seg: 9,
     crease: 0.7,
     profile: [
       [0.0165, -L + 0.014],
@@ -284,7 +273,7 @@ function shin(b) {
   });
   b.lathe('leather', {
     tint: TINT.cork,
-    seg: 14,
+    seg: 9,
     crease: 0.9,
     profile: [
       [0, -L - 0.006],

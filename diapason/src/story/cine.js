@@ -57,7 +57,10 @@ export class Cine {
     const r = this.run;
     if (!r) return;
     r.t += dt;
-    if (this.G.input.hit('skip')) return this.skip();
+    // held, and pressed afresh: nobody loses a scene because they were still pressing something when it began
+    const I = this.G.input;
+    if (I.hit('skip') || !I.down('skip')) r.held = 0;
+    else if (r.held !== undefined && (r.held += dt / 0.7) >= 1) return this.skip();
     if (r.t >= r.keys[r.keys.length - 1].t) return this._finish();
     this._pose();
   }

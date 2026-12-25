@@ -86,7 +86,7 @@ export class Tick extends Machine {
     const tight = c * c * reduce;
     const free = this.in('free');
     const breath = Math.sin(t * 2.6) * 0.006 * (1 - k.go);
-    this.y.target = PAD_Y + breath - 0.135 * c + 0.03 * k.latch;
+    this.y.target = PAD_Y + breath - 0.155 * c + 0.03 * k.latch;
     this.y.step(dt);
     this.squash.target = 1 - 0.14 * c;
     this.squash.step(dt);
@@ -110,7 +110,7 @@ export class Tick extends Machine {
     j.pad.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
     j.pad.updateMatrix();
     // the trap: half shut when strolling, cocked back before a leap, snapped to when it has you
-    this.jawS.target = held(k) ? 1.42 : 0.52 + Math.sin(t * 2.6) * 0.03 - 0.62 * c - 0.6 * k.air + (free >= 0 ? -0.7 : 0) + bound * 0.12;
+    this.jawS.target = held(k) ? 1.42 : 0.52 + Math.sin(t * 2.6) * 0.03 - 0.66 * c - 0.3 * k.air + (free >= 0 ? -0.7 : 0) + bound * 0.12;
     this.jawS.step(dt);
     const cl = clamp(this.jawS.x, -0.35, 1.5);
     for (const [n, d] of [
@@ -221,6 +221,8 @@ export class Tick extends Machine {
     this.squash.step(dt);
     j.pad.scale.set(1 + 0.1 * flat, clamp(this.squash.x, 0.5, 1.2), 1 + 0.1 * flat);
     if (this.flop) this.flop.r = 0.085 * squeeze;
+    this.shadow.position.set(j.pad.position.x, 0.012, j.pad.position.z);
+    this.shadow.scale.setScalar(0.4 - 0.1 * flat);
     this.u.uGlow.value = Math.max(0, 1.4 - this.ruined * 1.3) * (0.6 + 0.4 * Math.sign(noise1(this.t * 19, 3)));
   }
 

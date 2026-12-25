@@ -14,7 +14,11 @@ export default {
     L.mark('start', 0, 0, 5, 0);
   },
   async lab(G, L) {
-    const m = await import('/tools/castdev.js');
-    m.dev(G, L);
+    try {
+      const m = await import('/tools/castdev.js');
+      await m.dev(G, L);
+    } catch (e) {
+      console.log('[lab] FAILED', e.stack);
+    }
   },
 };

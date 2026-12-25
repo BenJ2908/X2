@@ -68,7 +68,8 @@ export function setPlace(e, x, y, extra = '') {
 
 /** Play a one-off movement. Skipped entirely under reduced motion. */
 export function motion(G, e, frames, o) {
-  if (G.settings.reduce || !e.animate) return null;
+  // an element animated before it is on the page can be left stuck on the first frame
+  if (G.settings.reduce || !e.animate || !e.isConnected) return null;
   return e.animate(frames, o);
 }
 

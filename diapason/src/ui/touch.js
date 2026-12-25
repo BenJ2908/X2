@@ -79,6 +79,14 @@ export class Touch {
     }
     this.refresh();
   }
+  /** A mode has started, or ended (null). One that chose its own controls while it was being set up keeps them. */
+  mode(name) {
+    if (!name || !this.asked) {
+      const own = LAYOUTS[name] ? name : this.G.mode?.lock === false ? 'point' : 'walk';
+      this.layout(name ? own : 'walk');
+    }
+    this.asked = false;
+  }
   /** Show or hide the lot, after a change of state or device. */
   refresh() {
     const { G } = this;
@@ -256,6 +264,10 @@ export class Touch {
   /** Offer only what would do something. gun: from readGun(). */
   update(dt, gun, hud) {
     if (!this.on) return;
+    if (this.H > this.W && !this.said && this.G.time > 4 && !this.G.cineCam) {
+      this.said = true;
+      hud.toast('There is more to see sideways', { icon: 'turn', sec: 4.5 });
+    }
     const b = this.btns;
     const armed = gun.up && gun.uses !== 'none';
     const walk = this.name === 'walk';

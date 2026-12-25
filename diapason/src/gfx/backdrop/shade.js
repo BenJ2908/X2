@@ -6,9 +6,9 @@ const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
 
 export class SunShadow {
   /** box: THREE.Box3 of what casts and catches. size: texels along the longer side. */
-  constructor(renderer, box, size = 2048) {
+  constructor(renderer, box, size = 2048, sun = SUN) {
     this.r = renderer;
-    const f = SUN.clone().negate();
+    const f = sun.clone().negate();
     // lay the long axis of the box along the long side of the picture
     const long = new THREE.Vector3(0, 0, -1);
     const right = long.addScaledVector(f, -long.dot(f)).normalize();

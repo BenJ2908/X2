@@ -24,7 +24,8 @@ export class CoverMap {
 
   /**
    * Best hiding place from `eye` (a point). o: {
-   *   from (centre of the search), reach, min, max, want (distances from the eye), within {x,z,r}, score(c) -> extra cost, blind (no view needed)
+   *   from (centre of the search), reach, min, max, want (distances from the eye; a little beyond max will do if it is handy),
+   *   within {x,z,r}, score(c) -> extra cost, blind (no view needed)
    * }
    * Returns a spot { c, x, y, z, step: where to lean out to or null, high, uses, bad } and does not reserve it.
    */
@@ -56,12 +57,13 @@ export class CoverMap {
           const tx = eye.x - c.x;
           const tz = eye.z - c.z;
           const td = Math.hypot(tx, tz);
-          if (td < min || td > max || !shields(c, tx, tz)) continue;
+          if (td < min || td > max + 12 || !shields(c, tx, tz)) continue;
           const d = Math.hypot(c.x - from.x, c.z - from.z);
           if (d > reach || this.nav.nodes[c.id].c !== me.c) continue;
           if (o.within && Math.hypot(c.x - o.within.x, c.z - o.within.z) > o.within.r) continue;
-          const go = Math.hypot(c.x - e.pos.x, c.z - e.pos.z) + Math.abs(c.y - e.pos.y) * 1.6;
-          let s = go + Math.abs(td - want) * 0.45;
+          // another floor means finding the stairs first
+          const go = Math.hypot(c.x - e.pos.x, c.z - e.pos.z) + (Math.abs(c.y - e.pos.y) > 1.2 ? 9 : 0);
+          let s = go + Math.abs(td - want) * 0.45 + Math.max(0, td - max) * 0.7;
           if (o.score) s += o.score(c);
           if (s >= top[TRY - 1].s) continue;
           let i = Math.min(n++, TRY - 1);
@@ -110,24 +112,25 @@ export class CoverMap {
 
   /** Somewhere within r of c that a person might hide and nobody is looking yet. Reserved for e: set .by = null afterwards. */
   nook(e, c, r) {
-    const all = this.nav?.cover;
-    if (!all?.length) return this.nav?.random(c, r) || null;
+    if (!this.nav) return null;
     const me = this.nav.node(e.pos.x, e.pos.y, e.pos.z, 2);
     let best = null;
     let bs = 1e9;
-    for (let i = 0; i < 40; i++) {
-      const k = all[Math.floor(Math.random() * all.length)];
-      if (k.by || (me && this.nav.nodes[k.id].c !== me.c)) continue;
-      const d = Math.hypot(k.x - c.x, k.z - c.z) + Math.abs(k.y - c.y) * 2;
-      const go = Math.hypot(k.x - e.pos.x, k.z - e.pos.z);
-      if (d > r || go < 2) continue;
-      const s = d * 0.5 + go * 0.3 + Math.random() * 4;
-      if (s < bs) {
-        bs = s;
-        best = k;
-      }
-    }
-    if (best) best.by = e;
+    for (let a = Math.floor((c.x - r) / CELL); a <= Math.floor((c.x + r) / CELL); a++)
+      for (let b = Math.floor((c.z - r) / CELL); b <= Math.floor((c.z + r) / CELL); b++)
+        for (const k of this.cells.get((a + 512) * 1024 + b + 512) || []) {
+          if (k.by || !me || this.nav.nodes[k.id].c !== me.c) continue;
+          const d = Math.hypot(k.x - c.x, k.z - c.z) + Math.abs(k.y - c.y) * 2;
+          const go = Math.hypot(k.x - e.pos.x, k.z - e.pos.z);
+          if (d > r || go < 2) continue;
+          const s = d * 0.4 + go * 0.25 + Math.random() * 6;
+          if (s < bs) {
+            bs = s;
+            best = k;
+          }
+        }
+    if (!best) return this.nav.random(c, r);
+    best.by = e;
     return best;
   }
 

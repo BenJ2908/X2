@@ -14,6 +14,7 @@ const TICKS = {
   down: { color: '#f08a68', life: 0.42, rank: 3 },
 };
 const ARC_LIFE = 1.15;
+const ARC_R = 130;
 const SIZE = 300; // CSS pixels at scale 1
 
 // Each crosshair draws itself with r.seg / r.dot / r.arc around 0,0. `g` is half the opening in pixels.
@@ -267,19 +268,23 @@ export class Reticle {
       if (down) this.arc(0, 0, r1 + 3, 0, 6.2832, 1.6);
     }
   }
+  /** A slice of moon lying round the view, thickest where the knock came from. */
   _crescent(g, a) {
-    const R = 118;
     const age = 1 - a.t / ARC_LIFE;
-    const half = (0.3 + 0.16 * a.amount) * (1 - age * 0.35);
-    const thick = (7 + 9 * a.amount) * (1 - age * 0.55);
+    const half = (0.5 + 0.14 * a.amount) * (1 - age * 0.25);
+    const r = ARC_R + 9 * Math.exp(-age * 22); // knocked outwards, then settles
+    const flat = r * (1 - Math.cos(half)); // any thicker than this and the inside would bulge like a leaf
+    const thick = Math.min(9 + 9 * a.amount, flat * 0.8) * (1 - age * 0.5);
+    // the inner edge is part of a wider circle through both tips; c is how far back its centre sits
+    const m = r - thick;
+    const c = (r * r - m * m) / (2 * (r * Math.cos(half) - m));
+    const tip = Math.atan2(r * Math.sin(half), r * Math.cos(half) - c);
     // screen angle: straight ahead is up, and positive view angles are to the left
     const th = -Math.PI / 2 - wrapAngle(a.bearing - this.G.player.yaw);
-    const r = R - 6 * Math.min(1, age * 8);
-    const c = 2 * (r - thick) - r * Math.cos(half);
     g.globalAlpha = clamp((1 - age) * 2.4);
     g.beginPath();
     g.arc(0, 0, r, th - half, th + half);
-    g.quadraticCurveTo(Math.cos(th) * c, Math.sin(th) * c, Math.cos(th - half) * r, Math.sin(th - half) * r);
+    g.arc(Math.cos(th) * c, Math.sin(th) * c, m - c, th + tip, th - tip, true);
     g.closePath();
     g.lineJoin = 'round';
     g.lineWidth = 3;

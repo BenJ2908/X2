@@ -30,11 +30,13 @@ const ALBEDO = {
   plate: [0.6, 0.59, 0.57],
   parquet: [0.17, 0.08, 0.036],
   burl: [0.25, 0.12, 0.05],
+  gilt: [0.72, 0.5, 0.21],
   tufted: [0.48, 0.48, 0.48],
   lino: [0.53, 0.51, 0.46],
   brick: [0.62, 0.6, 0.56],
   strand: [0.3, 0.29, 0.27],
   mesh: [0.3, 0.3, 0.29],
+  mosaic: [0.62, 0.61, 0.57],
 };
 const UNBAKED = new Set(['glow', 'screen', 'glass']);
 export const ALERTS = {
@@ -88,6 +90,7 @@ export class Level {
       _p: 1,
       sky: !!o.sky,
       reverb: o.reverb || 'room',
+      ambience: o.ambience || null,
       probe: o.probe || null,
       env: null,
       group: new THREE.Group(),

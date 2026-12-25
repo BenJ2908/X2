@@ -4,7 +4,7 @@ import { clamp, damp } from '../core/util.js';
 import { el, setClass, setHidden, setHtml, setText } from './dom.js';
 import { icon, mouseIcon } from './icons.js';
 import { keycap } from './keys.js';
-import { readGun } from './gunstate.js';
+import { emptyPouch, readGun } from './gunstate.js';
 import { Dial } from './dial.js';
 import { Rack } from './rack.js';
 import { Reticle } from './reticle.js';
@@ -59,6 +59,8 @@ export class Hud {
     G.events.on('device', () => this.relabel());
     G.events.on('settings', () => this.relabel());
     G.events.on('state', (e) => this._state(e.now));
+    G.events.on('checkpoint', () => this._kept());
+    G.events.on('mode', (name) => this.touch.mode(name));
     addEventListener('resize', () => this.measure());
     this.measure();
     this.show(false);
@@ -104,6 +106,7 @@ export class Hud {
     this.hurtV = 0;
     this._hurtUniform(0);
     this.touch.release();
+    emptyPouch();
   }
   objective(text, note) {
     this.duty.set(text, note);
@@ -169,6 +172,7 @@ export class Hud {
     this.scene = !!G.cineCam;
     gun.scoped = gun.scope && gun.aiming > 0.82 && gun.up;
     setHidden(this.scope, !gun.scoped);
+    setClass(this.el, 'scoped', gun.scoped);
     this._aimedAt(dt, gun);
     this.ret.update(dt, gun, !!P.focus && this.using, this.hot);
     this.dial.update(dt);
@@ -237,6 +241,13 @@ export class Hud {
       if (key) setHtml(this.note, key === 'wind' ? `${keycap(this.G, 'reload')}<b>Reload</b>` : '<b>Empty</b>');
     }
     setHidden(this.note, !key || !this.G.player.active);
+  }
+  /** Say so when progress is saved, but not every other minute. */
+  _kept() {
+    const now = this.G.real;
+    if (now - (this.keptAt ?? -99) < 45) return;
+    this.keptAt = now;
+    this.toast('Progress kept', { icon: 'save', sec: 1.8, sound: 'save' });
   }
   _state(s) {
     // the vignette belongs to play; do not let it stain the title or the pay slip

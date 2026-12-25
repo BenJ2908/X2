@@ -46,6 +46,8 @@ const DRAWINGS = {
   clock: '<circle cx="12" cy="12.6" r="8.6"/><path d="M12 7.4v5.2l3.6 2.2M9.4 1.8h5.2"/>',
   horn: '<path class="f" d="M3 9.4h3.6L15 4.2v15.6l-8.4-5.2H3z"/><path d="M18 8.4a5.4 5.4 0 0 1 0 7.2"/><path d="M6.6 14.6 8 20.4h2.6"/>',
   back: '<path d="M20 12H5M11 5.6 4.6 12l6.4 6.4"/>',
+  save: '<path class="f" d="M9.2 2.8h5.6l-1.2 7.4h6v5H4.4v-5h6z"/><path d="M4.4 19.8h15.2"/>',
+  turn: '<path d="M2.8 10h18.4v10H2.8z"/><path d="M17.6 13v4"/><path d="M4.6 6.4A8.6 8.6 0 0 1 14 3.6M14.6 7.4 14.4 3.4l-4-.2"/>',
 };
 
 /** Markup for a drawing. Size comes from the text around it (1em) unless the class says otherwise. */
@@ -68,6 +70,11 @@ export function mouseIcon(button) {
     `<path d="M5.6 10.8h12.8M12 2.2v8.6"/>${fill[button] || ''}</svg>`
   );
 }
+
+/** The same mouse with its wheel being turned. */
+export const wheelIcon = () =>
+  '<svg class="ic ic-mouse" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 9.6a4.9 4.9 0 0 1 9.8 0v4.8a4.9 4.9 0 0 1-9.8 0z"/>' +
+  '<path class="f" d="M11.3 9.4h2.4v5.2h-2.4zM12.5.4l3 3.4h-6zM12.5 23.6l3-3.4h-6z"/></svg>';
 
 /** Face buttons on a pad that is labelled with shapes instead of letters. */
 const SHAPES = {

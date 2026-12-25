@@ -241,24 +241,8 @@ export class Patch {
     const n = Math.floor(this.sr * Math.min(t * 1.1, this.len));
     const ch = stereo ? 2 : 1;
     const b = new AudioBuffer({ length: n, numberOfChannels: ch, sampleRate: this.sr });
-    for (let c = 0; c < ch; c++) {
-      const d = b.getChannelData(c);
-      const k = Math.exp(-6.91 / (t * this.sr));
-      let e = 1;
-      let y = 0;
-      const from = Math.floor(pre * this.sr);
-      for (let i = from; i < n; i++) {
-        const x = this.rng() * 2 - 1;
-        const s = Math.min(1, lp / this.sr) * (3 - 1.6 * (i / n)); // the tail gets duller as it goes
-        y += (x - y) * clamp(s, 0.02, 1);
-        d[i] = y * e;
-        e *= k;
-      }
-      let p = 0;
-      for (let i = 0; i < n; i++) p += d[i] * d[i];
-      const m = 1 / Math.sqrt(p || 1);
-      for (let i = 0; i < n; i++) d[i] *= m;
-    }
+    const from = Math.floor(pre * this.sr);
+    for (let c = 0; c < ch; c++) dying(b.getChannelData(c), from, Math.exp(-6.91 / (t * this.sr)), lp / this.sr, noiseBuffer('white', this.sr).getChannelData(0), this.rng());
     const c = this.ctx.createConvolver();
     c.normalize = false;
     c.buffer = b;
@@ -495,6 +479,32 @@ export function ringInto(x, sr, f, g, t60, from = 0) {
     a = b;
     b = y;
   }
+}
+/** Fill d with noise that fades by k a sample and gets duller as it goes, at unit energy. Reads its noise from `src`, a few at a time. */
+function dying(d, from, k, dull, src, start) {
+  const n = d.length;
+  const RUN = 64;
+  const kr = Math.pow(k, RUN);
+  let j = Math.floor(start * src.length);
+  let e = 1;
+  let y = 0;
+  let p = 0;
+  for (let a = from; a < n; a += RUN) {
+    const s = clamp(Math.min(1, dull) * (3 - 1.6 * (a / n)), 0.02, 1);
+    const end = Math.min(n, a + RUN);
+    if (j + RUN >= src.length) j = (j * 7 + 13) % 4001; // not the same join twice
+    let g = e;
+    for (let i = a; i < end; i++) {
+      y += (src[j++] - y) * s;
+      const v = y * g;
+      d[i] = v;
+      p += v * v;
+      g *= k;
+    }
+    e *= kr;
+  }
+  const m = 1 / Math.sqrt(p || 1);
+  for (let i = from; i < n; i++) d[i] *= m;
 }
 /** Add one puff of band-limited noise. */
 function dustInto(x, sr, f, g, t60, from, r) {

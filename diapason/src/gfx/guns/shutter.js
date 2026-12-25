@@ -1,6 +1,6 @@
 // Shutter gun. A square wooden organ pipe with louvres across its mouth, like the swell-box of an organ. The slats snap
 // open when it fires. Six ivory pins on its back stand for the six shells inside.
-import { C, band, inset, lining, loft, plate, rod, row, screw, seg, soften, spindle, turn } from './shapes.js';
+import { C, ball, band, block, inset, lining, loft, plate, rod, row, screw, soften, spindle, turn } from './shapes.js';
 import { escutcheons, pad, pistolGrip, trigger } from './parts.js';
 
 const Y = 0.082; // axis of the pipe
@@ -66,18 +66,18 @@ function receiver(b) {
 /** The pipe: walnut boards with a cream face let into each side, brass straps, and the louvre box on the end. */
 function pipe(b) {
   const w = 0.0235;
-  b.box('walnut', { at: [0, Y, -0.3], size: [w * 2, w * 2, 0.3], bevel: 0.004, tint: C.walnut });
-  for (const s of [-1, 1]) b.box('enamel', { at: [s * (w + 0.0004), Y, -0.3], size: [0.002, 0.026, 0.235], bevel: 0.0008, tint: C.cream });
-  for (const z of [-0.158, -0.436]) b.box('brass', { at: [0, Y, z], size: [w * 2 + 0.006, w * 2 + 0.006, 0.013], bevel: 0.0018, tint: C.brass });
+  block(b, 'walnut', [0, Y, -0.3], [w * 2, w * 2, 0.3], { bevel: 0.004, tint: C.walnut });
+  for (const s of [-1, 1]) block(b, 'enamel', [s * (w + 0.0004), Y, -0.297], [0.002, 0.026, 0.235], { tint: C.cream });
+  for (const z of [-0.158, -0.436]) block(b, 'brass', [0, Y, z], [w * 2 + 0.006, w * 2 + 0.006, 0.013], { bevel: 0.0018, tint: C.brass });
   // louvre box
   const d = 0.05;
   const z = -0.444 - d / 2;
   const [hw, hh, t] = [0.0375, 0.033, 0.0042];
   for (const s of [-1, 1]) {
-    b.box('brass', { at: [0, Y + s * (hh - t / 2), z], size: [hw * 2, t, d], bevel: 0.0014, tint: C.gilt });
-    b.box('brass', { at: [s * (hw - t / 2), Y, z], size: [t, hh * 2 - t * 2 + 0.0006, d], bevel: 0.0008, tint: C.brass });
+    block(b, 'brass', [0, Y + s * (hh - t / 2), z], [hw * 2, t, d], { bevel: 0.0014, tint: C.gilt });
+    block(b, 'brass', [s * (hw - t / 2 - 0.0004), Y, z], [t, hh * 2 - t * 2 + 0.0006, d - 0.0012], { tint: C.brass });
   }
-  b.box('iron', { at: [0, Y, -0.4452], size: [hw * 2 - t, hh * 2 - t, 0.0024], bevel: 0, tint: C.void });
+  block(b, 'iron', [0, Y, -0.4452], [hw * 2 - t, hh * 2 - t, 0.0024], { bevel: 0, tint: C.void });
   if (b.fine) for (const s of [-1, 1]) for (const y of row(-0.022, 0.022, 5)) screw(b, [s * hw, Y + y, z - 0.008], [s, 0, 0], 0.0024);
 }
 
@@ -166,7 +166,7 @@ function sights(b) {
     plate(b, 'brass', [[-0.031, 0.119], [-0.024, 0.119], [-0.0255, SIGHT_Y + 0.004], [-0.0295, SIGHT_Y + 0.004]], 0.0052, { x: s * 0.0056, tint: C.brass, bevel: 0.0008 }); // prettier-ignore
   }
   rod(b, 'brass', [0, Y + 0.032, -0.47], [0, SIGHT_Y - 0.0025, -0.47], 0.0022, { tint: C.brass, n: 6, lo: 4 });
-  b.sphere('enamel', { at: [0, SIGHT_Y, -0.47], r: 0.0034, seg: seg(b, 10, 6), rows: seg(b, 6, 4), tint: C.ivory, gloss: 0.5 });
+  ball(b, 'enamel', [0, SIGHT_Y, -0.47], 0.0034, { n: 9, tint: C.ivory, gloss: 0.5 });
 }
 
 export const PINS = row(0.05, -0.122, 6);
@@ -184,7 +184,7 @@ export const shutter = {
     tube(b);
     sights(b);
     band(b, -0.408, 0.0395, 0.0148, 0.0148, 0.009);
-    b.box('brass', { at: [0, 0.0555, -0.4125], size: [0.007, 0.012, 0.009], bevel: 0.0008, tint: C.brass });
+    block(b, 'brass', [0, 0.0555, -0.4125], [0.007, 0.012, 0.009], { tint: C.brass });
   },
   parts: {
     pump: { at: PUMP, build: pump },

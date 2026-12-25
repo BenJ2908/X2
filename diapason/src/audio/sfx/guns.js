@@ -58,12 +58,13 @@ export default {
     vary: 0.004,
     make(p, i) {
       const f = [440, 659.26, 587.33, 493.88, 880][i];
-      p.tone([310, 88], { a: 0.001, d: 0.2, glide: 0.05, g: 1 });
-      p.thump(52, { d: 0.24, g: 0.7 });
-      puff(p, { a: 0.002, d: 0.2, bp: [900, 260], g: 1.5 });
-      p.noise({ a: 0.0004, d: 0.016, hp: 2000, g: 0.5 });
-      p.hit(f, 'bell', { d: 0.95, soft: 0.00025, g: 0.36, bend: [[0, 1.012], [0.5, 0.985], [1.2, 0.97]] }); // prettier-ignore
-      p.hit(f * 2.01, 'bar', { d: 0.4, g: 0.12 });
+      const bend = [[0, 1.012], [0.5, 0.985], [1.2, 0.97]]; // prettier-ignore
+      p.tone([310, 88], { a: 0.001, d: 0.17, glide: 0.05, g: 0.9 });
+      p.thump(52, { d: 0.22, g: 0.55 });
+      puff(p, { a: 0.002, d: 0.2, bp: [1300, 320], g: 1.7 });
+      p.noise({ a: 0.0004, d: 0.018, hp: 2000, g: 0.7 });
+      p.hit(f, 'bell', { d: 1.25, soft: 0.00005, g: 0.5, jitter: 0.12, bend });
+      p.hit(f * 2.005, 'bar', { d: 0.6, soft: 0.00002, g: 0.2, bend });
     },
   },
   /** One long double reed blown much too hard. */
@@ -380,38 +381,48 @@ export default {
       p.grains({ at: 0.05, dur: 0.9, n: 70, f: [1400, 7000], d: [0.004, 0.03], g: 0.32, when: (u) => u * u, size: (u) => 1 - 0.8 * u });
     },
   },
-  /** A cathedral bell dropped down a lift shaft. It is struck, it falls away between the walls, and it lands. */
+  /** A cathedral bell dropped down a lift shaft. It is struck, it falls away knocking from wall to wall, and it lands. */
   ring: {
     loud: -11,
-    dur: 2.3,
+    dur: 2.7,
     ch: 2,
     n: 2,
     pr: 10,
     max: 2,
     vary: 0,
-    send: 1.4,
+    send: 1.3,
     duck: 0.5,
-    make(p) {
-      const dry = p.gain(0.9);
-      const L = p.pan(-0.75);
-      const R = p.pan(0.75);
-      const shaft = p.gain(0.62, p.filter('highpass', 130));
+    make(p, i) {
+      const hall = p.tail({ t: 2.1, lp: 3200, hp: 170, pre: 0.02, g: 0.3, stereo: true });
+      const all = p.gain(1);
+      all.connect(hall);
+      // two walls, slightly different distances away
+      const shaft = p.gain(1);
       shaft.disconnect();
-      shaft.connect(p.echo(0.057, 0.63, 1900, L, 0.62));
-      shaft.connect(p.echo(0.0715, 0.61, 1600, R, 0.62));
-      const src = p.gain(1, dry);
+      shaft.connect(p.echo(0.057, 0.6, 2300, p.pan(-0.8, all), 0.5));
+      shaft.connect(p.echo(0.0715, 0.58, 1900, p.pan(0.8, all), 0.5));
+      const src = p.gain(1, all);
       src.connect(shaft);
-      const fall = [[0, 1.035], [0.08, 1.0], [0.5, 0.945], [1.1, 0.86], [2.2, 0.8]]; // prettier-ignore
-      p.hit(220, 'bell', { d: 1.25, soft: 0.00012, g: 0.62, jitter: 0.1, bend: fall, to: src });
-      p.hit(440.7, 'bell', { d: 0.7, soft: 0.0001, g: 0.24, jitter: 0.1, bend: fall, to: src });
-      p.noise({ a: 0.0004, d: 0.03, hp: 1500, g: 0.5, to: src });
-      p.noise({ color: 'pink', a: 0.006, d: 0.34, bp: [2600, 190], glide: 0.24, q: 0.8, g: 1.6, to: src });
-      p.thump(55, { d: 0.55, g: 1, from: 3, drop: 0.08 });
+      const fall = [[0, 1.03], [0.07, 1], [0.45, 0.95], [1.1, 0.85], [2.6, 0.78]]; // prettier-ignore
+      p.hit(220, 'bell', { d: 1.9, soft: 0.00008, g: 0.6, jitter: 0.06, bend: fall, to: src });
+      p.hit(659.26, 'bell', { d: 0.9, soft: 0.00006, g: 0.26, jitter: 0.1, bend: fall, to: src });
+      p.hit(1760, 'glass', { d: 0.6, soft: 0.00002, g: 0.13, bend: fall, to: src });
+      p.noise({ a: 0.0003, d: 0.026, hp: 1600, g: 0.6, to: src });
+      p.thump(55, { d: 0.5, g: 0.85, from: 3, drop: 0.08, to: all });
+      p.noise({ color: 'pink', a: 0.006, d: 0.5, bp: [3000, 260], glide: 0.4, q: 0.9, g: 1.2, to: all });
+      // on the way down
+      const side = i ? 1 : -1;
+      [[0.17, 0.98, 2600, 0.4], [0.33, 0.94, 1700, 0.34], [0.47, 0.9, 1150, 0.28]].forEach(([t, k, lp, g], n) => { // prettier-ignore
+        const to = p.filter('lowpass', lp, 0.8, p.pan(side * (n % 2 ? -0.7 : 0.7), all));
+        p.hit(440 * k, 'bell', { at: t, d: 0.6, soft: 0.0002, g, jitter: 0.3, to });
+        p.noise({ color: 'pink', at: t, a: 0.0006, d: 0.03, bp: 1400, q: 0.7, g: g * 1.6, to });
+      });
       // the bottom of the shaft
-      const deep = p.filter('lowpass', 900, 0.8);
-      p.hit(110, 'bell', { at: 0.66, d: 0.95, soft: 0.0016, g: 0.6, jitter: 0.1, to: deep });
-      p.thump(41, { at: 0.655, d: 0.4, g: 0.55, from: 2 });
-      p.noise({ color: 'pink', at: 0.655, a: 0.002, d: 0.16, lp: 700, g: 0.8 });
+      const deep = p.filter('lowpass', 1300, 0.8, all);
+      p.hit(110, 'bell', { at: 0.66, d: 1.5, soft: 0.0007, g: 0.62, jitter: 0.1, to: deep });
+      p.hit(329.63, 'bell', { at: 0.66, d: 0.9, soft: 0.0004, g: 0.2, jitter: 0.1, to: deep });
+      p.thump(41, { at: 0.655, d: 0.4, g: 0.5, from: 2, to: all });
+      p.noise({ color: 'pink', at: 0.655, a: 0.002, d: 0.2, lp: 900, g: 0.8, to: all });
     },
   },
   /** The Ring has its breath back. */

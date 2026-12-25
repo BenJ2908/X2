@@ -16,7 +16,7 @@ STYLES.studio = {
     b.wall({ at: [(x[0] + x[1]) / 2, -0.4, (z[0] + z[1]) / 2], size: [r.w, 0.4, r.d] });
   },
   wall(b, w) {
-    face(b, 'plaster', 0, w.len, 0, w.h, { tint: 'slate', seg: 1.6 });
+    face(b, 'foam', 0, w.len, 0, w.h, { tint: 0x9a9484, seg: 1.6 });
     rail(b, 'iron', w, 0, pairs([0.06, 0, 0.06, 0.18, 0.02, 0.22, 0, 0.22]), { tint: 'ink' });
   },
   ceiling() {},
@@ -37,10 +37,11 @@ export default {
     b.inCell('studio', () => {
       for (const [i, x, y, w, hh, d, model] of layout) {
         const r = Math.max(w, hh, d) + 2.4;
-        const pw = r * r * 0.95;
+        const pw = r * r * 0.62;
         b.light({ type: 'spot', at: [x + r * 0.5, y + hh * 0.75 + r * 0.55, r * 0.75], dir: [-0.5, -0.62, -0.75], angle: 0.72, soft: 0.5, color: 0xffd9a8, power: pw * 1.5, range: r * 3.2, size: 0.4 }); // prettier-ignore
         b.light({ type: 'spot', at: [x - r * 0.8, y + hh * 0.5 + r * 0.3, r * 0.6], dir: [0.8, -0.35, -0.6], angle: 0.75, soft: 0.6, color: 0x9fc4d4, power: pw * 0.42, range: r * 3, size: 0.6 }); // prettier-ignore
         b.light({ type: 'spot', at: [x + r * 0.15, y + hh + r * 0.6, -back + 0.5], dir: [-0.1, -0.8, 0.5], angle: 0.8, soft: 0.6, color: 0xffb070, power: pw * 0.5, range: r * 3, size: 0.4 }); // prettier-ignore
+        b.light({ at: [x - w * 0.3, y + hh * 0.6 + 0.6, -back + 1.6], color: 0xffd2a0, power: 5 + r * 1.2, range: r * 2.4 + 4, size: 0.8, noShadow: true });
         if (!model) b.at([x, y, 0], () => samples[i][1](b, L));
       }
     });

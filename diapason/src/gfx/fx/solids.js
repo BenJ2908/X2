@@ -162,9 +162,10 @@ export const HEADS = {
   },
   // a metronome's shot: lacquered disc, brass tyre, one slot cut in it so you can see it spin
   disc: (b) => {
-    b.lathe('enamel', { arc: [0.35, TAU], profile: [[0.16, -0.07], [0.8, -0.05], [0.8, 0.05], [0.16, 0.07]], seg: 26, tint: 0xb02a1a, gloss: 0.35 });
-    b.lathe('glowing', { arc: [0.35, TAU], profile: [[0.8, -0.08], [1, -0.02], [1, 0.02], [0.8, 0.08]], seg: 26, tint: 0xff6428, power: 5.5 });
-    b.lathe('brass', { profile: [[0, -0.12], [0.2, -0.1], [0.2, 0.1], [0, 0.12]], seg: 10 });
+    b.lathe('enamel', { arc: [0.35, TAU], profile: [[0.16, -0.08], [0.82, -0.05], [0.82, 0.05], [0.16, 0.08]], seg: 26, tint: 0x8c1408, gloss: 0.3 });
+    b.lathe('brass', { arc: [0.35, TAU], profile: [[0.5, 0.062], [0.53, 0.085], [0.59, 0.083], [0.61, 0.058]], seg: 26 });
+    b.lathe('glowing', { arc: [0.35, TAU], profile: [[0.82, -0.08], [1, -0.02], [1, 0.02], [0.82, 0.08]], seg: 26, tint: 0xff4a18, power: 2.4 });
+    b.lathe('brass', { profile: [[0, -0.14], [0.2, -0.11], [0.2, 0.11], [0, 0.14]], seg: 10 });
   },
   // mortar shell: a stubby lacquered organ pipe with fins
   shell: (b) => {
@@ -175,14 +176,20 @@ export const HEADS = {
   },
   // a slow mine: quilted felt, stitched in lunes, one teal eye
   pod: (b) => {
-    b.sphere('felt', { at: [0, -0.9, 0], r: 0.9, rings: 9, seg: 14, tint: 'feltdark' });
-    for (let i = 0; i < 3; i++) b.torus('felt', { rot: [Math.PI / 2, (i / 3) * Math.PI, 0], R: 0.9, r: 0.05, tubeSeg: 4, seg: 20, tint: 0x6a6a92 });
-    b.lathe('brass', { at: [0, 0, -0.82], rot: [-Math.PI / 2, 0, 0], profile: [[0.34, 0], [0.34, 0.1], [0.24, 0.13]], seg: 12 });
-    b.sphere('glowing', { at: [0, -0.24, -0.86], r: 0.24, rings: 5, seg: 10, tint: 0x5cf0d8, power: 6 });
+    b.sphere('felt', { at: [0, -0.9, 0], r: 0.9, rings: 11, seg: 18, tint: 'feltdark' });
+    for (let i = 0; i < 4; i++) b.torus('felt', { rot: [Math.PI / 2, (i / 4) * Math.PI, 0], R: 0.895, r: 0.032, tubeSeg: 4, seg: 24, tint: 0x55557c });
+    // buttons where the seams meet, top and bottom
+    for (const s of [1, -1]) b.sphere('felt', { at: [0, s * 0.9 - 0.12, 0], r: 0.12, rings: 4, seg: 8, tint: 0x6a6a92 });
+    b.lathe('brass', { at: [0, 0, -0.8], rot: [-Math.PI / 2, 0, 0], profile: [[0.38, 0], [0.38, 0.09], [0.33, 0.13], [0.24, 0.12]], seg: 18 });
+    // the eye: a dark lens with a bright ring round its edge
+    b.lathe('glowing', { at: [0, 0, -0.9], rot: [-Math.PI / 2, 0, 0], profile: [[0.25, 0], [0.17, 0.05], [0.13, 0.055]], seg: 18, tint: 0x3ff0d0, power: 3.4 });
+    b.lathe('enamel', { at: [0, 0, -0.9], rot: [-Math.PI / 2, 0, 0], profile: [[0.13, 0.05], [0.07, 0.08], [0, 0.085]], seg: 14, tint: 0x0a1a20, gloss: 0.2 });
   },
   // one of the Grand's notes: a solid bar of light
   bar: (b) => {
-    b.box('glowing', { at: [0, -0.5, 0], size: [1, 1, 2], bevel: 0.12, tint: 0xffe9c0, power: 5 });
+    b.box('glowing', { at: [0, -0.5, 0], size: [1, 1, 1.8], bevel: 0.16, tint: 0xffc070, power: 2.6 });
+    b.box('glowing', { at: [0, -0.3, 0], size: [1.06, 0.6, 1.5], bevel: 0.05, tint: 0xfff0d0, power: 3.4 });
+    for (const s of [-1, 1]) b.box('brass', { at: [0, -0.58, s * 0.94], size: [1.16, 1.16, 0.1], bevel: 0.04 });
   },
   // the turret's bolt and anything else big and solid
   slug: (b) => {

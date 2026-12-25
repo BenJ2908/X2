@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { ModelBuilder } from '../../builder.js';
 import { SIGN_STYLES, FONTS } from '../../signs.js';
 import { RECIPES } from '../../texgen.js';
-import { makeRng, TAU } from '../../../core/util.js';
+import { makeRng, smooth, TAU } from '../../../core/util.js';
 
 // ---- surfaces only the works use ------------------------------------------------------------------------
 Object.assign(RECIPES, {
@@ -34,6 +34,19 @@ Object.assign(RECIPES, {
     float rust = smoothstep(.66,.84,fbm(uv+.4,vec2(6.0),5)); s.alb = mix(s.alb, vec3(.30,.145,.07), rust*.5);
     s.h = w; s.r = mix(.36,.62,1.0-w) + grease*.12 + rust*.2; s.m = .88*(1.0-rust*.6); s.ao = mix(.35,1.0,w);`,
   },
+  // Penny mosaic: five centimetre hexagons, the floor of every good swimming bath.
+  mosaic: {
+    tile: 1,
+    relief: 0.003,
+    body: `
+    vec2 p = uv*vec2(20.0,24.0); float bd = 9.0; vec2 bi = vec2(0.0), bq = vec2(0.0);
+    for (int k = 0; k < 2; k++) { float j = floor(p.y)+float(k); float off = .5*mod(j,2.0); float i = floor(p.x-off+.5); vec2 q = vec2((p.x-i-off)*.05, (p.y-j)*.0416667);
+      vec2 a = abs(q); float d = max(a.x, a.x*.5+a.y*.866); if (d < bd) { bd = d; bi = vec2(mod(i,20.0), mod(j,24.0)); bq = q; } }
+    float id = hash(bi+7.0), id2 = hash(bi*2.0+31.0); float grout = smoothstep(.0222,.0240,bd), pillow = smoothstep(.013,.0225,bd);
+    float big = fbm(uv, vec2(3.0),5), fine = fbm(uv, vec2(50.0),3); float dirt = smoothstep(.48,.80,big);
+    s.alb = vec3(.80,.795,.765)*mix(.84,1.06,id)*mix(.97,1.03,fine); s.alb = mix(s.alb, s.alb*vec3(.74,.70,.60), dirt*.7); s.alb = mix(s.alb, vec3(.20,.185,.16)*mix(.7,1.2,fine), grout);
+    s.h = .8-pillow*.12-grout*.5+(id-.5)*.10+(bq.x*(id-.5)+bq.y*(id2-.5))*6.0; s.r = mix(.13+fine*.07+dirt*.14, .92, grout); s.m = 0.0; s.ao = 1.0-grout*.45;`,
+  },
   // Woven wire, five centimetre squares. Alpha tested, like the grating.
   mesh: {
     tile: 0.8,
@@ -49,7 +62,7 @@ Object.assign(RECIPES, {
 });
 
 export const isModel = (b) => b instanceof ModelBuilder;
-const SWAP = { panel: 'enamel', tread: 'steel', strand: 'steel', corrugated: 'enamel', foam: 'felt', tile: 'enamel', brick: 'enamel', grate: 'steel' };
+const SWAP = { panel: 'enamel', tread: 'steel', strand: 'steel', corrugated: 'enamel', foam: 'felt', tile: 'enamel', brick: 'enamel', mosaic: 'enamel', grate: 'steel' };
 /** Material name that this builder can take: moving things have a shorter list. */
 export const mat = (b, m) => (isModel(b) ? SWAP[m] || m : m);
 
@@ -169,6 +182,69 @@ export const post = (b, m, p, q, o = {}) => {
 };
 /** Both. I-beam from p to q. d deep, w wide. */
 export const ibeam = (b, p, q, o = {}) => section(b, o.mat || 'enamel', p, q, iShape(o.d || 0.4, o.w || 0.2, o.tf, o.tw), { tint: 'oxide', ...o });
+
+/** Both. A section swept along a polyline that lies in one plane (normal n), corners mitred and soft. shape: [[along n, outward], …] as for section().
+ *  Outward is to the right of travel when you look against n. o: tint, gloss, seg, caps */
+export function bend(b, m, pts, n, shape, o = {}) {
+  const N = norm(n);
+  const seg = o.seg ?? b.defaultSeg;
+  // cut long straights so that light can change along them
+  const P = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const k = Math.max(1, Math.ceil(Math.hypot(...sub(pts[i], pts[i - 1])) / seg - 0.001));
+    for (let j = 1; j <= k; j++) P.push(lerp3(pts[i - 1], pts[i], j / k));
+  }
+  const T = P.slice(1).map((p, i) => norm(sub(p, P[i])));
+  const U = T.map((t) => cross(N, t));
+  const pos = [];
+  const nor = [];
+  const uv = [];
+  const idx = [];
+  const E = shape.length;
+  const joint = P.map((p, i) => {
+    const a = U[Math.max(0, i - 1)];
+    const c = U[Math.min(T.length - 1, i)];
+    const w = norm([a[0] + c[0], a[1] + c[1], a[2] + c[2]]);
+    const k = 1 / Math.max(0.5, w[0] * a[0] + w[1] * a[1] + w[2] * a[2]);
+    return { p, w, k };
+  });
+  const run = [0];
+  for (let i = 1; i < P.length; i++) run.push(run[i - 1] + Math.hypot(...sub(P[i], P[i - 1])));
+  let across = 0;
+  for (let e = 0; e < E; e++) {
+    const a = shape[e];
+    const c = shape[(e + 1) % E];
+    const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    const en = [(c[1] - a[1]) / l, -(c[0] - a[0]) / l];
+    if (o.skip?.includes(e)) {
+      across += l;
+      continue;
+    }
+    const base = pos.length / 3;
+    joint.forEach((j, i) => {
+      for (const [q, v] of [
+        [a, across],
+        [c, across + l],
+      ]) {
+        for (let x = 0; x < 3; x++) pos.push(j.p[x] + N[x] * q[0] + j.w[x] * q[1] * j.k);
+        for (let x = 0; x < 3; x++) nor.push(N[x] * en[0] + j.w[x] * en[1]);
+        uv.push(run[i], v);
+      }
+      if (i) {
+        const v = base + i * 2 - 2;
+        idx.push(v, v + 2, v + 3, v, v + 3, v + 1);
+      }
+    });
+    across += l;
+  }
+  return b.mesh(mat(b, m), { tint: o.tint, gloss: o.gloss, pos, nor, uv, idx });
+}
+/** Points of an arc in the xy plane: centre [x, y], radius, from angle a to angle c (radians). z fixed. */
+export const arc = (x, y, r, a, c, n, z = 0) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = a + ((c - a) * i) / n;
+    return [x + Math.cos(t) * r, y + Math.sin(t) * r, z];
+  });
 
 // ---- small hardware ------------------------------------------------------------------------------------------
 /** Both. Domed rivets at these points, all facing n. Six triangles each. */
@@ -337,6 +413,67 @@ export function rope(b, p, q, o = {}) {
   }
 }
 
+/** Both. Like b.mesh, with a brightness per vertex (o.shade, 0..1: dark in the folds, bright on the crowns) and, if you like, a gloss per vertex (o.shine). */
+export function shaded(b, m, o) {
+  const k = b._begin(mat(b, m), o);
+  const base = k.nv;
+  const c = [b._cr, b._cg, b._cb];
+  const n = o.pos.length / 3;
+  for (let i = 0; i < n; i++) {
+    if (o.shine) b._ca = Math.max(0, Math.min(255, o.shine[i] * 127.5));
+    const s = Math.sqrt(o.shade[i]); // colours are kept as square roots
+    b._cr = c[0] * s;
+    b._cg = c[1] * s;
+    b._cb = c[2] * s;
+    b._v(k, o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2], o.nor[i * 3], o.nor[i * 3 + 1], o.nor[i * 3 + 2], o.uv ? o.uv[i * 2] : 0, o.uv ? o.uv[i * 2 + 1] : 0);
+  }
+  [b._cr, b._cg, b._cb] = c;
+  for (let i = 0; i < o.idx.length; i += 3) k.tri(base + o.idx[i], base + o.idx[i + 1], base + o.idx[i + 2]);
+  b._end();
+  return b;
+}
+
+/** Slow, soft noise over the floor plan, 0..1. */
+export function patchy(x, z, k = 1) {
+  const f = (a, c) => Math.sin(a * 0.71 * k + 1.3 * Math.sin(c * 0.43 * k + 0.7)) + Math.sin(c * 0.83 * k + 1.7 * Math.sin(a * 0.31 * k + 2.1));
+  return 0.5 + 0.17 * f(x, z) + 0.08 * f(z * 2.3 + 4, x * 2.1 - 7);
+}
+/** Flat floor with wet places in it: dull where dry, a mirror where not. Same frame as slab(). o: tint, gloss (1 dry), wet (0..1 share of the floor, or a function (x, z) giving 0..1), seg */
+export function wetSlab(b, m, x0, x1, z0, z1, y, o = {}) {
+  const seg = o.seg || b.defaultSeg;
+  const nu = Math.max(1, Math.round((x1 - x0) / seg));
+  const nv = Math.max(1, Math.round((z1 - z0) / seg));
+  const share = o.wet ?? 0.5;
+  const wet = typeof share === 'function' ? share : (x, z) => smooth((patchy(x, z) - (0.86 - share * 0.72)) / 0.16);
+  const g = { pos: [], nor: [], uv: [], idx: [], shade: [], shine: [] };
+  for (let j = 0; j <= nv; j++)
+    for (let i = 0; i <= nu; i++) {
+      const x = x0 + ((x1 - x0) * i) / nu;
+      const z = z1 + ((z0 - z1) * j) / nv;
+      const w = wet(x, z);
+      g.pos.push(x, y, z);
+      g.nor.push(0, 1, 0);
+      g.uv.push(x, -z);
+      g.shade.push(1 - 0.34 * w);
+      g.shine.push((o.gloss ?? 1) * (1 - w) + 0.12 * w);
+      if (i && j) {
+        const v = j * (nu + 1) + i;
+        g.idx.push(v - nu - 2, v - nu - 1, v, v - nu - 2, v, v - 1);
+      }
+    }
+  return shaded(b, m, { ...g, tint: o.tint });
+}
+
+// ---- solid things ------------------------------------------------------------------------------------------------
+/** Collider for something whose visible surface is inside the box: you bump into the box, but the shadow comes from a smaller core, so the
+ *  outside of the thing stays lit. o: like b.wall, plus core (metres taken off each side and the top, 0.25) */
+export function bulk(b, o) {
+  b.wall({ ...o, noBake: true });
+  const c = o.core ?? 0.25;
+  const [w, h, d] = o.size;
+  if (Math.min(w, d) > c * 2 + 0.12 && h > c + 0.1) b.wall({ ...o, size: [w - c * 2, h - c, d - c * 2], ghost: true });
+}
+
 // ---- stains, paint, chalk ---------------------------------------------------------------------------------------
 const rnd = makeRng(77);
 /** Wear and paint drawn into the sign atlas. t: one of the keys of WEAR. */
@@ -375,6 +512,30 @@ const WEAR = {
       g.globalAlpha = 0.5;
       g.fillRect(0, 0, w, h);
     }
+  },
+  /** Standing water: a clear shape with a darker shore. */
+  wet(g, w, h, o) {
+    const path = () => {
+      g.beginPath();
+      const n = 14;
+      const k = Array.from({ length: n }, () => 0.62 + 0.34 * rnd());
+      const at = (i) => {
+        const a = (i / n) * Math.PI * 2;
+        return [w * (0.5 + 0.49 * Math.cos(a) * k[i % n]), h * (0.5 + 0.49 * Math.sin(a) * k[i % n])];
+      };
+      const mid = (i) => at(i).map((v, q) => (v + at(i + 1)[q]) / 2);
+      g.moveTo(...mid(0));
+      for (let i = 1; i <= n; i++) g.quadraticCurveTo(...at(i), ...mid(i));
+      g.closePath();
+    };
+    path();
+    g.fillStyle = o.fg;
+    g.globalAlpha = 0.34;
+    g.fill();
+    g.strokeStyle = o.fg;
+    g.lineWidth = Math.max(1, h * 0.03);
+    g.globalAlpha = 0.3;
+    g.stroke();
   },
   /** Where hands go: a band of grubby smears, thickest in the middle. */
   hands(g, w, h, o) {
@@ -456,8 +617,8 @@ const WEAR = {
 };
 SIGN_STYLES.wear = (g, w, h, t, o) => WEAR[t.split('|')[0]](g, w, h, { fg: '#2a1a10', text: t.split('|')[1] || '', ...o });
 
-const WEAR_INK = { runs: '#5a2c14', blot: '#0f0d0b', hands: '#241a12', scuffs: '#15120f', tally: '#efe8d8', chalk: '#efe8d8' };
-/** A mark somebody left. kind: runs | blot | hands | scuffs | tally | chalk. Stands on +z like a sign; flat:true lays it on the floor.
+const WEAR_INK = { runs: '#5a2c14', blot: '#0f0d0b', wet: '#1c2423', hands: '#241a12', scuffs: '#15120f', tally: '#efe8d8', chalk: '#efe8d8' };
+/** A mark somebody left. kind: runs | blot | wet | hands | scuffs | tally | chalk. Stands on +z like a sign; flat:true lays it on the floor.
  *  o: at, ry, w, h, fg, text (chalk), gloss (0.1 makes a blot look wet), v (pick another drawing) */
 export function wear(b, kind, o) {
   if (isModel(b)) return b;
@@ -473,6 +634,32 @@ export function wear(b, kind, o) {
     ? trios([-w / 2, e, h / 2, w / 2, e, h / 2, w / 2, e, -h / 2, -w / 2, e, -h / 2])
     : trios([-w / 2, 0, z, w / 2, 0, z, w / 2, h, z, -w / 2, h, z]);
   return b.quad('decal', { at: o.at, ry: o.ry, rot: o.rot, gloss: o.gloss ?? 1.2, tint: o.tint, p, uv01: uv });
+}
+
+/** Lettering wrapped round something cylindrical. at = on the axis, at the bottom of the lettering; ry = the way it faces. o: r, h, w (measured round the curve), style … */
+export function curvedSign(b, text, o) {
+  if (isModel(b)) return b;
+  const h = o.h || 0.2;
+  const w = o.w || h * (0.55 * String(text).length + 0.6);
+  const uv = b.signs.region(text, o.style || 'stencil', w, h, o);
+  const n = Math.max(2, Math.ceil(w / o.r / 0.22));
+  const pos = [];
+  const nor = [];
+  const t = [];
+  const idx = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n - 0.5) * (w / o.r);
+    const x = Math.sin(a);
+    const z = Math.cos(a);
+    const u = uv[0] + ((uv[2] - uv[0]) * i) / n;
+    const r = o.r + 0.004;
+    const r1 = (o.r1 ?? o.r) + 0.004;
+    pos.push(x * r, 0, z * r, x * r1, h, z * r1);
+    nor.push(x, 0, z, x, 0, z);
+    t.push(u, uv[1], u, uv[3]);
+    if (i) idx.push(i * 2 - 2, i * 2, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2 - 1);
+  }
+  return b.mesh('decal', { at: o.at, ry: o.ry, rot: o.rot, gloss: o.gloss ?? 1, pos, nor, uv: t, idx, rawUV: true });
 }
 
 /** Painted line on a floor through [[x, z], …] at height y. Split finely so that it takes the same light as the floor. */

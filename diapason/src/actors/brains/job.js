@@ -87,3 +87,9 @@ export class Job {
 export const until = (test, sec) => (dt) => (sec -= dt) <= 0 || test(dt);
 export const rnd = (a, b) => a + (b - a) * Math.random();
 export const chance = (p) => Math.random() < p;
+/** Wait for the music: the next beat, or with `div` the next half (2) or quarter (4) of one. */
+export function* onBeat(G, div = 1) {
+  const at = () => Math.floor(((G.music?.beat?.n ?? 0) + (G.music?.beat?.phase ?? 0)) * div);
+  const n = at();
+  yield until(() => at() !== n, 1 / div);
+}

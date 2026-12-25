@@ -25,7 +25,8 @@ const APART = 0.5; // radians between two names, so they never print over each o
 /** Names round the compass from a deck: [{ yaw, text }]. A level can hand in its own as def.compass = [[yaw, 'Name'], ...]. */
 export function bearings(id, own) {
   if (own) return own.map(([yaw, text]) => ({ yaw, text: text.toUpperCase() }));
-  const here = (DECKS[id] || DECKS.hub).at;
+  if (!DECKS[id]) id = 'hub';
+  const here = DECKS[id].at;
   const all = [...FAR, ...TOUR_ORDER.filter((k) => k !== id).map((k) => DECKS[k])].map((d) => {
     const ahead = d.at[0] - here[0];
     const right = d.at[1] - here[1];

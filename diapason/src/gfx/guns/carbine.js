@@ -1,7 +1,7 @@
 // Pressure carbine. A valve section from a brass band on a green engine-shop receiver, one organ pipe for a barrel, and a
 // wind cylinder screwed into its left side.
 import { escutcheons, pad, pistolGrip, trigger } from './parts.js';
-import { C, band, dial, inset, lining, loft, needle, plate, rod, screw, seg, soften, spindle, turn } from './shapes.js';
+import { C, band, block, dial, inset, lining, loft, needle, plate, rod, screw, seg, soften, spindle, turn } from './shapes.js';
 
 const SHELL = soften(
   [
@@ -67,7 +67,7 @@ function receiver(b) {
       ])
         screw(b, [s * 0.0252, y, -f], [s, 0, 0], 0.0034);
     // maker's plate, right side
-    b.box('brass', { at: [0.0254, 0.066, -0.075], size: [0.0016, 0.02, 0.05], bevel: 0.0006, tint: C.gilt });
+    block(b, 'brass', [0.0254, 0.072, -0.075], [0.0016, 0.02, 0.05], { bevel: 0.0006, tint: C.gilt });
   }
 }
 
@@ -111,7 +111,7 @@ function barrel(b) {
   );
   // the mouth: a dark slot with a lip above and below, and a pair of ears
   b.at({ y: y + 0.0165, z: -0.285 }, () => {
-    b.box('iron', { size: [0.021, 0.002, 0.013], at: [0, -0.0012, 0], tint: C.void, bevel: 0.0004 });
+    block(b, 'iron', [0, -0.0006, 0], [0.021, 0.002, 0.013], { tint: C.void, bevel: 0.0004 });
     b.quad('brass', {
       tint: C.brass,
       nu: 1,
@@ -123,8 +123,8 @@ function barrel(b) {
         [-0.0085, 0.0014, -0.0045],
       ].map(([x, h, z]) => [x, h, z + 0.014]),
     });
-    for (const s of [-1, 1]) b.box('brass', { size: [0.0016, 0.0075, 0.024], at: [s * 0.0118, -0.003, 0], tint: C.brass, bevel: 0.0005 });
-    b.box('brass', { size: [0.0225, 0.0022, 0.0055], at: [0, 0, -0.0095], tint: C.gilt, bevel: 0.0007 });
+    for (const s of [-1, 1]) block(b, 'brass', [s * 0.0118, 0, 0], [0.0016, 0.0085, 0.024], { tint: C.brass, bevel: 0.0005 });
+    block(b, 'brass', [0, 0.001, -0.0095], [0.0225, 0.0024, 0.0055], { tint: C.gilt, bevel: 0.0007 });
   });
 }
 
@@ -300,7 +300,7 @@ function cylinder(b) {
   // three bayonet lugs and a cream band with a painted note on it
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
-    b.box('steel', { at: [Math.cos(a) * 0.0215, 0.003, Math.sin(a) * 0.0215], size: [0.006, 0.006, 0.009], ry: -a, bevel: 0.001, tint: C.nickel });
+    block(b, 'steel', [Math.cos(a) * 0.0215, 0.006, Math.sin(a) * 0.0215], [0.006, 0.006, 0.009], { ry: -a, bevel: 0.001, tint: C.nickel });
   }
   spindle(
     b,

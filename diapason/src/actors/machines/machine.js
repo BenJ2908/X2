@@ -27,6 +27,9 @@ export class Machine {
     this.mesh = r.mesh;
     this.j = r.j;
     this.skeleton = r.skeleton;
+    this.near = r.near;
+    this.far = r.far;
+    this.farAt = o.farAt ?? 5 + this.height * 6; // metres from the eye at which the plainer copy takes over
     this.root.add(this.mesh);
     this.shadow = o.shadow ? contactShadow(o.shadow) : null;
     if (this.shadow) this.root.add(this.shadow);
@@ -109,7 +112,25 @@ export class Machine {
       this.ruined += dt;
       this.ruin(dt, a);
     } else this.animate(dt, a);
+    if (this.shadow && !a.down) this._ground(a);
+    this._detail();
     this._stale = true;
+  }
+  /** Same skeleton, same paint, a third of the triangles. */
+  _detail() {
+    const e = this.G.engine.camera?.position;
+    if (!e || !this.far) return;
+    const p = this.root.position;
+    const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
+    const plain = this.mesh.geometry === this.far;
+    if (plain ? d < this.farAt * 0.92 : d > this.farAt) this.mesh.geometry = plain ? this.near : this.far;
+  }
+  /** The shadow stays on the floor when the machine leaves it. */
+  _ground(a) {
+    const off = a.air || a.grounded === false;
+    const y = off ? a.L?.phys?.floor(a.pos.x, a.pos.z, a.pos.y + 0.5, 6) : null;
+    this.shadow.visible = !off || (y !== null && y !== undefined);
+    this.shadow.position.y = 0.012 + (off && this.shadow.visible ? y - a.pos.y : 0);
   }
   /** Each machine moves its joints here… */
   animate() {}

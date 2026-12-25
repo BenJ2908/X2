@@ -195,10 +195,10 @@ em {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  vertical-align: -0.42em;
   min-width: 1.72em;
   height: 1.72em;
-  margin: 0.12em 0.16em;
+  /* taller than the line it sits in, without pushing the lines apart */
+  margin: -0.34em 0.2em;
   padding: 0;
   border-radius: 1em;
   background: var(--bone);
@@ -220,8 +220,10 @@ em {
   height: 1.24em;
   stroke-width: 2;
 }
-.k-mouse {
-  min-width: 1.72em;
+.k-mouse,
+.k-touch,
+.k:has(> .ic:only-child) {
+  vertical-align: -0.36em;
 }
 .k-mouse .ic {
   width: 1.36em;

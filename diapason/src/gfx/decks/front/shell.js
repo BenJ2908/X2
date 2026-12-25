@@ -1,6 +1,5 @@
 // The bridge as a building: tiers, flights of steps, splayed pipe ranks, nested arches, coffers and the proscenium.
 // Room frame: x across, -z toward the window, y = 0 on the stage. Tiers are rings about a point C on the stage.
-import { frame as _f, sign } from '../../kit.js';
 import {
   arcN,
   arcPts,
@@ -16,6 +15,7 @@ import {
   ringSolid,
   spoke,
 } from './util.js';
+import { sign } from '../../kit.js';
 import { arcRail, brassRail, pipe } from './parts.js';
 import { drape, windowWall } from './window.js';
 
@@ -25,15 +25,26 @@ export const DIM = {
   W: 23, // half width
   back: 26.6,
   cz: -14, // the strike desk stands here; the tiers curve round it
-  R: [12, 19, 27], // lips of tier one, tier two and the top
+  R: [12, 19, 29], // lips of tier one, tier two and the top
   H: [0, 1.35, 2.7, 4.05],
   top: 17,
   spring: 8,
-  ribs: [26.0, 17.6, 9.2, 0.9, -7.2, -15.0],
+  ribs: [26.17, 18.7, 11.2, 3.7, -5.1, -13.85],
   arch: -22.6, // front face of the proscenium
   open: { w: 19, s: 7, h: 14.3 },
   glass: -27,
-  aisle: { side: 0.77, half: [0.165, 0.112, 0.092], wing: [0.1, 0.075, 0.056] }, // half angles of the stairs per tier
+  front: { z: 39.84, r: 65.99 }, // the floor stops on this circle, a stride short of the glass
+  // flights of steps: [tier, angle, half angle]
+  steps: [
+    [1, -0.42, 0.115],
+    [1, 0.42, 0.115],
+    [2, 0, 0.112],
+    [2, -0.8, 0.07],
+    [2, 0.8, 0.07],
+    [3, 0, 0.092],
+    [3, -0.68, 0.05],
+    [3, 0.68, 0.05],
+  ],
 };
 const { W, back, cz, R, H, top, spring, arch, open } = DIM;
 const CB = back - cz;
@@ -68,7 +79,7 @@ export function floors(b) {
       const a0 = PI / 2;
       const a1 = PI;
       const q = (o) => ({ ...o, a0: s > 0 ? a0 : -a1, a1: s > 0 ? a1 : -a0 });
-      const C = [Math.atan2(R[0], -(DIM.front.z - DIM.front.r - cz) * 1), 2.2, 2.5].map((v) => v * s);
+      const C = [2.316, 2.0, 1.9].map((v) => v * s); // corners of the platforms
       const lim = (w) => (a) => Math.min(w / Math.max(1e-4, Math.abs(Math.sin(a))), toFront(a));
       fan(b, 'parquet', q({ r0: 8.55, r1: 17, ...wood, seg: 0.95, rim: lim(R[0]), cuts: C }));
       // the platforms beside the stage, and the galleries under the pipes
@@ -96,7 +107,7 @@ export function floors(b) {
       for (const r of [c0, c1]) fan(b, 'brass', { r0: r - 0.025, r1: r + 0.025, a0: -A, a1: A, y: y + 0.004, gloss: 0.8, seg: 1.4, rseg: 1, rim });
     };
     tier(1, R[0] + 1.75, R[0] + 4.4, R[1]);
-    tier(2, R[1] + 1.75, R[1] + 4.6, R[2], (a) => toWall(a));
+    tier(2, R[1] + 1.75, R[1] + 5.4, R[2], (a) => toWall(a));
     const ac = Math.atan2(W, CB);
     const aw = Math.asin(W / R[2]);
     fan(b, 'parquet', { r0: R[2], r1: 47, a0: -aw, a1: aw, y: H[3], ...wood, seg: 1.5, rseg: 1.5, rim: (a) => toWall(a), cuts: [-ac, ac] });
@@ -133,7 +144,7 @@ export function promenade(b, win, inset) {
     const dz = cz_ - az;
     const l = Math.hypot(dx, dz);
     const ry = Math.atan2(-dz, dx);
-    b.wall({ at: [m - (Math.sin(ry) * -1.6), y - 0.4, (az + cz_) / 2 + Math.cos(ry) * 1.6], ry, size: [l + 0.2, 0.4, 3.2], surf: 'wood' });
+    b.wall({ at: [m + Math.sin(ry) * 2, y - 0.4, (az + cz_) / 2 + Math.cos(ry) * 2], ry, size: [l + 0.2, 0.4, 4], surf: 'wood' });
   }
   // brass edge, kick plate and rail; it steps up with the platforms
   const cut = (x0, x1) => {
@@ -194,12 +205,15 @@ export function flight(b, k, a, half) {
       const cap = 0.62;
       radial(b, ac, () => {
         const shape = [[lo, y0], [hi, y0], [hi, y1 + cap], [r - 0.05, y1 + cap], [rf - 0.12, y0 + cap + dh * 0.6], [lo, y0 + cap + dh * 0.6]];
-        b.extrude('burl', { at: [0, 0, s * 0.075 - 0.075], shape, d: 0.15, bevel: 0.012 });
-        const top_ = [[hi - 0.02, y1 + cap + 0.04, s * 0.075], [r - 0.05, y1 + cap + 0.04, s * 0.075], [rf - 0.12, y0 + cap + dh * 0.6 + 0.04, s * 0.075], [lo + 0.04, y0 + cap + dh * 0.6 + 0.04, s * 0.075]];
+        // +z here points to smaller angles, so the outside of the stair is on the -s side
+        const zc = -s * 0.075;
+        const e = y0 + cap + dh * 0.6;
+        b.extrude('burl', { at: [0, 0, zc], center: true, shape, d: 0.15, bevel: 0.012 });
+        const top_ = [[hi - 0.02, y1 + cap + 0.03, zc], [r - 0.05, y1 + cap + 0.03, zc], [rf - 0.12, e + 0.03, zc], [lo + 0.04, e + 0.03, zc]];
         b.tube('brass', { path: top_, r: 0.034, radial: 7, bend: 0.1, caps: true });
-        b.wall({ at: [(lo + hi) / 2, y0, s * 0.075], size: [hi - lo, (y1 - y0) / 2 + cap, 0.16], noNav: true });
-        b.wall({ at: [(rf + hi) / 2 + 0.5, y0, s * 0.075], size: [hi - rf - 0.9, y1 - y0 + cap, 0.16], noNav: true });
-        newel(b, lo - 0.02, y0, s * 0.075, cap + dh * 0.6);
+        b.wall({ at: [(lo + hi) / 2, y0, zc], size: [hi - lo, (y1 - y0) / 2 + cap, 0.16], noNav: true });
+        b.wall({ at: [(rf + hi) / 2 + 0.5, y0, zc], size: [hi - rf - 0.9, y1 - y0 + cap, 0.16], noNav: true });
+        newel(b, lo - 0.02, y0, zc, cap + dh * 0.6);
       });
     }
     // the ramp people actually walk on
@@ -242,14 +256,25 @@ export function tierFront(b, k, o = {}) {
     const go = (mat, prof, q = {}) => b.sweep(mat, { path: P, profile: prof, smooth: true, seg: 1.5, ...q });
     go('iron', [[0.05, y0], [0.05, y0 + 0.1], [0.03, y0 + 0.12]], { tint: 'ink' });
     go('brass', [[0.03, y0 + 0.12], [0.045, y0 + 0.13], [0.045, y0 + 0.16], [0.02, y0 + 0.175], [0.0, y0 + 0.175]], { crease: 1 });
-    go('burl', [[0, y0 + 0.175], [0, y1 - 0.24]]);
+    go('enamel', [[0, y0 + 0.175], [0, y1 - 0.24]], { tint: 0xe9dcc0, gloss: 1.2, seg: 1.1 });
     go('walnut', [[0, y1 - 0.24], [0.03, y1 - 0.23], [0.045, y1 - 0.2], [0.045, y1 - 0.15], [0.09, y1 - 0.11], [0.1, y1 - 0.07], [0.1, y1 - 0.02], [0.08, y1]], { crease: 0.5 });
     go('brass', [[0.045, y1 - 0.2], [0.055, y1 - 0.195], [0.055, y1 - 0.16], [0.045, y1 - 0.155]]);
-    // brass reeds divide the panels
+    // gilt like a theatre balcony: three reeds between panels, the mark in the middle of each
     const m = Math.round((2 * A * r) / 1.5);
-    for (let i = 0; i <= m; i++) spoke(b, -A + (2 * A * i) / m, r, () => b.at({ ry: PI }, () => {
-      for (const q of [-0.05, 0, 0.05]) b.box('brass', { at: [q, y0 + 0.2, 0.006], size: [0.022, y1 - y0 - 0.47, 0.022], bevel: 0.006, skip: 'z- y- y+' });
-    }));
+    const lim = (a) => Math.abs(Math.sin(a)) * r < W - 0.1; // nothing behind the side walls
+    for (let i = 0; i <= m; i++) {
+      const a = -A + (2 * A * i) / m;
+      if (lim(a))
+        spoke(b, a, r, () => b.at({ ry: PI }, () => {
+          for (const q of [-0.045, 0, 0.045]) b.box('brass', { at: [q, y0 + 0.19, 0.004], size: [0.022, y1 - y0 - 0.45, 0.02], bevel: 0.006, skip: 'z- y- y+' });
+        }));
+      if (i < m && lim(a + A / m))
+        spoke(b, a + A / m, r * Math.cos(A / m) + 0.006, () => b.at({ ry: PI }, () => {
+          const w = r * Math.sin(A / m) - 0.17;
+          frameMould(b, 'brass', { x0: -w, x1: w, y0: y0 + 0.27, y1: y1 - 0.33, profile: [[0, 0], [0.003, 0.012], [0.013, 0.012], [0.017, 0]], gloss: 0.9 });
+          sign(b, '', { style: 'balcony', at: [0, (y0 + y1) / 2 - 0.27, -0.001], w: 0.98, h: 0.46, px: 190, gloss: 0.7 });
+        }));
+    }
   });
 }
 
@@ -260,25 +285,34 @@ export function proscenium(b, o = {}) {
   const inner = archPath({ ...open, foot, n, square: 2.4 });
   const outer = archPath({ w: W + 0.3, s: spring, h: top + 0.3, foot, n, square: 2.5 });
   b.at({ z: arch }, () => {
-    archRing(b, 'burl', inner, outer, { parts: 4 });
+    archRing(b, 'enamel', inner, outer, { parts: 4, tint: 0xe6d8bb, gloss: 1.2 });
     const N = archNormals(inner);
-    archSweep(b, 'walnut', { path: inner, normals: N, profile: [[0.06, 0.0], [0.06, 0.02]], seg: 9 });
-    // a fat brass bolection, a dark cavetto, then the reveal
-    archSweep(b, 'brass', { path: inner, normals: N, crease: 1, profile: [[0.09, -0.02], [0.13, 0.06], [0.08, 0.17], [-0.05, 0.22], [-0.17, 0.15], [-0.2, 0.0]].reverse(), flip: true, gloss: 0.8 });
-    archSweep(b, 'walnut', { path: inner, normals: N, profile: [[-0.2, 0.09], [-0.42, 0.05], [-0.5, 0]].map((p) => p), gloss: 0.9 });
-    archSweep(b, 'brass', { path: inner, normals: N, profile: [[-0.62, 0.035], [-0.7, 0.035]].map((p) => p), gloss: 0.8 });
+    // a fat brass bolection, a dark cavetto, a thin brass line, then the reveal
+    archSweep(b, 'brass', { path: inner, normals: N, crease: 1, profile: [[0.09, -0.02], [0.13, 0.06], [0.08, 0.17], [-0.05, 0.22], [-0.17, 0.15], [-0.2, 0.0]], gloss: 0.8 });
+    archSweep(b, 'walnut', { path: inner, normals: N, profile: [[-0.2, 0.09], [-0.42, 0.05], [-0.5, 0]], gloss: 0.9 });
+    archSweep(b, 'brass', { path: inner, normals: N, crease: 1.2, profile: [[-0.6, 0], [-0.63, 0.035], [-0.69, 0.035], [-0.72, 0]], gloss: 0.8 });
     archSweep(b, 'burl', { path: inner, normals: N, profile: [[0.09, -0.02], [0.02, -0.85]], flip: true });
     archRing(b, 'enamel', inner, outer, { z: -0.85, back: true, tint: 'ink', parts: 1 });
-    // brass rays in the spandrels, as if the note had left a mark
-    const every = lod(b, 2, 2);
-    for (let i = 4; i < n - 3; i += every) {
-      const p = inner[i];
-      const q = outer[i];
-      const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      const e = Math.atan2(q[1] - p[1], q[0] - p[0]);
-      b.box('brass', { at: [p[0] + Math.cos(e) * (d * 0.5 + 0.4), p[1] + Math.sin(e) * (d * 0.5 + 0.4), 0.004], rot: [0, 0, e], size: [Math.max(0.1, d - 0.95), 0.03, 0.02], bevel: 0.004, skip: 'z-', seg: 2 });
+    // a green band for the motto, between brass lines
+    const at = (k) => inner.map((p, i) => [p[0] + (outer[i][0] - p[0]) * k, p[1] + (outer[i][1] - p[1]) * k]);
+    archRing(b, 'enamel', at(0.36), at(0.84), { z: 0.016, tint: 'deepgreen', gloss: 0.8, parts: 1 });
+    for (const k of [0.36, 0.84]) {
+      const mid = at(k);
+      archSweep(b, 'brass', { path: mid, normals: archNormals(mid), crease: 1.2, profile: [[0.045, 0], [0.03, 0.04], [-0.03, 0.04], [-0.045, 0]], gloss: 0.8 });
+    }
+    // border lights along the top, thrown down the face of the arch
+    const rim = at(0.985);
+    archSweep(b, 'brass', { path: rim, normals: archNormals(rim), profile: [[0.0, 0.62], [0.16, 0.62], [0.2, 0.58], [0.2, 0.4]], gloss: 0.9 });
+    archSweep(b, 'glow', { path: rim, normals: archNormals(rim), profile: [[0.17, 0.58], [0.17, 0.4]], flip: true, gloss: 3 / 8, tint: 0xffd29a, ex: [0, 0, 0, 0] });
+    const m = 9;
+    for (let i = 1; i < m - 1; i++) {
+      const p = rim[Math.round(((i + 0.06) / m) * n)];
+      const q = rim[Math.round(((i + 0.94) / m) * n)];
+      const N1 = archNormals(rim)[Math.round(((i + 0.5) / m) * n)];
+      b.light({ type: 'tube', at: [p[0] + N1[0] * 0.3, p[1] + N1[1] * 0.3, 0.6], to: [q[0] + N1[0] * 0.3, q[1] + N1[1] * 0.3, 0.6], color: 0xffd2a0, power: 7, range: 9, size: 0.12, clear: 0.55 });
     }
   });
+  if (o.motto !== '') b.at({ z: arch }, () => inscription(b, o.motto || 'FORTY-ONE WORLDS  ONE NOTE', { w: 21.4, s: 7.6, h: 15.92, size: 1.0, z: 0.02 }));
   // colliders: two piers and a stepped lintel
   for (const s of [-1, 1]) b.wall({ at: [s * (open.w + (W + 0.6 - open.w) / 2), -0.4, arch - 0.42], size: [W + 0.6 - open.w, top + 1, 0.85] });
   for (let i = 0; i < inner.length - 1; i++) {
@@ -305,7 +339,7 @@ export function proscenium(b, o = {}) {
   // the house curtain, tied back
   if (o.curtains !== false)
     for (const s of [-1, 1])
-      drape(b, { at: [s * 17.7, H[1], arch - 1.2], w: 3.1, h: 12.4, folds: 11, depth: 0.16, tie: { y: 3.1, w: 1.0, x: s * 0.85 }, rows: lod(b, 16, 10), tint: 0x7a201c });
+      drape(b, { at: [s * 17.5, H[1], arch - 0.44], w: 3.0, h: 12.2, folds: 11, depth: 0.14, tie: { y: 3.1, w: 0.95, x: s * 0.95 }, rows: lod(b, 16, 10), tint: 0x7a201c });
   return win;
 }
 
@@ -318,7 +352,7 @@ export function ceiling(b, o = {}) {
   const rib = archPath({ w: W, s: spring, h: top, n: lod(b, 40, 26) });
   const rn = archNormals(rib);
   for (let k = 0; k < Z.length - 1; k++) {
-    const z1 = Z[k] - (k ? 0.42 : 0);
+    const z1 = Z[k] - 0.42;
     const z0 = Z[k + 1] + (k < Z.length - 2 ? 0.42 : 0);
     coffers(b, cof, cn, z0, z1, 3, 1);
   }
@@ -363,7 +397,7 @@ function coffers(b, P, N, z0, z1, rows, skip) {
         b.quad('walnut', { p: [A[q], A[p], B[p], B[q]], nu: 1, nv: 1 });
         b.quad('burl', { p: [B[q], B[p], E[p], E[q]], nu: 1, nv: 1 });
       }
-      b.quad('enamel', { p: E, nu: 2, nv: 2, tint: 0xc79c5e, gloss: 1.1 });
+      b.quad('brass', { p: E, nu: 1, nv: 1, tint: 0xf2dcb4, gloss: 1.9 });
       stud(b, S(0.5, (a + c) / 2, D), S(0.5, (a + c) / 2, D - 0.09), 0.13);
     }
   }
@@ -402,7 +436,6 @@ function ribArch(b, z, P, N, k) {
     w('brass', [[0.3, 0.422], [0.285, 0.45], [0.215, 0.45], [0.2, 0.422]], { crease: 1.2 });
     if (z < arch + 1) return;
     w('walnut', [[0.08, -0.9], [0.27, -0.9], [0.3, -0.86], [0.3, -0.42]]);
-    w('brass', [[0.05, -0.905], [0.05, -0.925], [0.1, -0.925], [0.1, -0.905]].reverse(), { flip: true });
     w('glow', [[0.24, -0.5], [0.24, -0.82]], { gloss: 3.4 / 8, tint: 0xffc68a, ex: [0, 0, 0, 0] });
     // the light it throws, broken into straight lengths
     const m = 7;
@@ -413,16 +446,45 @@ function ribArch(b, z, P, N, k) {
         const g = f - j;
         return [P[j][0] + (P[j + 1][0] - P[j][0]) * g + N[j][0] * 0.12, P[j][1] + (P[j + 1][1] - P[j][1]) * g + N[j][1] * 0.12, -0.78];
       };
-      b.light({ type: 'tube', at: at((i + 0.08) / m), to: at((i + 0.92) / m), color: 0xffb873, power: 7.5, range: 9, size: 0.1, clear: 0.5 });
+      b.light({ type: 'tube', at: at((i + 0.08) / m), to: at((i + 0.92) / m), color: 0xffcb92, power: 5, range: 8, size: 0.1, clear: 0.5 });
     }
   });
 }
 
+/**
+ * Gilt capitals following an arch, one decal each, so the same letter is only painted once. o: w, s, h (as archPath), z, size, gap
+ */
+export function inscription(b, text, o) {
+  const P = archPath({ w: o.w, s: o.s, h: o.h, n: 200, square: o.square || 2.45 });
+  const N = archNormals(P);
+  const step = P.length_ / 200;
+  const size = o.size || 0.8;
+  const wide = (c) => (c === ' ' ? 0.42 : c === 'I' || c === '-' ? 0.42 : c === 'M' || c === 'W' ? 0.98 : 'EFLST'.includes(c) ? 0.62 : 0.8);
+  const gap = o.gap ?? 0.12;
+  const total = [...text].reduce((t, c) => t + (wide(c) + gap) * size, 0);
+  // the path runs from the right springing to the left, so reading order runs backwards along it
+  let s = P.length_ / 2 + total / 2;
+  for (const c of text) {
+    const w = wide(c) * size;
+    s -= (w + gap * size) / 2;
+    if (c !== ' ') {
+      const i = Math.max(0, Math.min(199, Math.floor(s / step)));
+      const f = s / step - i;
+      const x = P[i][0] + (P[i + 1][0] - P[i][0]) * f;
+      const y = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
+      b.at({ x, y, z: o.z || 0, rz: Math.atan2(N[i][0], -N[i][1]) }, () => sign(b, c, { style: 'gilt', at: [0, -size / 2, 0], w, h: size, px: 130, gloss: 0.6 }));
+    }
+    s -= (w + gap * size) / 2;
+  }
+}
+/** Height of the coffered ceiling over a given x. */
+export const roofAt = (x) => spring + (top - spring) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / W), 2.5)), 0.4);
+
 // ---- side walls and pipe ranks -----------------------------------------------------------------------------------------------
 /** Pipes of one bay: a shelf that leans out toward the window, and a rank that climbs with it. */
 export function pipeBay(b, s, zb, zf, y, o = {}) {
-  const d0 = 0.75; // how far the shelf stands out at the back end, and at the window end
-  const d1 = 2.05;
+  const d0 = 1.15; // how far the shelf stands out at the back end, and at the window end
+  const d1 = 2.4;
   const z1 = zb - 0.44;
   const z0 = zf + 0.44;
   const xb = s * (W - d0);
@@ -433,12 +495,13 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
   b.sweep('brass', { path, profile: [[0.15, 0.17], [0.165, 0.18], [0.165, 0.23], [0.15, 0.24]], crease: 1, seg: 4 });
   const wx = s * W;
   const under = [[wx, y, z0], [xf, y, z0], [xb, y, z1], [wx, y, z1]];
-  b.quad('burl', { p: s > 0 ? under : [...under].reverse(), seg: 1.5 });
+  const q = (mat, p, o_) => b.quad(mat, { p: s > 0 ? [...p].reverse() : p, ...o_ });
+  q('burl', under, { seg: 1.5 });
   const over = [[wx, y + h, z0], [wx, y + h, z1], [xb, y + h, z1], [xf, y + h, z0]];
-  b.quad('walnut', { p: s > 0 ? over : [...over].reverse(), seg: 1.5 });
-  // end cap toward the window
-  const e = [[wx, y, z0], [wx, y + h, z0], [xf - s * 0.0, y + h, z0], [xf, y, z0]];
-  b.quad('walnut', { p: s > 0 ? e : [...e].reverse(), nu: 1, nv: 1 });
+  q('walnut', over, { seg: 1.5 });
+  // end caps, toward the window and toward the door
+  q('walnut', [[wx, y, z0], [wx, y + h, z0], [xf, y + h, z0], [xf, y, z0]], { nu: 1, nv: 1 });
+  q('walnut', [[xb, y, z1], [xb, y + h, z1], [wx, y + h, z1], [wx, y, z1]], { nu: 1, nv: 1 });
   b.at({ x: (wx + (xb + xf) / 2) / 2, y, z: (z0 + z1) / 2 }, () => b.wall({ at: [0, 0, 0], size: [W - Math.abs(xb + xf) / 2, h, z1 - z0], noNav: true }));
   // hidden uplight just inside the lip
   const L = Math.hypot(xf - xb, z1 - z0);
@@ -448,21 +511,17 @@ export function pipeBay(b, s, zb, zf, y, o = {}) {
   // the rank itself, facing out from the shelf
   const n = o.n || 14;
   const ry = Math.atan2(-s * (z1 - z0), 0) + s * Math.atan2(d1 - d0, z1 - z0);
-  const at = archPath({ w: W, s: spring, h: top, n: 60 });
-  const roof = (x) => {
-    let best = top;
-    for (const p of at) if (Math.abs(p[0]) >= Math.abs(x) - 0.4) best = Math.min(best, p[1] > spring + 0.01 ? p[1] : best);
-    return best;
-  };
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     const g = 0.12 + t * 0.88;
     const r = (L / n) * (0.36 + 0.11 * t);
     const x = xb + (xf - xb) * t + s * (0.32 + r * 0.6);
     const z = z1 + (z0 - z1) * t;
-    const cap = roof(Math.abs(x) - r) - 0.75 - (y + h);
-    const H_ = Math.min(cap, (o.low || 2.6) + ((o.high || 6) - (o.low || 2.6)) * Math.pow(g, 1.25));
-    pipe(b, { at: [x, y + h, z], ry, r, h: H_, foot: 0.75 + 0.75 * t, mat: i % 2 ? 'enamel' : 'brass', tint: 'cream', seg: lod(b, 8, 5) });
+    const cap = roofAt(Math.abs(x) + r) - 0.55 - (y + h);
+    // tops hang in a swag between the ribs, climbing toward the window
+    const sag = 0.7 + 0.3 * Math.pow(Math.abs(2 * t - 1), 1.35);
+    const H_ = cap * sag * (0.86 + 0.14 * t);
+    pipe(b, { at: [x, y + h, z], ry, r, h: H_, foot: 0.62 + 0.6 * g * (1 - 0.5 * (1 - sag)), mat: i % 2 ? 'enamel' : 'brass', tint: 'cream', seg: lod(b, 8, 5) });
   }
 }
 
