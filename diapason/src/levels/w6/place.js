@@ -1,5 +1,6 @@
 // Builds the whole of the Echo, still, and names the places in it. What the rooms have in them is in rooms.js.
 import { Plan, sign } from '../../gfx/kit.js';
+import { breachPoint } from '../../world/breach.js';
 import { CELL, CELLS, DOORS, HATCH, ROOMS, UP } from './map.js';
 import { mat, plates } from './floors.js';
 import { canteen, deepCell, guardRoom, littleCells, lobby, records, ringA, ringB, ringC, scullery, shaft } from './rooms.js';
@@ -69,6 +70,9 @@ export function build(b, L) {
   p.link('cs', 'deep', { at: 0, w: 1.3, h: 2.3, trim: 'bone' });
   for (const k in CELLS) p.link('as', k, { at: CELLS[k].at, w: 1.14, h: 2.2, trim: 'bone' });
   p.build();
+  // where they will come through: there is nothing behind either but foam
+  breachPoint(b, L, 'north', { cell: 'deep', at: [0, 0, -8], ry: 0 });
+  breachPoint(b, L, 'west', { cell: 'deep', at: [-5.6, 0, -5], ry: Math.PI / 2 });
 
   const F = (L.F = {}); // frames and places the furniture hands on to whatever moves
   for (const [cell, fn] of [['canteen', canteen], ['shaft', shaft], ['lobby', lobby], ['as', ringA], ['bs', ringB], ['cs', ringC], ['guard', guardRoom], ['scullery', scullery], ['records', records], ['deep', deepCell], ['as', littleCells]]) // prettier-ignore
@@ -125,4 +129,38 @@ function marks(L) {
   m('c2', -7.9, 0.4, N);
   m('c3', 7.9, 0.4, N);
   m('trolley', 2.9, 4.3, N);
+  m('e_sing', 9.5, 1.2, E);
+  // hers. She has rehearsed where to stand
+  m('h_in', -0.6, -1.6, S);
+  m('h_near', -0.7, -3.4, -2.2);
+  m('h_lamp', 0.5, -4.6, S);
+  m('h_bed', -3.6, -0.9, E);
+  m('h_cot', -4.35, 0.3, E);
+  m('h_up', -3.4, 0.2, E);
+  m('h_wall', 4.7, -4.6, E);
+  m('h_wall2', 4.7, -1.4, E);
+  // who comes for her
+  m('c_door', 0.3, 5, N);
+  m('c_two', -1, 5.7, N);
+  m('c_three', 1.2, 5.9, N);
+  m('c_far', -8, 5.4, W);
+  m('c_far2', -7.4, 4.6, W);
+  m('s_in', 2.4, 0.3, N);
+  m('s_two', 2.9, 1.9, N);
+  m('s_three', -2.6, 1.7, N);
+  m('s_note', 2.6, -1.4, W);
+  m('s_wall2', 4.4, -3.4, E);
+  m('s_wall', -1.15, 16.7, W);
+  // the lobby
+  m('l_officer', 0.4, 27, N);
+  m('l_1', -4.6, 26.6, N);
+  m('l_2', -2.1, 29.5, N);
+  m('l_3', 5.2, 26.6, N);
+  m('l_4', 2.6, 25.9, N);
+  m('l_drum', 0.2, 30, N);
+  m('l_cobb', -1.7, 26.3, N);
+  m('l_light', -2.7, 26.1, N);
+  m('l_under', 0, 23.85, S);
+  m('l_stairs', 3.4, 34.6, N);
+  m('l_stairs2', 4.8, 34.9, N);
 }

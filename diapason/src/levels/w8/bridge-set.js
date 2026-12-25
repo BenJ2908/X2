@@ -1,6 +1,7 @@
 // The antechamber, and the bridge at half light. Its organ is not part of the building: that has to be able to stand up.
 import { antechamber, buildBridge } from '../../gfx/decks/front.js';
 import { makeBackdrop } from '../../gfx/backdrop.js';
+import { dressBridge } from './dress.js';
 import { ANTE, SEAT, SILL2, Y } from './map.js';
 
 const PI = Math.PI;
@@ -26,8 +27,10 @@ export function bridge(b, L) {
     orrery: false,
     props: true,
     motto: 'ONE NOTE',
+    windowLight: 0.3, // the rest of what comes in at the window comes through blue glass: see dress.js
     from: { cell: 'ante', gap: 0.5, id: 'bridge-door', door: { type: 'louvre', tint: 'oxblood' } },
   });
+  dressBridge(b);
   b.detail = fine;
   const m = (n, x, y, z, yaw = 0) => L.mark(n, x, y, z, yaw);
   m('sill', 0, Y, SILL2.z[1] - 1);

@@ -16,13 +16,13 @@ export class Wireless {
   tell(lines, o = {}) {
     if (o.now) this.hush();
     return new Promise((ok) => {
-      this.q.push({ lines, ok, by: this.S.time + (o.within ?? 1e9) });
+      this.q.push({ lines, ok, by: this.S.time + (o.within ?? 1e9), rest: o.rest });
       this._run();
     });
   }
   /** Nobody says anything for so long (a tone is being played). */
   rest(sec) {
-    return this.tell([], { rest: sec }) && this.q.length && (this.q.at(-1).rest = sec);
+    return this.tell([], { rest: sec });
   }
   /** Whoever is talking stops, and nobody goes on. */
   hush() {
@@ -51,9 +51,9 @@ export class Wireless {
     }
     this.busy = false;
   }
-  /** Small talk: next line of a list, if there is a silence to put it in. */
-  small(list, gap = 12) {
-    const next = teller(this.S, list, gap);
+  /** Small talk: next line of a list, if there is a silence to put it in. round: begin again when it has all been said. */
+  small(list, gap = 12, round = false) {
+    const next = teller(this.S, list, gap, round);
     return () => !this.busy && next();
   }
 }

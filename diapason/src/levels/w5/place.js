@@ -174,6 +174,8 @@ function marks(L, F) {
   m('table', F.plot.stand.x, F.plot.stand.y, F.plot.stand.z, 0);
   o('fight', on(-0.12, 17.2, 1)); // behind the table, whatever the pilot was doing
   o('g-one', on(-1.02, 21, 2, -0.4));
+  m('v-a', -2.2, Y, 16.2, 0.35);
+  m('v-b', 2.2, Y, 16.2, -0.2);
   o('sweep-a', on(-0.95, 15.4, 1, 0.6));
   o('sweep-b', on(-1.05, 21.4, 2, 0.4));
   L.zone('bridge', [-23, -1, -28, 23, 15, 26.4]);

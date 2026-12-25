@@ -6,7 +6,7 @@ import { clamp, lerp } from '../../../core/util.js';
 import { K, LAMP } from '../leg.js';
 import { Piece } from './base.js';
 
-const FIRST = 2900; // a breath, with the first of them straight ahead: time to hear what somebody has to say about it
+const FIRST = 3500; // a breath, with the first of them straight ahead: time to hear what somebody has to say about it
 const NEAR = 900; // where you begin again
 const STEP = 430;
 const Y = 88; // the height at which they meet
@@ -18,7 +18,7 @@ const ARMS = [520, 860]; // two broken gantry arms on the way to the shutter: me
 const PACE = 232; // the speed that carries you through all four
 
 const LAST = FIRST + STEP * 3;
-const PATH = [[-40, 40, 500], [46, 60, 1400], [0, Y, 2300], [0, Y, LAST], [38, 62, LAST + ARMS[0]], [-38, 30, LAST + ARMS[1]], [0, 0, LAST + 1250], [0, 0, LEN]]; // prettier-ignore
+const PATH = [[-40, 40, 500], [46, 60, 1500], [-30, 70, 2300], [0, Y, 2950], [0, Y, LAST], [38, 62, LAST + ARMS[0]], [-38, 30, LAST + ARMS[1]], [0, 0, LAST + 1250], [0, 0, LEN]]; // prettier-ignore
 
 export class Squeeze extends Piece {
   static plan() {

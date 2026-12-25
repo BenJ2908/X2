@@ -7,7 +7,9 @@ hangar, man a gun, walk the hull, run the bridge, find out who is in the cells, 
 standing in front of the desk with the lever on it.
 
 It runs in a web browser. There is nothing to install and nothing to build. Every room, face, gun, sound and piece of music is
-made by the code in this folder when the page loads. There are no image, model or audio files.
+made by the code in this folder when the page loads. There are no pictures, models or recordings. (The files in `light/` look like
+pictures, but they are numbers: how much light falls on every corner of every room, worked out in advance so that nobody has to wait
+for it. Without them the game does the sums itself.)
 
 ## Play it
 
@@ -50,6 +52,7 @@ docs/ARCHITECTURE.md      how it is put together and how to test it
 docs/SYSTEMS.md           what each finished system offers to a level: enemies, crew, guns, sound, music, the hands-on jobs
 docs/KIT-FRONT.md         the parts the public decks are made of: concourse, bridge, crew rooms
 docs/KIT-WORKS.md         the parts the working decks are made of: tram, String Hall, hangar, pipes, cells, hull, battery, choir
+light/                    the light of the finished decks, worked out in advance by tools/light.mjs
 tools/                    a small server, a camera for levels, and a robot that plays the whole game
 vendor/, fonts/           three.js and two typefaces
 ```

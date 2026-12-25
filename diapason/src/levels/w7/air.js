@@ -20,14 +20,14 @@ async function fly(S, L, W, o, says = {}) {
   G.weapons.stow(true);
   const air = (W.air ||= new Wireless(S));
   const talkative = () => !loyal || W.spoken;
-  W.small ||= { idle: air.small(T.fly_idle, 24), near: air.small(T.fly_close, 20), hit: air.small(T.fly_hit, 16), good: air.small(T.fly_good, 26), fail: air.small(T.squeeze_again, 5) };
+  W.small ||= { idle: air.small(T.fly_idle, 24), near: air.small(T.fly_close, 20), hit: air.small(T.fly_hit, 16), good: air.small(T.fly_good, 26), fail: air.small([T.squeeze_again[2], ...T.fly_hit], 3, true), early: air.small(T.squeeze_again, 3, true) };
   const { small } = W;
   const all = {
     idle: () => small.idle(),
     near: () => talkative() && small.near(),
     good: () => talkative() && small.good(),
     hit: () => small.hit(),
-    fail: ({ why }) => why !== 'paint' && small.fail(),
+    fail: () => (o.from === 'gate' ? small.early() : small.fail()),
     ...says,
   };
   const tally = (W.tally ||= {});
@@ -48,6 +48,7 @@ export const couplers = {
     const W = L.w7;
     const { G } = S;
     G.engine.post.u.fade.value = 1;
+    L.setPower('all', 1);
     W.tally = {};
     const loyal = road(S) === 'loyal';
     const air = (W.air = new Wireless(S));

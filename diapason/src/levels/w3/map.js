@@ -5,27 +5,32 @@
 export const GUN = { r: 5.6, cell: [-8, -0.6, -8, 8, 9.5, 5.85] };
 /** Two metres of passage, where the ears are kept. */
 export const NECK = { x: [-0.95, 0.95], z: [6.05, 7.85], h: 2.25 };
-export const MESS = { x: [-4, 4], z: [8.2, 16.4], h: 3.1 };
+/** Small, warm, and lower than it need be. */
+export const MESS = { x: [-3.4, 3.4], z: [8.2, 15.4], h: 2.75 };
 /** The top of the funicular. */
-export const TOP = { x: [-3.4, 3.4], z: [16.8, 20.8], h: 3.4 };
+export const TOP = { x: [-3, 3], z: [15.8, 19.6], h: 3.3 };
 /** The hoist shaft goes down inside the battery's tower: in at the top, on an iron gallery. */
-export const SHAFT = { x: [4.4, 11.4], y: -5.4, z: [7.6, 16.4], h: 8.9, door: 14.4 };
+export const SHAFT = { x: [3.8, 10.8], y: -5.4, z: [7.6, 16.4], h: 8.9, door: 13.5 };
 
 /** How far the funicular runs, on the level. It climbs half of that, and the height of its own terraces. */
 export const LEN = 24;
 export const CAR = [0, -LEN / 2 - 1.6, TOP.z[1] + LEN + 2.4];
-export const LOW = { x: [-3.4, 3.4], y: CAR[1], z: [CAR[2] + 2.4, CAR[2] + 7.4], h: 3.4 };
+export const LOW = { x: [-3, 3], y: CAR[1], z: [CAR[2] + 2.4, CAR[2] + 6.8], h: 3.3 };
 
 /** Inside the shaft. The gallery runs along the west wall from the door; stairs go down north, turn, and go down east. */
-export const GALLERY = { x: [4.4, 6.4], z: [11.6, 16.4] };
-export const LANDING = { x: [4.4, 5.8], y: -2.7, z: [7.6, 8.8] };
+export const GALLERY = { x: [3.8, 5.8], z: [11.6, 16.4] };
+export const LANDING = { x: [3.8, 5.2], y: -2.7, z: [7.6, 8.8] };
 export const STEPS = { w: 1.2, rise: 2.7, run: 2.8 };
-export const HOIST = { at: [11.36, SHAFT.y, 12.2], ry: -Math.PI / 2, down: 2.2, up: 8.7, text: 'SHELLS ONLY.\nNO SANDWICHES.' };
-export const STAND = { at: [11.1, SHAFT.y, 14.9], ry: -Math.PI / 2 };
+export const HOIST = { at: [10.76, SHAFT.y, 12.2], ry: -Math.PI / 2, down: 2.2, up: 8.7, text: 'SHELLS ONLY.\nNO SANDWICHES.' };
+export const STAND = { at: [10.5, SHAFT.y, 14.9], ry: -Math.PI / 2 };
 /** Lockers at the end of the gallery. The green one is Six's. */
-export const BAY = { at: [5.4, 0, 16.36], ry: Math.PI, n: 3, green: 1 };
+export const BAY = { at: [4.8, 0, 16.36], ry: Math.PI, n: 3, green: 1 };
 /** A ledge under the gallery, where nobody has dusted since the last person looked. */
-export const LEDGE = [4.62, SHAFT.y + 1.02, 15.3];
+export const LEDGE = [4.02, SHAFT.y + 1.02, 15.3];
 
-export const STOVE = [3.3, 0, 9.0];
-export const TABLE = { at: [-1.95, 0, 11.7], ry: Math.PI / 2 };
+export const STOVE = [2.78, 0, 8.95];
+export const TABLE = { at: [-1.75, 0, 10.9], ry: Math.PI / 2 };
+/** Merriweather's. Beside the stove, and beside the door to the shaft. */
+export const SOFA = { at: [3.36, 0, 11.05], ry: -Math.PI / 2, w: 2 };
+/** The bell that says the car is in. */
+export const BELL = [-1.95, 2.55, 17.3];

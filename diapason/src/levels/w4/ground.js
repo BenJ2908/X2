@@ -35,7 +35,13 @@ export function drape(b, fn) {
     lean(x, z, q);
     v.set(0, y, 0).applyQuaternion(q);
     o.c = [x + v.x, ground(x, z) + v.y, z + v.z];
-    if (o.ax) o.ax = o.ax.map((d) => v.set(...d).applyQuaternion(q).toArray());
+    if (o.ax)
+      o.ax = o.ax.map((d) =>
+        v
+          .set(...d)
+          .applyQuaternion(q)
+          .toArray(),
+      );
   }
   for (const l of b.lights.slice(l0)) for (const k of ['pos', 'pos2']) if (l[k]) l[k] = [l[k][0], l[k][1] + ground(l[k][0], l[k][2]), l[k][2]];
 }
@@ -57,7 +63,11 @@ function floor(b) {
         surf: 'hull',
         noBake: true,
       });
-      b.colliders.at(-1).c = v.set(0, -0.6, 0).applyQuaternion(q).add({ x, y: ground(x, z), z }).toArray(); // its top is the plating, not its foot
+      b.colliders.at(-1).c = v
+        .set(0, -0.6, 0)
+        .applyQuaternion(q)
+        .add({ x, y: ground(x, z), z })
+        .toArray(); // its top is the plating, not its foot
     }
   };
   for (let x = -FAR; x < FAR; x += 6)

@@ -36,9 +36,10 @@ await p.waitForFunction('window.diapason?.ready===true', null, { timeout: 60000 
 await p.evaluate(
   async (o) => {
     await import('/tools/bot.js');
-    const { WATCHES } = await import('/src/levels/index.js');
     const G = window.diapason;
+    const WATCHES = Object.keys(G.levels).filter((id) => G.levels[id].watch); // from the game itself, so that a packed copy will do
     G.manual = true;
+    if (!o.sheets) (G.engine.blind = true), (G.engine.mats.gen.size = 64); // nobody looks: spend nothing on looks
     G.engine.adaptive = false;
     // answers that mean something are given on purpose; the rest take the first
     const wants = [o.road, o.ending, 'go', 'next', 'work'];
@@ -55,13 +56,22 @@ await p.evaluate(
     for (const id of WATCHES.slice(0, o.cards)) if (!d.tones.includes(id)) d.tones.push(id);
     await (o.from ? G.goto(o.from) : G.newGame(1));
   },
-  { road, ending, from, mortal: has('mortal'), cards: +get('cards', 0) },
+  { road, ending, from, sheets: !!dir, mortal: has('mortal'), cards: +get('cards', 0) },
 );
 
 const each = +get('each', 900);
 const t0 = Date.now();
 let done = false;
+let shut = '';
 for (let leg = 0; leg < 24 && !done; leg++) {
+  // the next place loads, or a notice says that it is not open yet
+  await p.waitForFunction("diapason.state !== 'loading' || document.querySelector('.ticket.off')", null, { timeout: 120000 }).catch(() => {});
+  shut = await p.evaluate("document.querySelector('.ticket.off h2')?.innerText || ''");
+  if (shut) {
+    console.log(`"${shut}" is not open yet, and a notice says so`);
+    if (dir) await p.screenshot({ path: `${dir}/${String(leg).padStart(2, '0')}-notice.png` });
+    break;
+  }
   const id = await p.evaluate('diapason.level?.id');
   const start = await p.evaluate(() => ({ t: diapason.time, deaths: diapason.save.data.stats.deaths }));
   const real = Date.now();
@@ -115,8 +125,8 @@ for (let leg = 0; leg < 24 && !done; leg++) {
     if (now.d.ending !== ending) errors.push(`wanted the ending "${ending}", got "${now.d.ending}"`);
   }
 }
-console.log(done || to ? 'FINISHED' : 'NOT FINISHED', `${((Date.now() - t0) / 1000).toFixed(0)} s real`);
+console.log(done || to || shut ? 'FINISHED' : 'NOT FINISHED', `${((Date.now() - t0) / 1000).toFixed(0)} s real`);
 if (errors.length) console.log(`ERRORS (${errors.length})\n${[...new Set(errors)].slice(0, 12).join('\n')}`);
 await b.close();
 s.close();
-process.exit(errors.length || !(done || to) ? 1 : 0);
+process.exit(errors.length || !(done || to || shut) ? 1 : 0);

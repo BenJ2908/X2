@@ -1,9 +1,24 @@
 // Who works at Battery Six. They are deaf, and pleasant about it.
+import T from '../../story/lines/w3.js';
+import { ears } from './place.js';
+import { Mover } from '../../world/mover.js';
+import { SOFA } from './map.js';
+
 export function people(S, L, W) {
-  W.threl = S.npc('threlkeld', 't-mess', { do: 'drink', held: 'mug', alert: 'stay' });
-  W.bao = S.npc('bao', 'b-mess', { do: 'idle', alert: 'stay' });
-  W.merri = S.npc('merriweather', 'sleeper', { do: 'sleep', alert: 'stay' });
-  L.cells.get('mess').group.add(W.merri.body.root);
+  const add = (cell, who, at, o) => {
+    const n = S.npc(who, at, { alert: 'stay', ...o });
+    if (cell) L.cells.get(cell).group.add(n.body.root);
+    return n;
+  };
+  W.threl = add(null, 'threlkeld', 't-mess', { do: 'drink', held: 'mug' });
+  W.bao = add(null, 'bao', 'b-mess', { do: 'work', low: false });
+  W.merri = add('mess', 'merriweather', 'sleeper', { do: 'sleep' });
+  W.coat = coat(L);
+  // off watch, and answering whatever they think you said
+  add('mess', 'gunner', 'g-one', { do: 'sit', held: 'mug', seed: 2, name: 'Gunner', chat: T.mess_one });
+  add('mess', 'gunner', 'g-two', { do: 'sit', seed: 5, name: 'Gunner', chat: T.mess_two });
+  // the reason you are here, on his way down with a handkerchief
+  add('low', 'gunner', 'sprake', { do: 'sit', seed: 7, name: 'Gunner Sprake', chat: T.sprake });
   /** Both of them beside the gun, where they stay until the tea is made. */
   W.atGun = (now) => {
     for (const [n, at] of [
@@ -14,4 +29,34 @@ export function people(S, L, W) {
       else n.goToMark(at, { do: 'watch' });
     }
   };
+  W.pair = new Mover(L, { at: [0, 1.25, 8.4], ry: 0, build: (b) => ears(b, [0, 0, 0], 'oxblood') });
+  W.pair.root.visible = false;
+}
+
+/** Whoever is under it has not moved since Thursday. */
+function coat(L) {
+  return new Mover(L, {
+    at: [SOFA.at[0] - 0.46, 0.5, SOFA.at[2]],
+    ry: Math.PI / 2,
+    build(b) {
+      // a heap with a head end and a foot end, higher over the shoulder
+      const rows = [];
+      for (let i = 0; i <= 8; i++) {
+        const u = i / 8;
+        const x = -0.55 + u * 1.25;
+        const h = 0.2 + 0.1 * Math.sin(Math.PI * Math.min(1, u * 1.5)) - 0.07 * u;
+        rows.push([x, h]);
+      }
+      for (let i = 0; i < 8; i++) {
+        const [x0, h0] = rows[i];
+        const [x1, h1] = rows[i + 1];
+        b.box('cloth', {
+          at: [(x0 + x1) / 2, -0.02, 0],
+          size: [x1 - x0 + 0.05, (h0 + h1) / 2 + 0.02, 0.5 - 0.05 * Math.abs(i - 3)],
+          tint: 'slate',
+          bevel: 0.07,
+        });
+      }
+    },
+  });
 }

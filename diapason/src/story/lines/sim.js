@@ -11,6 +11,32 @@ export default {
   // They step on the plate.
   start: [['tannoy', 'Please pretend to be surprised.']],
 
+  // It is an examination. One question a wave, read out while the room is moving; how to answer it is in the question.
+  ask: {
+    corridor: ['tannoy', 'Question one. Here are three men and a corridor. Where do you stand?'],
+    look: ['tannoy', 'Somebody at the back is taking a long look at you. Which one is it?'],
+    ankles: ['tannoy', 'These are small. Where are your ankles?'],
+    shield: ['tannoy', 'He has a shield. His friends have all day. Who do you see to first?'],
+    silence: ['tannoy', 'The large one has turned the sound off. What else is in here?'],
+    whistle: ['tannoy', 'These have a plan and a whistle. Who has got the whistle?'],
+    middle: ['tannoy', 'These two do not get on. What are you doing in the middle?'],
+    floor: ['tannoy', 'Something is about to land on the floor. Where were you going to stand?'],
+    backs: ['tannoy', 'Two shields. Which of them has his back to you?'],
+    count: ['tannoy', 'It fires on the beat. Can you count to four?'],
+    // from eleven on, in any order
+    laundry: ['tannoy', 'This is everybody from the laundry. How many is that?'],
+    carpet: ['tannoy', 'Something is moving under the carpet. When did we have a carpet?'],
+    cooks: ['tannoy', 'Too many cooks. One of them has a drum. Which?'],
+    unheard: ['tannoy', 'Two of the large ones. What did you not hear?'],
+    gallery: ['tannoy', 'There is somebody in the gallery. Is there somebody in the other gallery?'],
+    clocks: ['tannoy', 'Two clocks that do not agree. What time is it?'],
+    behind: ['tannoy', 'We have used all six cupboards. How many are behind you?'],
+    argument: ['tannoy', 'This is an argument from upstairs. Whose side are you on?'],
+    // fifteen and twenty, for people who have not met them yet, and for people who have
+    note: ['tannoy', 'The very large gentleman has sent a note. Here is everybody else.'],
+    rest: ['tannoy', 'This one is not ours. It came with the building.'],
+    grand: ['tannoy', 'Please mind the ceiling. It is coming with him.'],
+  },
   // Before a wave.
   wave: [
     ['tannoy', 'Here they come. They are from a cupboard.'],

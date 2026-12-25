@@ -68,17 +68,21 @@ async function moon(S, L, W) {
   scope.open = true;
   S.objective('Tell Achterberg what the moon looks like.', null, { kind: 'look', look: () => scope.dir });
   let seen = false;
-  const slow = [...T.mast_scope_idle];
-  let t = S.time + 16;
+  const from = S.time;
+  // her two remarks first; how to use a telescope only after that; and where it is only for somebody who has really lost it
+  const help = [
+    [16, () => S.bark(...T.mast_scope_idle[0])],
+    [34, () => S.bark(...T.mast_scope_idle[1])],
+    [48, () => S.G.weapons.scoped || S.hint('{aim} Look through the reed', 6)],
+    [80, () => S.G.hud.marker('goal', () => scope.dir.clone().multiplyScalar(150).add(S.G.player.eye))],
+  ];
   S.until(() => {
-    if (!seen && slow.length && S.time > t && !S.G.talk.now) {
-      S.bark(...slow.shift());
-      t = S.time + 18;
-    }
+    if (!seen && help.length && S.time > from + help[0][0] && !S.G.talk.now) help.shift()[1]();
     return seen;
   });
   await S.until(() => scope.on && scope.k > 0.25);
   seen = true;
+  S.G.hud.marker('goal', null);
   for (const [i, l] of T.mast_scope_on.entries()) {
     await S.until(() => scope.on);
     const first = scope.cue(i);

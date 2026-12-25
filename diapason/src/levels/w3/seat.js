@@ -23,12 +23,13 @@ export class Seat {
   }
   async _sit(o) {
     this.on = true;
-    this.over = this.S.mode('turret', { house: this.L.six, stay: true, lost: this.lost, onEvent: (n, i) => this._event(n, i), ...o });
-    this.result = await this.over;
+    const { six } = this.L;
+    this.over = this.S.mode('turret', { house: six, stay: true, lost: this.lost, onEvent: (n, i) => this._event(n, i), ...o });
+    await this.over;
     this.on = false;
   }
   _event(name, info) {
-    if (name === 'dark') this.lost.push(info.street);
+    if (name === 'dark' && !this.lost.includes(info.street)) this.lost.push(info.street);
     if (name === 'ready') {
       const go = this.ready;
       this.ready = null;

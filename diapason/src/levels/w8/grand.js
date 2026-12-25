@@ -99,11 +99,16 @@ export class Console extends Grand {
         P.vel.x += ((P.pos.x - this.pos.x) / near) * 40 * dt;
         P.vel.z += ((P.pos.z - this.pos.z) / near) * 40 * dt;
       }
+      this.L.screens?.topple(this.pos, 2.4);
       if (d < (i === way.length - 1 ? 0.3 : 0.9)) i++;
       return i >= way.length;
     };
     this.vel.set(0, 0, 0);
     this.marching = this.fly = false;
+  }
+  *stamp(foot) {
+    yield* super.stamp(foot);
+    this.L.screens?.topple(this.pos, 5);
   }
   /** On the stage, on its feet, and at work. */
   ready() {

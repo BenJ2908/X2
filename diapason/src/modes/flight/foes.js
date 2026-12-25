@@ -134,6 +134,11 @@ export class Foes {
     for (const f of this.list) {
       f.t += dt;
       f.flash = damp(f.flash, 0, 14, dt);
+      // the Quiet leave a line of dark blue fluff behind them: a light is lost against the sky, and this is not
+      if (f.k.rim && f.st !== 'gone' && (f.fluff = (f.fluff || 0) - dt) <= 0) {
+        f.fluff = f.kind === 'bomber' ? 0.2 : 0.34;
+        F.fx.puff(P.copy(f.pos).addScaledVector(f.vel, -0.05), W.copy(f.vel).multiplyScalar(0.12), f.kind === 'bomber' ? WAKE : WISP);
+      }
       if (f.st === 'down') this._fall(f, dt);
       else if (f.brain) f.brain(f, dt, this);
       else if (f.kind === 'bomber') this._bomb(f, dt);
@@ -392,7 +397,7 @@ export class Foes {
       }
       // far off: a soft light of their own colour, and where they have just been
       const far = Math.min(1, f.pos.distanceTo(fx.eye) / 700);
-      fx._glow(f.pos, 0, 0, 0, f.r * s * 0.9, c[0] * 0.2 * far, c[1] * 0.2 * far, c[2] * 0.2 * far, 0, 0.015);
+      fx._glow(f.pos, 0, 0, 0, f.r * s * 0.9, c[0] * 0.45 * far, c[1] * 0.45 * far, c[2] * 0.45 * far, 0.8 * far, 0.013);
       const v = Math.max(1, f.vel.length());
       const long = f.kind === 'bomber' ? 120 : 70;
       W.copy(f.vel).multiplyScalar(long / v);
@@ -438,6 +443,8 @@ export class Foes {
 const ONE = [0];
 const TWO = [-3.2, 3.2];
 const SOOT = [0.3, 0.22, 0.18];
+const WAKE = { size: 5, grow: 7, life: 1.5, k: 0.62, c: [0.085, 0.095, 0.26] };
+const WISP = { size: 2.4, grow: 5, life: 0.9, k: 0.5, c: [0.085, 0.095, 0.26] };
 function leave(f, dt, all) {
   f.quiet = true;
   f.st = 'away';

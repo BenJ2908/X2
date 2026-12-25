@@ -48,7 +48,7 @@ export const cell = {
     she.watchFor(true);
     quietly(S, chair);
     S.nag(T.cell_sit, 5);
-    await S.use({ at: chair, label: 'Sit down', reach: 2.4, cone: 0.5, thru: true, sound: 'cloth' });
+    await S.use({ at: chair, label: 'Sit down', reach: 2.4, cone: 0.5, thru: true, sound: 'paper' });
     S.done();
     await sit(S, SEAT(L));
     await S.wait(0.5);

@@ -29,7 +29,8 @@ export function buildGap(G, o = {}) {
   u.uUnit.value = 1 / U;
   u.uFog.value = 1 / (o.haze || 115);
   u.uSun.value = sun;
-  u.uAmb.value = 0.5;
+  u.uAmb.value = 0.33;
+  u.uGain.value = 0.85;
   // the sun may have been turned with the level; turn the sky the same way
   const turn = new THREE.Quaternion().setFromUnitVectors(flat(sun), flat(SUN));
   u.uToSky.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn));

@@ -93,7 +93,7 @@ export class Suit {
       P.vel.y = Math.max(P.vel.y, 1.1);
       P.wind.set(0, 0, 0);
       if (a.t < 1.25) return;
-      if (!this.line) {
+      if (!this.line && !this.G.touring) {
         if (a.t > 3.4) P.hurt({ dmg: 9999, kind: 'fall' });
         return;
       }

@@ -100,7 +100,9 @@ function loosePlate(b) {
   const [w, d] = WIDE;
   b.box('hull', { at: [0, 0, d / 2], size: [w, 0.045, d], bevel: 0.014, tint: 'oxide' });
   for (const x of [-0.42, 0.42]) b.box('iron', { at: [x * w, -0.03, d / 2], size: [0.07, 0.05, d * 0.92], tint: 'ink' });
-  for (const [x, z] of [[-1, 0.1], [1, 0.1], [-1, d - 0.12]]) b.cyl('brass', { at: [x * (w / 2 - 0.12), 0.02, z], r: 0.035, h: 0.022, seg: 6 }); // prettier-ignore
+  // prettier-ignore
+  for (const [x, z] of [[-1, 0.1], [1, 0.1], [-1, d - 0.12]]) b.cyl('brass', { at: [x * (w / 2 - 0.12), 0.02, z], r: 0.035,
+    h: 0.022, seg: 6 });
 }
 
 /** A mug on the floor of the hut, the wrong way up. */
@@ -137,9 +139,13 @@ class Mug {
 }
 /** The size of a mug that is meant to last a shift. Mouth down. */
 function bucketMug(b) {
-  b.lathe('enamel', { tint: 'cream', seg: 22, crease: 0.6, profile: [[0.128, 0], [0.136, 0.005], [0.13, 0.016], [0.122, 0.03], [0.117, 0.2], [0.104, 0.222], [0, 0.226]] }); // prettier-ignore
+  // prettier-ignore
+  b.lathe('enamel', { tint: 'cream', seg: 22, crease: 0.6, profile: [[0.128, 0], [0.136, 0.005], [0.13, 0.016], [0.122, 0.03],
+    [0.117, 0.2], [0.104, 0.222], [0, 0.226]] });
   b.lathe('enamel', { tint: 'slate', seg: 22, profile: [[0.1365, 0.001], [0.1375, 0.008], [0.131, 0.018]] }); // prettier-ignore
-  b.tube('enamel', { tint: 'cream', r: 0.012, radial: 8, path: [[0.116, 0.05, 0], [0.19, 0.06, 0], [0.2, 0.13, 0], [0.16, 0.18, 0], [0.112, 0.17, 0]] }); // prettier-ignore
+  // prettier-ignore
+  b.tube('enamel', { tint: 'cream', r: 0.012, radial: 8, path: [[0.116, 0.05, 0], [0.19, 0.06, 0], [0.2, 0.13, 0], [0.16, 0.18, 0],
+    [0.112, 0.17, 0]] });
 }
 
 export const CHAMBER_MID = [0, F, (CHAMBER.z[0] + CHAMBER.z[1]) / 2];

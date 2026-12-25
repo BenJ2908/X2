@@ -44,7 +44,7 @@ export default {
   id: 'w7',
   title: 'The Gap',
   start: 'start',
-  ambient: [0.022, 0.021, 0.022],
+  ambient: [0.034, 0.042, 0.047],
   fog: { color: [0.13, 0.085, 0.062], density: 0.006 },
   killY: -120,
   enemies: ['verger', 'officer', 'hush', 'tick'],

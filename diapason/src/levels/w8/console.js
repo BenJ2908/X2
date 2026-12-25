@@ -2,9 +2,13 @@
 import * as THREE from 'three';
 import { spawnPickup } from '../../actors/pickups.js';
 import { placeDesk } from '../../modes/strike.js';
+import { StrikeGlass } from './glass.js';
 import { Console } from './grand.js';
+import { House } from './house.js';
 import { DESK, SEAT, Y } from './map.js';
 import { Lines, T, chatter, loyal, on } from './say.js';
+import { Screens } from './screens.js';
+import { slice } from './slices.js';
 
 const PI = Math.PI;
 export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Stop the last one.' };
@@ -12,9 +16,13 @@ export const GO = { dissent: 'Go down to the desk. Stop the organ.', loyal: 'Sto
 export function setupConsole(S, L) {
   const { G } = S;
   const F = L.W.bridge;
+  slice(L, 'bridge', [14, 2, -12]);
   placeDesk(G, L, F.strike, { as: 'shut', tea: true });
-  S.power('bridge', 0.62);
+  L.house = new House(L, 'bridge', 0.72);
+  L.glass = new StrikeGlass(L).set(1);
+  L.screens = new Screens(L);
   L.organ = L.addActor(new Console(G, { x: SEAT.at[0], y: Y, z: SEAT.at[2], yaw: SEAT.ry }, { group: 'boss', helpers: ['b.wing.port', 'b.wing.starboard'], hold: 5 }));
+  L.organ.body.farAt = 13; // the room behind it is heavy: only from close by is it all there
   const V = L.ante.vergers;
   if (loyal(S) || S.flag('mercy')) {
     const at = (f, s) => ({ x: f.x + s * 0.1, y: Y, z: f.z + 0.5, yaw: PI });
@@ -37,6 +45,7 @@ function listen(S, L) {
   const off = S.G.events.on('boss', (e) => {
     if (S.dead) return off();
     if (e.name === 'grand') {
+      breath(S, L, e.what);
       if (e.what === 'inhale') next('grand_inhale');
       else if (e.what === 'burst') next('grand_burst');
       else if (e.what === 'call') next('grand_call');
@@ -61,6 +70,26 @@ function listen(S, L) {
   });
 }
 
+/** Everybody in the room can tell when it breathes: the lamps go down with it, everything loose goes toward it, and its lungs light up. */
+function breath(S, L, what) {
+  const { fx } = S.G;
+  const g = L.organ;
+  const c = { x: g.pos.x, y: g.pos.y + 3, z: g.pos.z };
+  if (what === 'inhale') {
+    L.house.to(0.5, 1.5);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4;
+      const from = { x: c.x + Math.sin(a) * 9, y: c.y - 1.6 + (i % 3), z: c.z + Math.cos(a) * 9 };
+      fx.emitter(i % 2 ? 'paper' : 'dust', from, { x: -Math.sin(a), y: 0.12, z: -Math.cos(a) }, { rate: i % 2 ? 5 : 16, sec: 1.6, reach: 9 });
+    }
+  } else if (what === 'open') {
+    L.house.to(0.7, 0.4);
+    const at = g.weakPoint(LUNG_AT);
+    if (at) L.flash(at.x, at.y, at.z, 0xffa24a, 14, 13, 5);
+  } else if (what === 'shut' || what === 'burst') L.house.to(1, 0.5);
+  if (what === 'burst') L.screens.topple(g.pos, 6.5);
+}
+
 /** Tea and rounds, on every tier, at the start of each part of it. More of both on the Graveyard shift. */
 const PANTRY = [
   ['tea', -11.4, 1.35, -1.6],
@@ -83,6 +112,7 @@ function grand(S, L, n) {
   const g = L.organ;
   if (g.folded && !g.called) g.wake(n);
   if (!S.groups.has('boss')) S.groups.set('boss', [g]);
+  if (n) L.house.set(1);
   if (!L.heard) listen(S, L);
   L.heard = true;
   return g;
@@ -100,6 +130,7 @@ const goal = (S, L, n) => S.objective(GO.dissent, aim(L), { kind: 'fight', up: 0
 // ---- the Rest --------------------------------------------------------------------------------------------------------------------------
 function rest(S, L, n) {
   let r = L.rest;
+  if (n) L.house.set(1);
   if (!r || r.down) {
     [r] = S.spawn('boss', [['rest', 'stage', { hold: 26, calls: true, helpers: ['b.wing.port', 'b.wing.starboard', 'b.stage.port'] }]]);
     L.rest = r;
@@ -146,9 +177,9 @@ export const consoleBeats = [
       S.say(...b);
       await S.wait(1.6);
       g.called = true;
-      S.power('bridge', 0.4);
+      L.house.to(0.3, 1.2);
       await S.until(() => g.up);
-      S.power('bridge', 0.62);
+      L.house.to(1, 2.5); // he has always played to a lit house
       S.music('boss');
       S.say(...c);
       S.say(...d);

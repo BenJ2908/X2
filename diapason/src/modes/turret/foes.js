@@ -235,7 +235,7 @@ export class Flock {
   constructor(T, e) {
     this.T = T;
     this.at = bearing(e.at);
-    this.pack = e.pack || 1;
+    this.pack = (e.pack || 1) + T.grade.more;
     this.every = (e.every || 3) * T.pace;
     this.side = e.side || 0;
     this.clock = 1.2;
@@ -296,7 +296,7 @@ export class Moth extends Foe {
     this.wait = late;
     this.dive = 0;
     this.side = side;
-    this.loosed = false;
+    this.loosed = 0;
     this.threat = 1;
     this.T.event('peel', { side });
   }
@@ -347,8 +347,9 @@ export class Moth extends Foe {
       const d = this.steer(this.goal, lerp(96, 172, smooth(this.dive / 1.6)) * fly, 2.3, dt);
       beat = 0;
       this.glow = damp(this.glow, 2.6, 4, dt);
-      if (!this.loosed && d < 235) {
-        this.loosed = true;
+      // one on the way in, and one more from close to if nobody has minded the first
+      if (this.loosed < 2 && d < (this.loosed ? 120 : 250)) {
+        this.loosed++;
         T.add(new Dart(T, this));
       }
       if (d < 46) {
@@ -407,7 +408,7 @@ export class Dart extends Foe {
     }
     if (d < 11 || this.t > 3) {
       this.away = true;
-      this.T.harm('dart', this.pos, 0.08);
+      this.T.harm('dart', this.pos, 0.1);
     }
   }
   fell(at) {

@@ -32,7 +32,7 @@ export function dismiss(S, L) {
   const D = L.w6;
   if (!D.men) return;
   const { pruett, ...rest } = D.men;
-  for (const e of Object.values(rest).flat()) if (!e.gone) e.remove?.();
+  for (const e of Object.values(rest).flat()) e.remove();
   pruett?.remove();
   D.men = null;
 }

@@ -1,10 +1,12 @@
 // Builds Battery Six, still, and names the places in it.
-import { Plan, crate, sign } from '../../gfx/kit.js';
+import { Plan, bench, crate, sign } from '../../gfx/kit.js';
 import * as D from '../../gfx/decks/works.js';
+import { cup, posterFrame, radio, ragRug, shelfOfThings, sofa, suitcase, telephone, washingLine } from '../../gfx/decks/front.js';
 import { gunHouse } from '../../modes/turret/house.js';
-import { BAY, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW, MESS, NECK, SHAFT, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
+import { outsides } from './outside.js';
+import { BAY, BELL, CAR, GALLERY, GUN, HOIST, LANDING, LEDGE, LEN, LOW, MESS, NECK, SHAFT, SOFA, STAND, STEPS, STOVE, TABLE, TOP } from './map.js';
 
-const E = -Math.PI / 2; // looking east, or standing against an east wall
+const E = -Math.PI / 2; // looking east, or hung on an east wall
 const W = Math.PI / 2;
 const S = Math.PI;
 
@@ -25,6 +27,7 @@ export function build(b, L) {
   b.inCell('neck', () => neck(b));
   b.inCell('mess', () => mess(b));
   b.inCell('shaft', () => shaft(b));
+  outsides(b);
   L.navBoxes = [
     [-5.5, 0, -5.5, 5.5, 2.2, 5.5],
     [NECK.x[0], 0, 5.4, NECK.x[1], NECK.h, 8.3],
@@ -42,10 +45,11 @@ function rooms(b, L) {
   const p = new Plan(b, L);
   p.room('low', { ...LOW, style: 'yoke', title: 'TINE FOOT', reverb: 'room', label: 'Tine Foot' });
   p.room('top', { ...TOP, y: 0, style: 'yoke', title: 'BATTERY SIX', reverb: 'room', label: 'Battery Six' });
-  p.room('neck', { ...NECK, y: 0, style: 'battery', reverb: 'room', cove: 0.4, label: 'Ears' });
-  p.room('mess', { ...MESS, y: 0, style: 'battery', reverb: 'room', label: 'Gunners’ Mess' });
+  p.room('neck', { ...NECK, y: 0, style: 'battery', reverb: 'room', cove: 0.4, lamp: 3, label: 'Ears' });
+  p.room('mess', { ...MESS, y: 0, style: 'battery', reverb: 'room', cove: 0.7, lamp: 2.6, label: 'Gunners’ Mess' });
   const [hx, , hz] = HOIST.at;
-  p.room('shaft', { ...SHAFT, style: 'battery', shaft: true, holes: [[hx - 0.6, hz - 0.8, hx + 0.04, hz + 0.8]], reverb: 'hall', label: 'Hoist Shaft' });
+  const hole = [hx - 0.6, hz - 0.8, hx + 0.04, hz + 0.8]; // where the chains go
+  p.room('shaft', { ...SHAFT, style: 'battery', shaft: true, holes: [hole], reverb: 'hall', label: 'Hoist Shaft' });
   p.cut('neck', 'n', { at: 0, w: 1.66, h: 2.05, y0: 0, kind: 'hole' });
   p.link('neck', 'mess', { w: 1.4, h: 2.1, at: 0, trim: 'bottle' });
   p.link('mess', 'top', { w: 1.6, h: 2.2, at: 0, trim: 'bottle' });
@@ -55,35 +59,106 @@ function rooms(b, L) {
   p.build();
 }
 
+/** Where the car waits at the bottom. The cheese has been here for some time. */
 function low(b) {
-  sign(b, 'BATTERY SIX.\nSTAND WELL BACK.\nFURTHER.', { at: [-2.2, LOW.y + 1.5, LOW.z[0] + 0.02], h: 0.5, w: 1.1, style: 'plate' });
-  crate(b, { at: [2.6, LOW.y, LOW.z[0] + 3.6], ry: 0.2, size: [0.8, 0.6, 0.8], label: 'CHEESE' });
+  const { x, y, z } = LOW;
+  sign(b, 'BATTERY SIX.\nSTAND WELL BACK.\nFURTHER.', { at: [-2.1, y + 1.5, z[0] + 0.02], h: 0.5, w: 1.1, style: 'plate' });
+  bench(b, { at: [x[0] + 0.45, y, z[0] + 2.5], ry: W, w: 1.7 });
+  crate(b, { at: [x[1] - 0.55, y, z[0] + 1.2], ry: 0.1, size: [0.8, 0.6, 0.8], label: 'CHEESE' });
+  crate(b, { at: [x[1] - 0.6, y + 0.6, z[0] + 1.25], ry: -0.2, size: [0.6, 0.4, 0.6], label: 'CHEESE' });
+  sign(b, 'FOR SIX.\nWE RANG.\nNOBODY HEARD.', { at: [x[1] - 0.02, y + 1.45, z[0] + 1.2], ry: E, h: 0.34, w: 0.5, style: 'note' });
+  posterFrame(b, { at: [x[1] - 0.02, y + 1.2, z[0] + 3.1], ry: E, w: 0.8, h: 1.1, text: 'SPEAK UP|and be asked again', art: 'ear' });
+  suitcase(b, { at: [x[0] + 0.95, y, z[0] + 3.55], ry: 0.5 });
 }
 
+/** Where it stops at the top, and the bell that nobody up here has ever remarked on. */
 function top(b) {
-  sign(b, 'PLEASE KNOCK LOUDLY.\nNO, LOUDER.', { at: [-1.75, 1.5, TOP.z[0] + 0.02], h: 0.4, w: 1.3, style: 'plate' });
+  const { x, z, h } = TOP;
+  sign(b, 'PLEASE KNOCK LOUDLY.\nNO, LOUDER.', { at: [1.75, 1.5, z[0] + 0.02], h: 0.4, w: 1.3, style: 'plate' });
+  const [bx, by, bz] = BELL;
+  b.box('iron', { at: [bx, by + 0.14, bz], size: [0.16, 0.14, 1.5], tint: 'soot', bevel: 0.02 });
+  for (const s of [-1, 1]) b.box('iron', { at: [bx, by + 0.28, bz + s * 0.62], size: [0.08, h - by - 0.28, 0.08], tint: 'soot', bevel: 0.01 });
+  sign(b, 'ARRIVALS BELL.\nIF YOU CAN HEAR THIS\nYOU ARE NEW.', { at: [x[0] + 0.02, 1.35, bz - 1.02], ry: W, h: 0.4, w: 0.9, style: 'plate' });
+  bench(b, { at: [x[1] - 0.45, 0, 17.5], ry: E, w: 1.7 });
+  posterFrame(b, { at: [x[1] - 0.02, 1.15, 17.5], ry: E, w: 0.8, h: 1.1, text: 'EARS|You will miss them', art: 'ear' });
+  crate(b, { at: [x[0] + 0.55, 0, z[1] - 0.6], ry: 0.12, size: [0.75, 0.55, 0.75], label: 'TEA' });
 }
 
+/** Ear defenders, hung up. One hook has a name and nothing on it. */
 function neck(b) {
-  sign(b, 'EARS', { at: [NECK.x[0] + 0.01, 1.75, 6.95], ry: W, h: 0.22, w: 0.6, style: 'plate' });
+  const x = NECK.x[0];
+  sign(b, 'EARS.\nONE PAIR EACH.\nTHAT IS BOTH.', { at: [x + 0.01, 1.72, 6.95], ry: W, h: 0.3, w: 0.62, style: 'plate' });
+  b.box('walnut', { at: [x + 0.02, 1.5, 6.95], size: [0.03, 0.08, 1.3], bevel: 0.008 });
+  for (let i = 0; i < 4; i++) {
+    const z = 6.48 + i * 0.31;
+    b.cyl('brass', { at: [x + 0.03, 1.54, z], rot: [0, 0, -Math.PI / 2], r: 0.011, h: 0.09, seg: 6 });
+    if (i !== 2) ears(b, [x + 0.075, 1.38, z]);
+  }
+  sign(b, 'SPRAKE', { at: [x + 0.04, 1.42, 6.48 + 0.62], ry: W, h: 0.05, w: 0.2, style: 'small' });
+}
+/** Two felt cups on a sprung band. at = the middle, between the cups. */
+export function ears(b, at, tint = 'mustard') {
+  const [x, y, z] = at;
+  const band = [];
+  for (let i = 0; i <= 8; i++) {
+    const a = (i / 8) * Math.PI;
+    band.push([x, y + 0.02 + Math.sin(a) * 0.12, z + Math.cos(a) * 0.085]);
+  }
+  b.tube('steel', { path: band, r: 0.007, radial: 5, bend: 0.03 });
+  for (const s of [-1, 1]) {
+    b.cyl('leather', { at: [x, y, z + s * 0.05], rot: [(s * Math.PI) / 2, 0, 0], r: 0.045, h: 0.022, seg: 12, tint: 'ink' });
+    b.cyl('enamel', { at: [x, y, z + s * 0.07], rot: [(s * Math.PI) / 2, 0, 0], r: 0.042, r2: 0.03, h: 0.034, seg: 12, tint });
+  }
 }
 
 function mess(b) {
+  const { x, z, h } = MESS;
   D.gunnersTable(b, TABLE);
-  D.bunkRack(b, { at: [MESS.x[0] + 0.02, 0, 14.9], ry: W });
-  D.messStove(b, { at: STOVE, pipe: MESS.h });
-  D.scoreBoard(b, { at: [MESS.x[1] - 0.02, 1.32, 11.6], ry: E });
-  D.roundRack(b, { at: [MESS.x[0] + 0.02, 0, 9.4], ry: W, w: 1.6 });
-  D.coatPegs(b, { at: [1.9, 1.7, MESS.z[1] - 0.02], ry: S, w: 1.4, coats: ['bottle', 'slate', null] });
-  sign(b, 'IT IS VERY QUIET IN HERE.\nWE THINK.', { at: [-2.1, 1.55, MESS.z[0] + 0.02], h: 0.36, w: 1.4, style: 'plate' });
-  sign(b, 'HOIST', { at: [MESS.x[1] - 0.02, 2.4, SHAFT.door], ry: E, h: 0.26, w: 0.8, style: 'stencil' });
+  D.messStove(b, { at: STOVE, pipe: h, power: 4 });
+  // Merriweather's sofa, and what has been written over it
+  sofa(b, { ...SOFA, tint: 'rust', throw: false });
+  sign(b, 'DO NOT WAKE MERRIWEATHER.\nIT HAS BEEN TRIED.', { at: [x[1] - 0.02, 2.2, SOFA.at[2]], ry: E, h: 0.26, w: 1.2, style: 'plate' });
+  D.scoreBoard(b, { at: [x[1] - 0.02, 1.1, SOFA.at[2]], ry: E, w: 1.7, h: 1.0 });
+  sign(b, 'HOIST', { at: [x[1] - 0.02, 2.32, SHAFT.door], ry: E, h: 0.22, w: 0.7, style: 'stencil' });
+  // the west side: bunks, rounds, washing
+  D.bunkRack(b, { at: [x[0] + 0.02, 0, 14.15], ry: W });
+  D.roundRack(b, { at: [x[0] + 0.02, 0, 9.3], ry: W, w: 1.5 });
+  washingLine(b, { from: [x[0] + 0.1, 2.32, 12.7], to: [-0.95, 2.36, z[0] + 0.1], sag: 0.12, items: ['johns', 'sock', 'sock', 'vest', 'towel', 'johns'] });
+  ragRug(b, { at: [1.7, 0.004, 11.05], ry: W, w: 2, d: 1.2 });
+  // the north wall
+  shelfOfThings(b, { at: [1.6, 0, z[0] + 0.02], w: 1.1, ys: [1.5], seed: 'six', things: ['jar', 'cup', 'cup', 'plates', 'cup'] });
+  sign(b, 'IT IS VERY QUIET IN HERE.\nWE THINK.', { at: [-2.05, 1.5, z[0] + 0.02], h: 0.36, w: 1.4, style: 'plate' });
+  // the south wall
+  D.coatPegs(b, { at: [1.95, 1.7, z[1] - 0.02], ry: S, w: 1.3, coats: ['bottle', null, 'slate'] });
+  b.box('walnut', { at: [-1.35, 0.98, z[1] - 0.16], size: [0.5, 0.03, 0.28], bevel: 0.008 });
+  telephone(b, { at: [-1.35, 1.01, z[1] - 0.16], ry: S });
+  sign(b, 'TELEPHONE.\nIF IT IS RINGING,\nSAY SO.', { at: [-1.35, 1.6, z[1] - 0.02], ry: S, h: 0.36, w: 0.6, style: 'plate' });
+  radio(b, { at: [1.35, 1.53, z[0] + 0.14], ry: 0.2 });
+  cup(b, { at: [TABLE.at[0] + 0.22, 0.77, 12.0], tea: true });
+  D.swanLamp(b, { at: [x[1] - 0.02, 1.95, 9.75], ry: E, power: 3.4, range: 5, reach: 0.4, r: 0.16 });
 }
 
 function shaft(b) {
-  const { y } = SHAFT;
+  const { x, y, z } = SHAFT;
   D.hoistFrame(b, HOIST);
   D.feedStand(b, STAND);
   D.lockerBay(b, { at: BAY.at, ry: BAY.ry, n: BAY.n, first: 5, gap: [5 + BAY.green], tint: 'oxide' });
+  ironwork(b);
+  // nobody goes down the hole the chains go down
+  b.wall({ at: [HOIST.at[0] - 0.3, y, HOIST.at[2]], size: [0.7, SHAFT.h, 1.7], see: true, shot: false, noBake: true });
+  D.roundRack(b, { at: [8.6, y, z[1] - 0.02], ry: S, w: 1.7, rows: 2 });
+  crate(b, { at: [6.7, y, 15.7], ry: 0.3, size: [0.8, 0.7, 0.8], label: 'LIDS' });
+  crate(b, { at: [6.5, y, 9.9], ry: -0.2, size: [0.9, 0.8, 0.9], label: 'CHAIN' });
+  crate(b, { at: [7.4, y, 9.8], ry: 0.4, size: [0.6, 0.5, 0.6] });
+  sign(b, 'IF IT STOPS, SHOUT.', { at: [x[1] - 0.02, y + 2.5, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
+  sign(b, 'IF IT STARTS, SHOUT.', { at: [x[1] - 0.02, y + 2.2, 14.9], ry: E, h: 0.24, w: 1.2, style: 'plate' });
+  sign(b, 'BATTERY SIX. SHELLS UP. CREW DOWN.', { at: [x[0] + 0.02, 2.4, 14.1], ry: W, h: 0.2, w: 1.7, style: 'stencil' });
+  b.box('iron', { at: [LEDGE[0], LEDGE[1] - 0.05, LEDGE[2]], size: [0.42, 0.05, 0.7], tint: 'soot', bevel: 0.01 });
+  for (const s of [-1, 1]) b.box('iron', { at: [x[0] + 0.1, LEDGE[1] - 0.25, LEDGE[2] + s * 0.25], size: [0.16, 0.2, 0.03], tint: 'soot', bevel: 0.004 });
+}
+
+/** A gallery at the height of the door, and two flights down from it. */
+function ironwork(b) {
   const g = GALLERY;
   const w = g.x[1] - g.x[0];
   D.platform(b, {
@@ -95,55 +170,52 @@ function shaft(b) {
   });
   D.ironStairs(b, { at: [g.x[0] + STEPS.w / 2, LANDING.y, LANDING.z[1]], ry: S, ...STEPS });
   const l = LANDING;
-  D.platform(b, {
-    at: [(l.x[0] + l.x[1]) / 2, l.y, (l.z[0] + l.z[1]) / 2],
-    size: [l.x[1] - l.x[0], l.z[1] - l.z[0]],
-    legs: 0,
-    rails: '',
-  });
-  D.ironStairs(b, { at: [l.x[1] + STEPS.run, y, (l.z[0] + l.z[1]) / 2], ry: W, ...STEPS });
-  // nobody goes down the hole the chains go down
-  b.wall({ at: [HOIST.at[0] - 0.3, y, HOIST.at[2]], size: [0.7, SHAFT.h, 1.7], see: true, shot: false, noBake: true });
-  D.roundRack(b, { at: [9.2, y, SHAFT.z[1] - 0.02], ry: S, w: 1.7, rows: 2 });
-  crate(b, { at: [7.4, y, 15.7], ry: 0.3, size: [0.8, 0.7, 0.8], label: 'LIDS' });
-  b.box('iron', { at: [LEDGE[0], LEDGE[1] - 0.05, LEDGE[2]], size: [0.36, 0.05, 0.6], tint: 'soot', bevel: 0.01 });
+  D.platform(b, { at: [(l.x[0] + l.x[1]) / 2, l.y, (l.z[0] + l.z[1]) / 2], size: [l.x[1] - l.x[0], l.z[1] - l.z[0]], legs: 0, rails: '' });
+  D.ironStairs(b, { at: [l.x[1] + STEPS.run, SHAFT.y, (l.z[0] + l.z[1]) / 2], ry: W, ...STEPS });
 }
 
 function marks(L, foot) {
   const m = (n, x, y, z, yaw = 0) => L.mark(n, x, y, z, yaw);
   const [cx, cy, cz] = CAR;
   L.mark('foot', ...foot);
-  m('start', cx, cy + 0.8, cz, 0.35);
-  m('car', cx, cy, cz + 1.8, 0);
-  m('top', 0, 0, 19.6, 0);
-  m('messdoor', 0, 0, 16.0, 0);
-  m('mess', -0.3, 0, 12.6, 0.6);
+  m('start', 0.2, cy, LOW.z[0] + 2.9, 0);
+  m('car', cx, cy + 0.8, cz, 0);
+  m('top', 0, 0, TOP.z[1] - 1.1, 0);
+  m('messdoor', 0, 0, MESS.z[1] - 0.6, 0);
+  m('mess', 0, 0, 12.4, 0.2);
   m('neck', 0, 0, 7.3, 0);
-  m('seat', 0, 0, 3.5, 0);
-  m('shaftdoor', 3.2, 0, SHAFT.door, E);
-  m('gallery', 5.5, 0, SHAFT.door, E);
+  m('shaftdoor', 2.7, 0, SHAFT.door, E);
+  m('gallery', 4.9, 0, SHAFT.door, E);
   m('locker', BAY.at[0], 0, BAY.at[2] - 1.0, S);
-  m('floor', 8.4, SHAFT.y, 12.2, E);
+  m('floor', 7.8, SHAFT.y, 12.2, E);
   m('lever', STAND.at[0] - 0.75, SHAFT.y, STAND.at[2], E);
-  m('tea', -0.75, 0, 11.4, W);
-  // Threlkeld and Bao
-  m('t-mess', -0.55, 0, 10.4, S - 0.25);
-  m('b-mess', STOVE[0] - 0.75, 0, STOVE[2] + 0.35, S + 0.5);
+  m('tea', -0.55, 0, 10.9, W);
+  // the crew
+  m('sprake', LOW.x[0] + 0.45, cy, LOW.z[0] + 2.5, E);
+  m('t-mess', 0.75, 0, 9.35, S - 0.2);
+  m('b-mess', STOVE[0] - 0.8, 0, STOVE[2] + 0.4, E - 0.6);
   m('t-neck', 0.62, 0, 8.75, S);
   m('t-gun', 1.75, 0, 4.0, 0.5);
   m('b-gun', -2.35, 0, 3.55, -0.6);
-  m('t-tea', 0.7, 0, 12.2, W);
-  m('t-door', 0.75, 0, 15.6, W);
-  m('sleeper', -3.55, 0.52, 14.9, 0);
-  // Ticks: round the cradle, and where the rest of them fall
-  m('tick1', 9.9, SHAFT.y, 11.3, W);
-  m('tick2', 9.6, SHAFT.y, 12.2, W);
-  m('tick3', 9.9, SHAFT.y, 13.1, W);
-  m('tick4', 10.2, SHAFT.y, 10.7, W);
-  m('tick5', 9.2, SHAFT.y, 12.8, W);
-  m('drop1', 7.6, SHAFT.y, 11.4, W);
-  m('drop2', 8.6, SHAFT.y, 13.9, W);
-  m('drop3', 7.2, SHAFT.y, 13.4, W);
-  m('drop4', 9.2, SHAFT.y, 10.2, W);
-  m('drop5', 5.4, 0, 13.0, 0);
+  m('t-tea', 0.6, 0, 11.6, W);
+  m('t-door', 0.75, 0, 14.6, W);
+  m('sleeper', SOFA.at[0] - 0.46, 0.46, SOFA.at[2], 0);
+  m('g-one', TABLE.at[0] - 0.78, 0, 10.35, E);
+  m('g-two', TABLE.at[0] - 0.78, 0, 11.6, E);
+  ticks(m);
+}
+
+/** Round the cradle, and where the rest of them fall. */
+function ticks(m) {
+  const { y } = SHAFT;
+  m('tick1', 9.3, y, 11.3, W);
+  m('tick2', 9.0, y, 12.2, W);
+  m('tick3', 9.3, y, 13.1, W);
+  m('tick4', 9.6, y, 10.7, W);
+  m('tick5', 8.6, y, 12.8, W);
+  m('drop1', 7.0, y, 11.4, W);
+  m('drop2', 8.0, y, 13.9, W);
+  m('drop3', 6.6, y, 13.4, W);
+  m('drop4', 8.6, y, 10.2, W);
+  m('drop5', 4.8, 0, 13.0, 0);
 }

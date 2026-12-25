@@ -134,6 +134,24 @@ export class People {
     n.set(n.was.do, o);
     if (id === 'brass') n.range = 2.6;
   }
+  /** Anyone who isn't armed, on the floor, please. */
+  duck() {
+    for (const [id, n] of this.all) {
+      if (['ambry', 'cobb', 'lightowler'].includes(id) || n.gone) continue;
+      n.o.glance = false;
+      n.route = null;
+      n.set(id === 'relief' ? 'sleep' : 'hide', {});
+    }
+  }
+  /** Up again, and nobody remarks on it. */
+  up() {
+    this.mouth(false);
+    for (const [id, n] of this.all) {
+      if (['ambry', 'cobb', 'lightowler'].includes(id) || n.gone) continue;
+      n.o.glance = id === 'relief' ? false : undefined;
+      this.back(id);
+    }
+  }
   /** Talking, all of them, as hard as they can, and nothing comes out. */
   mouth(on = true) {
     this.shouting = on;

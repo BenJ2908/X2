@@ -200,6 +200,12 @@ export default {
     ['caesura', "It's always Thursdays. I've never found out who does it."],
   ],
 
+  // Until the player does.
+  cell_sit: [
+    ['caesura', 'Do have the chair. Nobody ever has.'],
+    ['caesura', "I shan't start until you're comfortable. I've waited this long."],
+  ],
+
   // The player comes in, or sits on the one chair. Nobody has ever sat on it.
   cell_talk: [
     ['caesura', "I've prepared some remarks. Would you mind? It's been six years."],
@@ -408,5 +414,11 @@ export default {
   tour: [
     ['tannoy', 'Welcome to the Echo. This is the last thing you will hear from us for some time.'],
     ['cobb', "Visitor? Walk on the foam. There's nothing to see. That's the tour."],
+  ],
+  // Knocking on C 11 with a visitor's pass.
+  tour_knock: [
+    [['caesura', "There's nobody here. They've been very clear about it."]],
+    [['caesura', 'Still nobody. Thank you for asking.']],
+    [['caesura', "If you're the soup, the hatch is lower down."]],
   ],
 };

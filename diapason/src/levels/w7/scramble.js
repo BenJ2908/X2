@@ -7,6 +7,7 @@ import { CROSS, GANTRY, HERS, UP } from './map.js';
 export const road = (S) => (S.G.save.data.path === 'loyal' ? 'loyal' : 'dissent');
 const SEAT = { x: HERS.x - 1.1, y: HERS.y + 1.1, z: HERS.z + 0.6 };
 const GO = 'Get to the cutter on rail four.';
+const BRIGHT = 3.2;
 
 export const scramble = {
   id: 'scramble',
@@ -73,6 +74,7 @@ async function loyal(S, L, W) {
   bystanders(S, L, W);
   W.hers.crew(false);
   S.alert('red');
+  L.setPower('all', BRIGHT); // the red lamps are on, and nobody has had time to turn the others off
   S.music('tense');
   S.sound('tannoy_chime', 'door', { vol: 0.8 });
   S.talk(T.scramble_loyal);

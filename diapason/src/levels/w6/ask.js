@@ -2,7 +2,7 @@
 import T from '../../story/lines/w6.js';
 import { HATCH, UP } from './map.js';
 import { disarm } from './arms.js';
-import { climb, rise, sit } from './stage.js';
+import { climb, quietly, rise, sit } from './stage.js';
 
 const [W, E] = [Math.PI / 2, -Math.PI / 2];
 const SEAT = { x: -15.5, y: UP, z: 28.02, yaw: W };
@@ -58,7 +58,9 @@ export const ask = {
     await S.talk(T.ask.slice(4));
     await S.talk(T.ask_things);
     D.obuya.watchFor(null);
-    await S.use({ at: { x: -15.9, y: UP + 0.9, z: 28.02 }, label: 'Get up', reach: 3, cone: -1, thru: true, sound: 'step_wood' });
+    const edge = { x: -15.9, y: UP + 0.9, z: 28.02 };
+    quietly(S, edge);
+    await S.use({ at: edge, label: 'Get up', reach: 3, cone: -1, thru: true, sound: 'step_wood' });
     await rise(S, { x: -14.75, y: UP, z: 28.1 });
     const said = S.talk(T.ask_count);
     const cart = { x: D.cart.pos.x, y: UP + 0.9, z: D.cart.pos.z };

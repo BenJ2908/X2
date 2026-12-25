@@ -157,7 +157,7 @@ class Mine {
       P.vel.addScaledVector(away, 9);
       P.vel.y += 6;
       P.shake(0.7);
-      P.hurt({ dmg: Math.min(62, 75 * (1 - d / 17)), from: this.pos.clone(), kind: 'blast' });
+      if (!G.touring) P.hurt({ dmg: Math.min(62, 75 * (1 - d / 17)), from: this.pos.clone(), kind: 'blast' });
     }
     for (const a of [...this.L.actors]) {
       const e = a.pos.distanceTo(this.pos);

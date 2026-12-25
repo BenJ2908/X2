@@ -195,7 +195,8 @@ export class Bot {
       else this.note('NO AUTO', G.mode.name);
       return;
     }
-    if (G.cineCam || !P.active || P.frozen) return;
+    if (G.cineCam || !P.active) return;
+    if (P.frozen) return this.seated(dt);
     if (P.pos.distanceTo(this.last) < 0.02) this.still += dt;
     else this.still = 0;
     this.last.copy(P.pos);
@@ -258,6 +259,17 @@ export class Bot {
       return;
     }
     if (f) this.walkTo(f.a.pos, dt);
+  }
+  /** Sitting down: the feet are not ours but the hands are. */
+  seated(dt) {
+    const { G } = this;
+    const goal = G.script?.goal;
+    const f = G.player.focus;
+    if (goal?.kind !== 'use' || !f) return;
+    const at = typeof goal.at === 'function' ? goal.at() : goal.at;
+    if (Math.hypot((f.pos?.x ?? at.x) - at.x, (f.pos?.z ?? at.z) - at.z) > 0.6) return;
+    this.useT += dt;
+    if (f.hold || this.useT % 0.3 < 0.05) G.input.press('use', true, 'bot');
   }
 }
 window.Bot = Bot;

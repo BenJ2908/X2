@@ -21,7 +21,7 @@ export class Manuals extends Live {
     super(L);
     this.S = S;
     const F = (this.F = W.F.organ);
-    const { n, kw, d, curve } = F.decks[0];
+    const { keys: n, kw, d, curve } = F.decks[0];
     this.at = [F.manuals.x, F.manuals.y + 0.35, F.manuals.z];
     this.keys = []; // { midi, deck, black, rest: Matrix4 of its hinge }
     F.decks.forEach((f, deck) => {

@@ -124,6 +124,50 @@ export default {
     },
   },
 
+  // ---- Watch 5, the Console -------------------------------------------------------------------------------------------
+  /** Sixty kilometres taking up a new position: old timber, and something a long way behind the timber that is not timber. */
+  hull_lean: {
+    ...FIX,
+    loud: -21,
+    dur: 3.4,
+    n: 4,
+    pr: 3,
+    ref: 12,
+    range: 90,
+    make(p) {
+      const s = p.shape([[0, 0], [0.5, 0.8], [1.3, 1], [2.4, 0.5], [3.3, 0]]); // prettier-ignore
+      p.noise({ color: 'brown', a: 0.4, hold: 1.8, d: 1, bp: [70, 120, 60], glide: 2.4, q: 1.4, g: 2, to: s });
+      const f = p.rand(58, 78);
+      p.tone([f, f * 1.12, f * 0.94], { type: 'reed', a: 0.5, hold: 1.4, d: 1.1, glide: 2.6, g: 0.2, to: s });
+      // timber, in three places, taking it in turns
+      let at = 0.3;
+      for (let i = 0; i < 7; i++) {
+        const c = p.rand(150, 330);
+        p.noise({ color: 'pink', at, a: 0.02, hold: p.rand(0.05, 0.2), d: 0.18, bp: [c, c * p.rand(0.8, 1.3)], q: 7, g: p.rand(0.5, 1.2) });
+        clack(p, { at: at + 0.05, f: c * 3.2, d: 0.03, g: 0.18, tick: 0.2 });
+        at += p.rand(0.18, 0.55);
+      }
+    },
+  },
+  /** The great lung under the bridge, half a breath of it: more felt than heard. */
+  lung_far: {
+    ...FIX,
+    loud: -25,
+    dur: 4.6,
+    n: 2,
+    pr: 2,
+    ref: 12,
+    range: 100,
+    vary: 0.02,
+    make(p) {
+      const s = p.shape([[0, 0], [1.6, 1], [3, 0.7], [4.5, 0]]); // prettier-ignore
+      p.noise({ color: 'brown', a: 1.2, hold: 1.4, d: 1.8, bp: [90, 210, 90], glide: 3.6, q: 0.7, g: 2.2, to: s });
+      p.noise({ color: 'pink', a: 1.4, hold: 1, d: 1.9, bp: [300, 620, 260], glide: 3.6, q: 0.9, g: 0.35, to: s });
+      p.tone([41.2, 43.65, 41.2], { type: 'stopped', a: 1.2, hold: 1.2, d: 2, glide: 3.6, g: 0.35, to: s });
+      clunk(p, { at: 0.05, f: 62, g: 0.35, d: 0.25, bright: 0.2 });
+    },
+  },
+
   // ---- Watch 6, the Echo ---------------------------------------------------------------------------------------------
   /** Forty's A, hummed with the mouth shut, for as long as they like. */
   hum_a: {

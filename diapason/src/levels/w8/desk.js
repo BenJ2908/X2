@@ -21,7 +21,8 @@ export const desk = [
       const P = G.player;
       L.clock.stop();
       S.music('silence');
-      S.power('bridge', 0.5);
+      L.house.to(0.5, 4);
+      L.glass.move(0); // there is nothing to be shielded from now
       L.strikeDesk.put('ready');
       G.weapons.holster?.(true);
       S.talk(on(S, 'desk'));

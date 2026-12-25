@@ -48,6 +48,12 @@ export default {
     ['bao', "SPRAKE USED TO STAND THERE. THAT'S THE DRAUGHT THAT DID IT."],
   ],
 
+  // Off watch at the table. They answer what they think you said.
+  mess_one: ['HALF PAST SIX.', "NO THANK YOU, I'VE JUST HAD ONE.", "IT'S A JACK. I CAN SEE IT'S A JACK."],
+  mess_two: ['MONDAY.', "SHE'S VERY WELL, THANK YOU.", 'SPEAK UP. YOU MUMBLE. EVERYBODY MUMBLES.'],
+  // On the bench at the bottom, on the way home with a suitcase and a handkerchief.
+  sprake: ["Don't touch the seat. I've got it how I like it.", '[a very large sneeze]'],
+
   // ---- seat ---------------------------------------------------------------------------------------------------------
 
   // The player gets into the gunner's seat under the glass.

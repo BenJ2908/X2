@@ -1,6 +1,7 @@
 // The doors down here. Foam ones give way if you walk into them and come back by themselves; one of them squeaks when it does,
 // unless it is held. After a certain moment they are all shut, and then they want a note.
 import { Hinged, cellDoor, wedgeDoor } from '../../gfx/decks/works.js';
+import { Mover } from '../../world/mover.js';
 import { addUse } from '../../world/script.js';
 import { CELLS } from './map.js';
 
@@ -78,4 +79,24 @@ export class FoamDoor {
 export function cellLeaf(L, key, open = 0) {
   const c = CELLS[key];
   return new Hinged(L, { at: [c.at, 0.035, 14.27], ry: Math.PI, w: 1.11, h: 2.14, t: 0.14, angle: 1.75, open, build: (b) => cellDoor(b, { w: 1.11, h: 2.14 }) }); // prettier-ignore
+}
+
+/** Hers. It runs on a rail inside the wall, because a leaf that swings is a leaf that touches something. */
+export class Rolling {
+  constructor(L, { x, z, w, h }) {
+    this.x = x;
+    this.way = w + 0.1;
+    this.m = new Mover(L, { at: [x, 0.015, z], ry: 0, build: (b) => cellDoor(b, { w, h }), cols: [{ c: [0, h / 2, 0], h: [w / 2, h / 2, 0.12], surf: 'cloth' }] }); // prettier-ignore
+    L.light(this.m.u, x, 1.4, z + 0.7);
+    this.open = 0;
+  }
+  set(v) {
+    this.open = v;
+    this.m.pos.x = this.x + this.way * v;
+    this.m._place();
+  }
+  to(v, sec = 1.4) {
+    this.open = v;
+    return this.m.moveTo([this.x + this.way * v, this.m.pos.y, this.m.pos.z], sec);
+  }
 }

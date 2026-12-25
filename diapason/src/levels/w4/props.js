@@ -10,13 +10,24 @@ export function hullSuit(b) {
   b.at({ y: -0.42 }, () => {
     b.sphere('brass', { at: [0, 0, 0], r: 0.2, seg: 18, rings: 12 });
     b.lathe('brass', { at: [0, -0.2, 0], seg: 18, profile: [[0.24, -0.05], [0.26, -0.02], [0.24, 0.03], [0.17, 0.06]] }); // prettier-ignore
-    b.lathe('brass', { at: [0, 0.0, 0.13], rot: [Math.PI / 2, 0, 0], seg: 18, profile: [[0.145, 0], [0.145, 0.05], [0.12, 0.07], [0.11, 0.055]] }); // prettier-ignore
+    // prettier-ignore
+    b.lathe('brass', { at: [0, 0.0, 0.13], rot: [Math.PI / 2, 0, 0], seg: 18, profile: [[0.145, 0], [0.145, 0.05], [0.12, 0.07],
+      [0.11, 0.055]] });
     b.cyl('glass', { at: [0, 0, 0.165], rot: [Math.PI / 2, 0, 0], r: 0.115, h: 0.012, seg: 18, tint: 0x20302c });
-    for (const s of [-1, 1]) b.lathe('brass', { at: [s * 0.19, 0, 0.02], rot: [0, 0, (-s * Math.PI) / 2], seg: 12, profile: [[0.07, 0], [0.07, 0.03], [0, 0.04]] }); // prettier-ignore
+    // prettier-ignore
+    for (const s of [-1, 1]) b.lathe('brass', { at: [s * 0.19, 0, 0.02], rot: [0, 0, (-s * Math.PI) / 2], seg: 12, profile: [[0.07,
+      0], [0.07, 0.03], [0, 0.04]] });
   });
-  loft(b, 'cloth', [[-1.42, 0.17, 0.12], [-1.2, 0.2, 0.15], [-0.95, 0.23, 0.16], [-0.72, 0.25, 0.16], [-0.62, 0.2, 0.14]], { tint: CANVAS, seg: 14 }); // prettier-ignore
+  // prettier-ignore
+  loft(b, 'cloth', [[-1.42, 0.17, 0.12], [-1.2, 0.2, 0.15], [-0.95, 0.23, 0.16], [-0.72, 0.25, 0.16], [-0.62, 0.2, 0.14]],
+    { tint: CANVAS, seg: 14 });
   for (const s of [-1, 1]) {
-    b.tube('cloth', { path: pts([s * 0.2, -0.72, 0, s * 0.31, -0.92, 0.02, s * 0.33, -1.2, 0.05, s * 0.32, -1.42, 0.1]), r: 0.082, radial: 10, tint: CANVAS });
+    b.tube('cloth', {
+      path: pts([s * 0.2, -0.72, 0, s * 0.31, -0.92, 0.02, s * 0.33, -1.2, 0.05, s * 0.32, -1.42, 0.1]),
+      r: 0.082,
+      radial: 10,
+      tint: CANVAS,
+    });
     b.sphere('leather', { at: [s * 0.32, -1.52, 0.11], r: 0.082, seg: 10, rings: 7, tint: 0x5a3a26 });
     b.tube('cloth', { path: pts([s * 0.1, -1.34, 0, s * 0.12, -1.6, 0.01, s * 0.12, -1.86, 0]), r: 0.105, radial: 10, tint: CANVAS });
     b.box('leather', { at: [s * 0.12, -2.02, 0.04], size: [0.16, 0.16, 0.32], tint: 0x33261c, bevel: 0.05 });
@@ -58,7 +69,12 @@ export function deckchair(b, o) {
         const [p, r] = [seat[i], seat[i + 1]];
         for (const f of [0, 1]) {
           const P = [[x, p[0], p[1]], [x + 0.104, p[0], p[1]], [x + 0.104, r[0], r[1]], [x, r[0], r[1]]]; // prettier-ignore
-          b.quad('cloth', { nu: 1, nv: 1, p: f ? [P[1], P[0], P[3], P[2]].map((c) => [c[0], c[1] - 0.012, c[2]]) : P, tint: k % 2 ? 'cream' : 'oxide' });
+          b.quad('cloth', {
+            nu: 1,
+            nv: 1,
+            p: f ? [P[1], P[0], P[3], P[2]].map((c) => [c[0], c[1] - 0.012, c[2]]) : P,
+            tint: k % 2 ? 'cream' : 'oxide',
+          });
         }
       }
     b.wall({ at: [0, 0, -0.05], size: [0.6, 0.6, 0.9], noBake: true, see: true });
@@ -74,11 +90,15 @@ export function washing(b, o) {
       b.lathe('iron', { at: [(s * len) / 2, 0, 0], tint: 'soot', seg: 9, profile: [[0.15, -0.04], [0.15, 0.03], [0.04, 0.07]] }); // prettier-ignore
     }
     b.tube('steel', { path: pts([-len / 2, 1.88, 0, 0, 1.82, 0, len / 2, 1.88, 0]), r: 0.007, radial: 4, tint: 'cream' });
-    const items = [[-1.7, 0.5, 0.7, 'cream', 0.16], [-1.1, 0.42, 0.55, 'oxide', -0.1], [-0.5, 0.5, 0.62, 0xb9cbd0, 0.3], [0.15, 0.16, 0.42, 'mustard', 0.5], [0.42, 0.16, 0.4, 'mustard', 0.35], [1.1, 0.62, 0.95, 'cream', -0.22]]; // prettier-ignore
+    // prettier-ignore
+    const items = [[-1.7, 0.5, 0.7, 'cream', 0.16], [-1.1, 0.42, 0.55, 'oxide', -0.1], [-0.5, 0.5, 0.62, 0xb9cbd0, 0.3], [0.15,
+      0.16, 0.42, 'mustard', 0.5], [0.42, 0.16, 0.4, 'mustard', 0.35], [1.1, 0.62, 0.95, 'cream', -0.22]];
     for (const [x, w, h, tint, tilt] of items) {
       b.at({ x, y: 1.83, rx: tilt }, () => {
         b.box('cloth', { at: [0, -h, 0], size: [w, h, 0.018], tint, bevel: 0.005, seg: 0.5 });
-        if (tint === 'cream') for (const e of [0.12, 0.2]) b.box('cloth', { at: [0, -h + e, 0], size: [w + 0.002, 0.02, 0.0195], tint: 'oxide', bevel: 0 }); // prettier-ignore
+        // prettier-ignore
+        if (tint === 'cream') for (const e of [0.12, 0.2]) b.box('cloth', { at: [0, -h + e, 0], size: [w + 0.002, 0.02, 0.0195],
+          tint: 'oxide', bevel: 0 });
       });
     }
   });

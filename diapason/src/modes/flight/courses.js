@@ -80,7 +80,7 @@ export const COURSES = {
     { id: 'coupler1', piece: 'coupler', how: 'clamps' },
     { id: 'coupler2', piece: 'coupler', how: 'tunnel' },
     LEG_IN(false),
-    narrows({ foes: [{ at: 200, kind: 'moth', n: 6, every: 0.3 }, { at: 1500, kind: 'moth', n: 3, every: 0.4 }] }), // prettier-ignore
+    narrows({ foes: [{ at: 1500, kind: 'moth', n: 6, every: 0.3 }, { at: 2500, kind: 'moth', n: 3, every: 0.4 }] }), // prettier-ignore
     { id: 'coupler3', piece: 'coupler', how: 'hammer' },
     { id: 'coupler4', piece: 'coupler', how: 'shutters' },
     LEG_CHASE(false),

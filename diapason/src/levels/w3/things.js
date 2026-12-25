@@ -5,8 +5,11 @@ import { layGun } from '../../actors/pickups.js';
 import { Battery } from '../../modes/turret/battery.js';
 import { placeCard } from '../../world/card.js';
 import { Lever } from '../../world/toys.js';
-import { clamp } from '../../core/util.js';
-import { BAY, CAR, HOIST, LEDGE, LEN, SHAFT, STAND, STOVE } from './map.js';
+import { Spring, clamp, smooth } from '../../core/util.js';
+import { Mover } from '../../world/mover.js';
+import { addUse } from '../../world/script.js';
+import { BAY, BELL, CAR, HOIST, LEDGE, LEN, MESS, SHAFT, STAND, STOVE, TOP } from './map.js';
+import { CHIMNEY } from './outside.js';
 import { people } from './people.js';
 import { Seat } from './seat.js';
 
@@ -24,10 +27,23 @@ export function hang(S, L) {
   });
   W.locker = locker(L, W);
   W.kettle = new Kettle(L);
+  W.bell = new Bell(L);
+  W.siege = new Siege(S, L, W);
+  W.day = new Daylight(L);
+  /** The chain runs again. now: as if it had been running for a while. */
+  W.freed = (now) => {
+    W.freeable = true;
+    W.hoist.free();
+    W.siege.on = false;
+    if (now) return;
+    S.sound('hoist', W.lever.use.pos, { vol: 0.9 });
+    S.sound('power_up', W.lever.use.pos, { vol: 0.5 });
+  };
   W.seat = new Seat(S, L, W);
   people(S, L, W);
   W.card = placeCard(S, L, LEDGE, { ry: Math.PI / 2 });
-  into(L, 'mess', W.kettle);
+  into(L, 'mess', W.coat);
+  into(L, 'top', W.bell);
   into(L, 'shaft', W.locker, W.lever);
   return W;
 }
@@ -67,6 +83,7 @@ class Kettle {
     this.L = L;
     this.boil = this.k = 0.3;
     this.t = 0;
+    this.flue = { x: CHIMNEY[0], y: CHIMNEY[1] + 0.3, z: CHIMNEY[2] };
     this.spout = { x: STOVE[0] - 0.12, y: 1.12, z: STOVE[2] + 0.16 };
     L.add(this);
   }
@@ -75,6 +92,7 @@ class Kettle {
     const { fx, audio } = this.L.G;
     if ((this.t -= dt) <= 0) {
       this.t = 0.18;
+      if (this.L.G.mode) fx?.smoke?.(this.flue, { n: 1, size: 0.5, life: 2.4, rise: 0.9, color: 0x6a5c54, alpha: 0.3 });
       fx?.smoke?.(this.spout, { n: 1, size: 0.06 + this.k * 0.14, life: 1.1, rise: 0.5 + this.k * 0.8, color: 0xe8eef0, alpha: 0.14 + this.k * 0.3 });
     }
     // an E, a bit sharp, and it wobbles at the end
@@ -89,4 +107,82 @@ class Kettle {
   dispose() {
     this.quiet();
   }
+}
+
+/** Very large. It rings when the car is in, and nobody up here has ever remarked on it. */
+class Bell {
+  constructor(L) {
+    this.L = L;
+    this.lean = new Spring(9, 0.55);
+    this.m = new Mover(L, {
+      at: BELL,
+      build(b) {
+        const p = [[0, 0.05], [0.16, 0.03], [0.21, -0.05], [0.24, -0.3], [0.3, -0.52], [0.42, -0.7], [0.45, -0.78], [0.4, -0.78], [0.27, -0.52], [0.2, -0.3], [0, -0.1]]; // prettier-ignore
+        b.lathe('brass', { profile: p.reverse(), seg: 28, crease: 0.6 });
+        b.cyl('iron', { at: [0, -0.86, 0], r: 0.03, h: 0.6, seg: 8, tint: 'ink' });
+        b.sphere('iron', { at: [0, -0.86, 0], r: 0.075, seg: 10, rings: 8, tint: 'ink' });
+        b.box('iron', { at: [0, 0.03, 0], size: [0.12, 0.14, 0.5], tint: 'ink', bevel: 0.02 });
+      },
+    });
+    this.use = addUse(L, { pos: { x: BELL[0], y: 1.75, z: BELL[2] }, label: 'Ring it', reach: 2.1, cone: 0.5, fn: () => this.ring() });
+    L.add(this);
+  }
+  get root() {
+    return this.m.root;
+  }
+  ring() {
+    const at = { x: BELL[0], y: BELL[1] - 0.6, z: BELL[2] };
+    this.lean.v += 2.6;
+    this.L.G.audio?.at?.('bell_plate', at, { vol: 1.6, rate: 0.36, range: 40 });
+    this.L.G.audio?.at?.('ring', at, { vol: 0.7, rate: 0.5, range: 40 });
+  }
+  update(dt) {
+    this.m.root.rotation.z = this.lean.step(dt) * 0.5;
+  }
+  dispose() {}
+}
+
+/** While the gun has nothing in it, the moths have the glass to themselves: thuds from upstairs, and the lamps duck. */
+class Siege {
+  constructor(S, L, W) {
+    Object.assign(this, { S, L, W, on: false, t: 2, k: 1 });
+    this.want = 1;
+    L.add(this);
+  }
+  update(dt) {
+    const { S, L } = this;
+    if (this.on && (this.t -= dt) <= 0) {
+      this.t = 3.2 + L.rng() * 4.5;
+      this.k = 0.25;
+      const at = { x: 0, y: 3, z: 0 };
+      S.sound('hull_hit', at, { vol: 0.9, rate: 0.7 + L.rng() * 0.25, range: 60 });
+      S.shake(0.22);
+    }
+    const goal = this.on ? 0.62 : 1;
+    this.k += (goal - this.k) * Math.min(1, dt * 1.8);
+    if (Math.abs(this.k - this.shown) < 0.004) return;
+    this.shown = this.k;
+    S.power('shaft', this.k);
+    S.power('mess', 0.35 + 0.65 * this.k);
+  }
+  dispose() {}
+}
+
+/** There is one sun, and no roof stops it: it goes in when the player does. */
+class Daylight {
+  constructor(L) {
+    this.L = L;
+    this.full = L.sun?.intensity || 0;
+    L.add(this);
+  }
+  update() {
+    const { sun, G } = this.L;
+    if (!sun) return;
+    const { z, x } = G.player.pos;
+    const gun = 1 - smooth(clamp((z - 5.6) / 3));
+    const way = smooth(clamp((z - TOP.z[1] + 1.6) / 1.6));
+    const inside = x > MESS.x[1] || z > MESS.z[0] ? 0 : gun;
+    sun.intensity = this.full * Math.max(G.mode ? 1 : inside, x > SHAFT.x[0] ? 0 : way);
+  }
+  dispose() {}
 }

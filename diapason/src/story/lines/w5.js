@@ -392,4 +392,103 @@ export default {
     ['ambry', 'Back again? I do that. One comes up for a pencil and stays till two in the morning.'],
     ['helm', "Bubble's in the middle. Look, don't lean."],
   ],
+
+  // ---- the rest of the bridge -----------------------------------------------------------------------------------------
+  // Anybody you stop and talk to: one conversation a visit, the last one again. Everybody here is very good at something.
+  crew: {
+    helm: [
+      [['helm', "Ask me to hold still. Go on. That's the whole of the job."]],
+      [['helm', 'People ask what I steer round. Nothing. If I ever had to steer round something I should have to sit down.']],
+    ],
+    signals: [
+      [['signals', "It's mostly eggs. Forty years of code books and it's mostly eggs."]],
+      [['signals', "Battery Nine says good morning back. They've got the hang of it. I may live to regret you."]],
+    ],
+    wind: [
+      [['wind', "There's no trick to it. You just have to like her."]],
+      [['wind', 'I open the window at home and I count. He says, come to bed. I say, she has not breathed out yet.']],
+    ],
+    obuya: [
+      [['obuya', "I'm all right. I'm counting."]],
+      [['obuya', 'Thirty-one again. I had thirty-two a minute ago.']],
+    ],
+    mate: [
+      [['mate', "He does left, I do right. We had words about straight on, but that's all settled."]],
+      [['mate', "I've held her nose down since breakfast. It's a knack. Don't tell him it's a knack."]],
+    ],
+    gunsA: [
+      [['gunsA', "Five batteries. I ring them, they shout. I'm deaf in this ear and they're deaf in both."]],
+      [['gunsA', 'Six wants to know if you got here all right. I said yes. They said WHAT.']],
+    ],
+    gunsB: [
+      [['gunsB', "I'm Guns from two o'clock. I come early for the chair."]],
+      [['gunsB', 'Nobody has asked me anything since Tuesday, and I knew all of it.']],
+    ],
+    plotter: [
+      [['plotter', "Don't lean on Ottava, please. Everybody leans on Ottava."]],
+      [['plotter', "He's counted those pencils four times. I've got the other one. I'm waiting for a good moment."]],
+    ],
+    earphones: [
+      [['earphones', "It's either a battle or somebody frying something. I've put 'frying'."]],
+      [['earphones', 'You can hear Laundry, if you go up a bit. They sing. They think nobody knows.']],
+    ],
+    under: [
+      [['under', "She breathes in, I write 'in'. She breathes out, I write 'out'. There is a gap for remarks."]],
+      [['under', "I put 'lovely' once, under remarks. It came back stamped."]],
+    ],
+    tramsA: [
+      [['tramsA', 'Tram Four was always late, so they moved the timetable. Now it is early, and there are complaints.']],
+      [['tramsA', "Every little light's a tram. That one has been stuck since Monday. They say it's a good view and please don't hurry."]],
+    ],
+    tramsB: [
+      [['tramsB', "I'm the spare. In case she gets excited."]],
+      [['tramsB', "It's a very good book. There's a tram in it."]],
+    ],
+    returnsA: [
+      [['returnsA', 'Everything, three times. One for him, one for Accounts, one for the stove.']],
+      [['returnsA', "I've been asked for the number of pencils on the bridge. I've had three answers and one of them cried."]],
+    ],
+    returnsB: [
+      [['returnsB', "I check hers. She checks mine. It's a wonder we get in each morning."]],
+      [['returnsB', "You're down as 'one, assorted'. I'll see what I can do."]],
+    ],
+    lamps: [
+      [['lamps', "That's every lamp aboard. This is your bunk. You want to turn in earlier."]],
+      [['lamps', "I put them all out once, for a second, for a dare. Nine thousand people said 'oh'."]],
+    ],
+    doors: [
+      [['doors', "Somebody on Pedal Nine has propped one open with a boot. I could shut it. But I've got used to the boot."]],
+      [['doors', "That's yours, that light. That's you, coming in. I thought, hello."]],
+    ],
+    tansley: [
+      [['tansley', "Two sugars. I've seen your file, dear."]],
+      [['tansley', "He has it black, with nothing. Then he looks at everyone else's biscuits."]],
+    ],
+    brass: [
+      [['brass', 'Forty-one lines, one for each world. I do ten a day. I have never caught up with the first.']],
+      [['brass', "Mind the desk. I've just done the desk. I'm not to touch the glass, I'm to think about the glass."]],
+    ],
+    lookout: [
+      [['lookout', "Nothing. Lovely, isn't it? I write it down every ten minutes."]],
+      [['lookout', "You look for something for so long that you'd be quite cross if it came."]],
+    ],
+    relief: [[['relief', "I'm on at four. Is it four? Don't tell me."]]],
+    cobb: [[['cobb', 'Feet.']], [['cobb', 'I have been on this door for nineteen years. It has never once got past me.']]],
+    lightowler: [[['lightowler', "He's in a good mood, today."]], [['lightowler', "It was a big portrait. I'm not to say of who."]]],
+  },
+  // What they say to each other as you go by. Once each.
+  murmur: {
+    helm: ['Half a hair to port. Half a hair it is.'],
+    signals: ['Kettle to Choir, please. No. Kettle. As in kettle.'],
+    wind: ['Two inches on the Swell, and gently.'],
+    mate: ['Nose is where it was.'],
+    gunsA: ['Battery Three, say again? No, dear, just the numbers.'],
+    plotter: ['Mark. And mark. And that one is a biscuit.'],
+    earphones: ['Somebody is whistling on nine.'],
+    under: ['In. And hold. And out.'],
+    tramsA: ['Four has arrived. Tell nobody.'],
+    returnsA: ['Third copy of the third copy.'],
+    lamps: ['Corridor twelve, lights down. Night, all.'],
+    lookout: ['Twenty past. Nothing. Still nothing.'],
+  },
 };

@@ -38,8 +38,8 @@ export const drill = [
   { t: 0, call: 'drogue', from: [-58, 20, 900] },
   { t: 0.4, kind: 'drogue', from: [-62, 18, 800], to: [58, 30, 640], speed: 44, hp: 3 },
   { gate: 0, breath: 1.4 },
-  { t: 0, call: 'drogue', from: [30, 34, 1500] },
-  { t: 0.4, kind: 'drogue', from: [36, 40, 1300], to: [-44, 12, 520], speed: 66, hp: 3 },
+  { t: 0, call: 'drogue', from: [72, 14, 1700] }, // out of the dust beside Tacet, so that the gun has to look that way
+  { t: 0.4, kind: 'drogue', from: [76, 17, 1300], to: [-44, 12, 520], speed: 66, hp: 3 },
 ];
 
 /** Fifteen, high left. */
@@ -49,10 +49,10 @@ export const moths = [
   { t: 2.8, kind: 'moth', n: 4, from: [40, 27, 2500], at: [24, 18, 400], pack: 1, every: 2.6, side: 1 },
   { gate: 1, breath: 1.6 },
   { t: 0, call: 'moths', from: [-30, 24, 2600], n: 5 },
-  { t: 2, kind: 'moth', n: 5, from: [-34, 24, 2400], at: [-21, 16, 390], pack: 2, every: 3.6, side: -1 },
+  { t: 2, kind: 'moth', n: 5, from: [-34, 24, 2400], at: [-21, 16, 390], pack: 2, every: 3.1, side: -1 },
   { gate: 1, breath: 2 },
   { t: 0, call: 'moths', from: [12, 40, 2600], n: 6 },
-  { t: 2, kind: 'moth', n: 6, from: [16, 42, 2400], at: [4, 27, 420], pack: 3, every: 4.4, side: 0 },
+  { t: 2, kind: 'moth', n: 6, from: [16, 42, 2400], at: [4, 27, 420], pack: 3, every: 3.6, side: 0 },
 ];
 
 /** A line of three that has to be led, and the moths that come with it. */

@@ -42,7 +42,7 @@ export class Combat {
     const max = o.max ?? 120;
     const w = L.phys.ray(p.x, p.y, p.z, d.x, d.y, d.z, max, o.mask ?? HIT.SHOT);
     let best = w ? w.t : max;
-    let hit = w ? { t: w.t, x: w.x, y: w.y, z: w.z, nx: w.nx, ny: w.ny, nz: w.nz, c: w.c, surf: w.c.surf || 'metal' } : null;
+    let hit = w ? { t: w.t, x: w.x, y: w.y, z: w.z, nx: w.nx, ny: w.ny, nz: w.nz, c: w.c, surf: w.c.surf || 'metal', target: w.c.target } : null; // a solid thing may be breakable: see hitTarget
     if (o.actors !== false) {
       for (const a of L.actors) {
         if (a.down || a.dead || a === o.ignore || a.ghost) continue;

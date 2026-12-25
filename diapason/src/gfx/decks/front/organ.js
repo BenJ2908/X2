@@ -197,7 +197,7 @@ export function organConsole(b, o = {}) {
         const z = K.z - i * K.dz;
         b.at({ y, z, rx: i * 0.035 }, () => {
           // o.playable: the level hangs the keys of the two lower manuals itself, because they go down
-          if (o.playable && i < 2) (F.decks ||= []).push(frameOf(b, [0, 0, 0], { ...K }));
+          if (o.playable && i < 2) (F.decks ||= []).push(frameOf(b, [0, 0, 0], { keys: K.n, kw: K.kw, d: K.d, curve: K.curve }));
           else keys(b, { n: K.n, kw: K.kw, d: K.d, curve: K.curve, fine: !!b.detail });
           // cheeks, and the slip below with its row of ivory pistons
           for (const s of [-1, 1]) b.at({ x: s * (wide / 2 + 0.045), z: 0.045, ry: s * -0.23 }, () => b.box('walnut', {

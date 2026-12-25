@@ -2,6 +2,7 @@
 // their skips put it the way it should be.
 import { Wheel } from '../../world/toys.js';
 import { placeCard } from '../../world/card.js';
+import { slice, thin } from '../../world/slices.js';
 import { Chest } from '../../modes/valves.js';
 import { Crane } from '../../modes/crane.js';
 import { Car } from './shaft.js';
@@ -37,7 +38,16 @@ export function hang(S, L) {
   placeCard(S, L, [WALK.x + 0.9, WALK.y + 0.02, WALK.z1 - 1.9], { ry: 0.6 });
   W.trouble = new Trouble(L, W);
   people(S, L, W);
+  lighten(L, W);
   return W;
+}
+
+/** A hall this long is half behind you, and nobody can see a rivet at the far end of it. */
+function lighten(L, W) {
+  slice(L, 'deck');
+  thin(W.coats.root, { edge: 0.34, far: 20 });
+  for (const t of L.things) if (t.root && t !== W.coats) thin(t.root);
+  for (const s of W.shutters) thin(s.root, { edge: 0.25, far: 12 });
 }
 
 function wheel(L, W, i, x, z) {

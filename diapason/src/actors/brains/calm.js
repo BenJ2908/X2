@@ -14,6 +14,7 @@ export function* routine(e) {
   if (e.task) yield* errand(e);
   else if (e.o.chat) yield* gossip(e);
   else if (e.route) yield* rounds(e);
+  else if (e.o.beside) yield* beside(e);
   else yield* standing(e);
 }
 
@@ -52,6 +53,29 @@ function* rounds(e) {
       e.leg = (e.leg + e.step + r.length) % r.length;
     }
     if (!ok) yield 1;
+  }
+}
+/** Goes where a colleague goes, a step behind and on whichever side there is room. */
+function* beside(e) {
+  const a = e.o.beside;
+  const p = { x: 0, y: 0, z: 0 };
+  for (;;) {
+    if (a.down || a.dead || a.state !== 'unaware') {
+      yield* lookAbout(e, 2.4);
+      yield 0.6;
+      continue;
+    }
+    const s = Math.sin(a.yaw);
+    const c = Math.cos(a.yaw);
+    for (const k of [1, -1]) {
+      Object.assign(p, { x: a.pos.x + s * 0.55 + c * 0.95 * k, y: a.pos.y, z: a.pos.z + c * 0.55 - s * 0.95 * k });
+      if (e.L.phys.sees(a.pos.x, a.pos.y + 1, a.pos.z, a.pos.x + (p.x - a.pos.x) * 1.45, a.pos.y + 1, a.pos.z + (p.z - a.pos.z) * 1.45)) break;
+    }
+    if (e.distTo(p) > 0.6) yield* e.go(p, { near: 0.3, sec: 0.9 });
+    else {
+      if (a.speed < 0.2) e.face(a.yaw);
+      yield 0.25;
+    }
   }
 }
 function nearest(e, r) {
@@ -105,6 +129,7 @@ export function* wake(e) {
 /** Two or more with the same `chat` stand about and talk. The one who arrived first keeps the conversation going. */
 function* gossip(e) {
   if (e.distTo(e.post) > 0.8) yield* e.go(e.post, { near: 0.35, sec: 60 });
+  if (e.o.clip) e.pose(e.o.clip, { loop: true });
   for (;;) {
     const mates = e.mind.men.filter((o) => o !== e && o.o.chat === e.o.chat && o.state === 'unaware');
     if (!mates.length) {
@@ -117,7 +142,7 @@ function* gossip(e) {
     if (mates.every((o) => o.id > e.id)) yield* converse(e, mates);
     else {
       yield rnd(1.5, 4);
-      if (!e.talking && chance(0.4)) e.pose(chance(0.6) ? 'nod' : 'shrug');
+      if (!e.talking && !e.o.clip && chance(0.4)) e.pose(chance(0.6) ? 'nod' : 'shrug');
     }
   }
 }
@@ -136,7 +161,7 @@ function* converse(e, mates) {
     yield until(() => near() && !G.talk?.now, 1e9);
     if (who.state !== 'unaware') return;
     M.voice.line(who, text);
-    who.pose('talk');
+    if (!who.o.clip) who.pose('talk');
     yield 0.2;
     yield until(() => !G.talk?.now, 9);
     yield rnd(0.25, 0.7);

@@ -220,6 +220,11 @@ export function deepCell(b, L, F) {
     for (const s of [-1, 1]) box(b, 'enamel', [s * 1.73, 0, 0], [0.08, 2.64, 0.3], { tint: 'bone' });
     b.wall({ size: [3.5, 2.66, 0.62] });
   });
+  // by the door, one on each side of it: what lets it go, and what rings upstairs
+  for (const [px, text] of [[-1.55, 'DOOR'], [1.55, 'CAPTAIN STROUD']]) {
+    box(b, 'enamel', [px, 0.78, 2.6], [0.72, 0.92, 0.2], { tint: 'bone' });
+    sign(b, text, { at: [px, 1.6, 2.495], ry: S, h: 0.1, w: 0.62, style: 'small', px: 300 });
+  }
   // folded napkins, six years of them, in order
   for (let i = 0; i < 9; i++) box(b, 'cloth', [-4.72, 0.02 + i * 0.022, 1.9], [0.24, 0.02, 0.24], { tint: i % 3 ? 'cream' : 'bone', bevel: 0.004 });
 }

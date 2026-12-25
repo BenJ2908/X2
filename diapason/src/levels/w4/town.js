@@ -18,8 +18,8 @@ const STOP = 0.56; // along FRONT: the corner where the hill comes down
 const LAKE = { x: 0.02, y: -0.16, a: 0.82, b: 0.27, tilt: 0.1 };
 const WINDOW = [0.318, 0.56];
 
-const LAMP = [1, 0.74, 0.4];
-const SHORE = [1, 0.86, 0.6];
+const LAMP = [1, 0.68, 0.32];
+const SHORE = [1, 0.8, 0.5];
 const PANE = [1, 0.62, 0.27];
 const v = new THREE.Vector3();
 const w = new THREE.Vector3();
@@ -44,23 +44,31 @@ function lights() {
   for (const [curve, n, wide, t0] of [
     [FRONT, 44, 0.017, 0.1],
     [HILL, 21, 0.015, 0.16],
-  ])
+  ]) {
+    // the road itself, with the light of all of them on it
+    for (let i = 0; i <= n; i++) {
+      curve.getPoint(i / n, v);
+      add(v.x, v.y, 0.05, LAMP, 0.055, t0 + 0.25 * Math.abs(i / n - 0.5) + 0.08);
+    }
     for (let i = 0; i <= n; i++)
       for (const side of [-1, 1]) {
         const t = clamp((i + (side > 0 ? 0.5 : 0)) / n);
         curve.getPoint(t, v);
         curve.getTangent(t, w);
         if (rng() < 0.04) continue; // one or two want a new wick
-        add(v.x - w.y * wide * side, v.y + w.x * wide * side, 0.011, LAMP, 0.8 + rng() * 0.35, t0 + 0.25 * Math.abs(t - 0.5) + rng() * 0.12);
+        add(v.x - w.y * wide * side, v.y + w.x * wide * side, 0.0125, LAMP, 1.5 + rng() * 0.6, t0 + 0.25 * Math.abs(t - 0.5) + rng() * 0.12);
       }
+  }
   // both sides of the water, and what the water does with them
   for (let i = 0; i < 58; i++) {
     const a = (i / 58) * Math.PI * 2;
     const [x, y] = shore(a, 1.03);
     if (Math.abs(x - 0.07) < 0.03 && y > -0.1) continue;
     const t = 0.34 + rng() * 0.2;
-    add(x, y, 0.0095, SHORE, 0.62 + rng() * 0.25, t);
-    if (Math.sin(a) > 0.15) for (const k of [1, 2, 3, 4]) if (inLake(x, y - 0.026 * k, 0.99)) add(x + (rng() - 0.5) * 0.004, y - 0.026 * k, 0.013, SHORE, 0.17 / k ** 0.7, t + 0.08);
+    add(x, y, 0.0105, SHORE, 1 + rng() * 0.35, t);
+    if (Math.sin(a) > 0.15)
+      for (const k of [1, 2, 3, 4])
+        if (inLake(x, y - 0.026 * k, 0.99)) add(x + (rng() - 0.5) * 0.004, y - 0.026 * k, 0.013, SHORE, 0.17 / k ** 0.7, t + 0.08);
   }
   // the pier. Wicks will only ask
   for (let i = 1; i <= 8; i++) {
@@ -76,7 +84,7 @@ function lights() {
       for (let j = 0; j < high; j++) {
         const [px, py] = [x + (i * tx - j * ty * 0.3) * 0.015, y + i * ty * 0.015 + j * 0.0135];
         if (rng() < 0.42 || inLake(px, py, 1.08) || Math.hypot(px - WINDOW[0], py - WINDOW[1]) < 0.062) continue;
-        add(px, py, 0.0058, PANE, 0.34 + rng() * 0.42, 0.45 + rng() * 0.4);
+        add(px, py, 0.0062, PANE, 0.6 + rng() * 0.7, 0.45 + rng() * 0.4);
       }
   };
   for (let i = 0; i < 150; i++) {
@@ -105,7 +113,9 @@ void main() {
 }`;
 const FRAG = /* glsl */ `
 varying vec3 vC;
-void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float d = dot( q, q ); if ( d > 1.0 ) discard; gl_FragColor = vec4( vC * ( exp( - d * 9.0 ) + .10 * exp( - d * 2.5 ) - .008 ), 1.0 ); }`;
+// prettier-ignore
+void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float d = dot( q,
+  q ); if ( d > 1.0 ) discard; gl_FragColor = vec4( vC * ( exp( - d * 9.0 ) + .10 * exp( - d * 2.5 ) - .008 ), 1.0 ); }`;
 
 /** The night round it: the grey goes out of the moon as your eye gets used to the dark, and what is left is the lamps. */
 const DARK = /* glsl */ `
@@ -181,7 +191,8 @@ export class Town {
       new THREE.ShaderMaterial({
         name: 'town-night',
         uniforms: this.u,
-        vertexShader: 'varying vec2 vQ; void main() { vQ = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+        vertexShader:
+          'varying vec2 vQ; void main() { vQ = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
         fragmentShader: DARK,
         transparent: true,
         depthWrite: false,
@@ -205,7 +216,11 @@ export class Town {
     // right and up as they are for somebody standing on the hull
     const right = v.crossVectors(dir, w.set(0, 1, 0)).normalize();
     const up = w.crossVectors(right, dir);
-    root.position.copy(c.position).addScaledVector(dir, AWAY).addScaledVector(right, AT[0] * AWAY).addScaledVector(up, AT[1] * AWAY);
+    root.position
+      .copy(c.position)
+      .addScaledVector(dir, AWAY)
+      .addScaledVector(right, AT[0] * AWAY)
+      .addScaledVector(up, AT[1] * AWAY);
     root.lookAt(c.position);
     this._tram(dt);
     this._lantern(dt);

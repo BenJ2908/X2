@@ -19,9 +19,14 @@ const FONT = {
 const SAYS = ['MIND YOUR HEAD', 'NO FISHING', 'TICKETS PLEASE', 'DELAYED', 'SLOW', 'NO LADDERS', 'QUIET PLEASE', 'WAY OUT', 'STAND ON THE RIGHT'];
 
 /** A word in bulbs. at: the middle of its lower edge; pitch: metres between bulbs; up: which way the letters stand. */
-export function letters(leg, text, at, pitch, { up = [0, 1, 0], colour = LAMP.WHITE, power = 7, size = pitch * 0.62 } = {}) {
+export function letters(leg, text, at, pitch, { up = [0, 1, 0], colour = LAMP.WHITE, power = 9, size = pitch * 0.62, back = false } = {}) {
   const wide = text.length * 6 - 1;
   let n = 0;
+  // a black board behind, or nobody could read it against the sky
+  if (back) {
+    leg.geo.paint(K.dark, 0, 0.4, 0).box([at[0], at[1] + 3 * pitch, at[2] - 1.6], [(wide + 2) * pitch, 9.4 * pitch, 0.8]);
+    leg.geo.paint(K.trim, 0, 0.02, 0).box([at[0], at[1] + 3 * pitch, at[2] - 2.6], [(wide + 3.4) * pitch, 10.8 * pitch, 1]);
+  }
   [...text].forEach((ch, i) => (FONT[ch] || []).forEach((row, j) => {
     for (let k = 0; k < 5; k++) {
       if (!(row & (16 >> k))) continue;
@@ -72,7 +77,7 @@ const DO = {
         for (const a of [-1, 1]) leg.lamp([x + t * w, y + a * top, z + 4], i % 3 ? LAMP.WHITE : LAMP.GREEN, 6, 1.7);
       }
       const text = SAYS[(leg.said = (leg.said ?? leg.rng.int(0, SAYS.length - 1)) + 1) % SAYS.length];
-      if (w > 60) letters(leg, text, [x, y + top + 9, z + 4], Math.min(1.7, (w * 1.8) / (text.length * 6)));
+      if (w > 60) letters(leg, text, [x, y + top + 9, z + 4], Math.min(1.8, (w * 1.8) / (text.length * 6)), { back: true, power: 15 });
     }
   },
   /** Cables across the Gap, near the lane but never in it, with shirts. */

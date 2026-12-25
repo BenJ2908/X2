@@ -109,7 +109,7 @@ function room(b) {
     rope(b, [[0.66, 0.12, 0.0], [0.645, 0.03, 0.038], [0.655, -0.06, 0.036], [0.65, -0.12, 0.0]], 0.006);
   });
   pipe(b, 'leather', [[-0.8, -0.325, -0.77], [0, -0.318, -0.78], [0.8, -0.325, -0.77]], 0.028, { bend: 0.2, tint: PAD, radial: 8 });
-  block(b, 'walnut', [0, -0.352, -0.9], [1.6, 0.04, 0.26], { tint: 0x5a3a26 });
+  block(b, 'walnut', [0, -0.352, -0.9], [1.6, 0.04, 0.26], { tint: PAD });
   // throttle, on the left where your hand falls
   block(b, 'brass', [-0.74, -0.57, -0.5], [0.07, 0.07, 0.3], { tint: C.brass, wear: 0.6 });
 

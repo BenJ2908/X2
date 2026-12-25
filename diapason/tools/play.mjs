@@ -7,6 +7,7 @@
 //   --die 3         knock the player out 3 s into every beat, to prove that each one restarts cleanly
 //   --tour          visit the level with the visitor's pass (no mission)
 //   --roam          with --tour: blunder about for --sec seconds and list every place you can fall out of the world or get stuck
+//   --listen        let everybody finish what they are saying, as a person would (the bot is otherwise in a hurry)
 //   --path loyal    start with this campaign path already chosen     --chapter 5   ... and this many Watches finished
 //   --job name      run a side job instead of the story
 //   --fine          load everything the eye would need although no pictures are asked for (without --shots, --sheet or --perf a
@@ -78,7 +79,7 @@ if (has('title')) {
         const i = opts.findIndex((x) => x.id === w);
         return i >= 0 ? i : Math.min(+w || 0, opts.length - 1);
       };
-      const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick, die: +o.die || 0, roam: o.roam }));
+      const bot = (window.bot = new window.Bot(G, { god: !o.mortal, pick, die: +o.die || 0, roam: o.roam, hurry: !o.listen }));
       if (o.path) G.save.data.path = o.path;
       if (o.chapter) G.save.data.unlocked = 1 + (G.save.data.chapter = +o.chapter);
       if (code) await new (Object.getPrototypeOf(async function () {}).constructor)('G', 'bot', code)(G, bot);
@@ -107,7 +108,7 @@ if (has('title')) {
         small: !out && !has('fine') && get('tier', 'low') === 'low',
         mortal: has('mortal'),
         tour: has('tour'),
-        roam: has('roam'),
+        roam: has('roam'), listen: has('listen'),
         die: get('die', 0),
         path: get('path', null),
         chapter: get('chapter', null),

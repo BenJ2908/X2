@@ -2,7 +2,7 @@
 // Still things only, and the marks people stand on.
 import { Plan, bench, crate, drum, floorSign, locker, sign } from '../../gfx/kit.js';
 import {
-  boardingSteps, bridge, cableReel, chocks, cutterHanger, deckLamps, fireHose, floorDrain, fuelCart, gallery, ironStairs, lane, louvreFrame, overheadRail,
+  boardingSteps, bridge, cableReel, chocks, cutterHanger, deckLamps, fireHose, floorDrain, fuelCart, gallery, ironStairs, lane, overheadRail,
   platform, pressureDial, puddle, speakingTubes, swanLamp, toolChest, wear,
 } from '../../gfx/decks/works.js'; // prettier-ignore
 import { cutRects, floorWithHoles, pairs, strut, trios } from '../../gfx/decks/works/common.js';
@@ -16,16 +16,16 @@ const HOLE = [WELL.x0, WELL.z0, WELL.x1, WELL.z1];
 export function build(b, L) {
   const p = new Plan(b, L);
   p.room('deck', {
-    ...DECK, style: 'hangar', reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6], number: false,
+    ...DECK, style: 'hangar', lamp: 215, reverb: 'hall', ambience: 'hangar', floorFn: floor, label: 'Swell Deck', probe: [0, 5, 6], number: false,
   }); // prettier-ignore
-  p.room('stores', { ...STORES, style: 'hangar', lamp: 3.6, reverb: 'room', ambience: 'hangar', label: 'Stores' });
+  p.room('stores', { ...STORES, style: 'hangar', lamp: 4.4, reverb: 'room', ambience: 'hangar', label: 'Stores' });
   p.link('deck', 'stores', { at: DOOR, w: 3.4, h: 2.8 });
   // the rest of the deck, as far as anybody here needs it: two doors, and whoever comes through them
   for (const [id, at, x] of [['way-w', -11, [-31, -24.4]], ['way-e', -16, [24.4, 31]]]) {
     p.room(id, { x, z: [at - 2.6, at + 2.6], h: 3.2, style: 'hangar', lamp: 2.6, reverb: 'room', ambience: 'hangar' });
     p.link('deck', id, { at, w: 2.8, h: 2.6 });
   }
-  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.8, lamp: 1.2, uplights: 0, laylight: 0, dials: false, rose: false });
+  p.room('intake', { ...INTAKE, style: 'pedal', reverb: 'hall', ambience: 'bellows', label: 'Pedal Intake', wet: 0.8, lamp: 0.42, uplights: 0, laylight: 0, dials: false, rose: false });
   p.build();
   L.cells.get('deck').box[1] = -WELL.deep; // the hole belongs to it too
   b.inCell('deck', () => {
@@ -117,7 +117,7 @@ function ways(b) {
   ironStairs(b, { at: [x, 0, foot], rise: UP, w: 2 });
   platform(b, { at: [x, UP, CROSS], size: [2.6, 2.2], rails: 'w', legs: UP });
   bridge(b, [x, UP, CROSS - 0.7], [x, UP, z + 0.9], { w: 1.9 });
-  platform(b, { at: [x + 1.1, UP, z], size: [4.2, 2.8], rails: 'nw', gaps: { n: [[0, 0]] } });
+  platform(b, { at: [x + 1.1, UP, z], size: [4.2, 2.8], rails: 'nw' });
   for (const [px, pz] of [[x - 0.9, z - 1.3], [x + 3.1, z - 1.3], [x - 0.9, z + 1.3]]) // prettier-ignore
     strut(b, 'steel', [px, UP, pz], [px, DECK.h - 0.3, pz], { w: 0.08, t: 0.08, seg: 6 });
   sign(b, 'RAIL FOUR\nHAS YOUR PILOT EATEN?', { at: [x - 1.02, UP + 1.55, z + 0.2], ry: Q, h: 0.55, w: 1.9, style: 'plate' });
@@ -147,6 +147,7 @@ function paint(b) {
   floorSign(b, '3', { at: [4.6, 0, RAILS[2].z], h: 6, w: 4.6, style: 'paint', px: 60 });
   const box = (x, z, hx, hz) => lane(b, [[x - hx, z - hz], [x + hx, z - hz], [x + hx, z + hz], [x - hx, z + hz]], { w: 0.16, loop: true, fg: '#d9a441' }); // prettier-ignore
   for (const r of RAILS) for (const x of r.x) box(x, r.z, 3.6, 4.4);
+  floorSign(b, 'WET PAINT', { at: [3.6, 0, 2.7], h: 0.8, w: 3.6, style: 'paint', px: 90 });
   floorSign(b, 'MIND THE DROP', { at: [6.2, 0, -7.6], h: 0.85, w: 4.6, style: 'paint' });
   floorDrain(b, { at: [0, 0, 24.6], size: [8, 0.4] });
   for (const [x, z, w, v] of [[-12, 12, 3, 0], [9, 3, 2.4, 1], [-3, 6, 2.8, 0], [17, -6, 2.6, 1], [2, 21, 3.4, 0]]) // prettier-ignore
@@ -258,7 +259,7 @@ function intake(b) {
     b.box('enamel', { at: [cx, yy, s - 0.25], size: [15, 0.86, 0.12], tint: i % 3 ? 'cream' : 'oxide', bevel: 0.03, rx: bent ? 0.75 : 0.16 });
     b.glow('box', { at: [cx, yy + 0.46, s - 0.08], size: [15, bent ? 0.34 : 0.07, 0.03], tint: 0xffa468, power: bent ? 5 : 3.4 });
   }
-  b.light({ type: 'rect', at: [cx, y + 3.4, s - 0.5], dir: [0, -0.1, -1], u: [1, 0, 0], w: 14, h: 5, color: 0xffa06a, power: 130, range: 34, clear: 1 });
+  b.light({ type: 'rect', at: [cx, y + 3.4, s - 0.5], dir: [0, -0.1, -1], u: [1, 0, 0], w: 14, h: 5, color: 0xffa06a, power: 60, range: 34, clear: 1 });
   for (const e of [-1, 1]) b.box('iron', { at: [cx + e * 7.8, y, s - 0.3], size: [0.6, 9.4, 0.7], tint: 'soot', bevel: 0.05 });
   b.wall({ at: [cx, y, s - 0.3], size: [16, 9.4, 0.7], surf: 'metal' });
   // where the paint went
@@ -268,14 +269,14 @@ function intake(b) {
   platform(b, { at: [cx, LEDGE.y, INTAKE.z[0] + 3.1], size: [7, 5.2], rails: 'swe', gaps: { s: [[2.5, 4.5]] }, legs: LEDGE.y - y, tint: 0x262b2a });
   ironStairs(b, { at: [cx, y, INTAKE.z[0] + 5.7 + (LEDGE.y - y) * 1.35], rise: LEDGE.y - y, w: 1.9, tint: 0x262b2a, tread: 'slate', nose: 'steel' });
   sign(b, 'PEDAL', { at: [cx, LEDGE.y + 3.1, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
-  b.light({ at: [cx, LEDGE.y + 3.6, z[0] + 1.4], color: 0xffe2b4, power: 26, range: 13 });
+  b.light({ at: [cx, LEDGE.y + 3.6, z[0] + 1.4], color: 0xffe2b4, power: 15, range: 13 });
   b.glow('sphere', { at: [cx, LEDGE.y + 3.9, z[0] + 1.2], r: 0.14, tint: 0xffe6c0, power: 10, seg: 12, rings: 8, group: 2 });
   sign(b, 'IF IT BREATHES IN,\nHOLD ON TO SOMETHING', { at: [cx - 4.6, y + 1.7, z[0] + 0.03], h: 0.7, w: 2.6, style: 'plate' });
   sign(b, 'MAX. HEIGHT\nLESS THAN THAT', { at: [x[0] + 0.03, y + 2.2, 11], ry: Q, h: 0.7, w: 2.2, style: 'plate' });
   pressureDial(b, { at: [cx + 4.6, y + 4.4, z[0] + 0.06], r: 0.9, name: 'INTAKE', hand: true });
   speakingTubes(b, { at: [x[1] - 0.06, y, -4], ry: -Q, n: 4, top: 5 });
   for (const [px, pz, ry] of [[x[0] + 0.1, -9, Q], [x[1] - 0.1, -9, -Q], [x[0] + 0.1, 5, Q], [x[1] - 0.1, 5, -Q]]) // prettier-ignore
-    swanLamp(b, { at: [px, y + 3, pz], ry, power: 3.4, range: 9 });
+    swanLamp(b, { at: [px, y + 3, pz], ry, power: 1.1, range: 9 });
   crate(b, { at: [64, y, -11.6], ry: 0.2, label: 'AIR (LARGE)' });
 }
 
@@ -296,4 +297,3 @@ function marks(L) {
   m('ledge', (INTAKE.x[0] + INTAKE.x[1]) / 2, LEDGE.y, INTAKE.z[0] + 2, 0);
   L.zone('deck', [DECK.x[0], -1, DECK.z[0], DECK.x[1], DECK.h, DECK.z[1]]);
 }
-void louvreFrame;

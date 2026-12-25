@@ -63,14 +63,14 @@ float stripe(float x, float c, float w, float px){ return clamp((min(x + px*.5, 
 float seam(float x, float every, float w, float px){ float f = abs(fract(x/every + .5) - .5)*every; float k = max(px, w);
   return (1.0 - smoothstep(w*.5, w*.5 + k, f))*min(1.0, w/px*1.6)*smoothstep(.5, .16, px/every); }
 #ifdef PAINT
-// what the people who live here have done about all that oxide: one in four left it, the rest had some enamel over
-const vec3 TEAL = vec3(.30,.93,.88), COOL = vec3(.10,.33,.37);
-vec3 coat(float r, vec3 was){ r = fract(r); return r < .26 ? was : r < .55 ? vec3(.25,.42,.34) : r < .74 ? vec3(.60,.55,.43) : r < .90 ? vec3(.030,.115,.085)
+// what the people who live here have done about all that oxide: one in six left it, the rest had some enamel over
+const vec3 TEAL = vec3(.30,.93,.88), COOL = vec3(.13,.47,.53);
+vec3 coat(float r, vec3 was){ r = fract(r); return r < .17 ? was : r < .55 ? vec3(.25,.42,.34) : r < .74 ? vec3(.60,.55,.43) : r < .90 ? vec3(.030,.115,.085)
   : vec3(.19,.020,.020); }
 #endif
 vec3 lampColour(float r, float warm){ vec3 c = mix(CREAM, AMBER, smoothstep(.15, .75, fract(r*7.31) + warm));
   #ifdef PAINT
-    c = mix(c, TEAL, step(.80, r));
+    c = mix(c, TEAL, step(.76, r));
   #endif
   c = mix(c, MINT, step(.945, r));
   return mix(c, CORAL, step(.978, r)); }
@@ -154,7 +154,11 @@ void main(){
       wall = mix(wall, coat(b.z*7.7, wall*3.0)*(.22 + .30*b.y), smoothstep(90.0, 30.0, px.x));
     #endif
     wall *= mix(1.1, .62, streak)*(.72 + .5*n1.g)*(1.0 - .22*seam(x - x0, 15.0, 3.0, px.x));
-    alb = IRON*.35 + wall*front + OXIDE*.32*rear; alb += BONE*.20*stripe(y, top - 1.4, 1.4, px.y)*near*step(.35, b.w);
+    alb = IRON*.35 + wall*front + OXIDE*.32*rear;
+    #ifdef PAINT
+      alb = vec3(.010,.030,.031) + wall*front + vec3(.018,.048,.046)*rear; // alleys and the row behind stand in the other city's light
+    #endif
+    alb += BONE*.20*stripe(y, top - 1.4, 1.4, px.y)*near*step(.35, b.w);
     ao = mix(.35, 1.0, front)*mix(.45, 1.0, smoothstep(0.0, 34.0, y))*mix(.35, 1.0, smoothstep(0.0, H*.4, H - y));
     float hood = texture2D(tNoise, m*vec2(.00013,.0002) + seed).r, wake = .12 + smoothstep(.34, .64, hood);
     float dens = wake*(front*mix(.34, .05 + .75*b.w*b.w, near) + rear*(.03 + .22*e.y*e.y));

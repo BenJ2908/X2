@@ -209,6 +209,12 @@ export class Cloth extends Live {
     this.next = 1;
     this.t = 0;
   }
+  /** One, all at once: something, a long way off, has stopped answering. */
+  jolt() {
+    this.jump = 2.6;
+    this.next = this.t + 5;
+    this.S.sound('punch_clock', this.cloth.position, { vol: 0.32, rate: 1.4, range: 16 });
+  }
   move(dt) {
     this.t += dt;
     if (this.t > this.next) {

@@ -717,7 +717,7 @@ class Flight {
     }
     this.lit = damp(this.lit, this.litTo, 13, dt);
     openAir(this.hull.u, stage.sun, this.lit, 1, 1);
-    cockpit.light(stage.sun, this.lit * (stage.plain ? 1 : 1 - 0.8 * stage.veil), 1, 1.35);
+    cockpit.light(stage.sun, this.lit * (stage.plain ? 1 : 1 - 0.8 * stage.veil), 0.88, 1.5);
     this.hull.root.position.copy(boat.pos).addScaledVector(boat.up, -0.9);
     this.hull.root.quaternion.copy(boat.q);
     this.hull.root.visible = this.eye.k > 0.4;
@@ -804,7 +804,7 @@ class Flight {
     const g = !this.busy && !this.ending ? this.piece?.goal() : null;
     this.markOn = !!g;
     // over the thing, not on it, however far away it is
-    if (g) (this.markPos ||= new THREE.Vector3()).copy(g.pos).setY(g.pos.y + 9 + g.pos.distanceTo(boat.pos) * 0.05);
+    if (g) (this.markPos ||= new THREE.Vector3()).copy(g.pos).setY(g.pos.y + 9 + g.pos.distanceTo(boat.pos) * 0.085);
     const as = g ? `${g.kind || 'goal'}|${g.label}` : '';
     if (as !== this.shownMark) {
       this.shownMark = as;

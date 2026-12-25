@@ -68,11 +68,14 @@ const FOV = [62, 30];
 const HOT = 0.7;
 const MOON = 70 * DEG;
 
-/** What the three settings mean to a gunner. Slack is in degrees of forgiveness round the line of the shot. */
+/**
+ * What the three settings mean to a gunner. Slack is in degrees of forgiveness round the line of the shot; more: how many more
+ * moths come down at a time; mend: how much of the glass is put right between the waves of the side job.
+ */
 const GRADES = [
-  { lead: 1, box: 0.9, harm: 0.5, pace: 1.35, heat: 0.8, slack: 0.95, fly: 0.85, tough: 0.8, lid: 1.3, drink: 9 },
-  { lead: 0.8, box: 0.6, harm: 1, pace: 1, heat: 1, slack: 0.62, fly: 1, tough: 1, lid: 1, drink: 6 },
-  { lead: 0, box: 0, harm: 1.5, pace: 0.8, heat: 1.15, slack: 0.42, fly: 1.12, tough: 1.15, lid: 0.85, drink: 4.5 },
+  { lead: 1, box: 0.9, harm: 0.5, pace: 1.35, heat: 0.8, slack: 0.95, fly: 0.85, tough: 0.8, lid: 1.3, drink: 9, more: 0, mend: 0.35 },
+  { lead: 0.8, box: 0.6, harm: 1, pace: 1, heat: 1, slack: 0.62, fly: 1, tough: 1, lid: 1, drink: 6, more: 0, mend: 0.2 },
+  { lead: 0, box: 0, harm: 1.5, pace: 0.75, heat: 1.15, slack: 0.42, fly: 1.14, tough: 1.15, lid: 0.85, drink: 4.5, more: 1, mend: 0.1 },
 ];
 const NAMES = { drogue: 'drogues', moth: 'moths', bomber: 'bombers', mute: 'mutes', tender: 'tenders', mine: 'mines', rest: 'lids' };
 
@@ -451,7 +454,7 @@ class Turret {
     if (e.music && !this.hushed) this.G.music?.set?.(e.music);
     this.count0 = { shots: this.shots, hits: this.hits, hurts: this.hurts, kills: this.kills };
     this.mount.glass?.mend();
-    this.battery = Math.max(this.battery, this.run.endless ? Math.min(1, this.battery + 0.2) : 1);
+    this.battery = Math.max(this.battery, this.run.endless ? Math.min(1, this.battery + this.grade.mend) : 1);
     this.helper = null;
     this.offer = 0;
     if (this.run.endless) this.G.hud.toast(`Wave ${e.n}`, { icon: 'gun', sec: 2 });

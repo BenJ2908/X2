@@ -3,7 +3,26 @@ import { Plan, sign, floorSign } from '../../gfx/kit.js';
 import * as W from '../../gfx/decks/works.js';
 import { drape, slates } from './ground.js';
 import { hinge } from './slates.js';
-import { AERIALS, AIR, CHAMBER, DECK, FINS, HUT, LAMPS, LEES, LOCK, MAST_AT, MINES, PLATE, RIDGES, SUITS, TRENCHES, ground, point, stand } from './map.js';
+import {
+  AERIALS,
+  AIR,
+  CHAMBER,
+  DECK,
+  FINS,
+  HUT,
+  LAMPS,
+  LEES,
+  LOCK,
+  MAST_AT,
+  MINES,
+  PLATE,
+  RIDGES,
+  SUITS,
+  TRENCHES,
+  ground,
+  point,
+  stand,
+} from './map.js';
 import { deckchair, paintPot, post, washing } from './props.js';
 
 const { F } = LOCK;
@@ -46,7 +65,13 @@ function lock(b, L) {
     W.shutterFrame(b, { at: [0, F, LOCK.z + 0.04], ry: Math.PI, w: 2.4, h: 2.5, look: 'blast', lamps: true });
   });
   b.inCell('chamber', () => {
-    sign(b, 'AIR GOES OUT.\nTHEN YOU GO OUT.\nNOT THE OTHER WAY ROUND.', { at: [CHAMBER.x[0] + 0.012, F + 1.55, 74.6], ry: Math.PI / 2, h: 0.5, w: 1.1, style: 'plate' });
+    sign(b, 'AIR GOES OUT.\nTHEN YOU GO OUT.\nNOT THE OTHER WAY ROUND.', {
+      at: [CHAMBER.x[0] + 0.012, F + 1.55, 74.6],
+      ry: Math.PI / 2,
+      h: 0.5,
+      w: 1.1,
+      style: 'plate',
+    });
     sign(b, 'HAVE YOU BEEN?', { at: [CHAMBER.x[1] - 0.012, F + 1.62, 74.4], ry: -Math.PI / 2, h: 0.26, w: 1.0, style: 'note' });
   });
 }
@@ -54,13 +79,28 @@ function lock(b, L) {
 function suits(b, r) {
   const y = r.y;
   const [w, e] = [r.x[0] + 0.02, r.x[1] - 0.02];
-  W.lockerBay(b, { at: [w, y, 81.4], ry: Math.PI / 2, n: 5, first: 41, open: { 43: 1.1 }, names: { 41: 'WICKS', 42: 'A. HOE', 44: 'NOT WICKS', 45: 'SPARE' } });
+  W.lockerBay(b, {
+    at: [w, y, 81.4],
+    ry: Math.PI / 2,
+    n: 5,
+    first: 41,
+    open: { 43: 1.1 },
+    names: { 41: 'WICKS', 42: 'A. HOE', 44: 'NOT WICKS', 45: 'SPARE' },
+  });
   W.coatPegs(b, { at: [w, y + 1.72, 79.0], ry: Math.PI / 2, w: 1.4, coats: ['mustard', null, 'slate'] });
   b.box('walnut', { at: [e - 0.24, y + 0.42, 81.6], size: [0.42, 0.05, 2.6], bevel: 0.014 });
   for (const z of [80.5, 81.6, 82.7]) b.box('iron', { at: [e - 0.24, y, z], size: [0.34, 0.42, 0.06], tint: 'ink', bevel: 0.01, skip: 'y+ y-' });
   b.wall({ at: [e - 0.24, y, 81.6], size: [0.44, 0.46, 2.6] });
-  for (const [z, t] of [[80.8, 'oxblood'], [81.2, 'oxblood'], [82.4, 'slate']]) b.box('leather', { at: [e - 0.26, y, z], size: [0.3, 0.26, 0.13], tint: t, bevel: 0.05, ry: 0.08 }); // prettier-ignore
-  sign(b, 'SUITS\nONE EACH. BUTTON IT TO THE TOP.\nIF IT HISSES, IT IS NOT DONE UP.', { at: [e, y + 1.75, 81.6], ry: -Math.PI / 2, h: 0.62, w: 1.5, style: 'plate' });
+  // prettier-ignore
+  for (const [z, t] of [[80.8, 'oxblood'], [81.2, 'oxblood'], [82.4, 'slate']]) b.box('leather', { at: [e - 0.26, y, z],
+    size: [0.3, 0.26, 0.13], tint: t, bevel: 0.05, ry: 0.08 });
+  sign(b, 'SUITS\nONE EACH. BUTTON IT TO THE TOP.\nIF IT HISSES, IT IS NOT DONE UP.', {
+    at: [e, y + 1.75, 81.6],
+    ry: -Math.PI / 2,
+    h: 0.62,
+    w: 1.5,
+    style: 'plate',
+  });
   sign(b, 'THE HULL IS NOT A SHORT CUT', { at: [0, y + 2.45, r.z[0] + 0.02], h: 0.26, w: 2.1, style: 'station' });
   sign(b, 'PROVING PULSE\nEVERY 75 SECONDS\nLAMPS, THEN THE WAVE.\nBE IN A LEE BY THE WAVE.\nBE IN A LEE BY THE LAMPS, IDEALLY.', {
     at: [1.95, y + 1.55, r.z[0] + 0.02],
