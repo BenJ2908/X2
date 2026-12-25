@@ -1,8 +1,10 @@
 // Test level for src/modes/flight.js.
 //   node tools/play.mjs --mod ../../tools/flightroom.js --beat dissent --sec 420 --until loyal --sheet /tmp/x.png
-// Beats: dissent, loyal, leave (left half way and begun again), quarry, tour, picket. Jobs: picket, tour.
-// Any beat can begin and end where you like: put ?from=chase&to=chase&beat=… nowhere, use
+// Beats: dissent, loyal, leave (left half way and begun again, twice), quarry, tour, picket, wait (nothing, so that a test can
+// call S.mode('flight', …) itself). Job: picket (tools/play.mjs … --job picket).
 //   --eval "G.flight = { from: 'chase', to: 'chase', lesson: true }"      extra options for every flight of the run
+//   G.flight.prepare = true    build it behind the loading card        G.flight.ask = 'shoot' or 'spare'    answer 'lined' out loud
+// Pictures: tools/flightshot.mjs. Every kind of hand: tools/flighthands.mjs.
 import { prepare } from '../src/modes/flight.js';
 
 const said = (globalThis.FLIGHT_SAID = []);
@@ -11,7 +13,8 @@ const listen = (S) => (name, info) => {
   // { ask: 'shoot' } or { ask: 'spare' }: the question is put out loud, and answered after three seconds
   const ask = S.G.flight?.ask;
   if (name === 'lined' && ask) return S.wait(3).then(() => ask);
-  if (globalThis.FLIGHT_LOG !== false && !['near', 'hit', 'good', 'idle', 'clamp', 'bomber'].includes(name)) console.log(`[flight] ${Math.round(S.G.mode?.time || 0)} s ${name} ${JSON.stringify(info, (k, v) => (k === 'pos' ? undefined : v))}`);
+  if (globalThis.FLIGHT_LOG !== false && !['near', 'hit', 'good', 'idle', 'clamp', 'bomber'].includes(name))
+    console.log(`[flight] ${Math.round(S.G.mode?.time || 0)} s ${name} ${JSON.stringify(info, (k, v) => (k === 'pos' ? undefined : v))}`);
 };
 const report = (name, r) => console.log(`[flight] ${name}: ${JSON.stringify(r, (k, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v))}`);
 
@@ -58,6 +61,7 @@ export default {
       await fly(S, 'picket', { endless: true });
       S.end({ next: null });
     }),
+    beat('wait', (S) => S.wait(1e6)),
   ],
   jobs: {
     async picket(S) {

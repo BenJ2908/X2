@@ -45,8 +45,10 @@ export class Squeeze extends Piece {
         g.paint(K.felt, 1, rng(), 0).box([s * (WIN[0] + 16), Y, zp + 5], [10, WIN[1] * 2 + 44, 6]);
         g.box([0, Y + s * (WIN[1] + 16), zp + 5], [WIN[0] * 2 + 44, 10, 6]);
       }
-      for (let i = 0; i < 14; i++) for (const s of [-1, 1]) leg.lamp([lerp(-WIN[0], WIN[0], i / 13), Y + s * (WIN[1] + 4), zp + 12], LAMP.CREAM, 8, 3);
-      for (let i = 1; i < 7; i++) for (const s of [-1, 1]) leg.lamp([s * (WIN[0] + 4), lerp(Y - WIN[1], Y + WIN[1], i / 7), zp + 12], LAMP.RED, 11, 3.6);
+      for (let i = 0; i < 14; i++)
+        for (const s of [-1, 1]) leg.lamp([lerp(-WIN[0], WIN[0], i / 13), Y + s * (WIN[1] + 4), zp + 12], LAMP.CREAM, 8, 3);
+      for (let i = 1; i < 7; i++)
+        for (const s of [-1, 1]) leg.lamp([s * (WIN[0] + 4), lerp(Y - WIN[1], Y + WIN[1], i / 7), zp + 12], LAMP.RED, 11, 3.6);
       // ribs, so that a wall this size has a size
       for (let y = -430; y < 470; y += 74) {
         if (Math.abs(y - Y) < WIN[1] + 24) continue;
@@ -143,7 +145,13 @@ export class Squeeze extends Piece {
     F.eye.shake(clamp(1.1 - d / 1200, 0, 0.9));
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
-      F.fx.puff(V.set(Math.sin(i * 7) * 5, Y + Math.sin(a) * 50, h.z + Math.cos(a) * 55), W.set(0, Math.sin(a) * 60, Math.cos(a) * 60), { size: 12, grow: 40, life: 1.4, k: 0.5, c: DUST });
+      F.fx.puff(V.set(Math.sin(i * 7) * 5, Y + Math.sin(a) * 50, h.z + Math.cos(a) * 55), W.set(0, Math.sin(a) * 60, Math.cos(a) * 60), {
+        size: 12,
+        grow: 40,
+        life: 1.4,
+        k: 0.5,
+        c: DUST,
+      });
     }
   }
   _shutter(dt, slow) {

@@ -215,7 +215,7 @@ export function guard(b, pts, y, o = {}) {
       const s = L / m;
       const last = o.loop || i < n - 1 ? m - 1 : m;
       for (let k = 0; k <= last; k++) {
-        post(b, 'enamel', [k * s, 0, 0], [k * s, h, 0], { w: 0.05, t: 0.036, tint });
+        post(b, 'enamel', [k * s, 0, 0], [k * s, h - 0.015, 0], { w: 0.05, t: 0.036, tint });
         strut(b, 'iron', [k * s, 0.012, -0.075], [k * s, 0.012, 0.075], { w: 0.12, t: 0.024, up: [0, 1, 0], tint: 'soot', caps: true, skip: [0] });
         if (o.balls !== false && b.detail) ball(b, 'brass', [k * s, h, 0], 0.043);
       }
@@ -350,7 +350,7 @@ export function bridge(b, p, q, o = {}) {
         pts.push([(a + c) / 2, (h - 0.04) / 2, z - s * 0.02]);
       }
       rivets(b, pts, [0, 0, -s], { r: 0.034, mat: 'brass' });
-      for (const x of [0.04, L - 0.04]) b.box('iron', { at: [x, -0.32, z], size: [0.2, h + 0.44, 0.2], tint: 'soot', bevel: 0.03 });
+      for (const x of [0.04, L - 0.04]) b.box('iron', { at: [x, -0.32, z], size: [0.22, h + 0.44, 0.2], tint: 'soot', bevel: 0.03 });
       b.wall({ at: [L / 2, 0, z], size: [L, h, 0.1], see: true, noNav: true, shot: false });
     }
     b.wall({ at: [L / 2, -0.14, 0], size: [L, 0.14, w], noBake: true });

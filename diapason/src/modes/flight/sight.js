@@ -28,7 +28,17 @@ export class Sight {
     this.group = new THREE.Group();
     this.group.name = 'sight';
     const make = (geo, c) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(
+        geo,
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(...c),
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthTest: false,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      );
       m.renderOrder = 50;
       m.frustumCulled = false;
       this.group.add(m);
@@ -37,9 +47,25 @@ export class Sight {
     const T = Math.PI * 2;
     const ticks = [0, 1, 2, 3].map((i) => bar(Math.cos((i * T) / 4) * 0.041, Math.sin((i * T) / 4) * 0.041, 0.012, 0.0018, (i * T) / 4));
     this.ring = make(merge([arc(0.03, 0.0019, 0, T, 40), new THREE.CircleGeometry(0.0021, 10), ...ticks]), [2.3, 1.35, 0.5]);
-    this.lead = make(merge([0, 1, 2, 3].map((i) => bar(Math.cos((i * T) / 4 + T / 8) * 0.0085, Math.sin((i * T) / 4 + T / 8) * 0.0085, 0.017, 0.002, (i * T) / 4 + T / 8 + T / 4))), [3.2, 1.9, 0.7]);
-    this.hits = make(merge([0, 1, 2, 3].map((i) => bar(Math.cos((i * T) / 4 + T / 8) * 0.021, Math.sin((i * T) / 4 + T / 8) * 0.021, 0.011, 0.0032, (i * T) / 4 + T / 8))), [3.4, 2.8, 2.0]);
-    this.rings = [0, 1, 2].map((i) => make(merge([0, 1, 2].map((j) => arc(0.05, 0.0028 - i * 0.0004, (j * T) / 3 + 0.18, ((j + 1) * T) / 3 - 0.18, 12))), [3.2, 1.0, 0.35]));
+    this.lead = make(
+      merge(
+        [0, 1, 2, 3].map((i) =>
+          bar(Math.cos((i * T) / 4 + T / 8) * 0.0085, Math.sin((i * T) / 4 + T / 8) * 0.0085, 0.017, 0.002, (i * T) / 4 + T / 8 + T / 4),
+        ),
+      ),
+      [3.2, 1.9, 0.7],
+    );
+    this.hits = make(
+      merge(
+        [0, 1, 2, 3].map((i) =>
+          bar(Math.cos((i * T) / 4 + T / 8) * 0.021, Math.sin((i * T) / 4 + T / 8) * 0.021, 0.011, 0.0032, (i * T) / 4 + T / 8),
+        ),
+      ),
+      [3.4, 2.8, 2.0],
+    );
+    this.rings = [0, 1, 2].map((i) =>
+      make(merge([0, 1, 2].map((j) => arc(0.05, 0.0028 - i * 0.0004, (j * T) / 3 + 0.18, ((j + 1) * T) / 3 - 0.18, 12))), [3.2, 1.0, 0.35]),
+    );
     this.hitK = 0;
     this.spin = 0;
     F.stage.inner.add(this.group);

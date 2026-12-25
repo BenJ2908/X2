@@ -35,6 +35,8 @@ import { makeBackdrop } from '../gfx/backdrop.js';
 import { place } from './hub/place.js';
 import { hang } from './hub/moving.js';
 import { home, tour } from './hub/home.js';
+import { crowd, redCoats } from './hub/people.js';
+import { company } from './hub/talk.js';
 
 export default {
   id: 'hub',
@@ -44,7 +46,6 @@ export default {
   fadeIn: false, // the evening before is heard in the dark
   ambient: [0.03, 0.03, 0.032],
   sky: [0.6, 0.45, 0.4],
-  crew: ['fipple'],
   build(b, L) {
     place(b, L);
     // nobody stands near enough to the far side of the Gap to need more than the plain version of it
@@ -52,6 +53,9 @@ export default {
   },
   async setup(S, L) {
     hang(S, L);
+    L.who = company(S, L);
+    L.crowd = crowd(S, L);
+    L.coats = redCoats(S, L);
   },
   beats: [home],
   tour,

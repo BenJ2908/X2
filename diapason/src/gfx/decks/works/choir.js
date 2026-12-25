@@ -316,12 +316,11 @@ export function choirTiers(b, o = {}) {
       b.wall({ at: [0, 0, z - q.d / 2 - 0.05], size: [len, y - 0.2, q.d], ghost: true, noNav: true, shot: false });
       z -= q.d;
     });
-    // stepped cheeks at both ends
-    const S = [...steps.slice(1), [z, 0], [-0.12, 0]].map(([p, q]) => [p, q]);
+    // stepped cheeks at both ends, standing a little proud of the steps like the string of a staircase
+    const S = [...steps.slice(1).map(([p, q]) => [p + 0.025, q + 0.025]), [z + 0.025, 0], [-0.095, 0]];
     for (const s of [-1, 1])
-      b.at({ x: s * (len / 2 + 0.03), ry: -Math.PI / 2 }, () => {
-        const P = S.map(([p, q]) => [p, q]).reverse();
-        b.extrude('walnut', { shape: P, d: 0.06, at: [0, 0, 0], bevel: 0.01, tint: 0xe8c8a4 });
+      b.at({ x: s * (len / 2 + 0.03) + 0.03, ry: -Math.PI / 2 }, () => {
+        b.extrude('walnut', { shape: S, d: 0.06, at: [0, 0, 0], bevel: 0.01, tint: 0xe8c8a4 });
       });
     // a low front with the footlights behind its lip
     b.box('walnut', { at: [0, 0, -0.06], size: [len + 0.12, 0.5, 0.1], bevel: 0.016, tint: 0xe8c8a4 });

@@ -346,7 +346,7 @@ export function scoreBoard(b, o = {}) {
       tint: 'soot',
       nu: 2,
       nv: 1,
-      p: trios([-w / 2, 0.05, 0.041, w / 2, 0.05, 0.041, w / 2, h + 0.05, 0.041, -w / 2, h + 0.05, 0.041]),
+      p: trios([-w / 2, 0.05, 0.044, w / 2, 0.05, 0.044, w / 2, h + 0.05, 0.044, -w / 2, h + 0.05, 0.044]),
     });
     rows.forEach(([a, n], i) => {
       const y = h + 0.02 - ((i + 1) * h) / rows.length;
@@ -354,7 +354,7 @@ export function scoreBoard(b, o = {}) {
         [a, -0.25],
         [n, 0.27],
       ])
-        sign(b, t, { at: [x * w, y, 0.0385], h: (h / rows.length) * 0.8, w: w * 0.44, style: 'note', bg: 'rgba(0,0,0,0)', fg: '#d8d6c8' });
+        sign(b, t, { at: [x * w, y, 0.0415], h: (h / rows.length) * 0.8, w: w * 0.44, style: 'note', bg: 'rgba(0,0,0,0)', fg: '#d8d6c8' });
     });
     b.box('walnut', { at: [0, -0.05, 0.07], size: [w, 0.03, 0.09], bevel: 0.008 });
     b.cyl('cloth', { at: [0.3, -0.008, 0.075], rot: [0, 0.3, Math.PI / 2], r: 0.009, h: 0.07, seg: 6, tint: 'white' });

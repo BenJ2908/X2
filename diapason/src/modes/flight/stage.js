@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { makeBackdrop } from '../../gfx/backdrop.js';
 import { clamp } from '../../core/util.js';
 
+const LEFT = new THREE.Color(-1, -1, -1); // the dust a held flight left on the screen: ours, not a colour of the level's
+
 export class Stage {
   constructor(G, L) {
     this.G = G;
@@ -24,9 +26,10 @@ export class Stage {
     const E = this.G.engine;
     const c = E.camera;
     const P = this.G.player;
+    const { fadeC } = E.post.u;
     this.was = {
       scene: E.scene, vmScene: E.vmScene, vmCamera: E.vmCamera, backdrop: E.backdrop, near: c.near, far: c.far, fov: c.fov, yaw: P?.yaw ?? 0, pitch: P?.pitch ?? 0,
-      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible, fadeC: E.post.u.fadeC.value.clone(),
+      ring: E.post.u.ring?.value.clone(), hurt: E.post.u.hurt?.value ?? 0, vis: this.bd.visible, fadeC: fadeC.value.equals(LEFT) ? new THREE.Color(0, 0, 0) : fadeC.value.clone(),
     }; // prettier-ignore
     E.scene = this.scene;
     E.vmScene = this.inner;
@@ -58,8 +61,10 @@ export class Stage {
       P.pitch = w.pitch;
     }
     // hold: whoever comes next opens the picture
-    if (this.mine) E.post.u.fade.value = this.hold ? 1 : 0;
-    if (!this.hold) E.post.u.fadeC.value.copy(w.fadeC);
+    const { fade, fadeC } = E.post.u;
+    fade.value = this.hold ? 1 : 0;
+    fadeC.value.copy(this.hold ? this.colour : w.fadeC);
+    if (this.hold) LEFT.copy(this.colour);
   }
   /** Fields of view: the world's may stretch with speed, the cockpit's does not. */
   lens(world, inner) {

@@ -8,7 +8,21 @@ export class Sound {
     this.busy = new Map();
     this.k = 0;
     this.l = this.r = 0.3;
-    this.A?.need?.(['cutter_fire', 'boost', 'hull_hit', 'near_miss', 'lock_on', 'lock_warn', 'coupler_break', 'blast', 'explosion_far', 'whiz', 'clapper_throw', 'metal_crash', 'goal_done']);
+    this.A?.need?.([
+      'cutter_fire',
+      'boost',
+      'hull_hit',
+      'near_miss',
+      'lock_on',
+      'lock_warn',
+      'coupler_break',
+      'blast',
+      'explosion_far',
+      'whiz',
+      'clapper_throw',
+      'metal_crash',
+      'goal_done',
+    ]);
   }
   start() {
     const A = this.A;
@@ -41,7 +55,10 @@ export class Sound {
     const veil = 1 - stage.veil * 0.6;
     this.k = damp(this.k, 1, 1.5, dt);
     const s = clamp(v / 262, 0, 1.3);
-    this.engine?.set({ vol: (0.34 + 0.3 * boat.boost - 0.12 * boat.brake) * this.k * veil * (this.F.engineK ?? 1), rate: lerp(0.62, 1.42, s) + boat.boost * 0.12 - boat.brake * 0.1 });
+    this.engine?.set({
+      vol: (0.34 + 0.3 * boat.boost - 0.12 * boat.brake) * this.k * veil * (this.F.engineK ?? 1),
+      rate: lerp(0.62, 1.42, s) + boat.boost * 0.12 - boat.brake * 0.1,
+    });
     // near things make the air loud
     this.wind?.set({ vol: (0.1 + 0.55 * s * s + 0.45 * boat.nerve) * this.k * veil, rate: 0.75 + 0.6 * s + 0.3 * boat.nerve });
     // the hum of each tine, louder the nearer it is: the same in both ears is the middle

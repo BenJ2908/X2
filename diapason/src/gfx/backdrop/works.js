@@ -112,13 +112,13 @@ export function bracketGeometry(wall, pivot, strike, q = 1) {
   return g;
 }
 
-/** A coupler: arches over and under the Gap that meet at a clamp in the middle, each with a lit road along it. o: district, n, lean */
+/** A coupler: arches over and under the Gap that meet at a clamp in the middle, each with a lit road along it. o: district, lean */
 export function couplerGeometry(q = 1, o = {}) {
   const g = new Geo();
   const rng = makeRng('coupler');
   const W = HALF_GAP + 1.5; // reaches a little way into each tine
   const d = 0.85; // half its depth along the Gap
-  const n = o.n || (q ? 26 : 16);
+  const n = q ? 26 : 16;
   const D = o.district || 0;
   const arch = (y0, rise, t) => (x) => y0 + rise * (1 - Math.pow(Math.abs(x) / W, 2.1)) - t;
   const beam = (fn, thick, z, dz, kind) => {
@@ -384,10 +384,11 @@ export function makeBlocks(bays, mat, q, rng = makeRng('houses'), flat = false) 
 }
 
 /**
- * The same houses in up to three lots, by which of their ends can be seen from where the windows are. Each lot has the faces that
- * show at the front of its index. Returns [[InstancedMesh, how far into the index to draw], …].
+ * The same houses in up to three lots, by which of their ends can be seen. eyes, here: corners of a box round all the places they are
+ * looked at from, and round the place where the view begins, if that is less. Each lot has the faces that show at the front of its
+ * index, those that show from here first of all. Returns [[InstancedMesh, how far into the index to draw, how far for here], …].
  */
-export function sortBlocks(all, eyes) {
+export function sortBlocks(all, eyes, here = eyes) {
   const { position, index } = { position: all.geometry.attributes.position, index: all.geometry.index };
   const tris = [];
   for (let i = 0; i < index.count; i += 3) {
@@ -395,23 +396,26 @@ export function sortBlocks(all, eyes) {
     const n = b.sub(a).cross(c.sub(a)).normalize();
     tris.push({ n, d: n.dot(a), end: n.x > 0.9 ? 1 : n.x < -0.9 ? 2 : 0 });
   }
-  const lots = [0, 1, 2, 3].map(() => ({ ids: [], shows: new Set() }));
+  const lots = [0, 1, 2, 3].map(() => ({ ids: [], shows: new Set(), first: new Set() }));
   const m = new THREE.Matrix4();
-  const e = eyes.map(() => new THREE.Vector3());
+  const seenBy = (corners) => {
+    const e = corners.map((q) => new THREE.Vector3(...q).applyMatrix4(m)); // the windows, as this house sees them
+    return tris.map((t) => e.some((q) => t.n.dot(q) > t.d));
+  };
   for (let i = 0; i < all.count; i++) {
     all.getMatrixAt(i, m);
     m.invert();
-    eyes.forEach((q, j) => e[j].fromArray(q).applyMatrix4(m)); // the windows, as this house sees them
-    const shows = tris.map((t) => e.some((q) => t.n.dot(q) > t.d));
-    const lot = lots[tris.reduce((k, t, j) => k | (shows[j] ? t.end : 0), 0)];
+    const first = seenBy(here);
+    const lot = lots[tris.reduce((k, t, j) => k | (first[j] ? t.end : 0), 0)];
     lot.ids.push(i);
-    shows.forEach((v, j) => v && lot.shows.add(j));
+    first.forEach((v, j) => v && lot.first.add(j));
+    if (here !== eyes) seenBy(eyes).forEach((v, j) => v && lot.shows.add(j));
   }
   const aB = all.geometry.attributes.aB;
-  return lots.filter((l) => l.ids.length).map(({ ids, shows }) => {
+  return lots.filter((l) => l.ids.length).map(({ ids, shows, first }) => {
     const g = new THREE.InstancedBufferGeometry();
     for (const k of ['position', 'normal', 'uv', 'aK']) g.setAttribute(k, all.geometry.attributes[k]);
-    const order = [...shows, ...tris.keys()].filter((j, i, l) => l.indexOf(j) === i);
+    const order = [...first, ...shows, ...tris.keys()].filter((j, i, l) => l.indexOf(j) === i);
     g.setIndex(order.flatMap((j) => [0, 1, 2].map((k) => index.getX(j * 3 + k))));
     g.setAttribute('aB', new THREE.InstancedBufferAttribute(new Float32Array(ids.length * 4), 4));
     const mesh = new THREE.InstancedMesh(g, all.material, ids.length);
@@ -422,6 +426,6 @@ export function sortBlocks(all, eyes) {
     });
     mesh.frustumCulled = false;
     mesh.name = all.name;
-    return [mesh, shows.size * 3];
+    return [mesh, new Set([...first, ...shows]).size * 3, first.size * 3];
   });
 }

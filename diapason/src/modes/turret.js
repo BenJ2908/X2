@@ -38,7 +38,9 @@
 //   pink {} overheat {} vent {}  the barrels                           moon {}            the gun has swung past Tacet
 //   hurt { kind, battery }       kind: 'dart' | 'mine' | 'mute'        jam {} free {}     the ring
 //   near { street, name } latch { street, name } dark { street, name, lost } lit { street, name }   tenders and the lamps
-//   rest { phase, … }            appear, silence, breathe { order }, lid { n, left }, lidmiss { n }, done, gone
+//   rest { phase, … }            appear, silence, breathe { order }, tell { n } (its lamp is lit, it opens in a second),
+//                                lid { n, left } (one is gone), lidmiss { n }, done (it folds and turns), gone
+//   through { kind }             a bomber has got past             lost {}            the battery gave out; retry follows
 //   retry { n, wave } offer { n } helped {}    over { …the result }
 //
 // CONTROLS. Mouse, stick, finger or arrow keys to aim; {fire} (or jump) both barrels, hold to keep firing; {reload} vents
@@ -252,7 +254,12 @@ class Turret {
     this.dry++;
     if (this.dry === 7 || (this.dry > 7 && this.dry % 14 === 0)) {
       this.event('miss', { n: this.dry });
-      this.teach('lead', this.grade.lead ? 'Shots take time to get there. Aim at the small brass ring in front.' : 'Shots take time to get there. Aim where it is going to be.');
+      this.teach(
+        'lead',
+        this.grade.lead
+          ? 'Shots take time to get there. Aim at the small brass ring in front.'
+          : 'Shots take time to get there. Aim where it is going to be.',
+      );
     }
     if (this.dry === 14) this._streak(0);
   }
@@ -294,6 +301,7 @@ class Turret {
     const { left } = this.run;
     if (!left[kind]) kind = Object.keys(left).find((k) => left[k] && k !== 'rest') || kind;
     const n = left[kind] || 0;
+    if (!n && this.rest?.busy) return; // it is leaving: the slate still says to look
     const row = this.streak > 2 ? `${this.streak} in a row` : '';
     if (n) this.mount.write(`#${n}\n${n === 1 ? NAMES[kind].replace(/s$/, '') : NAMES[kind]} left\n${row}`);
     else this.mount.write(`#None\n${row}`);
@@ -334,7 +342,12 @@ class Turret {
     this.G.input.rumble?.(0.8, 0.5, 220);
     this.sound('hull_hit', pos, { vol: 1.2, rate: kind === 'dart' ? 1.15 : 0.8 });
     this.sound(kind === 'dart' ? 'impact_glass' : 'glass_break', pos, { vol: 0.8 });
-    this.L.G.fx?.smoke?.(this.toLevel(v1.set(pos.x, pos.y, pos.z).normalize().multiplyScalar(4.4).setY(3.2)), { n: 5, size: 0.7, life: 1.4, color: 0x8a86a0 });
+    this.L.G.fx?.smoke?.(this.toLevel(v1.set(pos.x, pos.y, pos.z).normalize().multiplyScalar(4.4).setY(3.2)), {
+      n: 5,
+      size: 0.7,
+      life: 1.4,
+      color: 0x8a86a0,
+    });
     this.event('hurt', { kind, battery: this.battery });
     if (kind === 'mute' && !mount.jam && this.battery > 0) this._jam();
     if (this.battery <= 0) this._down();
@@ -611,7 +624,6 @@ class Turret {
       if (!this.taught.hot) G.hud.hint('Too hot. The jackets open by themselves, slowly. {reload} does it in two seconds.', 4);
       this.taught.hot = true;
     }
-    void g;
   }
   _vent() {
     if (this.heat < 0.06) return void this.G.audio.play('click', { vol: 0.5 });
@@ -659,7 +671,14 @@ class Turret {
       G.freeze?.(0.05);
       G.audio.play('bell_plate', { vol: 0.7, rate: 0.6 });
       for (let n = 0; n < 5; n++)
-        G.fx?.smoke?.(this.toLevel(s1.set(Math.sin(n * 1.26) * 4.6, 6.2, Math.cos(n * 1.26) * 4.6)), { n: 3, size: 0.6, life: 2.4, rise: -0.7, color: 0xbfae98, alpha: 0.3 });
+        G.fx?.smoke?.(this.toLevel(s1.set(Math.sin(n * 1.26) * 4.6, 6.2, Math.cos(n * 1.26) * 4.6)), {
+          n: 3,
+          size: 0.6,
+          life: 2.4,
+          rise: -0.7,
+          color: 0xbfae98,
+          alpha: 0.3,
+        });
     }
     mount.fire(i, k);
     const calm = G.settings.reduce ? 0 : (G.settings.shake ?? 1);
@@ -760,7 +779,13 @@ class Turret {
     const n = on ? Math.round((k / all) * 50) : -1;
     if (n === shown.streets) return;
     shown.streets = n;
-    const o = { label: 'Streets', value: k / all, text: `${all - this.lost.size}/${all}`, warn: n >= 0 && n < 50 && this.count('tender') > 0, icon: 'lamp' };
+    const o = {
+      label: 'Streets',
+      value: k / all,
+      text: `${all - this.lost.size}/${all}`,
+      warn: n >= 0 && n < 50 && this.count('tender') > 0,
+      icon: 'lamp',
+    };
     this.G.hud.gauge('streets', n < 0 ? null : o);
   }
   /** Tenders carry the name of the street they want; a moth on its way in is pointed out if it is out of sight. */
@@ -773,7 +798,11 @@ class Turret {
         const id = `gun tender ${f.street.i % 3}`;
         this.tags.set(f, id);
         f.spot = V();
-        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos).setY(f.pos.y + 62)) : null), { label: f.street.name, kind: 'danger', icon: 'lamp' });
+        H.marker(id, () => (f.alive && f.fed === undefined ? this.toLevel(f.spot.copy(f.pos).setY(f.pos.y + 62)) : null), {
+          label: f.street.name,
+          kind: 'danger',
+          icon: 'lamp',
+        });
       }
       if (f.alive && f.state === 'dive' && f.pos.dot(v1) < f.pos.length() * 0.8 && (!worst || f.dive > worst.dive)) worst = f;
     }
@@ -783,7 +812,10 @@ class Turret {
       return;
     }
     this.worst = worst;
-    H.marker('gun dive', worst ? () => (this.worst ? this.toLevel(this.dive.copy(this.worst.pos)) : null) : null, { kind: 'danger', icon: 'warn' });
+    H.marker('gun dive', worst ? () => (this.worst ? this.toLevel(this.dive.copy(this.worst.pos)) : null) : null, {
+      kind: 'danger',
+      icon: 'warn',
+    });
   }
   _prompt(dt) {
     const { G, mount, shown } = this;

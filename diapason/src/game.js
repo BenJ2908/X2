@@ -155,7 +155,8 @@ export class Game {
     this.hud.show(false);
     this.menus.loading(info, o);
     await nextFrame();
-    if (this.level?.id !== id) {
+    const part = info.part?.(beat) ?? null; // a Watch may be two buildings: this is the one the beat is in
+    if (this.level?.id !== id || (this.level.part ?? null) !== part) {
       this._leave(true);
       let def;
       try {
@@ -168,6 +169,7 @@ export class Game {
       }
       if (job !== this._job) return;
       const L = new Level(this, { ...def, id });
+      L.part = part;
       this.next = L;
       await L.load((p, s) => job === this._job && this.menus.progress(p, s));
       if (job !== this._job) return L.dispose();

@@ -150,7 +150,10 @@ export class Boat {
     this.yaw += wrap(yaw - this.yaw) * turn * 0.45;
     if (head) {
       this.speed = Math.max(34, this.speed * (1 - 0.8 * sin));
-      this.vel.copy(V).multiplyScalar(this.speed).addScaledVector(n, 26 + 16 * sin);
+      this.vel
+        .copy(V)
+        .multiplyScalar(this.speed)
+        .addScaledVector(n, 26 + 16 * sin);
       this.wr += (Math.random() < 0.5 ? -1 : 1) * 7;
       if (this.safe <= 0) {
         this.F.crash(sin, n, what);

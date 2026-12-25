@@ -34,7 +34,19 @@ export function lead(from, base, target, speed, out) {
 export class Shots {
   constructor(F) {
     this.F = F;
-    this.pool = Array.from({ length: 110 }, () => ({ on: false, us: false, p: new THREE.Vector3(), v: new THREE.Vector3(), t: 0, life: 1, dmg: 1, c: AMBER, size: 0.5, passed: false, from: null }));
+    this.pool = Array.from({ length: 110 }, () => ({
+      on: false,
+      us: false,
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      t: 0,
+      life: 1,
+      dmg: 1,
+      c: AMBER,
+      size: 0.5,
+      passed: false,
+      from: null,
+    }));
     this.at = 0;
     this.clappers = Array.from({ length: 4 }, () => ({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), t: 0, target: null, puff: 0 }));
     F.fx.beams.push((fx) => this._draw(fx));
@@ -116,7 +128,9 @@ export class Shots {
     const { F } = this;
     const { boat, G } = F;
     this.side = -this.side;
-    X.set(this.side * 1.0, -1.7, -4.9).applyQuaternion(boat.q).add(boat.pos);
+    X.set(this.side * 1.0, -1.7, -4.9)
+      .applyQuaternion(boat.q)
+      .add(boat.pos);
     const help = F.helm.arrows > 0 ? 0.06 : ({ mouse: 0.028, pad: 0.06, touch: 0.085 }[I.device] ?? 0.03);
     const on = this.best && this.err < help * (1 + F.mercy * 0.6) * (F.diff === 0 ? 1.5 : 1);
     if (on) D.copy(this.leadPos).sub(X).normalize();
@@ -145,7 +159,8 @@ export class Shots {
       if (t) {
         const was = this.lockK;
         this.lockK = Math.min(1, this.lockK + dt / (0.85 - 0.25 * F.mercy));
-        for (const [i, k] of [0.33, 0.66, 1].entries()) if (was < k && this.lockK >= k) F.snd.one(i < 2 ? 'button_ting' : 'lock_on', { vol: 0.75, rate: [1, 1.25, 1][i] });
+        for (const [i, k] of [0.33, 0.66, 1].entries())
+          if (was < k && this.lockK >= k) F.snd.one(i < 2 ? 'button_ting' : 'lock_on', { vol: 0.75, rate: [1, 1.25, 1][i] });
       }
     } else if (this.held && this.lockK >= 1 && this.want?.on) this._throw(this.want);
     if (!go) {

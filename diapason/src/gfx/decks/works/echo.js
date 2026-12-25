@@ -118,8 +118,8 @@ export function wireFloor(b, x0, x1, z0, z1, y, o = {}) {
   const bar = (p, q, k) => section(b, 'iron', p, q, rect(k, 0.07), { tint: 'soot', seg: 1.6, skip: [3] });
   const nx = Math.max(1, Math.round(w / pitch));
   const nz = Math.max(1, Math.round(d / pitch));
-  for (let i = 1; i < nx; i++) bar([x0 + (w * i) / nx, y - 0.034, z0], [x0 + (w * i) / nx, y - 0.034, z1], 0.035);
-  for (let i = 1; i < nz; i++) bar([x0, y - 0.036, z0 + (d * i) / nz], [x1, y - 0.036, z0 + (d * i) / nz], 0.035);
+  for (let i = 1; i < nx; i++) bar([x0 + (w * i) / nx, y - 0.04, z0], [x0 + (w * i) / nx, y - 0.04, z1], 0.035);
+  for (let i = 1; i < nz; i++) bar([x0, y - 0.042, z0 + (d * i) / nz], [x1, y - 0.042, z0 + (d * i) / nz], 0.035);
   for (const [p, q] of [
     [
       [x0 + 0.05, z0],
@@ -442,7 +442,7 @@ export function cellFront(b, o) {
     const top = [...side(1)].slice(3).reverse().map(([x, z]) => [-x, z]).concat([...side(1)].slice(3)); // prettier-ignore
     const lip = top.map(([x, z]) => [x * 1.012, z + 0.015]);
     wallOf(b, 'brass', lip, h - 0.07, h - 0.02, {});
-    b.extrude('enamel', { at: [0, h - 0.02, 0], rot: [Math.PI / 2, 0, 0], shape: lip.map(([x, z]) => [x, z]).reverse(), d: 0.02, tint, bevel: 0 });
+    b.extrude('enamel', { at: [0, h, 0], rot: [Math.PI / 2, 0, 0], shape: lip.map(([x, z]) => [x, z]).reverse(), d: 0.02, tint, bevel: 0 });
     b.box('tread', { at: [0, 0, d - 0.08], size: [dw - 0.01, 0.03, 0.2], bevel: 0.012, skip: 'y-' });
     if (o.door !== false) {
       b.at({ y: 0.035, z: d - 0.12 }, () => cellDoor(b, { w: dw - 0.03, h: dh - 0.05, n: o.n, inside: false }));

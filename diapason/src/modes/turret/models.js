@@ -75,19 +75,57 @@ export const parallel = (e, n, r = D.r) => {
 export function ringModel(b, o = {}) {
   if (o.dome !== false) domeFrame(b);
   // the turntable, and the bolts that hold it to the works below
-  b.lathe('plate', { profile: [[2.86, 0.02], [2.9, 0.05], [2.9, 0.13], [2.86, 0.16], [0, 0.16]], seg: 44, vseg: 99, tint: 'slate', gloss: 1.1 });
+  b.lathe('plate', {
+    profile: [
+      [2.86, 0.02],
+      [2.9, 0.05],
+      [2.9, 0.13],
+      [2.86, 0.16],
+      [0, 0.16],
+    ],
+    seg: 44,
+    vseg: 99,
+    tint: 'slate',
+    gloss: 1.1,
+  });
   b.torus('brass', { at: [0, 0.155, 0], R: 2.78, r: 0.025, seg: 44, tubeSeg: 5 });
   around(22, 2.62, (a, x, z) => b.cyl('brass', { at: [x, 0.16, z], r: 0.035, h: 0.022, seg: 6, bevel: 0.006 }));
   // cheeks: two big riveted plates with the trunnions in their tops
-  const cheek = [[-1.15, 0.16], [2.25, 0.16], [2.1, 0.62], [1.36, 3.24], [1.12, 3.56], [0.68, 3.56], [0.44, 3.24], [-0.9, 0.62]];
+  const cheek = [
+    [-1.15, 0.16],
+    [2.25, 0.16],
+    [2.1, 0.62],
+    [1.36, 3.24],
+    [1.12, 3.56],
+    [0.68, 3.56],
+    [0.44, 3.24],
+    [-0.9, 0.62],
+  ];
   both((s) => {
-    b.extrude('enamel', { at: [s * 1.2, 0, 0], ry: Math.PI / 2, shape: cheek, d: 0.12, center: true, bevel: 0.02, tint: 'oxide', gloss: 1.1 });
-    for (const [u, y, r] of [[0.75, 0.98, 0.38], [0.86, 1.82, 0.27], [0.9, 2.48, 0.19]]) {
-      for (const d of [-1, 1]) b.torus('brass', { at: [s * 1.2 + d * 0.062, y, -u], rot: [0, 0, Math.PI / 2], R: r, r: 0.022, seg: 20, tubeSeg: 5 });
+    b.extrude('enamel', {
+      at: [s * 1.2, 0, 0],
+      ry: Math.PI / 2,
+      shape: cheek,
+      d: 0.12,
+      center: true,
+      bevel: 0.02,
+      tint: 'oxide',
+      gloss: 1.1,
+    });
+    for (const [u, y, r] of [
+      [0.75, 0.98, 0.38],
+      [0.86, 1.82, 0.27],
+      [0.9, 2.48, 0.19],
+    ]) {
+      for (const d of [-1, 1])
+        b.torus('brass', { at: [s * 1.2 + d * 0.062, y, -u], rot: [0, 0, Math.PI / 2], R: r, r: 0.022, seg: 20, tubeSeg: 5 });
       b.cyl('iron', { at: [s * 1.2 - 0.066, y, -u], rot: [0, 0, -Math.PI / 2], r: r - 0.01, h: 0.132, seg: 20, bevel: 0, tint: 'ink' });
     }
     // rivets up both edges
-    for (const [p, q] of [[cheek[2], cheek[3]], [cheek[7], cheek[6]]])
+    for (const [p, q] of [
+      [cheek[2], cheek[3]],
+      [cheek[7], cheek[6]],
+    ])
       for (let i = 0; i < 9; i++) {
         const t = (i + 0.5) / 9;
         const [u, y] = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -95,19 +133,72 @@ export function ringModel(b, o = {}) {
         ball(b, 'brass', [s * 1.13, y, -(u + k)], 0.02, { seg: 6, rings: 3 });
       }
     // the bearing, with its cap and its oiler
-    b.cyl('brass', { at: [s * 1.2 - 0.1, GEO.trunnion[1], GEO.trunnion[2]], rot: [0, 0, -Math.PI / 2], r: 0.25, h: 0.2, seg: 24, bevel: 0.03 });
+    b.cyl('brass', {
+      at: [s * 1.2 - 0.1, GEO.trunnion[1], GEO.trunnion[2]],
+      rot: [0, 0, -Math.PI / 2],
+      r: 0.25,
+      h: 0.2,
+      seg: 24,
+      bevel: 0.03,
+    });
     b.cyl('brass', { at: [s * 1.2, 3.53, -0.9], r: 0.035, h: 0.1, seg: 8 });
     b.cyl('glass', { at: [s * 1.2, 3.63, -0.9], r: 0.045, h: 0.09, seg: 8, tint: 0xb8862a });
     // shells come up from under the floor in these
-    pipe(b, 'brass', curve([[s * 0.45, 0.16, -0.5], [s * 0.5, 1.2, -0.55], [s * 0.78, 2.2, -0.7], [s * 0.9, 2.95, -0.85]], 9), 0.12, { bend: 0, radial: 9, tint: 0x9c7238 });
-    for (const t of [0.5, 1.0, 1.55, 2.1]) b.torus('brass', { at: [s * (0.44 + 0.13 * Math.max(0, t - 0.9)), 0.16 + t, -0.52 - 0.06 * t], R: 0.128, r: 0.018, seg: 12, tubeSeg: 4 });
+    pipe(
+      b,
+      'brass',
+      curve(
+        [
+          [s * 0.45, 0.16, -0.5],
+          [s * 0.5, 1.2, -0.55],
+          [s * 0.78, 2.2, -0.7],
+          [s * 0.9, 2.95, -0.85],
+        ],
+        9,
+      ),
+      0.12,
+      { bend: 0, radial: 9, tint: 0x9c7238 },
+    );
+    for (const t of [0.5, 1.0, 1.55, 2.1])
+      b.torus('brass', {
+        at: [s * (0.44 + 0.13 * Math.max(0, t - 0.9)), 0.16 + t, -0.52 - 0.06 * t],
+        R: 0.128,
+        r: 0.018,
+        seg: 12,
+        tubeSeg: 4,
+      });
   });
-  for (const [z, y, h] of [[-1.95, 0.16, 0.42], [0.85, 0.16, 0.36]]) b.box('enamel', { at: [0, y, z], size: [2.3, h, 0.2], tint: 'oxide', bevel: 0.03 });
+  for (const [z, y, h] of [
+    [-1.95, 0.16, 0.42],
+    [0.85, 0.16, 0.36],
+  ])
+    b.box('enamel', { at: [0, y, z], size: [2.3, h, 0.2], tint: 'oxide', bevel: 0.03 });
   b.cyl('iron', { at: [0, 0.16, -0.5], r: 0.62, r2: 0.5, h: 0.34, seg: 22, tint: 'soot' });
   ladderModel(b);
   // a lamp on a bent arm, for reading the slate by
-  pipe(b, 'brass', [[1.2, 3.55, -1.0], [1.24, 4.0, -1.25], [1.32, 4.1, -1.7]], 0.02, { bend: 0.12, radial: 6 });
-  b.lathe('enamel', { at: [1.33, 4.03, -1.74], profile: [[0.12, 0], [0.13, 0.01], [0.08, 0.08], [0.03, 0.12], [0, 0.12]], seg: 14, tint: 'bottle' });
+  pipe(
+    b,
+    'brass',
+    [
+      [1.2, 3.55, -1.0],
+      [1.24, 4.0, -1.25],
+      [1.32, 4.1, -1.7],
+    ],
+    0.02,
+    { bend: 0.12, radial: 6 },
+  );
+  b.lathe('enamel', {
+    at: [1.33, 4.03, -1.74],
+    profile: [
+      [0.12, 0],
+      [0.13, 0.01],
+      [0.08, 0.08],
+      [0.03, 0.12],
+      [0, 0.12],
+    ],
+    seg: 14,
+    tint: 'bottle',
+  });
   ball(b, 'glowing', [1.33, 4.03, -1.74], 0.06, { tint: 0xffd9a0, power: 7, seg: 10, rings: 6 });
   // the slate hangs on the left cheek; its face is drawn by Mount
   b.at({ x: -1.5, y: 3.66, z: -1.72, ry: 0.72, rx: -0.12 }, () => {
@@ -116,11 +207,42 @@ export function ringModel(b, o = {}) {
     b.box('walnut', { at: [0, -0.3, 0.02], size: [0.7, 0.025, 0.06], bevel: 0.006 });
     b.cyl('enamel', { at: [0.2, -0.272, 0.025], rot: [0, 0, Math.PI / 2], r: 0.009, h: 0.07, seg: 6, tint: 'white', bevel: 0.002 });
   });
-  pipe(b, 'iron', [[-1.2, 3.3, -1.1], [-1.42, 3.28, -1.5], [-1.5, 3.3, -1.74]], 0.018, { bend: 0.1, radial: 5 });
+  pipe(
+    b,
+    'iron',
+    [
+      [-1.2, 3.3, -1.1],
+      [-1.42, 3.28, -1.5],
+      [-1.5, 3.3, -1.74],
+    ],
+    0.018,
+    { bend: 0.1, radial: 5 },
+  );
 }
 function ladderModel(b) {
-  both((s) => pipe(b, 'steel', [[s * 0.26, 0.16, 2.35], [s * 0.26, 2.35, 1.72], [s * 0.26, 3.25, 1.95], [s * 0.26, 3.25, 2.2]], 0.024, { bend: 0.2, radial: 6 }));
-  for (let i = 0; i < 7; i++) b.cyl('steel', { at: [-0.26, 0.46 + i * 0.3, 2.35 - (0.3 + i * 0.3) * 0.288], rot: [0, 0, -Math.PI / 2], r: 0.018, h: 0.52, seg: 7, bevel: 0 });
+  both((s) =>
+    pipe(
+      b,
+      'steel',
+      [
+        [s * 0.26, 0.16, 2.35],
+        [s * 0.26, 2.35, 1.72],
+        [s * 0.26, 3.25, 1.95],
+        [s * 0.26, 3.25, 2.2],
+      ],
+      0.024,
+      { bend: 0.2, radial: 6 },
+    ),
+  );
+  for (let i = 0; i < 7; i++)
+    b.cyl('steel', {
+      at: [-0.26, 0.46 + i * 0.3, 2.35 - (0.3 + i * 0.3) * 0.288],
+      rot: [0, 0, -Math.PI / 2],
+      r: 0.018,
+      h: 0.52,
+      seg: 7,
+      bevel: 0,
+    });
 }
 function domeFrame(b) {
   const lo = -2 * DEG;
@@ -131,22 +253,65 @@ function domeFrame(b) {
     // the rack that carries the elevating shutter, notched
     for (let i = 0; i < 30; i++) {
       const [f] = slotEdge(s * (D.slot + 0.05), (4 + i * 2.7) * DEG, 1, 0, D.r - 0.1);
-      b.at({ x: f.p[0], y: f.p[1], z: f.p[2], rx: (4 + i * 2.7) * DEG }, () => b.box('brass', { at: [0, -0.02, 0], size: [0.05, 0.04, 0.035], bevel: 0 }));
+      b.at({ x: f.p[0], y: f.p[1], z: f.p[2], rx: (4 + i * 2.7) * DEG }, () =>
+        b.box('brass', { at: [0, -0.02, 0], size: [0.05, 0.04, 0.035], bevel: 0 }),
+      );
     }
   });
   strap(b, 'enamel', meridian(Math.PI, lo, D.crown, 13), 0.07, 0.12, { tint: 'bone' });
-  for (const [e, w] of [[34, 0.06], [60, 0.05]]) {
+  for (const [e, w] of [
+    [34, 0.06],
+    [60, 0.05],
+  ]) {
     const F = parallel(e * DEG, 40);
     strap(b, 'enamel', F, w, 0.1, { tint: 'bone' });
   }
   // the ring it all stands on: brass over oxide, on rollers
-  b.lathe('enamel', { profile: [[5.2, 2.2], [5.5, 2.2], [5.5, 2.33], [5.43, 2.4], [5.24, 2.4], [5.2, 2.36], [5.2, 2.2]], seg: 72, vseg: 99, tint: 'oxide' });
+  b.lathe('enamel', {
+    profile: [
+      [5.2, 2.2],
+      [5.5, 2.2],
+      [5.5, 2.33],
+      [5.43, 2.4],
+      [5.24, 2.4],
+      [5.2, 2.36],
+      [5.2, 2.2],
+    ],
+    seg: 72,
+    vseg: 99,
+    tint: 'oxide',
+  });
   b.torus('brass', { at: [0, 2.4, 0], R: 5.33, r: 0.035, seg: 72, tubeSeg: 5 });
   around(36, 5.19, (a, x, z) => ball(b, 'brass', [x, 2.28, z], 0.022, { seg: 6, rings: 3 }));
   // the crown: an enamel cap with a ventilator in it
   const y = D.y + D.r * Math.sin(D.crown);
-  b.lathe('enamel', { at: [0, y, 0], profile: [[0, 0.2], [0.5, 0.17], [0.98, 0.02], [1.02, 0.02], [1.02, 0.1], [0.5, 0.26], [0, 0.29]].reverse(), seg: 28, vseg: 99, tint: 'bone' });
-  b.lathe('enamel', { at: [0, y, 0], profile: [[0, 0.16], [0.5, 0.13], [0.98, -0.02]].reverse(), seg: 28, vseg: 99, tint: 'bottle', crease: 1.2 });
+  b.lathe('enamel', {
+    at: [0, y, 0],
+    profile: [
+      [0, 0.2],
+      [0.5, 0.17],
+      [0.98, 0.02],
+      [1.02, 0.02],
+      [1.02, 0.1],
+      [0.5, 0.26],
+      [0, 0.29],
+    ].reverse(),
+    seg: 28,
+    vseg: 99,
+    tint: 'bone',
+  });
+  b.lathe('enamel', {
+    at: [0, y, 0],
+    profile: [
+      [0, 0.16],
+      [0.5, 0.13],
+      [0.98, -0.02],
+    ].reverse(),
+    seg: 28,
+    vseg: 99,
+    tint: 'bottle',
+    crease: 1.2,
+  });
   b.torus('brass', { at: [0, y - 0.01, 0], R: 0.97, r: 0.04, seg: 28, tubeSeg: 6 });
   b.cyl('brass', { at: [0, y - 0.1, 0], r: 0.12, h: 0.24, seg: 14 });
 }
@@ -173,9 +338,29 @@ export function cradleModel(b) {
     b.box('brass', { at: [s * 0.95, 0.06, -0.5], size: [0.19, 0.025, 0.64], bevel: 0.008 });
     for (const z of [-0.72, -0.28]) b.cyl('brass', { at: [s * 0.95, 0.085, z], r: 0.022, h: 0.02, seg: 6 });
     // handles
-    pipe(b, 'steel', [[s * 0.05, -0.16, 0.12], [s * 0.19, -0.1, 0.2], [s * 0.19, 0.05, 0.3]], 0.02, { bend: 0.06, radial: 6 });
+    pipe(
+      b,
+      'steel',
+      [
+        [s * 0.05, -0.16, 0.12],
+        [s * 0.19, -0.1, 0.2],
+        [s * 0.19, 0.05, 0.3],
+      ],
+      0.02,
+      { bend: 0.06, radial: 6 },
+    );
     b.cyl('walnut', { at: [s * 0.19, 0.05, 0.3], r: 0.021, h: 0.15, seg: 10, bevel: 0.006 });
-    pipe(b, 'steel', [[s * 0.19, 0.2, 0.3], [s * 0.19, 0.225, 0.27], [s * 0.1, 0.1, 0.02]], 0.014, { bend: 0.04, radial: 5 });
+    pipe(
+      b,
+      'steel',
+      [
+        [s * 0.19, 0.2, 0.3],
+        [s * 0.19, 0.225, 0.27],
+        [s * 0.1, 0.1, 0.02],
+      ],
+      0.014,
+      { bend: 0.04, radial: 5 },
+    );
     b.box('brass', { at: [s * 0.19, 0.19, 0.265], size: [0.022, 0.012, 0.06], bevel: 0.004 });
   });
   // the binnacle: a brass drum with two faces, drawn by Mount
@@ -189,7 +374,17 @@ export function cradleModel(b) {
 }
 function seatModel(b) {
   const L = { tint: 'oxblood', gloss: 1.1 };
-  pipe(b, 'iron', [[0, -0.3, 0.6], [0, -0.42, 1.0], [0, -0.42, 1.55]], 0.05, { bend: 0.15, radial: 8 });
+  pipe(
+    b,
+    'iron',
+    [
+      [0, -0.3, 0.6],
+      [0, -0.42, 1.0],
+      [0, -0.42, 1.55],
+    ],
+    0.05,
+    { bend: 0.15, radial: 8 },
+  );
   b.box('leather', { at: [0, -0.36, 1.28], size: [0.52, 0.11, 0.48], bevel: 0.045, ...L });
   b.at({ x: 0, y: -0.24, z: 1.56, rx: -0.12 }, () => {
     b.box('leather', { size: [0.48, 0.66, 0.11], at: [0, 0, 0], bevel: 0.045, ...L });
@@ -198,7 +393,17 @@ function seatModel(b) {
     for (const x of [-0.14, 0, 0.14]) for (const y of [0.18, 0.34, 0.5]) ball(b, 'brass', [x, y, -0.055], 0.011, { seg: 6, rings: 3 });
   });
   both((s) => {
-    pipe(b, 'steel', [[0, -0.4, 0.95], [s * 0.26, -0.75, 0.7], [s * 0.26, -1.02, 0.45]], 0.02, { bend: 0.1, radial: 6 });
+    pipe(
+      b,
+      'steel',
+      [
+        [0, -0.4, 0.95],
+        [s * 0.26, -0.75, 0.7],
+        [s * 0.26, -1.02, 0.45],
+      ],
+      0.02,
+      { bend: 0.1, radial: 6 },
+    );
     b.box('rubber', { at: [s * 0.26, -1.06, 0.42], size: [0.13, 0.03, 0.26], bevel: 0.01 });
   });
 }
@@ -215,14 +420,70 @@ export function barrelModel(b) {
   b.sphere('walnut', { at: [0.2, -0.015, 0.05], r: 0.035, seg: 10, rings: 7 });
   // the jacket: a bronze drum with room for the shutters
   const f = (z, r) => [r, -z];
-  turn(b, 'brass', [0, 0, 0], [f(-0.58, 0), f(-0.58, 0.19), f(-0.64, 0.205), f(-0.72, 0.205), f(-0.76, 0.165), f(-2.46, 0.155), f(-2.5, 0.185), f(-2.6, 0.185), f(-2.64, 0.12), f(-2.7, 0.1)], { seg, tint: 0x8a5f34, gloss: 1.25 });
+  turn(
+    b,
+    'brass',
+    [0, 0, 0],
+    [
+      f(-0.58, 0),
+      f(-0.58, 0.19),
+      f(-0.64, 0.205),
+      f(-0.72, 0.205),
+      f(-0.76, 0.165),
+      f(-2.46, 0.155),
+      f(-2.5, 0.185),
+      f(-2.6, 0.185),
+      f(-2.64, 0.12),
+      f(-2.7, 0.1),
+    ],
+    { seg, tint: 0x8a5f34, gloss: 1.25 },
+  );
   for (const z of [-1.18, -1.62, -2.04]) ring(b, 'brass', [0, 0, z], 0.163, 0.013, { seg, tubeSeg: 5 });
   // the barrel proper: iron, and it is the iron that glows
   turn(b, 'iron', [0, 0, 0], [f(-2.64, 0.1), f(-3.0, 0.094), f(-5.2, 0.078)], { seg, tint: 0x4a4540, gloss: 0.8 });
-  for (const z of [-3.45, -4.3]) turn(b, 'brass', [0, 0, z], [[0.09, -0.05], [0.112, -0.04], [0.112, 0.04], [0.09, 0.05]], { seg });
+  for (const z of [-3.45, -4.3])
+    turn(
+      b,
+      'brass',
+      [0, 0, z],
+      [
+        [0.09, -0.05],
+        [0.112, -0.04],
+        [0.112, 0.04],
+        [0.09, 0.05],
+      ],
+      { seg },
+    );
   // the mouth is an organ pipe's
-  turn(b, 'brass', [0, 0, 0], [f(-5.14, 0.08), f(-5.18, 0.1), f(-5.24, 0.1), f(-5.3, 0.084), f(-5.62, 0.1), f(-5.86, 0.145), f(-5.97, 0.19), f(-6.0, 0.186), f(-5.96, 0.17), f(-5.82, 0.115), f(-5.5, 0.07)], { seg: 22 });
-  turn(b, 'iron', [0, 0, -5.5], [[0.07, 0], [0, 0.0]], { seg, tint: 'ink', gloss: 2 });
+  turn(
+    b,
+    'brass',
+    [0, 0, 0],
+    [
+      f(-5.14, 0.08),
+      f(-5.18, 0.1),
+      f(-5.24, 0.1),
+      f(-5.3, 0.084),
+      f(-5.62, 0.1),
+      f(-5.86, 0.145),
+      f(-5.97, 0.19),
+      f(-6.0, 0.186),
+      f(-5.96, 0.17),
+      f(-5.82, 0.115),
+      f(-5.5, 0.07),
+    ],
+    { seg: 22 },
+  );
+  turn(
+    b,
+    'iron',
+    [0, 0, -5.5],
+    [
+      [0.07, 0],
+      [0, 0.0],
+    ],
+    { seg, tint: 'ink', gloss: 2 },
+  );
 }
 export const flapModel = (b) => b.box('brass', { at: [0, 0, -0.075], size: [0.074, 0.008, 0.15], bevel: 0.002, tint: 0xb98a4c });
 export const starModel = (b) => {
@@ -235,15 +496,43 @@ export const starModel = (b) => {
   b.extrude('brass', { ry: Math.PI / 2, shape: s, d: 0.05, center: true, bevel: 0.008 });
   b.cyl('steel', { at: [-0.05, 0, 0], rot: [0, 0, -Math.PI / 2], r: 0.03, h: 0.1, seg: 8 });
 };
-export const caseModel = (b) => b.lathe('brass', { at: [0, -0.13, 0], profile: [[0, 0], [0.036, 0], [0.036, 0.012], [0.032, 0.018], [0.031, 0.2], [0.024, 0.235], [0.024, 0.27], [0.02, 0.27], [0.02, 0.1]], seg: 9, vseg: 99, crease: 0.5 });
+export const caseModel = (b) =>
+  b.lathe('brass', {
+    at: [0, -0.13, 0],
+    profile: [
+      [0, 0],
+      [0.036, 0],
+      [0.036, 0.012],
+      [0.032, 0.018],
+      [0.031, 0.2],
+      [0.024, 0.235],
+      [0.024, 0.27],
+      [0.02, 0.27],
+      [0.02, 0.1],
+    ],
+    seg: 9,
+    vseg: 99,
+    crease: 0.5,
+  });
 export const sightModel = (b) => {
   b.torus('brass', { rot: [Math.PI / 2, 0, 0], R: 0.088, r: 0.0055, seg: 30, tubeSeg: 5 });
   b.torus('brass', { rot: [Math.PI / 2, 0, 0], R: 0.03, r: 0.003, seg: 18, tubeSeg: 4 });
-  for (const a of [Math.PI / 2, Math.PI * 1.25, Math.PI * 1.75]) rod(b, 'brass', [Math.cos(a) * 0.03, Math.sin(a) * 0.03, 0], [Math.cos(a) * 0.088, Math.sin(a) * 0.088, 0], 0.0025, { seg: 4 });
+  for (const a of [Math.PI / 2, Math.PI * 1.25, Math.PI * 1.75])
+    rod(b, 'brass', [Math.cos(a) * 0.03, Math.sin(a) * 0.03, 0], [Math.cos(a) * 0.088, Math.sin(a) * 0.088, 0], 0.0025, { seg: 4 });
   rod(b, 'brass', [0, -0.088, 0], [0, -0.36, 0.02], 0.009, { seg: 7 });
 };
 export const needleModel = (b) => {
-  b.extrude('iron', { shape: [[-0.004, -0.014], [0.004, -0.014], [0.0015, 0.052], [-0.0015, 0.052]], d: 0.003, bevel: 0, tint: 'ink' });
+  b.extrude('iron', {
+    shape: [
+      [-0.004, -0.014],
+      [0.004, -0.014],
+      [0.0015, 0.052],
+      [-0.0015, 0.052],
+    ],
+    d: 0.003,
+    bevel: 0,
+    tint: 'ink',
+  });
   b.cyl('brass', { rot: [Math.PI / 2, 0, 0], at: [0, 0, 0], r: 0.008, h: 0.007, seg: 8, bevel: 0.002 });
 };
 
@@ -306,7 +595,11 @@ function join(list) {
 const mothShape = () => {
   const P = SHIPS.moth.parts;
   const wing = (p) => (b) => b.at({ x: p.at[0], y: p.at[1], z: p.at[2] }, () => p.fn(b, {}));
-  return join([{ g: make((b) => P.body.fn(b, {})), part: 0 }, { g: make(wing(P.wingL)), part: -1 }, { g: make(wing(P.wingR)), part: 1 }]);
+  return join([
+    { g: make((b) => P.body.fn(b, {})), part: 0 },
+    { g: make(wing(P.wingL)), part: -1 },
+    { g: make(wing(P.wingR)), part: 1 },
+  ]);
 };
 
 /** A felt ball with a light in it. The light always faces the gun, down -z. */
@@ -315,20 +608,72 @@ function mineModel(b) {
   for (let i = 0; i < n; i++) {
     // skeins, wound every which way
     const t = (i / n) * Math.PI;
-    b.at({ rx: 0.5 + t, ry: i * 1.3, rz: i * 0.7 }, () => b.torus('felt', { R: 0.62, r: 0.36, seg: 16, tubeSeg: 7, tint: i % 3 ? (i % 2 ? 0x4d4c7e : 0x5a5990) : 0x6a4a72 }));
+    b.at({ rx: 0.5 + t, ry: i * 1.3, rz: i * 0.7 }, () =>
+      b.torus('felt', { R: 0.62, r: 0.36, seg: 16, tubeSeg: 7, tint: i % 3 ? (i % 2 ? 0x4d4c7e : 0x5a5990) : 0x6a4a72 }),
+    );
   }
-  turn(b, 'leather', [0, 0, -0.72], [[0.36, 0], [0.46, 0.08], [0.45, 0.24], [0.34, 0.3], [0.27, 0.22]], { tint: 0xb98a58, seg: 16 });
+  turn(
+    b,
+    'leather',
+    [0, 0, -0.72],
+    [
+      [0.36, 0],
+      [0.46, 0.08],
+      [0.45, 0.24],
+      [0.34, 0.3],
+      [0.27, 0.22],
+    ],
+    { tint: 0xb98a58, seg: 16 },
+  );
   ball(b, 'glowing', [0, 0, -0.86], 0.25, { tint: 0x7fe8d4, power: 9, seg: 14, rings: 9 });
-  around(7, 1.0, (a, x, y) => rope(b, [[x * 0.95, y * 0.95, 0.1], [x * 1.22, y * 1.2, 0.35], [x * 1.3, y * 1.32, 0.75]], 0.03));
+  around(7, 1.0, (a, x, y) =>
+    rope(
+      b,
+      [
+        [x * 0.95, y * 0.95, 0.1],
+        [x * 1.22, y * 1.2, 0.35],
+        [x * 1.3, y * 1.32, 0.75],
+      ],
+      0.03,
+    ),
+  );
 }
 /** The little yellow tug that drags the drogues about. Somebody has painted a face on it. */
 function tugModel(b) {
-  skin(b, 'enamel', [[-3.6, 0, 0.5, 0.5, 0.5, 2], [-2.9, 0, 1.15, 1.15, 1.1, 2.4], [0.5, 0, 1.35, 1.3, 1.2, 2.6], [3, 0, 1.0, 1.0, 0.95, 2.2], [3.7, 0, 0.6, 0.6, 0.6, 2]], { tint: 0xd39a33, ends: [0, 1] });
-  skin(b, 'enamel', [[-1.7, 1.2, 0.7, 0.9, 0.2, 3], [0.6, 1.2, 0.8, 1.0, 0.2, 3]], { tint: 0xeadfc2, ends: [0, 1], straight: true });
+  skin(
+    b,
+    'enamel',
+    [
+      [-3.6, 0, 0.5, 0.5, 0.5, 2],
+      [-2.9, 0, 1.15, 1.15, 1.1, 2.4],
+      [0.5, 0, 1.35, 1.3, 1.2, 2.6],
+      [3, 0, 1.0, 1.0, 0.95, 2.2],
+      [3.7, 0, 0.6, 0.6, 0.6, 2],
+    ],
+    { tint: 0xd39a33, ends: [0, 1] },
+  );
+  skin(
+    b,
+    'enamel',
+    [
+      [-1.7, 1.2, 0.7, 0.9, 0.2, 3],
+      [0.6, 1.2, 0.8, 1.0, 0.2, 3],
+    ],
+    { tint: 0xeadfc2, ends: [0, 1], straight: true },
+  );
   b.box('glowing', { at: [0, 1.4, -1.74], size: [1.1, 0.45, 0.06], tint: 0xffcf8a, power: 3 });
   ring(b, 'iron', [0, 0, 4.3], 1.3, 0.16, { tint: 0x93402c });
   around(4, 1.2, (a, x, y) => rod(b, 'iron', [0, 0, 3.6], [x, y, 4.3], 0.08, { tint: 0x93402c, seg: 5 }));
-  turnAft(b, 'glowing', [0, 0, 3.7], [[0.5, 0], [0, 0.3]], { tint: 0xffa040, power: 7, seg: 10 });
+  turnAft(
+    b,
+    'glowing',
+    [0, 0, 3.7],
+    [
+      [0.5, 0],
+      [0, 0.3],
+    ],
+    { tint: 0xffa040, power: 7, seg: 10 },
+  );
   ball(b, 'glowing', [0, 2.7, -0.4], 0.24, { tint: 0xff5030, power: 9, seg: 8, rings: 6 });
 }
 

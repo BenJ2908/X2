@@ -140,7 +140,7 @@ export function tramCar(b, o = {}) {
         const door = ry === Math.PI / 2 && Math.abs(pz) < 1.2;
         const y0 = door ? 0 : sill;
         b.box('walnut', { at: [0, y0, -T * 0.72], size: [0.12, head - y0, T * 0.62], bevel: 0.012, skip: 'y- y+' });
-        b.box('enamel', { at: [0, y0, -T * 0.2], size: [0.13, head - y0, T * 0.4], tint: 'cream', bevel: 0.008, skip: 'y- y+ z-' });
+        b.box('enamel', { at: [0, y0, -T * 0.2 - 0.004], size: [0.13, head - y0, T * 0.4], tint: 'cream', bevel: 0.008, skip: 'y- y+ z-' });
         for (const u of [-1, 1])
           for (const [yy, v] of [
             [sill, 1],

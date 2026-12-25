@@ -25,12 +25,37 @@ export class Coupler extends Piece {
     const low = up * 150;
     const how = o.how || 'clamps';
     const path = guard
-      ? [[0, up * 190, 0.2], [0, up * 300, 0.5], [0, slot, AT / 2080], [0, up * 110, 1]]
+      ? [
+          [0, up * 190, 0.2],
+          [0, up * 300, 0.5],
+          [0, slot, AT / 2080],
+          [0, up * 110, 1],
+        ]
       : {
-          clamps: [[0, up * 200, 0.2], [0, up * 312, 0.52], [0, slot, AT / 2080], [0, up * 120, 1]],
-          tunnel: [[0, up * 240, 0.2], [0, up * 326, 0.42], [0, up * 326, 0.79], [0, up * 230, 1]],
-          hammer: [[0, up * 160, 0.2], [0, slot - up * 8, 0.5], [0, slot - up * 8, 0.8], [0, up * 120, 1]],
-          shutters: [[0, low, 0.2], [0, up * 306, 0.5], [0, slot, AT / 2080], [0, up * 110, 1]],
+          clamps: [
+            [0, up * 200, 0.2],
+            [0, up * 312, 0.52],
+            [0, slot, AT / 2080],
+            [0, up * 120, 1],
+          ],
+          tunnel: [
+            [0, up * 240, 0.2],
+            [0, up * 326, 0.42],
+            [0, up * 326, 0.79],
+            [0, up * 230, 1],
+          ],
+          hammer: [
+            [0, up * 160, 0.2],
+            [0, slot - up * 8, 0.5],
+            [0, slot - up * 8, 0.8],
+            [0, up * 120, 1],
+          ],
+          shutters: [
+            [0, low, 0.2],
+            [0, up * 306, 0.5],
+            [0, slot, AT / 2080],
+            [0, up * 110, 1],
+          ],
         }[how];
     return { len: 2080, path, w: how === 'tunnel' && !guard ? 20 : 34, couplers: [{ at: AT, up }], up, how, guard };
   }
@@ -50,7 +75,14 @@ export class Coupler extends Piece {
     this.face = this.zc + 70;
     this.collar = F.herds.add('collar', { x: 0, y: this.y, z: this.face, leg, far: 2600 });
     const inner = p.how === 'hammer';
-    this.cap = F.herds.add('cap', { x: 0, y: inner ? this.up * 262 : this.y, z: inner ? this.zc : this.face, pitch: inner ? (this.up * Math.PI) / 2 : 0, leg, far: 2600 });
+    this.cap = F.herds.add('cap', {
+      x: 0,
+      y: inner ? this.up * 262 : this.y,
+      z: inner ? this.zc : this.face,
+      pitch: inner ? (this.up * Math.PI) / 2 : 0,
+      leg,
+      far: 2600,
+    });
     this.target = {
       pos: new THREE.Vector3(this.cap.x, this.cap.y - (inner ? this.up * 6 : 0), this.cap.z + (inner ? 0 : 6)), r: 10.5, hp: p.how === 'tunnel' ? 16 : 10, max: 10, on: false, kind: 'cap', range: 1000,
       hit: (dmg, at) => this._cap(dmg, at),
@@ -65,7 +97,15 @@ export class Coupler extends Piece {
     this.lid = F.herds.add('lid', { x: 0, y: this.y, z: this.face + 13, leg, far: 2600 });
     this.clamps = [0, 1, 2, 3].map((i) => {
       const a = Math.PI / 4 + (i * Math.PI) / 2;
-      const it = F.herds.add('clamp', { x: Math.cos(a) * 25, y: this.y + Math.sin(a) * 25, z: this.face + 12, roll: a + Math.PI / 2, leg, far: 2600, s: 1.1 });
+      const it = F.herds.add('clamp', {
+        x: Math.cos(a) * 25,
+        y: this.y + Math.sin(a) * 25,
+        z: this.face + 12,
+        roll: a + Math.PI / 2,
+        leg,
+        far: 2600,
+        s: 1.1,
+      });
       const t = { pos: new THREE.Vector3(it.x, it.y, it.z + 5), r: 8.6, hp: 3, on: false, kind: 'clamp', range: 1000, it, v: null };
       t.hit = (dmg, at) => this._clamp(t, dmg, at);
       return t;
@@ -99,20 +139,44 @@ export class Coupler extends Piece {
     const y = this.y;
     const z0 = (this.mouth = this.face + LONG);
     const seg = 24;
-    g.paint(K.pipe, 0, 0.3, 0).lathe([0, y, this.face - 4], [0, 0, 1], [[TUBE + 3.4, 0], [TUBE + 3.4, LONG - 14], [TUBE + 9, LONG], [TUBE + 9, LONG + 3], [TUBE + 0.4, LONG + 3]], { seg });
+    g.paint(K.pipe, 0, 0.3, 0).lathe(
+      [0, y, this.face - 4],
+      [0, 0, 1],
+      [
+        [TUBE + 3.4, 0],
+        [TUBE + 3.4, LONG - 14],
+        [TUBE + 9, LONG],
+        [TUBE + 9, LONG + 3],
+        [TUBE + 0.4, LONG + 3],
+      ],
+      { seg },
+    );
     // the inside, seen from inside: turned the other way about
-    g.paint(K.dark, 0, 0.6, 0).lathe([0, y, z0 - 1], [0, 0, -1], [[TUBE, LONG], [TUBE, 0]].map(([r, h]) => [r, h]), { seg });
+    g.paint(K.dark, 0, 0.6, 0).lathe(
+      [0, y, z0 - 1],
+      [0, 0, -1],
+      [
+        [TUBE, LONG],
+        [TUBE, 0],
+      ].map(([r, h]) => [r, h]),
+      { seg },
+    );
     for (let i = 0; i < 11; i++) {
       const z = this.face + 14 + i * 30;
       g.paint(K.brass, 0, 0.4, 0);
       for (let j = 0; j < 12; j++) {
         const [a, b] = [(j * Math.PI) / 6, ((j + 1) * Math.PI) / 6];
-        g.rod([Math.cos(a) * (TUBE - 0.4), y + Math.sin(a) * (TUBE - 0.4), z], [Math.cos(b) * (TUBE - 0.4), y + Math.sin(b) * (TUBE - 0.4), z], 0.9, { seg: 4, caps: false });
+        g.rod([Math.cos(a) * (TUBE - 0.4), y + Math.sin(a) * (TUBE - 0.4), z], [Math.cos(b) * (TUBE - 0.4), y + Math.sin(b) * (TUBE - 0.4), z], 0.9, {
+          seg: 4,
+          caps: false,
+        });
         if (j % 2) leg.lamp([Math.cos(a) * (TUBE - 1.6), y + Math.sin(a) * (TUBE - 1.6), z], i % 2 ? LAMP.CREAM : LAMP.AMBER, 4, 1.4);
       }
     }
     g.paint(K.dark, 0, 0.2, 0);
-    for (const zz of [this.face + 60, z0 - 40]) for (const a of [-1, 1]) for (const b of [-1, 1]) g.rod([a * 20, y + b * 20, zz], [a * (leg.width / 2 + 6), y + b * 60, zz], 1.4, { seg: 4, caps: false });
+    for (const zz of [this.face + 60, z0 - 40])
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) g.rod([a * 20, y + b * 20, zz], [a * (leg.width / 2 + 6), y + b * 60, zz], 1.4, { seg: 4, caps: false });
     const inside = (x, yy) => TUBE - Math.hypot(x, yy - y);
     leg.solids.shape({ z0: z0, z1: this.face, kind: 'trunk', sdf: (x, yy, z) => {
       const d = inside(x, yy);
@@ -246,7 +310,8 @@ export class Coupler extends Piece {
     const beat = m?.bpm ? m.n + m.phase : F.time * 2;
     const c = (((beat % 8) + 8) % 8) / 8; // eight beats round
     const wide = this.state === 'whole' ? (c > 0.42 - Math.min(0.2, this.kind * 0.06) && c < 0.86 ? 1 : 0) : 1;
-    if (wide !== this.wide && this.state === 'whole' && F.boat.pos.z - this.zc < 1500) F.snd.at(wide ? 'shutter_small' : 'shutter_big', this.target.pos, { vol: 1, rate: wide ? 0.7 : 1.3 });
+    if (wide !== this.wide && this.state === 'whole' && F.boat.pos.z - this.zc < 1500)
+      F.snd.at(wide ? 'shutter_small' : 'shutter_big', this.target.pos, { vol: 1, rate: wide ? 0.7 : 1.3 });
     this.wide = wide;
     this.open = damp(this.open, wide, 11, dt);
     for (const v of this.vanes) v.pitch = -this.open * 1.42;
@@ -269,7 +334,13 @@ export class Coupler extends Piece {
     const { F } = this;
     const { boat } = F;
     for (const f of this.fans || []) {
-      if (f.it.on && f.was > f.it.z && boat.pos.z <= f.it.z && Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE && f.near(boat.pos.x, boat.pos.y) < 1.8) {
+      if (
+        f.it.on &&
+        f.was > f.it.z &&
+        boat.pos.z <= f.it.z &&
+        Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE &&
+        f.near(boat.pos.x, boat.pos.y) < 1.8
+      ) {
         f.it.on = false;
         F.clip(boat.pos, 0.16);
         F.debris.burst(boat.pos, 5, 40, 0.35, V.copy(boat.vel).multiplyScalar(0.8));
@@ -277,7 +348,11 @@ export class Coupler extends Piece {
       f.was = boat.pos.z;
     }
     if (this.state !== 'whole' || !this.target.on) return;
-    if (boat.pos.distanceTo(this.target.pos) > 14 && !(this.fans && boat.pos.z < this.face + 14 && Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE)) return;
+    if (
+      boat.pos.distanceTo(this.target.pos) > 14 &&
+      !(this.fans && boat.pos.z < this.face + 14 && Math.hypot(boat.pos.x, boat.pos.y - this.y) < TUBE)
+    )
+      return;
     F.clip(boat.pos, 0.3);
     this._go();
   }
@@ -390,7 +465,16 @@ export class Coupler extends Piece {
     const { F } = this;
     const a = this.weight * 2.4;
     this.weight++;
-    const it = F.herds.add('mute', { x: Math.cos(a) * 21, y: this.y + Math.sin(a) * 19, z: this.face + 5, pitch: Math.PI / 2, roll: a, leg: this.leg, far: 2600, s: 1.2 });
+    const it = F.herds.add('mute', {
+      x: Math.cos(a) * 21,
+      y: this.y + Math.sin(a) * 19,
+      z: this.face + 5,
+      pitch: Math.PI / 2,
+      roll: a,
+      leg: this.leg,
+      far: 2600,
+      s: 1.2,
+    });
     this.mutes.push(it);
     F.fx.puff(V.set(it.x, it.y, it.z + 6), W.set(0, 0, 12), { size: 8, grow: 16, life: 1.6, k: 0.5, c: FELT });
     F.snd.at('impact_felt', it, { vol: 1.4, rate: 0.5 });

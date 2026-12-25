@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { makeArms, lerpPose, POSES } from '../../gfx/hands.js';
 import { gunMaterial } from '../../gfx/guns/rig.js';
 import { handQuat } from '../../actors/view/tracks.js';
+import { C } from '../../actors/body/pose.js';
 import { turnTo } from '../../actors/body/skeleton.js';
 import { clamp, damp, smooth } from '../../core/util.js';
 
@@ -251,13 +252,18 @@ export class Lent {
     _x.set(Math.cos(a), Math.sin(a) * 0.6, 0).transformDirection(_m);
     _y.copy(_z).multiplyScalar(-0.82).addScaledVector(_s.set(0, 0.57, 0).transformDirection(_m), 0.57).normalize();
     _x.addScaledVector(_y, -_x.dot(_y)).normalize();
-    _s.set(0, 0, 0.108).applyMatrix4(_m).addScaledVector(_y, -0.135); // the wrist, a hand's length behind the bow of the key
+    // the wrist: the bow of the key lies across the roots of the fingers
+    _s.set(0, 0, 0.1).applyMatrix4(_m).addScaledVector(_y, -0.112).addScaledVector(_x, -0.034);
     const k = smooth(this.k);
     hand[0] = b.tL[0] + (_s.x - b.tL[0]) * k;
     hand[1] = b.tL[1] + (_s.y - b.tL[1]) * k;
     hand[2] = b.tL[2] + (_s.z - b.tL[2]) * k;
     turnTo(grip.R, 0, _y.x, _y.y, _y.z, _x.x, _x.y, _x.z, S.handRest);
     grip.w = k;
+    const { P } = b;
+    P[C.curlL] += (0.82 - P[C.curlL]) * k;
+    P[C.indexL] += (0.62 - P[C.indexL]) * k;
+    P[C.thumbL] += (0.85 - P[C.thumbL]) * k;
   }
   drop() {}
   hit() {}

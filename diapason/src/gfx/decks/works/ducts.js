@@ -82,8 +82,8 @@ export function ductHatch(b, o) {
   const h = o.h || 1.3;
   b.at(place(o), () => {
     for (const s of [-1, 1])
-      b.box('steel', { at: [s * (w / 2 + 0.05), -0.02, 0.03], size: [0.1, h + 0.12, 0.06], tint: 'mustard', bevel: 0.014, skip: 'z-' });
-    b.box('steel', { at: [0, h, 0.03], size: [w, 0.1, 0.058], tint: 'mustard', bevel: 0.014, skip: 'z- x- x+' });
+      b.box('steel', { at: [s * (w / 2 + 0.044), -0.02, 0.03], size: [0.1, h + 0.12, 0.06], tint: 'mustard', bevel: 0.014, skip: 'z-' });
+    b.box('steel', { at: [0, h - 0.006, 0.03], size: [w, 0.1, 0.058], tint: 'mustard', bevel: 0.014, skip: 'z- x- x+' });
     b.box('tread', { at: [0, -0.02, 0.04], size: [w, 0.03, 0.09], bevel: 0.004, skip: 'z- y-' });
     const c = [];
     for (const s of [-1, 1]) for (const y of [0.1, h * 0.5, h - 0.04]) c.push([s * (w / 2 + 0.05), y, 0.06]);

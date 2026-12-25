@@ -79,21 +79,70 @@ export class Fx {
     const [gd, ad] = quads(nd, { aSeed: 4 });
     for (let i = 0; i < nd * 4; i++) ad.aSeed.array[i] = Math.random();
     gd.instanceCount = nd;
-    this.dustU = { uCam: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector3() }, uSpan: { value: 190 }, uK: { value: 0 }, uCol: { value: new THREE.Color(0.95, 0.7, 0.48) } };
+    this.dustU = {
+      uCam: { value: new THREE.Vector3() },
+      uVel: { value: new THREE.Vector3() },
+      uSpan: { value: 190 },
+      uK: { value: 0 },
+      uCol: { value: new THREE.Color(0.95, 0.7, 0.48) },
+    };
     const glow = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false };
-    this.dust = add(gd, new THREE.ShaderMaterial({ vertexShader: DUST_V, fragmentShader: DUST_F, uniforms: this.dustU, side: THREE.DoubleSide, ...glow }), 20);
+    this.dust = add(
+      gd,
+      new THREE.ShaderMaterial({ vertexShader: DUST_V, fragmentShader: DUST_F, uniforms: this.dustU, side: THREE.DoubleSide, ...glow }),
+      20,
+    );
     // glow
     this.n = tier.detail ? 520 : 320;
     [this.g, this.ga] = quads(this.n, { aP: 4, aV: 4, aC: 4 });
     add(this.g, new THREE.ShaderMaterial({ vertexShader: GLOW_V, fragmentShader: GLOW_F, side: THREE.DoubleSide, ...glow }), 22);
-    this.live = Array.from({ length: this.n }, () => ({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), r: 1, g: 1, b: 1, core: 0, size: 1, t: 0, life: 1, drag: 0, fall: 0, tail: 0 }));
+    this.live = Array.from({ length: this.n }, () => ({
+      on: false,
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      r: 1,
+      g: 1,
+      b: 1,
+      core: 0,
+      size: 1,
+      t: 0,
+      life: 1,
+      drag: 0,
+      fall: 0,
+      tail: 0,
+    }));
     this.at = 0;
     // smoke
     this.m = tier.detail ? 110 : 64;
     [this.h, this.ha] = quads(this.m, { aP: 4, aC: 4, aD: 4 });
     this.sunV = { value: new THREE.Vector3(0, 1, 0) };
-    add(this.h, new THREE.ShaderMaterial({ vertexShader: PUFF_V, fragmentShader: PUFF_F, uniforms: { uNoise: F.G.engine.mats.noise, uSunV: this.sunV }, transparent: true, depthWrite: false }), 18);
-    this.puffs = Array.from({ length: this.m }, () => ({ on: false, p: new THREE.Vector3(), v: new THREE.Vector3(), size: 1, grow: 1, t: 0, life: 1, a: 0, w: 0, r: 0.5, g: 0.4, b: 0.35, k: 1, seed: 0 }));
+    add(
+      this.h,
+      new THREE.ShaderMaterial({
+        vertexShader: PUFF_V,
+        fragmentShader: PUFF_F,
+        uniforms: { uNoise: F.G.engine.mats.noise, uSunV: this.sunV },
+        transparent: true,
+        depthWrite: false,
+      }),
+      18,
+    );
+    this.puffs = Array.from({ length: this.m }, () => ({
+      on: false,
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      size: 1,
+      grow: 1,
+      t: 0,
+      life: 1,
+      a: 0,
+      w: 0,
+      r: 0.5,
+      g: 0.4,
+      b: 0.35,
+      k: 1,
+      seed: 0,
+    }));
     this.bt = 0;
     this.beams = []; // things that draw themselves with one glow each, asked every frame: tracer, lamps on foes
     F.stage.scene.add(this.group);
@@ -155,7 +204,13 @@ export class Fx {
     this.burst(p, null, Math.round(12 + size * 0.7), { speed: size * 3.2, size: 0.5 + size * 0.012, life: 0.9, tail: 0.05, fall: 26, with: v });
     for (let i = 0; i < 7 + size * 0.14; i++) {
       T.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(size * 0.9);
-      this.puff(B.copy(p).add(T), T.multiplyScalar(0.9).add(v), { size: size * 0.32, grow: size * 0.55, life: 1.7, k: 0.8, hot: 2.4 + Math.random() * 3 });
+      this.puff(B.copy(p).add(T), T.multiplyScalar(0.9).add(v), {
+        size: size * 0.32,
+        grow: size * 0.55,
+        life: 1.7,
+        k: 0.8,
+        hot: 2.4 + Math.random() * 3,
+      });
     }
   }
   update(dt) {

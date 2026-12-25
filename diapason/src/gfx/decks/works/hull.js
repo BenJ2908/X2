@@ -7,6 +7,7 @@ import { place } from './ironwork.js';
 const LIP = 0.11; // how far one plate stands proud of the next
 const TOP = 0.03; // the highest a plate gets above the floor you walk on
 const COLD = [0xd6cebd, 0xc2baa9, 0xaea797, 0xcbc1a8, 0xb9b4a8];
+const SKIN = 0.006; // a trench's walls stand this far clear of the cut edge of the plates above them
 
 // ---- numerals ---------------------------------------------------------------------------------------------------------------
 const loop = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => {
@@ -255,7 +256,7 @@ export function trench(b, r, o = {}) {
         }
         const clear = (x) => !cut.some(([p, q]) => x > p - 0.2 && x < q + 0.2);
         for (const [p, q] of spans)
-          b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([p, -D - 0.35, 0, q, -D - 0.35, 0, q, -0.02, 0, p, -0.02, 0]) });
+          b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([p, -D - 0.35, SKIN, q, -D - 0.35, SKIN, q, -0.02, SKIN, p, -0.02, SKIN]) });
         for (const [p, q] of spans)
           section(b, 'hull', [p, 0, 0], [q, 0, 0], pairs([-0.22, -0.02, 0.05, -0.02, 0.05, 0.1, 0.0, 0.15, -0.16, 0.15, -0.22, 0.1]), {
             tint: COLD[2],
@@ -265,7 +266,7 @@ export function trench(b, r, o = {}) {
         for (let i = 0; i <= n; i++)
           if (clear(-l + (L * i) / n))
             b.box('iron', {
-              at: [Math.min(l - 0.07, Math.max(-l + 0.07, -l + (L * i) / n)), -D, 0.04],
+              at: [Math.min(l - 0.08, Math.max(-l + 0.08, -l + (L * i) / n)), -D, 0.04],
               size: [0.14, D, 0.08],
               tint: 'slate',
               bevel: 0.01,
@@ -310,7 +311,7 @@ export function trench(b, r, o = {}) {
       b.at({ x: s * l, ry: s > 0 ? -Math.PI / 2 : Math.PI / 2 }, () => {
         const end = alongX ? (s < 0 ? 'w' : 'e') : s < 0 ? 'n' : 's';
         if ((o.gaps || []).some((g) => g.side === end)) return;
-        b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([-h, -D - 0.35, 0, h, -D - 0.35, 0, h, -0.02, 0, -h, -0.02, 0]) });
+        b.quad('hull', { tint: 0x8d8a80, seg: 1.6, p: trios([-h, -D - 0.35, SKIN, h, -D - 0.35, SKIN, h, -0.02, SKIN, -h, -0.02, SKIN]) });
         b.wall({ at: [0, -D - 0.4, -0.2], size: [W, D + 0.4, 0.4] });
         if (!(o.steps === undefined || o.steps === 'both' || (o.steps === 'lo') === s < 0) || o.steps === false) return;
         const m = Math.ceil(D / 0.38);
@@ -327,7 +328,7 @@ export function trench(b, r, o = {}) {
       });
     for (const x of o.planks || []) {
       b.box('tread', { at: [x - l, 0.12, 0], size: [1.4, 0.06, W + 0.7], bevel: 0.01, seg: 1.4 });
-      for (const e of [-1, 1]) b.box('enamel', { at: [x - l + e * 0.68, 0.15, 0], size: [0.06, 0.12, W + 0.7], tint: 'mustard', bevel: 0.012 });
+      for (const e of [-1, 1]) b.box('enamel', { at: [x - l + e * 0.68, 0.15, 0], size: [0.06, 0.12, W + 0.72], tint: 'mustard', bevel: 0.012 });
       b.wall({ at: [x - l, 0.06, 0], size: [1.4, 0.12, W + 0.7] });
     }
   });
@@ -392,7 +393,7 @@ export function ventRidge(b, o) {
     );
     for (const s of [-1, 1])
       b.extrude('hull', {
-        at: [s * (l - 0.04) - 0.04, 0, 0],
+        at: [s * (l - 0.025) - 0.04, 0, 0],
         ry: Math.PI / 2,
         shape: pairs([-w / 2 + 0.06, 0.2, w / 2 - 0.06, 0.2, top + 0.06, h - 0.18, -top - 0.06, h - 0.18]),
         d: 0.08,

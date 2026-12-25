@@ -10,8 +10,8 @@
 //   Turn a key while somebody turns the other and counts, lift the glass, draw the stop, pull the lever. Then forty seconds in
 //   which nobody has to do anything. It resolves a second too long after the note has gone. About a minute and a half in all.
 //   partner  who counts (a name from src/story/cast.js), or null: then the other key is turned already
-//            Have them stand at (1.24, 0, 0.44) in the desk's axes (x along it, y from the top of the steps, z toward the
-//            operator), facing the desk (yaw 0.75), and they put their own hand on the other key. With nobody there, a white glove
+//            Have them stand at (1.16, 0, 0.3) in the desk's axes (x along it, y from the top of the steps, z toward the
+//            operator), turned to the desk (yaw 0.95), and they put their own hand on the other key. With nobody there, a white glove
 //            on a black sleeve does it, from shoulder: { x, y, z }, default (1.08, 1.4, 0.5)
 //   count    the three things that are said, default ['One.', 'Two.', 'Three.']
 //   lesson   two short hints, the first time

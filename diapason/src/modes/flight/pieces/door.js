@@ -47,7 +47,8 @@ export class Door extends Piece {
     // the way out is lit, as the by-laws require
     for (let i = 0; i < 10; i++) for (const s of [-1, 1]) leg.lamp([x + (i / 4.5 - 1) * HALF[0], y + s * (HALF[1] + 3), z + 16], LAMP.GREEN, 13, 3);
     for (let i = 1; i < 7; i++) for (const s of [-1, 1]) leg.lamp([x + s * (HALF[0] + 3), y + (i / 3.5 - 1) * HALF[1], z + 16], LAMP.GREEN, 13, 3);
-    for (let i = 0; i < 26; i++) for (const yy of [-410, -200, 120, 330]) leg.lamp([-half + (i + 0.5) * ((half * 2) / 26), yy, z + 9], i % 4 ? LAMP.AMBER : LAMP.RED, 6, 2.6);
+    for (let i = 0; i < 26; i++)
+      for (const yy of [-410, -200, 120, 330]) leg.lamp([-half + (i + 0.5) * ((half * 2) / 26), yy, z + 9], i % 4 ? LAMP.AMBER : LAMP.RED, 6, 2.6);
     leg.passes.push({ x, y, z, r: 60 });
     this.said = false;
   }

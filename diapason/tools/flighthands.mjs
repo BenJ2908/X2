@@ -24,7 +24,14 @@ async function open(kind) {
   p.on('pageerror', (e) => (bad++, console.log(kind, 'PAGE ERROR', (e.stack || e.message).slice(0, 600))));
   await p.addInitScript(() => {
     localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: 'low' } }));
-    const pad = { connected: false, mapping: 'standard', id: 'pretend', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    const pad = {
+      connected: false,
+      mapping: 'standard',
+      id: 'pretend',
+      index: 0,
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+    };
     window.pad = pad;
     navigator.getGamepads = () => (pad.connected ? [pad] : []);
   });
@@ -46,7 +53,21 @@ async function open(kind) {
       const { boat } = F;
       const t = F.ahead(Math.max(120, boat.speed * 1.1), boat.pos.clone()).sub(boat.pos);
       const wrap = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
-      return { x: -wrap(Math.atan2(-t.x, -t.z) - boat.aimYaw), y: Math.asin(t.y / t.length()) - boat.aimPitch, t: F.time, z: boat.pos.z, v: Math.round(boat.speed), boost: boat.boost, brake: boat.brake, out: F.eye.out, paint: boat.paint, shots: F.stats.shots, clap: F.stats.clappers, lock: F.helm.ctl.lock, off: Math.round(boat.pos.distanceTo(F.ahead(0, boat.pos.clone()))) };
+      return {
+        x: -wrap(Math.atan2(-t.x, -t.z) - boat.aimYaw),
+        y: Math.asin(t.y / t.length()) - boat.aimPitch,
+        t: F.time,
+        z: boat.pos.z,
+        v: Math.round(boat.speed),
+        boost: boat.boost,
+        brake: boat.brake,
+        out: F.eye.out,
+        paint: boat.paint,
+        shots: F.stats.shots,
+        clap: F.stats.clappers,
+        lock: F.helm.ctl.lock,
+        off: Math.round(boat.pos.distanceTo(F.ahead(0, boat.pos.clone()))),
+      };
     };
   });
   for (let i = 0; i < 600 && !(await p.evaluate('!!window.diapason.mode?.boat')); i++) {
@@ -75,23 +96,46 @@ for (const kind of kinds) {
       on ? down.add(code) : down.delete(code);
       document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true }));
     };
-    const finger = (el, type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const finger = (el, type, id, x, y) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, bubbles: true, cancelable: true }),
+      );
     const button = (name, on) => {
       if (kind === 'mouse' && (name === 'fire' || name === 'aim')) {
         const o = { button: name === 'fire' ? 0 : 2, bubbles: true, cancelable: true };
-        return (on ? (G.input.el || canvas) : window).dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', o));
+        return (on ? G.input.el || canvas : window).dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', o));
       }
-      if (kind === 'keys' || kind === 'mouse') return key({ fire: 'Space', aim: 'KeyF', sprint: 'ShiftLeft', crouch: 'KeyC', view: 'KeyV' }[name], !!on);
-      if (kind === 'pad') return Object.assign(window.pad.buttons[{ fire: 7, aim: 6, sprint: 0, crouch: 1, view: 3 }[name]], { pressed: !!on, value: +on });
+      if (kind === 'keys' || kind === 'mouse')
+        return key({ fire: 'Space', aim: 'KeyF', sprint: 'ShiftLeft', crouch: 'KeyC', view: 'KeyV' }[name], !!on);
+      if (kind === 'pad')
+        return Object.assign(window.pad.buttons[{ fire: 7, aim: 6, sprint: 0, crouch: 1, view: 3 }[name]], { pressed: !!on, value: +on });
       if (name === 'view') return;
       const e = document.querySelector(`.tb-${name}`);
       const q = e.getBoundingClientRect();
       if (!q.width || e.hidden) seen.missing = `${seen.missing || ''} ${name}`;
       finger(e, on ? 'pointerdown' : 'pointerup', 9, q.x + q.width / 2, q.y + q.height / 2);
     };
-    const plan = { 60: ['fire', 1], 75: ['fire', 0], 90: ['sprint', 1], 130: ['sprint', 0], 150: ['crouch', 1], 175: ['crouch', 0], 230: ['view', 1], 232: ['view', 0], 262: ['view', 1], 264: ['view', 0] };
+    const plan = {
+      60: ['fire', 1],
+      75: ['fire', 0],
+      90: ['sprint', 1],
+      130: ['sprint', 0],
+      150: ['crouch', 1],
+      175: ['crouch', 0],
+      230: ['view', 1],
+      232: ['view', 0],
+      262: ['view', 1],
+      264: ['view', 0],
+    };
     // something to lock on to and throw at
-    const target = { pos: G.mode.boat.pos.clone(), vel: G.mode.boat.vel.clone(), r: 6, hp: 99, on: false, hit: () => (seen.hit = (seen.hit || 0) + 1) };
+    const target = {
+      pos: G.mode.boat.pos.clone(),
+      vel: G.mode.boat.vel.clone(),
+      r: 6,
+      hp: 99,
+      on: false,
+      hit: () => (seen.hit = (seen.hit || 0) + 1),
+    };
     G.mode.targets.push(target);
     const stick = document.querySelector('.touch') || document.body;
     const [sx, sy] = [innerWidth * 0.15, innerHeight * 0.74];
@@ -113,7 +157,9 @@ for (const kind of kinds) {
       const e = late; // a twentieth of a second behind, like everybody
       if (kind === 'mouse') {
         const k = 1 / 0.0022 / (G.input.sens || 1);
-        document.dispatchEvent(new MouseEvent('mousemove', { movementX: Math.round(e.x * k * 0.12), movementY: Math.round(-e.y * k * 0.12), bubbles: true }));
+        document.dispatchEvent(
+          new MouseEvent('mousemove', { movementX: Math.round(e.x * k * 0.12), movementY: Math.round(-e.y * k * 0.12), bubbles: true }),
+        );
       } else if (kind === 'keys') {
         key('ArrowLeft', e.x < -0.05);
         key('ArrowRight', e.x > 0.05);
@@ -142,7 +188,8 @@ for (const kind of kinds) {
     seen.device = G.input.device;
     return seen;
   }, kind);
-  const ok = r.flown > 1500 && r.off < 90 && r.boost > 0.8 && r.brake > 0.8 && r.shots > 0 && r.thrown > 0 && (r.out || kind === 'touch') && !r.missing;
+  const ok =
+    r.flown > 1500 && r.off < 90 && r.boost > 0.8 && r.brake > 0.8 && r.shots > 0 && r.thrown > 0 && (r.out || kind === 'touch') && !r.missing;
   if (!ok) bad++;
   console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify(r));
   if (out) {

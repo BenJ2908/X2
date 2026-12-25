@@ -77,7 +77,6 @@ export class LongRest extends Foe {
     this.pos.addScaledVector(b.set(0, 0, -1).applyQuaternion(this.q), Math.sin(this.t * 0.11) * 40 * k);
     q2.setFromAxisAngle(b.set(0, 0, 1), Math.sin(this.t * 0.31) * 0.03);
     this.q.multiply(q2);
-    void dt;
   }
   update(dt) {
     const T = this.T;
@@ -107,7 +106,11 @@ export class LongRest extends Foe {
     this.ship.update(dt);
     this.root.updateMatrixWorld(true);
     for (const l of this.lids) {
-      l.pos.set(l.g.root.position.x, l.g.root.position.y, l.g.root.position.z).multiply(this.root.scale).applyQuaternion(this.q).add(this.pos);
+      l.pos
+        .set(l.g.root.position.x, l.g.root.position.y, l.g.root.position.z)
+        .multiply(this.root.scale)
+        .applyQuaternion(this.q)
+        .add(this.pos);
       if (!l.g.dead) l.g.u.uGlow.value = 0.35 + l.lamp;
       if (l.fresh === undefined) l.was.copy(l.pos);
       l.fresh = false;
@@ -129,7 +132,7 @@ export class LongRest extends Foe {
       if (this.clock < 0 && !l.told) {
         l.told = true;
         T.sound('rest_hush', l.pos, { vol: 0.5 });
-        T.event('lid', { n: this.order[this.step], state: 'tell', at: l.pos });
+        T.event('rest', { phase: 'tell', n: this.order[this.step] });
       }
       l.g.open(this.clock > -0.12 && this.clock < this.open ? 1 : 0);
     }
@@ -176,8 +179,29 @@ export class LongRest extends Foe {
     if (l.hp > 0) return false;
     l.g.kill();
     l.lamp = 0;
-    for (let i = 0; i < 5; i++) this.burst(a.copy(l.pos).add(b.set(this.T.rng() - 0.5, this.T.rng() - 0.5, this.T.rng() - 0.5).multiplyScalar(60)).clone(), 5);
-    for (let i = 0; i < 4; i++) this.T.sky.puff(1, l.pos, this.pos.x * -0.004, this.pos.y * -0.004, this.pos.z * -0.004, 1.2 + i * 0.4, 20, 150 + i * 60, 1, 0.8, 0.5, 0.8);
+    for (let i = 0; i < 5; i++)
+      this.burst(
+        a
+          .copy(l.pos)
+          .add(b.set(this.T.rng() - 0.5, this.T.rng() - 0.5, this.T.rng() - 0.5).multiplyScalar(60))
+          .clone(),
+        5,
+      );
+    for (let i = 0; i < 4; i++)
+      this.T.sky.puff(
+        1,
+        l.pos,
+        this.pos.x * -0.004,
+        this.pos.y * -0.004,
+        this.pos.z * -0.004,
+        1.2 + i * 0.4,
+        20,
+        150 + i * 60,
+        1,
+        0.8,
+        0.5,
+        0.8,
+      );
     this.list += 0.022;
     if (this.left) return true;
     this.state = 'go';
@@ -196,9 +220,15 @@ export class LongRest extends Foe {
     this.ship.lamps(this.lamps * (0.8 + 0.2 * Math.sin(t * 13)));
     this.root.scale.set(1, lerp(1, 0.74, smooth(clamp(t / 5))), lerp(1, 0.95, smooth(clamp(t / 6))));
     const turn = q1.setFromAxisAngle(Y, -1.35 * smooth(clamp((t - 1.5) / 9)));
-    this.q.copy(this.q0).premultiply(turn).multiply(q2.setFromAxisAngle(b.set(0, 0, 1), -0.16 * smooth(clamp(t / 5))));
+    this.q
+      .copy(this.q0)
+      .premultiply(turn)
+      .multiply(q2.setFromAxisAngle(b.set(0, 0, 1), -0.16 * smooth(clamp(t / 5))));
     b.set(0, 0, -1).applyQuaternion(this.q);
-    this.pos.copy(this.away0).addScaledVector(b, 260 * k * k).addScaledVector(a.copy(this.away0).setY(0).normalize(), 2700 * Math.pow(clamp((t - 2.5) / 13), 1.7));
+    this.pos
+      .copy(this.away0)
+      .addScaledVector(b, 260 * k * k)
+      .addScaledVector(a.copy(this.away0).setY(0).normalize(), 2700 * Math.pow(clamp((t - 2.5) / 13), 1.7));
     this.pos.y += 160 * k * k;
     if (!this.told && t > 0.35) {
       this.told = true;

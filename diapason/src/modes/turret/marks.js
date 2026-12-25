@@ -22,7 +22,8 @@ void main(){
     vec2 q = abs(vQ); float d = max(q.x, q.y) - vS, k = step(vS*.52, min(q.x, q.y));
     a = ln(d, 1.0)*k; o = ln(d, 2.6)*k;
   } else { // tick
-    vec2 q = abs(vQ); float d = abs(q.x - q.y)*.7071; a = (1.0 - smoothstep(1.0, 2.1, d))*step(vS*.38, r)*step(r, vS); o = (1.0 - smoothstep(2.2, 3.4, d))*step(vS*.33, r)*step(r, vS + 1.0);
+    vec2 q = abs(vQ); float d = abs(q.x - q.y)*.7071; a = (1.0 - smoothstep(1.0, 2.1, d))*step(vS*.38, r)*step(r, vS);
+    o = (1.0 - smoothstep(2.2, 3.4, d))*step(vS*.33, r)*step(r, vS + 1.0);
   }
   float al = max(a, o*.78)*vC.a; if (al < .004) discard;
   gl_FragColor = vec4(vC.rgb*a*vC.a, al);
@@ -46,7 +47,18 @@ export class Marks {
     this.u = { uPx: { value: 360 } };
     this.mesh = new THREE.Mesh(
       g,
-      new THREE.ShaderMaterial({ name: 'gun marks', uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), // prettier-ignore
+      new THREE.ShaderMaterial({
+        name: 'gun marks',
+        uniforms: this.u,
+        vertexShader: VERT,
+        fragmentShader: FRAG,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+      }),
     );
     this.mesh.name = 'gun marks';
     this.mesh.frustumCulled = false;

@@ -261,6 +261,14 @@ export class Battle {
     const o = this.off(b, c.x, c.y, turn);
     return o.turn <= 0 && o.far <= 0;
   }
+  /** Will no battery get a look at it before it arrives, the way she points now? */
+  unseen(c) {
+    for (let s = c.s; s < 0.97; s += 0.06) {
+      const at = this.spot(c, s);
+      if (this.batteries.some((q) => q.lamps && this.bears(q, at))) return false;
+    }
+    return true;
+  }
   /** Shutters on that side, 0 open to 1 shut. The middle battery has none. */
   closed(side) {
     return side < 0 ? this.shutters.left : side > 0 ? this.shutters.right : 0;
@@ -391,16 +399,21 @@ export class Battle {
     const q = c.bow / l;
     c.len = l * (1 + 2.6 * q * q);
   }
-  _place(c) {
+  /** Where a ship is when it is s (0 to 1) of the way along its lane. */
+  spot(c, s, to = _spot) {
     const T = c.goal.at;
     const dx = T.x - c.ex;
     const dy = T.y - c.ey;
     const l = Math.hypot(dx, dy) || 1;
     const bx = c.ex + dx * 0.5 - (dy / l) * c.bow * 2;
     const by = c.ey + dy * 0.5 + (dx / l) * c.bow * 2;
-    const a = 1 - c.s;
-    c.x = a * a * c.ex + 2 * a * c.s * bx + c.s * c.s * T.x;
-    c.y = a * a * c.ey + 2 * a * c.s * by + c.s * c.s * T.y;
+    const a = 1 - s;
+    to.x = a * a * c.ex + 2 * a * s * bx + s * s * T.x;
+    to.y = a * a * c.ey + 2 * a * s * by + s * s * T.y;
+    return to;
+  }
+  _place(c) {
+    this.spot(c, c.s, c);
   }
   /** Set off for somewhere else from here. */
   _divert(c, goal, bow = 0) {
@@ -765,3 +778,4 @@ export class Battle {
 }
 const NONE = [];
 const _off = { dist: 0, bearing: 0, turn: 0, far: 0 };
+const _spot = { x: 0, y: 0 };

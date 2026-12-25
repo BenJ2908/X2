@@ -170,9 +170,17 @@ export function recordShelves(b, o = {}) {
         const hh = sh * (0.66 + rnd() * 0.16);
         const lean = rnd() < 0.08 ? 0.12 : 0;
         const tint = ['bone', 0x9d8f77, 'oxblood', 'bottle', 0x6d6a60, 'mustard'][Math.floor(rnd() * 6)];
-        b.box('cloth', { at: [x + t / 2, y + 0.006, d * 0.5], rot: [0, 0, lean], size: [t - 0.005, hh, d * 0.66], tint, bevel: 0, skip: 'y- z-' });
+        b.box('cloth', {
+          at: [x + t / 2, y + 0.006, d * 0.5 + lean * 0.08],
+          rot: [0, 0, lean],
+          size: [t - 0.005, hh, d * 0.66],
+          tint,
+          bevel: 0,
+          skip: 'y- z-',
+        });
+        const front = d * 0.83 + lean * 0.08 + 0.003; // a leaning one stands in front of its neighbour
         if (b.detail && rnd() < 0.6)
-          strut(b, 'cloth', [x + t / 2, y + hh * 0.55, d * 0.83 + 0.003], [x + t / 2, y + hh * 0.8, d * 0.83 + 0.003], {
+          strut(b, 'cloth', [x + t / 2, y + hh * 0.55, front], [x + t / 2, y + hh * 0.8, front], {
             w: t * 0.6,
             t: 0.003,
             up: [0, 0, 1],

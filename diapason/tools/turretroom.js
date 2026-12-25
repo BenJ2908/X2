@@ -69,22 +69,6 @@ export default {
     beat('tenders', { waves: 'tenders' }),
     beat('rest', { waves: 'rest' }),
     beat('alone', { waves: 'drill', house: null }),
-    {
-      // sits down, is thrown out half way, and sits down again: nothing may be left behind
-      id: 'interrupt',
-      at: 'foot',
-      async run(S, L) {
-        const n = (globalThis.interrupts = (globalThis.interrupts || 0) + 1);
-        const p = S.mode('turret', { house: L.six, waves: n < 3 ? ['moths', 'rest'] : 'drill', onEvent: hear });
-        if (n < 3) {
-          await S.wait(n === 1 ? 7 : 0.4);
-          setTimeout(() => S.G.restart(), 0);
-          return new Promise(() => {});
-        }
-        await p;
-        S.end?.({ next: null });
-      },
-    },
   ],
   jobs: {
     async survival(S, L) {

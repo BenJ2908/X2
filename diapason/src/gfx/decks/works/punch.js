@@ -28,7 +28,7 @@ export function lockerDoor(b, o = {}) {
       tint: 'ink',
       skip: [0],
     });
-  b.box('brass', { at: [w * 0.36, 0.94, 0.013], size: [0.034, 0.15, 0.012], bevel: 0.004, skip: 'z-' });
+  b.box('brass', { at: [w * 0.36, 0.94, 0.015], size: [0.034, 0.15, 0.012], bevel: 0.004, skip: 'z-' });
   strut(b, 'brass', [w * 0.36, 1.05, 0.034], [w * 0.36, 0.97, 0.05], { w: 0.018, t: 0.012, up: [0, 0, 1], caps: true });
   b.box('brass', { at: [0, 1.36, 0.01], size: [0.17, 0.14, 0.012], bevel: 0.004, skip: 'z-' });
   if (isModel(b)) return b.box('enamel', { at: [0, 1.375, 0.017], size: [0.14, 0.11, 0.002], tint: 'cream', bevel: 0 });
@@ -480,7 +480,7 @@ export function toolWall(b, o = {}) {
         const y = h - 0.16 - (r * (h - 0.16)) / rows;
         const s = 1 + 0.16 * ((c * 5 + r * 3) % 3) - 0.1;
         b.at({ x, y, z: 0.0355, s }, () => {
-          for (const P of [...t.parts, ...(t.wood || [])]) flat(b, fan(fat(P, 0.011)), 0.0004, 0x2f3b38);
+          for (const P of [...t.parts, ...(t.wood || [])]) flat(b, fan(fat(P, 0.011)), 0.0018, 0x2f3b38);
           b.cyl('brass', { at: [0, -0.012, 0], rot: [Math.PI / 2, 0, 0], r: 0.007, h: 0.05, seg: 5 });
           if (gone.includes(i)) {
             if (o.note !== false) sign(b, o.note || 'DUNNOCK\nHAS IT', { at: [0, -0.24, 0.004], rot: [0, 0, 0.06], h: 0.11, w: 0.19, style: 'note' });
@@ -566,7 +566,7 @@ export function gunRack(b, o = {}) {
     b.box('cloth', { at: [0, 0.8, 0.042], size: [w - 0.1, h - 0.86, 0.008], tint: 'deepgreen', bevel: 0, skip: 'z-', seg: 0.5 });
     b.box('walnut', { at: [0, 0.52, 0.14], size: [w + 0.06, 0.08, 0.28], bevel: 0.018 });
     for (const s of [-1, 1]) {
-      b.box('walnut', { at: [s * 0.38, 0, 0.13], size: [0.07, h + 0.05, 0.12], bevel: 0.012, skip: 'y-' });
+      b.box('walnut', { at: [s * 0.38, 0, 0.13], size: [0.07, h + 0.046, 0.12], bevel: 0.012, skip: 'y-' });
       b.box('brass', { at: [s * 0.38, 0, 0.13], size: [0.085, 0.09, 0.135], bevel: 0.008, skip: 'y-' });
       for (let i = 0; i < n; i++) {
         const y = 0.86 + i * 0.27 - 0.07;

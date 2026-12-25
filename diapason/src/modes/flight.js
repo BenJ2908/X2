@@ -35,8 +35,9 @@
 //     tram { pos }  card {}           the old number nine is near; the tone card is aboard
 //     chase {}  overshoot { n }  twice {}  choice { who }  saved {}  left {}                       Captain Stroud
 //     quarry {}  lined { who }  shot {}  spared {}                                                 Obuya
-//               Return a promise of 'shoot' or 'spare' from 'lined' to ask the question out loud. While it is open his ship
-//               cannot be hurt. Return nothing and the player answers by firing, or by not firing.
+//               Return nothing from 'lined' and the player answers by firing within nine seconds, or by not firing. Return a
+//               promise of 'shoot' or 'spare' to ask the question out loud: while it is open his ship cannot be hurt, and
+//               after 'shoot' the player still has to pull the trigger, within seven seconds, or he is away all the same.
 //     squeeze { every }  through { n }  shutter {}  in {}                                          the hammers, the intake
 //     fail { why, n, line }           why: paint hammer shutter. line: 0, 1 or 2, never the same twice running
 //     hit { why, paint }  near {}  idle {}  good {}  help {}                                       small talk, well spaced out
@@ -146,7 +147,22 @@ class Flight {
 
     this.targets = []; // everything a shot can hit
     this.time = 0;
-    this.stats = { shots: 0, hits: 0, down: 0, clappers: 0, couplers: 0, kept: 0, lost: 0, falls: 0, checkpoints: 0, rounds: 0, score: 0, spared: null, stroud: null, card: false };
+    this.stats = {
+      shots: 0,
+      hits: 0,
+      down: 0,
+      clappers: 0,
+      couplers: 0,
+      kept: 0,
+      lost: 0,
+      falls: 0,
+      checkpoints: 0,
+      rounds: 0,
+      score: 0,
+      spared: null,
+      stroud: null,
+      card: false,
+    };
     this.stage = new Stage(G, L);
     this.fx = new Fx(this);
     this.herds = new Herds(this);
@@ -428,7 +444,8 @@ class Flight {
     this.eye.shake(dt * 9);
     this.snd.one('metal_crash', { vol: 0.55, rate: 1.5, gap: 0.32 });
     W.copy(boat.pos).addScaledVector(n, -2.6).addScaledVector(boat.fwd, 3.5);
-    if (Math.random() < dt * 60) this.fx.burst(W, n, 3, { speed: 34, with: V.copy(boat.vel).multiplyScalar(0.55), life: 0.6, size: 0.28, fall: 30, wide: 0.9 });
+    if (Math.random() < dt * 60)
+      this.fx.burst(W, n, 3, { speed: 34, with: V.copy(boat.vel).multiplyScalar(0.55), life: 0.6, size: 0.28, fall: 30, wide: 0.9 });
     this.G.input.rumble?.(0.3, 0.6, 60);
   }
   crash(sin, n, what) {
@@ -545,7 +562,13 @@ class Flight {
     this.score(10);
     this.boat.paint = Math.min(1, this.boat.paint + 0.06 / this.toll);
     this.snd.one('coin', { vol: 0.9, rate: Math.min(1.8, 0.9 + this.streak * 0.06), gap: 0 });
-    this.fx.burst(W.set(h.it.x, h.it.y, h.it.z - 20), null, 14, { speed: 60, with: V.copy(this.boat.vel).multiplyScalar(0.7), life: 0.55, size: 0.24, c: [5, 3.2, 1.4] });
+    this.fx.burst(W.set(h.it.x, h.it.y, h.it.z - 20), null, 14, {
+      speed: 60,
+      with: V.copy(this.boat.vel).multiplyScalar(0.7),
+      life: 0.55,
+      size: 0.24,
+      c: [5, 3.2, 1.4],
+    });
     if (this.streak === 5 || this.streak === 12) this._say('good', 10);
   }
   hoopMissed() {
@@ -712,7 +735,12 @@ class Flight {
       const s = `${Math.floor(this.stats.score)}|${this.times}`;
       if (s !== this.shownScore) {
         this.shownScore = s;
-        H.gauge?.('score', { label: this.times > 1 ? `Score ×${this.times}` : 'Score', value: clamp(((this.times || 1) - 1) / 3), text: String(Math.floor(this.stats.score)), icon: 'medal' });
+        H.gauge?.('score', {
+          label: this.times > 1 ? `Score ×${this.times}` : 'Score',
+          value: clamp(((this.times || 1) - 1) / 3),
+          text: String(Math.floor(this.stats.score)),
+          icon: 'medal',
+        });
       }
     }
     // where to go

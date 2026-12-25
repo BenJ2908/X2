@@ -72,7 +72,7 @@ export function shutterFrame(b, o) {
   const tint = blast ? 0x9aa29e : 'bottle';
   b.at(place(o), () => {
     for (const s of [-1, 1]) {
-      section(b, blast ? 'steel' : 'enamel', [s * (w / 2 + 0.05), 0, D / 2], [s * (w / 2 + 0.05), h, D / 2], cShape(D, 0.12, 0.024), {
+      section(b, blast ? 'steel' : 'enamel', [s * (w / 2 + 0.05), 0, D / 2 + 0.004], [s * (w / 2 + 0.05), h, D / 2 + 0.004], cShape(D, 0.12, 0.024), {
         up: [-s, 0, 0],
         tint,
         seg: 1,
@@ -93,7 +93,13 @@ export function shutterFrame(b, o) {
         });
       }
     }
-    b.box(blast ? 'steel' : 'enamel', { at: [0, h, D / 2], size: [w + (blast ? 0.36 : 0.66), H, D + 0.08], tint, bevel: 0.035, seg: 1.2 });
+    b.box(blast ? 'steel' : 'enamel', {
+      at: [0, h - 0.005, D / 2],
+      size: [w + (blast ? 0.36 : 0.66), H + 0.005, D + 0.08],
+      tint,
+      bevel: 0.035,
+      seg: 1.2,
+    });
     b.box('brass', { at: [0, h + 0.05, D + 0.045], size: [w + (blast ? 0.3 : 0.6), 0.03, 0.02], bevel: 0.006 });
     rivets(b, spaced([-w / 2, h + H - 0.07, D + 0.041], [w / 2, h + H - 0.07, D + 0.041], 0.3), [0, 0, 1], {
       mat: blast ? 'steel' : 'brass',
@@ -107,7 +113,7 @@ export function shutterFrame(b, o) {
         style: blast ? 'stencil' : 'station',
         fg: blast ? '#e6c25a' : undefined,
       });
-    b.box('tread', { at: [0, 0, D / 2], size: [w + 0.02, 0.016, D], bevel: 0.004, skip: 'y-' });
+    b.box('tread', { at: [0, 0, D / 2 + 0.004], size: [w - 0.024, 0.016, D - 0.01], bevel: 0.004, skip: 'y-' });
     if (o.lamps ?? blast)
       for (const s of [-1, 1]) {
         b.cyl('iron', { at: [s * (w / 2 + 0.05), h + H, D / 2], r: 0.09, h: 0.05, tint: 'ink', seg: 10 });

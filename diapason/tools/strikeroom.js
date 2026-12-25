@@ -52,7 +52,7 @@ export default {
     L.backdrop = makeBackdrop(L.G, L, { view: 'bridge', rock: true });
     L.desk = BRIDGE ? buildBridge(b, L, { live: true }).strike : stage(b, L);
     L.mark('start', 0, 0, -9.5, 0);
-    L.mark('beside', 1.24, 0.45, -13.56, 0.75); // where whoever has the other key stands
+    L.mark('beside', 1.16, 0.45, -13.7, 0.95); // where whoever has the other key stands
   },
   setup(S, L) {
     placeDesk(L.G, L, L.desk, { as: 'shut', tea: true });

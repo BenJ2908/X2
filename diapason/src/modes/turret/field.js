@@ -18,7 +18,9 @@ function aimed(f, dt, pos, v) {
   }
   const l = f.now || f.lids.find((k) => k.hp > 0) || f.lids[0];
   pos.copy(l.pos);
-  v.copy(l.pos).sub(l.was).divideScalar(dt || 1);
+  v.copy(l.pos)
+    .sub(l.was)
+    .divideScalar(dt || 1);
   if (v.lengthSq() > 40000) v.set(0, 0, 0);
 }
 
@@ -27,7 +29,11 @@ export function lead(T, f, out) {
   aimed(f, T.dt, p, vel);
   T.mount.muzzle(0, m).add(T.mount.muzzle(1, e)).multiplyScalar(0.5);
   let far = p.distanceTo(m);
-  for (let i = 0; i < 4; i++) far = d.copy(p).addScaledVector(vel, far / T.speed).distanceTo(m);
+  for (let i = 0; i < 4; i++)
+    far = d
+      .copy(p)
+      .addScaledVector(vel, far / T.speed)
+      .distanceTo(m);
   out.copy(d).sub(T.mount.eye(e));
   return far;
 }
@@ -40,7 +46,9 @@ export function follow(T) {
   T.mount.eye(e);
   for (const f of T.foes) {
     if (!f.alive || (!f.mark && !(f.big && f.now))) continue;
-    d.copy(f.big ? f.now.pos : f.pos).sub(e).normalize();
+    d.copy(f.big ? f.now.pos : f.pos)
+      .sub(e)
+      .normalize();
     // things in a dive are worth more than things in a dither
     const c = d.dot(best) + (f === T.track ? 0.012 : 0) + f.threat * 0.004;
     if (c <= top) continue;
@@ -87,7 +95,7 @@ function land(T, b) {
 }
 
 export function fly(T, dt) {
-  for (let i = T.flocks.length; i--; ) if (!T.flocks[i].update(dt)) T.flocks.splice(i, 1);
+  for (let i = T.flocks.length; i--;) if (!T.flocks[i].update(dt)) T.flocks.splice(i, 1);
   // things may add to the list while it is being read (darts, mutes): those start next frame
   const n = T.foes.length;
   for (let i = 0; i < n; i++) T.foes[i].update(dt);

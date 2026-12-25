@@ -26,6 +26,7 @@ void main(){
 
 export class Outside {
   constructor(L) {
+    this.G = L.G;
     const B = L.backdrop;
     this.B = B?.setDistrict && B.u?.uDistrict ? B : null;
     if (!this.B) return;
@@ -118,10 +119,12 @@ export class Outside {
     this._big(dt, b);
     if ((this.volley -= dt) > 0 && this.rng() < dt * 13) this.flash(this.rng.int(0, 4));
     const a = this.points.geometry.attributes;
+    const calm = this.G.settings.reduce; // a slow glow in place of a flash
     let any = 0;
     for (let k = 0; k < N; k++) {
-      any += this.life[k] = Math.max(0, this.life[k] - dt * 4.5);
-      a.aL.array[k] = this.life[k];
+      const l = (this.life[k] = Math.max(0, this.life[k] - dt * (calm ? 1.5 : 4.5)));
+      any += l;
+      a.aL.array[k] = calm ? l * (1 - l) * 1.4 : l;
     }
     this.points.visible = any > 0;
     this.points.material.uniforms.uPx.value = H;

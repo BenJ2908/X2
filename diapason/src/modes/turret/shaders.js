@@ -105,13 +105,15 @@ void main(){
   float px = max(-v.z, .001)/(projectionMatrix[1][1]*uPx), S = .01*s;
   vQ = position.xy; vC = iC; vK = vec3(k, t, iD.w);
   if (k > .5 && k < 1.5){
-    vec3 a = normalize((modelViewMatrix*vec4(iB.xyz, 0.0)).xyz), b = normalize(cross(a, abs(a.y) < .9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0))), c = cross(a, b);
+    vec3 a = normalize((modelViewMatrix*vec4(iB.xyz, 0.0)).xyz), b = normalize(cross(a, abs(a.y) < .9 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0))),
+      c = cross(a, b);
     v.xyz += (b*position.x + c*position.y)*max(S, px*3.0); vC.a *= min(1.0, S/px*.3);
   } else if (k > 2.5 && k < 3.5){
     vec3 a = (modelViewMatrix*vec4(iB.xyz, 0.0)).xyz; vec2 q = normalize(a.xy + 1e-5); float w = max(S*.12, px*.8);
     v.xy += q*position.x*S + vec2(-q.y, q.x)*position.y*w;
   } else {
-    float r = iD.w*6.28 + (k > 3.5 && k < 4.5 ? age*5.0*(iD.w - .5) : age*.25), c = cos(r), q = sin(r), m = k > 4.5 ? px*5.0 : k > 1.5 && k < 2.5 ? px*2.0 : px*1.2;
+    float r = iD.w*6.28 + (k > 3.5 && k < 4.5 ? age*5.0*(iD.w - .5) : age*.25), c = cos(r), q = sin(r),
+      m = k > 4.5 ? px*5.0 : k > 1.5 && k < 2.5 ? px*2.0 : px*1.2;
     vec2 e = position.xy*max(S, m); if (k > 3.5 && k < 4.5) e.y *= cos(age*7.0 + iD.w*20.0);
     v.xy += vec2(e.x*c - e.y*q, e.x*q + e.y*c); if (k < .5) vC.a *= min(1.0, S/px*.6);
   }
@@ -134,9 +136,11 @@ void main(){
   }
   vec3 c = vC.rgb; float b;
   if (k < 1.5){ float w = .07 + .10*t, e = (r - .86)/w; b = exp(-e*e)*left*left; }
-  else if (k < 2.5){ float a = atan(vQ.y, vQ.x); b = (exp(-r*r*9.0)*1.6 + pow(max(0.0, 1.0 - r), 2.0)*pow(abs(cos(a*2.0 + vK.z*3.0)), 18.0))*left*left; }
+  else if (k < 2.5){ float a = atan(vQ.y, vQ.x);
+  b = (exp(-r*r*9.0)*1.6 + pow(max(0.0, 1.0 - r), 2.0)*pow(abs(cos(a*2.0 + vK.z*3.0)), 18.0))*left*left; }
   else if (k < 3.5) b = (1.0 - abs(vQ.x))*exp(-vQ.y*vQ.y*4.0)*left;
-  else { float a = max(exp(-abs(vQ.x)*26.0)*exp(-abs(vQ.y)*3.4), exp(-abs(vQ.y)*26.0)*exp(-abs(vQ.x)*3.4)); b = (a + exp(-r*r*60.0)*2.0)*smoothstep(1.0, .5, r)*sin(t*3.1416)*(.65 + .35*sin(t*47.0 + vK.z*9.0)); }
+  else { float a = max(exp(-abs(vQ.x)*26.0)*exp(-abs(vQ.y)*3.4), exp(-abs(vQ.y)*26.0)*exp(-abs(vQ.x)*3.4));
+  b = (a + exp(-r*r*60.0)*2.0)*smoothstep(1.0, .5, r)*sin(t*3.1416)*(.65 + .35*sin(t*47.0 + vK.z*9.0)); }
   gl_FragColor = vec4(c*vC.a*b, 0.0);
 }`;
 

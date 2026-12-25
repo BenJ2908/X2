@@ -131,7 +131,9 @@ export function makeBackdrop(G, L, o = {}) {
     /** Watch One: the tram's way in, 0 far out over the Gap, 1 at the platform. The level stays still; this moves. */
     travel(k) {
       const p = station?.ride?.at(k); // only 'gap' has a tram line to follow
-      if (p) origin.set(p[0], p[1], p[2]);
+      if (!p) return;
+      origin.set(p[0], p[1], p[2]);
+      station.settle(true);
     },
     /** Where along travel() each lit hoop goes by, for the rattle. */
     hoops: station?.ride?.hoops || [],

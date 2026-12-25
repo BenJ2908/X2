@@ -42,7 +42,13 @@ class Fleet {
     const s = g.boundingBox.getSize(V()).multiplyScalar(0.5);
     this.mat = new THREE.ShaderMaterial({
       name: 'gun ship',
-      uniforms: { ...sky.u, uHinge: { value: o.hinge ?? 0.3 }, uSpan: { value: o.span ?? 5 }, uSize: { value: s }, uGrain: { value: o.grain ?? 0.06 } },
+      uniforms: {
+        ...sky.u,
+        uHinge: { value: o.hinge ?? 0.3 },
+        uSpan: { value: o.span ?? 5 },
+        uSize: { value: s },
+        uGrain: { value: o.grain ?? 0.06 },
+      },
       vertexShader: o.vert || GLSL.SHIP_VERT,
       fragmentShader: GLSL.SHIP_FRAG,
       side: o.side ?? THREE.FrontSide,
@@ -96,7 +102,17 @@ export class Sky {
     }
     const bd = (this.bd = L.backdrop);
     const u = bd.u;
-    this.u = { tSky: u.tSky, uFog: u.uFog, uFogLod: u.uFogLod, uToSky: u.uToSky, uSun: u.uSun, uSunC: u.uSunC, uAmb: u.uAmb, tNoise: u.tNoise, uPx: u.uPx };
+    this.u = {
+      tSky: u.tSky,
+      uFog: u.uFog,
+      uFogLod: u.uFogLod,
+      uToSky: u.uToSky,
+      uSun: u.uSun,
+      uSunC: u.uSunC,
+      uAmb: u.uAmb,
+      tNoise: u.tNoise,
+      uPx: u.uPx,
+    };
     this.u.uNow = { value: 0 };
     this.u.uReach = { value: 30 };
     // the backdrop turns the level to face its way out of the station: undo that here, so that metres in the level's
@@ -128,7 +144,20 @@ export class Sky {
     return f;
   }
   _mesh(g, o, order) {
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide, ...o })); // prettier-ignore
+    const m = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        uniforms: this.u,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendEquation: THREE.AddEquation,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        side: THREE.DoubleSide,
+        ...o,
+      }),
+    );
     m.frustumCulled = false;
     m.renderOrder = order;
     m.name = o.name;
@@ -144,8 +173,25 @@ export class Sky {
     this.bT = inst(g, 'iT', BOLTS, 4);
     this.bT.array.fill(-1e3);
     g.instanceCount = BOLTS;
-    this.boltMesh = this._mesh(g, { name: 'gun bolts', uniforms: { ...this.u, uKeep: { value: KEEP } }, vertexShader: GLSL.BOLT_VERT, fragmentShader: GLSL.BOLT_FRAG }, 32);
-    this.bolts = Array.from({ length: BOLTS }, (_, i) => ({ i, on: false, from: V(), dir: V(), at: V(), was: V(), born: 0, speed: 0, burst: 0, side: 0, run: 0, hoop: 0 }));
+    this.boltMesh = this._mesh(
+      g,
+      { name: 'gun bolts', uniforms: { ...this.u, uKeep: { value: KEEP } }, vertexShader: GLSL.BOLT_VERT, fragmentShader: GLSL.BOLT_FRAG },
+      32,
+    );
+    this.bolts = Array.from({ length: BOLTS }, (_, i) => ({
+      i,
+      on: false,
+      from: V(),
+      dir: V(),
+      at: V(),
+      was: V(),
+      born: 0,
+      speed: 0,
+      burst: 0,
+      side: 0,
+      run: 0,
+      hoop: 0,
+    }));
     this.next = 0;
   }
   /** Fire one. Returns its record; `Turret` moves it on and asks what it has hit. */

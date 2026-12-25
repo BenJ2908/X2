@@ -94,7 +94,10 @@ export class Leg {
   }
   wire(pts, w = 0.0016) {
     this.wired = true;
-    this.wires.add(pts.map((p) => [p[0] / 100, p[1] / 100, p[2] / 100]), w);
+    this.wires.add(
+      pts.map((p) => [p[0] / 100, p[1] / 100, p[2] / 100]),
+      w,
+    );
   }
   show(on) {
     this.group.visible = on;

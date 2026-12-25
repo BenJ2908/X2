@@ -36,7 +36,8 @@ const DO = {
       // it hangs from the walls, like everything else
       const side = x > 0 ? 1 : -1;
       g.paint(K.dark, 0, leg.rng(), 0);
-      for (const b of [-1, 1]) g.rod([x + side * (w + 5), y + b * top * 0.8, z], [side * (leg.width / 2 + 8), y + b * (top + 26), z], 1.6, { seg: 5, caps: false });
+      for (const b of [-1, 1])
+        g.rod([x + side * (w + 5), y + b * top * 0.8, z], [side * (leg.width / 2 + 8), y + b * (top + 26), z], 1.6, { seg: 5, caps: false });
       for (const a of [-1, 1]) leg.box([x + a * (w + 3), y, z], [3, top + 6, 3.5], 'frame');
       for (const a of [-1, 1]) leg.box([x, y + a * (top + 3), z], [w + 6, 3, 3.5], 'frame');
       for (let i = 0; i < 12; i++) {

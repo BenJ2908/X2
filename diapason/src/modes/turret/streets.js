@@ -36,7 +36,15 @@ function build() {
     const plain = [k, 0, 0, r()];
     wall(-LONG / 2, LONG / 2, BASE, EAVES, 0, plain);
     // the roof leans back, and has a glass ridge along it
-    quad(F, [-LONG / 2 - 2, EAVES, 2], [LONG / 2 + 2, EAVES, 2], [LONG / 2 + 2, TOP - 5, -14], [-LONG / 2 - 2, TOP - 5, -14], [0, 0.82, 0.57], [k, 0, 2, r()]);
+    quad(
+      F,
+      [-LONG / 2 - 2, EAVES, 2],
+      [LONG / 2 + 2, EAVES, 2],
+      [LONG / 2 + 2, TOP - 5, -14],
+      [-LONG / 2 - 2, TOP - 5, -14],
+      [0, 0.82, 0.57],
+      [k, 0, 2, r()],
+    );
     for (const e of [-1, 1]) {
       const x = (e * LONG) / 2;
       quad(F, [x, BASE, 0], [x, BASE, -30], [x, TOP - 5, -30], [x, EAVES, 0], [e, 0, 0], plain);
@@ -46,7 +54,12 @@ function build() {
       const x = -LONG / 2 + (LONG * (i + 0.5)) / 5;
       const h = TOP + 1 + r() * 5;
       const base = pos.length / 3;
-      for (const p of [[x - 11, EAVES - 1, 3], [x + 11, EAVES - 1, 3], [x, h, 3]]) pos.push(...F(p)) && nor.push(...F([0, 0, 1], true)) && tag.push(...plain); // prettier-ignore
+      for (const p of [
+        [x - 11, EAVES - 1, 3],
+        [x + 11, EAVES - 1, 3],
+        [x, h, 3],
+      ])
+        pos.push(...F(p)) && nor.push(...F([0, 0, 1], true)) && tag.push(...plain);
       idx.push(base, base + 1, base + 2);
       wall(x + 14, x + 19, EAVES, TOP + 9 + r() * 6, -4, plain);
       wall(x - 2.6, x + 2.6, EAVES + 1, EAVES + 7, 3.4, [k, (x + LONG / 2) / LONG, 1, r()]);
@@ -56,7 +69,15 @@ function build() {
       const u = (i + 0.5) / n;
       const x = (u - 0.5) * (LONG - 8);
       for (let row = 0; row < 3; row++) wall(x - 2.1, x + 2.1, -19 + row * 9, -13 + row * 9, 0.6, [k, u, r() < 0.14 ? 3 : 1, r()]);
-      quad(F, [x - 3.1, TOP - 5, -13.4], [x + 3.1, TOP - 5, -13.4], [x + 3.1, TOP, -15], [x - 3.1, TOP, -15], [0, 0.4, 0.9], [k, u, 1, 0.2 + r() * 0.2]);
+      quad(
+        F,
+        [x - 3.1, TOP - 5, -13.4],
+        [x + 3.1, TOP - 5, -13.4],
+        [x + 3.1, TOP, -15],
+        [x - 3.1, TOP, -15],
+        [0, 0.4, 0.9],
+        [k, u, 1, 0.2 + r() * 0.2],
+      );
     }
   });
   const g = new THREE.BufferGeometry();

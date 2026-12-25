@@ -24,7 +24,13 @@ export function gunHouse(b, L, o = {}) {
   const name = o.name || 'gunhouse';
   if (o.cell !== false) {
     const [x, y, z] = at;
-    L.cell(name, { box: [x - 8, y - 0.6, z - 8, x + 8, y + 9.5, z + 8], sky: true, probe: [x, y + 3.4, z + 1], reverb: 'hall', label: o.label || 'Battery Six' });
+    L.cell(name, {
+      box: [x - 8, y - 0.6, z - 8, x + 8, y + 9.5, z + 8],
+      sky: true,
+      probe: [x, y + 3.4, z + 1],
+      reverb: 'hall',
+      label: o.label || 'Battery Six',
+    });
   }
   const put = (fn) => (o.cell !== false ? b.inCell(name, fn) : fn());
   put(() =>
@@ -42,7 +48,15 @@ export function gunHouse(b, L, o = {}) {
 }
 
 function deck(b) {
-  const ring = (r0, r1, y, mat, o) => b.lathe(mat, { profile: [[r1, y], [r0, y]], seg: 56, ...o });
+  const ring = (r0, r1, y, mat, o) =>
+    b.lathe(mat, {
+      profile: [
+        [r1, y],
+        [r0, y],
+      ],
+      seg: 56,
+      ...o,
+    });
   ring(4.42, R, 0, 'tile', { tint: 'ivory', vseg: 0.6 });
   ring(4.3, 4.42, 0.006, 'brass', { vseg: 99 });
   ring(2.98, 4.3, 0, 'tread', { tint: 'slate', vseg: 0.7 });
@@ -59,13 +73,55 @@ function wall(b, o) {
   const arc = [DOOR, TAU - DOOR];
   const seg = 58;
   const go = (mat, profile, x) => b.lathe(mat, { arc, seg, profile, ...x });
-  go('tile', [[R, 1.08], [R, 0.16]], { tint: 'bottle', vseg: 0.5 });
-  go('enamel', [[R - 0.03, 0.16], [R - 0.05, 0.14], [R - 0.05, 0]], { tint: 'ink', vseg: 99 });
-  go('brass', [[R, 1.13], [R - 0.045, 1.12], [R - 0.05, 1.1], [R - 0.045, 1.08], [R, 1.07]], { vseg: 99 });
-  go('enamel', [[R, 2.02], [R, 1.13]], { tint: 'bone', vseg: 0.45 });
+  go(
+    'tile',
+    [
+      [R, 1.08],
+      [R, 0.16],
+    ],
+    { tint: 'bottle', vseg: 0.5 },
+  );
+  go(
+    'enamel',
+    [
+      [R - 0.03, 0.16],
+      [R - 0.05, 0.14],
+      [R - 0.05, 0],
+    ],
+    { tint: 'ink', vseg: 99 },
+  );
+  go(
+    'brass',
+    [
+      [R, 1.13],
+      [R - 0.045, 1.12],
+      [R - 0.05, 1.1],
+      [R - 0.045, 1.08],
+      [R, 1.07],
+    ],
+    { vseg: 99 },
+  );
+  go(
+    'enamel',
+    [
+      [R, 2.02],
+      [R, 1.13],
+    ],
+    { tint: 'bone', vseg: 0.45 },
+  );
   // the race: the cupola runs on this
   const full = { seg: 72, vseg: 99 };
-  b.lathe('steel', { profile: [[5.78, 2.19], [5.16, 2.19], [5.14, 2.17], [5.14, 2.06], [5.2, 2.02], [R + 0.02, 2.02]], ...full });
+  b.lathe('steel', {
+    profile: [
+      [5.78, 2.19],
+      [5.16, 2.19],
+      [5.14, 2.17],
+      [5.14, 2.06],
+      [5.2, 2.02],
+      [R + 0.02, 2.02],
+    ],
+    ...full,
+  });
   b.torus('brass', { at: [0, 2.115, 0], R: 5.14, r: 0.022, seg: 72, tubeSeg: 5 });
   for (let i = 0; i < 24; i++) {
     const az = (i / 24) * TAU + deg(7.5);
@@ -97,7 +153,17 @@ function wall(b, o) {
 }
 
 function racks(b) {
-  const shell = [[0, 0], [0.052, 0], [0.056, 0.01], [0.05, 0.03], [0.05, 0.34], [0.036, 0.42], [0.036, 0.46], [0.03, 0.5], [0, 0.56]];
+  const shell = [
+    [0, 0],
+    [0.052, 0],
+    [0.056, 0.01],
+    [0.05, 0.03],
+    [0.05, 0.34],
+    [0.036, 0.42],
+    [0.036, 0.46],
+    [0.03, 0.5],
+    [0, 0.56],
+  ];
   for (const d of [58, 96, -58, -96]) {
     const az = deg(d);
     about(az, R - 0.2, (x, z, ry) =>
@@ -106,7 +172,8 @@ function racks(b) {
         b.box('walnut', { at: [0, 1.02, -0.06], size: [1.5, 0.05, 0.2], bevel: 0.012 });
         b.box('brass', { at: [0, 0.74, 0.13], size: [1.5, 0.03, 0.02], bevel: 0.006 });
         for (const s of [-1, 1]) b.box('enamel', { at: [s * 0.77, 0, 0], size: [0.05, 1.14, 0.34], tint: 'oxide', bevel: 0.012 });
-        for (let i = 0; i < 9; i++) if ((i * 7 + d) % 5) b.lathe('brass', { at: [-0.62 + i * 0.155, 0.39, 0.02], profile: shell, seg: 10, vseg: 99 });
+        for (let i = 0; i < 9; i++)
+          if ((i * 7 + d) % 5) b.lathe('brass', { at: [-0.62 + i * 0.155, 0.39, 0.02], profile: shell, seg: 10, vseg: 99 });
         b.wall({ at: [0, 0, 0], size: [1.6, 1.15, 0.36] });
       }),
     );
@@ -138,10 +205,20 @@ function racks(b) {
 /** The ledge outside, so that the glass does not stand on nothing. */
 function outside(b) {
   const o = { seg: 48, vseg: 1 };
-  b.lathe('hull', { profile: [[7.35, 0.6], [7.45, 1.86], [7.4, 1.95], [5.72, 2.0]], tint: 'oxide', ...o });
+  b.lathe('hull', {
+    profile: [
+      [7.35, 0.6],
+      [7.45, 1.86],
+      [7.4, 1.95],
+      [5.72, 2.0],
+    ],
+    tint: 'oxide',
+    ...o,
+  });
   b.torus('brass', { at: [0, 1.95, 0], R: 7.42, r: 0.05, seg: 48, tubeSeg: 5 });
   for (const y of [2.42, 2.86]) b.torus('steel', { at: [0, y, 0], R: 7.36, r: 0.02, seg: 48, tubeSeg: 4 });
-  for (let i = 0; i < 24; i++) about(((i + 0.5) / 24) * TAU, 7.36, (x, z) => b.cyl('steel', { at: [x, 1.93, z], r: 0.022, h: 0.95, seg: 6, bevel: 0 }));
+  for (let i = 0; i < 24; i++)
+    about(((i + 0.5) / 24) * TAU, 7.36, (x, z) => b.cyl('steel', { at: [x, 1.93, z], r: 0.022, h: 0.95, seg: 6, bevel: 0 }));
 }
 
 function words(b) {

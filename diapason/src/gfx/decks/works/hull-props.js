@@ -274,11 +274,11 @@ export function hullHut(b, o) {
     ]).map((p) => [p[0], p[1], 0]);
     bend(b, 'hull', roof, [0, 0, -1], rect(d + 0.4, 0.06), { tint: 0xb7b1a2, seg: 1.4, caps: true });
     for (const s of [-1, 1])
-      for (const e of [-1, 1]) b.box('hull', { at: [s * x, -0.05, e * z], size: [0.16, h + 0.02, 0.16], tint: 0x7c4636, bevel: 0.03, skip: 'y-' });
+      for (const e of [-1, 1]) b.box('hull', { at: [s * x, -0.05, e * z], size: [0.176, h + 0.02, 0.176], tint: 0x7c4636, bevel: 0.03, skip: 'y-' });
     for (const s of [-1, 1]) b.box('enamel', { at: [s * (dw + 0.05), 0, z], size: [0.1, 2.1, 0.2], tint: 'mustard', bevel: 0.016, skip: 'y-' });
     b.box('enamel', { at: [0, 2.1, z], size: [dw * 2 + 0.2, 0.1, 0.2], tint: 'mustard', bevel: 0.016 });
     b.box('tread', { at: [0, 0.03, 0], size: [w - 0.16, 0.05, d - 0.16], bevel: 0, skip: 'y-', seg: 0.8 });
-    b.box('tread', { at: [0, -0.02, z + 0.3], size: [1.3, 0.07, 0.55], bevel: 0.012 });
+    b.box('tread', { at: [0, -0.02, z + 0.3], size: [1.32, 0.07, 0.55], bevel: 0.012 });
     // porthole, vent pipe, a lamp over the door
     for (const s of [-1, 1])
       b.at({ x: -x - 0.002 + (s < 0 ? 0 : t + 0.004), y: 1.45, ry: (s * Math.PI) / 2, z: 0.1 }, () => {
@@ -397,16 +397,9 @@ export function signalMast(b, o = {}) {
     b.wall({ at: [0, -0.1, 0], size: [S * 2 + 1.2, 0.22, S * 2 + 1.2] });
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        section(
-          b,
-          'enamel',
-          [sx * S, 0.1, sz * S],
-          [sx * S, h, sz * S],
-          pairs([-0.13, -0.13, 0.13, -0.13, 0.13, -0.09, -0.09, -0.09, -0.09, 0.13, -0.13, 0.13])
-            .map((p) => [p[0] * -sx, p[1] * -sz])
-            .reverse(),
-          { tint, seg: 2.75, up: [0, 0, 1], ...(sx * sz > 0 ? {} : { flip: true }) },
-        );
+        // the angle iron opens inward on every corner; mirrored once, its outline runs the other way round
+        const leg = pairs([-0.13, -0.13, 0.13, -0.13, 0.13, -0.09, -0.09, -0.09, -0.09, 0.13, -0.13, 0.13]).map((p) => [p[0] * -sx, p[1] * -sz]);
+        section(b, 'enamel', [sx * S, 0.1, sz * S], [sx * S, h, sz * S], sx * sz > 0 ? leg : leg.reverse(), { tint, seg: 2.75, up: [0, 0, 1] });
         b.box('iron', { at: [sx * S, 0.1, sz * S], size: [0.6, 0.1, 0.6], tint: 'soot', bevel: 0.02 });
         b.wall({ at: [sx * S, 0, sz * S], size: [0.26, h, 0.26], noBake: true });
       }

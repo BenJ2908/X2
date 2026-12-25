@@ -19,7 +19,10 @@
 //   rest     from, at, order, open, hp                the Long Rest: order is the lids, 1 to 6 from the bow
 import { makeRng } from '../../core/util.js';
 
-/** The streets that can be seen from the gun, by the names the lines use. `i` is the backdrop's number for the district, `at` where a tender drinks. */
+/**
+ * The streets that can be seen from the gun, by the names the lines use. `i` is the backdrop's number for the district,
+ * `at` where a tender drinks.
+ */
 export const STREETS = {
   candlewick: { i: 8, name: 'Candlewick', at: [-46, 3, 640] },
   tallow: { i: 10, name: 'Tallow Street', at: [44, 3, 680] },
@@ -110,9 +113,22 @@ const flock = (r, t, n, k, side = r.sign()) => {
 };
 const line = (r, t, n, k) => {
   const s = r.sign();
-  return { t, kind: 'bomber', n, from: [s * r.range(66, 78), r.range(9, 13), 1700], to: [-s * r.range(74, 84), r.range(11, 16), 2000], speed: 90 + k * 3 };
+  return {
+    t,
+    kind: 'bomber',
+    n,
+    from: [s * r.range(66, 78), r.range(9, 13), 1700],
+    to: [-s * r.range(74, 84), r.range(11, 16), 2000],
+    speed: 90 + k * 3,
+  };
 };
-const boat = (r, t, to) => ({ t, kind: 'tender', from: [STREETS[to].at[0] * 0.6 + r.range(-12, 12), r.range(6, 14), 2700], to, speed: r.range(60, 72) });
+const boat = (r, t, to) => ({
+  t,
+  kind: 'tender',
+  from: [STREETS[to].at[0] * 0.6 + r.range(-12, 12), r.range(6, 14), 2700],
+  to,
+  speed: r.range(60, 72),
+});
 const balls = (r, t, n) => ({ t, kind: 'mine', n, from: [r.range(-20, 20), r.range(8, 16), 640], spread: [30, 8, 110], speed: 15 });
 
 /**

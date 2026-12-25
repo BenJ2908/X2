@@ -143,16 +143,13 @@ export const STEPS = [
     id: 'trim',
     slider: 3,
     to: 4,
-    when: (b) =>
-      b.contacts.find(
-        (c) =>
-          c.state === 'lane' &&
-          c.age > 2.5 &&
-          c.kind !== 'big' &&
-          eta(c) > 4 &&
-          !b.batteries.some((q) => q.lamps && b.bears(q, c)) &&
-          ((b.focus = c), true),
-      ),
+    when: (b) => {
+      // one that is still coming in from the edge: those that were turned away hop about where no gun looks anyway
+      const far = (x) => x.state === 'lane' && x.kind !== 'big' && Math.hypot(x.ex, x.ey) > 0.85;
+      const c = b.contacts.find((x) => far(x) && x.age > 2.5 && eta(x) > 4 && b.unseen(x));
+      if (c) b.focus = c;
+      return c;
+    },
     text: (b, c, drag) => `No battery can reach that one. ${drag('TRIM')}: it turns the whole station, guns and all.`,
     done: (b) => b.wind[3] >= 4,
   },

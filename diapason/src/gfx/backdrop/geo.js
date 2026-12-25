@@ -193,11 +193,12 @@ export class Geo {
 /**
  * Puts the triangles that can be seen from somewhere in front of those that cannot, and says how far into the index they go.
  * eyes: corners of a box round every place it will be looked at from, in the geometry's own axes. A triangle with its back to all
- * the corners has its back to everything between them. slack: how far past edge-on still counts, for things that sway.
+ * the corners has its back to everything between them. upTo: sort only this much of the index, to put a smaller lot in front of a
+ * larger one. slack: how far past edge-on still counts, for things that sway.
  */
-export function seenFirst(geo, eyes, slack = 0.03) {
+export function seenFirst(geo, eyes, upTo = geo.index.count, slack = 0.03) {
   const p = geo.attributes.position.array;
-  const ix = geo.index.array;
+  const ix = geo.index.array.subarray(0, upTo);
   const seen = [];
   const rest = [];
   for (let i = 0; i < ix.length; i += 3) {

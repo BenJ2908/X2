@@ -42,7 +42,14 @@ const SHAFT = 178;
 /** Out through the bottom of the station: a shaft with a light at the end of it, and then nothing under you at all. */
 export class Drop extends Piece {
   static plan() {
-    return { len: 1500, path: [[0, 60, 0.42], [0, 10, 1]], w: 60 };
+    return {
+      len: 1500,
+      path: [
+        [0, 60, 0.42],
+        [0, 10, 1],
+      ],
+      w: 60,
+    };
   }
   furnish() {
     const { leg } = this;
@@ -56,7 +63,17 @@ export class Drop extends Piece {
     for (const s of [-1, 1]) g.box([s * (r + (e - r) / 2), y, z], [e - r, SHAFT, r * 2]);
     g.box([0, y, z + r + 420], [e * 2, SHAFT, 840]);
     g.box([0, y, z - r - 150], [e * 2, SHAFT, 300]);
-    for (const [c, h] of [[[0, y, z + r + 420], [e, SHAFT / 2, 420]], [[0, y, z - r - 150], [e, SHAFT / 2, 150]]]) leg.box(c, h, 'hull');
+    for (const [c, h] of [
+      [
+        [0, y, z + r + 420],
+        [e, SHAFT / 2, 420],
+      ],
+      [
+        [0, y, z - r - 150],
+        [e, SHAFT / 2, 150],
+      ],
+    ])
+      leg.box(c, h, 'hull');
     // ribs down the shaft, with lamps in them to count
     for (let i = 0; i < 9; i++) {
       const yy = TOP + 6 + (i * (SHAFT - 10)) / 8;
@@ -68,7 +85,12 @@ export class Drop extends Piece {
       for (let j = 0; j < 16; j++) {
         const t = ((j % 4) + 0.5) / 2 - 1;
         const q = j >> 2;
-        leg.lamp(q < 2 ? [(q ? 1 : -1) * (r - 2.8), yy, z + t * r] : [t * r, yy, z + (q === 2 ? 1 : -1) * (r - 2.8)], i % 2 ? LAMP.CREAM : LAMP.AMBER, 3.2, 1.3);
+        leg.lamp(
+          q < 2 ? [(q ? 1 : -1) * (r - 2.8), yy, z + t * r] : [t * r, yy, z + (q === 2 ? 1 : -1) * (r - 2.8)],
+          i % 2 ? LAMP.CREAM : LAMP.AMBER,
+          3.2,
+          1.3,
+        );
       }
     }
     g.paint(K.dark, 0, rng(), 0).box([0, TOP + SHAFT + 6, z], [r * 2.4, 12, r * 2.4]);
@@ -216,7 +238,19 @@ export class Tram extends Run {
     g.paint(K.brass, 0, rng(), 0);
     for (const i of [0, 6, 12, 18]) g.box(pts[i], [6, 6, 6]);
     // the car itself, hanging from what is left, windows dark but one
-    g.paint(K.plate, 3, rng(), 0).lathe([c.x - 26, c.y - R - 7, c.z], [1, 0, 0.15], [[0, 0], [6, 1], [7.4, 5], [7.4, 44], [6, 50], [0, 52]], { seg: 10 });
+    g.paint(K.plate, 3, rng(), 0).lathe(
+      [c.x - 26, c.y - R - 7, c.z],
+      [1, 0, 0.15],
+      [
+        [0, 0],
+        [6, 1],
+        [7.4, 5],
+        [7.4, 44],
+        [6, 50],
+        [0, 52],
+      ],
+      { seg: 10 },
+    );
     g.paint(K.brass, 0, rng(), 0);
     for (const s of [-1, 1]) g.rod([c.x + s * 14, c.y - R - 1, c.z], [c.x + s * 9, c.y - R + 9, c.z], 1, { seg: 5 });
     leg.lamp([c.x + 8, c.y - R - 7, c.z + 8], LAMP.AMBER, 9, 3, { blink: 0.3 });

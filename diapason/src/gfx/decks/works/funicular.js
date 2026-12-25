@@ -404,7 +404,7 @@ export function funicularWay(b, o = {}) {
           );
         b.tube('brass', { path: [[1.82, 0.5, a], [1.82, 0.5, c]], r: 0.024, radial: 6, seg: 3 }); // prettier-ignore
         for (let i = 0; i < M / 2.4; i++)
-          strut(b, 'enamel', [1.82, -0.62, a - 0.2 - i * 2.4], [1.82, 0.5, a - 0.2 - i * 2.4], { w: 0.04, t: 0.04, tint: RIB });
+          strut(b, 'enamel', [1.82, -0.62, a - 0.2 - i * 2.4], [1.82, 0.485, a - 0.2 - i * 2.4], { w: 0.04, t: 0.04, tint: RIB });
       }
     });
   });

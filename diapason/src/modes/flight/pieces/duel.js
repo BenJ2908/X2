@@ -79,7 +79,14 @@ export class Chase extends Duel {
     this.t = 0;
     F.foes.clear();
     this.ship.root.visible = true;
-    this.f = F.foes.spawn('verger', { body: this.ship, a: TAIL - 160, hp: 99, name: 'Stroud', brain: (f, dt) => this._fly(f, dt), k: { w: 2.6, pull: 260, r: 5.2, s: 1 } });
+    this.f = F.foes.spawn('verger', {
+      body: this.ship,
+      a: TAIL - 160,
+      hp: 99,
+      name: 'Stroud',
+      brain: (f, dt) => this._fly(f, dt),
+      k: { w: 2.6, pull: 260, r: 5.2, s: 1 },
+    });
     this.f.onDown = () => false;
     this.f.hit = (dmg, p, big) => this._hit(dmg, p, big);
     this.st = 'tail';
@@ -213,7 +220,14 @@ export class Chase extends Duel {
       this.loose.rotation.z += 2.2 * dt;
       if (k > 5) this.loose.visible = false;
     }
-    if (Math.random() < dt * 26) F.fx.puff(V.set(-2.2, 0, 1).applyQuaternion(f.q).add(f.pos), W.copy(f.vel).multiplyScalar(0.5), { size: 1.6, grow: 8, life: 1.5, k: 0.6, c: SOOT });
+    if (Math.random() < dt * 26)
+      F.fx.puff(V.set(-2.2, 0, 1).applyQuaternion(f.q).add(f.pos), W.copy(f.vel).multiplyScalar(0.5), {
+        size: 1.6,
+        grow: 8,
+        life: 1.5,
+        k: 0.6,
+        c: SOOT,
+      });
     if (this.saved === undefined) {
       const d = boat.pos.distanceTo(f.pos);
       const can = d < 150 && k > 0.8;
@@ -312,10 +326,18 @@ export class Quarry extends Duel {
     F.foes.clear();
     this.t = 0;
     this.st = 'flee';
+    this.sure = false;
     this.hurt = 0;
     this.x = this.y = 0;
     this.ship.root.visible = true;
-    this.f = F.foes.spawn('verger', { body: this.ship, a: 300, hp: 99, name: 'Obuya', brain: (f, dt) => this._fly(f, dt), k: { w: 1.7, pull: 170, r: 5, s: 1 } });
+    this.f = F.foes.spawn('verger', {
+      body: this.ship,
+      a: 300,
+      hp: 99,
+      name: 'Obuya',
+      brain: (f, dt) => this._fly(f, dt),
+      k: { w: 1.7, pull: 170, r: 5, s: 1 },
+    });
     this.f.nolock = true;
     this.f.hit = (dmg, p) => this._hit(dmg, p);
     if (first) F.event('quarry', {});
@@ -360,18 +382,19 @@ export class Quarry extends Duel {
     const { F } = this;
     this.st = 'lined';
     this.wait = 9;
-    F.hint('{fire} to stop his engine. Or hold your fire.', 6);
     // the level may ask it out loud, and answer with a promise of 'shoot' or 'spare'
     const said = F.event('lined', { who: 'obuya', pos: this.f.pos });
-    if (said?.then) {
-      this.asking = true;
-      said.then((v) => {
-        this.asking = false;
-        if (this.st !== 'lined') return;
-        if (v === 'spare') this._spare();
-        else this.wait = 7;
-      });
-    }
+    if (!said?.then) return F.hint('{fire} to stop his engine. Or hold your fire.', 6);
+    this.asking = true;
+    said.then((v) => {
+      this.asking = false;
+      if (this.st !== 'lined' || F.gone) return;
+      if (v === 'spare') return this._spare();
+      // said is not done: it is still your finger
+      this.wait = 7;
+      this.sure = true;
+      F.hint('{fire} to stop his engine.', 5);
+    });
   }
   _hit(dmg, p) {
     const { F, f } = this;
@@ -410,7 +433,7 @@ export class Quarry extends Duel {
       P.c.boost = f.a > 115;
     } else if (this.st === 'lined') {
       P.to.copy(f.pos);
-      if (F.o.shoot) P.shootAt(f, F.shots.best === f ? F.shots.leadPos : f.pos, { nolock: true });
+      if (F.o.shoot || this.sure) P.shootAt(f, F.shots.best === f ? F.shots.leadPos : f.pos, { nolock: true });
     }
     P.aimed = true;
   }

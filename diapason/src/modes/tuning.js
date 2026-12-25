@@ -526,9 +526,7 @@ class Tuning {
       // a practice string: one small puff will do
       if (c?.point && !this.puffs++) this.G.fx?.smoke?.(c.point(up - 0.2, v), { n: 3, size: 0.07, life: 1, rise: -0.3, soft: true, alpha: 0.3, color: DUST });
     } else if (c.point && next !== undefined && h < 900 && h >= Math.min(next, up - 0.4)) {
-      const top = ++this.puffs > 3;
-      const o = { n: top ? 7 : 3, size: top ? 0.9 : 0.36, life: top ? 3.2 : 2, rise: top ? -0.7 : -0.3, soft: true, alpha: 0.4, color: DUST };
-      this.G.fx?.smoke?.(c.point(Math.min(next, up - 0.4), v), o);
+      this._dust(c, Math.min(next, up - 0.4), ++this.puffs > 3);
     }
     if (this.o.quick) return;
     const NOTES = [2, 1.5, 3, 1.122, 2.67];
@@ -542,6 +540,19 @@ class Tuning {
         else v.x += (i % 2 ? 1 : -1) * (3 + i);
         this.G.audio.at?.(this.rig.tone, v, { vol: 0.5 - i * 0.05, rate: (this.hz / this.rig.base) * NOTES[i], range: 70 });
       }
+  }
+  /** It jumps off all round, not out of the middle where nobody would see it. top: where the string meets the roof. */
+  _dust(c, y, top) {
+    const n = top ? 7 : 5;
+    const r = (c.r || 0.3) + (top ? 0.4 : 0.08);
+    const o = { n: 1, size: top ? 0.6 : 0.2, life: top ? 3 : 1.8, rise: top ? -0.8 : -0.4, soft: true, alpha: 0.5, color: DUST };
+    for (let i = 0; i < n; i++) {
+      const a = (TAU * (i + this.rng())) / n;
+      c.point(y, v);
+      v.x += Math.cos(a) * r;
+      v.z += Math.sin(a) * r;
+      this.G.fx?.smoke?.(v, o);
+    }
   }
   _leave(result, sec) {
     this.result = result;

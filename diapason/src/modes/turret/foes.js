@@ -77,7 +77,10 @@ export class Foe {
     if (this.hp > 0) return false;
     this.alive = this.mark = false;
     this.dead = 0;
-    this.spin = d1.set(this.T.rng() - 0.5, this.T.rng() - 0.5, this.T.rng() - 0.5).normalize().clone();
+    this.spin = d1
+      .set(this.T.rng() - 0.5, this.T.rng() - 0.5, this.T.rng() - 0.5)
+      .normalize()
+      .clone();
     this.whirl = 1.5 + this.T.rng() * 2.5;
     this.fell?.(at, b);
     return true;
@@ -109,8 +112,36 @@ export class Foe {
     const S = this.T.sky;
     const R = this.T.rng;
     S.puff(2, at, 0, 0, 0, 0.22, 5 * k, 15 * k, 1, 0.86, 0.6, 5);
-    for (let i = 0; i < 4; i++) S.puff(0, at, (R() - 0.5) * 18 * k + this.vel.x * 0.4, (R() - 0.3) * 14 * k + this.vel.y * 0.4, (R() - 0.5) * 18 * k + this.vel.z * 0.4, 0.9 + R() * 0.9, 3 * k, 13 * k, r, g, b, 0.8);
-    for (let i = 0; i < 5; i++) S.puff(4, at, (R() - 0.5) * 44 * k, (R() - 0.2) * 36 * k, (R() - 0.5) * 44 * k, 0.9 + R() * 0.8, 1.1 * k, 0.8 * k, r * 1.3, g * 1.3, b * 1.3, 1);
+    for (let i = 0; i < 4; i++)
+      S.puff(
+        0,
+        at,
+        (R() - 0.5) * 18 * k + this.vel.x * 0.4,
+        (R() - 0.3) * 14 * k + this.vel.y * 0.4,
+        (R() - 0.5) * 18 * k + this.vel.z * 0.4,
+        0.9 + R() * 0.9,
+        3 * k,
+        13 * k,
+        r,
+        g,
+        b,
+        0.8,
+      );
+    for (let i = 0; i < 5; i++)
+      S.puff(
+        4,
+        at,
+        (R() - 0.5) * 44 * k,
+        (R() - 0.2) * 36 * k,
+        (R() - 0.5) * 44 * k,
+        0.9 + R() * 0.8,
+        1.1 * k,
+        0.8 * k,
+        r * 1.3,
+        g * 1.3,
+        b * 1.3,
+        1,
+      );
   }
 }
 
@@ -139,7 +170,10 @@ export class Drogue extends Foe {
     const at = (s, out) => out.lerpVectors(this.a, this.b, 0.5 - 0.5 * Math.cos(Math.PI * s));
     const lag = 150 / this.len;
     at(this.s + lag * 0.9, d2);
-    g.vel.copy(d2).sub(g.pos).multiplyScalar(dt ? 1 / dt : 1);
+    g.vel
+      .copy(d2)
+      .sub(g.pos)
+      .multiplyScalar(dt ? 1 / dt : 1);
     g.pos.copy(d2);
     if (now) g.vel.copy(this.b).sub(this.a);
     g.face(now ? 1e3 : 2.4, dt || 1, 0);
@@ -147,7 +181,10 @@ export class Drogue extends Foe {
     at(this.s, d3);
     d3.y -= 9 + Math.sin(this.t * 1.3 + this.seed * 9) * 5;
     d3.x += Math.sin(this.t * 0.9) * 4;
-    this.vel.copy(d3).sub(this.pos).multiplyScalar(dt ? 1 / dt : 0);
+    this.vel
+      .copy(d3)
+      .sub(this.pos)
+      .multiplyScalar(dt ? 1 / dt : 0);
     this.pos.copy(d3);
     if (now) this.vel.copy(g.vel);
     this.face(now ? 1e3 : 3, dt || 1, Math.sin(this.t * 2) * 0.2);
@@ -184,7 +221,10 @@ export class Drogue extends Foe {
     const S = this.T.sky;
     d1.set(0, 0, -15).applyQuaternion(this.q).add(this.pos);
     d2.set(0, 0, 11).applyQuaternion(this.tug.q).add(this.tug.pos);
-    if (!this.alive) d1.copy(d2).addScaledVector(this.tug.vel, -Math.max(0.1, 1.4 - this.limp * 0.3)).setY(d2.y - this.limp * 40);
+    if (!this.alive)
+      d1.copy(d2)
+        .addScaledVector(this.tug.vel, -Math.max(0.1, 1.4 - this.limp * 0.3))
+        .setY(d2.y - this.limp * 40);
     S.wire(d2, d1, 0.35, 0.85, 0.75, 0.55);
   }
 }
@@ -241,7 +281,10 @@ export class Moth extends Foe {
     this.r = 9.5;
     this.state = 'come';
     this.lag = i * 0.34;
-    this.pos.copy(from).addScaledVector(flock.r, (T.rng() - 0.5) * 320).addScaledVector(UP, (T.rng() - 0.5) * 200);
+    this.pos
+      .copy(from)
+      .addScaledVector(flock.r, (T.rng() - 0.5) * 320)
+      .addScaledVector(UP, (T.rng() - 0.5) * 200);
     this.vel.copy(flock.at).sub(this.pos).normalize().multiplyScalar(200);
     this.face(1e3, 1);
     this.was.copy(this.pos);
@@ -266,7 +309,9 @@ export class Moth extends Foe {
       // never straight in: each of them has its own idea of the way
       this.flock.post(this, this.goal);
       const off = clamp(this.pos.distanceTo(this.goal) / 900) * 230;
-      this.goal.addScaledVector(this.flock.r, Math.sin(this.t * 1.7 + this.seed * 20) * off).addScaledVector(UP, Math.cos(this.t * 1.3 + this.seed * 31) * off * 0.5);
+      this.goal
+        .addScaledVector(this.flock.r, Math.sin(this.t * 1.7 + this.seed * 20) * off)
+        .addScaledVector(UP, Math.cos(this.t * 1.3 + this.seed * 31) * off * 0.5);
       const d = this.steer(this.goal, clamp((this.pos.distanceTo(this.goal) - 60) * 0.9, 90, 330), 2, dt);
       if (d < 90) this.state = 'mill';
     } else if (this.state === 'mill') {
@@ -284,7 +329,10 @@ export class Moth extends Foe {
         T.sky.puff(5, this.pos, 0, 0, 0, 0.5, 10, 14, 0.5, 1, 0.9, 5);
       }
       this.dive += dt;
-      this.goal.copy(this.pos).addScaledVector(UP, 90).addScaledVector(this.flock.r, -this.side * 70);
+      this.goal
+        .copy(this.pos)
+        .addScaledVector(UP, 90)
+        .addScaledVector(this.flock.r, -this.side * 70);
       this.steer(this.goal, 74 * fly, 3.4, dt);
       roll = this.side * 1.4 * smooth(this.dive / 0.5);
       beat = 3;
@@ -518,7 +566,9 @@ export class Tender extends Foe {
     this.q.slerp(q1.setFromRotationMatrix(m1), 1 - Math.exp(-1.1 * dt));
     if ((this.sip = (this.sip || 0) - dt) <= 0) {
       this.sip = 0.14;
-      d2.set((T.rng() - 0.5) * 46, -26, 0).applyQuaternion(this.q).add(this.pos);
+      d2.set((T.rng() - 0.5) * 46, -26, 0)
+        .applyQuaternion(this.q)
+        .add(this.pos);
       T.sky.puff(5, d2, (this.pos.x - d2.x) * 0.8, 24, (this.pos.z - d2.z) * 0.8, 0.9, 5, 3, 1, 0.75, 0.35, 3);
     }
     this.breath = 0.09 * Math.sin(this.t * 3);
@@ -543,9 +593,16 @@ export class Tender extends Foe {
     this.sag = 0.42 * (1 - this.hp / this.full);
     this.smoke = this.hp / this.full;
   }
-  fell(at) {
-    for (let i = -1; i < 2; i++) this.burst(d2.set(0, i * 4, i * 22).applyQuaternion(this.q).add(this.pos).clone(), 2.3);
-    void at;
+  fell() {
+    for (let i = -1; i < 2; i++)
+      this.burst(
+        d2
+          .set(0, i * 4, i * 22)
+          .applyQuaternion(this.q)
+          .add(this.pos)
+          .clone(),
+        2.3,
+      );
     this.whirl = 0.35;
     if (this.lit < 1 && this.fed === undefined) this.T.relight(this.street.i, this.lit);
   }
@@ -557,7 +614,9 @@ export class Tender extends Foe {
     if (!this.alive || !this.latched || this.fed !== undefined) return;
     for (const k of [-30, -6, 20]) {
       d1.set(0, -8, k).applyQuaternion(this.q).add(this.pos);
-      d2.set(0, -30, k * 1.35).applyQuaternion(this.q).add(this.pos);
+      d2.set(0, -30, k * 1.35)
+        .applyQuaternion(this.q)
+        .add(this.pos);
       this.T.sky.wire(d1, d2, 1.1, 0.45, 0.42, 0.62);
     }
   }
@@ -578,7 +637,9 @@ export class Mine extends Foe {
     if (at) this.pos.copy(at);
     else {
       const s = e.spread || [20, 6, 80];
-      this.pos.copy(bearing([e.from[0] + (T.rng() - 0.5) * 2 * s[0], e.from[1] + (T.rng() - 0.5) * 2 * s[1], e.from[2] + (T.rng() - 0.5) * 2 * s[2]]));
+      this.pos.copy(
+        bearing([e.from[0] + (T.rng() - 0.5) * 2 * s[0], e.from[1] + (T.rng() - 0.5) * 2 * s[1], e.from[2] + (T.rng() - 0.5) * 2 * s[2]]),
+      );
     }
     this.was.copy(this.pos);
     this.speed = (e.speed || 15) * T.fly;
@@ -614,7 +675,21 @@ export class Mine extends Foe {
   }
   fell() {
     this.burst(this.pos, 1.7);
-    for (let i = 0; i < 3; i++) this.T.sky.puff(1, this.pos, this.pos.x * 0.004, this.pos.y * 0.004, this.pos.z * 0.004, 0.8 + i * 0.25, 4, 34 + i * 16, 0.5, 1, 0.9, 1.2);
+    for (let i = 0; i < 3; i++)
+      this.T.sky.puff(
+        1,
+        this.pos,
+        this.pos.x * 0.004,
+        this.pos.y * 0.004,
+        this.pos.z * 0.004,
+        0.8 + i * 0.25,
+        4,
+        34 + i * 16,
+        0.5,
+        1,
+        0.9,
+        1.2,
+      );
   }
   sink(dt) {
     super.sink(dt, { fall: 5, sec: 1.5, quick: 5, drag: 1 });

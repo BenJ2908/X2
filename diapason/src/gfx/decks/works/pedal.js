@@ -521,8 +521,8 @@ export function windTrunk(b, o) {
             crease: 0.4,
             at: [0, y, 0],
             profile: y
-              ? pairs([r, 0.05, r, 0, R + 0.18, 0, R + 0.18, 0.05, r, 0.05]).reverse()
-              : pairs([r, -0.05, r, 0, R + 0.18, 0, R + 0.18, -0.05, r, -0.05]),
+              ? pairs([r, 0.05, r, 0, R + 0.18, 0, R + 0.18, 0.05, r, 0.05])
+              : pairs([r, -0.05, R + 0.18, -0.05, R + 0.18, 0, r, 0, r, -0.05]),
             ...part(r),
           });
       });

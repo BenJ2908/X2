@@ -14,7 +14,10 @@ const [width, height] = get('size', '960x540').split('x').map(Number);
 const s = await serve();
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
-p.on('console', (m) => (m.type() === 'error' || m.text().startsWith('[flight]')) && !/GPU stall/.test(m.text()) && console.log(m.text().slice(0, 600)));
+p.on(
+  'console',
+  (m) => (m.type() === 'error' || m.text().startsWith('[flight]')) && !/GPU stall/.test(m.text()) && console.log(m.text().slice(0, 600)),
+);
 p.on('pageerror', (e) => console.log('PAGE ERROR', (e.stack || e.message).slice(0, 900)));
 await p.addInitScript((t) => localStorage.setItem('diapason.v1', JSON.stringify({ settings: { quality: t } })), get('tier', 'low'));
 await p.goto(`http://127.0.0.1:${s.port}/index.html`);
@@ -63,7 +66,9 @@ const cols = +get('cols', width > height ? (cells.length > 4 ? 3 : 2) : Math.min
 const w = Math.min(width, Math.floor(1920 / cols));
 const q = await b.newPage({ viewport: { width: (w + 8) * cols + 8, height: 400 } });
 const cell = ([t, d]) => `<div><img src="data:image/jpeg;base64,${d}" width="${w}"><p>${t}</p></div>`;
-await q.setContent(`<style>body{margin:8px;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:8px;background:#141210;color:#eee;font:13px sans-serif}p{margin:2px 0 6px}</style>${cells.map(cell).join('')}`);
+await q.setContent(
+  `<style>body{margin:8px;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:8px;background:#141210;color:#eee;font:13px sans-serif}p{margin:2px 0 6px}</style>${cells.map(cell).join('')}`,
+);
 await q.screenshot({ path: get('out', '/tmp/flight.png'), fullPage: true });
 await b.close();
 s.close();

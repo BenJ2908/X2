@@ -18,14 +18,15 @@
 //                   S.spawn('duel', [['officer', 'stroud', { duel: true, look: 'stroud', who: 'stroud', name: 'Captain Stroud',
 //                     barks: { idle: T.stroud_hard_idle } }]]);
 //                   await S.clear('duel');              // or await S.event('yield')
-//                 She salutes first, uses cover, comes round your side every ten seconds or so, throws two flashes. idle is said now
-//                 and then, in order, each line once. She has 480 health (hp) and is never knocked out: at a quarter of it she lowers
-//                 the gun, says a yield line if there is one, stays standing where she is (S.clear and S.alive count her as done, nothing
-//                 can hurt her) and G.events emits yield { actor }. Pose her after that with actor.pose('sit', { loop: true })
+//                 She salutes first, uses cover, comes round your side now and then, throws two flashes. It takes four touches, as in
+//                 fencing (hp: 600 in all): after each she says the next idle line, breaks off and cannot be hurt until she is behind
+//                 something else (event touch { actor, n }). After the fourth she lowers the gun, says a yield line if there is one and
+//                 stays standing there: never knocked out, S.clear and S.alive count her as done, nothing can hurt her, and G.events
+//                 emits yield { actor }. Pose her after that with actor.pose('sit', { loop: true })
 //   e.setTarget(actorOrPlayer | null)   fight that one     e.spot()  has seen the foe     e.retire()  leaves the fight
 //   e.state     arriving | unaware | curious | searching | fighting        e.aware 0..1
 //   G.events    noticed { actor, level }   spotted { actor, target }   calmed { actor }   takedown { actor }   alarm { actor, at }
-//               yield { actor }   arrest { actor }   alarm-over   boss { actor, name, what, … }   silence on   clamped { actor }   shield-broken { actor }
+//               touch { actor, n }   yield { actor }   arrest { actor }   alarm-over   boss { actor, name, what, … }   silence on   clamped { actor }   shield-broken { actor }
 import { Hush } from './brains/hush.js';
 import { Verger, Officer } from './brains/verger.js';
 import { DUEL, Duel } from './brains/duel.js';

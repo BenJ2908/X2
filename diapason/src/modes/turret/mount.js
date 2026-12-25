@@ -14,7 +14,15 @@ const Y = new THREE.Vector3(0, 1, 0);
 const X = new THREE.Vector3(1, 0, 0);
 const CASES = 18;
 const FLAPS = 15; // on each barrel
-const [m1, m2, q1, q2, v1, v2, one] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Quaternion(), V(), V(), V()];
+const [m1, m2, q1, q2, v1, v2, one] = [
+  new THREE.Matrix4(),
+  new THREE.Matrix4(),
+  new THREE.Quaternion(),
+  new THREE.Quaternion(),
+  V(),
+  V(),
+  V(),
+];
 const SIDES = [-1, 1];
 
 /** The actor material, with iron that glows along the barrel as it gets hot. */
@@ -24,14 +32,14 @@ function barrelMaterial(mats, u, heat) {
   m.onBeforeCompile = (s, r) => {
     base(s, r);
     s.uniforms.uHeat = heat;
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uHeat;')
-      .replace(
-        'totalEmissiveRadiance += vColor.rgb',
-        `{ float z_ = -vOP.z, k_ = uHeat*( smoothstep( 2.5, 4.6, z_ ) * .85 + .30 * smoothstep( 5.0, 6.0, z_ ) + .16 * smoothstep( .6, 2.4, z_ ) ) * ( .86 + .28 * on2_.g );
-        totalEmissiveRadiance += ( vec3( .55, .040, .016 ) * smoothstep( .16, .62, k_ ) + vec3( 1.5, .34, .20 ) * smoothstep( .55, 1.0, k_ ) + vec3( 1.6, 1.0, .72 ) * smoothstep( .96, 1.25, k_ ) ) * 1.25; }
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHeat;').replace(
+      'totalEmissiveRadiance += vColor.rgb',
+      `{ float z_ = -vOP.z, k_ = uHeat*( smoothstep( 2.5, 4.6, z_ ) * .85 + .30 * smoothstep( 5.0, 6.0, z_ ) + .16 * smoothstep( .6, 2.4,
+        z_ ) ) * ( .86 + .28 * on2_.g );
+        totalEmissiveRadiance += ( vec3( .55, .040, .016 ) * smoothstep( .16, .62, k_ ) + vec3( 1.5, .34, .20 ) * smoothstep( .55, 1.0, k_ )
+          + vec3( 1.6, 1.0, .72 ) * smoothstep( .96, 1.25, k_ ) ) * 1.25; }
         totalEmissiveRadiance += vColor.rgb`,
-      );
+    );
   };
   m.customProgramCacheKey = () => 'ac|barrel';
   return m;
@@ -164,8 +172,21 @@ export class Mount {
       this.own.push(m);
       return m;
     };
-    const plate = (w, h, u0 = 0, u1 = 1) => (b) =>
-      b.quad('enamel', { tint: 'white', p: [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], uv01: [u0, 0, u1, 1], nu: 1, nv: 1 }); // prettier-ignore
+    const plate =
+      (w, h, u0 = 0, u1 = 1) =>
+      (b) =>
+        b.quad('enamel', {
+          tint: 'white',
+          p: [
+            [-w / 2, -h / 2, 0],
+            [w / 2, -h / 2, 0],
+            [w / 2, h / 2, 0],
+            [-w / 2, h / 2, 0],
+          ],
+          uv01: [u0, 0, u1, 1],
+          nu: 1,
+          nv: 1,
+        });
     const box = new THREE.Group();
     box.position.set(0, 0.215, -0.02);
     box.rotation.x = -0.3;
@@ -247,7 +268,10 @@ export class Mount {
       arm.hand.position.copy(h.pos);
       arm.hand.quaternion.copy(h.q);
       arm.setFingers(h.pose);
-      const z = V().set(s * 0.42, -0.24, 0.95).sub(h.pos).normalize();
+      const z = V()
+        .set(s * 0.42, -0.24, 0.95)
+        .sub(h.pos)
+        .normalize();
       const y = V().set(0, 1, 0).applyQuaternion(h.q);
       y.addScaledVector(z, -y.dot(z)).normalize();
       arm.fore.position.copy(h.pos);
@@ -268,11 +292,19 @@ export class Mount {
     return out.set(-Math.sin(this.yaw) * c, Math.sin(this.pitch), -Math.cos(this.yaw) * c);
   }
   eye(out, yaw = this.yaw, pitch = this.pitch) {
-    return out.fromArray(GEO.eye).applyAxisAngle(X, pitch * GEO.tip).add(v2.fromArray(GEO.trunnion)).applyAxisAngle(Y, yaw);
+    return out
+      .fromArray(GEO.eye)
+      .applyAxisAngle(X, pitch * GEO.tip)
+      .add(v2.fromArray(GEO.trunnion))
+      .applyAxisAngle(Y, yaw);
   }
   /** The end of barrel i, or a place z metres along it. */
   muzzle(i, out, z = GEO.muzzle) {
-    return out.set(SIDES[i] * GEO.bore, 0, -z).applyAxisAngle(X, this.pitch).add(v2.fromArray(GEO.trunnion)).applyAxisAngle(Y, this.yaw);
+    return out
+      .set(SIDES[i] * GEO.bore, 0, -z)
+      .applyAxisAngle(X, this.pitch)
+      .add(v2.fromArray(GEO.trunnion))
+      .applyAxisAngle(Y, this.yaw);
   }
   toLevel(v, out = v) {
     return out.copy(v).applyAxisAngle(Y, this.home).add(this.at);
@@ -294,7 +326,10 @@ export class Mount {
     this.nextCase = (this.nextCase + 1) % CASES;
     c.t = 0;
     c.down = false;
-    c.p.set(b.s * 0.7, 0.2, 0.12).applyAxisAngle(X, this.pitch).add(v2.fromArray(GEO.trunnion));
+    c.p
+      .set(b.s * 0.7, 0.2, 0.12)
+      .applyAxisAngle(X, this.pitch)
+      .add(v2.fromArray(GEO.trunnion));
     c.v.set(b.s * (1.5 + Math.random() * 0.8), 2.1 + Math.random() * 0.9, 1.3 + Math.random() * 0.7);
     c.w.set(9 + Math.random() * 9, Math.random() * 6 - 3, b.s * 5);
     c.q.setFromAxisAngle(X, 1.4 + Math.random() * 0.4);
@@ -389,12 +424,20 @@ export class Mount {
     this.pose();
     this._cases(dt);
     this.uHeat.value = damp(this.uHeat.value, this.heat, 6, dt);
-    this.needles[0].rotation.z = damp(this.needles[0].rotation.z, 2.356 - clamp(this.heat) * 4.712 + (this.heat > 0.7 ? (Math.random() - 0.5) * 0.1 : 0), 9, dt);
+    this.needles[0].rotation.z = damp(
+      this.needles[0].rotation.z,
+      2.356 - clamp(this.heat) * 4.712 + (this.heat > 0.7 ? (Math.random() - 0.5) * 0.1 : 0),
+      9,
+      dt,
+    );
     if (this.glass) {
       const g = this.glass;
       // where each barrel goes through the air curtain
       for (let i = 0; i < 2; i++) {
-        const b = g.u.uBore.value[i].set(SIDES[i] * GEO.bore, 0, -4.4).applyAxisAngle(X, this.pitch).add(v2.fromArray(GEO.trunnion));
+        const b = g.u.uBore.value[i]
+          .set(SIDES[i] * GEO.bore, 0, -4.4)
+          .applyAxisAngle(X, this.pitch)
+          .add(v2.fromArray(GEO.trunnion));
         const d = b.sub(v2.set(0, GEO.dome.y, 0)).normalize();
         b.copy(d).multiplyScalar(GEO.dome.r).add(v2);
       }

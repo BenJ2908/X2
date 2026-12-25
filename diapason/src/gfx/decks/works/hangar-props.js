@@ -80,9 +80,9 @@ export function controlBooth(b, o) {
     }
     // back wall with the doorway
     const dx = -x + 0.75;
-    b.box('panel', { at: [(dx + 0.55 + x) / 2, 0, -z], size: [x - dx - 0.55, h, 0.12], tint, bevel: 0.012 });
-    b.box('panel', { at: [(-x + dx - 0.55) / 2, 0, -z], size: [dx - 0.55 + x, h, 0.12], tint, bevel: 0.012 });
-    b.box('panel', { at: [dx, 2.1, -z], size: [1.1, h - 2.1, 0.12], tint, bevel: 0.012 });
+    b.box('panel', { at: [(dx + 0.55 + x) / 2, 0, -z], size: [x - dx - 0.55, h - 0.004, 0.12], tint, bevel: 0.012 });
+    b.box('panel', { at: [(-x + dx - 0.55) / 2, 0, -z], size: [dx - 0.55 + x, h - 0.004, 0.12], tint, bevel: 0.012 });
+    b.box('panel', { at: [dx, 2.11, -z], size: [1.1, h - 2.114, 0.12], tint, bevel: 0.012 });
     for (const s of [-1, 1]) b.box('enamel', { at: [dx + s * 0.55, 0, -z], size: [0.08, 2.12, 0.2], tint: 'oxide', bevel: 0.02 });
     b.box('enamel', { at: [dx, 2.1, -z], size: [1.18, 0.1, 0.2], tint: 'oxide', bevel: 0.02 });
     b.wall({ at: [(dx + 0.55 + x) / 2, 0, -z], size: [x - dx - 0.55, h, 0.14] });
@@ -420,7 +420,7 @@ export function boardingSteps(b, o) {
       strut(b, 'enamel', [x, 0.3, -run * 0.55], [x, 0.3, -run - 0.8], { w: 0.05, t: 0.04, tint });
       strut(b, 'enamel', [x, 0.34, -run * 0.55], [x, h - 0.1, -run - 0.78], { w: 0.04, t: 0.02, up: [1, 0, 0], tint });
       for (const z of [-run * 0.55, -run - 0.8])
-        b.at({ x, y: 0.1, z, rz: Math.PI / 2 }, () => b.cyl('rubber', { at: [0, -0.03, 0], r: 0.1, h: 0.06, seg: 12, tint: 'soot' }));
+        b.at({ x, y: 0.1, z, rz: Math.PI / 2 }, () => b.cyl('rubber', { at: [0, -0.034, 0], r: 0.1, h: 0.068, seg: 12, tint: 'soot' }));
       b.tube('brass', {
         path: [
           [x, 0.95, 0.06],

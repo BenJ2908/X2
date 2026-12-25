@@ -8,8 +8,32 @@ import { clamp, damp, lerp } from '../../core/util.js';
 import { makeFlock } from '../../gfx/ships.js';
 
 const KINDS = {
-  verger: { ship: 'vcutter', max: 6, hp: 6, r: 5.4, s: 1.4, w: 1.9, pull: 150, shot: { speed: 460, c: [9, 2, 0.6], dmg: 0.045 }, burst: 5, lamp: [7, 1.4, 0.4], tail: 5 },
-  moth: { ship: 'moth', max: 12, hp: 2, r: 5, s: 1.9, w: 2.5, pull: 230, shot: { speed: 380, c: [0.7, 5.2, 4.4], dmg: 0.028 }, burst: 3, lamp: [0.7, 4.6, 4], tail: 5 },
+  verger: {
+    ship: 'vcutter',
+    max: 6,
+    hp: 6,
+    r: 6.6,
+    s: 1.8,
+    w: 1.9,
+    pull: 150,
+    shot: { speed: 460, c: [9, 2, 0.6], dmg: 0.045 },
+    burst: 5,
+    lamp: [7, 1.4, 0.4],
+    tail: 5,
+  },
+  moth: {
+    ship: 'moth',
+    max: 12,
+    hp: 2,
+    r: 5.8,
+    s: 2.3,
+    w: 2.5,
+    pull: 230,
+    shot: { speed: 380, c: [0.7, 5.2, 4.4], dmg: 0.028 },
+    burst: 3,
+    lamp: [0.7, 4.6, 4],
+    tail: 5,
+  },
   bomber: { ship: 'bomber', max: 6, hp: 15, r: 9.5, s: 1.7, w: 1, pull: 60, lamp: [0.7, 4.2, 3.8], tail: 8 },
 };
 const W = new THREE.Vector3();
@@ -243,7 +267,9 @@ export class Foes {
     D.subVectors(to, f.was).divideScalar(Math.max(dt, 1e-3)); // how fast the place itself is moving
     if (D.lengthSq() > 700 * 700) D.copy(f.vel);
     f.was.copy(to);
-    A.subVectors(to, f.pos).multiplyScalar(k.w * k.w).addScaledVector(D.sub(f.vel), 1.8 * k.w);
+    A.subVectors(to, f.pos)
+      .multiplyScalar(k.w * k.w)
+      .addScaledVector(D.sub(f.vel), 1.8 * k.w);
     const l = A.length();
     if (l > k.pull) A.multiplyScalar(k.pull / l);
     f.vel.addScaledVector(A, dt);
@@ -351,8 +377,14 @@ export class Foes {
       if (f.quiet && f.kind !== 'bomber') continue;
       const c = f.k.lamp;
       const e = f.st === 'aim' || f.st === 'shoot' ? 2.4 : 1;
-      P.set(0, 0, 1).applyQuaternion(f.q).multiplyScalar(f.k.tail * (f.k.s || 1) * 0.55).add(f.pos);
-      fx._glow(P, 0, 0, 0, 2.2 * (f.k.s || 1) * e * 0.8, c[0] * e, c[1] * e, c[2] * e, 0.8, 0.003);
+      const s = f.k.s || 1;
+      // cutters show two engines, everybody else one lamp
+      for (const x of f.kind === 'verger' ? TWO : ONE) {
+        P.set(x * s, 0, (x ? 2.9 : f.k.tail * 0.55) * s)
+          .applyQuaternion(f.q)
+          .add(f.pos);
+        fx._glow(P, 0, 0, 0, (x ? 1.5 : 1.8) * s * e, c[0] * e, c[1] * e, c[2] * e, 1, 0.0042);
+      }
     }
   }
   draw(dt) {
@@ -390,6 +422,8 @@ export class Foes {
     for (const f of Object.values(this.flocks)) f.dispose();
   }
 }
+const ONE = [0];
+const TWO = [-3.2, 3.2];
 const SOOT = [0.3, 0.22, 0.18];
 function leave(f, dt, all) {
   f.quiet = true;

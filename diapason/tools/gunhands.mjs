@@ -73,7 +73,8 @@ const work = async ([kind, n]) => {
   const press = (what, on) => {
     if (on === held.has(what)) return;
     on ? held.add(what) : held.delete(what);
-    if (kind === 'mouse') view.dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', { bubbles: true, button: what === 'aim' ? 2 : 0 }));
+    if (kind === 'mouse')
+      view.dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', { bubbles: true, button: what === 'aim' ? 2 : 0 }));
     else if (kind === 'keys') window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { bubbles: true, code: what }));
     else Object.assign(pad.buttons[7], { pressed: on, value: +on });
   };
@@ -223,7 +224,13 @@ async function hands(kind) {
   });
   if (still !== true) bad++;
   const device = await p.evaluate('diapason.input.device');
-  console.log(ok ? 'ok  ' : 'FAIL', kind.padEnd(6), JSON.stringify({ down: r.down, shots: r.shots, vented, paused: still }), 'device', device);
+  console.log(
+    ok ? 'ok  ' : 'FAIL',
+    kind.padEnd(6),
+    JSON.stringify({ down: r.down, shots: r.shots, vented, paused: still }),
+    'device',
+    device,
+  );
   await p.context().close();
 }
 
@@ -257,7 +264,8 @@ const tidy = () => {
 async function leave() {
   const p = await open('leave', 'moths');
   const rows = [];
-  for (let i = 0; i < 5; i++) {
+  const times = +process.env.TIMES || 5;
+  for (let i = 0; i < times; i++) {
     // fight for a while, then walk out in the middle of it: moths, the jam, the Long Rest with its hush, a retry
     await p.evaluate(async (n) => {
       const G = window.diapason;
@@ -287,14 +295,15 @@ async function leave() {
     rows.push(await p.evaluate(count));
     console.log(`left ${i + 1}`, JSON.stringify(before), 'then', mode, JSON.stringify(rows.at(-1)));
   }
-  const grew = Object.keys(rows[0]).filter((k) => rows[4][k] > rows[1][k]);
+  const grew = Object.keys(rows[0]).filter((k) => rows.at(-1)[k] > rows[Math.min(1, rows.length - 1)][k]);
   // out altogether: the room by itself again
   await p.evaluate('void window.diapason.mode.T.end(false)');
-  await p.evaluate('step(1.6)');
+  // the next beat sits down again half a second later, so look at the moment in between
+  for (let i = 0; i < 40 && (await p.evaluate('!!window.diapason.mode')); i++) await p.evaluate('step(0.1)');
   const last = await p.evaluate(tidy);
   const clean = !last.mode && last.gauges === 0 && last.fade < 0.02 && !last.crosshair;
   if (grew.length || !clean) bad++;
-  console.log(grew.length ? `FAIL grew: ${grew.join(' ')}` : 'ok   nothing grew between the second visit and the fifth');
+  console.log(grew.length ? `FAIL grew: ${grew.join(' ')}` : 'ok   nothing grew between the second visit and the last');
   console.log(clean ? 'ok  ' : 'FAIL', 'after getting up', JSON.stringify(last));
   await p.context().close();
 }
