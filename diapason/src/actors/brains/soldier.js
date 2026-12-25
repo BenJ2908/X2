@@ -381,6 +381,7 @@ export class Soldier extends Enemy {
     this.crouch = 0;
     this.watch = false;
     if (!this.alone && this.pose('point')) yield 0.25;
+    if (!this.belief) return; // while it was pointing there stopped being anybody to go round (a film, a crane)
     const ok = yield* this.go(o, { run: true, near: 0.6, sec: 15, cost: sneaking(this.belief), until: () => this.see && this.dist < 5 });
     this.watch = true;
     if (!ok) return;

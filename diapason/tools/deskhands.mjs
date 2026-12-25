@@ -71,12 +71,14 @@ for (const kind of kinds) {
     if (kind === 'touch') return true;
     for (let n = 0; n < 90; n++) {
       const q = await E(() => { const c = window.diapason.mode?.cur; return c && { x: c.x, y: c.y, i: c.over?.i }; }); // prettier-ignore
+      if (debug && n % 15 === 0) console.log('   to', Math.round(x), Math.round(y), JSON.stringify(q), await E(() => JSON.stringify(window.diapason.input.move)));
       if (!q) return false;
       const [dx, dy] = [x - q.x, y - q.y];
-      if (i === undefined ? Math.hypot(dx, dy) < 9 : q.i === i) return (kind === 'pad' && (await axis(0, 0)), await step(0.04), true);
+      if (i === undefined ? Math.hypot(dx, dy) < (kind === 'keys' ? 14 : 9) : q.i === i) return (kind === 'pad' && (await axis(0, 0)), await step(0.04), true);
       if (kind === 'pad') {
-        const l = Math.max(60, Math.hypot(dx, dy));
-        await axis((dx / l) * 0.9, (dy / l) * 0.9);
+        const l = Math.hypot(dx, dy);
+        const m = Math.min(0.95, Math.max(0.36, l / 110)) / l; // under a third the stick is held to be at rest
+        await axis(dx * m, dy * m);
         await step(0.034);
       } else {
         const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : dy > 0 ? 'ArrowDown' : 'ArrowUp';
@@ -142,7 +144,6 @@ for (const kind of kinds) {
       await E(() => { window.diapason.level.W5.trim.put(0.05, 0.03); window.toy('helm5'); }); // prettier-ignore
       await step(1.6);
       const off = () => E(() => { const m = window.diapason.mode; return m?.H ? { e: -m.error, x: 0, hub: window.px(m.hub), v: m.vel } : null; }); // prettier-ignore
-      const g = await E(() => { const m = window.diapason.mode; return { a: m.H.a, e: m.error }; }); // prettier-ignore
       let a = -1.2;
       let q = await off();
       const R = kind === 'touch' ? 90 : 120;
@@ -150,15 +151,11 @@ for (const kind of kinds) {
       const hand = kind === 'mouse' || kind === 'touch';
       if (kind === 'mouse') (await p.mouse.move(...at()), await step(), await p.mouse.down());
       if (kind === 'touch') await finger('touchStart', ...at());
-      let sign = 0;
-      let last = g.e;
       for (let n = 0; n < 500 && (await mode()); n++) {
         q = await off();
         if (!q) break;
-        if (!sign) sign = 1;
         const e = -q.e;
-        if (n === 14 && Math.abs(e) > Math.abs(last)) sign = -sign; // that was the wrong way
-        const k = Math.max(-1, Math.min(1, e * 60)) * sign;
+        const k = Math.max(-1, Math.min(1, e * 60));
         if (debug && n % 25 === 0) console.log('   helm', n, 'e', e.toFixed(4), 'k', k.toFixed(2), 'at', at().map(Math.round).join(), await E(() => { const { mode: m, input: I } = window.diapason; return JSON.stringify({ a: m?.H?.a, last: m?.last, fire: I.down('fire'), p: [I.pointer.x, I.pointer.y], which: m?.which }); })); // prettier-ignore
         if (hand) {
           a -= k * 0.09;

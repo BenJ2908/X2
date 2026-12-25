@@ -251,7 +251,8 @@ async function plate(S, L, W) {
   W.bell.onRung = () => (rung = true);
   W.bell.onFar = teller(S, T.punch_ring_idle, 5);
   // the button is shown when he has got to it, or has nothing more to say
-  const asked = () => !S.G.talk.now || S.G.talk.now.text === T.punch_ring[2][1];
+  const t = S.time;
+  const asked = () => S.time - t > 0.3 && (!S.G.talk.now || S.G.talk.now.text === T.punch_ring[2][1]);
   let told = false;
   await S.until(
     () => {

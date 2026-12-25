@@ -95,6 +95,8 @@ const G = (window.diapason = new Game(document.createElement('canvas'), document
 for (const n of ['loading', 'progress', 'show', '_add', 'hide', 'close', 'toast']) if (typeof G.menus[n] === 'function') G.menus[n] = () => {};
 G.menus.slip = () => new Promise(() => {}); // the pay slip stays on the table: the run is over
 await import('./bot.js');
+const { feet } = await import('./dry/feet.mjs');
+const walk = feet(G);
 G.manual = true;
 G.engine.adaptive = false;
 G.engine.blind = true;
@@ -129,12 +131,14 @@ t0 = performance.now();
 if (has('run')) await scene(readFileSync(get('run'), 'utf8'));
 else {
   const sec = +get('sec', has('tour') ? 60 : 900);
-  while (G.time < sec && !done) await G.sim(5, STEP, (dt) => done || bot.step(dt));
+  while (G.time < sec && !done) await G.sim(5, STEP, (dt) => done || (walk.step(dt), bot.step(dt)));
   if (!has('quiet')) say(bot.log.join('\n'));
 }
 const leaks = bot.r ? [...bot.r.leaks].map(([q, n]) => `${q} (x${n})`) : [];
 if (G.audio.missing?.size) say('SOUNDS NOBODY HAS MADE', [...G.audio.missing].join(' '));
 if (bot.r) say(leaks.length ? `LEAKS\n  ${leaks.join('\n  ')}` : 'NO LEAKS');
+const held = walk.tell();
+if (held.length) say(`HELD BACK\n  ${held.join('\n  ')}`);
 const ok = has('tour') || has('run') || paid || (has('until') && beats.at(-1)?.startsWith(get('until')));
 say(
   `${ok ? 'FINISHED' : 'NOT FINISHED'} ${lvl} seed ${seed}: ${G.time.toFixed(0)} s of play in ${((performance.now() - t0) / 1000).toFixed(0)} s | ${beats.join(', ')} | ` +
@@ -187,11 +191,13 @@ async function campaign() {
       continue;
     }
     quiet = 0;
-    await G.sim(5, 1 / 30, (dt) => G.state === 'title' || G.state === 'loading' || bot.step(dt));
+    await G.sim(5, 1 / 30, (dt) => G.state === 'title' || G.state === 'loading' || (walk.step(dt), bot.step(dt)));
     stuck = !!at && G.time - at.t > +get('each', 900);
     if (errors > faults) (say(`  (in ${G.level?.id} ${G.script?.beat})`), (faults = errors));
   }
   if (stuck) (say(`STUCK in ${at.id} "${G.script?.beat}", asked to "${G.script?.goal?.text}", at ${bot.where()}`), leave('STUCK '));
+  const held = walk.tell();
+  if (held.length) say(`HELD BACK\n  ${held.join('\n  ')}`);
   const s = d();
   const end = G.state === 'title';
   if (end) say(`THE END: ${s.ending}, rank ${s.rank}, ${s.scrip} scrip, ${s.tones.length} tone cards, ${Math.round(s.stats.time / 60)} minutes, ${s.stats.deaths} knock-outs`);

@@ -22,7 +22,9 @@ export class Helm extends Live {
     this.rest = this.wheel.quaternion.clone();
     this.large = this.part((b) => bubble(b), this.F.bubble);
     this.small = this.part((b) => bubble(b), W.little);
-    this.small.scale.setScalar(0.86);
+    // fatter than a real one, so that it can be read from behind the wheel
+    this.large.scale.set(1.9, 1.16, 1.16);
+    this.small.scale.set(1.5, 1.16, 1.16);
     this.ranges = [this.F.bubble.range, W.little.range];
     this.a = 0; // how far the wheel has been turned, clockwise
     this.v = 0;
@@ -50,7 +52,8 @@ class Trimming extends Toy5 {
     const H = (this.H = this.W.helm);
     this.T = this.W.trim;
     this.say = o.miss ? remark(this.S, o.miss) : () => false;
-    this.look(H.F.stand, [0, 1.74, 0.42], [0.55, 1.22, -3], 60, 52, 1.1);
+    // over the top of the wheel, with the large level lying along its rim and the view above that
+    this.look(H.F.stand, [0, 1.9, 0.1], [0.3, 0.98, -3], 62, 58, 1.1);
     this.hub = pointOf(H.F.wheel, 0, 0, 0);
     this.vel = 0;
     this.on(o.which || (o.free ? 'large' : 'little'));

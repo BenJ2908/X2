@@ -259,6 +259,7 @@ class Playing5 extends Toy5 {
     M.press(k.deck, k.midi);
     G.music?.noteOn?.(k.midi, this.sung, 0.8);
     this.played = (this.played || 0) + 1;
+    if (this.played === 4) G.hud.prompt(null); // it lies across the lowest row
   }
   auto(dt) {
     this.bt = (this.bt || 0) + dt;

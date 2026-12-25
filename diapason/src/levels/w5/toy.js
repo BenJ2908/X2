@@ -10,7 +10,7 @@ export function stepBack(G, fn, text = 'Step back') {
   const key = G.input.label?.('crouch');
   b.textContent = key && G.input.device !== 'touch' ? `${text}  (${key})` : text;
   b.style.cssText =
-    'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:42;min-height:44px;padding:0 18px;' +
+    'position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:42;min-height:44px;padding:0 18px;' +
     'border:2px solid #17130f;border-radius:22px;background:#f3ead6;color:#17130f;font:600 15px/1 inherit;font-family:inherit;letter-spacing:.02em;' +
     'box-shadow:0 2px 0 #17130f;cursor:pointer;touch-action:manipulation';
   for (const e of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(e, (x) => x.stopPropagation(), { passive: true });

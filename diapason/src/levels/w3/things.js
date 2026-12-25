@@ -91,7 +91,8 @@ export const caster = (S, L, W, onTake) => layGun(S.G, 'bell', W.locker.inside, 
 /** What is chalked on the slate by the stove once the tea is made. Until then there is nothing on it (place.js). */
 function tally(L) {
   const t = new Toy(L, { at: SLATE.at, ry: -Math.PI / 2 });
-  t.face('TODAY: 21.\nNOT BAD\nFOR A GUESS.', { w: SLATE.w, h: SLATE.h, d: 0.036, ink: '#e4e0d0', paper: '#191b1b' });
+  const words = t.face('TODAY: 21.\nNOT BAD\nFOR A GUESS.', { w: SLATE.w, h: SLATE.h, d: 0.036, ink: '#e4e0d0', paper: '#191b1b' });
+  words.position.y = SLATE.h / 2;
   t.root.visible = false;
   return t;
 }
